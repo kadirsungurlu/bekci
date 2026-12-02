@@ -841,10 +841,17 @@
   .ptabs {
     display: flex;
     gap: 2px;
+    overflow-x: auto; /* dar ekranda sekmeler kendi içinde kayar, sayfa taşmaz */
+    scrollbar-width: none;
     margin-bottom: 18px;
     border-bottom: 1px solid var(--border);
   }
+  .ptabs::-webkit-scrollbar {
+    display: none;
+  }
   .ptabs button {
+    flex: none;
+    white-space: nowrap;
     min-height: 44px;
     padding: 0 14px;
     margin-bottom: -1px;
