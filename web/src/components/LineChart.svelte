@@ -109,6 +109,8 @@
       let unit = 1;
       while (hi / unit >= 1024) unit *= 1024;
       step = niceStep((hi * 1.08) / unit / 4) * unit;
+      // Bayt altı adım olmaz: "2 B, 1 B, 1 B" gibi yinelenen etiketler çıkmasın.
+      if (unit === 1 && step < 1) step = 1;
     } else {
       step = niceStep((hi * 1.08) / 4);
     }
@@ -301,7 +303,9 @@
 
           {#each yScale.ticks as v, i (i)}
             <line class="grid" class:base={v === 0} x1={PAD.l} x2={w - PAD.r} y1={yOf(v)} y2={yOf(v)} />
-            <text class="ylab" x={PAD.l - 8} y={yOf(v) + 4} text-anchor="end">{axisFmt(v)}</text>
+            {#if i === 0 || axisFmt(v) !== axisFmt(yScale.ticks[i - 1])}
+              <text class="ylab" x={PAD.l - 8} y={yOf(v) + 4} text-anchor="end">{axisFmt(v)}</text>
+            {/if}
           {/each}
 
           {#each xTicks as tk (tk.x)}

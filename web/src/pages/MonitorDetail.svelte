@@ -438,7 +438,7 @@
         </div>
       </div>
     {/if}
-    {#if showDomain && domain}
+    {#if showDomain && domain && !(domain.kind === 'st' && domain.st === 'unsupported')}
       <div class="card stat">
         <div class="label"><Icon name="globe" size={13} /> {t('monitors.detail.domain')}{monitor.domain_name ? ` · ${monitor.domain_name}` : ''}</div>
         {#if domain.kind === 'ok'}

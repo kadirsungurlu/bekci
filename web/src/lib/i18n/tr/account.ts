@@ -67,6 +67,8 @@ export default {
   },
   sessions: {
     title: 'Açık oturumlar',
+    showAll: 'Tümünü göster ({n})',
+    showLess: 'Daha az göster',
     intro: 'Bu hesapla giriş yapılmış cihazlar. Tanımadığınız bir oturum görürseniz kapatın ve şifrenizi değiştirin.',
     current: 'Bu cihaz',
     via: { password: 'Şifre ile', oidc: 'SSO ile' },

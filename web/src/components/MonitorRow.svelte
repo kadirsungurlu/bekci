@@ -118,6 +118,7 @@
   });
   const shownDots = $derived(dots.length > MAX_DOTS ? dots.slice(0, MAX_DOTS - 1) : dots);
   const dotClass = (s: string) => (s === 'up' ? 'up' : s === 'down' ? 'down' : s === 'retrying' ? 'warn' : 'muted');
+  const upDots = $derived(dots.filter((d) => d.status === 'up').length);
   const dotTitle = (d: Dot) => {
     const status = tOr(`overview.row.locStatus.${d.status}`, d.status);
     return d.ping >= 0 && d.status === 'up'
@@ -284,7 +285,7 @@
     {#if dots.length > shownDots.length}
       <span class="lmore" title={dots.slice(shownDots.length).map(dotTitle).join(', ')}>+{dots.length - shownDots.length}</span>
     {/if}
-    {#if dots.length === 0}<span class="none">—</span>{/if}
+    {#if dots.length === 0}<span class="none">—</span>{:else}<span class="lcount" title={t('overview.row.locCount', { up: upDots, n: dots.length })}>{upDots}/{dots.length}</span>{/if}
   </div>
   <div class="resp mc-resp" title={respTitle}>
     <Sparkline values={pings} fail={PING_DOWN} tone={sparkTone} w={64} h={22} />
@@ -538,6 +539,13 @@
   }
   .ldot.warn {
     background: var(--pending);
+  }
+  .lcount {
+    margin-left: 2px;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    white-space: nowrap;
   }
   .lmore {
     font-size: 0.72rem;

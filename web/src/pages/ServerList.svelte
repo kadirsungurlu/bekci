@@ -159,6 +159,17 @@
     (s.disk_forecast ?? [])
       .filter((f) => f.status === 'growing' && f.days !== null && f.days <= 30)
       .sort((a, b) => (a.days ?? 0) - (b.days ?? 0))[0] ?? null;
+  /** Satır rozetleri tek listede: en çok 2 görünür, kalanı "+N" (ipucunda adları). */
+  type RowBadge = { key: string; cls: string; icon: IconName; text: string; title: string };
+  function badgeList(s: ServerView, fl: string[]): RowBadge[] {
+    const out: RowBadge[] = fl.map((l) => ({ key: 'f:' + l, cls: 'pending', icon: 'alert', text: l, title: t('servers.list.firingTitle', { metric: l }) }));
+    if (s.in_maintenance) out.push({ key: 'm', cls: 'maintenance', icon: 'wrench', text: t('servers.inMaintenance'), title: t('servers.inMaintenanceHint') });
+    if ((s.security?.upd_security ?? 0) > 0) out.push({ key: 'sec', cls: 'pending', icon: 'shield', text: t('servers.security.badgeSec', { n: s.security!.upd_security }), title: t('servers.security.badgeSecTitle', { n: s.security!.upd_security }) });
+    if (s.security?.reboot_required) out.push({ key: 'rb', cls: 'pending', icon: 'rotate-ccw', text: t('servers.security.badgeReboot'), title: t('servers.security.badgeRebootTitle') });
+    if (s.security?.fw_active === 0) out.push({ key: 'fw', cls: 'pending', icon: 'alert', text: t('servers.security.badgeFw'), title: t('servers.security.badgeFwTitle') });
+    if (secMatch.av(s)) out.push({ key: 'av', cls: 'pending', icon: 'shield', text: t('servers.security.badgeAv'), title: t('servers.security.badgeAvTitle') });
+    return out;
+  }
   const sortedDisks = (s: ServerView) => (s.latest?.disks ?? []).slice().sort((a, b) => dpct(b) - dpct(a));
   /** CPU grafiğinin ölçeği: 0'dan en yüksek değerin biraz üstüne (en az %25, en çok %100). */
   function cpuScale(h: number[]): { max: number; peak: number } {
@@ -258,7 +269,7 @@
       {#each active as s (s.id)}
         {@const tone = serverTone(s)}
         {@const st = s.latest}
-        {@const fl = firingLabels(s)}
+        {@const bl = badgeList(s, firingLabels(s))}
         {@const hl = hostLine(s)}
         <a class="srow {tone}" href="#/servers/{s.id}">
           <div class="nm a-nm">
@@ -266,12 +277,8 @@
             <div class="nmt">
               <div class="n1">
                 <span class="name">{s.name}</span>
-                {#each fl as l (l)}<span class="badge pending fire" title={t('servers.list.firingTitle', { metric: l })}><Icon name="alert" size={11} /> {l}</span>{/each}
-                {#if s.in_maintenance}<span class="badge maintenance fire" title={t('servers.inMaintenanceHint')}><Icon name="wrench" size={11} /> {t('servers.inMaintenance')}</span>{/if}
-                {#if (s.security?.upd_security ?? 0) > 0}<span class="badge pending fire" title={t('servers.security.badgeSecTitle', { n: s.security!.upd_security })}><Icon name="shield" size={11} /> {t('servers.security.badgeSec', { n: s.security!.upd_security })}</span>{/if}
-                {#if s.security?.reboot_required}<span class="badge pending fire" title={t('servers.security.badgeRebootTitle')}><Icon name="rotate-ccw" size={11} /> {t('servers.security.badgeReboot')}</span>{/if}
-                {#if s.security?.fw_active === 0}<span class="badge pending fire" title={t('servers.security.badgeFwTitle')}><Icon name="alert" size={11} /> {t('servers.security.badgeFw')}</span>{/if}
-                {#if secMatch.av(s)}<span class="badge pending fire" title={t('servers.security.badgeAvTitle')}><Icon name="shield" size={11} /> {t('servers.security.badgeAv')}</span>{/if}
+                {#each bl.slice(0, 2) as b (b.key)}<span class="badge {b.cls} fire" title={b.title}><Icon name={b.icon} size={11} /> {b.text}</span>{/each}
+                {#if bl.length > 2}<span class="badge paused fire" title={bl.slice(2).map((b) => b.text).join(', ')}>+{bl.length - 2}</span>{/if}
                 <UplinkBadge name={s.uplink_name} ip={s.oob_ip} uplink={s.uplink} since={s.uplink_since} ifaceMissing={s.oob_iface_missing} focus={false} />
               </div>
               {#if s.state === 'offline'}

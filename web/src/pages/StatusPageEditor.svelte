@@ -1663,12 +1663,25 @@
     .logo-row {
       flex-direction: column;
     }
+    /* Etiket ve açıklama kutunun üstünde: önce ne olduğu, sonra önizleme. */
+    .logo-row .logo-ctl {
+      order: -1;
+    }
     .pw-in,
     .dom {
       max-width: none;
     }
     .actions > :global(*:not(.spacer)) {
       flex: 1;
+    }
+    /* Uzun formda eylem satırı ekranın altında kalır (form bitince akışa döner). */
+    .actions {
+      position: sticky;
+      bottom: calc(58px + env(safe-area-inset-bottom));
+      z-index: 5;
+      padding: 10px 0;
+      background: var(--bg);
+      box-shadow: 0 -8px 12px -8px var(--bg);
     }
     .spacer {
       display: none;

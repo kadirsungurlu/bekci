@@ -37,7 +37,7 @@
 }
 .mrow > .mc-locs {
   grid-area: locs;
-  width: 58px;
+  width: 84px;
   margin-left: 18px;
 }
 .mrow > .mc-resp {
@@ -160,10 +160,10 @@
    neden için yer kalsın. */
 @media (max-width: 640px) {
   .mrow {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     grid-template-areas:
-      'ic info menu'
-      '. bars inc';
+      'ic info inc menu'
+      '. bars bars bars';
     column-gap: 10px;
     row-gap: 8px;
     padding: 12px 6px 12px 14px;
@@ -192,6 +192,7 @@
   }
   .mrow > .mc-inc {
     justify-self: end;
+    align-self: start;
   }
   /* Seçim kutusu yalnızca seçim modunda, durum ikonunun yerinde. */
   .mrow.mrow > .mc-sel {
@@ -206,6 +207,14 @@
     padding: 7px;
   }
   .mrow.mrow.selecting > .mc-ic {
+    display: none;
+  }
+}
+
+/* 24 saatlik yüzde yalnızca 7 günlük sütun görünmediğinde çubuğun yanında kalır:
+   aynı satırda iki farklı yüzde yan yana okunmasın. */
+@container mlist (min-width: 1190px) {
+  .mrow .mc-bars .pct {
     display: none;
   }
 }

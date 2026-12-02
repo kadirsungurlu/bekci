@@ -136,7 +136,7 @@
   }
   .nm {
     display: inline-block;
-    max-width: 140px;
+    max-width: 220px;
     overflow: hidden;
     text-overflow: ellipsis;
     vertical-align: bottom;

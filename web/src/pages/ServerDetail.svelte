@@ -499,13 +499,13 @@
       <dl class="facts">
         <div><dt>{t('servers.detail.facts.hostname')}</dt><dd class="mono">{host.hostname || '—'}</dd></div>
         <div><dt>{t('servers.detail.facts.os')}</dt><dd>{host.platform || host.os || '—'}</dd></div>
-        <div><dt>{t('servers.detail.facts.kernel')}</dt><dd class="mono">{host.kernel || '—'}</dd></div>
-        <div><dt>{t('servers.detail.facts.arch')}</dt><dd>{host.arch || '—'}</dd></div>
+        {#if host.kernel}<div><dt>{t('servers.detail.facts.kernel')}</dt><dd class="mono">{host.kernel}</dd></div>{/if}
+        {#if host.arch}<div><dt>{t('servers.detail.facts.arch')}</dt><dd>{host.arch}</dd></div>{/if}
         <div class="wide"><dt>{t('servers.detail.facts.cpu')}</dt><dd>{host.cpu_model || '—'}</dd></div>
         <div><dt>{t('servers.detail.facts.coresThreads')}</dt><dd>{host.cores || '—'} / {host.threads || '—'}</dd></div>
         <div><dt>{metricLabel('mem')}</dt><dd>{fmtBytes(host.mem_total)}</dd></div>
         <div><dt>{t('servers.detail.facts.uptime')}</dt><dd>{fmtUptime(st?.uptime ?? (host.boot_time ? now - host.boot_time : 0))}</dd></div>
-        <div class="wide"><dt>{t('servers.detail.facts.agentVersion')}</dt><dd><AgentVersion id={view.id} version={view.version} update={view.update} onchange={loadDetail} /></dd></div>
+        {#if view.version || view.update}<div class="wide"><dt>{t('servers.detail.facts.agentVersion')}</dt><dd><AgentVersion id={view.id} version={view.version} update={view.update} onchange={loadDetail} /></dd></div>{/if}
         <div><dt>{t('servers.detail.facts.lastMetric')}</dt><dd title={view.metrics_at ? fmtDate(view.metrics_at) : ''}>{fmtRelative(view.metrics_at, now)}{view.interval ? t('servers.detail.facts.every', { n: view.interval }) : ''}</dd></div>
       </dl>
     </section>
@@ -1246,6 +1246,7 @@
   .facts {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-auto-flow: dense;
     gap: 10px 22px;
     margin: 0;
     font-size: 0.88rem;

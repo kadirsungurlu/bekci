@@ -97,6 +97,9 @@ const DETAIL_EN: [RegExp, string][] = [
 
 /** İşlem kaydı ayrıntısı geçerli dilde (İngilizcede bilinen kalıplar çevrilir). */
 export function auditDetail(detail: string): string {
-  if (i18n.locale !== 'en' || !detail) return detail;
+  if (!detail) return detail;
+  // Elle açılan olayın önem değeri ham saklanır (minor | major | critical): kullanıcı diline çevir.
+  detail = detail.replace(/(,\s*)(minor|major|critical)$/, (_m, sep, v) => sep + tOr(`incidents.severity.${v}`, v));
+  if (i18n.locale !== 'en') return detail;
   return DETAIL_EN.reduce((s, [re, to]) => s.replace(re, to), detail);
 }

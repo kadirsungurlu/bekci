@@ -34,6 +34,7 @@ export default {
       unknown: 'Unknown',
       waiting: 'Waiting for results',
     },
+    locCount: '{up} of {n} locations up',
     locMain: 'Main server',
     locAria: 'Check locations',
   },

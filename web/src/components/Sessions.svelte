@@ -63,6 +63,9 @@
       busy = false;
     }
   }
+  const LIMIT = 5;
+  let showAll = $state(false);
+  const shown = $derived(showAll ? list : list.slice(0, LIMIT));
 </script>
 
 <div class="card stack">
@@ -79,7 +82,7 @@
     <div class="skeleton" style="height:60px"></div>
   {:else}
     <ul class="list">
-      {#each list as s (s.id)}
+      {#each shown as s (s.id)}
         <li class:cur={s.current}>
           <Icon name={/iPhone|Android/.test(s.user_agent) ? 'smartphone' : 'monitor'} size={16} />
           <div class="info">
@@ -89,8 +92,8 @@
               <span class="badge">{t(`account.sessions.via.${s.via}`)}</span>
             </div>
             <div class="row2 muted small">
-              {#if s.ip}<span class="mono">{s.ip}</span> ·{/if}
-              {t('account.sessions.lastSeen', { when: fmtRelative(s.last_seen_at, clock.now) })} · {t('account.sessions.signedIn', { when: fmtRelative(s.created_at, clock.now) })}
+              <span class="r2a">{#if s.ip}<span class="mono">{s.ip}</span> · {/if}{t('account.sessions.lastSeen', { when: fmtRelative(s.last_seen_at, clock.now) })}</span>
+              <span class="r2b">{t('account.sessions.signedIn', { when: fmtRelative(s.created_at, clock.now) })}</span>
             </div>
           </div>
           {#if !s.current}
@@ -101,6 +104,11 @@
         </li>
       {/each}
     </ul>
+    {#if list.length > LIMIT}
+      <button type="button" class="btn sm ghost more" onclick={() => (showAll = !showAll)}>
+        {showAll ? t('account.sessions.showLess') : t('account.sessions.showAll', { n: list.length })}
+      </button>
+    {/if}
     {#if others.length === 0}<p class="muted small nomargin">{t('account.sessions.none')}</p>{/if}
   {/if}
 </div>
@@ -154,7 +162,16 @@
     font-size: 0.92rem;
   }
   .row2 {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 6px;
     margin-top: 2px;
-    word-break: break-word;
+  }
+  .r2a,
+  .r2b {
+    white-space: nowrap;
+  }
+  .more {
+    align-self: flex-start;
   }
 </style>

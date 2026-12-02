@@ -69,6 +69,8 @@ export default {
   },
   sessions: {
     title: 'Active sessions',
+    showAll: 'Show all ({n})',
+    showLess: 'Show fewer',
     intro: 'Devices signed into this account. If you see a session you don’t recognise, sign it out and change your password.',
     current: 'This device',
     via: { password: 'With password', oidc: 'With SSO' },

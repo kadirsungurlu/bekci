@@ -33,6 +33,7 @@ export default {
       unknown: 'Bilinmiyor',
       waiting: 'Sonuç bekleniyor',
     },
+    locCount: '{up} / {n} konum çalışıyor',
     locMain: 'Ana sunucu',
     locAria: 'Kontrol konumları',
   },
