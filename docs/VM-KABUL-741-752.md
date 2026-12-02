@@ -2,7 +2,7 @@
 
 Ortam: Proxmox test VM'i `bk` (10.0.0.36, Ubuntu 24.04, systemd 255), panel Pro yapısı (`pro-f0fc20c`) systemd hizmeti
 + TimescaleDB 2.31.0-pg18 kapsayıcısı; ajan iki biçimde: systemd hizmeti (panelin kurulum komutu, `bk-host`) ve
-Docker ajanı (`bk-docker`). Windows denenmedi.
+Docker ajanı (`bk-docker`). Windows: bkz. aşağıdaki Windows bölümü.
 
 ## Sonuçlar
 
@@ -13,12 +13,12 @@ Docker ajanı (`bk-docker`). Windows denenmedi.
 | 743 yerleşik altyapı | `noop` lisanssız panelde oluşturulup çalıştı; `/api/check-kinds` kilitli türleri gösteriyor | GEÇTİ |
 | 744 posta kuyruğu | exim4, 5 ileti (1 donmuş): systemd birimi altında komut düşüyordu | GEÇTİ (düzeltmeyle, bulgu 1): total 5, hold 1, deferred 4, oldest_min |
 | 745 MySQL | MariaDB 10.11 soket otomatik, bağlantı/çalışan metrikleri | GEÇTİ |
-| 746 MSSQL | VM'de denenmedi (Pro kabul testi BEKCI_TEST_MSSQL var) | DENENMEDİ |
+| 746 MSSQL | Windows Server 2025 + SQL Server Express (2025, 17.0.1000.7), ajan LocalSystem, kimlik boş (tümleşik): metrikler (PLE, grants, work_queue, bellek, Express sınırı notu); hizmet durdurulunca critical ("cannot find the file") ve olay, başlatınca kapandı | GEÇTİ (Windows bölümüne bak) |
 | 747 web sunucusu | Apache prefork busy_pct %97 (yavaş istemci), nginx dropped olayı | GEÇTİ (Apache busy olayının 5 dk süresi beklenmedi; metrik doğru) |
 | 748 yedek klasörü | backup_file size_drop_pct olayı; dir_size 1 milyon dosyada partial uyarısı (8,3 sn); `/usr` okuma | GEÇTİ |
 | 749 mount/süreç | NFS 5 sn takılma critical, OK, bağlı değil; process php-fpm | GEÇTİ |
 | 750 inode/zombi | inode % = `df -i`; inode ve zombi olayları; Docker ajanında zombi sayısı host'unki | GEÇTİ |
-| 751 Windows sertifika deposu | Windows VM yok | DENENMEDİ |
+| 751 Windows görev + sertifika deposu | `win_task` `\Bekci\` klasörü: bir görev 0x1 ile başarısız -> critical + olay, düzeltince kapandı; depo: LocalMachine\My sunucu sertifikası envanterde (12 günlük sertifika shortLived kuralıyla elendi, 355 gün önceden başlayan 10 günlüğü `sertifikasının bitmesine 9 gün kaldı` olayı açtı) | GEÇTİ |
 | 752 filo güvenlik raporu | bayraksız 404; BEKCI_FILO_RAPOR=1 ile JSON + CSV (apt, Timescale) | GEÇTİ (sistemde güvenlik paketi yoktu: ciddiyet süzgeci ve Excel'de Türkçe karakter denenmedi) |
 | Lisans kapısı | deneme süresi bitmiş panel: mysql/apache/mailq PUT 402 pro_lisans, noop 200; Pro denetimleri ajana gitmiyor | GEÇTİ (bkz. açık konu) |
 | Docker ajanı | sunucu dosyası isteyen yerleşik denetimler | GEÇTİ (düzeltmeyle, bulgu 2) |
@@ -42,3 +42,32 @@ Docker ajanı (`bk-docker`). Windows denenmedi.
 
 - Lisans bitince açık Pro denetim olayları (ör. nfs kritik) açık kalıyor, güncellenmiyor; lisans dönünce sürüyor. Kapatılsın mı karar.
 - Windows (733/734/746/748 junction/751), LiteSpeed, gerçek güvenlik paketiyle 752 ciddiyet süzgeci denenmedi.
+
+## Windows kabulü (2026-12-03)
+
+Ortam: Proxmox VM 143 `bekci-win` (10.0.0.37, Windows Server 2025 Standard 24H2 masaüstü, 4 GB / 4 çekirdek, SeaBIOS, virtio disk+ağ;
+autounattend ISO'dan gözetimsiz kurulum; Administrator parolası bu makinede /root/.config/bekci/win-kabul.txt). Ajan: Pro ikilisi
+(`GOOS=windows ... go build ./cmd/bekci`, sürüm `dev`) `uptime.exe service install` ile LocalSystem hizmeti; kabul paneli VM 142 sunucu 3.
+Panel Windows ikilisini AGENT_DIR'de barındırmadığı için panelin tek satırlık komutu yerine ikili scp ile kopyalandı. SQL Express, WU taraması
+ve Defender imza güncellemesi için VM'in internet çıkışı var (DNS'e 1.1.1.1 eklendi; 10.0.0.1 ad çözmüyor).
+
+| Madde | Denenen | Sonuç |
+|---|---|---|
+| 733 Defender, güvenlik duvarı, oturumlar | imza sürümü/tarihi (Update-MpSignature sonrası değişti), gerçek zamanlı koruma, 3 güvenlik duvarı profili + bağlı ağ, WTS oturumu (Console, Active); Güvenlik sekmesi verisi | GEÇTİ |
+| 734 Windows Update | 5 bekleyen KB (2 güvenlik) panelde; imza güncellemesi sonrası `sec_updates_installed`; Defender imzası güvenlik sayılmıyor | GEÇTİ |
+| 734 4625 / 4740 | yanlış parolayla SSH (11) + `net use` (3): saatlik sayı 14; hesap kilitleme ilkesiyle `kilitli` hesabı kilitlendi: zaman çizelgesinde `account_locked` | GEÇTİ (bulgu 1) |
+| 735 kurallar | `av_signature_age` (442 gün) olay açtı, imza güncellenince kapandı; `av_off` (gerçek zamanlı koruma kapatıldı) ve `firewall_off` (Özel profil kapatıldı) olay açtı, geri alınca kapandı; çizelgede av_changed/firewall_changed | GEÇTİ; `wu_failed` denenmedi |
+| 746 MSSQL | yukarıdaki satır | GEÇTİ |
+| 748 junction | `C:\yedek` içinde `mklink /J` ve `/D` (hedefte 15 MiB, z.bak): dir_size 1 dosya / 1 MiB, backup_file recursive yalnız a.bak (1 dosya) | GEÇTİ |
+| 751 | yukarıdaki satır | GEÇTİ |
+
+Windows bulguları (düzeltme gerekmedi):
+
+1. OpenSSH sunucusunun başarısız girişleri 4625'te `TargetUserName=NOUSER`, `LogonType=8`, `IpAddress=-` yazar (Windows OpenSSH özelliği);
+   sayı doğru artar ama kullanıcı/IP dökümü yalnız SMB/RDP gibi yerel kimlik doğrulamalarda dolar. Belgelendi, kod değişmedi.
+2. Kural eşik/olay mantığı beklenen gibi: yeni SQL Express kapanırken `threadpool_wait_ms_per_min` anlık 6,47 gördü (gerçek bekleme) ve
+   olayı 1 dakikada kapandı; varsayılan eşik (>=1, 1 dk) kapanış anlarında gürültü üretebilir, karar bekliyor.
+3. Güvenlik raporu 15 dakikalık turda gider; hizmet yeniden başlayınca hemen yeni tur çalışır. Envanter ilk gönderimi başlangıçtan 5 dk sonradır
+   (yeniden başlatma sayacı sıfırlar).
+
+Açık: `wu_failed` (başarısız KB kurulumu üretilemedi), IIS/MSSQL sertifika bağlama kullanımı (IIS yok), LiteSpeed, 752 ciddiyet süzgeci.
