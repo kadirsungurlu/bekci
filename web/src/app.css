@@ -331,6 +331,12 @@ pre {
 .btn.primary:disabled {
   opacity: 0.5;
 }
+:root:not([data-theme="light"]) .btn.primary:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--accent) 38%, var(--bg));
+  border-color: transparent;
+  color: var(--text);
+}
 .btn.danger {
   background: transparent;
   border-color: var(--down-border);
@@ -1294,6 +1300,18 @@ input[type='search'].input::-webkit-search-decoration {
   form .form-actions.form-actions > .btn.danger {
     order: 3;
     flex: 1 1 100%;
+  }
+}
+
+/* Telefonda kartta tek başına duran birincil düğme: form eylemleri gibi tam genişlik. */
+@media (max-width: 640px) {
+  .solo.btn,
+  .solo > .btn.primary {
+    width: 100%;
+    justify-content: center;
+  }
+  .solo {
+    display: flex;
   }
 }
 

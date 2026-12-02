@@ -121,7 +121,7 @@
       <p class="text-2 small sub">{t('apiKeys.intro')}</p>
       <pre class="ex">curl -H "Authorization: Bearer upk_…" {origin}/api/monitors</pre>
     </div>
-    <button class="btn primary" onclick={openNew}><Icon name="plus" size={16} /> {t('apiKeys.newKey')}</button>
+    <button class="btn primary solo" onclick={openNew}><Icon name="plus" size={16} /> {t('apiKeys.newKey')}</button>
   </div>
 
   {#if session.isAdmin}

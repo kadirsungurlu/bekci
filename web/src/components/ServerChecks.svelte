@@ -168,7 +168,7 @@
     <div class="spacer"></div>
     {#if session.isAdmin}
       <button class="btn sm" onclick={() => openEdit(null)} disabled={!!data && checks.length >= data.max}><Icon name="plus" size={14} /> {t('servers.checks.add')}</button>
-      <button class="btn primary sm" onclick={() => openAdd(null)} disabled={!!data && checks.length >= data.max}><Icon name="plus" size={14} /> {t('servers.checks.addBuiltin')}</button>
+      <button class="btn primary sm add-b" onclick={() => openAdd(null)} disabled={!!data && checks.length >= data.max}><Icon name="plus" size={14} /> {t('servers.checks.addBuiltin')}</button>
     {/if}
   </div>
 
@@ -275,6 +275,21 @@
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
+  }
+  @media (max-width: 640px) {
+    .head :global(.spacer) {
+      display: none;
+    }
+    .head {
+      justify-content: flex-end;
+    }
+    .head > :global(.btn) {
+      flex: 0 1 auto;
+    }
+    .head > :global(.btn.add-b) {
+      flex: 1 1 55%;
+      justify-content: center;
+    }
   }
   .acts {
     display: flex;

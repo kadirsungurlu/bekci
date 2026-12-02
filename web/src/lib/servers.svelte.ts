@@ -9,7 +9,7 @@ import { session } from './session.svelte';
 
 // Metrikler -----------------------------------------------------------------------------
 
-export type MetricUnit = 'pct' | 'load' | 'temp' | 'net' | 'days' | 'count' | 'none';
+export type MetricUnit = 'pct' | 'load' | 'temp' | 'net' | 'days' | 'count' | 'procs' | 'none';
 
 export interface MetricInfo {
   label: string;
@@ -56,7 +56,7 @@ export const METRICS: Record<ServerMetric, MetricInfo> = {
   disk_forecast: metric('disk_forecast', 'days', 7, 1, 1, 365, 1),
   disk_fast: metric('disk_fast', 'pct', 5, 60, 1, 100, 1),
   inode: metric('inode', 'pct', 90, 5, 1, 100, 1),
-  zombies: metric('zombies', 'count', 50, 10, 1, 100000, 1),
+  zombies: metric('zombies', 'procs', 50, 10, 1, 100000, 1),
   sec_updates_age: metric('sec_updates_age', 'days', 7, 1, 1, 365, 1),
   reboot_required: metric('reboot_required', 'days', 3, 1, 1, 365, 1),
   auth_failed: metric('auth_failed', 'count', 200, 60, 1, 1000000, 1),
@@ -94,6 +94,9 @@ export const UNIT_LABELS: Record<MetricUnit, string> = {
   get count() {
     return t('servers.units.count');
   },
+  get procs() {
+    return t('servers.units.procs');
+  },
   none: '',
 };
 
@@ -118,6 +121,8 @@ export function fmtMetric(m: ServerMetric, v: number): string {
       return fmtDays(v);
     case 'count':
       return t('servers.fmt.count', { n: Math.round(v).toLocaleString(intlLocale()) });
+    case 'procs':
+      return t('servers.fmt.procs', { n: Math.round(v).toLocaleString(intlLocale()) });
     case 'net':
       return v >= 1000 ? t('servers.fmt.gbit', { v: fmtDec(v / 1000, 2) }) : t('servers.fmt.mbit', { v: Math.round(v) });
     default:

@@ -92,7 +92,7 @@
               <span class="badge">{t(`account.sessions.via.${s.via}`)}</span>
             </div>
             <div class="row2 muted small">
-              <span class="r2a">{#if s.ip}<span class="mono">{s.ip}</span> · {/if}{t('account.sessions.lastSeen', { when: fmtRelative(s.last_seen_at, clock.now) })}</span>
+              <span class="r2a">{#if s.ip}<span class="mono">{s.ip}</span> ·&nbsp;{/if}{t('account.sessions.lastSeen', { when: fmtRelative(s.last_seen_at, clock.now) })}</span>
               <span class="r2b">{t('account.sessions.signedIn', { when: fmtRelative(s.created_at, clock.now) })}</span>
             </div>
           </div>
@@ -105,7 +105,7 @@
       {/each}
     </ul>
     {#if list.length > LIMIT}
-      <button type="button" class="btn sm ghost more" onclick={() => (showAll = !showAll)}>
+      <button type="button" class="more" onclick={() => (showAll = !showAll)}>
         {showAll ? t('account.sessions.showLess') : t('account.sessions.showAll', { n: list.length })}
       </button>
     {/if}
@@ -167,11 +167,34 @@
     column-gap: 6px;
     margin-top: 2px;
   }
-  .r2b {
-    white-space: nowrap;
+  .row2 > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
-
+  .list li > :global(svg) {
+    flex: none;
+  }
+  .list li > :global(.btn.icon) {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: -8px -6px -8px 0;
+  }
   .more {
     align-self: flex-start;
+    background: none;
+    border: 0;
+    padding: 6px 2px;
+    min-height: 32px;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .more:hover {
+    text-decoration-thickness: 2px;
   }
 </style>

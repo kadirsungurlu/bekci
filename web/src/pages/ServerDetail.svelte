@@ -106,6 +106,7 @@
   const tone = $derived(view ? serverTone(view) : 'muted');
   const st = $derived(view?.latest ?? null);
   const host = $derived(view?.host ?? null);
+  const isWindows = $derived(/windows/i.test(`${host?.os ?? ''} ${host?.platform ?? ''}`));
   const now = $derived(clock.now);
 
   async function loadDetail() {
@@ -497,15 +498,15 @@
   {#if host}
     <section class="card facts-card">
       <dl class="facts">
-        <div><dt>{t('servers.detail.facts.hostname')}</dt><dd class="mono">{host.hostname || '—'}</dd></div>
-        <div><dt>{t('servers.detail.facts.os')}</dt><dd>{host.platform || host.os || '—'}</dd></div>
+        {#if host.hostname}<div><dt>{t('servers.detail.facts.hostname')}</dt><dd class="mono">{host.hostname}</dd></div>{/if}
+        {#if host.platform || host.os}<div><dt>{t('servers.detail.facts.os')}</dt><dd>{host.platform || host.os}</dd></div>{/if}
         {#if host.kernel}<div><dt>{t('servers.detail.facts.kernel')}</dt><dd class="mono">{host.kernel}</dd></div>{/if}
         {#if host.arch}<div><dt>{t('servers.detail.facts.arch')}</dt><dd>{host.arch}</dd></div>{/if}
-        <div class="wide"><dt>{t('servers.detail.facts.cpu')}</dt><dd>{host.cpu_model || '—'}</dd></div>
-        <div><dt>{t('servers.detail.facts.coresThreads')}</dt><dd>{host.cores || '—'} / {host.threads || '—'}</dd></div>
-        <div><dt>{metricLabel('mem')}</dt><dd>{fmtBytes(host.mem_total)}</dd></div>
+        {#if host.cpu_model}<div><dt>{t('servers.detail.facts.cpu')}</dt><dd>{host.cpu_model}</dd></div>{/if}
+        {#if host.cores || host.threads}<div><dt>{t('servers.detail.facts.coresThreads')}</dt><dd>{host.cores || '—'} / {host.threads || '—'}</dd></div>{/if}
+        {#if host.mem_total}<div><dt>{metricLabel('mem')}</dt><dd>{fmtBytes(host.mem_total)}</dd></div>{/if}
         <div><dt>{t('servers.detail.facts.uptime')}</dt><dd>{fmtUptime(st?.uptime ?? (host.boot_time ? now - host.boot_time : 0))}</dd></div>
-        {#if view.version || view.update}<div class="wide"><dt>{t('servers.detail.facts.agentVersion')}</dt><dd><AgentVersion id={view.id} version={view.version} update={view.update} onchange={loadDetail} /></dd></div>{/if}
+        {#if view.version}<div><dt>{t('servers.detail.facts.agentVersion')}</dt><dd><AgentVersion id={view.id} version={view.version} update={view.update} onchange={loadDetail} /></dd></div>{/if}
         <div><dt>{t('servers.detail.facts.lastMetric')}</dt><dd title={view.metrics_at ? fmtDate(view.metrics_at) : ''}>{fmtRelative(view.metrics_at, now)}{view.interval ? t('servers.detail.facts.every', { n: view.interval }) : ''}</dd></div>
       </dl>
     </section>
@@ -727,7 +728,8 @@
       {#if detail}
         <AlertRulesEditor
           serverId={id}
-          rules={detail.alerts ?? []}
+          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'inode' || r.metric === 'zombies')))}
+          windows={isWindows}
           canEdit={session.canEdit}
           mounts={(detail.latest?.disks ?? []).map((d) => d.mount)}
           containers={(detail.latest?.containers ?? []).map((c) => c.name)}
@@ -1245,17 +1247,13 @@
   }
   .facts {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    grid-auto-flow: dense;
-    gap: 10px 22px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px 22px;
     margin: 0;
     font-size: 0.88rem;
   }
   .facts div {
     min-width: 0;
-  }
-  .facts .wide {
-    grid-column: span 2;
   }
   .facts dt {
     font-size: 0.7rem;

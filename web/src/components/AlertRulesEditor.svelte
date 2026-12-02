@@ -17,6 +17,7 @@
     canEdit,
     mounts = [],
     containers = [],
+    windows = false,
     onsaved,
   }: {
     serverId: number;
@@ -24,6 +25,7 @@
     canEdit: boolean;
     mounts?: string[]; // sunucudaki disk bölümleri (disk kuralının bölüm seçimi için)
     containers?: string[]; // sunucudaki konteyner adları (konteyner kuralının ad seçimi için)
+    windows?: boolean; // Windows sunucu: Linux'a özgü kurallar (inode, zombi) sunulmaz
     onsaved: (rules: AlertRule[]) => void;
   } = $props();
 
@@ -37,6 +39,7 @@
     active: boolean;
   }
 
+  const LINUX_ONLY: ServerMetric[] = ['inode', 'zombies'];
   let seq = 0;
   const toRows = (list: AlertRule[]): Row[] =>
     sortRules(list).map((r) => ({
@@ -93,7 +96,7 @@
   const containerOptions = $derived(['', ...new Set([...containers, ...rows.filter((r) => r.metric === 'container').map((r) => r.mount)].filter(Boolean))]);
   const freeContainer = $derived(containerOptions.find((m) => !used.has(ruleKey({ metric: 'container', mount: m }))));
   const free = $derived(
-    METRIC_ORDER.filter((m) =>
+    METRIC_ORDER.filter((m) => !(windows && LINUX_ONLY.includes(m))).filter((m) =>
       m === 'disk' ? freeMount !== undefined : m === 'container' ? freeContainer !== undefined : !used.has(ruleKey({ metric: m, mount: '' })),
     ),
   );

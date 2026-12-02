@@ -250,7 +250,7 @@
         ></textarea>
       </div>
       {#if keyError}<div class="alert error" id="lic-key-err" role="alert">{keyError}</div>{/if}
-      <div>
+      <div class="solo">
         <button class="btn primary" type="submit" disabled={!!busy} data-testid="license-activate">
           <Icon name="key" size={16} />
           {t('license.key.activate')}

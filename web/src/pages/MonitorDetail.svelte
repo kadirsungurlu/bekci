@@ -1092,6 +1092,10 @@
     .stats {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    /* Tek sayıda kart kalırsa sonuncusu satırı doldurur. */
+    .stats > .stat:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
   }
   @media (max-width: 640px) {
     .title {

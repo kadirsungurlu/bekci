@@ -472,6 +472,7 @@ export default {
     load: 'çekirdek başına',
     net: 'Mbit/sn',
     count: 'deneme',
+    procs: 'süreç',
   },
   fmt: {
     days: '{n} gün',
@@ -480,6 +481,7 @@ export default {
     gbit: '{v} Gbit/sn',
     mbit: '{v} Mbit/sn',
     count: '{n} deneme',
+    procs: '{n} süreç',
   },
   states: {
     online: 'Çevrimiçi',

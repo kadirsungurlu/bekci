@@ -193,7 +193,6 @@
           </div>
           <div class="meta">
             <span class="strat">{STRATEGY_LABELS[m.strategy]}</span>
-            <span class="sep">·</span>
             <span>{scheduleText(m)}</span>
           </div>
           <div class="meta">
@@ -318,9 +317,11 @@
   }
   .strat {
     font-weight: 600;
-  }
-  .sep {
-    color: var(--muted);
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--input);
+    border: 1px solid var(--border);
+    white-space: nowrap;
   }
   .mons {
     min-width: 0;

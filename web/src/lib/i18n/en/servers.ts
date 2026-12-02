@@ -473,6 +473,7 @@ export default {
     load: 'per core',
     net: 'Mbit/s',
     count: 'attempts',
+    procs: 'processes',
   },
   fmt: {
     days: '{n} days',
@@ -481,6 +482,7 @@ export default {
     gbit: '{v} Gbit/s',
     mbit: '{v} Mbit/s',
     count: '{n} attempts',
+    procs: '{n} processes',
   },
   states: {
     online: 'Online',

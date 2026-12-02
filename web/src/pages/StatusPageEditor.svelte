@@ -1102,10 +1102,6 @@
     {/if}
 
     <div class="actions">
-      {#if isEdit}
-        <button type="button" class="btn danger" onclick={remove}><Icon name="trash" size={15} /> {t('common.delete')}</button>
-        <div class="spacer"></div>
-      {/if}
       <a class="btn" href="#/status-pages">{t('common.cancel')}</a>
       <button class="btn primary" type="submit" disabled={saving}>
         {#if saving}<span class="spinner"></span>{/if}
@@ -1117,6 +1113,9 @@
   {#if page}
     <div class="ann">
       <Announcements pageId={page.id} />
+    </div>
+    <div class="danger-end">
+      <button type="button" class="btn danger" onclick={remove}><Icon name="trash" size={15} /> {t('common.delete')}</button>
     </div>
   {/if}
   </div>
@@ -1621,6 +1620,13 @@
     max-width: 900px;
     margin-top: 24px;
   }
+  .danger-end {
+    max-width: 900px;
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+  }
   .ann:empty {
     display: none;
   }
@@ -1685,6 +1691,9 @@
     }
     .spacer {
       display: none;
+    }
+    .ann {
+      margin-top: 8px;
     }
   }
 </style>

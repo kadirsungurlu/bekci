@@ -139,7 +139,7 @@
           </select>
           {#if emailChannels.length === 0}<span class="help">{t('settings.login.mailNoChannels')}</span>{/if}
         </div>
-        <div class="actions">
+        <div class="actions solo">
           <button class="btn primary" type="submit" disabled={mailBusy}>{#if mailBusy}<span class="spinner"></span>{/if}{t('common.save')}</button>
         </div>
       </div>
