@@ -154,6 +154,9 @@ func (s *Scheduler) Handle(raw json.RawMessage) {
 	}
 	s.items = fresh
 	if len(olaylar) > 0 {
+		for i := range olaylar { // zaman damgası goroutine'den önce (saat kaynağına eşzamanlı erişim yok)
+			olaylar[i].T = s.now().Unix()
+		}
 		s.kayitWG.Add(1)
 		go func() {
 			defer s.kayitWG.Done()
