@@ -100,6 +100,8 @@ docker compose pull
 docker compose up -d
 ```
 
+The PostgreSQL minor version in the TimescaleDB image must not be older than the one your current server runs (for example 18.7). An older minor version cannot open the data folder, or the conversion fails with `unrecognized parameter "pg_attver"`; pick a current image tag.
+
 The major version must match (18). Don't use this route from an older major version or from the Debian-based `postgres:18` image; the collation library difference can corrupt indexes. Use the dump route below instead.
 
 **Dump and restore:** dump the old server, start the new `db` service empty, restore, start Bekci:

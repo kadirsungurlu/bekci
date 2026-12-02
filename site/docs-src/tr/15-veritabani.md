@@ -100,6 +100,8 @@ docker compose pull
 docker compose up -d
 ```
 
+TimescaleDB imajındaki PostgreSQL alt sürümü, mevcut sunucununkinden (ör. 18.7) eski olmamalıdır. Daha eski bir alt sürüm veri klasörünü açamaz ya da dönüşümde `unrecognized parameter "pg_attver"` hatasıyla düşer; imajın güncel etiketini seçin.
+
 Ana sürüm aynı olmalıdır (18). Eski ana sürümde ya da Debian tabanlı `postgres:18` imajında bu yolu kullanmayın; dil sıralama kütüphanesi farkı dizinleri bozabilir. Bu durumda aşağıdaki döküm yolunu izleyin.
 
 **Döküm ve geri yükleme:** eski sunucudan döküm alın, yeni `db` servisini boş başlatın, geri yükleyin, Bekci'yi başlatın:
