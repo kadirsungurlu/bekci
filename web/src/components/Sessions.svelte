@@ -167,10 +167,10 @@
     column-gap: 6px;
     margin-top: 2px;
   }
-  .r2a,
   .r2b {
     white-space: nowrap;
   }
+
   .more {
     align-self: flex-start;
   }
