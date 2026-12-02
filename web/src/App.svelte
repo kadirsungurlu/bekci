@@ -448,7 +448,7 @@
     <main class="main">
       <div
         class="content"
-        class:wide={route.name === 'list' || route.name === 'servers' || route.name === 'page-edit' || route.name === 'page-new' || (route.name === 'pro' && !!proMenuItem(route.id)?.genis)}
+        class:wide={route.name === 'list' || route.name === 'servers' || route.name === 'incidents' || route.name === 'notifications' || route.name === 'pages' || route.name === 'maintenance' || route.name === 'page-edit' || route.name === 'page-new' || (route.name === 'pro' && !!proMenuItem(route.id)?.genis)}
         class:form-page={route.name === 'new' || route.name === 'edit' || route.name === 'maint-new' || route.name === 'maint-edit'}
       >
         {#if session.isAdmin}<UpdateBanner />{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '../components/EmptyState.svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { api, errorMessage, isServerIncident, type Incident, type Maintenance, type MonitorView } from '../lib/api';
   import { live } from '../lib/live.svelte';
@@ -641,17 +642,18 @@
           />
         {:else}
           <div class="noresult">
-            {t('monitors.noMatch')}
-            {#if search || filter !== 'all' || activeTag}
-              <button
-                class="linkbtn"
-                onclick={() => {
-                  search = '';
-                  filter = 'all';
-                  tagFilter = '';
-                }}>{t('monitors.list.clearFilter')}</button
-              >
-            {/if}
+            <EmptyState icon="search" text={t('monitors.noMatch')}>
+              {#if search || filter !== 'all' || activeTag}
+                <button
+                  class="btn sm"
+                  onclick={() => {
+                    search = '';
+                    filter = 'all';
+                    tagFilter = '';
+                  }}>{t('monitors.list.clearFilter')}</button
+                >
+              {/if}
+            </EmptyState>
           </div>
         {/each}
         {#if session.canEdit && selecting}
@@ -789,7 +791,7 @@
                 {@const srv = isServerIncident(inc.kind)}
                 <li>
                   <span class="mdot" class:down={!inc.resolved_at && !partial} class:pend={!inc.resolved_at && partial} aria-hidden="true"></span>
-                  <a class="mname" href="#/incidents/{inc.id}">{srv ? inc.server_name : manual ? inc.title : inc.monitor_name}</a>
+                  <a class="mname" href="#/incidents/{inc.id}">{srv ? inc.server_name || (inc.kind === 'mesh' ? t('incidents.kind.meshName') : '') : manual ? inc.title : inc.monitor_name}</a>
                   <span class="mval" class:c-down={!inc.resolved_at && !partial} class:c-pending={!inc.resolved_at && partial}>
                     {inc.resolved_at ? t('overview.side.lasted', { d: fmtDuration(inc.resolved_at - inc.started_at) }) : t('overview.side.ongoingFor', { d: fmtDuration(clock.now - inc.started_at) })}
                   </span>
@@ -962,8 +964,11 @@
     font-size: 0.76rem;
     color: var(--muted);
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
   }
   .mdot {
     width: 8px;

@@ -327,12 +327,9 @@ pre {
   border-color: var(--accent);
   color: var(--accent-contrast);
 }
-/* Pasif birincil düğme: soluk yeşil zeminde yazı okunur kalsın (koyu temada koyu yazı kayboluyordu). */
+/* Pasif birincil düğme: aynı stil, yalnız soluk (soluk çerçeveli ayrı bir stil değil). */
 .btn.primary:disabled {
-  opacity: 1;
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent-text);
+  opacity: 0.5;
 }
 .btn.danger {
   background: transparent;
@@ -1256,4 +1253,127 @@ input[type='search'].input::-webkit-search-decoration {
     min-width: 44px;
     min-height: 44px;
   }
+}
+
+/* Yatay kayan sekme şeridi (lib/tabscroll.ts): taşan kenarda solma maskesi */
+.tabscroll.fade-r {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+}
+.tabscroll.fade-l {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px);
+  mask-image: linear-gradient(90deg, transparent, #000 36px);
+}
+.tabscroll.fade-l.fade-r {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
+
+/* Form eylemleri, telefonda tek kural: birincil sağda ve geniş, ikincil solunda, silme en altta tam genişlik. */
+@media (max-width: 640px) {
+  form .actions.actions,
+  form .form-actions.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  form .actions.actions > .spacer,
+  form .form-actions.form-actions > .spacer {
+    display: none;
+  }
+  form .actions.actions > .btn.primary,
+  form .form-actions.form-actions > .btn.primary {
+    flex: 1 1 55%;
+  }
+  form .actions.actions > .btn:not(.primary):not(.danger),
+  form .form-actions.form-actions > .btn:not(.primary):not(.danger) {
+    flex: 0 1 auto;
+  }
+  form .actions.actions > .btn.danger,
+  form .form-actions.form-actions > .btn.danger {
+    order: 3;
+    flex: 1 1 100%;
+  }
+}
+
+/* Parçalı seçici telefonda tek satır: taşarsa yatay kayar (3 düzensiz satıra kırılmaz). */
+@media (max-width: 640px) {
+  .seg {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .seg::-webkit-scrollbar {
+    display: none;
+  }
+  .seg button {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
+/* Açılır kart (details.card): tarayıcı üçgeni yerine tasarlanmış başlık + ok */
+details.card > summary,
+details.acc > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  min-height: 28px;
+  font-weight: 600;
+}
+details.card > summary::-webkit-details-marker,
+details.acc > summary::-webkit-details-marker {
+  display: none;
+}
+details.card > summary::after,
+details.acc > summary::after {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 0.15s;
+}
+details.card[open] > summary::after,
+details.acc[open] > summary::after {
+  transform: rotate(180deg);
+}
+details.card > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* Tasarlanmış madde listesi: onay işaretli, iki sütun */
+ul.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px 20px;
+}
+ul.checklist li {
+  position: relative;
+  padding-left: 24px;
+  line-height: 1.4;
+  font-size: 0.92rem;
+}
+ul.checklist li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  background: var(--accent-text);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
 }

@@ -290,7 +290,7 @@
     <section class="card stack sent" data-testid="license-sent">
       <h2 class="card-title"><Icon name="shield" size={18} /> {t('license.sent.title')}</h2>
       <p class="nomargin">{t('license.sent.intro')}</p>
-      <ul>
+      <ul class="checklist">
         {#each sent as k (k)}<li>{tOr(`license.sent.${k}`, k)}</li>{/each}
       </ul>
       <p class="nomargin"><strong>{t('license.sent.never')}</strong></p>
@@ -363,9 +363,6 @@
     word-break: break-all;
   }
   .lease summary {
-    cursor: pointer;
-    min-height: 28px;
-    font-weight: 600;
     color: var(--text-2);
   }
   .lease form {
@@ -378,10 +375,6 @@
   }
   .sent :global(svg) {
     color: var(--accent-text);
-  }
-  .sent ul {
-    margin: 0;
-    padding-left: 20px;
   }
   @media (max-width: 640px) {
     dl {
