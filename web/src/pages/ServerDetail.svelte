@@ -38,6 +38,7 @@
   } from '../lib/format';
   import { t, tParts } from '../lib/i18n';
   import { guardUnsaved } from '../lib/forms';
+  import { tabscroll } from '../lib/tabscroll';
   import {
     STATE_LABELS,
     diskPct,
@@ -50,6 +51,7 @@
     serverTone,
     servers,
     swapPct,
+    thresholdless,
     usageLevel,
     fmtDays,
   } from '../lib/servers.svelte';
@@ -420,7 +422,7 @@
         {#each firingRules as r, i (r.id)}
           {#if i > 0}<br />{/if}
           {@const parts =
-            r.metric === 'offline'
+            thresholdless(r.metric)
               ? tParts('servers.detail.firingOffline')
               : tParts('servers.detail.firingOver', {
                   threshold: fmtMetric(r.metric, r.threshold),
@@ -433,7 +435,7 @@
     </div>
   {/if}
 
-  <div class="ptabs" role="tablist" aria-label={t('servers.inventory.pageTabs')}>
+  <div class="ptabs" use:tabscroll role="tablist" aria-label={t('servers.inventory.pageTabs')}>
     <button role="tab" aria-selected={pageTab === 'overview'} class:active={pageTab === 'overview'} onclick={() => (pageTab = 'overview')}>{t('servers.inventory.tabOverview')}</button>
     <button role="tab" aria-selected={pageTab === 'inventory'} class:active={pageTab === 'inventory'} onclick={() => (pageTab = 'inventory')}>{t('servers.inventory.title')}</button>
     <button role="tab" aria-selected={pageTab === 'security'} class:active={pageTab === 'security'} onclick={() => (pageTab = 'security')}>{t('servers.security.tab')}</button>
@@ -1154,10 +1156,22 @@
   }
   .lvl {
     width: auto;
-    min-width: 130px;
+    min-width: 150px;
     height: 32px;
-    padding: 0 8px;
+    padding: 0 34px 0 10px;
     font-size: 0.85rem;
+  }
+  @media (max-width: 640px) {
+    .bar .btn.primary {
+      flex: 1 1 55%;
+    }
+    .ch-row {
+      flex-wrap: wrap;
+    }
+    .ch-row .lvl {
+      flex: 1 1 100%;
+      height: 44px;
+    }
   }
   .lvl-help {
     margin: 8px 0 0;

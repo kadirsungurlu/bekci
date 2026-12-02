@@ -271,23 +271,23 @@
 </div>
 
 <div class="filters">
+  <div class="search">
+    <Icon name="search" size={15} />
+    <input
+      type="search"
+      class="input"
+      placeholder={t('incidents.filter.searchPlaceholder')}
+      aria-label={t('incidents.filter.search')}
+      bind:value={filters.q}
+      oninput={onSearch}
+    />
+  </div>
   <div class="seg" role="radiogroup" aria-label={t('incidents.filter.label')}>
     {#each FILTERS as f (f.k)}
       <button role="radio" aria-checked={kind === f.k} class:active={kind === f.k} onclick={() => setKind(f.k)}>{f.label()}</button>
     {/each}
   </div>
   <div class="tools">
-    <div class="search">
-      <Icon name="search" size={15} />
-      <input
-        type="search"
-        class="input"
-        placeholder={t('incidents.filter.searchPlaceholder')}
-        aria-label={t('incidents.filter.search')}
-        bind:value={filters.q}
-        oninput={onSearch}
-      />
-    </div>
     <button class="btn sm" class:active={showFilters || active} aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
       <Icon name="filter" size={14} /> {t('incidents.filter.more')}{#if active}<span class="fdot" aria-hidden="true"></span>{/if}
     </button>
@@ -365,7 +365,6 @@
   .filters {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 10px;
     flex-wrap: wrap;
     margin: -4px 0 14px;
@@ -420,6 +419,10 @@
     margin-left: auto;
   }
   @media (max-width: 720px) {
+    .filters {
+      flex-direction: column;
+      align-items: stretch;
+    }
     .tools,
     .page-head .new {
       margin-left: 0;

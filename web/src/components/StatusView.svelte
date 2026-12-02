@@ -1775,7 +1775,7 @@
     flex-direction: column;
     gap: 6px;
   }
-  .i-upd li {
+  .inc .i-upd li {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 8px;
@@ -1913,6 +1913,32 @@
     .no-inc {
       padding-left: 14px;
       padding-right: 14px;
+    }
+    /* Olay: başlık + rozet üst satırda, güncelleme metni tam genişlikte. */
+    .inc li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      column-gap: 10px;
+      row-gap: 6px;
+      align-items: start;
+    }
+    .inc .i-ic {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .inc .i-b {
+      display: contents;
+    }
+    .inc .i-b > * {
+      grid-column: 1 / -1;
+    }
+    .inc .i-b > .i-t {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .inc .i-badge {
+      grid-column: 3;
+      grid-row: 1;
     }
     .m-top {
       align-items: flex-start;
