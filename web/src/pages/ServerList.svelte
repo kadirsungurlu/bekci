@@ -454,6 +454,7 @@
     align-items: center;
     gap: 6px;
     padding: 4px 10px;
+    min-height: 32px;
     border-radius: 999px;
     border: 1px solid var(--border);
     background: transparent;
@@ -467,6 +468,12 @@
   .fl-item:hover,
   .fl-clear:hover {
     border-color: var(--text-2);
+  }
+  @media (max-width: 640px), (pointer: coarse) {
+    .fl-item,
+    .fl-clear {
+      min-height: 44px;
+    }
   }
   .fl-item.on {
     border-color: var(--pending);

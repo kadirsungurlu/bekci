@@ -1213,3 +1213,47 @@ input[type='search'].input::-webkit-search-decoration {
 @media (max-width: 900px) {
   #boot aside { display: none; }
 }
+
+/* Telefon / dokunmatik: düğmeler, parçalı seçici ve süzgeç çipleri en az 44 px (denetim 1.9.0). */
+@media (max-width: 640px), (pointer: coarse) {
+  .btn,
+  .btn.sm {
+    min-height: 44px;
+    height: auto;
+  }
+  .btn.icon,
+  .btn.sm.icon {
+    min-width: 44px;
+  }
+  .linkbtn.small,
+  .inc-link,
+  .foot-rss,
+  .back-link {
+    position: relative;
+  }
+  .linkbtn.small::after,
+  .inc-link::after,
+  .foot-rss::after {
+    content: '';
+    position: absolute;
+    inset: -12px -8px;
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  input.input:not([type='checkbox']):not([type='radio']),
+  select.input,
+  select.sm,
+  input.sm {
+    min-height: 44px;
+  }
+  summary {
+    min-height: 44px !important;
+    display: flex !important;
+    align-items: center;
+  }
+  button.clear {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

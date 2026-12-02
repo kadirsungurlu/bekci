@@ -83,9 +83,9 @@
     outline: 2px solid var(--accent);
     outline-offset: 1px;
   }
-  @media (pointer: coarse) {
+  @media (pointer: coarse), (max-width: 640px) {
     button {
-      height: 36px;
+      height: 44px;
       min-width: 44px;
     }
   }

@@ -54,10 +54,10 @@
     outline: 2px solid var(--accent);
     outline-offset: 1px;
   }
-  @media (pointer: coarse) {
+  @media (max-width: 640px), (pointer: coarse) {
     .theme-btn {
       width: 44px;
-      height: 36px;
+      height: 44px;
     }
   }
 </style>

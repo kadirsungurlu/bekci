@@ -830,6 +830,7 @@
       flex: 1;
     }
     .topbar .logo {
+      min-height: 44px;
       padding: 0 10px;
       font-size: 1.1rem;
     }

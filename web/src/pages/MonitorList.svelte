@@ -1613,4 +1613,9 @@
       padding: 0 12px;
     }
   }
+  @media (max-width: 640px), (pointer: coarse) {
+    .chip {
+      height: 44px;
+    }
+  }
 </style>
