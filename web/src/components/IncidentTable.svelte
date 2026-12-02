@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from './EmptyState.svelte';
   import { isProbeIncident, isServerIncident, type Incident } from '../lib/api';
   import { fmtDate, fmtDuration } from '../lib/format';
   import { navigate } from '../lib/router.svelte';
@@ -32,7 +33,7 @@
 </script>
 
 {#if incidents.length === 0}
-  <div class="none">{emptyText ?? t('incidents.table.empty')}</div>
+  <EmptyState icon="check-circle" text={emptyText ?? t('incidents.table.empty')} />
 {:else}
   <table class="table responsive" class:with-mon={showMonitor}>
     <thead>
@@ -112,12 +113,6 @@
 {/if}
 
 <style>
-  .none {
-    color: var(--muted);
-    padding: 18px 0 6px;
-    text-align: center;
-    font-size: 0.92rem;
-  }
   .mon a {
     color: var(--text);
     font-weight: 600;

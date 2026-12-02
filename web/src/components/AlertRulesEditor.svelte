@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from './EmptyState.svelte';
   // Sunucu uyarı kuralları: editör düzenler (tamamı tek PUT ile kaydedilir),
   // izleyici yalnızca okur. Tetiklenmiş kurallar vurgulanır.
   import { onMount, untrack } from 'svelte';
@@ -228,7 +229,7 @@
 
 {#if !canEdit}
   {#if rules.length === 0}
-    <p class="none">{t('alerts.none')}</p>
+    <EmptyState icon="bell" text={t('alerts.none')} />
   {:else}
     <ul class="ro">
       {#each sortRules(rules) as r (r.id)}
@@ -373,7 +374,7 @@
           </div>{/if}
       </div>
     {:else}
-      <p class="none">{t('alerts.empty')}</p>
+      <EmptyState icon="bell" text={t('alerts.empty')} />
     {/each}
   </div>
 
@@ -392,11 +393,6 @@
 {/if}
 
 <style>
-  .none {
-    color: var(--muted);
-    margin: 0 0 4px;
-    font-size: 0.9rem;
-  }
   .ro {
     list-style: none;
     margin: 0;
@@ -559,16 +555,55 @@
   @media (max-width: 640px) {
     .rule {
       grid-template-columns: minmax(0, 1fr);
+      padding: 12px;
+      gap: 10px;
+    }
+    .rl {
+      order: 1;
+      gap: 10px 8px;
+    }
+    .rl .msel,
+    .rl .msel.mount {
+      flex: 1 1 100%;
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+    }
+    .rl .num {
+      height: 44px;
     }
     .rr {
-      justify-content: flex-start;
+      order: 2;
       flex-wrap: wrap;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+    }
+    .rr .fire {
+      flex: 1 0 100%;
+      order: -1;
     }
     .rr .btn {
       margin-left: auto;
     }
-    .msel {
-      width: 176px;
+    .bar {
+      flex-wrap: wrap;
+    }
+    .bar .btn.primary {
+      flex: 1 1 55%;
+    }
+    .rdesc,
+    .rerr {
+      order: 3;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+    .reboot-note {
+      font-style: normal;
+      flex: 1 1 100%;
+    }
+    .warnbox {
+      margin-left: 0;
     }
     .sep {
       display: none;

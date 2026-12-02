@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '../components/EmptyState.svelte';
   import { onMount, tick } from 'svelte';
   import {
     api,
@@ -729,7 +730,7 @@
 
           {#if s.monitors.length === 0 && !s.tagId}
             <div class="g-empty muted small" class:drop-empty={drop?.kind === 'empty' && drop.si === si}>
-              {dragging?.kind === 'mon' ? t('pages.layout.dropEmpty') : t('pages.editor.groupEmpty')}
+              <EmptyState icon="layers" text={dragging?.kind === 'mon' ? t('pages.layout.dropEmpty') : t('pages.editor.groupEmpty')} />
             </div>
           {:else}
             <ol class="mons">

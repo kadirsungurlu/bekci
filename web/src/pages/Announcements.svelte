@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EmptyState from '../components/EmptyState.svelte';
   import { onMount } from 'svelte';
   import { api, errorMessage, type Announcement, type AnnouncementInput, type Severity, type StatusPage } from '../lib/api';
   import { clock, confirmDialog, toast } from '../lib/ui.svelte';
@@ -164,7 +165,7 @@
   {:else if loadError}
     <div class="alert error">{loadError}</div>
   {:else if list.length === 0}
-    <div class="none muted small">{t('pages.ann.empty')}</div>
+    <EmptyState icon="megaphone" text={t('pages.ann.empty')} />
   {:else}
     <ul class="anns">
       {#each sorted as a (a.id)}
