@@ -125,7 +125,12 @@ pg_bekle() {
 }
 app() { docker run -d --name bekci-duman-app --network bekci-duman-net -p 127.0.0.1:$PORT:8080 -v bekci-duman-appdata:/data \
 	-e "DATABASE_URL=postgres://postgres:$SIFRE@bekci-duman-pg:5432/postgres?sslmode=disable" "$IMAJ" >/dev/null; }
-pg postgres:18-alpine
+# Düz PG, 4. senaryoda aynı veri klasörünü açacak TimescaleDB imajıyla AYNI PostgreSQL alt sürümünde olmalı:
+# postgres:18-alpine daha yeni alt sürüme (18.7) geçince 18.6'lık Timescale imajı veri klasörünü açıp
+# create_hypertable'da 'unrecognized parameter pg_attver' ile düşüyordu (alt sürüm düşürmek desteklenmez).
+PGSURUM=$(docker run --rm --entrypoint postgres "$TS" --version | sed -n 's/.* \([0-9][0-9]*\.[0-9][0-9]*\)$/\1/p')
+[ -n "$PGSURUM" ] || hata "Timescale imajının PostgreSQL sürümü okunamadı"
+pg "postgres:$PGSURUM-alpine"
 pg_bekle
 app
 bekle
