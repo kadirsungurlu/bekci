@@ -37,6 +37,7 @@ type fixture struct {
 func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
+	sahipTestte(t)
 	d := t.TempDir()
 	f := &fixture{t: t, pub: pub, priv: priv, body: []byte(testBody),
 		p: Paths{Config: filepath.Join(d, "etc", "eklenti.json"), LogDir: filepath.Join(d, "log")}}
@@ -86,7 +87,9 @@ func (e *fakeExec) Run(_ context.Context, s Spec) Outcome {
 }
 
 func (f *fixture) sched(ex Executor) *Scheduler {
-	return &Scheduler{Paths: f.p, Exec: ex, Kayit: &DosyaKayit{Dir: f.p.LogDir}, Now: func() time.Time { return testNow }}
+	s := &Scheduler{Paths: f.p, Exec: ex, Kayit: &DosyaKayit{Dir: f.p.LogDir}, Now: func() time.Time { return testNow }}
+	f.t.Cleanup(s.kayitBekle) // TempDir silinmeden önce arka plan kaydı bitsin
+	return s
 }
 
 func (f *fixture) expectRed(it Item, code string) {

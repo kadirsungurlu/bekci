@@ -52,12 +52,13 @@ type sayac struct {
 // Scheduler panelin açtığı eklentileri aralıkla, sırayla (aynı anda tek birim)
 // çalıştırır; sonuçları sınırlı kuyrukta tutup panele toplu gönderir.
 type Scheduler struct {
-	Paths Paths
-	Exec  Executor // nil: platform uygun değil, her öğe RedPlatform
-	Kayit Kayitci  // nil: kayıt yok
-	Log   *slog.Logger
-	Now   func() time.Time
-	GOOS  string // test; boş = runtime.GOOS
+	kayitWG sync.WaitGroup // Handle'ın arka plan kayıt yazımı; testler bekler
+	Paths   Paths
+	Exec    Executor // nil: platform uygun değil, her öğe RedPlatform
+	Kayit   Kayitci  // nil: kayıt yok
+	Log     *slog.Logger
+	Now     func() time.Time
+	GOOS    string // test; boş = runtime.GOOS
 	// Container: ajan kapsayıcıda (Docker ajanı); YalnizSunucu türler reddedilir.
 	Container bool
 
@@ -153,7 +154,9 @@ func (s *Scheduler) Handle(raw json.RawMessage) {
 	}
 	s.items = fresh
 	if len(olaylar) > 0 {
+		s.kayitWG.Add(1)
 		go func() {
+			defer s.kayitWG.Done()
 			for _, o := range olaylar {
 				s.kaydet(o)
 			}
@@ -450,3 +453,6 @@ func trim(s string, n int) string {
 	}
 	return s
 }
+
+// kayitBekle arka plandaki kayıt yazımının bitmesini bekler (testler).
+func (s *Scheduler) kayitBekle() { s.kayitWG.Wait() }

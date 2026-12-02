@@ -41,3 +41,11 @@ func izinDenetle(dir, path string) error {
 	}
 	return nil
 }
+
+// SahipTestIcin yalnız testler içindir: kimlik.d sahibi olarak uid beklenir
+// (root olmayan CI kullanıcısı). Dönen işlev eski değeri geri yükler.
+func SahipTestIcin(uid uint32) (geri func()) {
+	eski := beklenenSahip
+	beklenenSahip = uid
+	return func() { beklenenSahip = eski }
+}

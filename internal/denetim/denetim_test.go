@@ -96,9 +96,7 @@ func TestHedefURLSoket(t *testing.T) {
 // kimlikKur test klasörü; sahip denetimi çalışan kullanıcıya göre yapılır.
 func kimlikKur(t *testing.T, mode os.FileMode, body string) string {
 	t.Helper()
-	old := beklenenSahip
-	beklenenSahip = uint32(os.Geteuid())
-	t.Cleanup(func() { beklenenSahip = old })
+	sahipTestte(t)
 	dir := filepath.Join(t.TempDir(), "kimlik.d")
 	if err := os.Mkdir(dir, 0o700); err != nil {
 		t.Fatal(err)
