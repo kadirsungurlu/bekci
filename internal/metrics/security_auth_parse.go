@@ -471,11 +471,13 @@ func parseLoginctlList(out string) []string {
 	return ids
 }
 
+// Sayısal sapma düzenleri önce gelir: "+03" gibi kısaltmayı MST düzeni, yerel saat
+// dilimi bilmiyorsa (CI: UTC) sapmayı yok sayarak "başarıyla" çözer.
 var loginctlTimeLayouts = []string{
-	"Mon 2006-01-02 15:04:05 MST",
 	"Mon 2006-01-02 15:04:05 -07",
 	"Mon 2006-01-02 15:04:05 -0700",
 	"Mon 2006-01-02 15:04:05 -07:00",
+	"Mon 2006-01-02 15:04:05 MST",
 }
 
 // parseLoginctlShow `loginctl show-session -p ...` Anahtar=Değer çıktısı;
