@@ -284,9 +284,9 @@ struct MonitorDetailView: View {
     private func stats(_ d: MonitorDetail) -> some View {
         let med = median(raw) ?? d.avgPing24h
         return HStack(alignment: .top, spacing: 8) {
-            stat(StatusV2Format.pct(d.uptime24h), L("range.24h"))
-            stat(StatusV2Format.pct(d.uptime7d), L("range.7d"))
-            stat(StatusV2Format.pct(d.uptime30d), L("range.30d"))
+            stat(Fmt.pct(d.uptime24h), L("range.24h"))
+            stat(Fmt.pct(d.uptime7d), L("range.7d"))
+            stat(Fmt.pct(d.uptime30d), L("range.30d"))
             stat(med.map { ResponseChart.msLabel($0) } ?? "-", L("monitor.median"))
         }
     }
