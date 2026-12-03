@@ -505,6 +505,10 @@ export interface MobileDevice {
   locale: string;
   role: string;
   push: boolean;
+  /** Kayıtlı yönetim izni (panelde mobil yönetim kapalıysa etkin değildir). */
+  manage: boolean;
+  /** Etkin erişim düzeyi. */
+  access: "watch" | "respond" | "manage";
   created_at: number;
   last_used_at: number;
   expires_at: number;
@@ -1030,6 +1034,7 @@ export interface AppSettings {
   agent_auto_update?: boolean;
   /** Yeni Bekci sürümü denetimi (varsayılan açık). */
   update_check?: boolean;
+  mobile_manage?: boolean;
   /** Mesh (kontrol noktaları arası ping) açık mı; yoksa/null açık. */
   mesh_enabled?: boolean | null;
   /** Mesh ping aralığı (sn, 1-60; 0 = varsayılan 5). */
@@ -2660,6 +2665,8 @@ export const api = {
     del<{ ok: boolean }>(`/api/auth/sessions/${id}`),
   mobileDevices: (all = false) =>
     get<MobileDevice[]>(`/api/mobile/devices${all ? "?all=1" : ""}`),
+  setMobileManage: (id: number, on: boolean) =>
+    put<MobileDevice>(`/api/mobile/devices/${id}/manage`, { on }),
   revokeMobileDevice: (id: number) =>
     del<{ ok: boolean }>(`/api/mobile/devices/${id}`),
   revokeOtherSessions: () => del<{ revoked: number }>("/api/auth/sessions"),

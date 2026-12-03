@@ -65,6 +65,9 @@ export default {
     userAgentHelp:
       'Website checks are sent with this value, and every check location uses the same one. If your site is behind Cloudflare or another firewall, allow requests whose User-Agent contains "Bekci" instead of adding IP addresses one by one. Leave empty for the default; a custom User-Agent header on a monitor takes precedence.',
     agentAutoUpdate: 'Update agents automatically',
+    mobileManage: 'Allow management from mobile',
+    mobileManageHelp:
+      'When on, users can grant management access to their devices in the mobile app: editing monitors, incidents, maintenance, tags and users (panel roles still apply). When off, every device is limited to acknowledging, snoozing and maintenance.',
     updateCheck: 'Check for new versions',
     updateCheckHelp:
       'Every 6 hours the panel looks at the Bekci releases on GitHub and tells admins at the top of the panel when a new version is out. When off, no request leaves the server (the UPDATE_CHECK=off environment variable also turns it off).',

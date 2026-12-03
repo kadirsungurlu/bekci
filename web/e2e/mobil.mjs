@@ -50,7 +50,7 @@ try {
   const bad = await k.request.post(BASE + '/api/mobile/login', { data: { username: USER, password: 'yanlis-parola' } });
   if (bad.status() !== 401) fail('yanlış parola: ' + bad.status());
   const ok = await k.request.post(BASE + '/api/mobile/login', {
-    data: { username: USER, password: PASS, device_name: DEV, platform: 'ios', app_version: '1.0.0', locale: 'tr' },
+    data: { username: USER, password: PASS, device_name: DEV, platform: 'ios', app_version: '1.0.0', locale: 'tr', access: 'manage' },
   });
   if (ok.status() !== 200) fail('mobil giriş: ' + ok.status());
   const { token } = await ok.json();
@@ -63,7 +63,12 @@ try {
   for (const key of ['summary', 'open_incidents', 'problem_monitors', 'problem_servers', 'maintenance']) {
     if (!(key in hb)) fail('home alanı yok: ' + key);
   }
-  for (const u of ['/api/users', '/api/settings', '/api/api-keys', '/api/audit', '/api/export']) {
+  // Yönetim düzeyi: yönetim uçları açık (rol yönetici), panelde kalanlar 403 mobile_scope.
+  for (const u of ['/api/users', '/api/settings', '/api/audit']) {
+    const r = await k.request.get(BASE + u, { headers: bearer });
+    if (r.status() !== 200) fail(`${u}: ${r.status()} (yönetim düzeyinde 200 beklenirdi)`);
+  }
+  for (const u of ['/api/api-keys', '/api/export']) {
     const r = await k.request.get(BASE + u, { headers: bearer });
     if (r.status() !== 403 || (await r.json()).code !== 'mobile_scope') fail(`${u}: ${r.status()} (403 mobile_scope beklenirdi)`);
   }
@@ -74,6 +79,8 @@ try {
   await row.waitFor();
   const text = await row.textContent();
   if (text.includes(token)) fail('belirteç listede göründü');
+  const lvl = row.getByTestId('mobile-access');
+  if (!/Yönetim|Manage/.test(await lvl.textContent())) fail('düzey sütunu: ' + (await lvl.textContent()));
   await shot(page, 'liste-1920');
 
   const audit = await (await rq.get(BASE + '/api/audit?limit=20')).json();
@@ -90,7 +97,17 @@ try {
   const btn = row.locator('button.icon');
   const box = await btn.boundingBox();
   if (!box || box.width < 44 || box.height < 44) fail('iptal düğmesi küçük: ' + JSON.stringify(box));
+  const mb = await row.getByTestId('mobile-manage-off').boundingBox();
+  if (!mb || mb.height < 44) fail('yönetimi kapat düğmesi küçük: ' + JSON.stringify(mb));
   await shot(page, 'liste-390');
+
+  // Yönetimi kapat: arayüzden; düzey Müdahale, yönetim ucu 403 mobile_manage_off.
+  await row.getByTestId('mobile-manage-off').click();
+  await page.locator('.box button').last().click();
+  await row.getByTestId('mobile-manage-off').waitFor({ state: 'detached' });
+  if (!/Müdahale|Respond/.test(await lvl.textContent())) fail('kapatma sonrası düzey: ' + (await lvl.textContent()));
+  const off = await k.request.get(BASE + '/api/users', { headers: bearer });
+  if (off.status() !== 403 || (await off.json()).code !== 'mobile_manage_off') fail('kapatma sonrası /api/users: ' + off.status());
 
   // İptal: arayüzden; sonra belirteç 401, satır kaybolur.
   await btn.click();

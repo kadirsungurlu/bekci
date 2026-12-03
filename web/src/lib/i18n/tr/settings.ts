@@ -62,6 +62,9 @@ export default {
     userAgent: 'Kontrol isteklerinin User-Agent\'ı',
     userAgentHelp:
       'Web sitesi kontrolleri bu değerle gider; tüm kontrol noktaları da aynısını kullanır. Siteniz Cloudflare veya başka bir güvenlik duvarı arkasındaysa, IP adreslerini tek tek eklemek yerine User-Agent\'ında "Bekci" geçen isteklere izin verebilirsiniz. Boş bırakırsanız varsayılan kullanılır; monitörde özel User-Agent başlığı varsa o geçerlidir.',
+    mobileManage: 'Mobil yönetime izin ver',
+    mobileManageHelp:
+      'Açıkken kullanıcılar mobil uygulamada cihazlarına yönetim izni verebilir: izleyici, olay, bakım, etiket ve kullanıcı düzenleme gibi işler (panel rolleri yine geçerlidir). Kapalıyken bütün cihazlar en çok onaylama, erteleme ve bakım düzeyinde çalışır.',
     updateCheck: 'Yeni sürümleri denetle',
     updateCheckHelp:
       "Panel 6 saatte bir GitHub'daki Bekci sürümlerine bakar ve yeni sürüm çıkınca yöneticilere panelin üstünde bildirir. Kapalıyken dışarıya hiç istek gitmez (UPDATE_CHECK=off ortam değişkeni de kapatır).",

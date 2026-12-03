@@ -21,6 +21,7 @@
   let defaultUA = $state('');
   let agentAuto = $state(true);
   let updateCheck = $state(true);
+  let mobileManage = $state(true);
   // Saklama (gün; 0 = süresiz).
   let incidentDays = $state<number | null>(365);
   let captureDays = $state<number | null>(90);
@@ -55,6 +56,7 @@
     localName = s.local_location_name ?? '';
     agentAuto = s.agent_auto_update ?? true;
     updateCheck = s.update_check ?? true;
+    mobileManage = s.mobile_manage ?? true;
     incidentDays = s.retention_incident_days ?? 365;
     captureDays = s.retention_capture_days ?? 90;
     auditDays = s.retention_audit_days ?? 365;
@@ -77,6 +79,7 @@
       localName: localName.trim(),
       agentAuto,
       updateCheck,
+      mobileManage,
       incidentDays,
       captureDays,
       auditDays,
@@ -156,6 +159,7 @@
         local_location_name: ln,
         agent_auto_update: agentAuto,
         update_check: updateCheck,
+        mobile_manage: mobileManage,
         retention_incident_days: incidentDays!,
         retention_capture_days: captureDays!,
         retention_audit_days: auditDays!,
@@ -285,6 +289,13 @@
         <span>
           {t('settings.general.updateCheck')}
           <small>{t('settings.general.updateCheckHelp')}</small>
+        </span>
+      </label>
+      <label class="check">
+        <input type="checkbox" bind:checked={mobileManage} data-testid="mobile-manage" />
+        <span>
+          {t('settings.general.mobileManage')}
+          <small>{t('settings.general.mobileManageHelp')}</small>
         </span>
       </label>
       {#if stError}<div class="alert error" role="alert">{stError}</div>{/if}

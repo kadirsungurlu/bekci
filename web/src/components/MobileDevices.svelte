@@ -30,6 +30,25 @@
   const shown = $derived(showAll ? list : list.slice(0, LIMIT));
   const mineId = $derived(session.user?.id);
 
+  async function manageOff(d: MobileDevice) {
+    const ok = await confirmDialog({
+      title: t('account.mobile.manageOffTitle'),
+      message: t('account.mobile.manageOffText', { name: d.name }),
+      confirmText: t('account.mobile.manageOff'),
+    });
+    if (!ok) return;
+    busy = true;
+    try {
+      const nd = await api.setMobileManage(d.id, false);
+      list = list.map((x) => (x.id === d.id ? { ...nd, current: x.current } : x));
+      toast.success(t('account.mobile.manageOffDone'));
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      busy = false;
+    }
+  }
+
   async function revoke(d: MobileDevice) {
     const ok = await confirmDialog({
       title: t('account.mobile.revokeTitle'),
@@ -69,7 +88,8 @@
             <div class="row1">
               <span class="dev">{d.name}</span>
               {#if d.current}<span class="badge up">{t('account.mobile.current')}</span>{/if}
-              {#if d.role === 'viewer'}<span class="badge">{t('account.mobile.readOnly')}</span>{/if}
+              <span class="badge" class:accent={d.access === 'manage'} title={t('account.mobile.accessLabel')} data-testid="mobile-access">{t(`account.mobile.access.${d.access ?? (d.role === 'viewer' ? 'watch' : 'respond')}`)}</span>
+              {#if d.manage && d.access !== 'manage'}<span class="muted small" role="img" title={t('account.mobile.managePanelOff')} aria-label={t('account.mobile.managePanelOff')}><Icon name="info" size={13} /></span>{/if}
               {#if d.push}<span class="badge">{t('account.mobile.push')}</span>{/if}
             </div>
             <div class="row2 muted small">
@@ -79,6 +99,9 @@
               <span>{t('account.mobile.connected', { when: fmtRelative(d.created_at, clock.now) })}</span>
             </div>
           </div>
+          {#if d.manage}
+            <button type="button" class="btn sm manage-off" onclick={() => manageOff(d)} disabled={busy} data-testid="mobile-manage-off">{t('account.mobile.manageOff')}</button>
+          {/if}
           {#if !d.current}
             <button type="button" class="btn ghost icon sm" aria-label={t('account.mobile.revoke')} title={t('account.mobile.revoke')} onclick={() => revoke(d)} disabled={busy}>
               <Icon name="logout" size={15} />
@@ -155,6 +178,21 @@
     width: 44px;
     height: 44px;
     margin: -8px -6px -8px 0;
+  }
+  .list li > .manage-off {
+    flex: none;
+  }
+  @media (max-width: 640px) {
+    .list li {
+      flex-wrap: wrap;
+    }
+    .info {
+      flex-basis: calc(100% - 100px);
+    }
+    .list li > .manage-off {
+      order: 3;
+      margin-left: 28px;
+    }
   }
   .more {
     align-self: flex-start;
