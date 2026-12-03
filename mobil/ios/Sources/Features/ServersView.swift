@@ -41,12 +41,9 @@ struct ServersView: View {
             StatusMark(tone: tone(s))
             VStack(alignment: .leading, spacing: 3) {
                 Text(s.name).font(.body.weight(.semibold)).lineLimit(1)
-                Text(subtitle(s)).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                Text(subtitle(s)).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer(minLength: 8)
-            if !s.isOffline {
-                ResourceBar(cpu: s.latest?.cpu, mem: s.latest?.memPct, disk: s.latest?.diskPct)
-            }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
@@ -54,8 +51,8 @@ struct ServersView: View {
 
     private func subtitle(_ s: ServerItem) -> String {
         if s.isOffline { return L("server.offline") }
-        if s.hasWarning { return s.firingList.joined(separator: ", ") }
-        return L("server.cpuMem", Fmt.percent(s.latest?.cpu), Fmt.percent(s.latest?.memPct))
+        if s.hasWarning { return s.firingText }
+        return L("server.cpuMemDisk", Fmt.percent(s.latest?.cpu), Fmt.percent(s.latest?.memPct), Fmt.percent(s.latest?.diskPct))
     }
 }
 
@@ -82,7 +79,7 @@ struct ServerDetailView: View {
                                 .font(.subheadline).foregroundStyle(.secondary)
                         }
                         if !s.firingList.isEmpty {
-                            Text(s.firingList.joined(separator: ", ")).font(.body).foregroundStyle(Theme.degraded)
+                            Text(s.firingText).font(.body).foregroundStyle(Theme.degraded)
                         }
                     }
                     if let l = s.latest {

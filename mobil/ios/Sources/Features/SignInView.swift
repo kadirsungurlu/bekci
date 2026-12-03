@@ -17,10 +17,8 @@ struct SignInView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Image(systemName: "dot.circle.and.hand.point.up.left.fill")
-                        .font(.system(size: 34))
-                        .foregroundStyle(Theme.ok)
-                        .accessibilityHidden(true)
+                    BrandMark(color: Theme.ok)
+                        .frame(height: 40)
                     Text(L("signin.title")).font(.largeTitle.weight(.bold))
                     Text(L("signin.subtitle")).font(.body).foregroundStyle(.secondary)
                 }

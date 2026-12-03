@@ -61,7 +61,9 @@ struct TriangleShape: Shape {
 /// Renk körlüğüne dayanıklı işaret: kare = kesinti, üçgen = uyarı, eşkenar dörtgen = bakım, daire = sorunsuz.
 struct StatusMark: View {
     var tone: Tone
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 11
+    var scale: CGFloat = 1
+    @ScaledMetric(relativeTo: .body) private var base: CGFloat = 11
+    private var size: CGFloat { base * scale }
 
     var body: some View {
         Group {
@@ -81,66 +83,52 @@ struct StatusMark: View {
     }
 }
 
-/// Son 24 saat: 48 dilimli ince şerit. Kırmızı dilim = o yarım saatte kesinti.
+/// Son 24 saat: soluk ince bir çizgi; yalnız kesinti dilimleri renkli ve biraz kalın.
+/// Bitişik kesinti dilimleri tek parça çizilir, ayrık kutucuk yok.
 struct StripView: View {
     var buckets: [Bool?]
     var body: some View {
         Canvas { ctx, size in
             let n = buckets.count
             guard n > 0 else { return }
-            let gap: CGFloat = 1.5
-            let w = (size.width - gap * CGFloat(n - 1)) / CGFloat(n)
-            for (i, b) in buckets.enumerated() {
-                let x = CGFloat(i) * (w + gap)
-                let rect = CGRect(x: x, y: 0, width: max(w, 1), height: size.height)
-                switch b {
-                case .some(true):
-                    ctx.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(Theme.down))
-                case .some(false):
-                    ctx.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(Color.secondary.opacity(0.28)))
-                case .none:
-                    ctx.fill(Path(roundedRect: CGRect(x: x, y: size.height / 2 - 0.5, width: max(w, 1), height: 1), cornerRadius: 0.5), with: .color(Color.secondary.opacity(0.18)))
-                }
+            let slot = size.width / CGFloat(n)
+            let midY = size.height / 2
+            ctx.fill(Path(roundedRect: CGRect(x: 0, y: midY - 1, width: size.width, height: 2), cornerRadius: 1),
+                     with: .color(Color.secondary.opacity(0.22)))
+            var i = 0
+            while i < n {
+                guard buckets[i] == true else { i += 1; continue }
+                var j = i
+                while j + 1 < n && buckets[j + 1] == true { j += 1 }
+                let rect = CGRect(x: CGFloat(i) * slot, y: midY - 3, width: max(CGFloat(j - i + 1) * slot, 4), height: 6)
+                ctx.fill(Path(roundedRect: rect.intersection(CGRect(origin: .zero, size: size)), cornerRadius: 3), with: .color(Theme.down))
+                i = j + 1
             }
         }
-        .frame(height: 14)
+        .frame(height: 10)
         .accessibilityElement()
         .accessibilityLabel(L("strip.label"))
         .accessibilityValue(L("strip.value", buckets.filter { $0 == true }.count))
     }
 }
 
-/// Sunucu satırı: CPU, bellek ve disk için üç ince parça.
-struct ResourceBar: View {
-    var cpu: Double?
-    var mem: Double?
-    var disk: Double?
-
+/// Marka işareti K/> (kadir/sungurlu, /root/claude-proje/marka isaret-tek-renk.svg), tek renk.
+struct BrandMark: View {
+    var color: Color
     var body: some View {
-        HStack(spacing: 3) {
-            seg(cpu)
-            seg(mem)
-            seg(disk)
+        Canvas { ctx, size in
+            // Kaynak görünüm kutusu: x 16...176, y 14...106 (160 x 92).
+            let sx = size.width / 160, sy = size.height / 92
+            func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: (x - 16) * sx, y: (y - 14) * sy) }
+            var path = Path()
+            path.move(to: pt(22, 20)); path.addLine(to: pt(22, 100))
+            path.move(to: pt(66, 20)); path.addLine(to: pt(30, 60)); path.addLine(to: pt(66, 100))
+            path.move(to: pt(136, 20)); path.addLine(to: pt(170, 60)); path.addLine(to: pt(136, 100))
+            path.move(to: pt(90, 100)); path.addLine(to: pt(114, 20))
+            ctx.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 12 * sx, lineCap: .round, lineJoin: .round))
         }
-        .frame(width: 66, height: 5)
-        .accessibilityElement()
-        .accessibilityLabel(L("bar.label"))
-        .accessibilityValue(L("bar.value", pct(cpu), pct(mem), pct(disk)))
-    }
-
-    private func pct(_ v: Double?) -> String { v == nil ? "-" : Fmt.percent(v) }
-
-    private func seg(_ v: Double?) -> some View {
-        GeometryReader { g in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Theme.quiet)
-                if let v {
-                    Capsule()
-                        .fill((v >= 90) ? Theme.degraded : Color.secondary)
-                        .frame(width: max(2, g.size.width * min(max(v, 0), 100) / 100))
-                }
-            }
-        }
+        .aspectRatio(160.0 / 92.0, contentMode: .fit)
+        .accessibilityHidden(true)
     }
 }
 

@@ -13,7 +13,10 @@ struct StatusView: View {
                         header(sentence)
                         if !home.problemMonitors.isEmpty { monitorsSection(home) }
                         if !home.problemServers.isEmpty { serversSection(home) }
+                        if sentence.severity == .calm { lastIncident }
+                        else { othersLine(home) }
                         if !home.maintenance.isEmpty { maintenanceSection(home) }
+                        if sentence.severity == .calm { journal }
                         if state.canAct { maintenanceButton }
                         footer(home)
                     } else if state.loadFailed {
@@ -42,11 +45,8 @@ struct StatusView: View {
     @ViewBuilder
     private func header(_ s: StatusSentence) -> some View {
         let tone: Tone = s.severity == .down ? .down : (s.severity == .degraded ? .degraded : .ok)
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
-                StatusMark(tone: tone)
-                Text(label(for: s.severity)).font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
-            }
+        HStack(alignment: .top, spacing: 12) {
+            StatusMark(tone: tone, scale: 1.45).padding(.top, 15)
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(Array(s.lines.enumerated()), id: \.offset) { _, line in
                     Text(text(for: line))
@@ -59,14 +59,6 @@ struct StatusView: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-        }
-    }
-
-    private func label(for sev: StatusSentence.Severity) -> String {
-        switch sev {
-        case .down: return L("status.down")
-        case .degraded: return L("status.degraded")
-        case .calm: return L("status.calm")
         }
     }
 
@@ -134,7 +126,7 @@ struct StatusView: View {
                     StatusMark(tone: s.state == "offline" ? .down : .degraded)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(s.name).font(.body.weight(.semibold))
-                        Text(serverReason(s)).font(.footnote).foregroundStyle(.secondary)
+                        Text(serverReason(s)).font(.subheadline).foregroundStyle(.secondary)
                     }
                     Spacer()
                 }
@@ -146,6 +138,7 @@ struct StatusView: View {
 
     private func serverReason(_ s: ProblemServer) -> String {
         if s.state == "offline" || s.state == "unavailable" { return L("server.offline") }
+        if let full = state.servers.first(where: { $0.id == s.id }), !full.firingList.isEmpty { return full.firingText }
         return (s.firing ?? []).joined(separator: ", ")
     }
 
@@ -171,6 +164,57 @@ struct StatusView: View {
                 .padding(.horizontal, 14)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
+        }
+    }
+
+    // MARK: Sorunsuz ekran
+
+    @ViewBuilder
+    private var lastIncident: some View {
+        if let last = state.incidents.filter({ !$0.isOpen }).max(by: { $0.resolvedAt < $1.resolvedAt }) {
+            Text(L("last.event", Fmt.relative(last.resolvedAt, now: state.now)))
+                .font(.subheadline).foregroundStyle(.secondary)
+                .padding(.top, -12)
+        }
+    }
+
+    private var recent: [Incident] {
+        let from = state.now - 24 * 3600
+        return Array(state.incidents.filter { $0.startedAt >= from }.sorted { $0.startedAt > $1.startedAt }.prefix(5))
+    }
+
+    @ViewBuilder
+    private var journal: some View {
+        if !recent.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionTitle(L("journal.title"))
+                ForEach(recent) { inc in
+                    HStack(alignment: .firstTextBaseline, spacing: 14) {
+                        Text(Fmt.time(inc.startedAt)).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                            .frame(minWidth: 52, alignment: .leading)
+                        Text(journalText(inc)).font(.body).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
+    private func journalText(_ inc: Incident) -> String {
+        if inc.kind == "monitor" {
+            return inc.isOpen ? L("journal.monitorOpen", inc.displayName)
+                : L("journal.monitor", inc.displayName, Fmt.duration(inc.duration(now: state.now)))
+        }
+        if let c = inc.cause, !c.isEmpty { return "\(inc.displayName) \(c)" }
+        return inc.displayName
+    }
+
+    /// Sorunlu ekranın altında tek satır: kalan izleyiciler.
+    @ViewBuilder
+    private func othersLine(_ home: Home) -> some View {
+        let n = max(0, home.summary.up)
+        if n > 0 {
+            Text(n == 1 ? L("others.one") : L("others", n)).font(.subheadline).foregroundStyle(.secondary)
         }
     }
 

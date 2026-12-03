@@ -124,7 +124,7 @@ struct IncidentDetailView: View {
                         if let m = d.monitor, let t = m.target, !t.isEmpty {
                             VStack(alignment: .leading, spacing: 4) {
                                 SectionTitle(L("detail.target"))
-                                Text(t).font(.body.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
+                                Text(t).font(.body).foregroundStyle(.secondary).textSelection(.enabled)
                             }
                         }
                         if let locs = d.locations, !locs.isEmpty {

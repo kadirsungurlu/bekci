@@ -29,6 +29,7 @@ final class DemoAPI: PanelAPI {
             inc.append(make(103, "server_alert", server: (3, "CP Server"), start: n - 5 * 3600, end: 0, cause: "disk %91"))
         }
         inc.append(make(98, "monitor", monitor: (1, "bekci.app"), start: n - 9 * 3600, end: n - 9 * 3600 + 120, cause: "Bağlantı reddedildi"))
+        inc.append(make(97, "server_alert", server: (3, "CP Server"), start: n - 14 * 3600, end: n - 13 * 3600, cause: "disk %91"))
         inc.append(make(95, "monitor", monitor: (5, "mail.kadir.app"), start: n - 30 * 3600, end: n - 30 * 3600 + 14 * 60, cause: "SMTP 421"))
         inc.append(make(90, "server_alert", server: (4, "Coolify node2"), start: n - 2 * 86400 - 3600, end: n - 2 * 86400, cause: "bellek %95"))
         inc.append(make(84, "monitor", monitor: (7, "panel.kadir.app"), start: n - 5 * 86400, end: n - 5 * 86400 + 600, cause: "HTTP 503"))
@@ -36,6 +37,7 @@ final class DemoAPI: PanelAPI {
 
         func srv(_ id: Int, _ name: String, state: String = "online", seen: Int = 20, cpu: Double, mem: Double, disk: Double, firing: [String] = []) -> ServerItem {
             ServerItem(id: id, name: name, active: true, state: state, lastSeenAt: n - seen, firing: firing,
+                       firingDetail: firing.contains("disk") ? [FiringAlert(metric: "disk", value: disk, threshold: 90)] : nil,
                        latest: ServerStats(cpu: cpu, load1: cpu / 40, memTotal: 8_000_000_000, memUsed: 8_000_000_000 * mem / 100,
                                            swapTotal: 0, swapUsed: 0, uptime: 86400 * 41,
                                            disks: [DiskInfo(mount: "/", total: 100_000_000_000, used: 100_000_000_000 * disk / 100)]),

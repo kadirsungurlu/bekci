@@ -215,6 +215,13 @@ struct ServerSecurity: Decodable, Equatable {
     var avOk: Int?
 }
 
+/// Tetiklenen uyarının ölçülen değeri ve eşiği (panel `firing_detail` verirse); yoksa son ölçüm kullanılır.
+struct FiringAlert: Decodable, Equatable {
+    var metric: String
+    var value: Double?
+    var threshold: Double?
+}
+
 struct ServerItem: Decodable, Equatable, Identifiable {
     var id: Int
     var name: String
@@ -222,6 +229,7 @@ struct ServerItem: Decodable, Equatable, Identifiable {
     var state: String
     var lastSeenAt: Int?
     var firing: [String]?
+    var firingDetail: [FiringAlert]?
     var latest: ServerStats?
     var host: ServerHost?
     var security: ServerSecurity?
@@ -230,6 +238,26 @@ struct ServerItem: Decodable, Equatable, Identifiable {
     var tempMax: Double?
 
     var firingList: [String] { firing ?? [] }
+
+    /// "Disk %91, eşik %90". Eşik bilinmiyorsa yalnız değer; değer de yoksa uyarının adı.
+    var firingText: String {
+        firingList.map { name in
+            let label = NSLocalizedString("metric." + name, comment: "") == "metric." + name ? name : L("metric." + name)
+            let d = firingDetail?.first { $0.metric == name }
+            var value = d?.value
+            if value == nil {
+                switch name {
+                case "cpu": value = latest?.cpu
+                case "memory": value = latest?.memPct
+                case "disk": value = latest?.diskPct
+                default: break
+                }
+            }
+            guard let v = value else { return label }
+            if let t = d?.threshold { return L("alert.valueThreshold", label, Int(v.rounded()), Int(t.rounded())) }
+            return L("alert.value", label, Int(v.rounded()))
+        }.joined(separator: ", ")
+    }
     /// Çevrimdışı sunucu kesinti, uyarısı olan sunucu uyarı sayılır.
     var isOffline: Bool { state == "offline" || state == "unavailable" }
     var hasWarning: Bool { !firingList.isEmpty }
