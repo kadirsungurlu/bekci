@@ -42,7 +42,7 @@ For Linux servers with Docker. The command spans several lines and starts with `
 The command:
 
 - Creates `/etc/uptime-agent.env` readable only by root (mode 600) and writes the token into it. The token never appears on any command line (in `ps` output).
-- Starts a container named `uptime-agent`. The container sees the server's disks and `/proc`, `/sys` information **read-only**, all Linux capabilities are dropped and memory is limited to 256 MB.
+- Starts a container named `uptime-agent`. The container sees the server's disks and `/proc`, `/sys` information **read-only**, all Linux capabilities are dropped (only `SYS_CHROOT` is kept for the Security tab, see [Docker agent](#security-docker)) and memory is limited to 256 MB.
 - Downloads the program once, verifies it against the **SHA-256** digest in the command and keeps it in the `uptime-agent-bin` volume.
 
 > [!CHECK]
@@ -294,7 +294,13 @@ On Windows the agent service is installed as LocalSystem, which is required to r
 
 ### Docker agent {#security-docker}
 
-An agent inside a container cannot run the host's package manager, journal or firewall tools. So an agent installed with Docker does not send updates, failed logins, sessions or the firewall; the tab shows an "agent runs in a container" note for those sections. If the host root file system is mounted with `HOST_ROOT`, only the reboot marker (`/run/reboot-required`) is read. For the full Security tab, install the agent with the **Direct (systemd)** method.
+An agent installed with Docker sees the server's root directory mounted read-only (`-v /:/host:ro,rslave -e HOST_ROOT=/host`) and runs the server's **own** tools on that root with `chroot`: the package manager (apt, dnf), `journalctl`, `firewall-cmd`, `systemctl`. Updates, SSH logins, open sessions, the firewall and the reboot requirement are therefore collected just like with a direct install; the inventory also lists stopped and failed services. Because the root is read-only nothing changes on the server: the package manager's log and lock files go to the container's temporary directory, and queries use the local package cache (no network access).
+
+The container gets a single capability for this: `--cap-add SYS_CHROOT` (every other capability is dropped with `--cap-drop ALL`, `no-new-privileges` is on). Docker agents installed before this release lack it: even after the agent updates itself, the tab shows a "no chroot permission" note. Recreate the container to grant it: get the current Docker command with the server's **Install command** button in the panel (the token is renewed), then on the server run `docker rm -f uptime-agent` followed by the command. The program volume (`uptime-agent-bin`) and the server's history are kept. If the root is not mounted at all, the note names the mount to add.
+
+Limitations:
+- Reading nftables and iptables rules requires `NET_ADMIN`, which the container does not have. On a server using firewalld or ufw the state (on/off) still arrives, the rule count does not. If neither is present the card says "no NET_ADMIN capability"; add `--cap-add NET_ADMIN` to the container if you want to see the rules.
+- SUSE (zypper) and yum (CentOS 7) may not be able to query updates because they cannot write their lock file on a read-only root; the card then shows a "last query failed" note. Install the agent with the **Direct (systemd)** method on these systems.
 
 ### Provider firewall {#security-provider}
 

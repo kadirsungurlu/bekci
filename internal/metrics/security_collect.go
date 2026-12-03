@@ -28,11 +28,23 @@ const (
 
 // secEnv işletim sistemine bağlı bölümlere verilen ortam (testte sahtesi).
 type secEnv struct {
-	root      string // HOST_ROOT ("" ajan doğrudan host'ta)
-	container bool   // konteynerde: host'un paket yöneticisi ve araçları çalıştırılamaz
+	root      string         // HOST_ROOT ("" ajan doğrudan host'ta)
+	container bool           // konteynerde: host'un paket yöneticisi ve araçları çalıştırılamaz
+	chroot    bool           // araçlar chroot(root) içinde ana makinenin ikilileriyle çalışır (security_host_linux.go)
+	work      string         // chroot: kapsayıcıdaki yazılabilir dizin, içeriden hostWorkFD ("" yok)
+	loc       *time.Location // ana makinenin saat dilimi (nil: ajanınki)
 	run       func(ctx context.Context, timeout time.Duration, name string, args ...string) cmdResult
 	look      func(name string) bool // komut PATH'te var mı
 	alive     func(pid int) bool     // süreç yaşıyor mu (utmp süzgeci)
+}
+
+// hostNote konteynerde toplanamayan bölümün notu: kök bağlı değilse no_host
+// (kurulum komutuna bağ eklenmeli), bağlı ama chroot yetkisi yoksa no_chroot.
+func (e secEnv) hostNote() string {
+	if e.root != "" {
+		return NoteNoChroot
+	}
+	return NoteNoHost
 }
 
 // cmdResult komut sonucu. Missing: komut bulunamadı; Err: başlatılamadı ya da
@@ -66,6 +78,9 @@ func (c *Collector) Security(ctx context.Context) Security {
 		look:      func(n string) bool { _, err := exec.LookPath(n); return err == nil },
 		alive:     procAlive,
 	}
+	if e.container && e.root != "" {
+		defer hostSecEnv(&e)()
+	}
 	var code string
 	s.Updates, code = c.securityUpdates(ctx, e, now)
 	if code != "" {
@@ -87,7 +102,7 @@ func (c *Collector) Security(ctx context.Context) Security {
 // önbelleğe alınmaz: sonraki turda yeniden denenir.
 func (c *Collector) securityUpdates(ctx context.Context, e secEnv, now time.Time) (*SecUpdates, string) {
 	if e.container {
-		return nil, NoteNoHost
+		return nil, e.hostNote()
 	}
 	sc := &c.sec
 	sc.mu.Lock()

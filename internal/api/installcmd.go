@@ -25,8 +25,11 @@ import (
 const probeHardenFlags = "--cap-drop ALL --cap-add NET_RAW --security-opt no-new-privileges --memory 256m --pids-limit 200 -p 7480:7480 "
 
 // serverHardenFlags sunucu ajanı konteyneri: kontrol yapmadığı için NET_RAW
-// gerekmez; host'u okumak için ayrıcalık gerekmediğinden tüm yetenekler düşer.
-const serverHardenFlags = "--cap-drop ALL --security-opt no-new-privileges --memory 256m --pids-limit 200 "
+// gerekmez; tüm yetenekler düşer, yalnız SYS_CHROOT kalır: güvenlik sekmesi
+// (paket güncellemeleri, SSH, güvenlik duvarı) ve envanter servisleri için ana
+// makinenin kendi araçları salt okunur bağlı kökte (/host) chroot ile çalışır
+// (metrics/security_host_linux.go). no-new-privileges setuid yükseltmesini kapatır.
+const serverHardenFlags = "--cap-drop ALL --cap-add SYS_CHROOT --security-opt no-new-privileges --memory 256m --pids-limit 200 "
 
 // Host'taki env dosyaları (yalnızca root okuyabilir, 0600).
 const (

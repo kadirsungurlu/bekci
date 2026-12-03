@@ -1573,7 +1573,7 @@ export interface ServerSecuritySummary {
   index_time?: number;
 }
 
-export type SecNoteCode = "unsupported" | "no_host" | "failed" | "no_manager" | "cache_missing" | "locked" | "no_errata" | "no_source" | "no_tool" | "no_defender";
+export type SecNoteCode = "unsupported" | "no_host" | "failed" | "no_manager" | "cache_missing" | "locked" | "no_errata" | "no_source" | "no_tool" | "no_defender" | "no_chroot" | "no_net_admin";
 
 export interface SecSession {
   user: string;

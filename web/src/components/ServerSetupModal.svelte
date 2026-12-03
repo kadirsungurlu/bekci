@@ -187,7 +187,7 @@
               )}
             </li>
             <li>{@render rich('servers.setup.docker.sock', { a: 'docker.sock:ro' }, {})}</li>
-            <li>{@render rich('servers.setup.docker.caps', { a: '--cap-drop ALL', b: '--security-opt no-new-privileges', c: '--memory' }, {})}</li>
+            <li>{@render rich('servers.setup.docker.caps', { a: '--cap-drop ALL --cap-add SYS_CHROOT', b: '--security-opt no-new-privileges', c: '--memory' }, {})}</li>
             <li>{@render rich('servers.setup.docker.token', { file: '/etc/uptime-agent.env' }, {})}</li>
             <li>
               {@render rich(

@@ -73,18 +73,31 @@ func (c *Collector) securityExtras(ctx context.Context, e secEnv, now time.Time,
 		s.Notes[SecSectionFirewall] = NoteUnsupported
 		return
 	}
-	if e.container {
+	if e.container && e.root == "" {
 		s.Notes[SecSectionAuth] = NoteNoHost
 		s.Notes[SecSectionSessions] = NoteNoHost
 		s.Notes[SecSectionFirewall] = NoteNoHost
 		return
 	}
+	// Konteyner ve kök bağlı (chroot yok ise araç çalışmaz: look hep false);
+	// SSH günlük dosyası ve utmp kökten okunur.
+	// Kaynak bulunamadıysa asıl neden chroot yokluğudur (journalctl, loginctl çalışamaz).
+	noSrc := func(code string) string {
+		if e.container && code == NoteNoSource {
+			return NoteNoChroot
+		}
+		return code
+	}
 	var code string
 	if s.Auth, code = c.securityAuth(ctx, e, now, s.Time); code != "" {
-		s.Notes[SecSectionAuth] = code
+		s.Notes[SecSectionAuth] = noSrc(code)
 	}
 	if s.Sessions, code = secSessions(ctx, e); code != "" {
-		s.Notes[SecSectionSessions] = code
+		s.Notes[SecSectionSessions] = noSrc(code)
+	}
+	if e.container {
+		s.Notes[SecSectionFirewall] = NoteNoChroot
+		return
 	}
 	if s.Firewall, code = secFirewall(ctx, e); code != "" {
 		s.Notes[SecSectionFirewall] = code
@@ -147,6 +160,12 @@ func (c *Collector) securityAuth(ctx context.Context, e secEnv, now time.Time, r
 // readAuth önce journal, olmazsa auth.log / secure. Kaynak adı ya da not döner.
 func (c *Collector) readAuth(ctx context.Context, e secEnv, now time.Time) (string, string) {
 	st := &c.auth
+	// journalctl --since ve syslog zamanı ana makinenin saat diliminde
+	// (Docker ajanında kapsayıcınınki farklı olabilir).
+	loc := time.Local
+	if e.loc != nil {
+		loc, now = e.loc, now.In(e.loc)
+	}
 	if e.look("journalctl") {
 		args := []string{"-q", "-o", "json", "--output-fields=MESSAGE,_PID,__REALTIME_TIMESTAMP",
 			"-n", strconv.Itoa(authJournalMax), "-t", "sshd", "-t", "sshd-session"}
@@ -154,9 +173,9 @@ func (c *Collector) readAuth(ctx context.Context, e secEnv, now time.Time) (stri
 		case st.cursor != "":
 			args = append(args, "--after-cursor="+st.cursor)
 		case !st.since.IsZero():
-			args = append(args, "--since", st.since.Local().Format("2006-01-02 15:04:05"))
+			args = append(args, "--since", st.since.In(loc).Format("2006-01-02 15:04:05"))
 		default:
-			args = append(args, "--since", now.Add(-authFirstWindow).Local().Format("2006-01-02 15:04:05"))
+			args = append(args, "--since", now.Add(-authFirstWindow).In(loc).Format("2006-01-02 15:04:05"))
 		}
 		r := e.run(ctx, secCmdTimeout, "journalctl", args...)
 		if r.Err == nil && (r.Code == 0 || strings.TrimSpace(r.Out) != "") {
@@ -357,7 +376,7 @@ func secSessions(ctx context.Context, e secEnv) ([]SecSession, string) {
 // açıksa kural sayısı ve politika nft'den tamamlanmaya çalışılır.
 func secFirewall(ctx context.Context, e secEnv) (*SecFirewall, string) {
 	var fw *SecFirewall
-	tool, failed := false, false
+	tool, failed, denied := false, false, false
 	lastBackend := ""
 	if e.look("firewall-cmd") {
 		tool = true
@@ -376,7 +395,18 @@ func secFirewall(ctx context.Context, e secEnv) (*SecFirewall, string) {
 		r := e.run(ctx, secCmdTimeout, "ufw", "status")
 		switch {
 		case r.Err != nil || (r.Code != 0 && !strings.Contains(r.Out, "Status:")):
-			failed = true
+			// Docker ajanı: ufw status iptables'a NET_ADMIN ister; açık/kapalı
+			// bilgisi ana makinenin ufw.conf dosyasından okunur.
+			if on, ok := ufwConfEnabled(e.root); e.chroot && ok {
+				if on {
+					fw = &SecFirewall{Active: true, Backend: FirewallUfw}
+				} else {
+					lastBackend = FirewallUfw
+				}
+			} else {
+				failed = true
+				denied = denied || permDenied(r)
+			}
 		case parseUfwStatus(r.Out):
 			fw = &SecFirewall{Active: true, Backend: FirewallUfw}
 		default:
@@ -390,6 +420,7 @@ func secFirewall(ctx context.Context, e secEnv) (*SecFirewall, string) {
 		switch {
 		case r.Err != nil || r.Code != 0 || err != nil:
 			failed = true
+			denied = denied || permDenied(r)
 		case fw != nil:
 			fw.Rules, fw.Policy = res.Rules, res.Policy
 			return fw, ""
@@ -400,6 +431,10 @@ func secFirewall(ctx context.Context, e secEnv) (*SecFirewall, string) {
 		}
 	}
 	if fw != nil {
+		// Docker ajanı: durum firewalld/ufw'den geldi, kural sayısı NET_ADMIN ister.
+		if denied && e.chroot {
+			return fw, NoteNoNetAdmin
+		}
 		return fw, ""
 	}
 	if e.look("iptables-legacy") {
@@ -408,6 +443,7 @@ func secFirewall(ctx context.Context, e secEnv) (*SecFirewall, string) {
 		switch res := parseIptablesS(r.Out); {
 		case r.Err != nil || r.Code != 0:
 			failed = true
+			denied = denied || permDenied(r)
 		case res.Found:
 			if res.Active || lastBackend == "" {
 				return &SecFirewall{Active: res.Active, Backend: FirewallIptables, Rules: res.Rules, Policy: res.Policy}, ""
@@ -419,10 +455,33 @@ func secFirewall(ctx context.Context, e secEnv) (*SecFirewall, string) {
 		return &SecFirewall{Backend: lastBackend}, ""
 	case !tool:
 		return nil, NoteNoTool
+	case failed && denied && e.chroot:
+		return nil, NoteNoNetAdmin
 	case failed:
 		return nil, NoteFailed
 	}
 	return nil, NoteNoTool
+}
+
+// permDenied komut yetki yüzünden mi başarısız (NET_ADMIN olmayan kapsayıcı).
+func permDenied(r cmdResult) bool {
+	m := strings.ToLower(r.Out + r.Stderr)
+	return strings.Contains(m, "operation not permitted") || strings.Contains(m, "permission denied")
+}
+
+// ufwConfEnabled kök/etc/ufw/ufw.conf ENABLED değeri (dosya yoksa ok=false).
+func ufwConfEnabled(root string) (on, ok bool) {
+	b, err := os.ReadFile(root + "/etc/ufw/ufw.conf")
+	if err != nil {
+		return false, false
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		k, v, found := strings.Cut(strings.TrimSpace(l), "=")
+		if found && strings.TrimSpace(k) == "ENABLED" {
+			return strings.EqualFold(strings.Trim(strings.TrimSpace(v), `"'`), "yes"), true
+		}
+	}
+	return false, true
 }
 
 // procAlive /proc/<pid> var mı (utmp'de temizlenmemiş kayıtları eler).

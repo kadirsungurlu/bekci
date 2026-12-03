@@ -42,7 +42,7 @@ Docker kurulu Linux sunucular için. Komut çok satırlıdır ve `sh <<'UPTIME_K
 Komut şunları yapar:
 
 - `/etc/uptime-agent.env` dosyasını yalnızca root'un okuyabileceği izinle (600) oluşturur ve token'ı buraya yazar. Token hiçbir komut satırında (`ps` çıktısında) görünmez.
-- `uptime-agent` adlı bir konteyner başlatır. Konteyner sunucunun disklerini ve `/proc`, `/sys` bilgilerini **salt okunur** görür, tüm Linux yetkileri düşürülmüştür, bellek 256 MB ile sınırlıdır.
+- `uptime-agent` adlı bir konteyner başlatır. Konteyner sunucunun disklerini ve `/proc`, `/sys` bilgilerini **salt okunur** görür, Linux yetkilerinin tamamı düşürülmüştür (yalnız güvenlik sekmesi için `SYS_CHROOT` kalır, bkz. [Docker ajanı](#guvenlik-docker)), bellek 256 MB ile sınırlıdır.
 - Programı bir kez indirir, komuttaki **SHA-256** özetiyle doğrular ve `uptime-agent-bin` biriminde saklar.
 
 > [!CHECK]
@@ -294,7 +294,13 @@ Windows'ta ajan hizmeti LocalSystem olarak kurulur; Security günlüğünü (462
 
 ### Docker ajanı {#guvenlik-docker}
 
-Konteyner içindeki ajan host'un paket yöneticisini, journal'ı ve güvenlik duvarını çalıştıramaz. Bu yüzden Docker ile kurulan ajanda güncellemeler, başarısız girişler, oturumlar ve güvenlik duvarı gönderilmez; sekme bu bölümlerde "ajan konteynerde çalışıyor" notunu gösterir. Host'un kök dosya sistemi `HOST_ROOT` ile bağlıysa yalnız yeniden başlatma işareti (`/run/reboot-required`) okunur. Güvenlik sekmesinin tamamı için ajanı **Doğrudan (systemd)** yöntemiyle kurun.
+Docker ile kurulan ajan, sunucunun kök dizinini salt okunur bağlı görür (`-v /:/host:ro,rslave -e HOST_ROOT=/host`) ve sunucunun **kendi** araçlarını bu kökte `chroot` ile çalıştırır: paket yöneticisi (apt, dnf), `journalctl`, `firewall-cmd`, `systemctl`. Böylece güncellemeler, SSH girişleri, açık oturumlar, güvenlik duvarı ve yeniden başlatma gereksinimi doğrudan kurulumdaki gibi toplanır; envanterde durmuş ve hatalı servisler de görünür. Kök salt okunur olduğundan sunucuda hiçbir dosya değişmez: paket yöneticisinin günlük ve kilit dosyaları konteynerin geçici dizinine yazılır, sorgular yerel paket önbelleğinden yapılır (ağa çıkılmaz).
+
+Bunun için konteynere yalnız bir yetki verilir: `--cap-add SYS_CHROOT` (diğer bütün yetkiler `--cap-drop ALL` ile düşer, `no-new-privileges` açıktır). Bu sürümden önce kurulan Docker ajanlarında bu yetki yoktur: ajan güncellense de sekme "chroot yetkisi yok" notunu gösterir. Yetkiyi vermek için konteyneri yeniden oluşturun: panelde sunucunun **Kurulum komutu** düğmesiyle güncel Docker komutunu alın (token yenilenir), sunucuda önce `docker rm -f uptime-agent`, sonra komutu çalıştırın. Program birimi (`uptime-agent-bin`) ve sunucunun geçmişi korunur. Kök hiç bağlı değilse not, eklenecek bağı söyler.
+
+Kısıtlar:
+- nftables ve iptables kurallarını okumak `NET_ADMIN` ister; konteynerde bu yetki yoktur. firewalld ya da ufw kullanan sunucuda durum (açık/kapalı) yine gelir, kural sayısı gelmez. İkisi de yoksa kart "NET_ADMIN yetkisi yok" der; kuralları görmek isterseniz konteynere `--cap-add NET_ADMIN` ekleyebilirsiniz.
+- SUSE (zypper) ve yum (CentOS 7) salt okunur kökte kilit dosyası yazamadığı için güncellemeler sorgulanamayabilir; bu durumda kart "son sorgu başarısız" notunu gösterir. Bu sistemlerde ajanı **Doğrudan (systemd)** yöntemiyle kurun.
 
 ### Sağlayıcı güvenlik duvarı {#guvenlik-saglayici}
 

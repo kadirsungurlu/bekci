@@ -29,7 +29,12 @@ func osSecUpdates(ctx context.Context, e secEnv) (*SecUpdates, string) {
 }
 
 func aptUpdates(ctx context.Context, e secEnv) (*SecUpdates, string) {
-	r := e.run(ctx, secPkgTimeout, "apt-get", "-s", "-o", "Debug::NoLocking=true", "dist-upgrade")
+	args := []string{"-s", "-o", "Debug::NoLocking=true"}
+	if e.chroot {
+		// Salt okunur kök: önbellek dosyaları yazılmaz, bellekte kurulur.
+		args = append(args, "-o", "Dir::Cache::pkgcache=", "-o", "Dir::Cache::srcpkgcache=")
+	}
+	r := e.run(ctx, secPkgTimeout, "apt-get", append(args, "dist-upgrade")...)
 	if r.Err != nil || r.Code != 0 {
 		return nil, NoteFailed
 	}
@@ -42,7 +47,8 @@ func aptUpdates(ctx context.Context, e secEnv) (*SecUpdates, string) {
 // Güvenlik bilgisi updateinfo'dan; dağıtım hiç duyuru vermiyorsa (CentOS 7,
 // CentOS Stream) güvenlik sayısı -1 = bilinmiyor.
 func dnfUpdates(ctx context.Context, e secEnv, manager, bin string) (*SecUpdates, string) {
-	r := e.run(ctx, secPkgTimeout, bin, "-C", "-q", "check-update")
+	host := dnfHostArgs(e, bin)
+	r := e.run(ctx, secPkgTimeout, bin, append(host, "-C", "-q", "check-update")...)
 	switch {
 	case r.Err != nil:
 		return nil, NoteFailed
@@ -63,10 +69,10 @@ func dnfUpdates(ctx context.Context, e secEnv, manager, bin string) (*SecUpdates
 	if manager == ManagerYum {
 		args = []string{"-C", "-q", "updateinfo", "list"}
 	}
-	r = e.run(ctx, secPkgTimeout, bin, args...)
+	r = e.run(ctx, secPkgTimeout, bin, append(host, args...)...)
 	if (r.Err != nil || r.Code != 0) && manager == ManagerDnf && !r.Missing {
 		// dnf5: updateinfo takma adı çalışmazsa asıl komut.
-		r = e.run(ctx, secPkgTimeout, bin, "-C", "-q", "advisory", "list")
+		r = e.run(ctx, secPkgTimeout, bin, append(host, "-C", "-q", "advisory", "list")...)
 	}
 	if r.Err != nil || r.Code != 0 {
 		u.Security = -1
@@ -79,6 +85,37 @@ func dnfUpdates(ctx context.Context, e secEnv, manager, bin string) (*SecUpdates
 	}
 	markSecurity(u.Packages, adv.Security)
 	return u, ""
+}
+
+// dnfHostArgs chroot ile ana makinede çalışan dnf için ek ayarlar. Kök salt
+// okunur bağlı olduğundan günlükler ve önbellek kilidi kapsayıcının çalışma
+// dizinine gider: önbellek dizini, ana makinenin önbelleğindeki her girdiye
+// bağlantı veren bir gölge dizindir (depo verisi yerinde okunur, çözücü
+// dosyaları ve kilit gölgeye yazılır). dnf (4) ve dnf5; yum için yok.
+func dnfHostArgs(e secEnv, bin string) []string {
+	if !e.chroot || e.work == "" || bin == "yum" {
+		return nil
+	}
+	src, shadow := "/var/cache/dnf", "dnfcache"
+	if bin == "dnf5" {
+		src, shadow = "/var/cache/libdnf5", "dnf5cache"
+	}
+	dir := e.work + "/" + shadow
+	if _, err := os.Stat(dir); err != nil {
+		if err := os.Mkdir(dir, 0o700); err != nil {
+			return nil
+		}
+		ents, _ := os.ReadDir(e.root + src)
+		for _, d := range ents {
+			_ = os.Symlink(src+"/"+d.Name(), dir+"/"+d.Name())
+		}
+	}
+	in := hostWorkFD + "/" + shadow
+	args := []string{"--setopt=logdir=" + hostWorkFD, "--setopt=cachedir=" + in}
+	if bin == "dnf5" {
+		args = append(args, "--setopt=system_cachedir="+in)
+	}
+	return args
 }
 
 // zypperOK zypper çıkış kodu: 0 ya da 100+ (bilgi kodları) başarılı; 7 kilit.
@@ -146,6 +183,7 @@ func osSecReboot(ctx context.Context, e secEnv) (*SecReboot, string) {
 	if e.container && root == "" {
 		return nil, NoteNoHost
 	}
+	// e.container ve root dolu: kök bağlı ama chroot yok; yalnız dosyalara bakılır.
 	for _, f := range []string{"/run/reboot-required", "/var/run/reboot-required"} {
 		if fileExists(root + f) {
 			b, _ := os.ReadFile(root + f + ".pkgs")
@@ -159,6 +197,9 @@ func osSecReboot(ctx context.Context, e secEnv) (*SecReboot, string) {
 		for _, cmd := range [][]string{{"dnf", "needs-restarting", "-r"}, {"needs-restarting", "-r"}} {
 			if !e.look(cmd[0]) {
 				continue
+			}
+			if host := dnfHostArgs(e, "dnf"); cmd[0] == "dnf" && host != nil {
+				cmd = append(append([]string{"dnf"}, host...), "-C", "needs-restarting", "-r")
 			}
 			r := e.run(ctx, secCmdTimeout, cmd[0], cmd[1:]...)
 			if r.Err != nil {
@@ -192,6 +233,11 @@ func osSecReboot(ctx context.Context, e secEnv) (*SecReboot, string) {
 		if newest := newestKernel(names); newest != "" && compareVersions(newest, running) > 0 {
 			return &SecReboot{Required: true, Reason: RebootKernel, Packages: []string{"kernel-" + newest}}, ""
 		}
+	}
+	// Docker ajanı, chroot yok: dnf/zypper sistemlerinde işaret dosyası olmadığından
+	// yalnız çekirdek karşılaştırılabildi; glibc, systemd gibi paketler bilinmiyor.
+	if e.container && !fileExists(root+"/var/lib/dpkg/status") {
+		return nil, NoteNoChroot
 	}
 	return &SecReboot{}, ""
 }

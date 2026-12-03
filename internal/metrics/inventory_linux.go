@@ -17,8 +17,8 @@ import (
 
 var _ inventorySource = (*systemSource)(nil)
 
-// services systemctl ile okur. Ajan konteynerde çalışıyorsa systemctl yoktur;
-// host'un cgroup ağacından çalışan servisler ve etc altındaki etkin bağlantılar
+// services systemctl ile okur. Ajan konteynerde çalışıyorsa ana makinenin
+// systemctl'i chroot ile denenir; o da olmazsa host'un cgroup ağacından çalışan servisler ve etc altındaki etkin bağlantılar
 // okunur (durmuş ve devre dışı servisler bu yolda görünmez).
 func (s *systemSource) services(ctx context.Context) ([]InvService, string) {
 	if bin, err := exec.LookPath("systemctl"); err == nil && s.root == "" {
@@ -30,6 +30,14 @@ func (s *systemSource) services(ctx context.Context) ([]InvService, string) {
 		}
 		files, _ := exec.CommandContext(ctx, bin, "list-unit-files", "--type=service", "--no-legend", "--no-pager", "--plain").Output()
 		return parseSystemctl(string(out), string(files)), ""
+	}
+	if s.root != "" {
+		// Docker ajanı: ana makinenin systemctl'i chroot(HOST_ROOT) ile
+		// (security_host_linux.go); durmuş ve hatalı servisler de görünür.
+		if out, ok := hostSystemctl(ctx, s.root, "list-units", "--type=service", "--all", "--no-legend", "--no-pager", "--plain"); ok {
+			files, _ := hostSystemctl(ctx, s.root, "list-unit-files", "--type=service", "--no-legend", "--no-pager", "--plain")
+			return parseSystemctl(out, files), ""
+		}
 	}
 	if list := cgroupServices(s.sys, s.root+"/etc/systemd/system"); len(list) > 0 {
 		return list, ""

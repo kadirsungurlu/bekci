@@ -436,7 +436,7 @@
           </li>
           <li>
             <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></span>
-            <div><b>Sertleştirilmiş konteyner</b><span>Tüm Linux yetkileri düşürülür (<code>--cap-drop ALL</code>), <code>no-new-privileges</code>, 256 MB bellek ve süreç sınırı.</span></div>
+            <div><b>Sertleştirilmiş konteyner</b><span>Tüm Linux yetkileri düşürülür (<code>--cap-drop ALL</code>; sunucu ajanında ana makine araçlarını salt okunur kökte çalıştırmak için yalnız <code>SYS_CHROOT</code> kalır), <code>no-new-privileges</code>, 256 MB bellek ve süreç sınırı.</span></div>
           </li>
           <li>
             <span class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
@@ -456,7 +456,7 @@ PROBE_TOKEN=upr_…
 <span class="s">UPTIME_ENV</span>
 <span class="c"># sertleştirilmiş konteyner; program SHA-256 ile doğrulanır</span>
 <span class="k">docker run</span> -d --name uptime-agent \
-  --cap-drop ALL --security-opt no-new-privileges \
+  --cap-drop ALL --cap-add SYS_CHROOT --security-opt no-new-privileges \
   --memory 256m --pids-limit 200 \
   --env-file /etc/uptime-agent.env …
 <span class="s">UPTIME_KURULUM</span></code></pre>

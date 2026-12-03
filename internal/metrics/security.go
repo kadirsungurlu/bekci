@@ -58,6 +58,8 @@ const (
 	NoteNoErrata     = "no_errata"     // dağıtım güvenlik bilgisi vermiyor (CentOS 7): Security = -1
 	NoteNoSource     = "no_source"     // SSH günlüğü yok (journal da auth.log/secure da okunamadı)
 	NoteNoTool       = "no_tool"       // güvenlik duvarı aracı yok (firewalld/ufw/nft/iptables-legacy)
+	NoteNoChroot     = "no_chroot"     // Docker ajanı: kök bağlı ama chroot yetkisi yok (CAP_SYS_CHROOT), ana makine aracı çalıştırılamıyor
+	NoteNoNetAdmin   = "no_net_admin"  // Docker ajanı: güvenlik duvarı kuralları NET_ADMIN yetkisi olmadan okunamıyor
 	NoteNoDefender   = "no_defender"   // Windows: Defender WMI ad alanı/sınıfı yok (üçüncü taraf AV ya da kaldırılmış)
 )
 

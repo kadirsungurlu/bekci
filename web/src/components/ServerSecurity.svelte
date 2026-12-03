@@ -294,8 +294,10 @@
           <dl class="meta">
             <dt>{t('servers.security.fw.backend')}</dt>
             <dd>{fw.backend || '—'}</dd>
-            <dt>{t('servers.security.fw.rules')}</dt>
-            <dd>{fw.rules}</dd>
+            {#if notes.firewall !== 'no_net_admin' && notes.firewall !== 'no_chroot'}
+              <dt>{t('servers.security.fw.rules')}</dt>
+              <dd>{fw.rules}</dd>
+            {/if}
             {#if fw.policy}
               <dt>{t('servers.security.fw.policy')}</dt>
               <dd>{tOr(`servers.security.fw.policies.${fw.policy}`, fw.policy)}</dd>
