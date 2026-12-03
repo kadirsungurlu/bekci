@@ -142,7 +142,11 @@ struct IncidentsView: View {
 
     private func caption(_ inc: Incident) -> String {
         var parts: [String] = []
-        if let c = inc.cause, !c.isEmpty { parts.append(c) }
+        // Elle olayda panel başlığı cause'a da yazar: satırda etki ve son aşama gösterilir.
+        if inc.isManual {
+            parts.append(IncidentText.impact(inc.severity))
+            if let st = inc.state, !st.isEmpty, inc.isOpen { parts.append(IncidentText.state(st)) }
+        } else if let c = inc.cause, !c.isEmpty { parts.append(c) }
         if inc.isAcked { parts.append(L("inc.ackedByShort", inc.ackedBy ?? "-")) }
         else if inc.isOpen && inc.isSnoozed(now: state.now) { parts.append(L("inc.snoozed")) }
         if !inc.isOpen { parts.append(Fmt.time(inc.startedAt)) }
@@ -295,7 +299,7 @@ struct IncidentDetailView: View {
 
     private func startLine(_ inc: Incident) -> String {
         let start = L("detail.startedAt", Fmt.time(inc.startedAt))
-        guard let c = inc.cause, !c.isEmpty else { return start }
+        guard !inc.isManual, let c = inc.cause, !c.isEmpty else { return start }
         return c + ", " + start
     }
 
