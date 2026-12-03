@@ -26,7 +26,9 @@ on:
   push:
     branches: [main, gelistirme]
     tags: ["v*"]
+    paths-ignore: ['mobil/**']
   pull_request:
+    paths-ignore: ['mobil/**']
   workflow_dispatch:
     inputs:
       surum:
