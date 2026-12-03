@@ -78,6 +78,9 @@ targets:
       - path: Sources/WidgetUI
       - path: Sources/Core/Models.swift
       - path: Sources/Core/Client.swift
+      # 532 (hat1) sunucu modellerini ayrı dosyaya taşıyor; varsa widget da derler.
+      - path: Sources/Core/ServerModels.swift
+        optional: true
       - path: Sources/Core/Keychain.swift
       - path: Sources/Core/SharedStore.swift
       - path: Sources/Core/StatusSentence.swift
