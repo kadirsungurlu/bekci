@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/kadirsungurlu/bekci/internal/apns"
+	"github.com/kadirsungurlu/bekci/apns"
 	"github.com/kadirsungurlu/bekci/internal/notify"
 	"github.com/kadirsungurlu/bekci/internal/store"
 )

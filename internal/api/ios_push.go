@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kadirsungurlu/bekci/internal/apns"
+	"github.com/kadirsungurlu/bekci/apns"
 	"github.com/kadirsungurlu/bekci/internal/notify"
 )
 

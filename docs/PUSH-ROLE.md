@@ -13,7 +13,7 @@ Gönderimin iki yolu var. Panel açılışta hangisinin etkin olduğunu seçer, 
 - Anahtar (`AuthKey_XXXXXXXXXX.p8`) yalnız dosyadan okunur. Veritabanına, yedeğe, depoya girmez.
   Docker'da salt okunur bağlayın: `-v /root/apns/AuthKey.p8:/run/secrets/apns.p8:ro` + `APNS_KEY_FILE=/run/secrets/apns.p8`.
 - Anahtar dosyası okunamazsa panel günlüğe yazar ve röleye (varsa) düşer.
-- Ortak istemci `internal/apns`: HTTP/2, ES256 JWT (40 dakikada bir yenilenir), `ErrBadToken`. Röle (507) aynı paketi kullanır.
+- Ortak istemci `apns` (açık paket): HTTP/2, ES256 JWT (40 dakikada bir yenilenir), `ErrBadToken`. Röle (507) aynı paketi kullanır.
 - Kendi barındıranlar için: mağazadaki uygulamanın paket kimliği bizim, APNs anahtarı da bizde. Self-host panel ya röleyi kullanır ya da kendi derlediği uygulama ve anahtarıyla doğrudan gönderir.
 
 ## Bildirim yükü
