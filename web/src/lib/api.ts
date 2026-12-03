@@ -494,6 +494,23 @@ export interface SessionInfo {
   current: boolean;
 }
 
+/** Mobil cihaz (Hesabım › Mobil cihazlar). */
+export interface MobileDevice {
+  id: number;
+  user_id: number;
+  username: string;
+  name: string;
+  platform: string;
+  app_version: string;
+  locale: string;
+  role: string;
+  push: boolean;
+  created_at: number;
+  last_used_at: number;
+  expires_at: number;
+  current: boolean;
+}
+
 /** Yedek dışa aktarma seçenekleri (POST /api/export). */
 export interface ExportOptions {
   users: boolean;
@@ -2641,6 +2658,10 @@ export const api = {
   sessions: () => get<SessionInfo[]>("/api/auth/sessions"),
   revokeSession: (id: string) =>
     del<{ ok: boolean }>(`/api/auth/sessions/${id}`),
+  mobileDevices: (all = false) =>
+    get<MobileDevice[]>(`/api/mobile/devices${all ? "?all=1" : ""}`),
+  revokeMobileDevice: (id: number) =>
+    del<{ ok: boolean }>(`/api/mobile/devices/${id}`),
   revokeOtherSessions: () => del<{ revoked: number }>("/api/auth/sessions"),
   importKuma: (
     file: File,

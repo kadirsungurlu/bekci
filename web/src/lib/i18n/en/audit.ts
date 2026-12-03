@@ -96,6 +96,10 @@ export default {
       refresh: 'License checked',
       warning: 'License warning',
     },
+    mobile_device: {
+      login: 'Mobile device sign-in',
+      revoke: 'Mobile device revoked',
+    },
     apikey: {
       create: 'API key created',
       revoke: 'API key revoked',
@@ -159,6 +163,7 @@ export default {
     notification: 'Notification',
     settings: 'Settings',
     license: 'License',
+    mobile_device: 'Mobile device',
     apikey: 'API key',
     status_page: 'Status page',
     announcement: 'Announcement',

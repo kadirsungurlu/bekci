@@ -94,6 +94,10 @@ export default {
       refresh: 'Lisans denetlendi',
       warning: 'Lisans uyarısı',
     },
+    mobile_device: {
+      login: 'Mobil cihaz girişi',
+      revoke: 'Mobil cihaz iptal edildi',
+    },
     apikey: {
       create: 'API anahtarı oluşturuldu',
       revoke: 'API anahtarı iptal edildi',
@@ -157,6 +161,7 @@ export default {
     notification: 'Bildirim',
     settings: 'Ayarlar',
     license: 'Lisans',
+    mobile_device: 'Mobil cihaz',
     apikey: 'API anahtarı',
     status_page: 'Durum sayfası',
     announcement: 'Duyuru',
