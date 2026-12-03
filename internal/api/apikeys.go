@@ -152,6 +152,7 @@ func (s *Server) userForAPIKey(r *http.Request, secret string) (store.User, bool
 	u.MustChangePassword = false
 	u.APIKeyName = k.Name
 	u.APIKeyMobile = k.Scope == store.ScopeMobile
+	u.APIKeyID = k.ID
 	if now-k.LastUsedAt >= apiKeyTouchEvery {
 		if err := s.store.TouchAPIKey(ctx, k.ID, now); err != nil {
 			s.log.Warn("API anahtarı son kullanım zamanı yazılamadı", "hata", err)

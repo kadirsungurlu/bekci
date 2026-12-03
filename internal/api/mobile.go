@@ -39,6 +39,7 @@ func init() {
 		mux.Handle("GET /api/mobile/devices", s.auth(s.listMobileDevices))
 		mux.Handle("DELETE /api/mobile/devices/{id}", s.auth(s.revokeMobileDevice))
 		mux.Handle("POST /api/mobile/devices/current/manage", s.auth(s.mobileCurrentManage))
+		mux.Handle("POST /api/mobile/devices/current/key", s.auth(s.mobileConfirmKey))
 		mux.Handle("PUT /api/mobile/devices/{id}/manage", s.auth(s.mobileDeviceManage))
 		mux.Handle("GET /api/mobile/home", s.auth(s.mobileHome))
 		mux.Handle("POST /api/mobile/maintenance", s.editor(s.mobileQuickMaintenance))
@@ -72,7 +73,7 @@ func (s *Server) mobileInfo(w http.ResponseWriter, r *http.Request) {
 		"features": map[string]bool{
 			"two_factor": true, "oidc": oidc.Enabled, "oidc_mobile": false,
 			"home": true, "quick_maintenance": true, "push": false,
-			"mobile_manage": s.mobileManageSetting(r.Context()),
+			"mobile_manage": s.mobileManageSetting(r.Context()), "confirm_sig": true,
 		},
 	})
 }
@@ -85,7 +86,7 @@ type mobileDeviceIn struct {
 	ReadOnly   bool   `json:"read_only"` // yalnız izle: rol izleyiciye indirilir (eski uygulama)
 	// Access watch | respond | manage; boşsa read_only'ye göre watch/respond.
 	Access string `json:"access"`
-	// ConfirmKey Secure Enclave açık anahtarı (SPKI base64); şimdilik yalnız saklanır (521).
+	// ConfirmKey Secure Enclave açık anahtarı (P-256, SPKI base64); mobile_confirm.go.
 	ConfirmKey string `json:"confirm_key"`
 }
 
@@ -104,7 +105,7 @@ func (in *mobileDeviceIn) normalize() string {
 		return "Platform ios veya android olmalı"
 	case len(in.AppVersion) > 32 || len(in.Locale) > 16:
 		return "Uygulama sürümü veya dil çok uzun"
-	case len(in.ConfirmKey) > 512 || !base64Chars(in.ConfirmKey):
+	case in.ConfirmKey != "" && !validConfirmKey(in.ConfirmKey):
 		return "Onay anahtarı geçersiz"
 	}
 	switch in.Access {
@@ -243,15 +244,6 @@ type mobileDeviceView struct {
 
 func (s *Server) viewMobile(ctx context.Context, d store.MobileDevice, current bool) mobileDeviceView {
 	return mobileDeviceView{MobileDevice: d, Current: current, Access: mobileAccess(d, s.mobileManageSetting(ctx))}
-}
-
-func base64Chars(v string) bool {
-	for _, c := range v {
-		if !(c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '+' || c == '/' || c == '=') {
-			return false
-		}
-	}
-	return true
 }
 
 // currentMobileDevice isteğin cihaz belirteci varsa cihazı döner.

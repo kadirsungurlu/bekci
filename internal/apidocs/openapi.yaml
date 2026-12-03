@@ -62,13 +62,19 @@ components:
     apiKey:
       type: http
       scheme: bearer
-      description: API anahtarı (`upk_…`) ya da mobil cihaz belirteci (`ubm_…`, yalnız /api/mobile/login ile alınır; izinli uçlar cihazın erişim düzeyine (watch | respond | manage) bağlıdır; yönetim düzeyi ucu yönetim kapalı cihazda 403 `mobile_manage_off`, izin listesi dışı (panelde kalanlar dahil) 403 `mobile_scope`). Rol anahtarın rolü ile sahibinin rolünün küçüğüdür.
+      description: API anahtarı (`upk_…`) ya da mobil cihaz belirteci (`ubm_…`, yalnız /api/mobile/login ile alınır; izinli uçlar cihazın erişim düzeyine (watch | respond | manage) bağlıdır; yönetim düzeyi ucu yönetim kapalı cihazda 403 `mobile_manage_off`, izin listesi dışı (panelde kalanlar dahil) 403 `mobile_scope`). Mobil belirteçle tehlikeli uçlar (428 yanıtı olanlar) `X-Bekci-Onay` cihaz imzası ister (bkz. parametre ConfirmSignature). Rol anahtarın rolü ile sahibinin rolünün küçüğüdür.
     session:
       type: apiKey
       in: cookie
       name: uptime_oturum
       description: "Tarayıcı oturumu; yazma isteklerinde `X-Uptime: 1` başlığı gerekir."
   parameters:
+    ConfirmSignature:
+      name: X-Bekci-Onay
+      in: header
+      required: false
+      description: "Yalnız mobil belirteçle (`ubm_…`) ve yalnız tehlikeli uçlarda aranır; web oturumu ve API anahtarı için gerekmez. Biçim `v1.<unix>.<imza base64>`: imza, cihazın kayıtlı P-256 onay anahtarıyla (Secure Enclave, Face ID) şu metnin ECDSA-SHA256 DER imzasıdır: `bekci-onay-v1\\n<METHOD>\\n<yol?sorgu>\\n<unix>\\n<sha256(gövde) hex>`. Saat farkı en çok 60 sn; aynı imza 120 sn içinde ikinci kez kabul edilmez. Geçerli imzada işlem kaydına 'Face ID ile onaylandı' eklenir. Koşullu uçlar: POST /api/monitors/bulk yalnız action=delete, POST /api/mobile/devices/current/manage yalnız on=true, DELETE /api/mobile/devices/{id} yalnız başka cihaz için. Onay anahtarı olmayan cihazda yönetim düzeyi tehlikeli uçlar 428 `no_key` alır; bu iki müdahale düzeyi ucu imzasız geçer."
+      schema: { type: string, pattern: "^v1\\.[0-9]+\\.[A-Za-z0-9+/=]+$" }
     id:
       name: id
       in: path
@@ -85,6 +91,11 @@ components:
       required: true
       schema: { type: string, pattern: "^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$" }
   responses:
+    ConfirmRequired:
+      description: "Cihaz onayı gerekli (yalnız mobil belirteç): code=confirm_required, reason = missing | invalid | expired | replay | no_key"
+      content:
+        application/json:
+          schema: { type: object, properties: { error: { type: string }, code: { type: string, enum: [confirm_required] }, reason: { type: string, enum: [missing, invalid, expired, replay, no_key] } } }
     Error:
       description: Hata
       content:
@@ -873,7 +884,7 @@ paths:
       tags: [monitors]
       summary: Toplu işlem (pause, resume, delete, tags, notifications…) (editör+)
       requestBody: { content: { application/json: { schema: { type: object, properties: { action: { type: string }, ids: { type: array, items: { type: integer, format: int64 } } }, additionalProperties: true } } } }
-      responses: { "200": { description: Sonuç } }
+      responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { description: Sonuç } }
   /api/monitors/{id}:
     parameters: [{ $ref: "#/components/parameters/id" }]
     get:
@@ -888,7 +899,7 @@ paths:
     delete:
       tags: [monitors]
       summary: Monitörü sil (editör+)
-      responses: { "200": { $ref: "#/components/responses/OK" } }
+      responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { $ref: "#/components/responses/OK" } }
   /api/monitors/{id}/pause:
     post: { tags: [monitors], summary: Durdur (editör+), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/monitors/{id}/resume:
@@ -983,7 +994,7 @@ paths:
       summary: Elle açılan olayı düzenle (editör+)
       requestBody: { content: { application/json: { schema: { type: object, properties: { title: { type: string }, severity: { type: string }, monitor_ids: { type: array, items: { type: integer, format: int64 } } } } } } }
       responses: { "200": { description: Olay } }
-    delete: { tags: [incidents], summary: Elle açılan olayı sil (editör+), responses: { "200": { $ref: "#/components/responses/OK" } } }
+    delete: { tags: [incidents], summary: Elle açılan olayı sil (editör+), responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { $ref: "#/components/responses/OK" } } }
   /api/incidents/{id}/updates:
     post:
       tags: [incidents]
@@ -1201,7 +1212,7 @@ paths:
   /api/announcements/{id}:
     parameters: [{ $ref: "#/components/parameters/id" }]
     put: { tags: [status-pages], summary: Duyuruyu güncelle, requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Announcement" } } } }, responses: { "200": { description: Duyuru } } }
-    delete: { tags: [status-pages], summary: Duyuruyu sil, responses: { "200": { $ref: "#/components/responses/OK" } } }
+    delete: { tags: [status-pages], summary: Duyuruyu sil, responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { $ref: "#/components/responses/OK" } } }
   /api/public/pages/{slug}:
     get:
       tags: [public]
@@ -1331,7 +1342,7 @@ paths:
       description: "Yerleşik denetim: kind (GET /api/check-kinds; oluşturduktan sonra değişmez) + params (tür şeması; hedef yalnız loopback, başkası ajanda kimlik dosyasının hosts listesinde olmalı; kimlik içeriği panele gelmez). Pro türü lisanssızsa 402 pro_lisans (yalnız kapatma serbest). manifest: imzalı zarf (JSON; \"\" kaldırır), body ile birlikte (base64, sha256 manifestle aynı). İmza ajanda yerel iğneyle doğrulanır. interval manifestin interval_min..interval_max aralığında (manifestsiz 60-86400). rules verilirse denetimin kuralları bununla değişir (en çok 11)."
       parameters: [{ $ref: "#/components/parameters/id" }, { name: name, in: path, required: true, schema: { type: string } }]
       requestBody: { content: { application/json: { schema: { type: object, properties: { kind: { type: string }, params: { type: object, additionalProperties: true }, enabled: { type: boolean }, interval: { type: integer }, manifest: { type: object, additionalProperties: true }, body: { type: string }, rules: { type: array, items: { type: object, properties: { metric: { type: string }, threshold: { type: number }, warn_threshold: { type: number }, minutes: { type: integer }, below: { type: boolean }, active: { type: boolean } } } } } } } } }
-      responses: { "200": { description: "{check, rules[]}" }, "400": { description: Geçersiz }, "402": { description: Pro lisansı gerekli }, "409": { description: Sunucu başına denetim sınırı dolu } }
+      responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { description: "{check, rules[]}" }, "400": { description: Geçersiz }, "402": { description: Pro lisansı gerekli }, "409": { description: Sunucu başına denetim sınırı dolu } }
   /api/check-kinds:
     get:
       tags: [servers]
@@ -1406,7 +1417,7 @@ paths:
       tags: [servers]
       summary: Verilen türdeki güncellenebilir tüm ajanlar için güncelleme iste (yönetici)
       parameters: [{ name: kind, in: query, required: true, schema: { type: string, enum: [server, location] } }]
-      responses: { "200": { description: "{requested: N}" } }
+      responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { description: "{requested: N}" } }
   /api/mesh:
     get:
       tags: [servers]
@@ -1451,7 +1462,7 @@ paths:
     parameters: [{ $ref: "#/components/parameters/id" }]
     get: { tags: [maintenance], summary: Bakım, responses: { "200": { description: Bakım } } }
     put: { tags: [maintenance], summary: Güncelle (editör+), requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Maintenance" } } } }, responses: { "200": { description: Bakım } } }
-    delete: { tags: [maintenance], summary: Sil (editör+), responses: { "200": { $ref: "#/components/responses/OK" } } }
+    delete: { tags: [maintenance], summary: Sil (editör+), responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { $ref: "#/components/responses/OK" } } }
   /api/maintenance/{id}/pause:
     post: { tags: [maintenance], summary: Devre dışı bırak, parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { description: Bakım } } }
   /api/maintenance/{id}/resume:
@@ -1464,18 +1475,18 @@ paths:
   /api/tags/{id}:
     parameters: [{ $ref: "#/components/parameters/id" }]
     put: { tags: [tags], summary: Etiketi güncelle (editör+), requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Tag" } } } }, responses: { "200": { description: Etiket } } }
-    delete: { tags: [tags], summary: Etiketi sil (bağlı kurallar da silinir), responses: { "200": { $ref: "#/components/responses/OK" } } }
+    delete: { tags: [tags], summary: Etiketi sil (bağlı kurallar da silinir), responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { $ref: "#/components/responses/OK" } } }
   /api/users:
     get: { tags: [users], summary: Kullanıcılar (yönetici), responses: { "200": { description: Liste, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/UserRecord" } } } } } } }
     post: { tags: [users], summary: Kullanıcı ekle (yönetici), requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/UserInput" } } } }, responses: { "201": { description: Kullanıcı }, "409": { $ref: "#/components/responses/Error" } } }
   /api/users/{id}:
     parameters: [{ $ref: "#/components/parameters/id" }]
-    put: { tags: [users], summary: Kullanıcıyı güncelle (yönetici), requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/UserInput" } } } }, responses: { "200": { description: Kullanıcı } } }
+    put: { tags: [users], summary: Kullanıcıyı güncelle (yönetici), requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/UserInput" } } } }, responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { description: Kullanıcı } } }
     delete: { tags: [users], summary: Kullanıcıyı sil (yönetici), responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/users/{id}/password:
     post: { tags: [users], summary: Geçici şifre ver (oturumları kapatır; yönetici), parameters: [{ $ref: "#/components/parameters/id" }], requestBody: { content: { application/json: { schema: { type: object, properties: { password: { type: string } } } } } }, responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/users/{id}/2fa/reset:
-    post: { tags: [users], summary: Kullanıcının 2FA'sını sıfırla (yönetici), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" } } }
+    post: { tags: [users], summary: Kullanıcının 2FA'sını sıfırla (yönetici), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { $ref: "#/components/responses/OK" } } }
   /api/api-keys:
     get: { tags: [auth], summary: API anahtarları (kendininkiler; yönetici hepsini), responses: { "200": { description: Liste, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/APIKey" } } } } } } }
     post:
@@ -1486,7 +1497,7 @@ paths:
   /api/api-keys/{id}:
     delete: { tags: [auth], summary: Anahtarı iptal et, parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/mobile/info:
-    get: { tags: [mobile], summary: "Mobil uygulama için panel bilgisi (kimliksiz; IP başına dakikada 60)", security: [], responses: { "200": { description: "{app, version, panel_id, mobile_api, min_app_api, features{two_factor, oidc, oidc_mobile, home, quick_maintenance, push, mobile_manage}}; mobile_manage: panel genelinde mobil yönetime izin (Ayarlar > Genel)" }, "429": { $ref: "#/components/responses/Error" } } }
+    get: { tags: [mobile], summary: "Mobil uygulama için panel bilgisi (kimliksiz; IP başına dakikada 60)", security: [], responses: { "200": { description: "{app, version, panel_id, mobile_api, min_app_api, features{two_factor, oidc, oidc_mobile, home, quick_maintenance, push, mobile_manage, confirm_sig}}; confirm_sig: panel X-Bekci-Onay cihaz imzasını destekler; mobile_manage: panel genelinde mobil yönetime izin (Ayarlar > Genel)" }, "429": { $ref: "#/components/responses/Error" } } }
   /api/mobile/login:
     post:
       tags: [mobile]
@@ -1509,14 +1520,21 @@ paths:
       parameters: [{ name: all, in: query, schema: { type: integer, enum: [0, 1] } }]
       responses: { "200": { description: "Liste; her cihazda access (etkin düzey watch | respond | manage) ve manage (kayıtlı izin); mobil belirteçle çağrılırsa isteği yapan cihazda current=true" } }
   /api/mobile/devices/{id}:
-    delete: { tags: [mobile], summary: Mobil cihazı iptal et (sahibi veya yönetici), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" }, "404": { $ref: "#/components/responses/Error" } } }
+    delete: { tags: [mobile], summary: Mobil cihazı iptal et (sahibi veya yönetici), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { $ref: "#/components/responses/OK" }, "404": { $ref: "#/components/responses/Error" } } }
   /api/mobile/devices/current/manage:
     post:
       tags: [mobile]
       summary: Bu cihazın yönetim izni (yalnız mobil belirteçle)
       description: "Açmak parola ister (yanlışsa 400, hız sınırı web girişiyle ortak); panelde mobil yönetim kapalıysa 403 `mobile_manage_off`. Kapatma onaysızdır. Açınca belirteç rolü sahibinin güncel rolüne çekilir. İşlem kaydı mobile_device.manage_on / manage_off."
       requestBody: { content: { application/json: { schema: { type: object, required: [on], properties: { on: { type: boolean }, password: { type: string } } } } } }
-      responses: { "200": { description: "Cihaz (access, manage)" }, "400": { $ref: "#/components/responses/Error" }, "403": { $ref: "#/components/responses/Error" } }
+      responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { description: "Cihaz (access, manage)" }, "400": { $ref: "#/components/responses/Error" }, "403": { $ref: "#/components/responses/Error" } }
+  /api/mobile/devices/current/key:
+    post:
+      tags: [mobile]
+      summary: Bu cihazın onay anahtarını kaydet ya da değiştir (yalnız mobil belirteçle)
+      description: "key: P-256 açık anahtar, SPKI DER base64 (ham X9.63 65 bayt da kabul edilir). Parola zorunlu (yanlışsa 400, hız sınırı web girişiyle ortak); parolası olmayan (yalnız SSO) hesapta 400. Biyometri değişince uygulama yeni anahtarla çağırır. İşlem kaydı mobile_device.key."
+      requestBody: { content: { application/json: { schema: { type: object, required: [key, password], properties: { key: { type: string }, password: { type: string } } } } } }
+      responses: { "200": { description: "{ok, confirm_key_at}" }, "400": { $ref: "#/components/responses/Error" }, "429": { $ref: "#/components/responses/Error" } }
   /api/mobile/devices/{id}/manage:
     put:
       tags: [mobile]

@@ -99,6 +99,7 @@ export default {
       revoke: 'Mobil cihaz iptal edildi',
       manage_on: 'Mobil cihazda yönetim açıldı',
       manage_off: 'Mobil cihazda yönetim kapatıldı',
+      key: 'Mobil cihaz onay anahtarı kaydedildi',
     },
     apikey: {
       create: 'API anahtarı oluşturuldu',

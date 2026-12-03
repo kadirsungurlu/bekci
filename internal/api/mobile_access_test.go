@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kadirsungurlu/bekci/internal/store"
 )
@@ -124,6 +125,12 @@ func TestMobileAccessMatrix(t *testing.T) {
 				case store.RoleRank(role) < store.RoleRank(e.min):
 					want = "role"
 				}
+				if want == "ok" {
+					b, _ := json.Marshal(e.body)
+					if d, _ := dangerousMobile(e.method, e.path, b, 0); d {
+						want = "confirm" // anahtarsız cihaz: 428 no_key (mobile_confirm_test.go)
+					}
+				}
 				code, body := admin.mobile(e.method, e.path, lr.Token, e.body)
 				var out struct {
 					Code string `json:"code"`
@@ -137,6 +144,8 @@ func TestMobileAccessMatrix(t *testing.T) {
 					got = "off"
 				case code == 403:
 					got = "role"
+				case code == 428:
+					got = "confirm"
 				case code == 401:
 					got = "401"
 				}
@@ -151,7 +160,8 @@ func TestMobileAccessMatrix(t *testing.T) {
 func TestMobileManageToggle(t *testing.T) {
 	f := newFeatureEnv(t)
 	admin := f.env
-	st, lr, data := admin.mobileLogin(f, map[string]any{"username": "kadir", "password": "cok-gizli-sifre", "read_only": true, "confirm_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE"})
+	priv, pub := newConfirmKey(t)
+	st, lr, data := admin.mobileLogin(f, map[string]any{"username": "kadir", "password": "cok-gizli-sifre", "read_only": true, "confirm_key": pub})
 	if st != 200 || lr.Role != store.RoleViewer {
 		t.Fatalf("giriş: %d %s", st, data)
 	}
@@ -164,11 +174,19 @@ func TestMobileManageToggle(t *testing.T) {
 		t.Fatalf("kapalı: %d %s", code, body)
 	}
 	// parolasız açma reddedilir, parola ile açılır ve rol sahibinin rolüne çıkar
-	if code, _ := admin.mobile("POST", "/api/mobile/devices/current/manage", lr.Token, map[string]any{"on": true}); code != 400 {
+	noPw := []byte(`{"on":true}`)
+	if code, _ := admin.rawReqBody("POST", "/api/mobile/devices/current/manage", lr.Token,
+		signConfirm(t, priv, "POST", "/api/mobile/devices/current/manage", f.s.now().Unix(), noPw), noPw); code != 400 {
 		t.Fatalf("parolasız açma: %d", code)
 	}
 	f.resetLimiter()
-	code, body := admin.mobile("POST", "/api/mobile/devices/current/manage", lr.Token, map[string]any{"on": true, "password": "cok-gizli-sifre"})
+	// anahtarlı cihazda açma imza ister
+	openBody := []byte(`{"on":true,"password":"cok-gizli-sifre"}`)
+	if code, reason := admin.confirmReq("POST", "/api/mobile/devices/current/manage", lr.Token, "", openBody); code != 428 || reason != "missing" {
+		t.Fatalf("imzasız açma: %d %s", code, reason)
+	}
+	onay := signConfirm(t, priv, "POST", "/api/mobile/devices/current/manage", f.s.now().Unix(), openBody)
+	code, body := admin.rawReqBody("POST", "/api/mobile/devices/current/manage", lr.Token, onay, openBody)
 	if code != 200 || !strings.Contains(string(body), `"access":"manage"`) {
 		t.Fatalf("açma: %d %s", code, body)
 	}
@@ -196,7 +214,9 @@ func TestMobileManageToggle(t *testing.T) {
 	if info.Features["mobile_manage"] {
 		t.Fatal("info mobile_manage kapalı olmalı")
 	}
-	if code, _ := admin.mobile("POST", "/api/mobile/devices/current/manage", lr.Token, map[string]any{"on": true, "password": "cok-gizli-sifre"}); code != 403 {
+	f.clk.advance(time.Second) // yeni imza (tekrar önbelleği)
+	if code, _ := admin.rawReqBody("POST", "/api/mobile/devices/current/manage", lr.Token,
+		signConfirm(t, priv, "POST", "/api/mobile/devices/current/manage", f.s.now().Unix(), openBody), openBody); code != 403 {
 		t.Fatalf("panel kapalıyken açma: %d", code)
 	}
 	set["mobile_manage"] = true

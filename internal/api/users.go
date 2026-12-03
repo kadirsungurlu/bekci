@@ -32,6 +32,12 @@ func (s *Server) audit(r *http.Request, actor store.User, action, targetType str
 			detail += "API anahtarı: " + actor.APIKeyName
 		}
 	}
+	if actor.Confirmed {
+		if detail != "" {
+			detail += "; "
+		}
+		detail += confirmDetail
+	}
 	err := s.store.AddAudit(r.Context(), store.AuditEntry{
 		UserID: actor.ID, Username: actor.Username, Action: action, TargetType: targetType,
 		TargetID: targetID, TargetName: targetName, Detail: detail, IP: clientIP(r),

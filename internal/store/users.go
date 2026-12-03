@@ -58,6 +58,10 @@ type User struct {
 	APIKeyName string `json:"-"`
 	// APIKeyMobile anahtar bir mobil cihaz belirteci (işlem kaydı "Mobil cihaz: <ad>").
 	APIKeyMobile bool `json:"-"`
+	// APIKeyID isteği yetkilendiren anahtarın kimliği (mobil cihaz araması).
+	APIKeyID int64 `json:"-"`
+	// Confirmed istek geçerli cihaz onay imzası taşıyordu (api/mobile_confirm.go).
+	Confirmed bool `json:"-"`
 }
 
 // Restricted kullanıcı sadece kendisine atanmış monitörleri mi görür?

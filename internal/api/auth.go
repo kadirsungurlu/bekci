@@ -179,6 +179,12 @@ func (s *Server) role(min string, h http.HandlerFunc) http.Handler {
 			writeError(w, http.StatusForbidden, "Bu işlem için yetkiniz yok")
 			return
 		}
+		if u.APIKeyMobile {
+			// Tehlikeli uçta cihaz onay imzası (mobile_confirm.go); yoksa 428.
+			if r, ok = s.mobileConfirm(w, r, &u); !ok {
+				return
+			}
+		}
 		s.touchSession(r, sess) // son görülme (seyrek; sessions.go)
 		ctx := context.WithValue(r.Context(), userKey, u)
 		ctx = context.WithValue(ctx, sessionKey, sess)

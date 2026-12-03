@@ -20,6 +20,7 @@ func TestMobileScopeAllows(t *testing.T) {
 		{"POST", "/api/maintenance/2/end"}, {"POST", "/api/mobile/maintenance"}, {"POST", "/api/mobile/push"},
 		{"DELETE", "/api/mobile/push"}, {"DELETE", "/api/mobile/devices/5"},
 		{"POST", "/api/monitors/3/pause"}, {"POST", "/api/monitors/3/resume"}, {"POST", "/api/mobile/devices/current/manage"},
+		{"POST", "/api/mobile/devices/current/key"},
 	}
 	no := [][2]string{
 		{"GET", "/api/api-keys"}, {"GET", "/api/users"}, {"GET", "/api/settings"}, {"GET", "/api/export"}, {"GET", "/api/audit"},
@@ -27,7 +28,7 @@ func TestMobileScopeAllows(t *testing.T) {
 		{"POST", "/api/monitors"}, {"PUT", "/api/monitors/3"}, {"DELETE", "/api/monitors/3"}, {"POST", "/api/monitors/3/clone"},
 		{"POST", "/api/maintenance"}, {"PUT", "/api/maintenance/2"}, {"DELETE", "/api/maintenance/2"},
 		{"POST", "/api/incidents"}, {"DELETE", "/api/incidents/4"}, {"POST", "/api/auth/password"}, {"POST", "/api/users"},
-		{"POST", "/api/api-keys"}, {"DELETE", "/api/mobile/devices/x"}, {"POST", "/api/mobile/login"}, {"GET", "/api/maintenance/x"},
+		{"POST", "/api/api-keys"}, {"POST", "/api/mobile/devices/current/x"}, {"DELETE", "/api/mobile/devices/x"}, {"POST", "/api/mobile/login"}, {"GET", "/api/maintenance/x"},
 	}
 	for _, c := range yes {
 		if !scopeAllows(store.ScopeMobile, false, c[0], c[1]) {

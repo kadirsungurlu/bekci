@@ -579,4 +579,12 @@ var errorsEN = map[string]string{
 	"Uptime Kuma'daki Apprise yerel komutla çalışır; burada Apprise API sunucusu gerekir, kanalı elle ekleyin": "Apprise in Uptime Kuma runs as a local command; here an Apprise API server is required, add the channel manually",
 	"Bu bildirim türü desteklenmiyor":                                                                          "This notification type isn't supported",
 	"Bu bildirim türü bu sürümde yok":                                                                          "This notification type isn't available in this version",
+	"Bu işlem cihazda onay ister":                                                                              "This action requires confirmation on the device",
+	"Onay imzası geçersiz":                                                                                     "The confirmation signature is invalid",
+	"Onay imzasının süresi geçmiş; cihaz saatini denetleyin":                                                   "The confirmation signature has expired; check the device clock",
+	"Bu onay imzası zaten kullanıldı":                                                                          "This confirmation signature has already been used",
+	"Bu işlem için cihazın onay anahtarını kaydedin":                                                           "Register the device's confirmation key for this action",
+	"Onay anahtarı geçersiz":                                                                                   "The confirmation key is invalid",
+	"Parolası olmayan hesapta onay anahtarı kaydedilemez":                                                      "A confirmation key can't be registered on an account without a password",
+	"Bu uç yalnız mobil cihaz belirteciyle kullanılır":                                                         "This endpoint is only available with a mobile device token",
 }

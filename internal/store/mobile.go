@@ -31,7 +31,7 @@ CREATE INDEX mobile_devices_user ON mobile_devices(user_id);
 // 58: cihaz erişim düzeyi ve onay anahtarı (MOBIL-TASARIM-2 4.1, 4.4).
 // manage = 1: yönetim düzeyi (AppSettings.MobileManage açıksa etkin). Var olan
 // cihazlar 0'da kalır (müdahale; rolü viewer olan belirteç yalnız izler).
-// confirm_key: Secure Enclave açık anahtarı (SPKI base64); doğrulaması 521'de.
+// confirm_key: Secure Enclave açık anahtarı (SPKI base64); doğrulama api/mobile_confirm.go.
 func init() {
 	RegisterMigration(58, `
 ALTER TABLE mobile_devices ADD COLUMN manage INTEGER NOT NULL DEFAULT 0;
@@ -196,6 +196,12 @@ func (s *Store) SetMobileManage(ctx context.Context, d MobileDevice, on bool, ow
 		_, err := tx.ExecContext(ctx, "UPDATE api_keys SET role = ? WHERE id = ?", ownerRole, d.KeyID)
 		return err
 	})
+}
+
+// SetMobileConfirmKey cihazın onay açık anahtarını kaydeder (SPKI base64).
+func (s *Store) SetMobileConfirmKey(ctx context.Context, id int64, key string, now int64) error {
+	_, err := s.db.ExecContext(ctx, "UPDATE mobile_devices SET confirm_key = ?, confirm_key_at = ? WHERE id = ?", key, now, id)
+	return err
 }
 
 // MobileManageByKey belirtecin cihazında yönetim izni kayıtlı mı (kapsam denetimi).

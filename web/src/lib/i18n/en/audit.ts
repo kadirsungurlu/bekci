@@ -101,6 +101,7 @@ export default {
       revoke: 'Mobile device revoked',
       manage_on: 'Mobile device management enabled',
       manage_off: 'Mobile device management disabled',
+      key: 'Mobile device confirmation key registered',
     },
     apikey: {
       create: 'API key created',

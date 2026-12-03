@@ -31,7 +31,7 @@ var (
 	mobileWriteRe = regexp.MustCompile(`^(POST|DELETE) /api/incidents/[0-9]+/(ack|snooze)$|` +
 		`^POST /api/maintenance/[0-9]+/(pause|resume|end)$|^POST /api/monitors/[0-9]+/(pause|resume)$|` +
 		`^POST /api/mobile/(maintenance|push)$|^DELETE /api/mobile/push$|^DELETE /api/mobile/devices/[0-9]+$|` +
-		`^POST /api/mobile/devices/current/manage$`)
+		`^POST /api/mobile/devices/current/(manage|key)$`)
 )
 
 // Mobil erişim düzeyleri (MOBIL-TASARIM-2 4.1).
