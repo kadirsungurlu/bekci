@@ -294,3 +294,43 @@ func TestMobileHomeAndQuickMaintenance(t *testing.T) {
 		t.Errorf("bakım bitir: %d %s", st, data)
 	}
 }
+
+// firing_detail: eşiği aşan disk kuralı anlık değer, eşik, bölüm ve birimle gelir;
+// eski firing alanı da kalır.
+func TestMobileHomeFiringDetail(t *testing.T) {
+	f := newServersEnv(t)
+	admin := f.env
+	var cp serverSetup
+	admin.mustDo("POST", "/api/servers", map[string]any{"name": "Disk"}, &cp, 201)
+	admin.mustDo("PUT", "/api/servers/"+itoa(cp.Probe.ID)+"/alerts", map[string]any{"alerts": []map[string]any{
+		{"metric": "disk", "threshold": 60, "minutes": 1, "active": true},
+	}}, nil, 200)
+	if code, _, body := admin.rawReq("POST", "/api/probe/metrics", bearer(cp.Token), testSample(5)); code != 204 {
+		t.Fatalf("örnek: %d %s", code, body)
+	}
+	_, lr, _ := admin.mobileLogin(f, map[string]any{"username": "kadir", "password": "cok-gizli-sifre"})
+	var home struct {
+		ProblemServers []struct {
+			Firing       []string `json:"firing"`
+			FiringDetail []struct {
+				Metric    string   `json:"metric"`
+				Mount     string   `json:"mount"`
+				Value     *float64 `json:"value"`
+				Threshold *float64 `json:"threshold"`
+				Unit      string   `json:"unit"`
+			} `json:"firing_detail"`
+		} `json:"problem_servers"`
+	}
+	st, data := admin.mobile("GET", "/api/mobile/home", lr.Token, nil)
+	if err := json.Unmarshal(data, &home); st != 200 || err != nil || len(home.ProblemServers) != 1 {
+		t.Fatalf("home: %d %s", st, data)
+	}
+	ps := home.ProblemServers[0]
+	if len(ps.Firing) != 1 || ps.Firing[0] != "disk" || len(ps.FiringDetail) != 1 {
+		t.Fatalf("firing: %s", data)
+	}
+	d := ps.FiringDetail[0]
+	if d.Metric != "disk" || d.Mount != "/" || d.Unit != "%" || d.Value == nil || *d.Value != 71 || d.Threshold == nil || *d.Threshold != 60 {
+		t.Errorf("detay: %s", data)
+	}
+}

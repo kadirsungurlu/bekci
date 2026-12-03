@@ -11,6 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/kadirsungurlu/bekci/internal/servers"
 	"github.com/kadirsungurlu/bekci/internal/store"
 )
 
@@ -401,11 +402,13 @@ type mobileProblemMonitor struct {
 }
 
 type mobileProblemServer struct {
-	ID         int64    `json:"id"`
-	Name       string   `json:"name"`
-	State      string   `json:"state"`
-	Firing     []string `json:"firing"`
-	LastSeenAt int64    `json:"last_seen_at"`
+	ID     int64    `json:"id"`
+	Name   string   `json:"name"`
+	State  string   `json:"state"`
+	Firing []string `json:"firing"`
+	// FiringDetail her tetiklenen kuralın metrik, bölüm, anlık değer, eşik, birim, seviyesi.
+	FiringDetail []servers.FiringDetail `json:"firing_detail"`
+	LastSeenAt   int64                  `json:"last_seen_at"`
 }
 
 // GET /api/mobile/home: özet, açık olaylar, sorunlu monitör/sunucular ve süren
@@ -477,6 +480,9 @@ func (s *Server) mobileHome(w http.ResponseWriter, r *http.Request) {
 				if sv.Active && !sv.InMaintenance && bad {
 					if sv.Firing == nil {
 						sv.Firing = []string{}
+					}
+					if sv.FiringDetail == nil {
+						sv.FiringDetail = []servers.FiringDetail{}
 					}
 					badServers = append(badServers, sv.mobileProblemServer)
 				}

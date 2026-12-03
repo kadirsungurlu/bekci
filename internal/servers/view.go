@@ -67,7 +67,9 @@ type View struct {
 	ContainerCount int            `json:"container_count"`
 	TempMax        *float64       `json:"temp_max"`
 	Firing         []string       `json:"firing"`
-	DiskForecast   []DiskForecast `json:"disk_forecast"`
+	// FiringDetail tetiklenmiş kuralların ayrıntısı (Firing ile aynı sırada).
+	FiringDetail []FiringDetail `json:"firing_detail"`
+	DiskForecast []DiskForecast `json:"disk_forecast"`
 	// Security güvenlik özeti (yalnız liste; ajan rapor göndermediyse yok).
 	Security *store.SecSummary `json:"security,omitempty"`
 	// IP kilidi yalnızca yöneticiye gösterilir: API katmanı yönetici olmayan
@@ -120,7 +122,7 @@ func (s *Service) View(ctx context.Context, p store.Probe, rules []store.ServerA
 	v := View{
 		ID: p.ID, Name: p.Name, Active: p.Active, Metrics: p.Metrics, State: s.StateOf(p, s.now()),
 		Note: p.MetricsNote, Interval: Interval, LastSeenAt: p.LastSeenAt, MetricsAt: p.MetricsAt,
-		Version: p.Version, Host: hostOf(p), Firing: []string{}, DiskForecast: s.DiskForecasts(p.ID),
+		Version: p.Version, Host: hostOf(p), Firing: []string{}, FiringDetail: []FiringDetail{}, DiskForecast: s.DiskForecasts(p.ID),
 		IPLock: p.IPLock, LockedIP: p.LockedIP, IP: p.LastIP, ProbeLabels: p.ProbeLabels,
 	}
 	if p.OOBIP != "" {
@@ -148,12 +150,68 @@ func (s *Service) View(ctx context.Context, p store.Probe, rules []store.ServerA
 	if !full {
 		v.CPUHist = s.cpuHistory(p.ID)
 	}
+	var pt *point
+	if v.Latest != nil {
+		x := pointOf(0, v.Latest, v.Host)
+		pt = &x
+	}
 	for _, a := range rules {
 		if a.Firing && a.Active {
 			v.Firing = append(v.Firing, a.Metric)
+			v.FiringDetail = append(v.FiringDetail, firingDetailOf(a, pt))
 		}
 	}
 	return v
+}
+
+// FiringDetail tetiklenmiş bir kuralın mobil/arayüz için ayrıntısı. Value son
+// örnekteki anlık değer (yoksa null); Threshold eşiksiz (durum) kurallarda null.
+type FiringDetail struct {
+	Metric    string   `json:"metric"`
+	Mount     string   `json:"mount,omitempty"`
+	Value     *float64 `json:"value"`
+	Threshold *float64 `json:"threshold"`
+	Unit      string   `json:"unit"`
+	Level     string   `json:"level,omitempty"`
+}
+
+func unitOf(metric string) string {
+	switch metric {
+	case MetricCPU, MetricMem, MetricSwap, MetricDisk, MetricInode, MetricDiskFast:
+		return "%"
+	case MetricTemp:
+		return "°C"
+	case MetricNet:
+		return "Mbit/s"
+	case MetricDiskForecast, MetricSecUpdatesAge, MetricRebootRequired, MetricAVSigAge:
+		return "gün"
+	}
+	return ""
+}
+
+func firingDetailOf(a store.ServerAlert, pt *point) FiringDetail {
+	d := FiringDetail{Metric: a.Metric, Mount: a.Mount, Unit: unitOf(a.Metric), Level: a.Level}
+	if !Thresholdless(a.Metric) {
+		t := a.Threshold
+		if a.Level == store.LevelWarning && a.WarnThreshold > 0 {
+			t = a.WarnThreshold
+		}
+		d.Threshold = &t
+	}
+	if pt != nil {
+		if x, ok := pt.value(a.Metric, a.Mount); ok {
+			x = math.Round(x*10) / 10
+			d.Value = &x
+		}
+		if a.Mount == "" && diskRule(a.Metric) {
+			if a.Metric == MetricInode {
+				d.Mount = pt.fullestInode
+			} else if a.Metric == MetricDisk {
+				d.Mount = pt.fullest
+			}
+		}
+	}
+	return d
 }
 
 // cpuHistory bellekteki son bir saatin CPU değerleri (bir ondalık).
