@@ -6,7 +6,8 @@ struct SignInView: View {
     @State private var username = ""
     @State private var password = ""
     @State private var code = ""
-    @State private var readOnly = false
+    /// watch | respond | manage (MOBIL-TASARIM-2 4.1); varsayılan müdahale.
+    @State private var access = "respond"
     @State private var challenge: String?
     @State private var busy = false
     @State private var error: String?
@@ -43,8 +44,18 @@ struct SignInView: View {
                             .padding(12).frame(minHeight: 48)
                             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    Toggle(L("signin.readOnly"), isOn: $readOnly).tint(Theme.ink)
-                    Text(L("signin.readOnlyHint")).font(.footnote).foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(L("signin.access")).font(.subheadline).foregroundStyle(.secondary)
+                        Picker(L("signin.access"), selection: $access) {
+                            Text(L("access.watch")).tag("watch")
+                            Text(L("access.respond")).tag("respond")
+                            Text(L("access.manageShort")).tag("manage")
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(minHeight: 44)
+                        Text(accessHint).font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 } else {
                     field(L("signin.code"), text: $code, prompt: "123456", f: .code)
                         .keyboardType(.numberPad).textContentType(.oneTimeCode)
@@ -76,6 +87,14 @@ struct SignInView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Theme.background.ignoresSafeArea())
+    }
+
+    private var accessHint: String {
+        switch access {
+        case "watch": return L("access.watchHint")
+        case "manage": return L("access.manageHint")
+        default: return L("access.respondHint")
+        }
     }
 
     private var canSubmit: Bool {
@@ -115,11 +134,18 @@ struct SignInView: View {
                     return
                 }
                 if info.minAppApi > 1 { error = L("err.incompatible"); return }
+                // Yeni panel: erişim düzeyi + onay anahtarı. Eski panel access/confirm_key alanlarını yok sayar.
+                let readOnly = access == "watch"
+                let acc: String? = info.features?.mobileManage != nil ? access : nil
+                var key: String?
+                if info.features?.confirmSig == true, access != "watch" {
+                    key = ConfirmKey.create(for: url.absoluteString)
+                }
                 if let ch = challenge {
-                    let r = try await client.login2FA(.init(challenge: ch, code: code, deviceName: device, appVersion: ver, locale: loc, readOnly: readOnly))
+                    let r = try await client.login2FA(.init(challenge: ch, code: code, deviceName: device, appVersion: ver, locale: loc, readOnly: readOnly, access: acc, confirmKey: key))
                     state.completeLogin(address: url, info: info, result: r)
                 } else {
-                    let out = try await client.login(.init(username: username, password: password, deviceName: device, appVersion: ver, locale: loc, readOnly: readOnly))
+                    let out = try await client.login(.init(username: username, password: password, deviceName: device, appVersion: ver, locale: loc, readOnly: readOnly, access: acc, confirmKey: key))
                     switch out {
                     case .done(let r): state.completeLogin(address: url, info: info, result: r)
                     case .twoFactor(let ch): challenge = ch

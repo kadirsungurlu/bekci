@@ -24,6 +24,10 @@ struct PanelInfo: Decodable, Equatable {
         var mobileMore: Bool?
         /// POST /api/incidents elle olay (536); yoksa Olaylar'daki + gizli.
         var manualIncident: Bool?
+        /// Cihaz erişim düzeyleri (yönetimi aç/kapat, cihaz listesi). false: panelde mobil yönetim kapalı.
+        var mobileManage: Bool?
+        /// X-Bekci-Onay imzası (Face ID onayı).
+        var confirmSig: Bool?
     }
     var app: String
     var version: String
@@ -446,6 +450,25 @@ struct ServersResponse: Decodable {
 struct APIErrorBody: Decodable {
     var error: String?
     var code: String?
+    /// 428 confirm_required nedeni.
+    var reason: String?
+}
+
+/// GET /api/mobile/devices satırı (panel mobileDeviceView).
+struct MobileDeviceItem: Decodable, Identifiable, Equatable {
+    var id: Int
+    var name: String
+    var platform: String?
+    var appVersion: String?
+    var username: String?
+    var manage: Bool?
+    var confirmKeyAt: Int?
+    var createdAt: Int?
+    var lastUsedAt: Int?
+    var revokedAt: Int?
+    var current: Bool?
+    /// Etkin düzey: watch | respond | manage.
+    var access: String?
 }
 
 // "uptime_24h", "incidents_24h": convertFromSnakeCase rakamla başlayan parçayı

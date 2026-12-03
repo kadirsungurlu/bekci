@@ -1,4 +1,5 @@
 import XCTest
+import CryptoKit
 @testable import Bekci
 
 enum Fixture {
@@ -115,5 +116,37 @@ final class StripTests: XCTestCase {
 
     func testDurationFormat() {
         XCTAssertFalse(Fmt.duration(125).isEmpty)
+    }
+}
+
+/// İmza metni panelle aynı olmalı: internal/api/mobile_confirm_test.go TestConfirmMessageVector ile aynı vektör.
+final class ConfirmSigTests: XCTestCase {
+    private func hex(_ d: Data) -> String { SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() }
+
+    func testConfirmMessageVector() {
+        let m = ConfirmSig.message(method: "POST", uri: "/api/mobile/devices/current/manage", unix: 1764806400,
+                                   body: Data(#"{"on":true,"password":"parola"}"#.utf8))
+        XCTAssertEqual(String(decoding: m, as: UTF8.self),
+                       "bekci-onay-v1\nPOST\n/api/mobile/devices/current/manage\n1764806400\n04c04e3058364c78c798602f5f088a5adf65ee5a64714824c2d1c3f0536b6dae")
+        XCTAssertEqual(hex(m), "cf8741f258b62012dd856a4db789b296517ca45e3c5d32c50390697ea3f57841")
+
+        let d = ConfirmSig.message(method: "DELETE", uri: "/api/mobile/devices/7", unix: 1764806400, body: Data())
+        XCTAssertEqual(String(decoding: d, as: UTF8.self),
+                       "bekci-onay-v1\nDELETE\n/api/mobile/devices/7\n1764806400\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+        XCTAssertEqual(hex(d), "7d8d04a9e1dba8aa46c34fd3fb42c868beb36d9251835b17a468aa488a975408")
+        XCTAssertEqual(ConfirmSig.headerValue(unix: 5, signature: Data([1, 2, 3])), "v1.5.AQID")
+    }
+
+    func testConfirmRequiredAndDevices() throws {
+        let e = try Fixture.decode(#"{"error":"x","code":"confirm_required","reason":"no_key"}"#, as: APIErrorBody.self)
+        XCTAssertEqual(e.reason, "no_key")
+        let list = try Fixture.decode(#"[{"id":4,"user_id":1,"username":"a","name":"iPad","platform":"ios","manage":true,"confirm_key_at":10,"current":false,"access":"manage","revoked_at":0}]"#,
+                                      as: [MobileDeviceItem].self)
+        XCTAssertEqual(list.first?.access, "manage")
+        XCTAssertEqual(list.first?.confirmKeyAt, 10)
+        let info = try Fixture.decode(#"{"app":"bekci","version":"1","panel_id":"p","mobile_api":1,"min_app_api":1,"features":{"mobile_manage":false,"confirm_sig":true}}"#,
+                                      as: PanelInfo.self)
+        XCTAssertEqual(info.features?.mobileManage, false)
+        XCTAssertEqual(info.features?.confirmSig, true)
     }
 }

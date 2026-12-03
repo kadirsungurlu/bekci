@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 enum BekciError: Error, Equatable {
     case invalidAddress
@@ -10,6 +11,27 @@ enum BekciError: Error, Equatable {
     case incompatible          // panel bu uygulama sürümüyle uyumsuz
     case decoding
     case notFound              // 404: uç yok (eski panel)
+    case confirmRequired(String?) // 428: Face ID imzası gerekli; neden missing | invalid | expired | replay | no_key
+}
+
+/// Tehlikeli istek imzası (MOBIL-TASARIM-2 4.2, panel internal/api/mobile_confirm.go confirmMessage).
+/// Metin: bekci-onay-v1\n<METHOD>\n<yol?sorgu>\n<unix>\n<sha256(gövde) hex>; başlık X-Bekci-Onay: v1.<unix>.<imza base64 DER>.
+enum ConfirmSig {
+    static let header = "X-Bekci-Onay"
+
+    static func message(method: String, uri: String, unix: Int, body: Data) -> Data {
+        let sum = SHA256.hash(data: body).map { String(format: "%02x", $0) }.joined()
+        return Data("bekci-onay-v1\n\(method)\n\(uri)\n\(unix)\n\(sum)".utf8)
+    }
+
+    static func headerValue(unix: Int, signature: Data) -> String {
+        "v1.\(unix).\(signature.base64EncodedString())"
+    }
+}
+
+/// İmzayı üreten taraf (uygulamada Secure Enclave anahtarı, Face ID ister). DER ECDSA P-256 / SHA-256 döner.
+protocol ConfirmSigner {
+    func sign(_ message: Data) async throws -> Data
 }
 
 /// Uygulamanın panelden ihtiyaç duyduğu her şey. Gerçek panel (BekciClient) ve örnek panel (DemoAPI) uygular.
@@ -41,6 +63,14 @@ protocol PanelAPI {
     func endMaintenance(id: Int) async throws
     func registerPush(token: String, env: String, locale: String) async throws
     func revokeDevice(id: Int) async throws
+    /// GET /api/mobile/devices (features.mobile_manage).
+    func mobileDevices() async throws -> [MobileDeviceItem]
+    /// Başka bir cihazı kaldırır; imza varsa X-Bekci-Onay taşır.
+    func revokeOtherDevice(id: Int, signer: ConfirmSigner?) async throws
+    /// POST /api/mobile/devices/current/manage {on, password}; açma yönü imzalı.
+    func setManage(on: Bool, password: String, signer: ConfirmSigner?) async throws -> MobileDeviceItem?
+    /// POST /api/mobile/devices/current/key {key, password}: biyometri değişince yeni anahtar.
+    func registerConfirmKey(key: String, password: String) async throws
 }
 
 enum Wire {
@@ -74,7 +104,7 @@ struct BekciClient: PanelAPI {
 
     // MARK: Çekirdek
 
-    private func request(_ method: String, _ path: String, body: Encodable? = nil) async throws -> Data {
+    private func request(_ method: String, _ path: String, body: Encodable? = nil, signer: ConfirmSigner? = nil) async throws -> Data {
         guard let url = URL(string: path, relativeTo: baseURL)?.absoluteURL else { throw BekciError.invalidAddress }
         var req = URLRequest(url: url, timeoutInterval: 20)
         req.httpMethod = method
@@ -84,6 +114,14 @@ struct BekciClient: PanelAPI {
         if let body {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.httpBody = try JSONEncoder().encode(AnyEncodable(body))
+        }
+        if let signer {
+            // Sunucu r.URL.RequestURI() ile karşılaştırır: yol + sorgu, gönderilen gövde baytı.
+            var uri = url.path(percentEncoded: true)
+            if let q = url.query { uri += "?" + q }
+            let unix = Int(Date().timeIntervalSince1970)
+            let sig = try await signer.sign(ConfirmSig.message(method: method, uri: uri, unix: unix, body: req.httpBody ?? Data()))
+            req.setValue(ConfirmSig.headerValue(unix: unix, signature: sig), forHTTPHeaderField: ConfirmSig.header)
         }
         let data: Data
         let resp: URLResponse
@@ -103,6 +141,9 @@ struct BekciClient: PanelAPI {
             throw BekciError.forbidden(body?.code)
         case 404:
             throw BekciError.notFound
+        case 428:
+            let body = try? Wire.decoder.decode(APIErrorBody.self, from: data)
+            throw BekciError.confirmRequired(body?.reason)
         case 429:
             throw BekciError.rateLimited
         default:
@@ -142,11 +183,17 @@ struct BekciClient: PanelAPI {
         var appVersion: String
         var locale: String
         var readOnly: Bool
+        /// watch | respond | manage (yeni panel); eski panel yok sayar, read_only'ye bakar.
+        var access: String? = nil
+        /// Secure Enclave açık anahtarı, SPKI base64 (features.confirm_sig).
+        var confirmKey: String? = nil
         enum CodingKeys: String, CodingKey {
             case username, password, platform, locale
             case deviceName = "device_name"
             case appVersion = "app_version"
             case readOnly = "read_only"
+            case access
+            case confirmKey = "confirm_key"
         }
     }
 
@@ -158,11 +205,17 @@ struct BekciClient: PanelAPI {
         var appVersion: String
         var locale: String
         var readOnly: Bool
+        /// watch | respond | manage (yeni panel); eski panel yok sayar, read_only'ye bakar.
+        var access: String? = nil
+        /// Secure Enclave açık anahtarı, SPKI base64 (features.confirm_sig).
+        var confirmKey: String? = nil
         enum CodingKeys: String, CodingKey {
             case challenge, code, platform, locale
             case deviceName = "device_name"
             case appVersion = "app_version"
             case readOnly = "read_only"
+            case access
+            case confirmKey = "confirm_key"
         }
     }
 
@@ -270,6 +323,23 @@ struct BekciClient: PanelAPI {
 
     func revokeDevice(id: Int) async throws {
         _ = try await request("DELETE", "/api/mobile/devices/\(id)")
+    }
+
+    func mobileDevices() async throws -> [MobileDeviceItem] { try await get("/api/mobile/devices") }
+
+    func revokeOtherDevice(id: Int, signer: ConfirmSigner?) async throws {
+        _ = try await request("DELETE", "/api/mobile/devices/\(id)", signer: signer)
+    }
+
+    func setManage(on: Bool, password: String, signer: ConfirmSigner?) async throws -> MobileDeviceItem? {
+        struct Body: Encodable { var on: Bool; var password: String }
+        let data = try await request("POST", "/api/mobile/devices/current/manage",
+                                     body: Body(on: on, password: password), signer: on ? signer : nil)
+        return try? Wire.decoder.decode(MobileDeviceItem.self, from: data)
+    }
+
+    func registerConfirmKey(key: String, password: String) async throws {
+        _ = try await request("POST", "/api/mobile/devices/current/key", body: ["key": key, "password": password])
     }
 }
 

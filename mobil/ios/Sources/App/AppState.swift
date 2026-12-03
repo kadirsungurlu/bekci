@@ -42,6 +42,12 @@ final class AppState {
     var openServerId: Int?
     /// Durum'daki baş harf rozeti: Daha fazla > Hesap açılır.
     var showAccount = false
+    /// Açık onay alt sayfası (ConfirmSheet; tehlikeli eylem, Face ID imzası).
+    var confirming: ConfirmRequest?
+    /// 403 mobile_manage_off: "Bu cihazda yönetim kapalı" uyarısı.
+    var manageOffNotice = false
+    /// Daha fazla > Bu cihaz ekranını aç (yönetimi açma yolu).
+    var showDevice = false
     /// Panelin bildirdiği özellikler (/api/mobile/info); eski panelde nil ya da boş.
     var features: PanelInfo.Features?
     var more: MoreInfo?
@@ -113,6 +119,12 @@ final class AppState {
         api = DemoAPI(scenario: scenario)
         phase = .signedIn
         Task { await refresh() }
+        if ProcessInfo.processInfo.arguments.contains("-BekciConfirmDemo") {
+            Task {
+                try? await Task.sleep(for: .seconds(1.5))
+                confirming = .monitorDeleteSample(name: L("demo.confirmMonitor"))
+            }
+        }
     }
 
     // MARK: Giriş / çıkış
@@ -148,7 +160,7 @@ final class AppState {
     }
 
     private func clearLocal() {
-        if let acc = account { Keychain.delete(acc.keychainKey) }
+        if let acc = account { Keychain.delete(acc.keychainKey); ConfirmKey.delete(for: acc.keychainKey) }
         UserDefaults.standard.removeObject(forKey: Self.accountKey)
         SharedStore.account = nil
         WidgetCenter.shared.reloadAllTimelines()
@@ -168,11 +180,13 @@ final class AppState {
         features = nil
         more = nil
         showAccount = false
+        showDevice = false
+        confirming = nil
         loadedAt = nil
         loadFailed = false
     }
 
-    private func persist(_ acc: Account) {
+    func persist(_ acc: Account) {
         if let data = try? JSONEncoder().encode(acc) {
             UserDefaults.standard.set(data, forKey: Self.accountKey)
         }

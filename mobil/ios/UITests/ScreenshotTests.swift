@@ -60,6 +60,13 @@ final class ScreenshotTests: XCTestCase {
             snap("09-izleyici-ayrinti-\(tag)")
         }
         calm.terminate()
+
+        // Onay alt sayfası (Face ID ile sil, silinecek 90 günlük geçmiş şeridi).
+        let conf = launch(dark: dark, lang: lang, scenario: "problem", extra: ["-BekciConfirmDemo"])
+        XCTAssertTrue(conf.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))
+        sleep(3)
+        snap("11-onay-\(tag)")
+        conf.terminate()
     }
 
     /// Widget ve kilit ekranı görünümleri (uygulama içi galeri, örnek veri).

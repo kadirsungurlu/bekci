@@ -20,6 +20,7 @@ struct MoreView: View {
             .navigationTitle(L("tab.more"))
             .navigationDestination(for: Dest.self) { d in destination(d) }
             .navigationDestination(isPresented: $s.showAccount) { AccountView(embedded: true) }
+            .navigationDestination(isPresented: $s.showDevice) { DeviceView() }
             .confirmationDialog(L("account.signOutConfirm"), isPresented: $confirm, titleVisibility: .visible) {
                 Button(L("account.signOut"), role: .destructive) { Task { await state.signOut() } }
                 Button(L("common.cancel"), role: .cancel) {}
@@ -126,7 +127,8 @@ struct MoreView: View {
                     .padding(.vertical, 2)
                 }
                 NavigationLink(value: Dest.device) {
-                    rowTitle(L("more.device"), a.readOnly ? L("more.deviceRead") : L("more.deviceManage"))
+                    rowTitle(L("more.device"), state.features?.mobileManage != nil ? DeviceView.levelName(a)
+                             : (a.readOnly ? L("more.deviceRead") : L("more.deviceManage")))
                 }
                 NavigationLink(value: Dest.notifications) { rowTitle(L("more.notifications"), L("more.notificationsValue")) }
                 Button(role: .destructive) { confirm = true } label: {
@@ -173,7 +175,8 @@ struct MoreView: View {
     @ViewBuilder
     private func destination(_ d: Dest) -> some View {
         switch d {
-        case .account, .device, .notifications: AccountView(embedded: true)
+        case .device: DeviceView()
+        case .account, .notifications: AccountView(embedded: true)
         default: MorePlaceholder(title: title(d))
         }
     }

@@ -118,6 +118,7 @@ final class DemoAPI: PanelAPI {
     func panelInfo() async throws -> PanelInfo {
         var f = PanelInfo.Features()
         f.home = true; f.quickMaintenance = true; f.push = true; f.homeV2 = true; f.mobileMore = true
+        f.mobileManage = true; f.confirmSig = true
         return PanelInfo(app: "bekci", version: "1.11.0", panelId: "demo", mobileApi: 1, minAppApi: 1, features: f)
     }
 
@@ -372,4 +373,28 @@ final class DemoAPI: PanelAPI {
     func endMaintenance(id: Int) async throws { maintenanceStore.removeAll { $0.id == id } }
     func registerPush(token: String, env: String, locale: String) async throws {}
     func revokeDevice(id: Int) async throws {}
+
+    // Erişim düzeyi ve Face ID onayı (520/521): örnek cihazlar, eylemler cihazda kalır.
+    func mobileDevices() async throws -> [MobileDeviceItem] {
+        let n = Int(Date().timeIntervalSince1970)
+        return [
+            MobileDeviceItem(id: 0, name: "iPhone", platform: "ios", appVersion: "1.0", username: "demo", manage: true,
+                             confirmKeyAt: n - 86400 * 3, createdAt: n - 86400 * 30, lastUsedAt: n, revokedAt: 0, current: true, access: "manage"),
+            MobileDeviceItem(id: 2, name: "iPad Pro", platform: "ios", appVersion: "1.0", username: "demo", manage: false,
+                             confirmKeyAt: n - 86400 * 20, createdAt: n - 86400 * 60, lastUsedAt: n - 3600 * 5, revokedAt: 0, current: false, access: "respond"),
+            MobileDeviceItem(id: 3, name: "iPhone SE", platform: "ios", appVersion: "0.9", username: "demo", manage: false,
+                             confirmKeyAt: 0, createdAt: n - 86400 * 120, lastUsedAt: n - 86400 * 12, revokedAt: 0, current: false, access: "watch"),
+        ]
+    }
+
+    func revokeOtherDevice(id: Int, signer: ConfirmSigner?) async throws {}
+
+    func setManage(on: Bool, password: String, signer: ConfirmSigner?) async throws -> MobileDeviceItem? {
+        var d = (try await mobileDevices())[0]
+        d.manage = on
+        d.access = on ? "manage" : "respond"
+        return d
+    }
+
+    func registerConfirmKey(key: String, password: String) async throws {}
 }
