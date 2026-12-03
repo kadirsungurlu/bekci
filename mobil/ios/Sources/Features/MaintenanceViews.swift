@@ -182,7 +182,7 @@ struct MaintTarget: Identifiable, Hashable {
     var key: String { (kind == .monitor ? "m" : "s") + "\(id)" }
 
     /// Uygulamanın bildiği izleyiciler (home monitors[] ya da /api/monitors) ve sunucular.
-    static func catalog(_ state: AppState) -> (monitors: [MaintTarget], servers: [MaintTarget]) {
+    @MainActor static func catalog(_ state: AppState) -> (monitors: [MaintTarget], servers: [MaintTarget]) {
         var mons: [MaintTarget]
         if let hm = state.home?.monitors, !hm.isEmpty {
             mons = hm.map { MaintTarget(kind: .monitor, id: $0.id, name: $0.name, type: typeLabel($0.type), tone: $0.tone) }
