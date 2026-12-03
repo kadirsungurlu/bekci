@@ -104,7 +104,16 @@ struct SignInView: View {
             let ver = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1"
             let loc = Locale.current.language.languageCode?.identifier ?? "tr"
             do {
-                let info = try await client.info()
+                let info: PanelInfo
+                do { info = try await client.info() } catch BekciError.notFound {
+                    let h = await client.healthz()
+                    if h.alive {
+                        self.error = h.version.map { L("err.noMobileVersion", $0) } ?? L("err.noMobile")
+                    } else {
+                        self.error = L("err.network")
+                    }
+                    return
+                }
                 if info.minAppApi > 1 { error = L("err.incompatible"); return }
                 if let ch = challenge {
                     let r = try await client.login2FA(.init(challenge: ch, code: code, deviceName: device, appVersion: ver, locale: loc, readOnly: readOnly))
@@ -129,7 +138,7 @@ struct SignInView: View {
         case .incompatible: return L("err.incompatible")
         case .invalidAddress: return L("err.address")
         case .forbidden: return L("err.forbidden")
-        case .decoding: return L("err.noMobile")
+        case .decoding, .notFound: return L("err.noMobile")
         default: return L("err.network")
         }
     }

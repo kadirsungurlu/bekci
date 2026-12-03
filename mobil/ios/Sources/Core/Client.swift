@@ -9,6 +9,7 @@ enum BekciError: Error, Equatable {
     case server(String)
     case incompatible          // panel bu uygulama sürümüyle uyumsuz
     case decoding
+    case notFound              // 404: uç yok (eski panel)
 }
 
 /// Uygulamanın panelden ihtiyaç duyduğu her şey. Gerçek panel (BekciClient) ve örnek panel (DemoAPI) uygular.
@@ -85,6 +86,8 @@ struct BekciClient: PanelAPI {
         case 403:
             let body = try? Wire.decoder.decode(APIErrorBody.self, from: data)
             throw BekciError.forbidden(body?.code)
+        case 404:
+            throw BekciError.notFound
         case 429:
             throw BekciError.rateLimited
         default:
@@ -101,6 +104,20 @@ struct BekciClient: PanelAPI {
     // MARK: Giriş (kimliksiz uçlar)
 
     func info() async throws -> PanelInfo { try await get("/api/mobile/info") }
+
+    /// Panel mobil uç noktalarını bilmiyor ama ayakta mı? Ayaktaysa bilinen sürümü de döndürür.
+    func healthz() async -> (alive: Bool, version: String?) {
+        for path in ["/healthz", "/"] {
+            guard let url = URL(string: path, relativeTo: baseURL)?.absoluteURL else { continue }
+            var req = URLRequest(url: url, timeoutInterval: 10)
+            req.setValue("1", forHTTPHeaderField: "X-Uptime")
+            guard let (data, resp) = try? await session.data(for: req), let http = resp as? HTTPURLResponse,
+                  (200..<400).contains(http.statusCode) else { continue }
+            struct H: Decodable { var version: String? }
+            return (true, (try? JSONDecoder().decode(H.self, from: data))?.version)
+        }
+        return (false, nil)
+    }
 
     struct LoginBody: Encodable {
         var username: String

@@ -615,13 +615,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu panel mobil uygulamayı henüz desteklemiyor."
+            "value": "Bu panel mobil uygulamayı henüz desteklemiyor. Paneli güncelledikten sonra yeniden deneyin."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This panel does not support the mobile app yet."
+            "value": "This panel does not support the mobile app yet. Update the panel and try again."
           }
         }
       }
@@ -2142,6 +2142,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "CPU %@, memory %@, disk %@"
+          }
+        }
+      }
+    },
+    "err.noMobileVersion": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu panel (sürüm %@) mobil uygulamayı henüz desteklemiyor. Paneli güncelledikten sonra yeniden deneyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This panel (version %@) does not support the mobile app yet. Update the panel and try again."
           }
         }
       }
