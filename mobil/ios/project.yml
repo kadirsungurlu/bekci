@@ -101,5 +101,6 @@ schemes:
       gatherCoverageData: true
       targets:
         - BekciTests
+        - BekciUITests
     archive:
       config: Release

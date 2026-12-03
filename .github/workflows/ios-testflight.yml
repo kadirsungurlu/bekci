@@ -2,7 +2,12 @@ name: iOS TestFlight
 
 # Elle tetiklenir: App Store Connect API anahtarıyla imzalar ve TestFlight'a yükler.
 # Secret'lar: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8.
+# workflow_dispatch yalnız varsayılan dalda (main) kayıtlı iş akışlarında çalışır; gelistirme'de
+# tetikleyici mobil/ios/TESTFLIGHT dosyasıdır (içindeki derleme numarası = CURRENT_PROJECT_VERSION).
 on:
+  push:
+    branches: [gelistirme]
+    paths: ['mobil/ios/TESTFLIGHT']
   workflow_dispatch:
     inputs:
       build_number:
@@ -49,7 +54,9 @@ jobs:
           fi
           chmod 600 "$key"
           echo "ASC_KEY_PATH=$key" >> "$GITHUB_ENV"
-          echo "BUILD_NUMBER=${{ inputs.build_number || github.run_number }}" >> "$GITHUB_ENV"
+          NUM="${{ inputs.build_number }}"
+          if [ -z "$NUM" ] && [ -f TESTFLIGHT ]; then NUM=$(tr -dc '0-9' < TESTFLIGHT); fi
+          echo "BUILD_NUMBER=${NUM:-${{ github.run_number }}}" >> "$GITHUB_ENV"
 
       - name: Generate project
         run: xcodegen generate
