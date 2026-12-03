@@ -36,7 +36,6 @@ final class ScreenshotTests: XCTestCase {
         app.cells.firstMatch.tap()
         sleep(1)
         snap("03-olay-ayrinti-\(tag)")
-        app.navigationBars.buttons.firstMatch.tap()
         app.tabBars.buttons["Sunucular"].tap()
         sleep(1)
         snap("04-sunucular-\(tag)")
