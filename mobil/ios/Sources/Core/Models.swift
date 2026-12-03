@@ -242,7 +242,7 @@ struct FiringAlert: Decodable, Equatable {
             }
             guard let v = value else { return label }
             let unit = d?.unit ?? "%"
-            func num(_ x: Double) -> Int { Int(x.rounded()) }
+            func num(_ x: Double) -> String { String(Int(x.rounded())) }
             if unit == "%" {
                 if let t = d?.threshold { return L("alert.valueThreshold", label, num(v), num(t)) }
                 return L("alert.value", label, num(v))
