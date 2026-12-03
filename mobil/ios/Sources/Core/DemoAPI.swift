@@ -76,13 +76,14 @@ final class DemoAPI: PanelAPI {
         home.dial = demoDial(problem: !problems.isEmpty)
         home.monitors = try await monitors().map { m in
             let down = m.status == 0
+            let active = m.active ?? true
             let h: [Int?] = (0..<24).map { i in
                 if down && i >= 23 { return nil }
-                return m.active ? 110 + m.id * 7 + Int(28 * sin(Double(i + m.id) * 0.7)) + (i == 21 - m.id % 5 ? 140 : 0) : nil
+                return active ? 110 + m.id * 7 + Int(28 * sin(Double(i + m.id) * 0.7)) + (i == 21 - m.id % 5 ? 140 : 0) : nil
             }
             let d: [Int] = (0..<24).map { i in (down && i >= 23) || (m.id == 5 && i == 20) ? 1 : 0 }
-            return HomeMonitor(id: m.id, name: m.name, type: m.type, status: m.status, active: m.active,
-                               inMaintenance: m.inMaintenance, uptime24h: m.uptime24h, h: h, d: d, lastPing: m.pings?.last)
+            return HomeMonitor(id: m.id, name: m.name, type: m.type, status: m.status, active: active,
+                               inMaintenance: m.inMaintenance ?? false, uptime24h: m.uptime24h, h: h, d: d, lastPing: m.pings?.last)
         }
         return home
     }
