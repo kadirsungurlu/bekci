@@ -10,6 +10,11 @@ final class DemoAPI: PanelAPI {
     private var serversStore: [ServerItem]
     private var maintenanceStore: [MaintenanceItem] = []
     private var nextMaintenanceId = 900
+    // Elle olay (536): güncellemeler ve etkilenen izleyiciler cihazda tutulur.
+    private var updatesStore: [Int: [IncidentUpdate]] = [:]
+    private var affectedStore: [Int: [Int]] = [:]
+    private var nextIncidentId = 700
+    private var nextUpdateId = 50
     private let base: Int
 
     init(scenario: Scenario, now: Int = Int(Date().timeIntervalSince1970)) {
@@ -33,7 +38,20 @@ final class DemoAPI: PanelAPI {
         inc.append(make(95, "monitor", monitor: (5, "mail.kadir.app"), start: n - 30 * 3600, end: n - 30 * 3600 + 14 * 60, cause: "SMTP 421"))
         inc.append(make(90, "server_alert", server: (4, "Coolify node2"), start: n - 2 * 86400 - 3600, end: n - 2 * 86400, cause: "bellek %95"))
         inc.append(make(84, "monitor", monitor: (7, "panel.kadir.app"), start: n - 5 * 86400, end: n - 5 * 86400 + 600, cause: "HTTP 503"))
+        // Elle açılmış, kapanmış olay: durum sayfasında yayınlanan güncellemelerle.
+        var manual = Incident(id: 92, kind: "manual", monitorId: 0, monitorName: "", serverId: nil, serverName: nil,
+                              startedAt: n - 3 * 86400, resolvedAt: n - 3 * 86400 + 50 * 60, cause: "",
+                              title: "E-posta gönderiminde gecikme", ackedAt: 0, ackedBy: nil, ackNote: nil, snoozedUntil: 0)
+        manual.pageId = 1; manual.pageTitle = "Kadir durum"; manual.severity = "major"; manual.state = "resolved"; manual.createdBy = "demo"
+        inc.append(manual)
+        inc.sort { ($0.isOpen ? 1 : 0, $0.startedAt) > ($1.isOpen ? 1 : 0, $1.startedAt) }
         incidentsStore = inc
+        updatesStore[92] = [
+            IncidentUpdate(id: 3, time: n - 3 * 86400 + 50 * 60, state: "resolved", body: "Kuyruk boşaldı, gönderim olağan.", username: "demo"),
+            IncidentUpdate(id: 2, time: n - 3 * 86400 + 20 * 60, state: "identified", body: "Sağlayıcı tarafında hız sınırı; kuyruk yavaş boşalıyor.", username: "demo"),
+            IncidentUpdate(id: 1, time: n - 3 * 86400, state: "investigating", body: "Bazı e-postalar 10 dakikaya kadar gecikiyor.", username: "demo"),
+        ]
+        affectedStore[92] = [5]
 
         func srv(_ id: Int, _ name: String, state: String = "online", seen: Int = 20, cpu: Double, mem: Double, disk: Double, firing: [String] = []) -> ServerItem {
             ServerItem(id: id, name: name, active: true, state: state, lastSeenAt: n - seen, firing: firing,
@@ -118,7 +136,7 @@ final class DemoAPI: PanelAPI {
     func panelInfo() async throws -> PanelInfo {
         var f = PanelInfo.Features()
         f.home = true; f.quickMaintenance = true; f.push = true; f.homeV2 = true; f.mobileMore = true
-        f.mobileManage = true; f.confirmSig = true
+        f.mobileManage = true; f.confirmSig = true; f.manualIncident = true
         return PanelInfo(app: "bekci", version: "1.11.0", panelId: "demo", mobileApi: 1, minAppApi: 1, features: f)
     }
 
@@ -150,6 +168,12 @@ final class DemoAPI: PanelAPI {
     func incidentDetail(id: Int) async throws -> IncidentDetail {
         let synthetic = id >= 5000 ? demoMonitorIncidents((id - 5000) / 10).first { $0.id == id } : nil
         guard let inc = incidentsStore.first(where: { $0.id == id }) ?? synthetic else { throw BekciError.server("404") }
+        if inc.isManual {
+            let names = Dictionary(uniqueKeysWithValues: Self.demoMonitorNames)
+            return IncidentDetail(incident: inc, monitor: nil, locations: [], events: [],
+                                  updates: updatesStore[id] ?? [],
+                                  affected: (affectedStore[id] ?? []).map { AffectedMonitor(id: $0, name: names[$0] ?? "#\($0)") })
+        }
         let isMonitor = inc.kind == "monitor"
         let locations: [IncidentLocation]? = isMonitor ? [
             IncidentLocation(probeId: 1, name: "İstanbul", status: inc.isOpen ? "down" : "up", message: inc.isOpen ? inc.cause : "200"),
@@ -177,6 +201,52 @@ final class DemoAPI: PanelAPI {
         if let i = incidentsStore.firstIndex(where: { $0.id == incidentId }) {
             incidentsStore[i].snoozedUntil = now + minutes * 60
         }
+    }
+
+    static let demoMonitorNames: [(Int, String)] = [(1, "bekci.app"), (2, "api.kadir.app"), (5, "mail.kadir.app"), (7, "panel.kadir.app")]
+
+    func createIncident(_ body: ManualIncidentBody) async throws -> Incident {
+        nextIncidentId += 1
+        let id = nextIncidentId
+        var inc = Incident(id: id, kind: "manual", monitorId: 0, monitorName: "", serverId: nil, serverName: nil,
+                           startedAt: now, resolvedAt: body.state == "resolved" ? now : 0, cause: "", title: body.title,
+                           ackedAt: 0, ackedBy: nil, ackNote: nil, snoozedUntil: 0)
+        inc.pageId = body.pageId; inc.pageTitle = "Kadir durum"; inc.severity = body.severity
+        inc.state = body.state; inc.createdBy = "demo"
+        incidentsStore.insert(inc, at: 0)
+        affectedStore[id] = body.monitorIds
+        nextUpdateId += 1
+        updatesStore[id] = [IncidentUpdate(id: nextUpdateId, time: now, state: body.state, body: body.body, username: "demo")]
+        return inc
+    }
+
+    func updateIncident(id: Int, _ body: ManualIncidentBody) async throws -> Incident {
+        guard let i = incidentsStore.firstIndex(where: { $0.id == id && $0.isManual }) else { throw BekciError.server("404") }
+        incidentsStore[i].title = body.title
+        incidentsStore[i].severity = body.severity
+        affectedStore[id] = body.monitorIds
+        return incidentsStore[i]
+    }
+
+    func addIncidentUpdate(id: Int, state: String, body: String) async throws {
+        guard let i = incidentsStore.firstIndex(where: { $0.id == id }) else { throw BekciError.server("404") }
+        nextUpdateId += 1
+        updatesStore[id, default: []].insert(IncidentUpdate(id: nextUpdateId, time: now, state: state, body: body, username: "demo"), at: 0)
+        incidentsStore[i].state = state
+        if incidentsStore[i].isManual {
+            if state == "resolved" { if incidentsStore[i].isOpen { incidentsStore[i].resolvedAt = now } }
+            else { incidentsStore[i].resolvedAt = 0 }
+        }
+    }
+
+    func deleteIncident(id: Int, signer: ConfirmSigner?) async throws {
+        incidentsStore.removeAll { $0.id == id && $0.isManual }
+        updatesStore[id] = nil
+        affectedStore[id] = nil
+    }
+
+    func statusPages() async throws -> [StatusPageBrief] {
+        [StatusPageBrief(id: 1, title: "Kadir durum", slug: "kadir"), StatusPageBrief(id: 2, title: "Müşteri durumu", slug: "musteri")]
     }
 
     func servers() async throws -> [ServerItem] { serversStore }

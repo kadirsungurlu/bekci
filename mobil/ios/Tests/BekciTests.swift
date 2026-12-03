@@ -48,6 +48,21 @@ final class ModelTests: XCTestCase {
         XCTAssertFalse((d.events ?? []).isEmpty)
     }
 
+    /// Elle olay (536): panelin manualIncidentDetail yanıtı ve POST gövdesi.
+    func testManualIncident() throws {
+        let s = #"{"incident":{"id":7,"kind":"manual","monitor_id":0,"monitor_name":"","started_at":10,"resolved_at":0,"cause":"","page_id":2,"page_title":"Durum","title":"Gecikme","severity":"critical","state":"identified","created_by":"kadir","acked_at":0,"snoozed_until":0},"monitor":{"id":0,"name":"","type":"","target":"","active":false,"status":0},"location":"","locations":[],"events":[],"capture":null,"details":false,"updates":[{"id":3,"incident_id":7,"time":20,"state":"identified","body":"Neden bulundu"}],"affected":[{"id":5,"name":"mail"}]}"#
+        let d: IncidentDetail = try Fixture.decode(s)
+        XCTAssertTrue(d.incident.isManual)
+        XCTAssertEqual(d.incident.severity, "critical")
+        XCTAssertEqual(d.incident.pageId, 2)
+        XCTAssertEqual(d.updates?.first?.state, "identified")
+        XCTAssertEqual(d.affected?.first?.name, "mail")
+        let body = ManualIncidentBody(pageId: 2, title: "T", severity: "major", monitorIds: [5], state: "investigating", body: "x")
+        let obj = try JSONSerialization.jsonObject(with: JSONEncoder().encode(body)) as? [String: Any]
+        XCTAssertEqual(obj?["page_id"] as? Int, 2)
+        XCTAssertEqual(obj?["monitor_ids"] as? [Int], [5])
+    }
+
     func testLogin() throws {
         let r: LoginResult = try Fixture.decode(Fixture.login)
         XCTAssertEqual(r.role, "admin")

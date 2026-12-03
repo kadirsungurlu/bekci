@@ -61,6 +61,33 @@ final class ScreenshotTests: XCTestCase {
         }
         calm.terminate()
 
+        // Elle olay (536): ayrıntı (güncellemeler), güncelleme yaz, olay aç formu.
+        let man = launch(dark: dark, lang: lang, scenario: "calm")
+        XCTAssertTrue(man.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))
+        tab(man, 2)
+        let mrow = man.staticTexts["E-posta gönderiminde gecikme"].firstMatch
+        if mrow.waitForExistence(timeout: 10) {
+            mrow.tap()
+            sleep(2)
+            snap("12-elle-olay-\(tag)")
+            let upd = man.buttons["mi.update"].firstMatch
+            if upd.waitForExistence(timeout: 5) {
+                upd.tap()
+                snap("13-olay-guncelle-\(tag)")
+                man.navigationBars.buttons.element(boundBy: 0).tap()
+                sleep(1)
+            }
+            man.navigationBars.buttons.element(boundBy: 0).tap()
+            sleep(1)
+        }
+        let plus = man.buttons["incidents.new"].firstMatch
+        if plus.waitForExistence(timeout: 5) {
+            plus.tap()
+            sleep(2)
+            snap("14-olay-ac-\(tag)")
+        }
+        man.terminate()
+
         // Onay alt sayfası (Face ID ile sil, silinecek 90 günlük geçmiş şeridi).
         let conf = launch(dark: dark, lang: lang, scenario: "problem", extra: ["-BekciConfirmDemo"])
         XCTAssertTrue(conf.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))

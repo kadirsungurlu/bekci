@@ -95,8 +95,15 @@ struct Incident: Decodable, Equatable, Identifiable {
     var ackedBy: String?
     var ackNote: String?
     var snoozedUntil: Int?
+    /// Elle olay (536): durum sayfası, önem (minor | major | critical), son güncellemenin aşaması, açan.
+    var pageId: Int? = nil
+    var pageTitle: String? = nil
+    var severity: String? = nil
+    var state: String? = nil
+    var createdBy: String? = nil
 
     var isOpen: Bool { resolvedAt == 0 }
+    var isManual: Bool { kind == "manual" }
     var isAcked: Bool { (ackedAt ?? 0) > 0 }
 
     func isSnoozed(now: Int) -> Bool { (snoozedUntil ?? 0) > now }
@@ -302,6 +309,51 @@ struct IncidentDetail: Decodable, Equatable {
     var monitor: MonitorBrief?
     var locations: [IncidentLocation]?
     var events: [IncidentEvent]?
+    /// Durum güncellemeleri (yeniden eskiye) ve elle olayın etkilediği izleyiciler.
+    var updates: [IncidentUpdate]? = nil
+    var affected: [AffectedMonitor]? = nil
+}
+
+/// Olay güncellemesi: aşama (investigating | identified | monitoring | resolved) + metin.
+struct IncidentUpdate: Decodable, Equatable, Identifiable {
+    var id: Int
+    var time: Int
+    var state: String
+    var body: String
+    var username: String? = nil
+
+    static let states = ["investigating", "identified", "monitoring", "resolved"]
+}
+
+struct AffectedMonitor: Decodable, Equatable, Identifiable {
+    var id: Int
+    var name: String
+}
+
+/// GET /api/status-pages satırı (yalnız gereken alanlar).
+struct StatusPageBrief: Decodable, Equatable, Identifiable {
+    var id: Int
+    var title: String
+    var slug: String?
+}
+
+/// POST/PUT /api/incidents gövdesi (elle olay). PUT yalnız başlık, önem ve izleyicileri değiştirir.
+struct ManualIncidentBody: Encodable, Equatable {
+    var pageId: Int
+    var title: String
+    var severity: String
+    var monitorIds: [Int]
+    var state: String = "investigating"
+    var body: String = ""
+
+    enum CodingKeys: String, CodingKey {
+        case title, severity, state, body
+        case pageId = "page_id"
+        case monitorIds = "monitor_ids"
+    }
+
+    /// Panel önemi; uygulamada etki olarak gösterilir: kesinti, kısmi kesinti, bilgi.
+    static let severities = ["critical", "major", "minor"]
 }
 
 struct SeriesPoint: Decodable, Equatable {

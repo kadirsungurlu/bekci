@@ -45,6 +45,13 @@ protocol PanelAPI {
     func incidentDetail(id: Int) async throws -> IncidentDetail
     func ack(incidentId: Int) async throws
     func snooze(incidentId: Int, minutes: Int) async throws
+    /// Elle olay (features.manual_incident): aç, düzenle, güncelleme yaz, sil (imzalı).
+    func createIncident(_ body: ManualIncidentBody) async throws -> Incident
+    func updateIncident(id: Int, _ body: ManualIncidentBody) async throws -> Incident
+    func addIncidentUpdate(id: Int, state: String, body: String) async throws
+    func deleteIncident(id: Int, signer: ConfirmSigner?) async throws
+    /// GET /api/status-pages (editör+): elle olayın bağlanacağı sayfa.
+    func statusPages() async throws -> [StatusPageBrief]
     func servers() async throws -> [ServerItem]
     func server(id: Int) async throws -> ServerItem
     /// Sunucu + uyarı kuralları (eşik çizgileri için).
@@ -262,6 +269,26 @@ struct BekciClient: PanelAPI {
     func snooze(incidentId: Int, minutes: Int) async throws {
         _ = try await request("POST", "/api/incidents/\(incidentId)/snooze", body: ["minutes": minutes])
     }
+
+    func createIncident(_ body: ManualIncidentBody) async throws -> Incident {
+        let data = try await request("POST", "/api/incidents", body: body)
+        return try Wire.decoder.decode(Incident.self, from: data)
+    }
+
+    func updateIncident(id: Int, _ body: ManualIncidentBody) async throws -> Incident {
+        let data = try await request("PUT", "/api/incidents/\(id)", body: body)
+        return try Wire.decoder.decode(Incident.self, from: data)
+    }
+
+    func addIncidentUpdate(id: Int, state: String, body: String) async throws {
+        _ = try await request("POST", "/api/incidents/\(id)/updates", body: ["state": state, "body": body])
+    }
+
+    func deleteIncident(id: Int, signer: ConfirmSigner?) async throws {
+        _ = try await request("DELETE", "/api/incidents/\(id)", signer: signer)
+    }
+
+    func statusPages() async throws -> [StatusPageBrief] { try await get("/api/status-pages") }
 
     func servers() async throws -> [ServerItem] {
         let r: ServersResponse = try await get("/api/servers")

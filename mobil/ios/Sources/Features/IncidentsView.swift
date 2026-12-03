@@ -54,14 +54,18 @@ struct IncidentsView: View {
             .navigationTitle(L("tab.incidents"))
             .toolbar {
                 // Elle olay (536): panel bildirmiyorsa ya da yönetim yetkisi yoksa gizli.
-                if state.features?.manualIncident == true && state.canManage {
+                if state.canManageIncidents {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button { showNew = true } label: { Image(systemName: "plus") }
                             .accessibilityLabel(L("incidents.new"))
+                            .accessibilityIdentifier("incidents.new")
                     }
                 }
             }
             .navigationDestination(for: Int.self) { id in IncidentDetailView(incidentId: id) }
+        }
+        .sheet(isPresented: $showNew) {
+            IncidentFormSheet(onCreated: { id in path = [id] })
         }
         // Bildirime dokunulunca olay ayrıntısı (PushManager).
         .onChange(of: state.openIncidentId, initial: true) { _, id in
@@ -132,7 +136,8 @@ struct IncidentsView: View {
     }
 
     static func tone(_ inc: Incident) -> Tone {
-        inc.kind == "monitor" || inc.kind == "manual" ? .down : .degraded
+        if inc.isManual { return IncidentText.impactTone(inc.severity) }
+        return inc.kind == "monitor" ? .down : .degraded
     }
 
     private func caption(_ inc: Incident) -> String {
@@ -189,6 +194,10 @@ struct IncidentDetailView: View {
     @State private var failed = false
     @State private var busy = false
     @State private var actionFailed = false
+    @State private var showEdit = false
+    @State private var updateState: String?
+    @State private var deleted = false
+    @Environment(\.dismiss) private var dismiss
 
     private var current: Incident? {
         state.incidents.first { $0.id == incidentId } ?? detail?.incident
@@ -210,6 +219,8 @@ struct IncidentDetailView: View {
                         }
                     }
                     if let d = detail {
+                        if inc.isManual { ManualIncidentInfo(incident: inc, affected: d.affected ?? []) }
+                        if inc.isManual || !(d.updates ?? []).isEmpty { IncidentUpdatesList(updates: d.updates ?? []) }
                         if let locs = d.locations, !locs.isEmpty { locations(locs) }
                         if let ev = d.events, !ev.isEmpty { timeline(ev) }
                         if let m = d.monitor, let t = m.target, !t.isEmpty {
@@ -232,7 +243,36 @@ struct IncidentDetailView: View {
         .background(Theme.background)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) { actionBar }
+        .toolbar {
+            if let inc = current, inc.isManual, state.canManageIncidents {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button { showEdit = true } label: { Label(L("mi.edit"), systemImage: "pencil") }
+                        Button(role: .destructive) {
+                            state.confirmDeleteIncident(inc) { deleted = true }
+                        } label: { Label(L("mi.delete"), systemImage: "trash") }
+                    } label: { Image(systemName: "ellipsis.circle") }
+                    .accessibilityLabel(L("mi.more"))
+                }
+            }
+        }
+        .sheet(isPresented: $showEdit, onDismiss: { Task { await load() } }) {
+            if let inc = current {
+                IncidentFormSheet(editing: inc, editingAffected: (detail?.affected ?? []).map(\.id))
+            }
+        }
+        .sheet(item: Binding(get: { updateState.map { UpdateTarget(state: $0) } }, set: { updateState = $0?.state })) { t in
+            if let inc = current {
+                IncidentUpdateSheet(incident: inc, initialState: t.state) { Task { await load() } }
+            }
+        }
+        .onChange(of: deleted) { _, d in if d { dismiss() } }
         .task { await load() }
+    }
+
+    private struct UpdateTarget: Identifiable {
+        var state: String
+        var id: String { state }
     }
 
     private func head(_ inc: Incident) -> some View {
@@ -303,7 +343,22 @@ struct IncidentDetailView: View {
 
     @ViewBuilder
     private var actionBar: some View {
-        if let inc = current, inc.isOpen, state.canAct {
+        if let inc = current, inc.isManual {
+            // Elle olay: onay/erteleme yok; güncelleme yaz ve kapat (yönetim düzeyi).
+            if state.canManageIncidents {
+                HStack(spacing: 12) {
+                    Button(L("mi.update")) { updateState = inc.isOpen ? (inc.state ?? "investigating") : "investigating" }
+                        .accessibilityIdentifier("mi.update")
+                        .buttonStyle(ActionButtonStyle(prominent: !inc.isOpen))
+                    if inc.isOpen {
+                        Button(L("mi.close")) { updateState = "resolved" }
+                            .buttonStyle(ActionButtonStyle(prominent: true))
+                    }
+                }
+                .padding(.horizontal, 20).padding(.vertical, 12)
+                .background(.bar)
+            }
+        } else if let inc = current, inc.isOpen, state.canAct {
             HStack(spacing: 12) {
                 Button(L("action.snooze1h")) { run { await state.snooze(inc.id, minutes: 60) } }
                     .buttonStyle(ActionButtonStyle(prominent: false))
@@ -343,7 +398,7 @@ struct IncidentWindow {
 
     @MainActor
     static func load(_ inc: Incident, events: [IncidentEvent]?, state: AppState) async -> IncidentWindow? {
-        guard let mid = inc.monitorId, let api = state.api else { return nil }
+        guard let mid = inc.monitorId, mid > 0, let api = state.api else { return nil }
         let now = state.now
         let from = inc.startedAt - 45 * 60
         let to = inc.isOpen ? now : min(now, inc.resolvedAt + 45 * 60)
