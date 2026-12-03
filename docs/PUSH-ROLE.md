@@ -79,7 +79,10 @@ Authorization: Bearer <RELAY_KEY>      (RELAY_KEY ayarlıysa)
 | `429` | panel ya da belirteç hız sınırı | hata (dispatcher yeniden dener) |
 | `5xx` | röle ya da APNs geçici hatası | hata (dispatcher yeniden dener) |
 
-Rölenin uyması gerekenler (507):
+Rölenin uyması gerekenler (507; uygulama Pro deposunda `pushrole/` + `cmd/push-role`, işletim belgesi orada `docs/PUSH-ROLE-SUNUCU.md`):
+- Panel kaydı: ilk istekte kendiliğinden (IP başına saatte sınırlı). İlk istek `RELAY_KEY` taşıyorsa anahtar panele bağlanır, sonra zorunludur (401 `BadRelayKey`).
+  Anahtarsız kaydolmuş panele sonradan anahtar bağlanmaz; anahtar röle yöneticisinden alınır. Röle kayıt kapalı kipteyse bilinmeyen panel 403 `PanelUnknown`, kapatılmış panel 403 `PanelBlocked`.
+- Rölenin kendi ret nedenleri: `BadPanelId`, `BadEnvironment`, `BadDeviceToken` (biçim), `BadCollapseId`, `BadPriority`, `BadPayload`, `TopicDisallowed` (400), `PayloadTooLarge` (413), `RelayNotConfigured` (503), `ApnsUnreachable` (502).
 - APNs yanıt nedenini (`reason`) olduğu gibi geri verir, durum kodunu korur.
 - İlk istekte `panel_id` kaydedilir. Kötüye kullanımda panel kimliği kapatılır. Hız sınırı panel ve belirteç başına uygulanır.
 - Günlüğe yalnız zaman, panel kimliğinin kısaltması, belirtecin son 6 karakteri ve sonuç yazılır. Yük yazılmaz.
