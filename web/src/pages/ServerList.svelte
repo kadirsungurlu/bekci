@@ -442,7 +442,6 @@
     margin: 0 0 14px;
     padding: 8px 12px;
     border: 1px solid var(--border);
-    border-left: 3px solid var(--pending);
     border-radius: var(--radius);
     background: var(--card);
     font-size: 0.86rem;

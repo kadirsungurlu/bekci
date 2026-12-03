@@ -283,18 +283,8 @@
     align-items: flex-start;
     padding: 12px 8px 12px 12px;
     border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
     border-radius: 8px;
     background: var(--bg-elev);
-  }
-  .ann.sev-warning {
-    border-left-color: var(--pending);
-  }
-  .ann.sev-danger {
-    border-left-color: var(--down);
-  }
-  .ann.sev-success {
-    border-left-color: var(--up);
   }
   .ann.ended {
     opacity: 0.6;

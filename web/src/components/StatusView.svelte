@@ -918,16 +918,6 @@
     display: flex;
     gap: 14px;
     padding: 16px 18px;
-    border-left: 4px solid var(--accent);
-  }
-  .ann.sev-warning {
-    border-left-color: var(--pending);
-  }
-  .ann.sev-danger {
-    border-left-color: var(--down);
-  }
-  .ann.sev-success {
-    border-left-color: var(--up);
   }
   .ann-ic {
     display: inline-flex;
@@ -1800,7 +1790,6 @@
     gap: 14px;
     padding: 16px 20px;
     margin-bottom: 14px;
-    border-left: 3px solid var(--maint, var(--accent));
   }
   .mw-ic {
     display: inline-flex;

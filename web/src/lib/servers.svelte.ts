@@ -347,7 +347,9 @@ class Servers {
     if (!this.loaded || !v || typeof v.id !== 'number') return;
     const i = this.list.findIndex((s) => s.id === v.id);
     const list = this.list.slice();
-    if (i >= 0) list[i] = v;
+    // Canlı "server" olayı güvenlik özetini taşımaz (yalnız liste/ayrıntı ucu ekler);
+    // eskisi korunmazsa filo güvenlik şeridi ve rozetler ilk olayda kaybolur.
+    if (i >= 0) list[i] = v.security === undefined && list[i].security ? { ...v, security: list[i].security } : v;
     else list.push(v);
     this.list = list;
   }

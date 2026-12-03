@@ -1093,15 +1093,6 @@
   .mesh-l .dot.oneway {
     background: var(--pending);
   }
-  .cause {
-    border-left: 3px solid var(--down);
-  }
-  .cause.resolved {
-    border-left-color: var(--border-strong);
-  }
-  .cause.partial {
-    border-left-color: var(--pending);
-  }
   .cause.partial .cause-t {
     color: var(--pending);
   }
