@@ -102,3 +102,12 @@ export async function proSayfaYukle(id: string): Promise<Component<{ yol?: strin
 }
 
 export const proMenuItem = (id: string) => PRO_MENU.find((m) => m.id === id);
+
+/**
+ * Menü öğesinin durumu: 'acik' (modül var, lisans açık), 'hazirlaniyor' (lisans özelliği açıyor ama sayfa
+ * modülü bu derlemede henüz yok; kilit gösterilmez, dürüst "henüz hazır değil"), 'kilitli' (lisans açmıyor).
+ */
+export function proDurum(m: ProMenuItem): 'acik' | 'hazirlaniyor' | 'kilitli' {
+  if (!proAcik(m.ozellik)) return 'kilitli';
+  return proSayfaVar(m.id) ? 'acik' : 'hazirlaniyor';
+}

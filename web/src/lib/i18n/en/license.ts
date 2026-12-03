@@ -115,6 +115,10 @@ export default {
     readOnly: 'No Pro license is active: this page is read-only and changes are not saved.',
     loadFailed: 'The page could not be loaded',
     unknown: 'No such Pro page',
+    soonTag: 'Soon',
+    soonMenu: 'Covered by your license; the page arrives in a later release',
+    soonTitle: 'This section is not ready yet',
+    soonText: 'Your license covers this feature, but its page is not part of this Bekci release yet. It opens here once the panel is updated to a newer release; nothing else is needed.',
   },
   pages: {
     filoGuvenlik: 'Fleet security',

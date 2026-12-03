@@ -343,7 +343,11 @@
   const lvl = (v: number | null) => ({ ok: '', warn: 'c-pending', danger: 'c-down' })[usageLevel(v)];
 
   const TONE_ICON = { up: 'server', warn: 'alert', down: 'server', muted: 'server' } as const;
-  let pageTab = $state<'overview' | 'inventory' | 'security' | 'checks' | 'timeline'>('overview');
+  type PageTab = 'overview' | 'inventory' | 'security' | 'checks' | 'timeline';
+  // Açılış sekmesi adresten: #/servers/<id>?tab=checks (ör. Pro denetim listesinden gelen bağlantı).
+  const TABS: readonly PageTab[] = ['overview', 'inventory', 'security', 'checks', 'timeline'];
+  const tabFromHash = new URLSearchParams(location.hash.split('?')[1] ?? '').get('tab') as PageTab | null;
+  let pageTab = $state<PageTab>(tabFromHash && TABS.includes(tabFromHash) ? tabFromHash : 'overview');
   const fullText = (d: number) => (d < 1 ? t('servers.detail.disks.fullSoon') : t('servers.detail.disks.fullIn', { d: fmtDays(d) }));
   const hasInodes = $derived(disks.some((d) => !!d.inodes));
   const forecastOf = (mount: string) => view?.disk_forecast?.find((f) => f.mount === mount) ?? null;

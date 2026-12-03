@@ -5,7 +5,7 @@
   import { ROLE_LABELS, roleRank, session } from '../lib/session.svelte';
   import Icon, { type IconName } from '../components/Icon.svelte';
   import { t } from '../lib/i18n';
-  import { PRO_MENU, proAcik, proSayfaVar } from '../lib/pro.svelte';
+  import { PRO_MENU, proDurum } from '../lib/pro.svelte';
 
   let { onLogout }: { onLogout: () => void } = $props();
 
@@ -30,11 +30,13 @@
     return out;
   });
 
-  // Pro grubu: kilitliyken soluk + kilit ikonu (dokununca ProLocked açıklaması).
+  // Pro grubu: kilitliyken soluk + kilit ikonu (dokununca ProLocked açıklaması); lisans açıyor ama sayfa
+  // bu derlemede yoksa "henüz hazır değil" açıklaması, kilit yok.
   const proItems = $derived(
     PRO_MENU.filter((m) => roleRank(session.role) >= roleRank(m.rol)).map((m) => ({
       ...m,
-      locked: !(proSayfaVar(m.id) && proAcik(m.ozellik)),
+      locked: proDurum(m) === 'kilitli',
+      soon: proDurum(m) === 'hazirlaniyor',
     })),
   );
 </script>
@@ -64,7 +66,7 @@
         <span class="ic"><Icon name={it.ikon} size={18} /></span>
         <span class="t">
           <span class="l">{t(`license.pages.${it.metin}`)}</span>
-          <span class="d">{it.locked ? t('nav.proLocked') : t(`license.pages.${it.metin}Desc`)}</span>
+          <span class="d">{it.locked ? t('nav.proLocked') : it.soon ? t('license.pro.soonMenu') : t(`license.pages.${it.metin}Desc`)}</span>
         </span>
         <Icon name={it.locked ? 'lock' : 'chevron-right'} size={16} />
       </a>

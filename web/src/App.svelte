@@ -16,7 +16,7 @@
   import UpdateBanner from './components/UpdateBanner.svelte';
   import LicenseBanner from './components/LicenseBanner.svelte';
   import ProPage from './pages/ProPage.svelte';
-  import { license, PRO_MENU, proAcik, proMenuItem, proSayfaVar } from './lib/pro.svelte';
+  import { license, PRO_MENU, proDurum, proMenuItem } from './lib/pro.svelte';
   import Toasts from './components/Toasts.svelte';
   import ConfirmDialog from './components/ConfirmDialog.svelte';
   import Tooltip from './components/Tooltip.svelte';
@@ -253,11 +253,12 @@
     }
   });
 
-  // Kenar çubuğundaki Pro grubu: kilitliyken soluk + kilit ikonu.
+  // Kenar çubuğundaki Pro grubu: kilitliyken soluk + kilit ikonu; lisans açıyor ama sayfa bu derlemede
+  // yoksa kilit yerine "Yakında" etiketi.
   const proNav = $derived(
     PRO_MENU.filter((m) => roleRank(session.role) >= roleRank(m.rol)).map((m) => ({
       ...m,
-      locked: !(proSayfaVar(m.id) && proAcik(m.ozellik)),
+      durum: proDurum(m),
     })),
   );
 
@@ -399,14 +400,16 @@
           {#each proNav as p (p.id)}
             <a
               href="#/pro/{p.id}"
-              class:locked={p.locked}
+              class:locked={p.durum === 'kilitli'}
+              class:soon={p.durum === 'hazirlaniyor'}
               class:active={route.name === 'pro' && route.id === p.id}
               aria-current={route.name === 'pro' && route.id === p.id ? 'page' : undefined}
-              title={p.locked ? t('nav.proLocked') : undefined}
+              title={p.durum === 'kilitli' ? t('nav.proLocked') : p.durum === 'hazirlaniyor' ? t('license.pro.soonMenu') : undefined}
             >
               <Icon name={p.ikon} size={17} />
               <span>{t(`license.pages.${p.metin}`)}</span>
-              {#if p.locked}<span class="lk" aria-label={t('license.pro.locked')}><Icon name="lock" size={13} /></span>{/if}
+              {#if p.durum === 'kilitli'}<span class="lk" aria-label={t('license.pro.locked')}><Icon name="lock" size={13} /></span>
+              {:else if p.durum === 'hazirlaniyor'}<span class="soon-tag">{t('license.pro.soonTag')}</span>{/if}
             </a>
           {/each}
         </nav>
@@ -640,6 +643,20 @@
     margin-left: auto;
     display: inline-flex;
     color: var(--muted);
+  }
+  .sidebar .pro-nav a.soon {
+    color: var(--text-2);
+  }
+  .soon-tag {
+    margin-left: auto;
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    color: var(--muted);
+    white-space: nowrap;
   }
   .count {
     margin-left: auto;

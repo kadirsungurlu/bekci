@@ -52,7 +52,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('push', (event) => {
   let data = {};
   try {
-    data = event.data ? event.data.json() : {};
+    data = (event.data ? event.data.json() : null) || {};
   } catch {
     data = { title: event.data ? event.data.text() : '' };
   }

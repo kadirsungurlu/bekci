@@ -1,16 +1,28 @@
 <script lang="ts">
-  // Kilitli Pro sayfası: modül bu derlemede yok ya da lisans bu özelliği açmıyor.
+  // Kilitli Pro sayfası: lisans bu özelliği açmıyor. Lisans açıyor ama sayfa modülü bu derlemede yoksa
+  // (özellik sonraki sürümde gelecek) kilit ve "Pro ile gelir" yerine dürüst bir "henüz hazır değil" boş durumu.
+  import EmptyState from '../components/EmptyState.svelte';
   import Icon from '../components/Icon.svelte';
   import { t, tOr } from '../lib/i18n';
-  import { license, type ProMenuItem } from '../lib/pro.svelte';
+  import { license, proDurum, type ProMenuItem } from '../lib/pro.svelte';
   import { session } from '../lib/session.svelte';
 
   let { item }: { item: ProMenuItem } = $props();
 
   const st = $derived(license.state);
+  const soon = $derived(proDurum(item) === 'hazirlaniyor');
   const reason = $derived(st?.pro_derleme && !st.etkin && st.neden ? tOr(`license.reasons.${st.neden}`, '') : '');
 </script>
 
+{#if soon}
+  <div class="card soon" data-testid="pro-soon" data-pro={item.id}>
+    <h2>{t(`license.pages.${item.metin}`)}</h2>
+    <p class="desc">{t(`license.pages.${item.metin}Desc`)}</p>
+    <EmptyState icon="clock" title={t('license.pro.soonTitle')} text={t('license.pro.soonText')}>
+      <a class="btn" href="#/">{t('nav.backToMonitors')}</a>
+    </EmptyState>
+  </div>
+{:else}
 <div class="card locked" data-testid="pro-locked" data-pro={item.id}>
   <div class="ic"><Icon name="lock" size={26} /></div>
   <span class="tag">{t('nav.pro')}</span>
@@ -24,8 +36,21 @@
     <a class="btn primary" href="#/settings/license"><Icon name="key" size={16} /> {t('license.pro.openLicense')}</a>
   {/if}
 </div>
+{/if}
 
 <style>
+  .soon {
+    max-width: 560px;
+    margin: 24px auto;
+    text-align: center;
+    padding: 28px 24px 12px;
+  }
+  .soon h2 {
+    margin: 0 0 6px;
+  }
+  .soon .desc {
+    margin: 0 0 6px;
+  }
   .locked {
     max-width: 560px;
     margin: 24px auto;
