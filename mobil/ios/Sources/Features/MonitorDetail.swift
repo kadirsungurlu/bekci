@@ -16,7 +16,12 @@ struct MonitorDetailView: View {
     @State private var incidents: [Incident] = []
     @State private var range: Range = .h24
     @State private var failed = false
-    @State private var showEdit = false
+    @State private var editTarget: EditTarget?
+    @State private var assign: MonitorAssignSheet.Kind?
+    @State private var showMaint = false
+    @State private var actionError: String?
+    @State private var working = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
@@ -42,11 +47,23 @@ struct MonitorDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button(L("monitor.edit")) { showEdit = true }
+                Button(L("monitor.edit")) { editTarget = EditTarget(id: monitorId) }
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.capsule)
                     .tint(Theme.ink)
                 Menu {
+                    if let d = detail {
+                        MonitorMenuItems(paused: !d.monitor.active,
+                                         onPause: { perform(d.monitor.active ? .pause : .resume) },
+                                         onClone: { perform(.clone) },
+                                         onMaintenance: { showMaint = true },
+                                         onDelete: { perform(.delete) })
+                        if state.canManageMonitors {
+                            Button { assign = .channels } label: { Label(L("mact.channels"), systemImage: "bell") }
+                            Button { assign = .tags } label: { Label(L("mact.tags"), systemImage: "tag") }
+                        }
+                        Divider()
+                    }
                     Button {
                         UIPasteboard.general.string = "bekci://izleyici/\(monitorId)"
                     } label: { Label(L("monitor.copyLink"), systemImage: "link") }
@@ -59,7 +76,13 @@ struct MonitorDetailView: View {
                 .accessibilityLabel(L("monitor.moreActions"))
             }
         }
-        .sheet(isPresented: $showEdit) { editSheet }
+        .sheet(item: $editTarget) { t in editSheet(t.id) }
+        .sheet(item: $assign) { k in MonitorAssignSheet(monitorId: monitorId, kind: k) { Task { await load() } } }
+        .sheet(isPresented: $showMaint) { MonitorMaintenanceSheet(monitorId: monitorId, name: detail?.monitor.name ?? "") }
+        .alert(L("err.action"), isPresented: Binding(get: { actionError != nil }, set: { if !$0 { actionError = nil } })) {
+            Button(L("common.close"), role: .cancel) {}
+        } message: { Text(actionError ?? "") }
+        .overlay { if working { ProgressView().padding(20).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14)) } }
         .refreshable { await load() }
         .task { await load() }
     }
@@ -69,10 +92,52 @@ struct MonitorDetailView: View {
         return URL(string: acc.address + "/#/monitors/\(monitorId)")
     }
 
+    /// Eylem: duraklat/sürdür, kopyala (sonra kopyanın formu), sil (onay alt sayfası, sonra geri).
+    private func perform(_ a: MonitorEditAction) {
+        guard let d = detail else { return }
+        Task {
+            switch a {
+            case .pause, .resume:
+                working = true
+                actionError = await state.setMonitorPaused(monitorId, paused: a == .pause)
+                working = false
+                await load()
+            case .clone:
+                working = true
+                let r = await state.cloneMonitor(monitorId)
+                working = false
+                switch r {
+                case .success(let nid): editTarget = EditTarget(id: nid)
+                case .failure(let e): actionError = e.text
+                }
+            case .delete:
+                working = true
+                let tagIds = state.monitors.first { $0.id == monitorId }?.tags?.map(\.id) ?? []
+                await state.askDeleteMonitor(id: monitorId, name: d.monitor.name, tagIds: tagIds) { dismiss() }
+                working = false
+            }
+        }
+    }
+
+    /// Düzenle formunun alt düğmeleri: form kapanır, sonra eylem çalışır (iki alt sayfa üst üste açılamaz).
+    private func footer(for id: Int) -> MonitorEditFooter? {
+        guard id == monitorId, state.canManageMonitors else { return nil }
+        let paused = detail.map { !$0.monitor.active } ?? false
+        return MonitorEditFooter(paused: paused, handle: { a in
+            editTarget = nil
+            Task {
+                try? await Task.sleep(for: .milliseconds(450))
+                perform(a)
+            }
+        })
+    }
+
     @ViewBuilder
-    private var editSheet: some View {
+    private func editSheet(_ id: Int) -> some View {
         if state.canManage {
-            MonitorEditView(monitorId: monitorId) { _ in Task { await load() } }
+            MonitorEditView(monitorId: id,
+                            onSaved: { _ in Task { await load() } },
+                            footer: footer(for: id))
         } else {
             ComingSoonSheet(title: L("monitor.edit"), text: L("monitor.manageOff"), actionTitle: L("monitor.manageOpen")) {
                 state.tab = .more

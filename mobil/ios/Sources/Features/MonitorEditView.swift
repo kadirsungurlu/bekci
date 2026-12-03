@@ -11,6 +11,8 @@ struct MonitorEditView: View {
     /// nil: yeni izleyici.
     var monitorId: Int?
     var onSaved: (Int) -> Void = { _ in }
+    /// Var olan izleyicide alt düğmeler (Kopyasını oluştur, Duraklat/Sürdür, Sil); 535.
+    var footer: MonitorEditFooter? = nil
 
     @State private var draft = MonitorDraft()
     @State private var initial = MonitorDraft()
@@ -82,6 +84,7 @@ struct MonitorEditView: View {
             if draft.kind != .push, !probes.isEmpty, draft.location != nil || creating { whereSection }
             if let channels, !channels.isEmpty { notifySection(channels) }
             otherSection
+            if let footer, !creating { footerSection(footer) }
         }
         .scrollDismissesKeyboard(.interactively)
     }
@@ -305,6 +308,23 @@ struct MonitorEditView: View {
         } header: { header(L("form.other")) } footer: {
             if creating { Text(L("form.advancedLater")) }
         }
+    }
+
+    /// Taslak "İzleyici düzenle" alt düğmeleri. Kaydedilmemiş değişiklik varken eylem formu kapatmaz.
+    private func footerSection(_ f: MonitorEditFooter) -> some View {
+        Section {
+            Button { f.handle(.clone) } label: { Label(L("mact.clone"), systemImage: "plus.square.on.square") }
+            Button { f.handle(f.paused ? .resume : .pause) } label: {
+                Label(f.paused ? L("mact.resume") : L("mact.pause"), systemImage: f.paused ? "play" : "pause")
+            }
+            Button(role: .destructive) { f.handle(.delete) } label: {
+                Label(L("mact.delete"), systemImage: "trash").foregroundStyle(Theme.down)
+            }
+        } footer: {
+            if draft != initial { Text(L("mact.unsaved")) }
+        }
+        .tint(Theme.ink)
+        .disabled(draft != initial || saving)
     }
 
     private func header(_ s: String) -> some View {

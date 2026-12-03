@@ -141,6 +141,30 @@ final class ScreenshotTests: XCTestCase {
         sleep(4)
         snap("12-izleyici-duzenle-\(tag)")
         edit.terminate()
+
+        // İzleyici eylemleri (535): uzun basınca menü ve Seç kipi (toplu duraklat, sürdür, etiket ekle).
+        let act = launch(dark: dark, lang: lang, scenario: "calm")
+        XCTAssertTrue(act.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))
+        tab(act, 1)
+        let arow = act.staticTexts["panel.kadir.app"].firstMatch
+        if arow.waitForExistence(timeout: 10) {
+            arow.press(forDuration: 1.2)
+            sleep(1)
+            snap("15-izleyici-menu-\(tag)")
+            act.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
+            sleep(1)
+        }
+        let sel = act.buttons["monitors.select"].firstMatch
+        if sel.waitForExistence(timeout: 5) {
+            sel.tap()
+            sleep(1)
+            for name in ["panel.kadir.app", "bekci.app"] {
+                let r = act.staticTexts[name].firstMatch
+                if r.waitForExistence(timeout: 3) { r.tap() }
+            }
+            snap("16-secim-\(tag)")
+        }
+        act.terminate()
     }
 
     /// Widget ve kilit ekranı görünümleri (uygulama içi galeri, örnek veri).

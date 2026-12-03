@@ -70,6 +70,10 @@ struct MonitorListView: View {
     @State private var typeFilter: String?
     @State private var tagFilter: Int?
     @State private var showAdd = false
+    @State private var selecting = false
+    @State private var selected = Set<Int>()
+    @State private var editTarget: EditTarget?
+    @State private var actionError: String?
 
     enum Filter: Hashable { case all, problem, maintenance, paused }
 
@@ -142,11 +146,16 @@ struct MonitorListView: View {
                     LazyVStack(spacing: 0) {
                         ForEach(Array(list.enumerated()), id: \.element.id) { i, m in
                             if i > 0 { Divider().padding(.leading, 38) }
-                            NavigationLink(value: MonitorRoute(id: m.id)) {
-                                HomeMonitorRow(m: m, typeLabel: MonitorTypeName.label(m.type), downFor: downFor(m.id))
-                                    .contentShape(Rectangle())
+                            if selecting {
+                                selectRow(m)
+                            } else {
+                                NavigationLink(value: MonitorRoute(id: m.id)) {
+                                    HomeMonitorRow(m: m, typeLabel: MonitorTypeName.label(m.type), downFor: downFor(m.id))
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .monitorContextMenu(state.canPauseMonitors) { rowMenu(m) }
                             }
-                            .buttonStyle(.plain)
                         }
                     }
                     .padding(.vertical, 2)
@@ -165,13 +174,46 @@ struct MonitorListView: View {
         .navigationTitle(L("monitors.title"))
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
-            if state.canManage {
+            if selecting {
+                ToolbarItem(placement: .topBarLeading) {
+                    let ids = Set(list.map(\.id))
+                    Button(selected == ids && !ids.isEmpty ? L("sel.none") : L("sel.all")) {
+                        selected = selected == ids ? [] : ids
+                    }
+                }
+            }
+            if state.canManageMonitors && !rows.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(selecting ? L("sel.done") : L("sel.select")) {
+                        selecting.toggle()
+                        selected = []
+                    }
+                    .fontWeight(selecting ? .semibold : .regular)
+                    .accessibilityIdentifier("monitors.select")
+                }
+            }
+            if state.canManage && !selecting {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showAdd = true } label: { Image(systemName: "plus") }
                         .accessibilityLabel(L("monitors.add"))
                 }
             }
         }
+        .safeAreaInset(edge: .bottom) {
+            if selecting {
+                MonitorBulkBar(selected: selected) {
+                    selecting = false
+                    selected = []
+                }
+            }
+        }
+        .sheet(item: $editTarget) { t in
+            MonitorEditView(monitorId: t.id) { _ in Task { await state.refresh() } }
+        }
+        .alert(L("err.action"), isPresented: Binding(get: { actionError != nil }, set: { if !$0 { actionError = nil } })) {
+            Button(L("common.close"), role: .cancel) {}
+        } message: { Text(actionError ?? "") }
+        .onChange(of: state.canManageMonitors) { _, ok in if !ok { selecting = false; selected = [] } }
         .sheet(isPresented: $showAdd) {
             if state.canManage {
                 MonitorEditView(monitorId: nil) { _ in Task { await state.refresh() } }
@@ -182,6 +224,47 @@ struct MonitorListView: View {
                 }
             }
         }
+    }
+
+    // MARK: Eylemler (535)
+
+    private func selectRow(_ m: HomeMonitor) -> some View {
+        let on = selected.contains(m.id)
+        return Button {
+            if on { selected.remove(m.id) } else { selected.insert(m.id) }
+        } label: {
+            HStack(spacing: 0) {
+                Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(on ? Theme.ink : Color.secondary)
+                    .padding(.leading, 12)
+                HomeMonitorRow(m: m, typeLabel: MonitorTypeName.label(m.type), downFor: downFor(m.id))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private func rowMenu(_ m: HomeMonitor) -> some View {
+        MonitorMenuItems(paused: m.isPaused,
+                         onPause: {
+                             Task { actionError = await state.setMonitorPaused(m.id, paused: !m.isPaused) }
+                         },
+                         onClone: {
+                             Task {
+                                 switch await state.cloneMonitor(m.id) {
+                                 case .success(let nid): editTarget = EditTarget(id: nid)
+                                 case .failure(let e): actionError = e.text
+                                 }
+                             }
+                         },
+                         onEdit: { editTarget = EditTarget(id: m.id) },
+                         onDelete: {
+                             let tagIds = meta[m.id]?.tags?.map(\.id) ?? []
+                             Task { await state.askDeleteMonitor(id: m.id, name: m.name, tagIds: tagIds) }
+                         })
     }
 
     // MARK: Süzgeç
