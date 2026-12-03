@@ -15,11 +15,13 @@ Docker ajanı (`bk-docker`). Windows: bkz. aşağıdaki Windows bölümü.
 | 745 MySQL | MariaDB 10.11 soket otomatik, bağlantı/çalışan metrikleri | GEÇTİ |
 | 746 MSSQL | Windows Server 2025 + SQL Server Express (2025, 17.0.1000.7), ajan LocalSystem, kimlik boş (tümleşik): metrikler (PLE, grants, work_queue, bellek, Express sınırı notu); hizmet durdurulunca critical ("cannot find the file") ve olay, başlatınca kapandı | GEÇTİ (Windows bölümüne bak) |
 | 747 web sunucusu | Apache prefork busy_pct %97 (yavaş istemci), nginx dropped olayı | GEÇTİ (Apache busy olayının 5 dk süresi beklenmedi; metrik doğru) |
+| 747 LiteSpeed (2026-12-03) | OpenLiteSpeed 1.9.5 (resmi depo), `litespeed` denetimi panelden eklendi: metrikler (plain/ssl_conn, max_conn, req_*, conn_pct), 400 açık bağlantıyla conn_pct kuralı olay açtı, `lshttpd` durdurulunca rapor 2 dk sonra bayat -> critical | GEÇTİ (düzeltmeyle, bulgu 6) |
 | 748 yedek klasörü | backup_file size_drop_pct olayı; dir_size 1 milyon dosyada partial uyarısı (8,3 sn); `/usr` okuma | GEÇTİ |
 | 749 mount/süreç | NFS 5 sn takılma critical, OK, bağlı değil; process php-fpm | GEÇTİ |
 | 750 inode/zombi | inode % = `df -i`; inode ve zombi olayları; Docker ajanında zombi sayısı host'unki | GEÇTİ |
 | 751 Windows görev + sertifika deposu | `win_task` `\Bekci\` klasörü: bir görev 0x1 ile başarısız -> critical + olay, düzeltince kapandı; depo: LocalMachine\My sunucu sertifikası envanterde (12 günlük sertifika shortLived kuralıyla elendi, 355 gün önceden başlayan 10 günlüğü `sertifikasının bitmesine 9 gün kaldı` olayı açtı) | GEÇTİ |
 | 752 filo güvenlik raporu | bayraksız 404; BEKCI_FILO_RAPOR=1 ile JSON + CSV (apt, Timescale) | GEÇTİ (sistemde güvenlik paketi yoktu: ciddiyet süzgeci ve Excel'de Türkçe karakter denenmedi) |
+| 752 ciddiyet süzgeci (2026-12-03) | gerçek bekleyen güvenlik paketleri (noble-security: git, jq, libssl3t64, openssl, rsyslog; git/jq sürüm düşürülerek), API + CSV + arayüz (1440 ve 390 px, #/pro/filo-guvenlik/rapor), Windows kabul ajanının KB satırları aynı tabloda | GEÇTİ (düzeltmeyle, bulgu 7): security/low/q doğru, moderate+ apt'de 0 (apt ciddiyet vermez); ciddiyetli satır yolu yalnız birim testinde (dnf/zypper/Windows VM'i yok) |
 | Lisans kapısı | deneme süresi bitmiş panel: mysql/apache/mailq PUT 402 pro_lisans, noop 200; Pro denetimleri ajana gitmiyor | GEÇTİ (bkz. açık konu) |
 | Docker ajanı | sunucu dosyası isteyen yerleşik denetimler | GEÇTİ (düzeltmeyle, bulgu 2) |
 
@@ -37,11 +39,20 @@ Docker ajanı (`bk-docker`). Windows: bkz. aşağıdaki Windows bölümü.
    VM'de düzeltme sonrası olaylar dakikalarca açık kaldı.
 4. **Güvenlik duvarı kartı birim altında hep "son sorgu başarısız"** (nft/ufw CAP_NET_ADMIN ister). Yalnız belgelendi; karar bekliyor.
 5. `uptime betik eklenti imzala` izin komutunu `<ad>` yer tutucusuyla yazıyordu; artık manifest id'si. Test `TestManifestID`.
+6. **LiteSpeed raporu ajan birimi altında görünmüyordu.** Ajan birimi `PrivateTmp=yes`; OpenLiteSpeed `/tmp/lshttpd/.rtreport*`
+   dosyalarını yalnız `/dev/shm/ols/status` dosyalarına sembolik bağ olarak koyar, birimin özel /tmp'sinde yok: "rapor yok" (unknown).
+   Düzeltme (bekci-pro a0e512a): `/tmp/lshttpd`, `/dev/shm/ols/status`, `/dev/shm/lsws/status` sırayla aranır. Test `TestLitespeedDosya`.
+   LiteSpeed Enterprise gerçek dosyayı /tmp/lshttpd'ye yazar: PrivateTmp altında ya birime `BindReadOnlyPaths=-/tmp/lshttpd` ya da
+   `PrivateTmp` kaldırılmalı (denenmedi, açık konu).
+7. **752: ciddiyet süzgeci apt paketlerini düşürüyordu.** apt ciddiyet bildirmez (boş); `ciddiyet=low` ("en az Low") yine de
+   `sira("") >= 1` yanlış olduğundan tüm güvenlik paketlerini gizliyordu. Düzeltme: low ciddiyeti boş güvenlik paketlerini de kapsar;
+   arayüzde ciddiyet seçenekleri yalnız verideki ciddiyet listesi doluysa gösterilir. Test `TestRaporCiddiyetsizGuvenlik`.
 
 ## Açık konular
 
 - Lisans bitince açık Pro denetim olayları (ör. nfs kritik) açık kalıyor, güncellenmiyor; lisans dönünce sürüyor. Kapatılsın mı karar.
-- Windows (733/734/746/748 junction/751), LiteSpeed, gerçek güvenlik paketiyle 752 ciddiyet süzgeci denenmedi.
+- Windows (733/734/746/748 junction/751) kabulü ayrı (Windows kabul ajanı bu panele bağlı). LiteSpeed Enterprise + PrivateTmp, ciddiyetli (dnf/zypper) gerçek satırlarla 752 süzgeci denenmedi.
+- VM notu: unattended-upgrades ve apt-daily zamanlayıcıları maskelendi (kabul verisi sabit kalsın); VM saati kabul sırasında ileri atladı.
 
 ## Windows kabulü (2026-12-03)
 
