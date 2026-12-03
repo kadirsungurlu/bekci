@@ -30,6 +30,8 @@ security:
 tags:
   - name: auth
     description: Oturum, kurulum, şifre, 2FA, SSO, oturumlar
+  - name: mobile
+    description: Mobil uygulama (cihaz belirteci, ana ekran, hızlı bakım, push kaydı)
   - name: monitors
   - name: incidents
   - name: notifications
@@ -60,7 +62,7 @@ components:
     apiKey:
       type: http
       scheme: bearer
-      description: API anahtarı (`upk_…`); rolü anahtarın rolü ile sahibinin rolünün küçüğüdür.
+      description: API anahtarı (`upk_…`) ya da mobil cihaz belirteci (`ubm_…`, yalnız /api/mobile/login ile alınır; izinli uçlar sınırlıdır, diğerleri 403 `mobile_scope`). Rol anahtarın rolü ile sahibinin rolünün küçüğüdür.
     session:
       type: apiKey
       in: cookie
@@ -1483,6 +1485,46 @@ paths:
       responses: { "201": { description: Anahtar, content: { application/json: { schema: { $ref: "#/components/schemas/APIKey" } } } } }
   /api/api-keys/{id}:
     delete: { tags: [auth], summary: Anahtarı iptal et, parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" } } }
+  /api/mobile/info:
+    get: { tags: [mobile], summary: "Mobil uygulama için panel bilgisi (kimliksiz; IP başına dakikada 60)", security: [], responses: { "200": { description: "{app, version, panel_id, mobile_api, min_app_api, features{two_factor, oidc, oidc_mobile, home, quick_maintenance, push}}" }, "429": { $ref: "#/components/responses/Error" } } }
+  /api/mobile/login:
+    post:
+      tags: [mobile]
+      summary: Parola ile mobil giriş; cihaz belirteci döner (belirteç bir kez gösterilir)
+      description: "2FA açıksa 202 `{two_factor_required, challenge}`; ikinci adım /api/mobile/login/2fa. Hız sınırı web girişiyle ortaktır (429). Parola değişince cihaz belirteçleri iptal olur."
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, required: [username, password], properties: { username: { type: string }, password: { type: string }, device_name: { type: string, maxLength: 100 }, platform: { type: string, enum: [ios, android] }, app_version: { type: string }, locale: { type: string }, read_only: { type: boolean, description: "true: belirteç rolü izleyici (yalnız izleme)" } } } } } }
+      responses: { "200": { description: "{token, device, user, role, read_only, version}" }, "202": { description: "{two_factor_required, challenge}" }, "401": { $ref: "#/components/responses/Error" }, "429": { $ref: "#/components/responses/Error" } }
+  /api/mobile/login/2fa:
+    post:
+      tags: [mobile]
+      summary: 2FA kodu (TOTP ya da kurtarma kodu) ile girişi tamamla
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, required: [challenge, code], properties: { challenge: { type: string }, code: { type: string }, device_name: { type: string }, platform: { type: string }, app_version: { type: string }, locale: { type: string }, read_only: { type: boolean } } } } } }
+      responses: { "200": { description: "{token, device, user, role, read_only, version}" }, "401": { $ref: "#/components/responses/Error" }, "429": { $ref: "#/components/responses/Error" } }
+  /api/mobile/devices:
+    get:
+      tags: [mobile]
+      summary: Mobil cihazlar (kendininkiler; yönetici ?all=1 ile hepsini görür)
+      parameters: [{ name: all, in: query, schema: { type: integer, enum: [0, 1] } }]
+      responses: { "200": { description: "Liste; mobil belirteçle çağrılırsa isteği yapan cihazda current=true" } }
+  /api/mobile/devices/{id}:
+    delete: { tags: [mobile], summary: Mobil cihazı iptal et (sahibi veya yönetici), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" }, "404": { $ref: "#/components/responses/Error" } } }
+  /api/mobile/home:
+    get: { tags: [mobile], summary: "Ana ekran: özet, açık olaylar, sorunlu monitör/sunucular, süren bakımlar (tek istek)", responses: { "200": { description: "{time, summary, open_incidents[], problem_monitors[], problem_monitors_more, problem_servers[], maintenance[]}" } } }
+  /api/mobile/maintenance:
+    post:
+      tags: [mobile]
+      summary: Hızlı bakım (şimdi başlar, minutes dakika sürer; editör rolü)
+      requestBody: { content: { application/json: { schema: { type: object, required: [minutes], properties: { title: { type: string }, minutes: { type: integer, minimum: 1, maximum: 1440 }, all_monitors: { type: boolean }, monitor_ids: { type: array, items: { type: integer } }, all_servers: { type: boolean }, server_ids: { type: array, items: { type: integer } } } } } } }
+      responses: { "201": { description: Bakım }, "400": { $ref: "#/components/responses/Error" }, "403": { $ref: "#/components/responses/Error" } }
+  /api/mobile/push:
+    post:
+      tags: [mobile]
+      summary: Cihazın APNs belirtecini kaydet (yalnız mobil belirteçle)
+      requestBody: { content: { application/json: { schema: { type: object, required: [token, env], properties: { token: { type: string, description: onaltılık }, env: { type: string, enum: [sandbox, production] }, locale: { type: string } } } } } }
+      responses: { "200": { $ref: "#/components/responses/OK" }, "400": { $ref: "#/components/responses/Error" } }
+    delete: { tags: [mobile], summary: Cihazın push kaydını sil, responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/settings:
     get: { tags: [settings], summary: Uygulama ayarları (yönetici), responses: { "200": { description: Ayarlar, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } } } }
     put: { tags: [settings], summary: Ayarları kaydet (GET yanıtı aynen gönderilebilir), requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }, responses: { "200": { description: Ayarlar }, "400": { $ref: "#/components/responses/Error" } } }

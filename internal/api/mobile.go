@@ -1,0 +1,502 @@
+package api
+
+import (
+	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/url"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"github.com/kadirsungurlu/bekci/internal/store"
+)
+
+// Mobil uygulama (iOS) uçları. Kimlik: cihaz belirteci (ubm_, kapsam mobile;
+// izin listesi mobile_scope.go). Giriş uygulamada yapılır; parola + isteğe bağlı
+// 2FA, sonuç Keychain'de saklanan, cihaza bağlı ve iptal edilebilir belirteç.
+// Belirteç DB'de yalnız SHA-256 özeti olarak durur, yalnız girişte gösterilir.
+
+const (
+	mobileAPIVersion  = 1 // uygulamanın konuştuğu sözleşme sürümü
+	mobileMinAppAPI   = 1 // bu panelin desteklediği en eski uygulama sözleşmesi
+	mobileMaxDevices  = 20
+	mobileInfoPerMin  = 60
+	mobileMaxMinutes  = 24 * 60
+	mobileHomeLimit   = 30
+	mobileHomeMonitor = 50
+)
+
+func init() {
+	RegisterRoutes(func(s *Server, mux *http.ServeMux) {
+		mux.HandleFunc("GET /api/mobile/info", s.mobileInfo)
+		mux.HandleFunc("POST /api/mobile/login", s.mobileLogin)
+		mux.HandleFunc("POST /api/mobile/login/2fa", s.mobileLogin2FA)
+		mux.Handle("GET /api/mobile/devices", s.auth(s.listMobileDevices))
+		mux.Handle("DELETE /api/mobile/devices/{id}", s.auth(s.revokeMobileDevice))
+		mux.Handle("GET /api/mobile/home", s.auth(s.mobileHome))
+		mux.Handle("POST /api/mobile/maintenance", s.editor(s.mobileQuickMaintenance))
+		mux.Handle("POST /api/mobile/push", s.auth(s.mobilePushSet))
+		mux.Handle("DELETE /api/mobile/push", s.auth(s.mobilePushClear))
+	})
+}
+
+// isMobileLoginRequest giriş uçları: henüz kimlik yok, yanıt çerez değil belirteç
+// olduğundan oturum kurulumu gibi CSRF'ye açık bir etki yok (csrf muafiyeti).
+func isMobileLoginRequest(r *http.Request) bool {
+	return r.URL.Path == "/api/mobile/login" || r.URL.Path == "/api/mobile/login/2fa"
+}
+
+// GET /api/mobile/info (kimliksiz): uygulama paneli doğrulamak ve yeteneklerini
+// öğrenmek için çağırır. Gizli bilgi yok; IP başına dakikada 60.
+func (s *Server) mobileInfo(w http.ResponseWriter, r *http.Request) {
+	if ok, wait := s.mobileInfoLimiter.allow(clientIP(r), s.now()); !ok {
+		w.Header().Set("Retry-After", strconv.Itoa(wait))
+		writeError(w, http.StatusTooManyRequests, "Çok fazla istek; biraz sonra tekrar deneyin")
+		return
+	}
+	panelID := ""
+	if a, err := s.store.LisansOku(r.Context()); err == nil {
+		panelID = a.PanelID
+	}
+	oidc := s.oidcPublic(r.Context())
+	writeJSON(w, http.StatusOK, map[string]any{
+		"app": "bekci", "version": s.version, "panel_id": panelID,
+		"mobile_api": mobileAPIVersion, "min_app_api": mobileMinAppAPI,
+		"features": map[string]bool{
+			"two_factor": true, "oidc": oidc.Enabled, "oidc_mobile": false,
+			"home": true, "quick_maintenance": true, "push": false,
+		},
+	})
+}
+
+type mobileDeviceIn struct {
+	DeviceName string `json:"device_name"`
+	Platform   string `json:"platform"`
+	AppVersion string `json:"app_version"`
+	Locale     string `json:"locale"`
+	ReadOnly   bool   `json:"read_only"` // yalnız izle: rol izleyiciye indirilir
+}
+
+func (in *mobileDeviceIn) normalize() string {
+	in.DeviceName = strings.TrimSpace(in.DeviceName)
+	if in.DeviceName == "" {
+		in.DeviceName = "iPhone"
+	}
+	if in.Platform == "" {
+		in.Platform = "ios"
+	}
+	switch {
+	case utf8.RuneCountInString(in.DeviceName) > 100:
+		return "Cihaz adı en fazla 100 karakter olabilir"
+	case in.Platform != "ios" && in.Platform != "android":
+		return "Platform ios veya android olmalı"
+	case len(in.AppVersion) > 32 || len(in.Locale) > 16:
+		return "Uygulama sürümü veya dil çok uzun"
+	}
+	return ""
+}
+
+type mobileLoginIn struct {
+	Username string `json:"username"`
+	Password string `json:"password"`
+	mobileDeviceIn
+}
+
+// POST /api/mobile/login: 200 + belirteç; 2FA açıksa 202 + challenge, ikinci
+// adım /api/mobile/login/2fa.
+func (s *Server) mobileLogin(w http.ResponseWriter, r *http.Request) {
+	var in mobileLoginIn
+	if !readJSON(w, r, &in) {
+		return
+	}
+	if msg := in.normalize(); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
+	u, ok := s.passwordLogin(w, r, credentials{in.Username, in.Password})
+	if !ok {
+		return
+	}
+	if u.TwoFactorEnabled {
+		token := randomToken(32)
+		now := s.now()
+		if err := s.store.CreateLoginChallenge(r.Context(), hashToken(token), u.ID, now.Add(challengeLifetime).Unix(), now.Unix()); err != nil {
+			s.dbError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusAccepted, map[string]any{"two_factor_required": true, "challenge": token})
+		return
+	}
+	s.issueMobileToken(w, r, u, in.mobileDeviceIn, "")
+}
+
+// POST /api/mobile/login/2fa: ilk adımdaki cihaz bilgisi yeniden gönderilir.
+func (s *Server) mobileLogin2FA(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Challenge string `json:"challenge"`
+		Code      string `json:"code"`
+		mobileDeviceIn
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+	if msg := in.normalize(); msg != "" {
+		writeError(w, http.StatusBadRequest, msg)
+		return
+	}
+	u, method, ok := s.finishTwoFactor(w, r, in.Challenge, in.Code)
+	if !ok {
+		return
+	}
+	detail := "2FA"
+	if method == "recovery" {
+		detail = "2FA kurtarma kodu"
+	}
+	s.issueMobileToken(w, r, u, in.mobileDeviceIn, detail)
+}
+
+func (s *Server) issueMobileToken(w http.ResponseWriter, r *http.Request, u store.User, in mobileDeviceIn, via string) {
+	if u.MustChangePassword {
+		writeJSON(w, http.StatusForbidden, map[string]string{
+			"error": "Devam etmeden önce şifrenizi değiştirmeniz gerekiyor", "code": "password_change_required",
+		})
+		return
+	}
+	n, err := s.store.CountMobileDevices(r.Context(), u.ID)
+	if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	if n >= mobileMaxDevices {
+		writeError(w, http.StatusBadRequest, "En fazla 20 mobil cihaz bağlayabilirsiniz; kullanmadıklarınızı iptal edin")
+		return
+	}
+	role := u.Role
+	if in.ReadOnly {
+		role = store.RoleViewer
+	}
+	secret := newKeySecret(mobileKeyPrefix)
+	now := s.now().Unix()
+	k := store.APIKey{
+		UserID: u.ID, Name: "Mobil: " + in.DeviceName, Prefix: secret[:apiKeyShownLen], Role: role,
+		Scope: store.ScopeMobile, CreatedAt: now, Hash: hashToken(secret),
+	}
+	d := store.MobileDevice{Name: in.DeviceName, Platform: in.Platform, AppVersion: in.AppVersion, Locale: in.Locale, CreatedAt: now}
+	if err := s.store.CreateMobileDevice(r.Context(), &k, &d); err != nil {
+		s.dbError(w, err)
+		return
+	}
+	s.store.TouchLastLogin(r.Context(), u.ID)
+	detail := in.Platform
+	if in.ReadOnly {
+		detail += ", salt okunur"
+	}
+	if via != "" {
+		detail += ", " + via
+	}
+	s.audit(r, u, "mobile_device.login", "mobile_device", d.ID, d.Name, detail)
+	d, _ = s.store.GetMobileDevice(r.Context(), d.ID)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"token": secret, "device": mobileDeviceView{MobileDevice: d, Current: true},
+		"user": viewOf(u), "role": role, "read_only": role == store.RoleViewer && u.Role != store.RoleViewer,
+		"version": s.version,
+	})
+}
+
+type mobileDeviceView struct {
+	store.MobileDevice
+	Current bool `json:"current"` // isteği yapan cihaz
+}
+
+// currentMobileDevice isteğin cihaz belirteci varsa cihazı döner.
+func (s *Server) currentMobileDevice(r *http.Request) (store.MobileDevice, bool) {
+	secret, ok := bearerAPIKey(r)
+	if !ok || !strings.HasPrefix(secret, mobileKeyPrefix) || len(secret) > 100 {
+		return store.MobileDevice{}, false
+	}
+	k, err := s.store.APIKeyByHash(r.Context(), hashToken(secret))
+	if err != nil || k.Scope != store.ScopeMobile {
+		return store.MobileDevice{}, false
+	}
+	d, err := s.store.MobileDeviceByKey(r.Context(), k.ID)
+	return d, err == nil
+}
+
+// GET /api/mobile/devices: kendi cihazların; yönetici ?all=1 ile herkesinki.
+func (s *Server) listMobileDevices(w http.ResponseWriter, r *http.Request) {
+	u := userFrom(r)
+	owner := u.ID
+	if r.URL.Query().Get("all") == "1" {
+		if u.Role != store.RoleAdmin {
+			writeError(w, http.StatusForbidden, "Bu işlem için yetkiniz yok")
+			return
+		}
+		owner = 0
+	}
+	list, err := s.store.ListMobileDevices(r.Context(), owner)
+	if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	cur, _ := s.currentMobileDevice(r)
+	out := make([]mobileDeviceView, len(list))
+	for i, d := range list {
+		out[i] = mobileDeviceView{MobileDevice: d, Current: cur.ID != 0 && d.ID == cur.ID}
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// DELETE /api/mobile/devices/{id}: sahibi veya yönetici; başkasınınki 404.
+func (s *Server) revokeMobileDevice(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	u := userFrom(r)
+	d, err := s.store.GetMobileDevice(r.Context(), id)
+	if err == nil && (d.RevokedAt != 0 || (d.UserID != u.ID && u.Role != store.RoleAdmin)) {
+		err = store.ErrNotFound
+	}
+	if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	if err := s.store.RevokeMobileDevice(r.Context(), d, s.now().Unix()); err != nil {
+		s.dbError(w, err)
+		return
+	}
+	detail := ""
+	if d.UserID != u.ID {
+		detail = "sahibi: " + d.Username
+	}
+	s.audit(r, store.User{}, "mobile_device.revoke", "mobile_device", d.ID, d.Name, detail)
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+// Push kaydı (APNs belirteci). Gönderim kanalı 506'da; burada yalnız kayıt.
+
+var apnsTokenRe = regexp.MustCompile(`^[0-9a-fA-F]{32,200}$`)
+
+func (s *Server) mobilePushSet(w http.ResponseWriter, r *http.Request) {
+	d, ok := s.currentMobileDevice(r)
+	if !ok {
+		writeError(w, http.StatusBadRequest, "Bu uç yalnızca mobil cihaz belirteciyle kullanılır")
+		return
+	}
+	var in struct {
+		Token  string `json:"token"`
+		Env    string `json:"env"` // sandbox | production
+		Locale string `json:"locale"`
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+	if !apnsTokenRe.MatchString(in.Token) || (in.Env != "sandbox" && in.Env != "production") || len(in.Locale) > 16 {
+		writeError(w, http.StatusBadRequest, "Geçersiz push kaydı: token (onaltılık), env (sandbox|production)")
+		return
+	}
+	if err := s.store.SetMobilePush(r.Context(), d.ID, strings.ToLower(in.Token), in.Env, in.Locale); err != nil {
+		s.dbError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (s *Server) mobilePushClear(w http.ResponseWriter, r *http.Request) {
+	d, ok := s.currentMobileDevice(r)
+	if !ok {
+		writeError(w, http.StatusBadRequest, "Bu uç yalnızca mobil cihaz belirteciyle kullanılır")
+		return
+	}
+	if err := s.store.SetMobilePush(r.Context(), d.ID, "", "", ""); err != nil {
+		s.dbError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+// POST /api/mobile/maintenance: hızlı bakım. Şimdi başlayan, `minutes` dakika
+// süren tek seferlik pencere (bitirme: POST /api/maintenance/{id}/end).
+func (s *Server) mobileQuickMaintenance(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Title       string  `json:"title"`
+		Minutes     int     `json:"minutes"`
+		AllMonitors bool    `json:"all_monitors"`
+		MonitorIDs  []int64 `json:"monitor_ids"`
+		AllServers  bool    `json:"all_servers"`
+		ServerIDs   []int64 `json:"server_ids"`
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+	in.Title = strings.TrimSpace(in.Title)
+	switch {
+	case in.Minutes < 1 || in.Minutes > mobileMaxMinutes:
+		writeError(w, http.StatusBadRequest, "Süre 1-1440 dakika olmalı")
+		return
+	case !in.AllMonitors && !in.AllServers && len(in.MonitorIDs) == 0 && len(in.ServerIDs) == 0:
+		writeError(w, http.StatusBadRequest, "En az bir monitör veya sunucu seçin")
+		return
+	case utf8.RuneCountInString(in.Title) > 200:
+		writeError(w, http.StatusBadRequest, "Başlık en fazla 200 karakter olabilir")
+		return
+	}
+	if in.Title == "" {
+		in.Title = "Hızlı bakım"
+	}
+	now := s.now().UTC().Truncate(time.Minute)
+	const layout = "2006-01-02T15:04"
+	m, ok := s.toMaintenance(w, r, maintenanceInput{
+		Title: in.Title, Strategy: store.MaintOnce, Timezone: "UTC",
+		Start: now.Format(layout), End: now.Add(time.Duration(in.Minutes) * time.Minute).Format(layout),
+		AllMonitors: in.AllMonitors, MonitorIDs: in.MonitorIDs, AllServers: in.AllServers, ServerIDs: in.ServerIDs,
+	})
+	if !ok {
+		return
+	}
+	if err := s.store.CreateMaintenance(r.Context(), &m); err != nil {
+		s.dbError(w, err)
+		return
+	}
+	s.maintenanceChanged(r, m.ID)
+	s.audit(r, store.User{}, "maintenance.create", "maintenance", m.ID, m.Title, m.Strategy+", "+strconv.Itoa(in.Minutes)+" dk")
+	s.subNotifyMaintenance(r.Context(), m)
+	s.respondMaintenance(w, r, m.ID, http.StatusCreated)
+}
+
+// Ana ekran ------------------------------------------------------------------------
+
+// capture bir işleyicinin JSON yanıtını yakalar (tek istekte birleşik görünüm).
+// Unwrap dil yazıcısını açık tutar: yakalanan yanıt isteğin diliyle yerelleşir.
+type capture struct {
+	http.ResponseWriter
+	hdr    http.Header
+	buf    bytes.Buffer
+	status int
+}
+
+func (c *capture) Header() http.Header         { return c.hdr }
+func (c *capture) Write(b []byte) (int, error) { return c.buf.Write(b) }
+func (c *capture) WriteHeader(code int)        { c.status = code }
+func (c *capture) Unwrap() http.ResponseWriter { return c.ResponseWriter }
+
+// call h'yi sorgu dizesiyle çağırır; başarılıysa JSON gövdesini döner.
+func callJSON(w http.ResponseWriter, r *http.Request, h http.HandlerFunc, query string) (json.RawMessage, int) {
+	c := &capture{ResponseWriter: w, hdr: http.Header{}, status: http.StatusOK}
+	r2 := r.Clone(r.Context())
+	r2.URL = &url.URL{Path: r.URL.Path, RawQuery: query}
+	h(c, r2)
+	return json.RawMessage(bytes.TrimSpace(c.buf.Bytes())), c.status
+}
+
+type mobileProblemMonitor struct {
+	ID             int64  `json:"id"`
+	Name           string `json:"name"`
+	Type           string `json:"type"`
+	Status         int    `json:"status"`
+	OpenIncidentID *int64 `json:"open_incident_id"`
+}
+
+type mobileProblemServer struct {
+	ID         int64    `json:"id"`
+	Name       string   `json:"name"`
+	State      string   `json:"state"`
+	Firing     []string `json:"firing"`
+	LastSeenAt int64    `json:"last_seen_at"`
+}
+
+// GET /api/mobile/home: özet, açık olaylar, sorunlu monitör/sunucular ve süren
+// bakımlar tek istekte. Görünürlük/rol mevcut uçlarla aynıdır (aynı işleyiciler).
+func (s *Server) mobileHome(w http.ResponseWriter, r *http.Request) {
+	fail := func(body json.RawMessage, code int) {
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(code)
+		w.Write(body)
+	}
+	summary, code := callJSON(w, r, s.summary, "")
+	if code != http.StatusOK {
+		fail(summary, code)
+		return
+	}
+	incidents, code := callJSON(w, r, s.listIncidents, "open=1&limit="+strconv.Itoa(mobileHomeLimit))
+	if code != http.StatusOK {
+		fail(incidents, code)
+		return
+	}
+
+	u := userFrom(r)
+	vis := visibleTo(u)
+	now := s.now()
+	monitors, err := s.store.ListMonitors(r.Context())
+	if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	problems := []mobileProblemMonitor{}
+	moreMonitors := false
+	var down []store.Monitor
+	for _, m := range monitors {
+		if m.Active && m.Status == store.StatusDown && vis.can(m.ID) && !s.engine.InMaintenance(m.ID, now) {
+			down = append(down, m)
+		}
+	}
+	if len(down) > mobileHomeMonitor {
+		down, moreMonitors = down[:mobileHomeMonitor], true
+	}
+	if len(down) > 0 {
+		views, err := s.buildViews(r, down)
+		if err != nil {
+			s.dbError(w, err)
+			return
+		}
+		for _, v := range views {
+			problems = append(problems, mobileProblemMonitor{ID: v.ID, Name: v.Name, Type: v.Type, Status: v.Status, OpenIncidentID: v.OpenIncidentID})
+		}
+	}
+
+	badServers := []mobileProblemServer{}
+	if !(u.Restricted() && len(u.ServerIDs) == 0) {
+		raw, code := callJSON(w, r, s.listServers, "")
+		if code != http.StatusOK {
+			fail(raw, code)
+			return
+		}
+		var list struct {
+			Servers []struct {
+				mobileProblemServer
+				Active        bool `json:"active"`
+				InMaintenance bool `json:"in_maintenance"`
+			} `json:"servers"`
+		}
+		if json.Unmarshal(raw, &list) == nil {
+			for _, sv := range list.Servers {
+				bad := sv.State == "offline" || sv.State == "unavailable" || len(sv.Firing) > 0
+				if sv.Active && !sv.InMaintenance && bad {
+					if sv.Firing == nil {
+						sv.Firing = []string{}
+					}
+					badServers = append(badServers, sv.mobileProblemServer)
+				}
+			}
+		}
+	}
+
+	maint := []maintenanceView{}
+	if list, err := s.store.ListMaintenance(r.Context()); err == nil {
+		for _, m := range list {
+			if m, ok := visibleMaintenance(vis, m); ok {
+				if v := s.maintenanceView(m); v.Status == "active" {
+					maint = append(maint, v)
+				}
+			}
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"time": now.Unix(), "summary": summary, "open_incidents": incidents,
+		"problem_monitors": problems, "problem_monitors_more": moreMonitors,
+		"problem_servers": badServers, "maintenance": maint,
+	})
+}

@@ -31,11 +31,13 @@ type Server struct {
 	static   fs.FS
 	version  string
 	limiter  *loginLimiter
-	now      func() time.Time
-	pages    *pagesState   // durum sayfası önbellekleri (pages.go)
-	live     *publicLive   // durum sayfası canlı akışı (public_live.go)
-	probeRL  *probeLimiter // kontrol noktası istek sınırı (probes.go)
-	upd      *updateState  // yeni sürüm denetimi (updatecheck.go)
+	// mobileInfoLimiter kimliksiz GET /api/mobile/info için IP başına sınır.
+	mobileInfoLimiter *ipLimiter
+	now               func() time.Time
+	pages             *pagesState   // durum sayfası önbellekleri (pages.go)
+	live              *publicLive   // durum sayfası canlı akışı (public_live.go)
+	probeRL           *probeLimiter // kontrol noktası istek sınırı (probes.go)
+	upd               *updateState  // yeni sürüm denetimi (updatecheck.go)
 	// probePolls ajan başına son verilen iş listesi sürümü (uzun yoklama; probes.go)
 	probePolls *probePolls
 	// probeHold iş listesi isteğinin en uzun bekletilmesi (0: probeHold; testler kısaltır)
@@ -99,19 +101,20 @@ func New(st *store.Store, e *engine.Engine, hub *engine.Hub, n *notify.Dispatche
 	s := &Server{
 		store: st, engine: e, hub: hub, notifier: n, log: log, static: static, version: version,
 		limiter: newLoginLimiter(), now: time.Now, pages: newPagesState(), live: newPublicLive(), probeRL: newProbeLimiter(), upd: &updateState{},
-		badges:        newBadgeState(),
-		notifyRL:      newNotifyLimiter(),
-		pushRL:        newIPLimiter(pushPerMinute),
-		probeAuthRL:   newProbeAuthLimiter(),
-		probePolls:    newProbePolls(),
-		probeConns:    newProbeConns(),
-		sseRecheck:    25 * time.Second,
-		AgentDir:      DefaultAgentDir,
-		mailer:        notify.SendMail,
-		subMailer:     notify.SendMailHeaders,
-		subs:          newSubState(),
-		oidcProviders: &oidcProviders{},
-		sessTouch:     newSessionTouches(),
+		badges:            newBadgeState(),
+		notifyRL:          newNotifyLimiter(),
+		pushRL:            newIPLimiter(pushPerMinute),
+		mobileInfoLimiter: newIPLimiter(mobileInfoPerMin),
+		probeAuthRL:       newProbeAuthLimiter(),
+		probePolls:        newProbePolls(),
+		probeConns:        newProbeConns(),
+		sseRecheck:        25 * time.Second,
+		AgentDir:          DefaultAgentDir,
+		mailer:            notify.SendMail,
+		subMailer:         notify.SendMailHeaders,
+		subs:              newSubState(),
+		oidcProviders:     &oidcProviders{},
+		sessTouch:         newSessionTouches(),
 	}
 	var (
 		pub servers.Publisher
@@ -243,7 +246,7 @@ func csrf(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/api/") && !strings.HasPrefix(r.URL.Path, "/api/push/") &&
 			r.Method != http.MethodGet && r.Method != http.MethodHead && r.Header.Get("X-Uptime") != "1" &&
-			!isAPIKeyRequest(r) && !isProbeRequest(r) && !isUnsubscribeRequest(r) {
+			!isAPIKeyRequest(r) && !isMobileLoginRequest(r) && !isProbeRequest(r) && !isUnsubscribeRequest(r) {
 			writeError(w, http.StatusForbidden, "Geçersiz istek")
 			return
 		}

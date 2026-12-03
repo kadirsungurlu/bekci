@@ -148,9 +148,15 @@ func (s *Server) role(min string, h http.HandlerFunc) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		u, sess, ok := s.authenticate(r)
 		if !ok {
-			if s.readKeyBlocked(r) {
+			switch s.keyScopeBlocked(r) {
+			case store.ScopeRead:
 				writeJSON(w, http.StatusForbidden, map[string]string{
 					"error": "Salt okunur API anahtarı bu uca erişemez", "code": "read_only_key",
+				})
+				return
+			case store.ScopeMobile:
+				writeJSON(w, http.StatusForbidden, map[string]string{
+					"error": "Mobil cihaz belirteci bu uca erişemez", "code": "mobile_scope",
 				})
 				return
 			}
@@ -341,36 +347,8 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &in) {
 		return
 	}
-	in.Username = strings.TrimSpace(in.Username)
-	ip := clientIP(r)
-	if ok, wait := s.limiter.allow(ip, in.Username, s.now()); !ok {
-		w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
-		writeError(w, http.StatusTooManyRequests, "Çok fazla hatalı deneme. "+strconv.Itoa(int(wait.Minutes())+1)+" dakika sonra tekrar deneyin.")
-		return
-	}
-	u, err := s.store.UserByName(r.Context(), in.Username)
-	hash := dummyHash()
-	if err == nil {
-		hash = []byte(u.PasswordHash)
-	} else if !errors.Is(err, store.ErrNotFound) {
-		s.dbError(w, err)
-		return
-	}
-	if bcrypt.CompareHashAndPassword(hash, []byte(in.Password)) != nil || err != nil {
-		s.limiter.fail(ip, in.Username, s.now())
-		s.log.Warn("hatalı giriş denemesi", "ip", ip, "kullanıcı", in.Username)
-		s.audit(r, store.User{}, "login.fail", "user", u.ID, in.Username, "")
-		writeError(w, http.StatusUnauthorized, "Kullanıcı adı veya şifre hatalı")
-		return
-	}
-	if !u.TwoFactorEnabled {
-		// 2FA açıksa IP sayacı ancak kod da doğrulanınca sıfırlanır; yoksa şifreyi
-		// bilen biri her seferinde yeniden giriş yaparak kod denemesi sınırını aşardı.
-		s.limiter.success(ip)
-	}
-	if u.Disabled {
-		// Şifre doğru ama hesap kapalı: bunu söylemek bilgi sızdırmaz (şifreyi bilen kişiye söyleniyor).
-		writeError(w, http.StatusForbidden, "Hesabınız devre dışı bırakılmış; yöneticinize başvurun")
+	u, ok := s.passwordLogin(w, r, in)
+	if !ok {
 		return
 	}
 	if u.TwoFactorEnabled {
@@ -384,6 +362,45 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	s.store.TouchLastLogin(r.Context(), u.ID)
 	s.audit(r, u, "login.success", "user", u.ID, u.Username, "")
 	writeJSON(w, http.StatusOK, map[string]any{"user": viewOf(u)})
+}
+
+// passwordLogin kullanıcı adı + şifre adımı (web ve mobil giriş ortak): hız
+// sınırı, doğrulama, hatalı deneme sayacı, devre dışı hesap. Başarısızsa yanıtı
+// yazar ve false döner; 2FA açıksa çağıran ikinci adımı başlatır.
+func (s *Server) passwordLogin(w http.ResponseWriter, r *http.Request, in credentials) (store.User, bool) {
+	in.Username = strings.TrimSpace(in.Username)
+	ip := clientIP(r)
+	if ok, wait := s.limiter.allow(ip, in.Username, s.now()); !ok {
+		w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
+		writeError(w, http.StatusTooManyRequests, "Çok fazla hatalı deneme. "+strconv.Itoa(int(wait.Minutes())+1)+" dakika sonra tekrar deneyin.")
+		return store.User{}, false
+	}
+	u, err := s.store.UserByName(r.Context(), in.Username)
+	hash := dummyHash()
+	if err == nil {
+		hash = []byte(u.PasswordHash)
+	} else if !errors.Is(err, store.ErrNotFound) {
+		s.dbError(w, err)
+		return store.User{}, false
+	}
+	if bcrypt.CompareHashAndPassword(hash, []byte(in.Password)) != nil || err != nil {
+		s.limiter.fail(ip, in.Username, s.now())
+		s.log.Warn("hatalı giriş denemesi", "ip", ip, "kullanıcı", in.Username)
+		s.audit(r, store.User{}, "login.fail", "user", u.ID, in.Username, "")
+		writeError(w, http.StatusUnauthorized, "Kullanıcı adı veya şifre hatalı")
+		return store.User{}, false
+	}
+	if !u.TwoFactorEnabled {
+		// 2FA açıksa IP sayacı ancak kod da doğrulanınca sıfırlanır; yoksa şifreyi
+		// bilen biri her seferinde yeniden giriş yaparak kod denemesi sınırını aşardı.
+		s.limiter.success(ip)
+	}
+	if u.Disabled {
+		// Şifre doğru ama hesap kapalı: bunu söylemek bilgi sızdırmaz (şifreyi bilen kişiye söyleniyor).
+		writeError(w, http.StatusForbidden, "Hesabınız devre dışı bırakılmış; yöneticinize başvurun")
+		return store.User{}, false
+	}
+	return u, true
 }
 
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
@@ -424,6 +441,7 @@ func (s *Server) changePassword(w http.ResponseWriter, r *http.Request) {
 	}
 	// Diğer cihazlardaki oturumlar kapanır, bu oturum açık kalır.
 	s.store.DeleteOtherSessions(r.Context(), u.ID, sess)
+	s.store.RevokeUserMobileDevices(r.Context(), u.ID, s.now().Unix())
 	s.audit(r, u, "user.password_change", "user", u.ID, u.Username, "")
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }

@@ -28,8 +28,9 @@ var readScopeExact = map[string]bool{
 	"/api/security/summary": true,
 }
 
+
 // readScopeRe kimlik içeren yollar.
-var readScopeRe = regexp.MustCompile(`^/api/(servers/[0-9]+(/(stats|timeline|events|inventory|incidents|security))?|monitors/[0-9]+|incidents/[0-9]+)$`)
+var readScopeRe = regexp.MustCompile(`^/api/(servers/[0-9]+(/(stats|timeline|events|inventory|incidents|security))?|monitors/[0-9]+(/(series|beats))?|incidents/[0-9]+)$`)
 
 func readScopeAllows(method, path string) bool {
 	if method != http.MethodGet && method != http.MethodHead {
@@ -38,17 +39,23 @@ func readScopeAllows(method, path string) bool {
 	return readScopeExact[path] || readScopeRe.MatchString(path)
 }
 
-// readKeyBlocked istek geçerli bir salt okunur anahtarla izin listesi dışına mı
-// gidiyor: yanıt 401 yerine 403 olsun, istemci "anahtar yanlış" sanmasın. Yalnız
-// kimlik doğrulama başarısız olunca çalışır.
-func (s *Server) readKeyBlocked(r *http.Request) bool {
+// keyScopeBlocked istek geçerli bir kapsamlı (read | mobile) anahtarla izin
+// listesi dışına mı gidiyor: yanıt 401 yerine 403 olsun, istemci "anahtar
+// yanlış" sanmasın. Yalnız kimlik doğrulama başarısız olunca çalışır; kapsamı
+// ("" = engel yok) döner.
+func (s *Server) keyScopeBlocked(r *http.Request) string {
 	secret, ok := bearerAPIKey(r)
 	if !ok || len(secret) > 100 {
-		return false
+		return ""
 	}
 	k, err := s.store.APIKeyByHash(r.Context(), hashToken(secret))
-	return err == nil && k.Usable(s.now().Unix()) && k.Scope == store.ScopeRead &&
-		!readScopeAllows(r.Method, r.URL.Path)
+	if err != nil || !k.Usable(s.now().Unix()) || scopeAllows(k.Scope, r.Method, r.URL.Path) {
+		return ""
+	}
+	if k.Scope == store.ScopeRead || k.Scope == store.ScopeMobile {
+		return k.Scope
+	}
+	return ""
 }
 
 func init() {

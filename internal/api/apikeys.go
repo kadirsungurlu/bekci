@@ -42,9 +42,11 @@ const (
 
 const base62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
-func newAPIKeySecret() string {
+func newAPIKeySecret() string { return newKeySecret(apiKeyPrefix) }
+
+func newKeySecret(prefix string) string {
 	var b strings.Builder
-	b.WriteString(apiKeyPrefix)
+	b.WriteString(prefix)
 	max := big.NewInt(int64(len(base62)))
 	for range apiKeyRandomLen {
 		n, err := rand.Int(rand.Reader, max)
@@ -72,7 +74,12 @@ func bearerAPIKey(r *http.Request) (string, bool) {
 		return "", false
 	}
 	token = strings.TrimSpace(token)
-	return token, strings.HasPrefix(token, apiKeyPrefix)
+	return token, hasKeyPrefix(token)
+}
+
+// hasKeyPrefix belirteç API anahtarı (upk_) veya mobil cihaz belirteci (ubm_) biçiminde mi.
+func hasKeyPrefix(token string) bool {
+	return strings.HasPrefix(token, apiKeyPrefix) || strings.HasPrefix(token, mobileKeyPrefix)
 }
 
 // isAPIKeyRequest CSRF muafiyeti için: istek API anahtarı taşıyor ve oturum
@@ -116,7 +123,7 @@ func apiKeyAuthenticator(s *Server, r *http.Request) (store.User, bool) {
 
 // userForAPIKey anahtarı doğrular ve etkin kullanıcıyı döner.
 func (s *Server) userForAPIKey(r *http.Request, secret string) (store.User, bool) {
-	if !strings.HasPrefix(secret, apiKeyPrefix) || len(secret) > 100 {
+	if !hasKeyPrefix(secret) || len(secret) > 100 {
 		return store.User{}, false
 	}
 	ctx := r.Context()
@@ -127,7 +134,7 @@ func (s *Server) userForAPIKey(r *http.Request, secret string) (store.User, bool
 	}
 	// Kapsam burada denetlenir: anahtar kabul eden her uç (/metrics, rozet, canlı
 	// akış dahil) izin listesinin arkasında kalır, yeni uç kendiliğinden kapalıdır.
-	if k.Scope == store.ScopeRead && !readScopeAllows(r.Method, r.URL.Path) {
+	if !scopeAllows(k.Scope, r.Method, r.URL.Path) {
 		return store.User{}, false
 	}
 	u, err := s.store.UserByID(ctx, k.UserID)
@@ -181,9 +188,12 @@ func (s *Server) listAPIKeys(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
-	out := make([]apiKeyView, len(list))
-	for i, k := range list {
-		out[i] = s.viewAPIKey(k)
+	out := make([]apiKeyView, 0, len(list))
+	for _, k := range list {
+		if k.Scope == store.ScopeMobile {
+			continue // cihaz belirteçleri Mobil cihazlar listesinde (mobile.go)
+		}
+		out = append(out, s.viewAPIKey(k))
 	}
 	writeJSON(w, http.StatusOK, out)
 }

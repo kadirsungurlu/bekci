@@ -386,54 +386,10 @@ func (s *Server) loginTwoFactor(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &in) {
 		return
 	}
-	expired := func() {
-		writeJSON(w, http.StatusUnauthorized, map[string]string{
-			"error": "Giriş süresi doldu; kullanıcı adı ve şifrenizle tekrar giriş yapın", "code": "challenge_expired",
-		})
-	}
-	ch := hashToken(in.Challenge)
-	uid, err := s.store.LoginChallenge(r.Context(), ch, s.now().Unix())
-	if errors.Is(err, store.ErrNotFound) || in.Challenge == "" {
-		expired()
-		return
-	} else if err != nil {
-		s.dbError(w, err)
-		return
-	}
-	u, err := s.store.UserByID(r.Context(), uid)
-	if err != nil {
-		expired()
-		return
-	}
-	ip := clientIP(r)
-	if s.limited(w, ip, u.Username) {
-		return
-	}
-	method, ok, err := s.verifySecondFactor(r, u.ID, in.Code)
-	if err != nil {
-		s.dbError(w, err)
-		return
-	}
+	u, method, ok := s.finishTwoFactor(w, r, in.Challenge, in.Code)
 	if !ok {
-		s.limiter.fail(ip, u.Username, s.now())
-		if err := s.store.FailLoginChallenge(r.Context(), ch, challengeMaxAttempts); err != nil {
-			s.log.Error("giriş denemesi güncellenemedi", "hata", err)
-		}
-		s.log.Warn("hatalı iki adımlı doğrulama kodu", "ip", ip, "kullanıcı", u.Username)
-		s.audit(r, store.User{}, "login.2fa_fail", "user", u.ID, u.Username, "")
-		writeError(w, http.StatusUnauthorized, "Doğrulama kodu hatalı veya daha önce kullanılmış")
 		return
 	}
-	// Tek kullanımlık: eşzamanlı ikinci istek burada elenir.
-	if consumed, err := s.store.ConsumeLoginChallenge(r.Context(), ch); err != nil || !consumed {
-		expired()
-		return
-	}
-	if u.Disabled {
-		writeError(w, http.StatusForbidden, "Hesabınız devre dışı bırakılmış; yöneticinize başvurun")
-		return
-	}
-	s.limiter.success(ip)
 	if err := s.startSession(w, r, u); err != nil {
 		s.dbError(w, err)
 		return
@@ -445,4 +401,58 @@ func (s *Server) loginTwoFactor(w http.ResponseWriter, r *http.Request) {
 	}
 	s.audit(r, u, "login.success", "user", u.ID, u.Username, detail)
 	writeJSON(w, http.StatusOK, map[string]any{"user": viewOf(u)})
+}
+
+// finishTwoFactor giriş ikinci adımı (web ve mobil ortak): challenge ve kodu
+// doğrular, challenge'ı harcar. Başarısızsa yanıtı yazar ve ok=false döner.
+func (s *Server) finishTwoFactor(w http.ResponseWriter, r *http.Request, challenge, code string) (u store.User, method string, ok bool) {
+	expired := func() {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{
+			"error": "Giriş süresi doldu; kullanıcı adı ve şifrenizle tekrar giriş yapın", "code": "challenge_expired",
+		})
+	}
+	ch := hashToken(challenge)
+	uid, err := s.store.LoginChallenge(r.Context(), ch, s.now().Unix())
+	if errors.Is(err, store.ErrNotFound) || challenge == "" {
+		expired()
+		return
+	} else if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	u, err = s.store.UserByID(r.Context(), uid)
+	if err != nil {
+		expired()
+		return u, "", false
+	}
+	ip := clientIP(r)
+	if s.limited(w, ip, u.Username) {
+		return u, "", false
+	}
+	method, good, err := s.verifySecondFactor(r, u.ID, code)
+	if err != nil {
+		s.dbError(w, err)
+		return u, "", false
+	}
+	if !good {
+		s.limiter.fail(ip, u.Username, s.now())
+		if err := s.store.FailLoginChallenge(r.Context(), ch, challengeMaxAttempts); err != nil {
+			s.log.Error("giriş denemesi güncellenemedi", "hata", err)
+		}
+		s.log.Warn("hatalı iki adımlı doğrulama kodu", "ip", ip, "kullanıcı", u.Username)
+		s.audit(r, store.User{}, "login.2fa_fail", "user", u.ID, u.Username, "")
+		writeError(w, http.StatusUnauthorized, "Doğrulama kodu hatalı veya daha önce kullanılmış")
+		return u, "", false
+	}
+	// Tek kullanımlık: eşzamanlı ikinci istek burada elenir.
+	if consumed, err := s.store.ConsumeLoginChallenge(r.Context(), ch); err != nil || !consumed {
+		expired()
+		return u, "", false
+	}
+	if u.Disabled {
+		writeError(w, http.StatusForbidden, "Hesabınız devre dışı bırakılmış; yöneticinize başvurun")
+		return u, "", false
+	}
+	s.limiter.success(ip)
+	return u, method, true
 }
