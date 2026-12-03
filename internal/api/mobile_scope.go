@@ -31,7 +31,7 @@ var (
 	mobileReadRe  = regexp.MustCompile(`^/api/maintenance/[0-9]+$`)
 	mobileWriteRe = regexp.MustCompile(`^(POST|DELETE) /api/incidents/[0-9]+/(ack|snooze)$|` +
 		`^POST /api/maintenance/[0-9]+/(pause|resume|end)$|^POST /api/monitors/[0-9]+/(pause|resume)$|` +
-		`^POST /api/mobile/(maintenance|push)$|^DELETE /api/mobile/push$|^DELETE /api/mobile/devices/[0-9]+$|` +
+		`^POST /api/mobile/(maintenance|push|push/test)$|^DELETE /api/mobile/push$|^DELETE /api/mobile/devices/[0-9]+$|` +
 		`^POST /api/mobile/devices/current/(manage|key)$`)
 )
 

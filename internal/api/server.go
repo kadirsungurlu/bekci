@@ -33,6 +33,8 @@ type Server struct {
 	limiter  *loginLimiter
 	// mobileInfoLimiter kimliksiz GET /api/mobile/info için IP başına sınır.
 	mobileInfoLimiter *ipLimiter
+	// mobilePushTest cihaz başına POST /api/mobile/push/test sınırı (dakikada 5).
+	mobilePushTestLim *ipLimiter
 	mdial             mobileDialCache // mobil ana ekran kadranı (mobile_home.go)
 	now               func() time.Time
 	pages             *pagesState   // durum sayfası önbellekleri (pages.go)
@@ -74,6 +76,8 @@ type Server struct {
 	// giden HTTP istemcisi (nil: varsayılan; webpush.go).
 	vapidKeys  vapidState
 	pushClient *http.Client
+	// ios iOS (APNs) gönderim yolu (ios_push.go).
+	ios iosState
 	// sessTouch oturum son görülme yazımını seyrekleştirir (sessions.go).
 	sessTouch *sessionTouches
 	// mesh ajan dinleme portları ve "mesh" yayını seyreltmesi (probes_mesh.go).
@@ -106,6 +110,7 @@ func New(st *store.Store, e *engine.Engine, hub *engine.Hub, n *notify.Dispatche
 		notifyRL:          newNotifyLimiter(),
 		pushRL:            newIPLimiter(pushPerMinute),
 		mobileInfoLimiter: newIPLimiter(mobileInfoPerMin),
+		mobilePushTestLim: newIPLimiter(5),
 		probeAuthRL:       newProbeAuthLimiter(),
 		probePolls:        newProbePolls(),
 		probeConns:        newProbeConns(),
@@ -135,6 +140,8 @@ func New(st *store.Store, e *engine.Engine, hub *engine.Hub, n *notify.Dispatche
 	}
 	// Web Push kanalı bu sunucunun aboneliklerine gönderir (notify/webpush.go).
 	notify.SetWebPushSender(&pushSender{s})
+	// iOS kanalı mobil cihazlara APNs ya da röle ile gönderir (ios_push.go).
+	notify.SetIOSSender(&iosSender{s})
 	// Sunucu takibi API'nin saatini kullanır (testler s.now'ı değiştirir).
 	s.servers.SetClock(func() time.Time { return s.now() })
 	// Sunucu görünümündeki ajan güncelleme durumu (agentupdate.go).

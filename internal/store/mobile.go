@@ -213,3 +213,38 @@ func (s *Store) MobileManageByKey(ctx context.Context, keyID int64) (bool, error
 	}
 	return m != 0, err
 }
+
+// MobilePushTargets push belirteci kayıtlı, belirteci geçerli (iptal edilmemiş,
+// süresi dolmamış) cihazlar; usernames boşsa herkesinki. Yalnız etkin kullanıcılar.
+func (s *Store) MobilePushTargets(ctx context.Context, usernames []string, now int64) ([]MobileDevice, error) {
+	q := "SELECT " + mobileCols + mobileFrom + ` WHERE k.revoked_at IS NULL AND d.push_token <> ''
+		AND (k.expires_at IS NULL OR k.expires_at = 0 OR k.expires_at > ?) AND u.disabled = 0`
+	args := []any{now}
+	if len(usernames) > 0 {
+		q += " AND LOWER(u.username) IN (" + placeholders(len(usernames)) + ")"
+		for _, u := range usernames {
+			args = append(args, u)
+		}
+	}
+	rows, err := s.db.QueryContext(ctx, q+" ORDER BY d.user_id, d.id", args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []MobileDevice
+	for rows.Next() {
+		d, err := scanMobile(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, d)
+	}
+	return out, rows.Err()
+}
+
+// ClearMobilePushToken APNs'nin geçersiz saydığı belirteci siler (aynı belirteç
+// birden çok satırda olabilir: yeniden giriş).
+func (s *Store) ClearMobilePushToken(ctx context.Context, token string) error {
+	_, err := s.db.ExecContext(ctx, "UPDATE mobile_devices SET push_token = '', push_env = '' WHERE push_token = ?", token)
+	return err
+}

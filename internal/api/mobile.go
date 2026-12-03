@@ -46,6 +46,7 @@ func init() {
 		mux.Handle("POST /api/mobile/maintenance", s.editor(s.mobileQuickMaintenance))
 		mux.Handle("POST /api/mobile/push", s.auth(s.mobilePushSet))
 		mux.Handle("DELETE /api/mobile/push", s.auth(s.mobilePushClear))
+		mux.Handle("POST /api/mobile/push/test", s.auth(s.mobilePushTest))
 	})
 }
 
@@ -68,12 +69,13 @@ func (s *Server) mobileInfo(w http.ResponseWriter, r *http.Request) {
 		panelID = a.PanelID
 	}
 	oidc := s.oidcPublic(r.Context())
+	pushMode := s.iosPushMode(r.Context())
 	writeJSON(w, http.StatusOK, map[string]any{
-		"app": "bekci", "version": s.version, "panel_id": panelID,
+		"app": "bekci", "version": s.version, "panel_id": panelID, "push_mode": pushMode,
 		"mobile_api": mobileAPIVersion, "min_app_api": mobileMinAppAPI,
 		"features": map[string]bool{
 			"two_factor": true, "oidc": oidc.Enabled, "oidc_mobile": false,
-			"home": true, "quick_maintenance": true, "push": false,
+			"home": true, "quick_maintenance": true, "push": pushMode != "",
 			"mobile_manage": s.mobileManageSetting(r.Context()), "confirm_sig": true,
 			"home_v2": true, "mobile_more": true,
 		},
@@ -314,7 +316,7 @@ func (s *Server) revokeMobileDevice(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
-// Push kaydı (APNs belirteci). Gönderim kanalı 506'da; burada yalnız kayıt.
+// Push kaydı (APNs belirteci). Gönderim: iOS bildirim kanalı (ios_push.go).
 
 var apnsTokenRe = regexp.MustCompile(`^[0-9a-fA-F]{32,200}$`)
 
