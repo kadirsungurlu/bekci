@@ -1,0 +1,245 @@
+import Foundation
+
+// Panel yanıtları (internal/apidocs/openapi.yaml, /api/mobile/* ve ilgili okuma uçları).
+// Çözücü convertFromSnakeCase kullanır. Yeni alanlar yok sayılır; boş olabilen alanlar isteğe bağlıdır.
+
+enum MonitorStatus {
+    static let down = 0
+    static let up = 1
+    static let pending = 2
+    static let maintenance = 3
+}
+
+struct PanelInfo: Decodable, Equatable {
+    struct Features: Decodable, Equatable {
+        var twoFactor: Bool?
+        var oidc: Bool?
+        var oidcMobile: Bool?
+        var home: Bool?
+        var quickMaintenance: Bool?
+        var push: Bool?
+    }
+    var app: String
+    var version: String
+    var panelId: String
+    var mobileApi: Int
+    var minAppApi: Int
+    var features: Features?
+}
+
+struct DeviceInfo: Decodable, Equatable {
+    var id: Int
+    var name: String
+    var platform: String?
+    var current: Bool?
+}
+
+struct UserInfo: Decodable, Equatable {
+    var id: Int
+    var username: String
+    var displayName: String?
+    var role: String?
+}
+
+struct LoginResult: Decodable {
+    var token: String
+    var device: DeviceInfo
+    var user: UserInfo
+    var role: String
+    var readOnly: Bool
+    var version: String
+}
+
+struct TwoFactorChallenge: Decodable {
+    var twoFactorRequired: Bool
+    var challenge: String
+}
+
+struct Summary: Decodable, Equatable {
+    var down: Int
+    var up: Int
+    var total: Int
+    var paused: Int
+    var pending: Int
+    var maintenance: Int
+    var incidents24h: Int?
+    var uptime24h: Double?
+}
+
+struct Incident: Decodable, Equatable, Identifiable {
+    var id: Int
+    var kind: String
+    var monitorId: Int?
+    var monitorName: String?
+    var serverId: Int?
+    var serverName: String?
+    var startedAt: Int
+    var resolvedAt: Int
+    var cause: String?
+    var title: String?
+    var ackedAt: Int?
+    var ackedBy: String?
+    var ackNote: String?
+    var snoozedUntil: Int?
+
+    var isOpen: Bool { resolvedAt == 0 }
+    var isAcked: Bool { (ackedAt ?? 0) > 0 }
+
+    func isSnoozed(now: Int) -> Bool { (snoozedUntil ?? 0) > now }
+
+    /// Satırda görünen ad: monitör, sunucu ya da elle açılan olayın başlığı.
+    var displayName: String {
+        for candidate in [monitorName, serverName, title] {
+            if let c = candidate, !c.isEmpty { return c }
+        }
+        return "#\(id)"
+    }
+
+    func duration(now: Int) -> Int { max(0, (isOpen ? now : resolvedAt) - startedAt) }
+}
+
+struct ProblemMonitor: Decodable, Equatable, Identifiable {
+    var id: Int
+    var name: String
+    var type: String?
+    var status: Int
+    var openIncidentId: Int?
+}
+
+struct ProblemServer: Decodable, Equatable, Identifiable {
+    var id: Int
+    var name: String
+    var state: String
+    var firing: [String]?
+    var lastSeenAt: Int?
+}
+
+struct MaintenanceItem: Decodable, Equatable, Identifiable {
+    var id: Int
+    var title: String
+    var status: String?
+    var nextEnd: Int?
+    var allMonitors: Bool?
+}
+
+struct Home: Decodable, Equatable {
+    var time: Int
+    var summary: Summary
+    var openIncidents: [Incident]
+    var problemMonitors: [ProblemMonitor]
+    var problemMonitorsMore: Bool?
+    var problemServers: [ProblemServer]
+    var maintenance: [MaintenanceItem]
+}
+
+struct IncidentLocation: Decodable, Equatable, Identifiable {
+    var probeId: Int?
+    var name: String
+    var status: String
+    var message: String?
+    var id: String { name }
+}
+
+struct IncidentEvent: Decodable, Equatable, Identifiable {
+    var id: Int
+    var time: Int
+    var kind: String
+    var location: String?
+    var message: String?
+}
+
+struct MonitorBrief: Decodable, Equatable {
+    var id: Int
+    var name: String
+    var type: String?
+    var target: String?
+    var status: Int?
+    var inMaintenance: Bool?
+}
+
+struct IncidentDetail: Decodable, Equatable {
+    var incident: Incident
+    var monitor: MonitorBrief?
+    var locations: [IncidentLocation]?
+    var events: [IncidentEvent]?
+}
+
+struct SeriesPoint: Decodable, Equatable {
+    var t: Int
+    var s: Int
+    var p: Int?
+}
+
+struct SeriesResponse: Decodable {
+    var points: [SeriesPoint]
+}
+
+struct DiskInfo: Decodable, Equatable, Identifiable {
+    var mount: String
+    var total: Double
+    var used: Double
+    var id: String { mount }
+    var pct: Double { total > 0 ? used / total * 100 : 0 }
+}
+
+struct ServerStats: Decodable, Equatable {
+    var cpu: Double?
+    var load1: Double?
+    var memTotal: Double?
+    var memUsed: Double?
+    var swapTotal: Double?
+    var swapUsed: Double?
+    var uptime: Int?
+    var disks: [DiskInfo]?
+
+    var memPct: Double? {
+        guard let t = memTotal, t > 0, let u = memUsed else { return nil }
+        return u / t * 100
+    }
+    var diskPct: Double? { disks?.map(\.pct).max() }
+}
+
+struct ServerHost: Decodable, Equatable {
+    var hostname: String?
+    var platform: String?
+    var kernel: String?
+    var cores: Int?
+    var threads: Int?
+}
+
+struct ServerSecurity: Decodable, Equatable {
+    var updTotal: Int?
+    var updSecurity: Int?
+    var rebootRequired: Bool?
+    var fwActive: Int?
+    var avOk: Int?
+}
+
+struct ServerItem: Decodable, Equatable, Identifiable {
+    var id: Int
+    var name: String
+    var active: Bool?
+    var state: String
+    var lastSeenAt: Int?
+    var firing: [String]?
+    var latest: ServerStats?
+    var host: ServerHost?
+    var security: ServerSecurity?
+    var inMaintenance: Bool?
+    var containerCount: Int?
+    var tempMax: Double?
+
+    var firingList: [String] { firing ?? [] }
+    /// Çevrimdışı sunucu kesinti, uyarısı olan sunucu uyarı sayılır.
+    var isOffline: Bool { state == "offline" || state == "unavailable" }
+    var hasWarning: Bool { !firingList.isEmpty }
+}
+
+struct ServersResponse: Decodable {
+    var servers: [ServerItem]
+}
+
+struct APIErrorBody: Decodable {
+    var error: String?
+    var code: String?
+}

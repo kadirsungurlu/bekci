@@ -1,0 +1,12 @@
+.DS_Store
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+.build/
+*.ipa
+*.xcresult
+screenshots/
+Resources/Info.plist
+Resources/Bekci.entitlements
