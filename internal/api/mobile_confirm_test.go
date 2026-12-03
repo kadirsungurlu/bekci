@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"crypto/x509"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"strconv"
@@ -246,5 +247,28 @@ func TestMobileConfirmKeyRegistration(t *testing.T) {
 	json.Unmarshal(ib, &info)
 	if !info.Features["confirm_sig"] {
 		t.Fatal("info confirm_sig yok")
+	}
+}
+
+// TestConfirmMessageVector sabit test vektörü: iOS birim testi
+// (mobil/ios/Tests/BekciTests.swift testConfirmMessageVector) aynı metni ve
+// özetleri bekler. Biri değişirse ikisi birlikte değişmeli.
+func TestConfirmMessageVector(t *testing.T) {
+	cases := []struct{ method, uri, body, msg, digest string }{
+		{"POST", "/api/mobile/devices/current/manage", `{"on":true,"password":"parola"}`,
+			"bekci-onay-v1\nPOST\n/api/mobile/devices/current/manage\n1764806400\n04c04e3058364c78c798602f5f088a5adf65ee5a64714824c2d1c3f0536b6dae",
+			"cf8741f258b62012dd856a4db789b296517ca45e3c5d32c50390697ea3f57841"},
+		{"DELETE", "/api/mobile/devices/7", "",
+			"bekci-onay-v1\nDELETE\n/api/mobile/devices/7\n1764806400\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"7d8d04a9e1dba8aa46c34fd3fb42c868beb36d9251835b17a468aa488a975408"},
+	}
+	for _, c := range cases {
+		m := confirmMessage(c.method, c.uri, 1764806400, []byte(c.body))
+		if string(m) != c.msg {
+			t.Fatalf("metin:\n%q\nbeklenen\n%q", m, c.msg)
+		}
+		if h := sha256.Sum256(m); hex.EncodeToString(h[:]) != c.digest {
+			t.Fatalf("özet %x", h)
+		}
 	}
 }
