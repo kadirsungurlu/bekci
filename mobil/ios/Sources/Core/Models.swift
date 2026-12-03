@@ -247,8 +247,9 @@ struct FiringAlert: Decodable, Equatable {
                 if let t = d?.threshold { return L("alert.valueThreshold", label, num(v), num(t)) }
                 return L("alert.value", label, num(v))
             }
-            if let t = d?.threshold { return L("alert.valueThresholdUnit", label, num(v), unit, num(t), unit) }
-            return L("alert.valueUnit", label, num(v), unit)
+            func u(_ x: Double) -> String { unit == "d" ? L(Int(x.rounded()) == 1 ? "unit.day" : "unit.days") : unit }
+            if let t = d?.threshold { return L("alert.valueThresholdUnit", label, num(v), u(v), num(t), u(t)) }
+            return L("alert.valueUnit", label, num(v), u(v))
         }.joined(separator: ", ")
     }
 }
