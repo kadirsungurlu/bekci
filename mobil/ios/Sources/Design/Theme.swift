@@ -35,7 +35,8 @@ enum Theme {
 }
 
 enum Tone {
-    case down, degraded, maintenance, ok
+    /// idle: bağlantı bekleyen ya da devre dışı (renksiz, içi boş daire).
+    case down, degraded, maintenance, ok, idle
 
     var color: Color {
         switch self {
@@ -43,6 +44,7 @@ enum Tone {
         case .degraded: return Theme.degraded
         case .maintenance: return Theme.maintenance
         case .ok: return Theme.ok
+        case .idle: return .secondary
         }
     }
 }
@@ -76,6 +78,8 @@ struct StatusMark: View {
                 Rectangle().fill(tone.color).rotationEffect(.degrees(45)).scaleEffect(0.78)
             case .ok:
                 Circle().fill(tone.color)
+            case .idle:
+                Circle().strokeBorder(tone.color, lineWidth: 1.5)
             }
         }
         .frame(width: size, height: size)

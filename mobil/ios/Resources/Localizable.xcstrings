@@ -2401,6 +2401,70 @@
           }
         }
       }
+    },
+    "server.waiting": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantı bekleniyor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for agent"
+          }
+        }
+      }
+    },
+    "server.disabled": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devre dışı"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disabled"
+          }
+        }
+      }
+    },
+    "server.waitingHint": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajan henüz veri göndermedi. Sunucuya ajan kurulup doğrulandığında burada kullanım bilgileri görünür."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The agent has not sent any data yet. Usage appears here once the agent is installed and verified on the server."
+          }
+        }
+      }
+    },
+    "server.disabledHint": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sunucunun izlenmesi panelde kapalı."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitoring for this server is turned off in the panel."
+          }
+        }
+      }
     }
   }
 }

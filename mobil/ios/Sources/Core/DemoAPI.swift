@@ -50,6 +50,8 @@ final class DemoAPI: PanelAPI {
             srv(2, "sp-canli", cpu: 22, mem: 63, disk: 52),
             srv(3, "CP Server", cpu: 31, mem: 58, disk: scenario == .problem ? 91 : 64, firing: scenario == .problem ? ["disk"] : []),
             srv(4, "Coolify node2", cpu: 47, mem: 72, disk: 44),
+            ServerItem(id: 6, name: "yeni-sunucu", active: true, state: "waiting", lastSeenAt: 0, firing: nil, firingDetail: nil,
+                       latest: nil, host: nil, security: nil, inMaintenance: false, containerCount: nil, tempMax: nil),
             srv(5, "agent", cpu: 8, mem: 35, disk: 29),
         ]
     }

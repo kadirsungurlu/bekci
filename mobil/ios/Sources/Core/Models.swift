@@ -291,6 +291,26 @@ struct ServerItem: Decodable, Equatable, Identifiable {
     /// Çevrimdışı sunucu kesinti, uyarısı olan sunucu uyarı sayılır.
     var isOffline: Bool { state == "offline" || state == "unavailable" }
     var hasWarning: Bool { !firingList.isEmpty }
+    /// Ajan hiç örnek göndermedi (kurulum/doğrulama bekleniyor).
+    var isWaiting: Bool { state == "waiting" }
+    /// Sunucu ya da metrik toplama panelde kapalı.
+    var isDisabled: Bool { state == "disabled" }
+
+    var tone: Tone {
+        if isOffline { return .down }
+        if isWaiting || isDisabled { return .idle }
+        if hasWarning { return .degraded }
+        if inMaintenance == true { return .maintenance }
+        return .ok
+    }
+
+    var stateText: String {
+        if isOffline { return L("server.offline") }
+        if isWaiting { return L("server.waiting") }
+        if isDisabled { return L("server.disabled") }
+        if hasWarning { return L("status.degraded") }
+        return L("server.online")
+    }
 }
 
 struct ServersResponse: Decodable {

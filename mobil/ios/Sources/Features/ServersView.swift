@@ -29,16 +29,9 @@ struct ServersView: View {
         }
     }
 
-    private func tone(_ s: ServerItem) -> Tone {
-        if s.isOffline { return .down }
-        if s.hasWarning { return .degraded }
-        if s.inMaintenance == true { return .maintenance }
-        return .ok
-    }
-
     private func row(_ s: ServerItem) -> some View {
         HStack(spacing: 12) {
-            StatusMark(tone: tone(s))
+            StatusMark(tone: s.tone)
             VStack(alignment: .leading, spacing: 3) {
                 Text(s.name).font(.body.weight(.semibold)).lineLimit(1)
                 Text(subtitle(s)).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
@@ -50,7 +43,7 @@ struct ServersView: View {
     }
 
     private func subtitle(_ s: ServerItem) -> String {
-        if s.isOffline { return L("server.offline") }
+        if s.isOffline || s.isWaiting || s.isDisabled { return s.stateText }
         if s.hasWarning { return s.firingText }
         return L("server.cpuMemDisk", Fmt.percent(s.latest?.cpu), Fmt.percent(s.latest?.memPct), Fmt.percent(s.latest?.diskPct))
     }
@@ -69,8 +62,8 @@ struct ServerDetailView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(spacing: 8) {
-                            StatusMark(tone: s.isOffline ? .down : (s.hasWarning ? .degraded : .ok))
-                            Text(s.isOffline ? L("server.offline") : (s.hasWarning ? L("status.degraded") : L("server.online")))
+                            StatusMark(tone: s.tone)
+                            Text(s.stateText)
                                 .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
                         }
                         Text(s.name).font(.title.weight(.semibold))
@@ -100,7 +93,15 @@ struct ServerDetailView: View {
                             if sec.rebootRequired == true { Text(L("server.reboot")).font(.body).foregroundStyle(Theme.degraded) }
                         }
                     }
-                    if let seen = s.lastSeenAt {
+                    if s.isWaiting {
+                        Text(L("server.waitingHint")).font(.body).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if s.isDisabled {
+                        Text(L("server.disabledHint")).font(.body).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    // 0 = hiç görülmedi; 1970'e göre "56 yıl önce" yazmasın.
+                    if let seen = s.lastSeenAt, seen > 0 {
                         Text(L("server.lastSeen", Fmt.relative(seen, now: state.now))).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
