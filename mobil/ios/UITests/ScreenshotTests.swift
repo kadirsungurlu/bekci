@@ -43,6 +43,33 @@ final class ScreenshotTests: XCTestCase {
         snap("03-olay-ayrinti-\(tag)")
         tab(app, 3)
         snap("04-sunucular-\(tag)")
+        // Sunucu yönetimi (540): kurallar, kural düzenle (24 sa grafik + eşik), sertifikalar, denetimler.
+        let srow = app.staticTexts["CP Server"].firstMatch
+        if srow.waitForExistence(timeout: 10) {
+            srow.tap()
+            sleep(2)
+            app.swipeUp()
+            let shots: [(String, String)] = [("sm.rules", "15-sunucu-kurallar"), ("sm.certs", "17-sunucu-sertifikalar"), ("sm.checks", "18-sunucu-denetimler")]
+            for (id, name) in shots {
+                let link = app.buttons[id].firstMatch
+                guard link.waitForExistence(timeout: 5) else { continue }
+                link.tap()
+                sleep(2)
+                snap("\(name)-\(tag)")
+                if id == "sm.rules" {
+                    let disk = app.buttons["rule.disk"].firstMatch
+                    if disk.waitForExistence(timeout: 5) {
+                        disk.tap()
+                        sleep(2)
+                        snap("16-sunucu-kural-duzenle-\(tag)")
+                        app.navigationBars.buttons.element(boundBy: 0).tap()
+                        sleep(1)
+                    }
+                }
+                app.navigationBars.buttons.element(boundBy: 0).tap()
+                sleep(1)
+            }
+        }
         tab(app, 4)
         snap("05-daha-fazla-\(tag)")
         // Bakım listesi ve Bakım planla (537).

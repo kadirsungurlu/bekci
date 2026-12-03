@@ -30,6 +30,8 @@ struct PanelInfo: Decodable, Equatable {
         var confirmSig: Bool?
         /// POST /api/mobile/push type activity|activity_start (545, Canlı Etkinlik belirteçleri).
         var liveActivity: Bool?
+        /// Sunucu yönetimi (540): kurallar, kanal ataması, sertifika onayı, denetim aç/kapat mobil kapsamda.
+        var serverManage: Bool?
     }
     var app: String
     var version: String
@@ -406,6 +408,8 @@ struct ServerSecurity: Decodable, Equatable {
     var oldestSecurity: Int? = nil
     var fwActive: Int?
     var avOk: Int?
+    /// Defender imza yaşı (saat; -1 bilinmiyor).
+    var avSigAgeH: Int? = nil
 }
 
 /// Tetiklenen uyarının ölçülen değeri ve eşiği (panel `firing_detail`, `firing` ile aynı sırada).

@@ -20,6 +20,8 @@ struct ServerAlertRule: Decodable, Equatable {
     var mount: String?
     var active: Bool?
     var firing: Bool?
+    /// Süre (dk); yönetim formu (540) kullanır.
+    var minutes: Int? = nil
 
     /// Grafikte çizilen eşik: uyarı eşiği varsa o, yoksa kritik eşik.
     var chartThreshold: Double { (warnThreshold ?? 0) > 0 ? warnThreshold! : threshold }

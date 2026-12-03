@@ -171,6 +171,7 @@ struct ServerDetailView: View {
                     }
                     if let f = s.nearestForecast { forecast(f, s) }
                     securitySection(s)
+                    if state.canManageServers { ServerManageSection(serverId: serverId) }
                     if !timeline.isEmpty { events }
                     if s.isWaiting {
                         Text(L("server.waitingHint")).font(.body).foregroundStyle(.secondary)
@@ -321,6 +322,12 @@ struct ServerDetailView: View {
                     if let fw = sec.fwActive, fw >= 0 {
                         Divider().padding(.leading, 14)
                         secRow(fw == 1 ? .ok : .degraded, fw == 1 ? L("server.fwOn") : L("server.fwOff"), nil)
+                    }
+                    // Windows Defender (av_ok -1: yok ya da bilinmiyor).
+                    if let av = sec.avOk, av >= 0 {
+                        Divider().padding(.leading, 14)
+                        secRow(av == 1 ? .ok : .degraded, av == 1 ? L("server.avOn") : L("server.avProblem"),
+                               sec.avSigAgeH.flatMap { $0 >= 0 ? L("server.avSig", Fmt.duration($0 * 3600)) : nil })
                     }
                 }
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))

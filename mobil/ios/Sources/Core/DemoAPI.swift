@@ -20,6 +20,9 @@ final class DemoAPI: PanelAPI {
     var nextMonitorId = 100
     /// Bakım yönetimi örnek listesi (MaintenanceAPI.swift).
     var demoMaint: [Maintenance]?
+    /// Sunucu yönetimi (540) bellekteki kayıtları.
+    let serverManage = DemoServerManage()
+    var demoNow: Int { base }
     private let base: Int
 
     init(scenario: Scenario, now: Int = Int(Date().timeIntervalSince1970)) {
@@ -141,7 +144,7 @@ final class DemoAPI: PanelAPI {
     func panelInfo() async throws -> PanelInfo {
         var f = PanelInfo.Features()
         f.home = true; f.quickMaintenance = true; f.push = true; f.homeV2 = true; f.mobileMore = true
-        f.mobileManage = true; f.confirmSig = true; f.manualIncident = true
+        f.mobileManage = true; f.confirmSig = true; f.manualIncident = true; f.serverManage = true
         return PanelInfo(app: "bekci", version: "1.11.0", panelId: "demo", mobileApi: 1, minAppApi: 1, features: f)
     }
 

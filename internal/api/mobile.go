@@ -82,6 +82,8 @@ func (s *Server) mobileInfo(w http.ResponseWriter, r *http.Request) {
 			"manual_incident": true,
 			// 545: POST /api/mobile/push type activity|activity_start (eski panel türü bilmez, belirteci bildirim belirteci sanar).
 			"live_activity": pushMode != "",
+			// 540: sunucu kuralları, kanal ataması, sertifika onayı, denetim aç/kapat mobil kapsamda (eski panel 403 mobile_scope verir).
+			"server_manage": true,
 		},
 	})
 }
