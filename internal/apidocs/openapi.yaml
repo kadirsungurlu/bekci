@@ -1511,7 +1511,7 @@ paths:
   /api/mobile/devices/{id}:
     delete: { tags: [mobile], summary: Mobil cihazı iptal et (sahibi veya yönetici), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" }, "404": { $ref: "#/components/responses/Error" } } }
   /api/mobile/home:
-    get: { tags: [mobile], summary: "Ana ekran: özet, açık olaylar, sorunlu monitör/sunucular, süren bakımlar (tek istek)", responses: { "200": { description: "{time, summary, open_incidents[], problem_monitors[], problem_monitors_more, problem_servers[], maintenance[]}. problem_servers öğesi: {id, name, state, firing[] (metrik adları, eski alan), firing_detail[] ({metric, mount (varsa), value (anlık değer, yoksa null), threshold (eşiksiz durum kurallarında null), unit (\"%\", \"°C\", \"Mbit/s\", \"gün\" ya da boş), level (warning|critical, varsa)}), last_seen_at}" } } }
+    get: { tags: [mobile], summary: "Ana ekran: özet, açık olaylar, sorunlu monitör/sunucular, süren bakımlar (tek istek)", responses: { "200": { description: "{time, summary, open_incidents[], problem_monitors[], problem_monitors_more, problem_servers[], maintenance[]}. problem_servers öğesi: {id, name, state, firing[] (metrik adları, eski alan), firing_detail[] ({metric, mount (varsa), value (anlık değer, yoksa null), threshold (eşiksiz durum kurallarında null), unit (\"%\", \"°C\", \"Mbit/s\", \"d\" (gün) ya da boş), level (warning|critical, varsa)}), last_seen_at}" } } }
   /api/mobile/maintenance:
     post:
       tags: [mobile]

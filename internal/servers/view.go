@@ -184,7 +184,7 @@ func unitOf(metric string) string {
 	case MetricNet:
 		return "Mbit/s"
 	case MetricDiskForecast, MetricSecUpdatesAge, MetricRebootRequired, MetricAVSigAge:
-		return "gün"
+		return "d"
 	}
 	return ""
 }
