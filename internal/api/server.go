@@ -132,7 +132,11 @@ func New(st *store.Store, e *engine.Engine, hub *engine.Hub, n *notify.Dispatche
 	if n != nil {
 		not = n
 		// Olay açan/kapatan monitör bildirimleri durum sayfası abonelerine de gider.
-		n.SetObserver(s.subObserve)
+		// Olay kapanışı iOS Canlı Etkinliğini de bitirir (ios_activity.go).
+		n.SetObserver(func(ev notify.Event) {
+			s.subObserve(ev)
+			s.activityObserve(ev)
+		})
 	}
 	s.servers = servers.New(st, pub, not, log)
 	if e != nil {

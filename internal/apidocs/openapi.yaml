@@ -1565,9 +1565,16 @@ paths:
     post:
       tags: [mobile]
       summary: Cihazın APNs belirtecini kaydet (yalnız mobil belirteçle)
-      requestBody: { content: { application/json: { schema: { type: object, required: [token, env], properties: { token: { type: string, description: onaltılık }, env: { type: string, enum: [sandbox, production] }, locale: { type: string } } } } } }
-      responses: { "200": { $ref: "#/components/responses/OK" }, "400": { $ref: "#/components/responses/Error" } }
-    delete: { tags: [mobile], summary: Cihazın push kaydını sil, responses: { "200": { $ref: "#/components/responses/OK" } } }
+      description: "type alert (varsayılan) bildirim belirteci; activity_start Canlı Etkinlik başlatma belirteci (iOS 17.2+, yeni olayda etkinlik uzaktan açılır); activity bir olayın Canlı Etkinlik güncelleme belirteci (incident_id zorunlu; onay, susturma ve kapanış bu belirtece apns-push-type liveactivity ile gider)."
+      requestBody: { content: { application/json: { schema: { type: object, required: [token, env], properties: { token: { type: string, description: onaltılık }, env: { type: string, enum: [sandbox, production] }, locale: { type: string }, type: { type: string, enum: [alert, activity, activity_start], default: alert }, incident_id: { type: integer, description: "type activity için zorunlu" } } } } } }
+      responses: { "200": { $ref: "#/components/responses/OK" }, "400": { $ref: "#/components/responses/Error" }, "404": { description: Olay yok ya da görülemiyor }, "409": { description: Olay kapanmış } }
+    delete:
+      tags: [mobile]
+      summary: Cihazın push kaydını sil
+      parameters:
+        - { name: type, in: query, schema: { type: string, enum: [alert, activity, activity_start] }, description: "Boş ya da alert: bildirim belirteci; activity: Canlı Etkinlik kaydı; activity_start: başlatma belirteci" }
+        - { name: incident_id, in: query, schema: { type: integer }, description: "type activity: yalnız bu olayın etkinliği (yoksa cihazın tümü)" }
+      responses: { "200": { $ref: "#/components/responses/OK" } }
   /api/mobile/push/test:
     post: { tags: [mobile], summary: "Yalnız bu cihaza deneme bildirimi (yalnız mobil belirteçle; cihaz başına dakikada 5)", responses: { "200": { description: "{ok, mode (direct|relay)}" }, "409": { description: Cihazın push kaydı yok }, "410": { description: APNs belirteci geçersiz saydı; kayıt silindi }, "429": { $ref: "#/components/responses/Error" }, "502": { description: APNs ya da röle hatası }, "503": { description: "Yapılandırılmamış: APNS_KEY_FILE + APNS_KEY_ID + APNS_TEAM_ID ya da RELAY_URL" } } }
   /api/settings:

@@ -27,6 +27,7 @@ type RelayRequest struct {
 	CollapseID string          `json:"collapse_id,omitempty"`
 	Priority   int             `json:"priority,omitempty"`
 	Expiration int64           `json:"expiration,omitempty"`
+	PushType   string          `json:"push_type,omitempty"` // boş = alert; liveactivity (545)
 }
 
 // RelayResponse rölenin yanıtı (hata durumunda reason dolu).
@@ -58,7 +59,7 @@ func (r *Relay) Send(ctx context.Context, n Notification) error {
 		return errors.New("röle: belirteç ya da yük boş")
 	}
 	in := RelayRequest{PanelID: r.PanelID, Token: n.Token, Env: n.Env, Topic: n.Topic, Payload: n.Payload,
-		CollapseID: n.CollapseID, Priority: n.Priority}
+		CollapseID: n.CollapseID, Priority: n.Priority, PushType: n.PushType}
 	if !n.Expiration.IsZero() {
 		in.Expiration = n.Expiration.Unix()
 	}

@@ -71,7 +71,22 @@ type Notification struct {
 	CollapseID string          // aynı olayın bildirimleri üst üste (en çok 64 bayt)
 	Priority   int             // 10 hemen, 5 enerji dostu; 0 = 10
 	Expiration time.Time       // sıfırsa APNs yeniden denemez
-	PushType   string          // alert (varsayılan) | background
+	PushType   string          // alert (varsayılan) | background | liveactivity
+}
+
+// PushTypeLiveActivity Canlı Etkinlik gönderimi; konu paket kimliği +
+// LiveActivitySuffix olur (Topic boşsa istemci ya da röle ekler).
+const (
+	PushTypeLiveActivity = "liveactivity"
+	LiveActivitySuffix   = ".push-type.liveactivity"
+)
+
+// TopicFor gönderim türüne göre APNs konusu: liveactivity ise sonek eklenir.
+func TopicFor(base, pushType string) string {
+	if pushType == PushTypeLiveActivity && !strings.HasSuffix(base, LiveActivitySuffix) {
+		return base + LiveActivitySuffix
+	}
+	return base
 }
 
 // Config doğrudan gönderim ayarı.
@@ -235,7 +250,7 @@ func (c *Client) Send(ctx context.Context, n Notification) error {
 	}
 	topic := n.Topic
 	if topic == "" {
-		topic = c.topic
+		topic = TopicFor(c.topic, n.PushType)
 	}
 	pt := n.PushType
 	if pt == "" {

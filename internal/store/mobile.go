@@ -46,36 +46,37 @@ const ScopeMobile = "mobile"
 
 // MobileDevice bir kullanıcının mobil cihazı (geçerli belirteciyle birlikte).
 type MobileDevice struct {
-	ID           int64  `json:"id"`
-	UserID       int64  `json:"user_id"`
-	Username     string `json:"username"`
-	KeyID        int64  `json:"-"`
-	Name         string `json:"name"`
-	Platform     string `json:"platform"`
-	AppVersion   string `json:"app_version"`
-	Locale       string `json:"locale"`
-	Role         string `json:"role"`           // belirtecin rolü; viewer = yalnız izleme
-	PushEnv      string `json:"push_env"`       // sandbox | production | ""
-	PushToken    string `json:"-"`              // APNs belirteci (yanıtta yok)
-	Push         bool   `json:"push"`           // push belirteci kayıtlı mı
-	Manage       bool   `json:"manage"`         // yönetim izni (cihazda kayıtlı; panel anahtarı ayrı)
-	ConfirmKey   string `json:"-"`              // onay açık anahtarı (SPKI base64)
-	ConfirmKeyAt int64  `json:"confirm_key_at"` // anahtarın kaydedildiği an; 0 = yok
-	CreatedAt    int64  `json:"created_at"`
-	LastUsedAt   int64  `json:"last_used_at"`
-	ExpiresAt    int64  `json:"expires_at"`
-	RevokedAt    int64  `json:"revoked_at"`
+	ID            int64  `json:"id"`
+	UserID        int64  `json:"user_id"`
+	Username      string `json:"username"`
+	KeyID         int64  `json:"-"`
+	Name          string `json:"name"`
+	Platform      string `json:"platform"`
+	AppVersion    string `json:"app_version"`
+	Locale        string `json:"locale"`
+	Role          string `json:"role"`           // belirtecin rolü; viewer = yalnız izleme
+	PushEnv       string `json:"push_env"`       // sandbox | production | ""
+	PushToken     string `json:"-"`              // APNs belirteci (yanıtta yok)
+	Push          bool   `json:"push"`           // push belirteci kayıtlı mı
+	Manage        bool   `json:"manage"`         // yönetim izni (cihazda kayıtlı; panel anahtarı ayrı)
+	ConfirmKey    string `json:"-"`              // onay açık anahtarı (SPKI base64)
+	ConfirmKeyAt  int64  `json:"confirm_key_at"` // anahtarın kaydedildiği an; 0 = yok
+	ActivityToken string `json:"-"`              // Canlı Etkinlik başlatma belirteci (iOS 17.2+, 545)
+	CreatedAt     int64  `json:"created_at"`
+	LastUsedAt    int64  `json:"last_used_at"`
+	ExpiresAt     int64  `json:"expires_at"`
+	RevokedAt     int64  `json:"revoked_at"`
 }
 
 const mobileCols = `d.id, d.user_id, u.username, d.key_id, d.name, d.platform, d.app_version, d.locale,
-	k.role, d.push_env, d.push_token, d.manage, d.confirm_key, d.confirm_key_at, d.created_at, k.last_used_at, k.expires_at, k.revoked_at`
+	k.role, d.push_env, d.push_token, d.manage, d.confirm_key, d.confirm_key_at, d.activity_token, d.created_at, k.last_used_at, k.expires_at, k.revoked_at`
 
 func scanMobile(sc scanner) (MobileDevice, error) {
 	var d MobileDevice
 	var used, exp, rev sql.NullInt64
 	var manage int
 	err := sc.Scan(&d.ID, &d.UserID, &d.Username, &d.KeyID, &d.Name, &d.Platform, &d.AppVersion, &d.Locale,
-		&d.Role, &d.PushEnv, &d.PushToken, &manage, &d.ConfirmKey, &d.ConfirmKeyAt, &d.CreatedAt, &used, &exp, &rev)
+		&d.Role, &d.PushEnv, &d.PushToken, &manage, &d.ConfirmKey, &d.ConfirmKeyAt, &d.ActivityToken, &d.CreatedAt, &used, &exp, &rev)
 	d.Manage = manage != 0
 	d.LastUsedAt, d.ExpiresAt, d.RevokedAt = used.Int64, exp.Int64, rev.Int64
 	d.Push = d.PushToken != ""
@@ -149,7 +150,7 @@ func (s *Store) RevokeMobileDevice(ctx context.Context, d MobileDevice, now int6
 	if err := s.RevokeAPIKey(ctx, d.KeyID, now); err != nil {
 		return err
 	}
-	_, err := s.db.ExecContext(ctx, "UPDATE mobile_devices SET push_token = '', push_env = '' WHERE id = ?", d.ID)
+	_, err := s.db.ExecContext(ctx, "UPDATE mobile_devices SET push_token = '', push_env = '', activity_token = '' WHERE id = ?", d.ID)
 	return err
 }
 
@@ -173,7 +174,7 @@ func (s *Store) CountMobileDevices(ctx context.Context, userID int64) (int, erro
 // RevokeUserMobileDevices kullanıcının tüm cihazlarını iptal eder (şifre değişimi).
 func (s *Store) RevokeUserMobileDevices(ctx context.Context, userID, now int64) error {
 	if _, err := s.db.ExecContext(ctx, `
-		UPDATE mobile_devices SET push_token = '', push_env = '' WHERE user_id = ?`, userID); err != nil {
+		UPDATE mobile_devices SET push_token = '', push_env = '', activity_token = '' WHERE user_id = ?`, userID); err != nil {
 		return err
 	}
 	_, err := s.db.ExecContext(ctx, `

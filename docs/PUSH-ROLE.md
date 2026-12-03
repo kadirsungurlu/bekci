@@ -67,7 +67,8 @@ Authorization: Bearer <RELAY_KEY>      (RELAY_KEY ayarlıysa)
   "payload":    { "aps": { ... }, ... },      // en çok 4 KB
   "collapse_id":"inc-42",                     // isteğe bağlı, en çok 64 bayt
   "priority":   10 | 5,                       // isteğe bağlı, varsayılan 10
-  "expiration": 1767225600                    // isteğe bağlı, unix; 0 = yeniden deneme yok
+  "expiration": 1767225600,                   // isteğe bağlı, unix; 0 = yeniden deneme yok
+  "push_type":  "liveactivity"                // isteğe bağlı; boş = alert (545)
 }
 ```
 
@@ -87,6 +88,20 @@ Rölenin uyması gerekenler (507; uygulama Pro deposunda `pushrole/` + `cmd/push
 - İlk istekte `panel_id` kaydedilir. Kötüye kullanımda panel kimliği kapatılır. Hız sınırı panel ve belirteç başına uygulanır.
 - Günlüğe yalnız zaman, panel kimliğinin kısaltması, belirtecin son 6 karakteri ve sonuç yazılır. Yük yazılmaz.
 - Panel adresi röleye gönderilmez.
+
+## Canlı Etkinlik (545)
+
+Açık olay iPhone'da kilit ekranında ve Dynamic Island'da görünür (olay adı, geçen süre, durum).
+- Belirteçler `POST /api/mobile/push` ile gelir: `type: "activity_start"` cihazın başlatma belirteci (iOS 17.2+), `type: "activity"` + `incident_id` bir etkinliğin güncelleme belirteci. `DELETE /api/mobile/push?type=activity[&incident_id=N]` ya da `?type=activity_start` siler.
+- Yeni olayda iOS kanalı bildirimi giden cihaza başlatma belirteci varsa etkinlik de uzaktan başlatılır (`event: start`, ses yok).
+- Onay, onay kaldırma, susturma: `event: update`. Olay kapanınca `event: end`, etkinlik 15 dakika kilit ekranında kalır, kayıtlar silinir.
+- Gönderim `apns-push-type: liveactivity`, konu `<paket kimliği>.push-type.liveactivity`. Röleye `push_type: "liveactivity"` gider, `topic` boş bırakılır; röle soneki kendi paket kimliğine ekler.
+
+```json
+{"aps":{"timestamp":1767225600,"event":"update",
+  "content-state":{"status":"acked","started":1767225000,"by":"kadir"}}}
+```
+`content-state.status`: `open`, `acked`, `snoozed` (`until`), `resolved` (`ended`). Başlatmada ayrıca `attributes-type: IncidentActivityAttributes`, `attributes: {incidentID, title, kind}` ve `alert`.
 
 ## Deneme
 

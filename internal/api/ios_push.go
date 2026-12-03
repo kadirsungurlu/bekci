@@ -187,6 +187,9 @@ func (p *iosSender) SendIOS(ctx context.Context, users []string, ev notify.Event
 		sctx, cancel := context.WithTimeout(ctx, pushSendTimeout)
 		err := tr.Send(sctx, n)
 		cancel()
+		if err == nil {
+			s.liveActivityStart(ctx, tr, d, e)
+		}
 		switch {
 		case err == nil:
 			sent++

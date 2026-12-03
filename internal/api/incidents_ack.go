@@ -72,6 +72,7 @@ func (s *Server) ackError(w http.ResponseWriter, err error) {
 
 // respondIncident güncel olay satırını döner ve canlı akışa "incident" yazar.
 func (s *Server) respondIncident(w http.ResponseWriter, r *http.Request, id int64) {
+	s.liveActivityAsync(id, false) // onay/susturma iOS Canlı Etkinliğine (545)
 	inc, err := s.store.GetIncident(r.Context(), id)
 	if err != nil {
 		s.dbError(w, err)

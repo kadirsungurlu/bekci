@@ -136,3 +136,15 @@ func TestRelaySend(t *testing.T) {
 		t.Fatalf("ErrBadToken beklenirdi: %v", err)
 	}
 }
+
+func TestTopicFor(t *testing.T) {
+	if got := TopicFor("app.kadir.bekci", PushTypeLiveActivity); got != "app.kadir.bekci.push-type.liveactivity" {
+		t.Fatal(got)
+	}
+	if got := TopicFor("app.kadir.bekci.push-type.liveactivity", PushTypeLiveActivity); got != "app.kadir.bekci.push-type.liveactivity" {
+		t.Fatal(got)
+	}
+	if got := TopicFor("app.kadir.bekci", ""); got != "app.kadir.bekci" {
+		t.Fatal(got)
+	}
+}

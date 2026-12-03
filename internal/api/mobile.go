@@ -327,15 +327,26 @@ func (s *Server) mobilePushSet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in struct {
-		Token  string `json:"token"`
-		Env    string `json:"env"` // sandbox | production
-		Locale string `json:"locale"`
+		Token      string `json:"token"`
+		Env        string `json:"env"` // sandbox | production
+		Locale     string `json:"locale"`
+		Type       string `json:"type"` // "" | alert | activity | activity_start (545, ios_activity.go)
+		IncidentID int64  `json:"incident_id"`
 	}
 	if !readJSON(w, r, &in) {
 		return
 	}
 	if !apnsTokenRe.MatchString(in.Token) || (in.Env != "sandbox" && in.Env != "production") || len(in.Locale) > 16 {
 		writeError(w, http.StatusBadRequest, "Geçersiz push kaydı: token (onaltılık), env (sandbox|production)")
+		return
+	}
+	switch in.Type {
+	case "", "alert":
+	case "activity", "activity_start":
+		s.mobileActivitySet(w, r, d, in.Type, strings.ToLower(in.Token), in.Env, in.IncidentID)
+		return
+	default:
+		writeError(w, http.StatusBadRequest, "Geçersiz push türü: alert, activity, activity_start")
 		return
 	}
 	if err := s.store.SetMobilePush(r.Context(), d.ID, strings.ToLower(in.Token), in.Env, in.Locale); err != nil {
@@ -349,6 +360,10 @@ func (s *Server) mobilePushClear(w http.ResponseWriter, r *http.Request) {
 	d, ok := s.currentMobileDevice(r)
 	if !ok {
 		writeError(w, http.StatusBadRequest, "Bu uç yalnızca mobil cihaz belirteciyle kullanılır")
+		return
+	}
+	if typ := r.URL.Query().Get("type"); typ == "activity" || typ == "activity_start" {
+		s.mobileActivityClear(w, r, d, typ)
 		return
 	}
 	if err := s.store.SetMobilePush(r.Context(), d.ID, "", "", ""); err != nil {
