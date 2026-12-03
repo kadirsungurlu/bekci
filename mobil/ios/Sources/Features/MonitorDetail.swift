@@ -72,7 +72,7 @@ struct MonitorDetailView: View {
     @ViewBuilder
     private var editSheet: some View {
         if state.canManage {
-            ComingSoonSheet(title: L("monitor.edit"), text: L("monitor.editSoon"))
+            MonitorEditView(monitorId: monitorId) { _ in Task { await load() } }
         } else {
             ComingSoonSheet(title: L("monitor.edit"), text: L("monitor.manageOff"), actionTitle: L("monitor.manageOpen")) {
                 state.tab = .more

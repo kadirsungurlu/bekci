@@ -44,6 +44,8 @@ final class AppState {
     var showAccount = false
     /// Açık onay alt sayfası (ConfirmSheet; tehlikeli eylem, Face ID imzası).
     var confirming: ConfirmRequest?
+    /// Ekran görüntüsü için açılan düzenleme formu (-BekciEditDemo).
+    var editingDemo = false
     /// 403 mobile_manage_off: "Bu cihazda yönetim kapalı" uyarısı.
     var manageOffNotice = false
     /// Daha fazla > Bu cihaz ekranını aç (yönetimi açma yolu).
@@ -119,6 +121,12 @@ final class AppState {
         api = DemoAPI(scenario: scenario)
         phase = .signedIn
         Task { await refresh() }
+        if ProcessInfo.processInfo.arguments.contains("-BekciEditDemo") {
+            Task {
+                try? await Task.sleep(for: .seconds(1.5))
+                editingDemo = true
+            }
+        }
         if ProcessInfo.processInfo.arguments.contains("-BekciConfirmDemo") {
             Task {
                 try? await Task.sleep(for: .seconds(1.5))

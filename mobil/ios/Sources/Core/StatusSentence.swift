@@ -67,6 +67,16 @@ enum Fmt {
         return L("dur.days", h / 24)
     }
 
+    /// Form değerleri: 2 dakikaya kadar "90 sn", üstü duration ("5 dk").
+    static func seconds(_ s: Int) -> String {
+        s < 120 ? L("dur.seconds", s) : duration(s)
+    }
+
+    /// "0,98 sn" (en çok iki ondalık, yerel ayraç).
+    static func secondsFrac(_ v: Double) -> String {
+        L("dur.secondsText", v.formatted(.number.precision(.fractionLength(0...2))))
+    }
+
     static func time(_ unix: Int) -> String {
         let f = DateFormatter()
         f.locale = Locale.current

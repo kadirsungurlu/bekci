@@ -15,6 +15,9 @@ final class DemoAPI: PanelAPI {
     private var affectedStore: [Int: [Int]] = [:]
     private var nextIncidentId = 700
     private var nextUpdateId = 50
+    /// İzleyici formunun bellekteki kayıtları (ekle/düzenle denenebilsin).
+    var formStore: [Int: MonitorEditData] = [:]
+    var nextMonitorId = 100
     private let base: Int
 
     init(scenario: Scenario, now: Int = Int(Date().timeIntervalSince1970)) {
@@ -468,4 +471,79 @@ final class DemoAPI: PanelAPI {
     }
 
     func registerConfirmKey(key: String, password: String) async throws {}
+}
+
+// MARK: İzleyici formu (örnek)
+
+extension DemoAPI: MonitorFormAPI {
+    func monitorEdit(id: Int) async throws -> MonitorEditData {
+        if let d = formStore[id] { return d }
+        guard let m = try await monitors().first(where: { $0.id == id }) else { throw BekciError.notFound }
+        let type = m.type ?? "http"
+        var cfg: [String: Any] = [:]
+        let target = m.target ?? m.name
+        switch type {
+        case "http":
+            cfg = ["url": target, "method": "GET", "accepted_codes": ["200-299"], "headers": "Accept: text/html",
+                   "keyword": id == 3 ? "Tüm sistemler çalışıyor" : ""]
+        case "tcp":
+            let parts = target.split(separator: ":")
+            cfg = ["host": String(parts.first ?? ""), "port": Int(parts.last ?? "") ?? 22]
+        case "ping": cfg = ["host": target, "count": 3]
+        case "dns": cfg = ["host": target, "record_type": "A", "server": "1.1.1.1", "expected": ""]
+        case "postgres": cfg = ["dsn": "••••", "query": "select 1"]
+        case "redis": cfg = ["host": "127.0.0.1", "port": 6379]
+        default: break
+        }
+        // panel.kadir.app ekran görüntüsü örneği: uzun ad ve uzun adres taşmamalı.
+        let name = id == 7 ? L("demo.editMonitorName") : m.name
+        return MonitorEditData(id: id, name: name, type: type, interval: 60, timeout: 10, retryInterval: 60, maxRetries: 2,
+                               resendEvery: 0, upsideDown: false, slowMs: id == 7 ? 1500 : 0, target: target, config: cfg,
+                               notificationIds: [1, 2], tags: m.tags ?? [],
+                               locations: LocationSetup(includeLocal: true, probeIds: [1, 2], downWhen: "majority", notifyPartial: false))
+    }
+
+    func channelOptions() async throws -> [ChannelOption] {
+        [ChannelOption(id: 1, name: L("demo.channel.mail"), type: "email", isDefault: true, active: true),
+         ChannelOption(id: 2, name: L("demo.channel.phone"), type: "ios", isDefault: true, active: true),
+         ChannelOption(id: 3, name: L("demo.channel.telegram"), type: "telegram", isDefault: false, active: true)]
+    }
+
+    func probeOptions() async throws -> [ProbeOption] {
+        [ProbeOption(id: 1, name: "İstanbul", active: true), ProbeOption(id: 2, name: "Paris", active: true),
+         ProbeOption(id: 3, name: "Frankfurt", active: true)]
+    }
+
+    func tagOptions() async throws -> [TagOption] {
+        [TagOption(id: 1, name: "Web", color: "#2563eb"), TagOption(id: 2, name: "E-posta", color: "#7c3aed"),
+         TagOption(id: 3, name: "Altyapı", color: "#0891b2"), TagOption(id: 4, name: L("demo.tag.customer"), color: "#b45309")]
+    }
+
+    func saveMonitor(id: Int?, body: MonitorSaveBody) async throws -> Int {
+        let f = body.fields
+        let mid: Int
+        var d: MonitorEditData
+        if let id {
+            mid = id
+            d = try await monitorEdit(id: id)
+        } else {
+            nextMonitorId += 1
+            mid = nextMonitorId
+            d = MonitorEditData(id: mid, name: "", type: (f["type"] as? String) ?? "http", interval: 60, timeout: 10,
+                                retryInterval: 60, maxRetries: 0, resendEvery: 0, upsideDown: false, slowMs: 0, target: "",
+                                config: [:], notificationIds: [], tags: [], locations: nil)
+        }
+        d.name = (f["name"] as? String) ?? d.name
+        d.interval = (f["interval"] as? Int) ?? d.interval
+        d.timeout = (f["timeout"] as? Int) ?? d.timeout
+        if let c = f["config"] as? [String: Any] { d.config.merge(c) { _, new in new } }
+        if let n = f["notification_ids"] as? [Int] { d.notificationIds = n }
+        if d.name.count > 100 { throw BekciError.server(L("form.err.nameLong")) }
+        formStore[mid] = d
+        return mid
+    }
+
+    func setMonitorTags(id: Int, tags: [MonitorTagRef]) async throws { formStore[id]?.tags = tags }
+
+    func setMonitorLocations(id: Int, setup: LocationSetup) async throws { formStore[id]?.locations = setup }
 }

@@ -73,6 +73,7 @@ struct MainTabs: View {
         .tint(Theme.ink)
         .onOpenURL { _ = state.open(url: $0) }
         .sheet(item: $s.confirming) { r in ConfirmSheet(request: r) }
+        .sheet(isPresented: $s.editingDemo) { MonitorEditView(monitorId: 7) }
         .alert(L("err.manageOff"), isPresented: $s.manageOffNotice) {
             Button(L("device.enable")) { state.tab = .more; state.showDevice = true }
             Button(L("common.cancel"), role: .cancel) {}

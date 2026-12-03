@@ -94,6 +94,13 @@ final class ScreenshotTests: XCTestCase {
         sleep(3)
         snap("11-onay-\(tag)")
         conf.terminate()
+
+        // İzleyici düzenle formu (örnek izleyici 7: uzun ad ve adres).
+        let edit = launch(dark: dark, lang: lang, scenario: "problem", extra: ["-BekciEditDemo"])
+        XCTAssertTrue(edit.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))
+        sleep(4)
+        snap("12-izleyici-duzenle-\(tag)")
+        edit.terminate()
     }
 
     /// Widget ve kilit ekranı görünümleri (uygulama içi galeri, örnek veri).

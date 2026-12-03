@@ -113,7 +113,7 @@ struct BekciClient: PanelAPI {
 
     // MARK: Çekirdek
 
-    private func request(_ method: String, _ path: String, body: Encodable? = nil, signer: ConfirmSigner? = nil) async throws -> Data {
+    func request(_ method: String, _ path: String, body: Encodable? = nil, signer: ConfirmSigner? = nil) async throws -> Data {
         guard let url = URL(string: path, relativeTo: baseURL)?.absoluteURL else { throw BekciError.invalidAddress }
         var req = URLRequest(url: url, timeoutInterval: 20)
         req.httpMethod = method
@@ -161,7 +161,7 @@ struct BekciClient: PanelAPI {
         }
     }
 
-    private func get<T: Decodable>(_ path: String) async throws -> T {
+    func get<T: Decodable>(_ path: String) async throws -> T {
         let data = try await request("GET", path)
         do { return try Wire.decoder.decode(T.self, from: data) } catch { throw BekciError.decoding }
     }

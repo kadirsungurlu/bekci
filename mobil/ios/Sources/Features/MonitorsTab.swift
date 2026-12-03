@@ -173,7 +173,14 @@ struct MonitorListView: View {
             }
         }
         .sheet(isPresented: $showAdd) {
-            ComingSoonSheet(title: L("monitors.add"), text: L("monitors.addSoon"))
+            if state.canManage {
+                MonitorEditView(monitorId: nil) { _ in Task { await state.refresh() } }
+            } else {
+                ComingSoonSheet(title: L("monitors.add"), text: L("monitor.manageOff"), actionTitle: L("monitor.manageOpen")) {
+                    state.tab = .more
+                    state.showAccount = true
+                }
+            }
         }
     }
 
