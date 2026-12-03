@@ -219,6 +219,12 @@ func TestServersAPI(t *testing.T) {
 		t.Fatalf("seri: %+v", series)
 	}
 	admin.mustDo("GET", fmt.Sprintf("/api/servers/%d/stats?range=2y", id), nil, nil, 400)
+	var lite servers.LiteSeries
+	admin.mustDo("GET", fmt.Sprintf("/api/servers/%d/stats?range=24h&lite=1", id), nil, &lite, 200)
+	if lite.Range != "24h" || len(lite.Points) != 1 || len(lite.Points) > servers.LiteMaxPoints || lite.Points[0].CPU != 12.5 ||
+		lite.Points[0].DiskMax != 71 || lite.Interval != 900 {
+		t.Fatalf("lite: %+v", lite)
+	}
 	var events struct {
 		Events []map[string]any `json:"events"`
 	}

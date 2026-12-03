@@ -73,6 +73,8 @@ export default {
       update: 'Notification channel updated',
       delete: 'Notification channel deleted',
       samples: 'Sample notifications sent',
+      enable: 'Notification channel enabled',
+      disable: 'Notification channel disabled',
     },
     server: {
       cert_ignore: 'Certificate alert changed',

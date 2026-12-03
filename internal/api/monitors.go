@@ -552,7 +552,13 @@ func (s *Server) updateMonitor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in monitorInput
-	if !readJSON(w, r, &in) {
+	if userFrom(r).APIKeyMobile {
+		// Mobil istemci gelişmiş alanları göndermeyebilir: eksikler mevcut
+		// kayıttan tamamlanır (P11). Web davranışı değişmez.
+		if !s.readMobileMonitorInput(w, r, old, &in) {
+			return
+		}
+	} else if !readJSON(w, r, &in) {
 		return
 	}
 	if in.Type == old.Type {

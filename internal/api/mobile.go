@@ -75,7 +75,7 @@ func (s *Server) mobileInfo(w http.ResponseWriter, r *http.Request) {
 			"two_factor": true, "oidc": oidc.Enabled, "oidc_mobile": false,
 			"home": true, "quick_maintenance": true, "push": false,
 			"mobile_manage": s.mobileManageSetting(r.Context()), "confirm_sig": true,
-			"home_v2": true,
+			"home_v2": true, "mobile_more": true,
 		},
 	})
 }

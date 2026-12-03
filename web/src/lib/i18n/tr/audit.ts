@@ -71,6 +71,8 @@ export default {
       update: 'Bildirim kanalı güncellendi',
       delete: 'Bildirim kanalı silindi',
       samples: 'Örnek bildirimler gönderildi',
+      enable: 'Bildirim kanalı açıldı',
+      disable: 'Bildirim kanalı kapatıldı',
     },
     server: {
       cert_ignore: 'Sertifika uyarısı değiştirildi',

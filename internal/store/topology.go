@@ -106,5 +106,6 @@ func (s *Store) LastMonitorIncidents(ctx context.Context) (map[int64]Incident, e
 	return out, rows.Err()
 }
 
-// channelHourlyKeep saatlik sayaç satırlarının ömrü (24 saatlik pencere + pay).
-const channelHourlyKeep = 48 * time.Hour
+// channelHourlyKeep saatlik sayaç satırlarının ömrü (topoloji 24 saat, mobil
+// "Daha fazla" 14 günlük çizgi + pay).
+const channelHourlyKeep = 15 * 24 * time.Hour

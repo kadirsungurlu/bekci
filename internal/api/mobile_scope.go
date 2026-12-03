@@ -23,6 +23,7 @@ var mobileReadExact = map[string]bool{
 	"/api/maintenance":    true,
 	"/api/events":         true,
 	"/api/mobile/home":    true,
+	"/api/mobile/more":    true,
 	"/api/mobile/devices": true,
 }
 

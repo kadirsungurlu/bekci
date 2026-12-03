@@ -67,3 +67,34 @@ func (s *Store) ChannelSends(ctx context.Context) (map[int64]ChannelSend, error)
 	}
 	return out, rows.Err()
 }
+
+// ChannelSendDays kanal başına son n günün (now'dan geriye 24 saatlik dilimler,
+// eskiden yeniye) gönderim ve hata sayıları (mobil "Daha fazla", P6).
+func (s *Store) ChannelSendDays(ctx context.Context, now int64, n int) (sent, failed map[int64][]int, err error) {
+	from := now - int64(n)*86400
+	rows, err := s.db.QueryContext(ctx, `SELECT channel_id, hour, sent, failed FROM channel_send_hourly WHERE hour >= ?`,
+		from-from%3600)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer rows.Close()
+	sent, failed = map[int64][]int{}, map[int64][]int{}
+	for rows.Next() {
+		var id, hour int64
+		var sc, fc int
+		if err := rows.Scan(&id, &hour, &sc, &fc); err != nil {
+			return nil, nil, err
+		}
+		// saat kovası başlangıcının dilimi; sınırı aşan ilk/son saat uçtaki dilime
+		i := 0
+		if hour > from {
+			i = min(int((hour-from)/86400), n-1)
+		}
+		if sent[id] == nil {
+			sent[id], failed[id] = make([]int, n), make([]int, n)
+		}
+		sent[id][i] += sc
+		failed[id][i] += fc
+	}
+	return sent, failed, rows.Err()
+}

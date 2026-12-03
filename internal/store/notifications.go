@@ -201,3 +201,16 @@ func (s *Store) ExistingNotificationIDs(ctx context.Context, ids []int64) (map[i
 	}
 	return out, nil
 }
+
+// SetNotificationActive kanalı açar ya da kapatır; yapılandırmaya ve diğer
+// alanlara dokunmaz (mobil, P7).
+func (s *Store) SetNotificationActive(ctx context.Context, id int64, active bool, now int64) error {
+	res, err := s.db.ExecContext(ctx, "UPDATE notifications SET active = ?, updated_at = ? WHERE id = ?", boolInt(active), now, id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrNotFound
+	}
+	return nil
+}

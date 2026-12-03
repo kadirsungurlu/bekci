@@ -29,7 +29,7 @@ var readScopeExact = map[string]bool{
 }
 
 // readScopeRe kimlik içeren yollar.
-var readScopeRe = regexp.MustCompile(`^/api/(servers/[0-9]+(/(stats|timeline|events|inventory|incidents|security))?|monitors/[0-9]+(/(series|beats))?|incidents/[0-9]+)$`)
+var readScopeRe = regexp.MustCompile(`^/api/(servers/[0-9]+(/(stats|timeline|events|inventory|incidents|security))?|monitors/[0-9]+(/(series|beats|incidents))?|incidents/[0-9]+)$`)
 
 func readScopeAllows(method, path string) bool {
 	if method != http.MethodGet && method != http.MethodHead {

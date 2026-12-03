@@ -14,7 +14,8 @@ func TestMobileScopeAllows(t *testing.T) {
 	yes := [][2]string{
 		{"GET", "/api/summary"}, {"GET", "/api/monitors"}, {"GET", "/api/monitors/3/series"}, {"GET", "/api/monitors/3/beats"},
 		{"GET", "/api/incidents"}, {"GET", "/api/incidents/4"}, {"GET", "/api/servers/7"}, {"GET", "/api/maintenance"},
-		{"GET", "/api/maintenance/2"}, {"GET", "/api/events"}, {"GET", "/api/mobile/home"}, {"GET", "/api/mobile/devices"},
+		{"GET", "/api/maintenance/2"}, {"GET", "/api/events"}, {"GET", "/api/mobile/home"}, {"GET", "/api/mobile/devices"}, {"GET", "/api/mobile/more"}, {"GET", "/api/monitors/3/incidents"},
+		{"GET", "/api/servers/7/stats"},
 		{"POST", "/api/incidents/4/ack"}, {"DELETE", "/api/incidents/4/ack"}, {"POST", "/api/incidents/4/snooze"},
 		{"DELETE", "/api/incidents/4/snooze"}, {"POST", "/api/maintenance/2/pause"}, {"POST", "/api/maintenance/2/resume"},
 		{"POST", "/api/maintenance/2/end"}, {"POST", "/api/mobile/maintenance"}, {"POST", "/api/mobile/push"},

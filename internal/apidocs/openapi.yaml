@@ -894,6 +894,7 @@ paths:
     put:
       tags: [monitors]
       summary: Monitörü güncelle (editör+)
+      description: "Gövde tam kayıttır: gönderilmeyen alan varsayılana döner. Mobil cihaz belirteciyle (ubm_) gönderilmeyen üst düzey alanlar ve (tür değişmediyse) config anahtarları mevcut kayıttan tamamlanır; uygulama yalnız değiştirdiklerini gönderebilir."
       requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/MonitorInput" } } } }
       responses: { "200": { description: Monitör }, "400": { $ref: "#/components/responses/Error" } }
     delete:
@@ -923,7 +924,7 @@ paths:
       parameters: [{ $ref: "#/components/parameters/id" }, { name: limit, in: query, schema: { type: integer, maximum: 200, default: 50 } }]
       responses: { "200": { description: Liste, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Beat" } } } } } }
   /api/monitors/{id}/incidents:
-    get: { tags: [monitors], summary: Monitörün olayları, parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { description: Liste, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Incident" } } } } } } }
+    get: { tags: [monitors], summary: "Monitörün olayları (son 50; read ve mobil anahtarla da)", parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { description: Liste, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Incident" } } } } } } }
   /api/monitors/{id}/locations:
     parameters: [{ $ref: "#/components/parameters/id" }]
     get: { tags: [monitors], summary: Kontrol konumları ve canlı durumları, responses: { "200": { description: "{include_local, probe_ids, down_when, notify_partial, states[]}" } } }
@@ -1035,6 +1036,14 @@ paths:
       requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/NotificationInput" } } } }
       responses: { "200": { description: Kanal } }
     delete: { tags: [notifications], summary: Kanalı sil (editör+), responses: { "200": { $ref: "#/components/responses/OK" } } }
+  /api/notifications/{id}/active:
+    put:
+      tags: [notifications]
+      summary: Kanalı aç ya da kapat (editör+; mobilde yönetim düzeyi)
+      description: "Yalnız active değişir; yapılandırma (gizli değerler dahil) değişmez. İşlem kaydı notification.enable / notification.disable."
+      parameters: [{ $ref: "#/components/parameters/id" }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [active], properties: { active: { type: boolean } } } } } }
+      responses: { "200": { description: Kanal (gizli değerler maskeli) }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" } }
   /api/notifications/test:
     post:
       tags: [notifications]
@@ -1295,8 +1304,8 @@ paths:
     get:
       tags: [servers]
       summary: Metrik serisi
-      parameters: [{ $ref: "#/components/parameters/id" }, { name: range, in: query, schema: { type: string, enum: [1h, 24h, 7d, 30d] } }]
-      responses: { "200": { description: "{range, res, from, to, interval, points[]}" } }
+      parameters: [{ $ref: "#/components/parameters/id" }, { name: range, in: query, schema: { type: string, enum: [1h, 24h, 7d, 30d] } }, { name: lite, in: query, schema: { type: integer, enum: [0, 1] }, description: "1: mobil seyrek seri (en çok 96 nokta)" }]
+      responses: { "200": { description: "{range, res, from, to, interval, points[]}. lite=1: {range, from, to, interval (kova sn), points[] ({t, cpu, cpu_max, mem, mem_max (bellek %), disk, disk_max (en dolu bölüm %), load1, load1_max, net_rx_bps, net_rx_max, net_tx_bps, net_tx_max, temp, temp_max (yoksa null)}; kova başına ortalama + en büyük, boş kova yok)}" } }
   /api/servers/{id}/inventory:
     get:
       tags: [servers]
@@ -1497,7 +1506,7 @@ paths:
   /api/api-keys/{id}:
     delete: { tags: [auth], summary: Anahtarı iptal et, parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/mobile/info:
-    get: { tags: [mobile], summary: "Mobil uygulama için panel bilgisi (kimliksiz; IP başına dakikada 60)", security: [], responses: { "200": { description: "{app, version, panel_id, mobile_api, min_app_api, features{two_factor, oidc, oidc_mobile, home, quick_maintenance, push, mobile_manage, confirm_sig, home_v2}}; home_v2: /api/mobile/home dial, monitors ve problem_monitors[].pings/loc_states alanlarını verir; confirm_sig: panel X-Bekci-Onay cihaz imzasını destekler; mobile_manage: panel genelinde mobil yönetime izin (Ayarlar > Genel)" }, "429": { $ref: "#/components/responses/Error" } } }
+    get: { tags: [mobile], summary: "Mobil uygulama için panel bilgisi (kimliksiz; IP başına dakikada 60)", security: [], responses: { "200": { description: "{app, version, panel_id, mobile_api, min_app_api, features{two_factor, oidc, oidc_mobile, home, quick_maintenance, push, mobile_manage, confirm_sig, home_v2, mobile_more}}; mobile_more: GET /api/mobile/more var; home_v2: /api/mobile/home dial, monitors ve problem_monitors[].pings/loc_states alanlarını verir; confirm_sig: panel X-Bekci-Onay cihaz imzasını destekler; mobile_manage: panel genelinde mobil yönetime izin (Ayarlar > Genel)" }, "429": { $ref: "#/components/responses/Error" } } }
   /api/mobile/login:
     post:
       tags: [mobile]
@@ -1544,6 +1553,8 @@ paths:
       responses: { "200": { description: "Cihaz (access, manage)" }, "403": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" } }
   /api/mobile/home:
     get: { tags: [mobile], summary: "Ana ekran: özet, açık olaylar, sorunlu monitör/sunucular, süren bakımlar (tek istek)", responses: { "200": { description: "{time, summary, open_incidents[], problem_monitors[], problem_monitors_more, problem_servers[], maintenance[], dial, monitors[]}. dial (görünür izleyicilerden, 60 sn önbellek): {h24[24] (son 24 saat, saat başına, eskiden yeniye), d30[30] (son 30 yerel gün, bugün son), uptime_24h, uptime_30d (veri yoksa null), incidents_30d (kesinti olayı sayısı)}; dilim değeri -1 veri yok, 0 temiz, 1 kısmi (başarısız kontrol, kısmi kesinti ya da yavaş yanıt olayı), 2 kesinti (dilimde hiç başarılı kontrol yok ya da kesinti olayı). monitors[] öğesi (görünür tüm izleyiciler, müşteri kısıtı uygulanır): {id, name, type, status, active, in_maintenance, uptime_24h (yoksa null), h[24] (saatlik ortalama ms, ölçüm yoksa null), d[24] (saatte başarısız kontrol 1, yoksa 0), last_ping (ms; çalışmıyorsa ya da ölçüm yoksa null)}. problem_monitors öğesi: {id, name, type, status, open_incident_id, pings[] (son 30 kontrol ms, eskiden yeniye; başarısız/ölçümsüz null), loc_states[] ({probe_id, name, status, ping_ms}; tek konumda boş)}. problem_servers öğesi: {id, name, state, firing[] (metrik adları, eski alan), firing_detail[] ({metric, mount (varsa), value (anlık değer, yoksa null), threshold (eşiksiz durum kurallarında null), unit (\"%\", \"°C\", \"Mbit/s\", \"d\" (gün) ya da boş), level (warning|critical, varsa)}), last_seen_at}" } } }
+  /api/mobile/more:
+    get: { tags: [mobile], summary: "Daha fazla ekranı (tek istek; rol ve görünürlük süzgeci)", responses: { "200": { description: "{maint{active, planned, strip[] ({id, title, start, end, ongoing}; önümüzdeki 24 saatin blokları, elle pencerede end = şerit sonu)}, tags (sayı), probes[] ({id, name, online, active, version, outdated}; version/outdated yalnız yönetici, kısıtlı izleyicide yalnız kullandığı noktalar), status_pages (sayı; editör+), channels[] ({id, name, type, active, sends14[14], fails14[14]}; son 14 x 24 saat, eskiden yeniye, gönderim denemesi ve hatası; editör+), users (sayı), audit_last (unix), license{active, plan, days_left, expires} (yönetici)}; izinsiz alanlar yanıtta yok" } } }
   /api/mobile/maintenance:
     post:
       tags: [mobile]

@@ -173,6 +173,11 @@ func (s *Server) serverStats(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
+	if q := r.URL.Query().Get("lite"); q == "1" || q == "true" {
+		// Mobil: en çok 96 nokta, kova başına ortalama + en büyük (P4).
+		writeJSON(w, http.StatusOK, servers.Lite(series, servers.LiteMaxPoints))
+		return
+	}
 	writeJSON(w, http.StatusOK, series)
 }
 
