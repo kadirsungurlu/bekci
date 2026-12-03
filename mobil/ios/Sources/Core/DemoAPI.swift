@@ -62,7 +62,8 @@ final class DemoAPI: PanelAPI {
         let open = incidentsStore.filter(\.isOpen)
         let downs = open.filter { $0.kind == "monitor" }
         let problems = downs.map {
-            ProblemMonitor(id: $0.monitorId ?? 0, name: $0.monitorName ?? "", type: "http", status: 0, openIncidentId: $0.id)
+            ProblemMonitor(id: $0.monitorId ?? 0, name: $0.monitorName ?? "", type: "http", status: 0, openIncidentId: $0.id,
+                           pings: Self.demoPings($0.monitorId ?? 0), locStates: Self.demoLocs($0.monitorId ?? 0))
         }
         let badServers = serversStore.filter { !$0.firingList.isEmpty || $0.isOffline }.map {
             ProblemServer(id: $0.id, name: $0.name, state: $0.state, firing: $0.firingList, firingDetail: $0.firingDetail, lastSeenAt: $0.lastSeenAt)
@@ -70,8 +71,72 @@ final class DemoAPI: PanelAPI {
         let total = 14
         let summary = Summary(down: problems.count, up: total - 1 - problems.count, total: total, paused: 1, pending: 0,
                               maintenance: maintenanceStore.count, incidents24h: 3, uptime24h: 99.4)
-        return Home(time: now, summary: summary, openIncidents: open, problemMonitors: problems, problemMonitorsMore: false,
-                    problemServers: badServers, maintenance: maintenanceStore)
+        var home = Home(time: now, summary: summary, openIncidents: open, problemMonitors: problems, problemMonitorsMore: false,
+                        problemServers: badServers, maintenance: maintenanceStore)
+        home.dial = demoDial(problem: !problems.isEmpty)
+        home.monitors = try await monitors().map { m in
+            let down = m.status == 0
+            let h: [Int?] = (0..<24).map { i in
+                if down && i >= 23 { return nil }
+                return m.active ? 110 + m.id * 7 + Int(28 * sin(Double(i + m.id) * 0.7)) + (i == 21 - m.id % 5 ? 140 : 0) : nil
+            }
+            let d: [Int] = (0..<24).map { i in (down && i >= 23) || (m.id == 5 && i == 20) ? 1 : 0 }
+            return HomeMonitor(id: m.id, name: m.name, type: m.type, status: m.status, active: m.active,
+                               inMaintenance: m.inMaintenance, uptime24h: m.uptime24h, h: h, d: d, lastPing: m.pings?.last)
+        }
+        return home
+    }
+
+    private func demoDial(problem: Bool) -> Dial {
+        var h = Array(repeating: 0, count: 24)
+        h[20] = 1
+        var d = Array(repeating: 0, count: 30)
+        for i in [4, 11, 19, 26] { d[i] = 1 }
+        if problem { h[23] = 2; h[18] = 1; d[29] = 2 }
+        return Dial(h24: h, d30: d, uptime24h: problem ? 98.61 : 99.95, uptime30d: 99.97, incidents30d: problem ? 5 : 4)
+    }
+
+    static func demoPings(_ id: Int) -> [Int?] {
+        if id == 1 { return (0..<30).map { $0 >= 12 ? nil : 150 + ($0 * 37) % 23 } }
+        return (0..<30).map { $0 >= 24 ? nil : 92 + Int(pow(Double($0), 2.2)) }
+    }
+
+    static func demoLocs(_ id: Int) -> [LocationDot] {
+        let failParis = id == 1
+        return [
+            LocationDot(probeId: nil, name: L("demo.loc.main"), status: "down", pingMs: nil),
+            LocationDot(probeId: 1, name: "İstanbul", status: "down", pingMs: nil),
+            LocationDot(probeId: 2, name: "Paris", status: failParis ? "down" : "up", pingMs: failParis ? nil : 48),
+        ]
+    }
+
+    func panelInfo() async throws -> PanelInfo {
+        var f = PanelInfo.Features()
+        f.home = true; f.quickMaintenance = true; f.push = true; f.homeV2 = true; f.mobileMore = true
+        return PanelInfo(app: "bekci", version: "1.11.0", panelId: "demo", mobileApi: 1, minAppApi: 1, features: f)
+    }
+
+    func more() async throws -> MoreInfo {
+        let n = now
+        let strip = [
+            MoreInfo.Block(id: 1, title: "Postgres yükseltme", start: n - 40 * 60, end: n + 20 * 60, ongoing: true),
+            MoreInfo.Block(id: 2, title: "node2 çekirdek", start: n + 5 * 3600, end: n + 6 * 3600, ongoing: false),
+            MoreInfo.Block(id: 3, title: "DNS taşıma", start: n + 9 * 3600, end: n + 10 * 3600 + 1800, ongoing: false),
+        ]
+        let types = ["email", "ntfy", "telegram", "webpush", "slack", "webhook", "email"]
+        let channels = types.enumerated().map { i, t in
+            MoreInfo.Channel(id: i + 1, name: t, type: t, active: true,
+                             sends14: (0..<14).map { d in (d * 5 + i * 3) % 7 + (d == 10 ? 6 : 0) },
+                             fails14: (0..<14).map { d in i == 2 && d == 9 ? 1 : 0 })
+        }
+        let probes = [
+            MoreInfo.Probe(id: 1, name: "İstanbul", online: true, active: true, version: "1.10.0", outdated: false),
+            MoreInfo.Probe(id: 2, name: "Paris", online: true, active: true, version: "1.10.0", outdated: false),
+            MoreInfo.Probe(id: 3, name: "Frankfurt", online: true, active: true, version: "1.9.0", outdated: true),
+        ]
+        return MoreInfo(maint: .init(active: 1, planned: 2, strip: strip), tags: 9, probes: probes, statusPages: 3,
+                        channels: channels, users: 4, auditLast: n - 1840,
+                        license: .init(active: true, plan: "Pro", daysLeft: 214, expires: nil))
     }
 
     func incidents(limit: Int) async throws -> [Incident] { Array(incidentsStore.prefix(limit)) }

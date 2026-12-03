@@ -11,13 +11,17 @@ enum MonitorStatus {
 }
 
 struct PanelInfo: Decodable, Equatable {
-    struct Features: Decodable, Equatable {
+    struct Features: Codable, Equatable {
         var twoFactor: Bool?
         var oidc: Bool?
         var oidcMobile: Bool?
         var home: Bool?
         var quickMaintenance: Bool?
         var push: Bool?
+        /// GET /api/mobile/home kadran + izleyici satırları (dial, monitors[], pings).
+        var homeV2: Bool?
+        /// GET /api/mobile/more.
+        var mobileMore: Bool?
     }
     var app: String
     var version: String
@@ -104,6 +108,110 @@ struct ProblemMonitor: Decodable, Equatable, Identifiable {
     var type: String?
     var status: Int
     var openIncidentId: Int?
+    /// Son 30 kontrolün yanıt süresi (ms, eskiden yeniye); başarısız kontrol nil. Eski panelde yok.
+    var pings: [Int?]? = nil
+    var locStates: [LocationDot]? = nil
+}
+
+struct LocationDot: Decodable, Equatable, Identifiable {
+    var probeId: Int?
+    var name: String
+    var status: String
+    var pingMs: Int?
+    var id: String { name }
+}
+
+/// Kadran: dilim değerleri 0 temiz, 1 kısmi, 2 kesinti, -1 veri yok (eskiden yeniye).
+struct Dial: Equatable {
+    var h24: [Int]
+    var d30: [Int]
+    var uptime24h: Double?
+    var uptime30d: Double?
+    var incidents30d: Int
+
+    /// 24 saatteki kesintili (kısmi dahil) saat sayısı.
+    var badHours: Int { h24.filter { $0 > 0 }.count }
+}
+
+/// /api/mobile/home monitors[] satırı: son 24 saatin saatlik ortalama ms'si ve kesintili saatleri.
+struct HomeMonitor: Equatable, Identifiable {
+    var id: Int
+    var name: String
+    var type: String?
+    var status: Int
+    var active: Bool
+    var inMaintenance: Bool
+    var uptime24h: Double?
+    var h: [Int?]
+    var d: [Int]
+    var lastPing: Int?
+
+    var isPaused: Bool { !active }
+    var tone: Tone {
+        if isPaused { return .idle }
+        if inMaintenance || status == MonitorStatus.maintenance { return .maintenance }
+        switch status {
+        case MonitorStatus.down: return .down
+        case MonitorStatus.pending: return .degraded
+        default: return .ok
+        }
+    }
+}
+
+/// GET /api/mobile/more (panel features.mobile_more). Rol yetmeyen alanlar gelmez.
+struct MoreInfo: Decodable, Equatable {
+    struct Block: Decodable, Equatable {
+        var id: Int
+        var title: String
+        var start: Int
+        var end: Int
+        var ongoing: Bool
+    }
+    struct Maint: Decodable, Equatable {
+        var active: Int
+        var planned: Int
+        var strip: [Block]?
+    }
+    struct Channel: Decodable, Equatable, Identifiable {
+        var id: Int
+        var name: String
+        var type: String?
+        var active: Bool?
+        var sends14: [Int]?
+        var fails14: [Int]?
+    }
+    struct Probe: Decodable, Equatable, Identifiable {
+        var id: Int
+        var name: String
+        var online: Bool
+        var active: Bool?
+        var version: String?
+        var outdated: Bool?
+    }
+    struct License: Decodable, Equatable {
+        var active: Bool
+        var plan: String?
+        var daysLeft: Int?
+        var expires: String?
+    }
+    var maint: Maint
+    var tags: Int?
+    var probes: [Probe]?
+    var statusPages: Int?
+    var channels: [Channel]?
+    var users: Int?
+    var auditLast: Int?
+    var license: License?
+
+    /// Kanalların günlük toplam gönderimi ve başarısız gün işareti (14 gün).
+    var sendTotals: (sends: [Int], failed: [Bool]) {
+        var s = Array(repeating: 0, count: 14), f = Array(repeating: false, count: 14)
+        for c in channels ?? [] {
+            for (i, v) in (c.sends14 ?? []).prefix(14).enumerated() { s[i] += v }
+            for (i, v) in (c.fails14 ?? []).prefix(14).enumerated() where v > 0 { f[i] = true }
+        }
+        return (s, f)
+    }
 }
 
 /// GET /api/monitors satırı (yalnız mobilde kullanılan alanlar).
@@ -147,6 +255,9 @@ struct Home: Decodable, Equatable {
     var problemMonitorsMore: Bool?
     var problemServers: [ProblemServer]
     var maintenance: [MaintenanceItem]
+    /// Yeni panel (features.home_v2); eski panelde nil, ekran birinci tur görünümüne düşer.
+    var dial: Dial? = nil
+    var monitors: [HomeMonitor]? = nil
 }
 
 struct IncidentLocation: Decodable, Equatable, Identifiable {
@@ -355,5 +466,24 @@ extension MonitorItem {
         self.init(id: try c.req("id"), name: try c.req("name"), type: c.opt("type"), active: c.opt("active"),
                   status: c.opt("status") ?? MonitorStatus.pending, uptime24h: c.opt("uptime24h", "uptime24H"),
                   pings: c.opt("pings"), inMaintenance: c.opt("inMaintenance"), openIncidentId: c.opt("openIncidentId"))
+    }
+}
+
+extension Dial: Decodable {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: AnyKey.self)
+        self.init(h24: c.opt("h24", "h24") ?? [], d30: c.opt("d30") ?? [],
+                  uptime24h: c.opt("uptime24h", "uptime24H"), uptime30d: c.opt("uptime30d", "uptime30D"),
+                  incidents30d: c.opt("incidents30d", "incidents30D") ?? 0)
+    }
+}
+
+extension HomeMonitor: Decodable {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: AnyKey.self)
+        self.init(id: try c.req("id"), name: try c.req("name"), type: c.opt("type"),
+                  status: c.opt("status") ?? MonitorStatus.pending, active: c.opt("active") ?? true,
+                  inMaintenance: c.opt("inMaintenance") ?? false, uptime24h: c.opt("uptime24h", "uptime24H"),
+                  h: c.opt("h") ?? [], d: c.opt("d") ?? [], lastPing: c.opt("lastPing"))
     }
 }

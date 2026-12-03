@@ -8,7 +8,10 @@ struct StatusView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    if let home = state.home {
+                    if let home = state.home, let dial = home.dial {
+                        StatusV2(home: home, dial: dial)
+                        if state.canAct { maintenanceButton }
+                    } else if let home = state.home {
                         let sentence = StatusSentence.make(home: home, serverCount: state.servers.count)
                         header(sentence)
                         if !home.problemMonitors.isEmpty { monitorsSection(home) }
@@ -33,7 +36,8 @@ struct StatusView: View {
             }
             .background(Theme.background)
             .refreshable { await state.refresh() }
-            .navigationTitle(state.account?.panelName ?? "")
+            .navigationTitle(state.home?.dial == nil ? (state.account?.panelName ?? "") : "")
+            .toolbar(state.home?.dial == nil ? .automatic : .hidden, for: .navigationBar)
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: Int.self) { id in IncidentDetailView(incidentId: id) }
             .sheet(isPresented: $showMaintenance) { MaintenanceSheet() }
@@ -49,9 +53,9 @@ struct StatusView: View {
             StatusMark(tone: tone, scale: 1.45).padding(.top, 15)
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(Array(s.lines.enumerated()), id: \.offset) { _, line in
-                    Text(text(for: line))
+                    Text(Self.text(for: line))
                         .font(.system(size: 34, weight: .semibold))
-                        .foregroundStyle(lineColor(line, severity: s.severity))
+                        .foregroundStyle(Self.lineColor(line, severity: s.severity))
                         .lineLimit(3)
                         .minimumScaleFactor(0.7)
                         .fixedSize(horizontal: false, vertical: true)
@@ -62,7 +66,7 @@ struct StatusView: View {
         }
     }
 
-    private func lineColor(_ line: StatusSentence.Line, severity: StatusSentence.Severity) -> Color {
+    static func lineColor(_ line: StatusSentence.Line, severity: StatusSentence.Severity = .calm) -> Color {
         switch line {
         case .monitorsDown: return Theme.down
         case .serversWarning: return Theme.degraded
@@ -70,7 +74,7 @@ struct StatusView: View {
         }
     }
 
-    private func text(for line: StatusSentence.Line) -> String {
+    static func text(for line: StatusSentence.Line) -> String {
         switch line {
         case .empty: return L("sentence.empty")
         case .allOk(let m, let s):

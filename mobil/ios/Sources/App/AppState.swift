@@ -25,7 +25,7 @@ final class AppState {
     static let shared = AppState()
 
     enum Phase { case launching, signedOut, signedIn }
-    enum Tab: Hashable { case status, incidents, servers, account }
+    enum Tab: Hashable { case status, monitors, incidents, servers, more }
 
     var phase: Phase = .launching
     var account: Account?
@@ -33,6 +33,13 @@ final class AppState {
     var sessionNotice: String?
     /// Bildirimden açılacak olay (IncidentsView gezinir, sonra sıfırlar).
     var openIncidentId: Int?
+    /// Derin bağlantıdan açılacak sunucu (ServersView gezinir, sonra sıfırlar).
+    var openServerId: Int?
+    /// Durum'daki baş harf rozeti: Daha fazla > Hesap açılır.
+    var showAccount = false
+    /// Panelin bildirdiği özellikler (/api/mobile/info); eski panelde nil ya da boş.
+    var features: PanelInfo.Features?
+    var more: MoreInfo?
 
     var home: Home?
     var servers: [ServerItem] = []
@@ -100,6 +107,7 @@ final class AppState {
         api = BekciClient(baseURL: address, token: result.token)
         sessionNotice = nil
         reset()
+        features = info.features ?? PanelInfo.Features()
         phase = .signedIn
         Task { await refresh() }
         if info.features?.push == true {
@@ -131,6 +139,9 @@ final class AppState {
         incidents = []
         monitors = []
         strips = [:]
+        features = nil
+        more = nil
+        showAccount = false
         loadedAt = nil
         loadFailed = false
     }
@@ -157,9 +168,21 @@ final class AppState {
             self.incidents = incidents
             loadedAt = now
             loadFailed = false
+            // Özellikler oturumda bir kez sorulur; eski panel bilmiyorsa boş sayılır.
+            if features == nil {
+                features = (try? await api.panelInfo())?.features ?? PanelInfo.Features()
+            }
+            if features?.mobileMore == true {
+                more = try? await api.more()
+            } else {
+                more = nil
+            }
             // Liste eski panelde ya da yetkisizse boş kalır; ana ekranı düşürmez.
             if let m = try? await api.monitors() { monitors = m }
-            await loadStrips(for: home.problemMonitors.map(\.id), api: api)
+            // Yeni panel kontrol sürelerini ana ekranla verir; eski panelde şerit ayrıca çekilir.
+            if home.dial == nil {
+                await loadStrips(for: home.problemMonitors.map(\.id), api: api)
+            }
         } catch BekciError.unauthorized {
             sessionNotice = L("session.expired")
             clearLocal()
@@ -176,6 +199,32 @@ final class AppState {
             }
         }
         strips = next
+    }
+
+    // MARK: Derin bağlantı (bekci://olay/<id>, bekci://izleyici/<id>, bekci://sunucu/<id>)
+
+    @discardableResult
+    func open(url: URL) -> Bool {
+        guard phase == .signedIn, let link = DeepLink(url: url) else { return false }
+        switch link {
+        case .incident(let id):
+            tab = .incidents
+            openIncidentId = id
+        case .monitor(let id):
+            // İzleyici ayrıntısı sonraki işte; açık olayı varsa olaya, yoksa listeye.
+            let open = monitors.first { $0.id == id }?.openIncidentId
+                ?? home?.problemMonitors.first { $0.id == id }?.openIncidentId
+            if let open {
+                tab = .incidents
+                openIncidentId = open
+            } else {
+                tab = .monitors
+            }
+        case .server(let id):
+            tab = .servers
+            openServerId = id
+        }
+        return true
     }
 
     // MARK: Eylemler

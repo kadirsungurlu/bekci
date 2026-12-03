@@ -3,9 +3,14 @@ import SwiftUI
 struct AccountView: View {
     @Environment(AppState.self) private var state
     @State private var confirm = false
+    /// Daha fazla sekmesinin içinde gösterilirken kendi NavigationStack'i olmaz.
+    var embedded = false
 
     var body: some View {
-        NavigationStack {
+        if embedded { content } else { NavigationStack { content } }
+    }
+
+    private var content: some View {
             List {
                 if let a = state.account {
                     Section {
@@ -31,7 +36,6 @@ struct AccountView: View {
                 Button(L("account.signOut"), role: .destructive) { Task { await state.signOut() } }
                 Button(L("common.cancel"), role: .cancel) {}
             }
-        }
     }
 
     private func roleName(_ a: Account) -> String {

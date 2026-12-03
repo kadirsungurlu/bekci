@@ -15,6 +15,10 @@ enum BekciError: Error, Equatable {
 /// Uygulamanın panelden ihtiyaç duyduğu her şey. Gerçek panel (BekciClient) ve örnek panel (DemoAPI) uygular.
 protocol PanelAPI {
     func home() async throws -> Home
+    /// GET /api/mobile/info (özellik algılama). Eski panelde features boş gelir.
+    func panelInfo() async throws -> PanelInfo
+    /// GET /api/mobile/more; yalnız features.mobile_more açıksa çağrılır.
+    func more() async throws -> MoreInfo
     func incidents(limit: Int) async throws -> [Incident]
     func incidentDetail(id: Int) async throws -> IncidentDetail
     func ack(incidentId: Int) async throws
@@ -177,6 +181,10 @@ struct BekciClient: PanelAPI {
     // MARK: PanelAPI
 
     func home() async throws -> Home { try await get("/api/mobile/home") }
+
+    func panelInfo() async throws -> PanelInfo { try await info() }
+
+    func more() async throws -> MoreInfo { try await get("/api/mobile/more") }
 
     func incidents(limit: Int) async throws -> [Incident] { try await get("/api/incidents?limit=\(limit)") }
 

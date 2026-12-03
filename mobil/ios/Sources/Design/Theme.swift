@@ -32,6 +32,11 @@ enum Theme {
     static let quiet = Color(uiColor: .tertiarySystemFill)
     static let background = Color(uiColor: .systemGroupedBackground)
     static let surface = Color(uiColor: .secondarySystemGroupedBackground)
+    /// Grafik çizgisi: mürekkep .72 (MOBIL-TASARIM-2 6.1), dolgu .055.
+    static let line = ink.opacity(0.72)
+    static let lineFill = ink.opacity(0.055)
+    /// Grafik izi (boş dilim, ölçek zemini).
+    static let track = Color.dynamic(light: 0xE3E5E9, dark: 0x2C2C2E)
 }
 
 enum Tone {

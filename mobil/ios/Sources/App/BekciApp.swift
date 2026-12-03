@@ -52,6 +52,12 @@ struct MainTabs: View {
             StatusView()
                 .tabItem { Label(L("tab.status"), systemImage: "waveform.path.ecg") }
                 .tag(AppState.Tab.status)
+            NavigationStack {
+                AllMonitorsView()
+                    .navigationDestination(for: Int.self) { IncidentDetailView(incidentId: $0) }
+            }
+                .tabItem { Label(L("tab.monitors"), systemImage: "list.bullet") }
+                .tag(AppState.Tab.monitors)
             IncidentsView()
                 .tabItem { Label(L("tab.incidents"), systemImage: "exclamationmark.bubble") }
                 .badge(state.incidents.filter { $0.isOpen && !$0.isAcked }.count)
@@ -59,10 +65,11 @@ struct MainTabs: View {
             ServersView()
                 .tabItem { Label(L("tab.servers"), systemImage: "server.rack") }
                 .tag(AppState.Tab.servers)
-            AccountView()
-                .tabItem { Label(L("tab.account"), systemImage: "person.crop.circle") }
-                .tag(AppState.Tab.account)
+            MoreView()
+                .tabItem { Label(L("tab.more"), systemImage: "ellipsis.circle") }
+                .tag(AppState.Tab.more)
         }
         .tint(Theme.ink)
+        .onOpenURL { _ = state.open(url: $0) }
     }
 }

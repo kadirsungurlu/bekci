@@ -33,6 +33,9 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: app.kadir.bekci
+            CFBundleURLSchemes: [bekci]
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
     entitlements:

@@ -2,9 +2,10 @@ import SwiftUI
 
 struct ServersView: View {
     @Environment(AppState.self) private var state
+    @State private var path: [Int] = []
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if state.servers.isEmpty {
                     VStack(spacing: 10) {
@@ -26,6 +27,11 @@ struct ServersView: View {
             .refreshable { await state.refresh() }
             .navigationTitle(L("tab.servers"))
             .navigationDestination(for: Int.self) { id in ServerDetailView(serverId: id) }
+        }
+        .onChange(of: state.openServerId, initial: true) { _, id in
+            guard let id else { return }
+            path = [id]
+            state.openServerId = nil
         }
     }
 
