@@ -156,6 +156,7 @@ final class AppState {
         if let acc = account, !acc.demo, let api {
             try? await api.revokeDevice(id: acc.deviceId)
         }
+        await LiveActivityManager.shared.signOut()
         clearLocal()
     }
 
@@ -214,6 +215,10 @@ final class AppState {
             // Özellikler oturumda bir kez sorulur; eski panel bilmiyorsa boş sayılır.
             if features == nil {
                 features = (try? await api.panelInfo())?.features ?? PanelInfo.Features()
+            }
+            // Canlı Etkinlik (545): açık olaylarla eşitle, belirteçleri panele gönder.
+            if account?.demo != true {
+                await LiveActivityManager.shared.sync(incidents: incidents, now: now)
             }
             if features?.mobileMore == true {
                 more = try? await api.more()

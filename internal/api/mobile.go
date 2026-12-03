@@ -78,6 +78,8 @@ func (s *Server) mobileInfo(w http.ResponseWriter, r *http.Request) {
 			"home": true, "quick_maintenance": true, "push": pushMode != "",
 			"mobile_manage": s.mobileManageSetting(r.Context()), "confirm_sig": true,
 			"home_v2": true, "mobile_more": true,
+			// 545: POST /api/mobile/push type activity|activity_start (eski panel türü bilmez, belirteci bildirim belirteci sanar).
+			"live_activity": pushMode != "",
 		},
 	})
 }

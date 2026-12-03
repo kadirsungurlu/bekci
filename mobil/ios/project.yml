@@ -39,6 +39,7 @@ targets:
             CFBundleURLSchemes: [bekci]
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+        NSSupportsLiveActivities: true
     entitlements:
       path: Resources/Bekci.entitlements
       properties:
@@ -85,6 +86,7 @@ targets:
       - path: Sources/Core/Keychain.swift
       - path: Sources/Core/SharedStore.swift
       - path: Sources/Core/StatusSentence.swift
+      - path: Sources/Core/IncidentActivity.swift
       - path: Sources/Design/Theme.swift
       - path: Sources/Design/Charts.swift
       - path: Resources/Localizable.xcstrings

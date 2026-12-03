@@ -22,6 +22,7 @@ struct WidgetGallery: View {
                     tile(.data(calm), .systemMedium, width: 350)
                     lock(problem)
                     lock(calm)
+                    activities
                     HStack(spacing: 10) {
                         tile(.signedOut, .systemSmall, width: 170)
                         tile(.empty, .systemSmall, width: 170)
@@ -34,6 +35,24 @@ struct WidgetGallery: View {
         .task {
             calm = try? await WidgetSnapshot(home: DemoAPI(scenario: .calm).home())
             problem = try? await WidgetSnapshot(home: DemoAPI(scenario: .problem).home())
+        }
+    }
+
+    /// Canlı Etkinlik kilit ekranı görünümü (545): sürüyor, onaylandı, düzeldi.
+    private var activities: some View {
+        let t = now - 18 * 60
+        let attrs = IncidentActivityAttributes(incidentID: 1, title: "api.ornek.com", kind: "monitor")
+        let states: [IncidentActivityAttributes.ContentState] = [
+            .init(status: "open", started: t),
+            .init(status: "acked", started: t, by: "kadir"),
+            .init(status: "resolved", started: t, ended: now),
+        ]
+        return VStack(spacing: 8) {
+            ForEach(states, id: \.self) { st in
+                ActivityLockView(attributes: attrs, state: st)
+                    .frame(width: 350)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            }
         }
     }
 

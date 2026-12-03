@@ -28,6 +28,8 @@ struct PanelInfo: Decodable, Equatable {
         var mobileManage: Bool?
         /// X-Bekci-Onay imzası (Face ID onayı).
         var confirmSig: Bool?
+        /// POST /api/mobile/push type activity|activity_start (545, Canlı Etkinlik belirteçleri).
+        var liveActivity: Bool?
     }
     var app: String
     var version: String

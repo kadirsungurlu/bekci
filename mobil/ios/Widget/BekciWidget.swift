@@ -8,6 +8,7 @@ import WidgetKit
 struct BekciWidgets: WidgetBundle {
     var body: some Widget {
         WatchWidget()
+        IncidentLiveActivity()
     }
 }
 

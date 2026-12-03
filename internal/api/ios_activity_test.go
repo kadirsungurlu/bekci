@@ -43,6 +43,13 @@ func TestIOSLiveActivity(t *testing.T) {
 	tok := mobileTokenFor(t, admin, "tr")
 	alertTok, startTok, actTok := fmt.Sprintf("%064x", 1), fmt.Sprintf("%064x", 2), fmt.Sprintf("%064x", 3)
 
+	var info struct {
+		Features map[string]bool `json:"features"`
+	}
+	admin.mustDo("GET", "/api/mobile/info", nil, &info, 200)
+	if !info.Features["live_activity"] {
+		t.Fatalf("live_activity özelliği yok: %+v", info.Features)
+	}
 	if st, b := admin.mobile("POST", "/api/mobile/push", tok, map[string]any{"token": alertTok, "env": "sandbox"}); st != 200 {
 		t.Fatalf("push kaydı: %d %s", st, b)
 	}

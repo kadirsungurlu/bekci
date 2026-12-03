@@ -372,6 +372,7 @@ final class DemoAPI: PanelAPI {
 
     func endMaintenance(id: Int) async throws { maintenanceStore.removeAll { $0.id == id } }
     func registerPush(token: String, env: String, locale: String) async throws {}
+    func registerActivity(token: String, env: String, type: String, incidentId: Int?) async throws {}
     func revokeDevice(id: Int) async throws {}
 
     // Erişim düzeyi ve Face ID onayı (520/521): örnek cihazlar, eylemler cihazda kalır.

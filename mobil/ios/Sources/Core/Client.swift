@@ -62,6 +62,8 @@ protocol PanelAPI {
     func quickMaintenance(minutes: Int, title: String) async throws
     func endMaintenance(id: Int) async throws
     func registerPush(token: String, env: String, locale: String) async throws
+    /// Canlı Etkinlik belirteci (545): type "activity_start" (incidentId nil) ya da "activity".
+    func registerActivity(token: String, env: String, type: String, incidentId: Int?) async throws
     func revokeDevice(id: Int) async throws
     /// GET /api/mobile/devices (features.mobile_manage).
     func mobileDevices() async throws -> [MobileDeviceItem]
@@ -319,6 +321,17 @@ struct BekciClient: PanelAPI {
 
     func registerPush(token: String, env: String, locale: String) async throws {
         _ = try await request("POST", "/api/mobile/push", body: ["token": token, "env": env, "locale": locale])
+    }
+
+    func registerActivity(token: String, env: String, type: String, incidentId: Int?) async throws {
+        struct Body: Encodable {
+            var token: String
+            var env: String
+            var type: String
+            var incidentId: Int?
+            enum CodingKeys: String, CodingKey { case token, env, type, incidentId = "incident_id" }
+        }
+        _ = try await request("POST", "/api/mobile/push", body: Body(token: token, env: env, type: type, incidentId: incidentId))
     }
 
     func revokeDevice(id: Int) async throws {
