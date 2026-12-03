@@ -2,6 +2,7 @@ import SwiftUI
 
 struct IncidentsView: View {
     @Environment(AppState.self) private var state
+    @State private var path: [Int] = []
 
     private var groups: [(title: String, items: [Incident])] {
         var order: [String] = []
@@ -15,7 +16,7 @@ struct IncidentsView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if state.incidents.isEmpty {
                     VStack(spacing: 10) {
@@ -43,6 +44,12 @@ struct IncidentsView: View {
             .refreshable { await state.refresh() }
             .navigationTitle(L("tab.incidents"))
             .navigationDestination(for: Int.self) { id in IncidentDetailView(incidentId: id) }
+        }
+        // Bildirime dokunulunca olay ayrıntısı (PushManager).
+        .onChange(of: state.openIncidentId, initial: true) { _, id in
+            guard let id else { return }
+            path = [id]
+            state.openIncidentId = nil
         }
     }
 

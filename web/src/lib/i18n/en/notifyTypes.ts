@@ -257,6 +257,13 @@ export default {
       users: { label: 'Users', help: 'Comma-separated usernames. Leave empty to notify everyone who registered a device.' },
     },
   },
+  ios: {
+    label: 'iOS app',
+    help: 'Sends push notifications to devices that turned on notifications in the Bekci iOS app. Problem notifications offer Acknowledge and Snooze 1 hour on the lock screen. The panel needs an APNs key (APNS_KEY_FILE) or a push relay (RELAY_URL); customer accounts only receive notifications for monitors they can see.',
+    fields: {
+      users: { label: 'Users', help: 'Comma-separated usernames. Leave empty to notify everyone who turned on notifications in the app.' },
+    },
+  },
   apprise: {
     help: 'Sends to 100+ services through your own Apprise API server.',
     fields: {

@@ -31,6 +31,8 @@ final class AppState {
     var account: Account?
     var tab: Tab = .status
     var sessionNotice: String?
+    /// Bildirimden açılacak olay (IncidentsView gezinir, sonra sıfırlar).
+    var openIncidentId: Int?
 
     var home: Home?
     var servers: [ServerItem] = []
@@ -68,6 +70,7 @@ final class AppState {
                 account = acc
                 api = BekciClient(baseURL: url, token: token)
                 phase = .signedIn
+                Task { await PushManager.shared.refreshIfAuthorized() }
                 await refresh()
                 return
             }
@@ -99,6 +102,9 @@ final class AppState {
         reset()
         phase = .signedIn
         Task { await refresh() }
+        if info.features?.push == true {
+            Task { await PushManager.shared.requestAndRegister() }
+        }
     }
 
     /// Çıkış: cihaz belirteci panelde iptal edilir, sonra yerel veri silinir.
@@ -212,9 +218,7 @@ final class AppState {
         return try? await api.server(id: id)
     }
 
-    // MARK: Push (panel tarafı bildirim kanalı gelene kadar kapalı)
-
-    static let pushPromptEnabled = false
+    // MARK: Push (panel: iOS bildirim kanalı, docs/PUSH-ROLE.md)
 
     func registerPush(deviceToken: Data) async {
         guard let api, let acc = account, !acc.demo else { return }
@@ -229,6 +233,11 @@ final class AppState {
 }
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        MainActor.assumeIsolated { PushManager.shared.configure() }
+        return true
+    }
+
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         Task { @MainActor in await AppState.shared.registerPush(deviceToken: deviceToken) }
     }

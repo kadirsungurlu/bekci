@@ -927,7 +927,8 @@ export type NotificationType =
   | "bark"
   | "line"
   | "apprise"
-  | "webpush";
+  | "webpush"
+  | "ios";
 
 /** Web Push cihazı (kullanıcının kendi aboneliği). */
 export interface PushDevice {

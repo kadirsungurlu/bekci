@@ -260,6 +260,13 @@ export default {
       users: { label: 'Kullanıcılar', help: 'Virgülle ayrılmış kullanıcı adları. Boş bırakılırsa cihaz kaydetmiş herkese gider.' },
     },
   },
+  ios: {
+    label: 'iOS uygulaması',
+    help: 'Bekci iOS uygulamasında bildirimleri açmış cihazlara anlık bildirim gönderir. Sorun bildirimlerinde kilit ekranından Onayla ve 1 saat ertele seçilebilir. Panelde APNs anahtarı (APNS_KEY_FILE) ya da push rölesi (RELAY_URL) ayarlı olmalı; müşteri hesapları yalnızca görebildikleri monitörlerin bildirimini alır.',
+    fields: {
+      users: { label: 'Kullanıcılar', help: 'Virgülle ayrılmış kullanıcı adları. Boş bırakılırsa uygulamada bildirim açmış herkese gider.' },
+    },
+  },
   apprise: {
     help: 'Kendi Apprise API sunucunuz üzerinden 100’den fazla servise gönderir.',
     fields: {
