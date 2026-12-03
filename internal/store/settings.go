@@ -50,6 +50,8 @@ type AppSettings struct {
 	// UpdateCheck panel yeni Bekci sürümünü denetlesin mi (kapalıyken dışarıya
 	// hiç istek gitmez). nil (eski kayıt) açık sayılır.
 	UpdateCheck *bool `json:"update_check"`
+	// MobileManage mobil cihazlarda yönetim düzeyine izin (nil = açık).
+	MobileManage *bool `json:"mobile_manage"`
 	// LocalLocationName ana sunucunun (panelin kendi kontrolü) konum adı:
 	// konum kartı, olay kaydı ve bildirimlerde görünür. Boş: varsayılan
 	// ("Ana sunucu", arayüz ve bildirim diline çevrilir).
@@ -99,6 +101,10 @@ func (a AppSettings) AuditKeep() int { return orDefault(a.RetentionAuditDays, De
 
 // AgentAutoUpdateOn ajanlar otomatik güncellensin mi (varsayılan açık).
 func (a AppSettings) AgentAutoUpdateOn() bool { return a.AgentAutoUpdate == nil || *a.AgentAutoUpdate }
+
+// MobileManageOn mobil cihazlara yönetim düzeyi verilebilir mi (varsayılan açık).
+// Kapalıyken bütün cihazlar en çok müdahale düzeyinde çalışır.
+func (a AppSettings) MobileManageOn() bool { return a.MobileManage == nil || *a.MobileManage }
 
 func (a AppSettings) UpdateCheckOn() bool { return a.UpdateCheck == nil || *a.UpdateCheck }
 

@@ -28,38 +28,55 @@ CREATE INDEX mobile_devices_user ON mobile_devices(user_id);
 `)
 }
 
+// 58: cihaz erişim düzeyi ve onay anahtarı (MOBIL-TASARIM-2 4.1, 4.4).
+// manage = 1: yönetim düzeyi (AppSettings.MobileManage açıksa etkin). Var olan
+// cihazlar 0'da kalır (müdahale; rolü viewer olan belirteç yalnız izler).
+// confirm_key: Secure Enclave açık anahtarı (SPKI base64); doğrulaması 521'de.
+func init() {
+	RegisterMigration(58, `
+ALTER TABLE mobile_devices ADD COLUMN manage INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE mobile_devices ADD COLUMN confirm_key TEXT NOT NULL DEFAULT '';
+ALTER TABLE mobile_devices ADD COLUMN confirm_key_at INTEGER NOT NULL DEFAULT 0;
+`)
+}
+
 // ScopeMobile cihaz belirteci kapsamı: okuma izin listesi + yalnız mobil
 // uygulamanın ihtiyacı olan yazmalar (api/mobile_scope.go).
 const ScopeMobile = "mobile"
 
 // MobileDevice bir kullanıcının mobil cihazı (geçerli belirteciyle birlikte).
 type MobileDevice struct {
-	ID         int64  `json:"id"`
-	UserID     int64  `json:"user_id"`
-	Username   string `json:"username"`
-	KeyID      int64  `json:"-"`
-	Name       string `json:"name"`
-	Platform   string `json:"platform"`
-	AppVersion string `json:"app_version"`
-	Locale     string `json:"locale"`
-	Role       string `json:"role"`     // belirtecin rolü; viewer = yalnız izleme
-	PushEnv    string `json:"push_env"` // sandbox | production | ""
-	PushToken  string `json:"-"`        // APNs belirteci (yanıtta yok)
-	Push       bool   `json:"push"`     // push belirteci kayıtlı mı
-	CreatedAt  int64  `json:"created_at"`
-	LastUsedAt int64  `json:"last_used_at"`
-	ExpiresAt  int64  `json:"expires_at"`
-	RevokedAt  int64  `json:"revoked_at"`
+	ID           int64  `json:"id"`
+	UserID       int64  `json:"user_id"`
+	Username     string `json:"username"`
+	KeyID        int64  `json:"-"`
+	Name         string `json:"name"`
+	Platform     string `json:"platform"`
+	AppVersion   string `json:"app_version"`
+	Locale       string `json:"locale"`
+	Role         string `json:"role"`           // belirtecin rolü; viewer = yalnız izleme
+	PushEnv      string `json:"push_env"`       // sandbox | production | ""
+	PushToken    string `json:"-"`              // APNs belirteci (yanıtta yok)
+	Push         bool   `json:"push"`           // push belirteci kayıtlı mı
+	Manage       bool   `json:"manage"`         // yönetim izni (cihazda kayıtlı; panel anahtarı ayrı)
+	ConfirmKey   string `json:"-"`              // onay açık anahtarı (SPKI base64)
+	ConfirmKeyAt int64  `json:"confirm_key_at"` // anahtarın kaydedildiği an; 0 = yok
+	CreatedAt    int64  `json:"created_at"`
+	LastUsedAt   int64  `json:"last_used_at"`
+	ExpiresAt    int64  `json:"expires_at"`
+	RevokedAt    int64  `json:"revoked_at"`
 }
 
 const mobileCols = `d.id, d.user_id, u.username, d.key_id, d.name, d.platform, d.app_version, d.locale,
-	k.role, d.push_env, d.push_token, d.created_at, k.last_used_at, k.expires_at, k.revoked_at`
+	k.role, d.push_env, d.push_token, d.manage, d.confirm_key, d.confirm_key_at, d.created_at, k.last_used_at, k.expires_at, k.revoked_at`
 
 func scanMobile(sc scanner) (MobileDevice, error) {
 	var d MobileDevice
 	var used, exp, rev sql.NullInt64
+	var manage int
 	err := sc.Scan(&d.ID, &d.UserID, &d.Username, &d.KeyID, &d.Name, &d.Platform, &d.AppVersion, &d.Locale,
-		&d.Role, &d.PushEnv, &d.PushToken, &d.CreatedAt, &used, &exp, &rev)
+		&d.Role, &d.PushEnv, &d.PushToken, &manage, &d.ConfirmKey, &d.ConfirmKeyAt, &d.CreatedAt, &used, &exp, &rev)
+	d.Manage = manage != 0
 	d.LastUsedAt, d.ExpiresAt, d.RevokedAt = used.Int64, exp.Int64, rev.Int64
 	d.Push = d.PushToken != ""
 	return d, err
@@ -79,9 +96,10 @@ func (s *Store) CreateMobileDevice(ctx context.Context, k *APIKey, d *MobileDevi
 		}
 		d.KeyID, d.UserID = k.ID, k.UserID
 		return tx.QueryRowContext(ctx, `
-			INSERT INTO mobile_devices (user_id, key_id, name, platform, app_version, locale, created_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`,
-			d.UserID, d.KeyID, d.Name, d.Platform, d.AppVersion, d.Locale, d.CreatedAt).Scan(&d.ID)
+			INSERT INTO mobile_devices (user_id, key_id, name, platform, app_version, locale, manage, confirm_key, confirm_key_at, created_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+			d.UserID, d.KeyID, d.Name, d.Platform, d.AppVersion, d.Locale, boolInt(d.Manage), d.ConfirmKey, d.ConfirmKeyAt,
+			d.CreatedAt).Scan(&d.ID)
 	})
 }
 
@@ -162,4 +180,30 @@ func (s *Store) RevokeUserMobileDevices(ctx context.Context, userID, now int64) 
 		UPDATE api_keys SET revoked_at = ? WHERE user_id = ? AND scope = ? AND revoked_at IS NULL`,
 		now, userID, ScopeMobile)
 	return err
+}
+
+// SetMobileManage cihazın yönetim iznini açar/kapatır. Açarken belirtecin rolü
+// sahibinin güncel rolüne çekilir (yalnız izle cihazı da yönetebilsin); kapatma
+// rolü değiştirmez.
+func (s *Store) SetMobileManage(ctx context.Context, d MobileDevice, on bool, ownerRole string) error {
+	return s.tx(ctx, func(tx *Tx) error {
+		if _, err := tx.ExecContext(ctx, "UPDATE mobile_devices SET manage = ? WHERE id = ?", boolInt(on), d.ID); err != nil {
+			return err
+		}
+		if !on || ownerRole == "" {
+			return nil
+		}
+		_, err := tx.ExecContext(ctx, "UPDATE api_keys SET role = ? WHERE id = ?", ownerRole, d.KeyID)
+		return err
+	})
+}
+
+// MobileManageByKey belirtecin cihazında yönetim izni kayıtlı mı (kapsam denetimi).
+func (s *Store) MobileManageByKey(ctx context.Context, keyID int64) (bool, error) {
+	var m int
+	err := s.db.QueryRowContext(ctx, "SELECT manage FROM mobile_devices WHERE key_id = ?", keyID).Scan(&m)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	return m != 0, err
 }

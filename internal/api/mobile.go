@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/url"
@@ -37,6 +38,8 @@ func init() {
 		mux.HandleFunc("POST /api/mobile/login/2fa", s.mobileLogin2FA)
 		mux.Handle("GET /api/mobile/devices", s.auth(s.listMobileDevices))
 		mux.Handle("DELETE /api/mobile/devices/{id}", s.auth(s.revokeMobileDevice))
+		mux.Handle("POST /api/mobile/devices/current/manage", s.auth(s.mobileCurrentManage))
+		mux.Handle("PUT /api/mobile/devices/{id}/manage", s.auth(s.mobileDeviceManage))
 		mux.Handle("GET /api/mobile/home", s.auth(s.mobileHome))
 		mux.Handle("POST /api/mobile/maintenance", s.editor(s.mobileQuickMaintenance))
 		mux.Handle("POST /api/mobile/push", s.auth(s.mobilePushSet))
@@ -69,6 +72,7 @@ func (s *Server) mobileInfo(w http.ResponseWriter, r *http.Request) {
 		"features": map[string]bool{
 			"two_factor": true, "oidc": oidc.Enabled, "oidc_mobile": false,
 			"home": true, "quick_maintenance": true, "push": false,
+			"mobile_manage": s.mobileManageSetting(r.Context()),
 		},
 	})
 }
@@ -78,7 +82,11 @@ type mobileDeviceIn struct {
 	Platform   string `json:"platform"`
 	AppVersion string `json:"app_version"`
 	Locale     string `json:"locale"`
-	ReadOnly   bool   `json:"read_only"` // yalnız izle: rol izleyiciye indirilir
+	ReadOnly   bool   `json:"read_only"` // yalnız izle: rol izleyiciye indirilir (eski uygulama)
+	// Access watch | respond | manage; boşsa read_only'ye göre watch/respond.
+	Access string `json:"access"`
+	// ConfirmKey Secure Enclave açık anahtarı (SPKI base64); şimdilik yalnız saklanır (521).
+	ConfirmKey string `json:"confirm_key"`
 }
 
 func (in *mobileDeviceIn) normalize() string {
@@ -96,6 +104,18 @@ func (in *mobileDeviceIn) normalize() string {
 		return "Platform ios veya android olmalı"
 	case len(in.AppVersion) > 32 || len(in.Locale) > 16:
 		return "Uygulama sürümü veya dil çok uzun"
+	case len(in.ConfirmKey) > 512 || !base64Chars(in.ConfirmKey):
+		return "Onay anahtarı geçersiz"
+	}
+	switch in.Access {
+	case "":
+		in.Access = mobileRespond
+		if in.ReadOnly {
+			in.Access = mobileWatch
+		}
+	case mobileWatch, mobileRespond, mobileManage:
+	default:
+		return "Erişim düzeyi watch, respond veya manage olmalı"
 	}
 	return ""
 }
@@ -176,7 +196,7 @@ func (s *Server) issueMobileToken(w http.ResponseWriter, r *http.Request, u stor
 		return
 	}
 	role := u.Role
-	if in.ReadOnly {
+	if in.Access == mobileWatch {
 		role = store.RoleViewer
 	}
 	secret := newKeySecret(mobileKeyPrefix)
@@ -185,23 +205,31 @@ func (s *Server) issueMobileToken(w http.ResponseWriter, r *http.Request, u stor
 		UserID: u.ID, Name: "Mobil: " + in.DeviceName, Prefix: secret[:apiKeyShownLen], Role: role,
 		Scope: store.ScopeMobile, CreatedAt: now, Hash: hashToken(secret),
 	}
-	d := store.MobileDevice{Name: in.DeviceName, Platform: in.Platform, AppVersion: in.AppVersion, Locale: in.Locale, CreatedAt: now}
+	d := store.MobileDevice{Name: in.DeviceName, Platform: in.Platform, AppVersion: in.AppVersion, Locale: in.Locale,
+		Manage: in.Access == mobileManage, ConfirmKey: in.ConfirmKey, CreatedAt: now}
+	if d.ConfirmKey != "" {
+		d.ConfirmKeyAt = now
+	}
 	if err := s.store.CreateMobileDevice(r.Context(), &k, &d); err != nil {
 		s.dbError(w, err)
 		return
 	}
 	s.store.TouchLastLogin(r.Context(), u.ID)
 	detail := in.Platform
-	if in.ReadOnly {
+	switch in.Access {
+	case mobileWatch:
 		detail += ", salt okunur"
+	case mobileManage:
+		detail += ", yönetim"
 	}
 	if via != "" {
 		detail += ", " + via
 	}
 	s.audit(r, u, "mobile_device.login", "mobile_device", d.ID, d.Name, detail)
 	d, _ = s.store.GetMobileDevice(r.Context(), d.ID)
+	dv := s.viewMobile(r.Context(), d, true)
 	writeJSON(w, http.StatusOK, map[string]any{
-		"token": secret, "device": mobileDeviceView{MobileDevice: d, Current: true},
+		"token": secret, "device": dv, "access": dv.Access,
 		"user": viewOf(u), "role": role, "read_only": role == store.RoleViewer && u.Role != store.RoleViewer,
 		"version": s.version,
 	})
@@ -209,7 +237,21 @@ func (s *Server) issueMobileToken(w http.ResponseWriter, r *http.Request, u stor
 
 type mobileDeviceView struct {
 	store.MobileDevice
-	Current bool `json:"current"` // isteği yapan cihaz
+	Current bool   `json:"current"` // isteği yapan cihaz
+	Access  string `json:"access"`  // etkin düzey: watch | respond | manage
+}
+
+func (s *Server) viewMobile(ctx context.Context, d store.MobileDevice, current bool) mobileDeviceView {
+	return mobileDeviceView{MobileDevice: d, Current: current, Access: mobileAccess(d, s.mobileManageSetting(ctx))}
+}
+
+func base64Chars(v string) bool {
+	for _, c := range v {
+		if !(c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '+' || c == '/' || c == '=') {
+			return false
+		}
+	}
+	return true
 }
 
 // currentMobileDevice isteğin cihaz belirteci varsa cihazı döner.
@@ -243,9 +285,10 @@ func (s *Server) listMobileDevices(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cur, _ := s.currentMobileDevice(r)
+	panelOn := s.mobileManageSetting(r.Context())
 	out := make([]mobileDeviceView, len(list))
 	for i, d := range list {
-		out[i] = mobileDeviceView{MobileDevice: d, Current: cur.ID != 0 && d.ID == cur.ID}
+		out[i] = mobileDeviceView{MobileDevice: d, Current: cur.ID != 0 && d.ID == cur.ID, Access: mobileAccess(d, panelOn)}
 	}
 	writeJSON(w, http.StatusOK, out)
 }
@@ -505,4 +548,109 @@ func (s *Server) mobileHome(w http.ResponseWriter, r *http.Request) {
 		"problem_monitors": problems, "problem_monitors_more": moreMonitors,
 		"problem_servers": badServers, "maintenance": maint,
 	})
+}
+
+// POST /api/mobile/devices/current/manage {on, password}: isteği yapan cihazın
+// yönetim izni. Açmak parola ister (ve panel anahtarı açık olmalı); kapatmak
+// onaysızdır. Yalnız mobil belirteçle.
+func (s *Server) mobileCurrentManage(w http.ResponseWriter, r *http.Request) {
+	d, ok := s.currentMobileDevice(r)
+	if !ok {
+		writeError(w, http.StatusBadRequest, "Bu uç yalnız mobil cihaz belirteciyle kullanılır")
+		return
+	}
+	var in struct {
+		On       bool   `json:"on"`
+		Password string `json:"password"`
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+	u := userFrom(r)
+	if in.On {
+		if !s.mobileManageSetting(r.Context()) {
+			writeJSON(w, http.StatusForbidden, map[string]string{
+				"error": "Mobil yönetim bu panelde kapalı", "code": "mobile_manage_off",
+			})
+			return
+		}
+		owner, err := s.store.UserByID(r.Context(), u.ID)
+		if err != nil {
+			s.dbError(w, err)
+			return
+		}
+		if owner.OIDC && owner.PasswordHash == "" {
+			writeError(w, http.StatusBadRequest, "Parolası olmayan hesapta yönetim izni panelden açılır")
+			return
+		}
+		if !s.checkPassword(w, r, owner, in.Password) {
+			return
+		}
+	}
+	s.setMobileManage(w, r, d, in.On)
+}
+
+// PUT /api/mobile/devices/{id}/manage {on}: yönetici her cihazı, sahibi kendi
+// cihazını (yalnız web oturumuyla) açıp kapatabilir. Başkasınınki sahibine 404.
+func (s *Server) mobileDeviceManage(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	var in struct {
+		On bool `json:"on"`
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+	u := userFrom(r)
+	d, err := s.store.GetMobileDevice(r.Context(), id)
+	if err == nil && (d.RevokedAt != 0 || (d.UserID != u.ID && u.Role != store.RoleAdmin)) {
+		err = store.ErrNotFound
+	}
+	if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	if u.Role != store.RoleAdmin && u.APIKeyName != "" {
+		writeError(w, http.StatusForbidden, "Bu işlem için yetkiniz yok")
+		return
+	}
+	if in.On && !s.mobileManageSetting(r.Context()) {
+		writeJSON(w, http.StatusForbidden, map[string]string{
+			"error": "Mobil yönetim bu panelde kapalı", "code": "mobile_manage_off",
+		})
+		return
+	}
+	s.setMobileManage(w, r, d, in.On)
+}
+
+func (s *Server) setMobileManage(w http.ResponseWriter, r *http.Request, d store.MobileDevice, on bool) {
+	ownerRole := ""
+	if on {
+		owner, err := s.store.UserByID(r.Context(), d.UserID)
+		if err != nil {
+			s.dbError(w, err)
+			return
+		}
+		ownerRole = owner.Role
+	}
+	if err := s.store.SetMobileManage(r.Context(), d, on, ownerRole); err != nil {
+		s.dbError(w, err)
+		return
+	}
+	if d.Manage != on {
+		action := "mobile_device.manage_off"
+		if on {
+			action = "mobile_device.manage_on"
+		}
+		s.audit(r, store.User{}, action, "mobile_device", d.ID, d.Name, d.Username)
+	}
+	d, err := s.store.GetMobileDevice(r.Context(), d.ID)
+	if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	cur, _ := s.currentMobileDevice(r)
+	writeJSON(w, http.StatusOK, s.viewMobile(r.Context(), d, cur.ID == d.ID))
 }

@@ -56,6 +56,8 @@ type User struct {
 	// APIKeyName istek bir API anahtarıyla yetkilendirildiyse anahtarın adı
 	// (yalnızca istek süresince; işlem kaydına yazılır). Saklanmaz.
 	APIKeyName string `json:"-"`
+	// APIKeyMobile anahtar bir mobil cihaz belirteci (işlem kaydı "Mobil cihaz: <ad>").
+	APIKeyMobile bool `json:"-"`
 }
 
 // Restricted kullanıcı sadece kendisine atanmış monitörleri mi görür?

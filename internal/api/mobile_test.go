@@ -19,26 +19,27 @@ func TestMobileScopeAllows(t *testing.T) {
 		{"DELETE", "/api/incidents/4/snooze"}, {"POST", "/api/maintenance/2/pause"}, {"POST", "/api/maintenance/2/resume"},
 		{"POST", "/api/maintenance/2/end"}, {"POST", "/api/mobile/maintenance"}, {"POST", "/api/mobile/push"},
 		{"DELETE", "/api/mobile/push"}, {"DELETE", "/api/mobile/devices/5"},
+		{"POST", "/api/monitors/3/pause"}, {"POST", "/api/monitors/3/resume"}, {"POST", "/api/mobile/devices/current/manage"},
 	}
 	no := [][2]string{
 		{"GET", "/api/api-keys"}, {"GET", "/api/users"}, {"GET", "/api/settings"}, {"GET", "/api/export"}, {"GET", "/api/audit"},
 		{"GET", "/api/notifications"}, {"GET", "/metrics"}, {"GET", "/api/probes"}, {"GET", "/api/topology"},
-		{"POST", "/api/monitors"}, {"PUT", "/api/monitors/3"}, {"DELETE", "/api/monitors/3"}, {"POST", "/api/monitors/3/pause"},
+		{"POST", "/api/monitors"}, {"PUT", "/api/monitors/3"}, {"DELETE", "/api/monitors/3"}, {"POST", "/api/monitors/3/clone"},
 		{"POST", "/api/maintenance"}, {"PUT", "/api/maintenance/2"}, {"DELETE", "/api/maintenance/2"},
 		{"POST", "/api/incidents"}, {"DELETE", "/api/incidents/4"}, {"POST", "/api/auth/password"}, {"POST", "/api/users"},
 		{"POST", "/api/api-keys"}, {"DELETE", "/api/mobile/devices/x"}, {"POST", "/api/mobile/login"}, {"GET", "/api/maintenance/x"},
 	}
 	for _, c := range yes {
-		if !scopeAllows(store.ScopeMobile, c[0], c[1]) {
+		if !scopeAllows(store.ScopeMobile, false, c[0], c[1]) {
 			t.Errorf("%s %s izinli olmalı", c[0], c[1])
 		}
 	}
 	for _, c := range no {
-		if scopeAllows(store.ScopeMobile, c[0], c[1]) {
+		if scopeAllows(store.ScopeMobile, false, c[0], c[1]) {
 			t.Errorf("%s %s kapalı olmalı", c[0], c[1])
 		}
 	}
-	if scopeAllows("bilinmeyen", "GET", "/api/summary") || !scopeAllows(store.ScopeFull, "DELETE", "/api/users/1") {
+	if scopeAllows("bilinmeyen", true, "GET", "/api/summary") || !scopeAllows(store.ScopeFull, false, "DELETE", "/api/users/1") {
 		t.Error("diğer kapsamlar")
 	}
 }
@@ -129,13 +130,15 @@ func TestMobileLoginFlow(t *testing.T) {
 		}
 	}
 
-	// izinli: home, özet; izin dışı: 403 mobile_scope
+	// izinli: home, özet; yönetim ucu 403 mobile_manage_off, izin dışı 403 mobile_scope
 	if st, data := admin.mobile("GET", "/api/mobile/home", tok, nil); st != 200 {
 		t.Errorf("home: %d %s", st, data)
 	}
-	for _, c := range [][2]string{{"GET", "/api/users"}, {"GET", "/api/settings"}, {"GET", "/api/api-keys"}, {"POST", "/api/monitors"}, {"GET", "/api/audit"}} {
+	for _, c := range [][3]string{{"GET", "/api/users", "mobile_manage_off"}, {"GET", "/api/settings", "mobile_manage_off"},
+		{"GET", "/api/api-keys", "mobile_scope"}, {"POST", "/api/monitors", "mobile_manage_off"}, {"GET", "/api/audit", "mobile_manage_off"},
+		{"PUT", "/api/settings", "mobile_scope"}} {
 		st, data := admin.mobile(c[0], c[1], tok, nil)
-		if st != 403 || !strings.Contains(string(data), "mobile_scope") {
+		if st != 403 || !strings.Contains(string(data), `"`+c[2]+`"`) {
 			t.Errorf("%s %s: %d %s", c[0], c[1], st, data)
 		}
 	}

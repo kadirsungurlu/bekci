@@ -28,7 +28,6 @@ var readScopeExact = map[string]bool{
 	"/api/security/summary": true,
 }
 
-
 // readScopeRe kimlik içeren yollar.
 var readScopeRe = regexp.MustCompile(`^/api/(servers/[0-9]+(/(stats|timeline|events|inventory|incidents|security))?|monitors/[0-9]+(/(series|beats))?|incidents/[0-9]+)$`)
 
@@ -41,19 +40,19 @@ func readScopeAllows(method, path string) bool {
 
 // keyScopeBlocked istek geçerli bir kapsamlı (read | mobile) anahtarla izin
 // listesi dışına mı gidiyor: yanıt 401 yerine 403 olsun, istemci "anahtar
-// yanlış" sanmasın. Yalnız kimlik doğrulama başarısız olunca çalışır; kapsamı
-// ("" = engel yok) döner.
+// yanlış" sanmasın. Yalnız kimlik doğrulama başarısız olunca çalışır; 403 kodunu
+// (read_only_key | mobile_scope | mobile_manage_off; "" = engel yok) döner.
 func (s *Server) keyScopeBlocked(r *http.Request) string {
 	secret, ok := bearerAPIKey(r)
 	if !ok || len(secret) > 100 {
 		return ""
 	}
 	k, err := s.store.APIKeyByHash(r.Context(), hashToken(secret))
-	if err != nil || !k.Usable(s.now().Unix()) || scopeAllows(k.Scope, r.Method, r.URL.Path) {
+	if err != nil || !k.Usable(s.now().Unix()) {
 		return ""
 	}
-	if k.Scope == store.ScopeRead || k.Scope == store.ScopeMobile {
-		return k.Scope
+	if code := s.keyScopeCode(r.Context(), k, r.Method, r.URL.Path); code != "-" {
+		return code
 	}
 	return ""
 }

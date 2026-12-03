@@ -149,14 +149,19 @@ func (s *Server) role(min string, h http.HandlerFunc) http.Handler {
 		u, sess, ok := s.authenticate(r)
 		if !ok {
 			switch s.keyScopeBlocked(r) {
-			case store.ScopeRead:
+			case "read_only_key":
 				writeJSON(w, http.StatusForbidden, map[string]string{
 					"error": "Salt okunur API anahtarı bu uca erişemez", "code": "read_only_key",
 				})
 				return
-			case store.ScopeMobile:
+			case "mobile_scope":
 				writeJSON(w, http.StatusForbidden, map[string]string{
 					"error": "Mobil cihaz belirteci bu uca erişemez", "code": "mobile_scope",
+				})
+				return
+			case "mobile_manage_off":
+				writeJSON(w, http.StatusForbidden, map[string]string{
+					"error": "Bu cihazda yönetim kapalı", "code": "mobile_manage_off",
 				})
 				return
 			}

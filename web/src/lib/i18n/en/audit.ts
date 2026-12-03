@@ -99,6 +99,8 @@ export default {
     mobile_device: {
       login: 'Mobile device sign-in',
       revoke: 'Mobile device revoked',
+      manage_on: 'Mobile device management enabled',
+      manage_off: 'Mobile device management disabled',
     },
     apikey: {
       create: 'API key created',

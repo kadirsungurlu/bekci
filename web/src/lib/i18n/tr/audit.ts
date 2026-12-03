@@ -97,6 +97,8 @@ export default {
     mobile_device: {
       login: 'Mobil cihaz girişi',
       revoke: 'Mobil cihaz iptal edildi',
+      manage_on: 'Mobil cihazda yönetim açıldı',
+      manage_off: 'Mobil cihazda yönetim kapatıldı',
     },
     apikey: {
       create: 'API anahtarı oluşturuldu',

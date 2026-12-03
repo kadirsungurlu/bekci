@@ -62,7 +62,7 @@ components:
     apiKey:
       type: http
       scheme: bearer
-      description: API anahtarı (`upk_…`) ya da mobil cihaz belirteci (`ubm_…`, yalnız /api/mobile/login ile alınır; izinli uçlar sınırlıdır, diğerleri 403 `mobile_scope`). Rol anahtarın rolü ile sahibinin rolünün küçüğüdür.
+      description: API anahtarı (`upk_…`) ya da mobil cihaz belirteci (`ubm_…`, yalnız /api/mobile/login ile alınır; izinli uçlar cihazın erişim düzeyine (watch | respond | manage) bağlıdır; yönetim düzeyi ucu yönetim kapalı cihazda 403 `mobile_manage_off`, izin listesi dışı (panelde kalanlar dahil) 403 `mobile_scope`). Rol anahtarın rolü ile sahibinin rolünün küçüğüdür.
     session:
       type: apiKey
       in: cookie
@@ -1486,30 +1486,44 @@ paths:
   /api/api-keys/{id}:
     delete: { tags: [auth], summary: Anahtarı iptal et, parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/mobile/info:
-    get: { tags: [mobile], summary: "Mobil uygulama için panel bilgisi (kimliksiz; IP başına dakikada 60)", security: [], responses: { "200": { description: "{app, version, panel_id, mobile_api, min_app_api, features{two_factor, oidc, oidc_mobile, home, quick_maintenance, push}}" }, "429": { $ref: "#/components/responses/Error" } } }
+    get: { tags: [mobile], summary: "Mobil uygulama için panel bilgisi (kimliksiz; IP başına dakikada 60)", security: [], responses: { "200": { description: "{app, version, panel_id, mobile_api, min_app_api, features{two_factor, oidc, oidc_mobile, home, quick_maintenance, push, mobile_manage}}; mobile_manage: panel genelinde mobil yönetime izin (Ayarlar > Genel)" }, "429": { $ref: "#/components/responses/Error" } } }
   /api/mobile/login:
     post:
       tags: [mobile]
       summary: Parola ile mobil giriş; cihaz belirteci döner (belirteç bir kez gösterilir)
       description: "2FA açıksa 202 `{two_factor_required, challenge}`; ikinci adım /api/mobile/login/2fa. Hız sınırı web girişiyle ortaktır (429). Parola değişince cihaz belirteçleri iptal olur."
       security: []
-      requestBody: { content: { application/json: { schema: { type: object, required: [username, password], properties: { username: { type: string }, password: { type: string }, device_name: { type: string, maxLength: 100 }, platform: { type: string, enum: [ios, android] }, app_version: { type: string }, locale: { type: string }, read_only: { type: boolean, description: "true: belirteç rolü izleyici (yalnız izleme)" } } } } } }
-      responses: { "200": { description: "{token, device, user, role, read_only, version}" }, "202": { description: "{two_factor_required, challenge}" }, "401": { $ref: "#/components/responses/Error" }, "429": { $ref: "#/components/responses/Error" } }
+      requestBody: { content: { application/json: { schema: { type: object, required: [username, password], properties: { username: { type: string }, password: { type: string }, device_name: { type: string, maxLength: 100 }, platform: { type: string, enum: [ios, android] }, app_version: { type: string }, locale: { type: string }, read_only: { type: boolean, description: "Eski alan: true = access watch" }, access: { type: string, enum: [watch, respond, manage], description: "Erişim düzeyi (varsayılan respond; watch: belirteç rolü izleyici; manage: yönetim izni, panelde mobil yönetim açıksa etkin)" }, confirm_key: { type: string, maxLength: 512, description: "Secure Enclave açık anahtarı (SPKI base64); şimdilik yalnız saklanır" } } } } } }
+      responses: { "200": { description: "{token, device, access, user, role, read_only, version}" }, "202": { description: "{two_factor_required, challenge}" }, "401": { $ref: "#/components/responses/Error" }, "429": { $ref: "#/components/responses/Error" } }
   /api/mobile/login/2fa:
     post:
       tags: [mobile]
       summary: 2FA kodu (TOTP ya da kurtarma kodu) ile girişi tamamla
       security: []
-      requestBody: { content: { application/json: { schema: { type: object, required: [challenge, code], properties: { challenge: { type: string }, code: { type: string }, device_name: { type: string }, platform: { type: string }, app_version: { type: string }, locale: { type: string }, read_only: { type: boolean } } } } } }
+      requestBody: { content: { application/json: { schema: { type: object, required: [challenge, code], properties: { challenge: { type: string }, code: { type: string }, device_name: { type: string }, platform: { type: string }, app_version: { type: string }, locale: { type: string }, read_only: { type: boolean }, access: { type: string, enum: [watch, respond, manage] }, confirm_key: { type: string } } } } } }
       responses: { "200": { description: "{token, device, user, role, read_only, version}" }, "401": { $ref: "#/components/responses/Error" }, "429": { $ref: "#/components/responses/Error" } }
   /api/mobile/devices:
     get:
       tags: [mobile]
       summary: Mobil cihazlar (kendininkiler; yönetici ?all=1 ile hepsini görür)
       parameters: [{ name: all, in: query, schema: { type: integer, enum: [0, 1] } }]
-      responses: { "200": { description: "Liste; mobil belirteçle çağrılırsa isteği yapan cihazda current=true" } }
+      responses: { "200": { description: "Liste; her cihazda access (etkin düzey watch | respond | manage) ve manage (kayıtlı izin); mobil belirteçle çağrılırsa isteği yapan cihazda current=true" } }
   /api/mobile/devices/{id}:
     delete: { tags: [mobile], summary: Mobil cihazı iptal et (sahibi veya yönetici), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" }, "404": { $ref: "#/components/responses/Error" } } }
+  /api/mobile/devices/current/manage:
+    post:
+      tags: [mobile]
+      summary: Bu cihazın yönetim izni (yalnız mobil belirteçle)
+      description: "Açmak parola ister (yanlışsa 400, hız sınırı web girişiyle ortak); panelde mobil yönetim kapalıysa 403 `mobile_manage_off`. Kapatma onaysızdır. Açınca belirteç rolü sahibinin güncel rolüne çekilir. İşlem kaydı mobile_device.manage_on / manage_off."
+      requestBody: { content: { application/json: { schema: { type: object, required: [on], properties: { on: { type: boolean }, password: { type: string } } } } } }
+      responses: { "200": { description: "Cihaz (access, manage)" }, "400": { $ref: "#/components/responses/Error" }, "403": { $ref: "#/components/responses/Error" } }
+  /api/mobile/devices/{id}/manage:
+    put:
+      tags: [mobile]
+      summary: Cihazın yönetim iznini aç/kapat (yönetici her cihazı; sahibi kendi cihazını web oturumuyla)
+      parameters: [{ $ref: "#/components/parameters/id" }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [on], properties: { on: { type: boolean } } } } } }
+      responses: { "200": { description: "Cihaz (access, manage)" }, "403": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" } }
   /api/mobile/home:
     get: { tags: [mobile], summary: "Ana ekran: özet, açık olaylar, sorunlu monitör/sunucular, süren bakımlar (tek istek)", responses: { "200": { description: "{time, summary, open_incidents[], problem_monitors[], problem_monitors_more, problem_servers[], maintenance[]}. problem_servers öğesi: {id, name, state, firing[] (metrik adları, eski alan), firing_detail[] ({metric, mount (varsa), value (anlık değer, yoksa null), threshold (eşiksiz durum kurallarında null), unit (\"%\", \"°C\", \"Mbit/s\", \"d\" (gün) ya da boş), level (warning|critical, varsa)}), last_seen_at}" } } }
   /api/mobile/maintenance:

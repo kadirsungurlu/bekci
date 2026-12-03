@@ -26,7 +26,11 @@ func (s *Server) audit(r *http.Request, actor store.User, action, targetType str
 		if detail != "" {
 			detail += "; "
 		}
-		detail += "API anahtarı: " + actor.APIKeyName
+		if name, ok := strings.CutPrefix(actor.APIKeyName, "Mobil: "); ok && actor.APIKeyMobile {
+			detail += "Mobil cihaz: " + name
+		} else {
+			detail += "API anahtarı: " + actor.APIKeyName
+		}
 	}
 	err := s.store.AddAudit(r.Context(), store.AuditEntry{
 		UserID: actor.ID, Username: actor.Username, Action: action, TargetType: targetType,

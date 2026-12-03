@@ -115,7 +115,11 @@ func sessionOnly(method, path string) bool {
 
 func apiKeyAuthenticator(s *Server, r *http.Request) (store.User, bool) {
 	secret, ok := bearerAPIKey(r)
-	if !ok || sessionOnly(r.Method, r.URL.Path) {
+	if !ok {
+		return store.User{}, false
+	}
+	if sessionOnly(r.Method, r.URL.Path) && !(strings.HasPrefix(secret, mobileKeyPrefix) &&
+		mobileSessionExempt.MatchString(r.Method+" "+r.URL.Path)) {
 		return store.User{}, false
 	}
 	return s.userForAPIKey(r, secret)
@@ -134,7 +138,7 @@ func (s *Server) userForAPIKey(r *http.Request, secret string) (store.User, bool
 	}
 	// Kapsam burada denetlenir: anahtar kabul eden her uç (/metrics, rozet, canlı
 	// akış dahil) izin listesinin arkasında kalır, yeni uç kendiliğinden kapalıdır.
-	if !scopeAllows(k.Scope, r.Method, r.URL.Path) {
+	if s.keyScopeCode(ctx, k, r.Method, r.URL.Path) != "" {
 		return store.User{}, false
 	}
 	u, err := s.store.UserByID(ctx, k.UserID)
@@ -147,6 +151,7 @@ func (s *Server) userForAPIKey(r *http.Request, secret string) (store.User, bool
 	}
 	u.MustChangePassword = false
 	u.APIKeyName = k.Name
+	u.APIKeyMobile = k.Scope == store.ScopeMobile
 	if now-k.LastUsedAt >= apiKeyTouchEvery {
 		if err := s.store.TouchAPIKey(ctx, k.ID, now); err != nil {
 			s.log.Warn("API anahtarı son kullanım zamanı yazılamadı", "hata", err)

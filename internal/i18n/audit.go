@@ -155,6 +155,8 @@ var auditEN = map[string]string{
 	"değişen: %s":           "changed: %s",
 	"değişiklik yok":        "no changes",
 	"API anahtarı: %s":      "API key: %s",
+	"Mobil cihaz: %s":       "Mobile device: %s",
+	"yönetim":               "management",
 	"ad":                    "name",
 	"tip":                   "type",
 	"açıklama":              "description",
