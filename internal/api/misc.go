@@ -31,6 +31,18 @@ func (s *Server) summary(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
+	out, err := s.summaryOf(r, monitors, hourly, now)
+	if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// summaryOf özet kutularının verisi; mobil ana ekran aynı monitör listesi ve
+// saatlik özetle çağırır (ikinci kez okunmaz).
+func (s *Server) summaryOf(r *http.Request, monitors []store.Monitor, hourly map[int64][]store.Bucket, now time.Time) (map[string]any, error) {
+	var err error
 	vis := visibleTo(userFrom(r))
 	var up, down, pending, paused, maint, total int
 	var sumUp, sumDown int64
@@ -72,18 +84,17 @@ func (s *Server) summary(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if err != nil {
-		s.dbError(w, err)
-		return
+		return nil, err
 	}
 	var uptime *float64
 	if sumUp+sumDown > 0 {
 		pct := 100 * float64(sumUp) / float64(sumUp+sumDown)
 		uptime = &pct
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
+	return map[string]any{
 		"total": total, "up": up, "down": down, "pending": pending, "paused": paused, "maintenance": maint,
 		"uptime_24h": uptime, "incidents_24h": incidents,
-	})
+	}, nil
 }
 
 func (s *Server) listIncidents(w http.ResponseWriter, r *http.Request) {

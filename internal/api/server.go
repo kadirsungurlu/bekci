@@ -33,6 +33,7 @@ type Server struct {
 	limiter  *loginLimiter
 	// mobileInfoLimiter kimliksiz GET /api/mobile/info için IP başına sınır.
 	mobileInfoLimiter *ipLimiter
+	mdial             mobileDialCache // mobil ana ekran kadranı (mobile_home.go)
 	now               func() time.Time
 	pages             *pagesState   // durum sayfası önbellekleri (pages.go)
 	live              *publicLive   // durum sayfası canlı akışı (public_live.go)

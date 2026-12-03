@@ -169,11 +169,13 @@ func (s *Server) buildViews(r *http.Request, monitors []store.Monitor) ([]monito
 	if err != nil {
 		return nil, err
 	}
-	// Tek monitörlük yanıtta (detay, kaydetme) yalnızca o monitör sorgulanır;
-	// listede tüm monitörler tek sorguyla (monitör başına sorgu yok).
+	// Az sayıda monitörde (detay, kaydetme, mobil sorun kartları) yalnızca onlar
+	// sorgulanır; listede tüm monitörler tek sorguyla (monitör başına sorgu yok).
 	var only []int64
-	if len(monitors) == 1 {
-		only = []int64{monitors[0].ID}
+	if len(monitors) <= 50 {
+		for _, m := range monitors {
+			only = append(only, m.ID)
+		}
 	}
 	pings, err := s.store.RecentPings(r.Context(), only, recentPings)
 	if err != nil {

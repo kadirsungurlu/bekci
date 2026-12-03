@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -74,6 +75,7 @@ func (s *Server) mobileInfo(w http.ResponseWriter, r *http.Request) {
 			"two_factor": true, "oidc": oidc.Enabled, "oidc_mobile": false,
 			"home": true, "quick_maintenance": true, "push": false,
 			"mobile_manage": s.mobileManageSetting(r.Context()), "confirm_sig": true,
+			"home_v2": true,
 		},
 	})
 }
@@ -434,6 +436,10 @@ type mobileProblemMonitor struct {
 	Type           string `json:"type"`
 	Status         int    `json:"status"`
 	OpenIncidentID *int64 `json:"open_incident_id"`
+	// Pings son 30 kontrolün yanıt süresi (ms, eskiden yeniye); başarısız ya da
+	// ölçümsüz kontrol null. LocStates çok konumlu monitörde konum durumları.
+	Pings     []*int64      `json:"pings"`
+	LocStates []locationDot `json:"loc_states"`
 }
 
 type mobileProblemServer struct {
@@ -454,11 +460,6 @@ func (s *Server) mobileHome(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(code)
 		w.Write(body)
 	}
-	summary, code := callJSON(w, r, s.summary, "")
-	if code != http.StatusOK {
-		fail(summary, code)
-		return
-	}
 	incidents, code := callJSON(w, r, s.listIncidents, "open=1&limit="+strconv.Itoa(mobileHomeLimit))
 	if code != http.StatusOK {
 		fail(incidents, code)
@@ -468,6 +469,20 @@ func (s *Server) mobileHome(w http.ResponseWriter, r *http.Request) {
 	u := userFrom(r)
 	vis := visibleTo(u)
 	now := s.now()
+	// Saatlik özet (en ağır okuma) monitör listesi ve günlük kadranla paralel.
+	type hourlyRes struct {
+		m   map[int64][]store.Bucket
+		err error
+	}
+	hch := make(chan hourlyRes, 1)
+	go func() {
+		m, err := s.store.HourlyAll(r.Context(), hourStart(now))
+		hch <- hourlyRes{m, err}
+	}()
+	getHourly := sync.OnceValues(func() (map[int64][]store.Bucket, error) {
+		res := <-hch
+		return res.m, res.err
+	})
 	monitors, err := s.store.ListMonitors(r.Context())
 	if err != nil {
 		s.dbError(w, err)
@@ -475,11 +490,30 @@ func (s *Server) mobileHome(w http.ResponseWriter, r *http.Request) {
 	}
 	problems := []mobileProblemMonitor{}
 	moreMonitors := false
-	var down []store.Monitor
+	var down, visible []store.Monitor
 	for _, m := range monitors {
-		if m.Active && m.Status == store.StatusDown && vis.can(m.ID) && !s.engine.InMaintenance(m.ID, now) {
+		if !vis.can(m.ID) {
+			continue
+		}
+		visible = append(visible, m)
+		if m.Active && m.Status == store.StatusDown && !s.engine.InMaintenance(m.ID, now) {
 			down = append(down, m)
 		}
+	}
+	dial, err := s.mobileDialFor(r.Context(), vis, visible, getHourly, now)
+	if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	hourly, err := getHourly()
+	if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	summary, err := s.summaryOf(r, monitors, hourly, now)
+	if err != nil {
+		s.dbError(w, err)
+		return
 	}
 	if len(down) > mobileHomeMonitor {
 		down, moreMonitors = down[:mobileHomeMonitor], true
@@ -491,7 +525,12 @@ func (s *Server) mobileHome(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		for _, v := range views {
-			problems = append(problems, mobileProblemMonitor{ID: v.ID, Name: v.Name, Type: v.Type, Status: v.Status, OpenIncidentID: v.OpenIncidentID})
+			locs := v.LocStates
+			if locs == nil {
+				locs = []locationDot{}
+			}
+			problems = append(problems, mobileProblemMonitor{ID: v.ID, Name: v.Name, Type: v.Type, Status: v.Status,
+				OpenIncidentID: v.OpenIncidentID, Pings: mobilePings(v.Pings), LocStates: locs})
 		}
 	}
 
@@ -539,6 +578,7 @@ func (s *Server) mobileHome(w http.ResponseWriter, r *http.Request) {
 		"time": now.Unix(), "summary": summary, "open_incidents": incidents,
 		"problem_monitors": problems, "problem_monitors_more": moreMonitors,
 		"problem_servers": badServers, "maintenance": maint,
+		"dial": dial, "monitors": s.mobileRows(visible, hourly, now),
 	})
 }
 
