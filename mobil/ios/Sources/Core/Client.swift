@@ -25,6 +25,12 @@ protocol PanelAPI {
     func snooze(incidentId: Int, minutes: Int) async throws
     func servers() async throws -> [ServerItem]
     func server(id: Int) async throws -> ServerItem
+    /// Sunucu + uyarı kuralları (eşik çizgileri için).
+    func serverInfo(id: Int) async throws -> ServerDetailInfo
+    /// range: 1h | 24h | 7d. lite=1 bilmeyen panel tam seri döner, aynı türe çözülür.
+    func serverStats(id: Int, range: String) async throws -> ServerSeries
+    func serverTimeline(id: Int) async throws -> [ServerTimelineEvent]
+    func serverSecurity(id: Int) async throws -> ServerSecurityDetail
     func series24h(monitorId: Int) async throws -> [SeriesPoint]
     func monitors() async throws -> [MonitorItem]
     func monitor(id: Int) async throws -> MonitorDetail
@@ -208,6 +214,19 @@ struct BekciClient: PanelAPI {
     }
 
     func server(id: Int) async throws -> ServerItem { try await get("/api/servers/\(id)") }
+
+    func serverInfo(id: Int) async throws -> ServerDetailInfo { try await get("/api/servers/\(id)") }
+
+    func serverStats(id: Int, range: String) async throws -> ServerSeries {
+        try await get("/api/servers/\(id)/stats?range=\(range)&lite=1")
+    }
+
+    func serverTimeline(id: Int) async throws -> [ServerTimelineEvent] {
+        let r: ServerTimeline = try await get("/api/servers/\(id)/timeline?limit=20")
+        return r.events
+    }
+
+    func serverSecurity(id: Int) async throws -> ServerSecurityDetail { try await get("/api/servers/\(id)/security") }
 
     func monitors() async throws -> [MonitorItem] { try await get("/api/monitors") }
 

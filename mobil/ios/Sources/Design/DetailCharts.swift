@@ -20,6 +20,12 @@ struct DownBand: Identifiable, Equatable {
     var end: Date
 }
 
+struct ChartEventMark: Identifiable, Equatable {
+    var id: Int
+    var date: Date
+    var label: String
+}
+
 struct ResponseChart: View {
     var points: [ResponsePoint]
     var bands: [DownBand]
@@ -28,6 +34,9 @@ struct ResponseChart: View {
     /// Saat (24 saat) ya da gün (7/30 gün) biçimi.
     var hourly: Bool
     var accessibilityText: String
+    /// Dikey işaretler (olay penceresi: bildirim anı).
+    var marks: [ChartEventMark] = []
+    var height: CGFloat = 180
 
     @State private var selected: Date?
 
@@ -97,6 +106,14 @@ struct ResponseChart: View {
                         }
                     }
             }
+            ForEach(marks) { m in
+                RuleMark(x: .value("t", m.date))
+                    .foregroundStyle(Color.secondary)
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
+                    .annotation(position: .top, alignment: .leading, spacing: 2) {
+                        Text(m.label).font(.caption2).foregroundStyle(.secondary)
+                    }
+            }
             if let s = selectedPoint, let ms = s.ms {
                 RuleMark(x: .value("t", s.date))
                     .foregroundStyle(Theme.ink.opacity(0.35))
@@ -135,7 +152,7 @@ struct ResponseChart: View {
                 }
             }
         }
-        .frame(height: 180)
+        .frame(height: height)
         .accessibilityLabel(accessibilityText)
         .accessibilityChartDescriptor(self)
     }

@@ -42,8 +42,12 @@ final class DemoAPI: PanelAPI {
                                            swapTotal: 0, swapUsed: 0, uptime: 86400 * 41,
                                            disks: [DiskInfo(mount: "/", total: 100_000_000_000, used: 100_000_000_000 * disk / 100)]),
                        host: ServerHost(hostname: name.lowercased().replacingOccurrences(of: " ", with: "-"), platform: "ubuntu 24.04", kernel: "6.8.0", cores: 4, threads: 8),
-                       security: ServerSecurity(updTotal: 6, updSecurity: 2, rebootRequired: false, fwActive: 1, avOk: -1),
-                       inMaintenance: false, containerCount: 7, tempMax: nil)
+                       security: ServerSecurity(updTotal: id == 3 ? 14 : 6, updSecurity: 2, rebootRequired: false, oldestSecurity: n - 9 * 86400, fwActive: 1, avOk: -1),
+                       inMaintenance: false, containerCount: 7, tempMax: nil,
+                       cpuHist: Self.demoCPU(id, base: cpu, count: 60),
+                       diskForecast: (id == 3 && scenario == .problem)
+                           ? [DiskForecast(mount: "/", status: "growing", days: 6, perDay: 4.1e9, used: 91e9, total: 100e9)]
+                           : [DiskForecast(mount: "/", status: "stable", days: nil, perDay: 0, used: disk * 1e9, total: 100e9)])
         }
         serversStore = [
             srv(1, "uptime", cpu: 12, mem: 41, disk: 38),
@@ -176,6 +180,59 @@ final class DemoAPI: PanelAPI {
 
     func servers() async throws -> [ServerItem] { serversStore }
 
+    /// Sunucu için kararlı, gürültülü CPU çizgisi (ara sıra tepe).
+    static func demoCPU(_ id: Int, base: Double, count: Int) -> [Double] {
+        var v = base, out: [Double] = []
+        for i in 0..<count {
+            let r = Double((i * 37 + id * 101) % 97) / 97 - 0.5
+            v = v * 0.7 + (base + r * base * 0.6) * 0.3
+            var x = v
+            if (i + id * 7) % 23 == 0 { x += base * 0.9 }
+            out.append(min(100, max(0, (x * 10).rounded() / 10)))
+        }
+        return out
+    }
+
+    func serverInfo(id: Int) async throws -> ServerDetailInfo {
+        let s = try await server(id: id)
+        return ServerDetailInfo(item: s, alerts: [
+            ServerAlertRule(metric: "cpu", threshold: 85, warnThreshold: 0, mount: "", active: true, firing: false),
+            ServerAlertRule(metric: "mem", threshold: 90, warnThreshold: 0, mount: "", active: true, firing: false),
+            ServerAlertRule(metric: "disk", threshold: 90, warnThreshold: 0, mount: "", active: true, firing: s.firingList.contains("disk")),
+        ])
+    }
+
+    func serverStats(id: Int, range: String) async throws -> ServerSeries {
+        let s = try await server(id: id)
+        let span = range == "1h" ? 3600 : range == "7d" ? 7 * 86400 : 86400
+        let n = range == "1h" ? 60 : 96, step = span / n
+        let cpu = Self.demoCPU(id, base: s.latest?.cpu ?? 20, count: n)
+        let memNow = s.latest?.memPct ?? 50, diskNow = s.latest?.diskPct ?? 40
+        let mem = Self.demoCPU(id + 40, base: memNow, count: n).map { memNow + ($0 - memNow) * 0.15 }
+        let pts = (0..<n).map { i -> ServerSeriesPoint in
+            // Disk yavaşça dolar; son çeyrekte küçük sıçrama.
+            let disk = diskNow - Double(n - 1 - i) * (diskNow > 80 ? 0.025 : 0.004) * Double(step) / 900 + (i > n * 3 / 4 ? 0.3 : 0)
+            return ServerSeriesPoint(t: now - (n - 1 - i) * step, cpu: cpu[i], mem: mem[i], disk: min(100, disk))
+        }
+        return ServerSeries(from: now - span, to: now, interval: step, points: pts)
+    }
+
+    func serverTimeline(id: Int) async throws -> [ServerTimelineEvent] {
+        var ev: [ServerTimelineEvent] = []
+        if id == 3 && scenario == .problem {
+            ev.append(ServerTimelineEvent(time: now - 2 * 3600 - 600, kind: "alert", subject: "disk /", level: "warning"))
+        }
+        ev.append(ServerTimelineEvent(time: now - 86400 - 5 * 3600, kind: "reboot", subject: "", level: "info"))
+        ev.append(ServerTimelineEvent(time: now - 3 * 86400, kind: "container_restarted", subject: "caddy", level: "info"))
+        return ev
+    }
+
+    func serverSecurity(id: Int) async throws -> ServerSecurityDetail {
+        let n = (try? await server(id: id))?.security?.updTotal ?? 0
+        let pk = (0..<n).map { ServerSecurityDetail.Package(name: "paket\($0)", security: $0 < 2, firstSeen: now - ($0 == 0 ? 9 : 2) * 86400) }
+        return ServerSecurityDetail(receivedAt: now - 600, packages: pk)
+    }
+
     func server(id: Int) async throws -> ServerItem {
         guard let s = serversStore.first(where: { $0.id == id }) else { throw BekciError.server("404") }
         return s
@@ -300,7 +357,8 @@ final class DemoAPI: PanelAPI {
             // Bir saatlik yavaşlama: ayrıntı grafiğinde p95 çizgisinin üstüne çıkan tepe.
             if (now - t) > 13 * 3600 && (now - t) < 13 * 3600 + 900 { p += 640 }
             pts.append(SeriesPoint(t: t, s: down ? 0 : 1, p: down ? -1 : p))
-            t += 300
+            // Son iki saat dakikalık: olay penceresi grafiği sık noktalı.
+            t += (now - t) < 7200 ? 60 : 300
         }
         return pts
     }

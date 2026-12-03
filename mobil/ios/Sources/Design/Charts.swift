@@ -96,6 +96,8 @@ struct RowLine: View {
     var down: [Bool]
     var stroke: Color = Theme.line
     var accessibilityText: String
+    /// Sabit ölçek (ör. CPU 0-100); nil ise satırın kendi aralığı.
+    var fixedMax: Int? = nil
 
     var body: some View {
         Canvas { ctx, size in
@@ -104,8 +106,9 @@ struct RowLine: View {
             let slot = size.width / CGFloat(n - 1)
             let lineH = size.height - 5
             let nums = values.compactMap { $0 }
-            if let lo = nums.min(), let hi = nums.max() {
-                let span = max(Double(hi - lo), Double(hi) * 0.25, 1)
+            if var lo = nums.min(), let hi = nums.max() {
+                var span = max(Double(hi - lo), Double(hi) * 0.25, 1)
+                if let fixedMax { lo = 0; span = Double(max(fixedMax, 1)) }
                 var p = Path()
                 var pen = false
                 for (i, v) in values.enumerated() {

@@ -22,6 +22,8 @@ struct PanelInfo: Decodable, Equatable {
         var homeV2: Bool?
         /// GET /api/mobile/more.
         var mobileMore: Bool?
+        /// POST /api/incidents elle olay (536); yoksa Olaylar'daki + gizli.
+        var manualIncident: Bool?
     }
     var app: String
     var version: String
@@ -343,6 +345,7 @@ struct ServerSecurity: Decodable, Equatable {
     var updTotal: Int?
     var updSecurity: Int?
     var rebootRequired: Bool?
+    var oldestSecurity: Int? = nil
     var fwActive: Int?
     var avOk: Int?
 }
@@ -399,6 +402,14 @@ struct ServerItem: Decodable, Equatable, Identifiable {
     var inMaintenance: Bool?
     var containerCount: Int?
     var tempMax: Double?
+    /// Son bir saatin dakikalık CPU değerleri (eskiden yeniye; eski panelde yok).
+    var cpuHist: [Double]? = nil
+    var diskForecast: [DiskForecast]? = nil
+
+    /// En yakın dolma tahmini (büyüyen bölümler arasında).
+    var nearestForecast: DiskForecast? {
+        diskForecast?.filter(\.isGrowing).min { ($0.days ?? 0) < ($1.days ?? 0) }
+    }
 
     var firingList: [String] { firing ?? [] }
 
