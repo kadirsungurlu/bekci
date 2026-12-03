@@ -119,13 +119,13 @@ struct ChannelBinding: Codable, Equatable {
     // Wire.decoder snake_case'i kendisi çevirir; açık anahtar kodlamada kullanılır.
     init(notificationId: Int, level: String) { self.notificationId = notificationId; self.level = level }
     init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: AnyKey.self)
-        notificationId = try c.decode(Int.self, forKey: AnyKey("notificationId"))
-        level = (try? c.decodeIfPresent(String.self, forKey: AnyKey("level"))) ?? ""
+        let c = try decoder.container(keyedBy: BindingKey.self)
+        notificationId = try c.decode(Int.self, forKey: BindingKey("notificationId"))
+        level = (try? c.decodeIfPresent(String.self, forKey: BindingKey("level"))) ?? ""
     }
 }
 
-struct AnyKey: CodingKey {
+private struct BindingKey: CodingKey {
     var stringValue: String
     var intValue: Int? { nil }
     init(_ s: String) { stringValue = s }
