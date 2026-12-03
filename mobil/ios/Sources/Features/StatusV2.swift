@@ -267,10 +267,6 @@ struct StatusV2: View {
             if !offline, let d = detail, let v = d.value, (d.unit ?? "%") == "%" {
                 FillMeter(pct: v, threshold: d.threshold, accessibilityText: value)
                     .padding(.leading, 21)
-                if let t = d.threshold {
-                    Text(L("alert.threshold", Int(t.rounded())))
-                        .font(.subheadline).foregroundStyle(.secondary).padding(.leading, 21)
-                }
             }
             if (s.firing?.count ?? 0) > 1 {
                 Text(FiringAlert.text(names: Array((s.firing ?? []).dropFirst()), details: s.firingDetail, latest: full?.latest))
@@ -350,7 +346,7 @@ struct DialWithLabels: View {
     }
 
     private var labels: [Row] {
-        let inc24 = incidents24h ?? dial.badHours
+        let inc24 = dial.badHours
         return [
             Row(radius: 25.45, dy: -0.66, title: L("dial.d30", dial.incidents30d), value: Fmt.pct(dial.uptime30d)),
             Row(radius: 16.45, dy: -0.04, title: L("dial.h24", inc24), value: Fmt.pct(dial.uptime24h)),

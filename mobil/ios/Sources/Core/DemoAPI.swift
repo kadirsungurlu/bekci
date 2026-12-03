@@ -127,7 +127,7 @@ final class DemoAPI: PanelAPI {
         let types = ["email", "ntfy", "telegram", "webpush", "slack", "webhook", "email"]
         let channels = types.enumerated().map { i, t in
             MoreInfo.Channel(id: i + 1, name: t, type: t, active: true,
-                             sends14: (0..<14).map { d in (d * 5 + i * 3) % 7 + (d == 10 ? 6 : 0) },
+                             sends14: (0..<14).map { d in [3, 5, 2, 8, 4, 6, 3, 9, 5, 4, 7, 3, 6, 5][d] + (i + d) % 2 },
                              fails14: (0..<14).map { d in i == 2 && d == 9 ? 1 : 0 })
         }
         let probes = [
