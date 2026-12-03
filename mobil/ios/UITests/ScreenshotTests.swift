@@ -12,6 +12,7 @@ final class ScreenshotTests: XCTestCase {
         app.launchArguments = ["-BekciDemo", "-BekciDemoScenario", scenario,
                                "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
                                "-AppleInterfaceStyle", dark ? "Dark" : "Light"]
+        XCUIDevice.shared.appearance = dark ? .dark : .light
         app.launch()
         return app
     }
@@ -33,7 +34,7 @@ final class ScreenshotTests: XCTestCase {
         app.tabBars.buttons["Olaylar"].tap()
         sleep(1)
         snap("02-olaylar-\(tag)")
-        app.cells.firstMatch.tap()
+        app.staticTexts["bekci.app"].firstMatch.tap()
         sleep(1)
         snap("03-olay-ayrinti-\(tag)")
         app.tabBars.buttons["Sunucular"].tap()
@@ -60,4 +61,4 @@ final class ScreenshotTests: XCTestCase {
         snap("07-giris-acik")
     }
 }
-// tetik
+// tetik 3
