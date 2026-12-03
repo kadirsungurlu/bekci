@@ -1,0 +1,107 @@
+import XCTest
+@testable import Bekci
+
+enum Fixture {
+    static let home = #"""
+{"maintenance":[],"open_incidents":[{"id":1,"kind":"monitor","monitor_id":1,"monitor_name":"bekci.app","started_at":1796301647,"resolved_at":0,"cause":"Bağlantı reddedildi","acked_at":0,"snoozed_until":0}],"problem_monitors":[{"id":1,"name":"bekci.app","type":"tcp","status":0,"open_incident_id":1}],"problem_monitors_more":false,"problem_servers":[],"summary":{"down":1,"incidents_24h":1,"maintenance":0,"paused":0,"pending":0,"total":3,"up":2,"uptime_24h":66.66666666666667},"time":1796301664}
+"""#
+    static let incident = #"""
+{"incident":{"id":1,"kind":"monitor","monitor_id":1,"monitor_name":"bekci.app","started_at":1796301647,"resolved_at":0,"cause":"Bağlantı reddedildi","acked_at":0,"snoozed_until":0},"monitor":{"id":1,"name":"bekci.app","type":"tcp","target":"127.0.0.1:9","active":true,"status":0,"notify_partial":false,"in_maintenance":false},"location":"Ana sunucu","locations":[{"probe_id":0,"name":"Ana sunucu","status":"down","message":"Bağlantı reddedildi"}],"events":[{"id":2,"time":1796301647,"kind":"notify","location":"","message":"Bağlı etkin bildirim kanalı yok","data":{"event":"down","ok":false,"none":true}},{"id":1,"time":1796301647,"kind":"down","location":"Ana sunucu","message":"Bağlantı reddedildi","data":{"locations":[{"probe_id":0,"name":"Ana sunucu","status":"down","message":"Bağlantı reddedildi"}],"monitor":{"name":"bekci.app","type":"tcp","target":"127.0.0.1:9"}}}],"capture":{"time":1796301647,"location":"Ana sunucu","detail":{"kind":"tcp","diag":{"target":"127.0.0.1:9","port":9,"resolved":["127.0.0.1"],"attempts":[{"ip":"127.0.0.1","result":"refused","elapsed_ms":0,"error":"connect: connection refused"}],"timeout_ms":1999,"phase":"connect","error_class":"refused","raw_error":"dial tcp 127.0.0.1:9: connect: connection refused","ping":{"target":"127.0.0.1","sent":1,"received":1,"loss_pct":0,"min_ms":0.53,"avg_ms":0.53,"max_ms":0.53}}}},"captures":[{"time":1796301647,"location":"Ana sunucu","detail":{"kind":"tcp","diag":{"target":"127.0.0.1:9","port":9,"resolved":["127.0.0.1"],"attempts":[{"ip":"127.0.0.1","result":"refused","elapsed_ms":0,"error":"connect: connection refused"}],"timeout_ms":1999,"phase":"connect","error_class":"refused","raw_error":"dial tcp 127.0.0.1:9: connect: connection refused","ping":{"target":"127.0.0.1","sent":1,"received":1,"loss_pct":0,"min_ms":0.53,"avg_ms":0.53,"max_ms":0.53}}}}],"details":true,"updates":[]}
+"""#
+    static let login = #"""
+{"device":{"id":1,"user_id":1,"username":"admin","name":"t","platform":"ios","app_version":"","locale":"","role":"admin","push_env":"","push":false,"created_at":1796301616,"last_used_at":0,"expires_at":0,"revoked_at":0,"current":true},"read_only":false,"role":"admin","token":"ubm_test","user":{"id":1,"username":"admin","display_name":"","role":"admin","must_change_password":false,"all_monitors":true,"two_factor_enabled":false,"servers":true,"lang":"","email":"","oidc":false,"theme":""},"version":"dev"}
+"""#
+    static let servers = #"""
+{"servers":[{"id":3,"name":"CP","state":"online","last_seen_at":100,"firing":["disk"],"latest":{"cpu":31.5,"mem_total":8000,"mem_used":4000,"uptime":86400,"disks":[{"mount":"/","total":100,"used":91}]},"host":{"hostname":"cp","platform":"alma"},"security":{"upd_total":6,"upd_security":2,"reboot_required":false},"in_maintenance":false}]}
+"""#
+    static func decode<T: Decodable>(_ s: String, as: T.Type = T.self) throws -> T {
+        try Wire.decoder.decode(T.self, from: Data(s.utf8))
+    }
+}
+
+final class ModelTests: XCTestCase {
+    func testHome() throws {
+        let h: Home = try Fixture.decode(Fixture.home)
+        XCTAssertEqual(h.summary.down, 1)
+        XCTAssertEqual(h.problemMonitors.first?.openIncidentId, 1)
+        XCTAssertTrue(h.openIncidents[0].isOpen)
+        XCTAssertFalse(h.openIncidents[0].isAcked)
+    }
+
+    func testIncidentDetail() throws {
+        let d: IncidentDetail = try Fixture.decode(Fixture.incident)
+        XCTAssertEqual(d.monitor?.name, "bekci.app")
+        XCTAssertEqual(d.locations?.first?.status, "down")
+        XCTAssertFalse((d.events ?? []).isEmpty)
+    }
+
+    func testLogin() throws {
+        let r: LoginResult = try Fixture.decode(Fixture.login)
+        XCTAssertEqual(r.role, "admin")
+        XCTAssertEqual(r.device.id, 1)
+        XCTAssertFalse(r.readOnly)
+    }
+
+    func testServers() throws {
+        let r: ServersResponse = try Fixture.decode(Fixture.servers)
+        let s = try XCTUnwrap(r.servers.first)
+        XCTAssertTrue(s.hasWarning)
+        XCTAssertEqual(try XCTUnwrap(s.latest?.memPct), 50, accuracy: 0.01)
+        XCTAssertEqual(try XCTUnwrap(s.latest?.diskPct), 91, accuracy: 0.01)
+    }
+
+    func testAddress() {
+        XCTAssertEqual(Wire.normalizeAddress("panel.ornek.com")?.scheme, "https")
+        XCTAssertEqual(Wire.normalizeAddress("panel.ornek.com")?.host, "panel.ornek.com")
+    }
+}
+
+final class SentenceTests: XCTestCase {
+    private func home(down: Int, warn: Int, total: Int = 5, paused: Int = 0) throws -> Home {
+        var h: Home = try Fixture.decode(Fixture.home)
+        h.summary.total = total
+        h.summary.paused = paused
+        h.problemMonitors = (0..<down).map { ProblemMonitor(id: $0, name: "m\($0)", type: "http", status: 0, openIncidentId: nil) }
+        h.problemServers = (0..<warn).map { ProblemServer(id: $0, name: "s\($0)", state: "online", firing: ["cpu"], lastSeenAt: nil) }
+        return h
+    }
+
+    func testCalm() throws {
+        let s = StatusSentence.make(home: try home(down: 0, warn: 0, total: 5, paused: 1), serverCount: 2)
+        XCTAssertEqual(s.severity, .calm)
+        XCTAssertEqual(s.lines, [.allOk(monitors: 4, servers: 2)])
+    }
+
+    func testEmpty() throws {
+        let s = StatusSentence.make(home: try home(down: 0, warn: 0, total: 0), serverCount: 0)
+        XCTAssertEqual(s.lines, [.empty])
+    }
+
+    func testDown() throws {
+        let s = StatusSentence.make(home: try home(down: 2, warn: 1), serverCount: 3)
+        XCTAssertEqual(s.severity, .down)
+        XCTAssertEqual(s.lines, [.monitorsDown(2), .serversWarning(1)])
+    }
+
+    func testDegraded() throws {
+        let s = StatusSentence.make(home: try home(down: 0, warn: 2), serverCount: 3)
+        XCTAssertEqual(s.severity, .degraded)
+        XCTAssertEqual(s.lines, [.serversWarning(2)])
+    }
+}
+
+final class StripTests: XCTestCase {
+    func testBuckets() {
+        let now = 1_000_000
+        let pts = [SeriesPoint(t: now - 100, s: 0, p: nil), SeriesPoint(t: now - 24 * 3600 + 10, s: 1, p: 5)]
+        let b = Strip.buckets(points: pts, now: now)
+        XCTAssertEqual(b.count, 48)
+        XCTAssertEqual(b.first, .some(false))
+        XCTAssertEqual(b.last, .some(true))
+        XCTAssertNil(b[10])
+    }
+
+    func testDurationFormat() {
+        XCTAssertFalse(Fmt.duration(125).isEmpty)
+    }
+}

@@ -1,0 +1,231 @@
+import Foundation
+import SwiftUI
+import UIKit
+
+struct Account: Codable, Equatable {
+    var address: String          // https://panel.ornek.com
+    var panelName: String
+    var username: String
+    var role: String
+    var readOnly: Bool
+    var deviceId: Int
+    var deviceName: String
+    var panelVersion: String
+    var demo: Bool
+
+    /// Belirteç Keychain'de, hesap adı panel adresi.
+    var keychainKey: String { address }
+    /// Rol izleyici ya da "yalnız izle" ise onay, erteleme ve bakım yok.
+    var canAct: Bool { !readOnly && role != "viewer" }
+}
+
+@MainActor
+@Observable
+final class AppState {
+    static let shared = AppState()
+
+    enum Phase { case launching, signedOut, signedIn }
+    enum Tab: Hashable { case status, incidents, servers, account }
+
+    var phase: Phase = .launching
+    var account: Account?
+    var tab: Tab = .status
+    var sessionNotice: String?
+
+    var home: Home?
+    var servers: [ServerItem] = []
+    var incidents: [Incident] = []
+    var strips: [Int: [Bool?]] = [:]
+    var loadedAt: Int?
+    var loadFailed = false
+    var isRefreshing = false
+
+    private(set) var api: PanelAPI?
+    private static let accountKey = "account.v1"
+
+    var now: Int { Int(Date().timeIntervalSince1970) }
+
+    var canAct: Bool { account?.canAct ?? false }
+
+    // MARK: Açılış
+
+    func bootstrap() async {
+        guard phase == .launching else { return }
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-BekciDemo") {
+            let scenario = DemoAPI.Scenario(rawValue: UserDefaults.standard.string(forKey: "BekciDemoScenario") ?? "") ?? .problem
+            startDemo(scenario: scenario)
+            return
+        }
+        if let data = UserDefaults.standard.data(forKey: Self.accountKey),
+           let acc = try? JSONDecoder().decode(Account.self, from: data) {
+            if acc.demo {
+                startDemo(scenario: .problem)
+                return
+            }
+            if let token = Keychain.get(acc.keychainKey), let url = URL(string: acc.address) {
+                account = acc
+                api = BekciClient(baseURL: url, token: token)
+                phase = .signedIn
+                await refresh()
+                return
+            }
+        }
+        phase = .signedOut
+    }
+
+    func startDemo(scenario: DemoAPI.Scenario = .problem) {
+        let acc = Account(address: "demo", panelName: L("demo.panelName"), username: "demo", role: "admin",
+                          readOnly: false, deviceId: 0, deviceName: "iPhone", panelVersion: "1.9.0", demo: true)
+        account = acc
+        api = DemoAPI(scenario: scenario)
+        phase = .signedIn
+        Task { await refresh() }
+    }
+
+    // MARK: Giriş / çıkış
+
+    func completeLogin(address: URL, info: PanelInfo, result: LoginResult) {
+        let name = address.host ?? address.absoluteString
+        let acc = Account(address: address.absoluteString, panelName: name, username: result.user.username,
+                          role: result.role, readOnly: result.readOnly, deviceId: result.device.id,
+                          deviceName: result.device.name, panelVersion: result.version, demo: false)
+        Keychain.set(result.token, for: acc.keychainKey)
+        persist(acc)
+        account = acc
+        api = BekciClient(baseURL: address, token: result.token)
+        sessionNotice = nil
+        reset()
+        phase = .signedIn
+        Task { await refresh() }
+    }
+
+    /// Çıkış: cihaz belirteci panelde iptal edilir, sonra yerel veri silinir.
+    func signOut() async {
+        if let acc = account, !acc.demo, let api {
+            try? await api.revokeDevice(id: acc.deviceId)
+        }
+        clearLocal()
+    }
+
+    private func clearLocal() {
+        if let acc = account { Keychain.delete(acc.keychainKey) }
+        UserDefaults.standard.removeObject(forKey: Self.accountKey)
+        account = nil
+        api = nil
+        reset()
+        tab = .status
+        phase = .signedOut
+    }
+
+    private func reset() {
+        home = nil
+        servers = []
+        incidents = []
+        strips = [:]
+        loadedAt = nil
+        loadFailed = false
+    }
+
+    private func persist(_ acc: Account) {
+        if let data = try? JSONEncoder().encode(acc) {
+            UserDefaults.standard.set(data, forKey: Self.accountKey)
+        }
+    }
+
+    // MARK: Veri
+
+    func refresh() async {
+        guard let api, !isRefreshing else { return }
+        isRefreshing = true
+        defer { isRefreshing = false }
+        do {
+            async let h = api.home()
+            async let s = api.servers()
+            async let i = api.incidents(limit: 100)
+            let (home, servers, incidents) = try await (h, s, i)
+            self.home = home
+            self.servers = servers
+            self.incidents = incidents
+            loadedAt = now
+            loadFailed = false
+            await loadStrips(for: home.problemMonitors.map(\.id), api: api)
+        } catch BekciError.unauthorized {
+            sessionNotice = L("session.expired")
+            clearLocal()
+        } catch {
+            loadFailed = true
+        }
+    }
+
+    private func loadStrips(for ids: [Int], api: PanelAPI) async {
+        var next: [Int: [Bool?]] = [:]
+        for id in ids {
+            if let pts = try? await api.series24h(monitorId: id) {
+                next[id] = Strip.buckets(points: pts, now: now)
+            }
+        }
+        strips = next
+    }
+
+    // MARK: Eylemler
+
+    func ack(_ id: Int) async -> Bool {
+        guard let api else { return false }
+        do { try await api.ack(incidentId: id) } catch { return false }
+        await refresh()
+        return true
+    }
+
+    func snooze(_ id: Int, minutes: Int) async -> Bool {
+        guard let api else { return false }
+        do { try await api.snooze(incidentId: id, minutes: minutes) } catch { return false }
+        await refresh()
+        return true
+    }
+
+    func startMaintenance(minutes: Int, title: String) async -> Bool {
+        guard let api else { return false }
+        do { try await api.quickMaintenance(minutes: minutes, title: title) } catch { return false }
+        await refresh()
+        return true
+    }
+
+    func endMaintenance(_ id: Int) async -> Bool {
+        guard let api else { return false }
+        do { try await api.endMaintenance(id: id) } catch { return false }
+        await refresh()
+        return true
+    }
+
+    func detail(_ id: Int) async -> IncidentDetail? {
+        guard let api else { return nil }
+        return try? await api.incidentDetail(id: id)
+    }
+
+    func serverDetail(_ id: Int) async -> ServerItem? {
+        guard let api else { return nil }
+        return try? await api.server(id: id)
+    }
+
+    // MARK: Push (panel tarafı bildirim kanalı gelene kadar kapalı)
+
+    static let pushPromptEnabled = false
+
+    func registerPush(deviceToken: Data) async {
+        guard let api, let acc = account, !acc.demo else { return }
+        let hex = deviceToken.map { String(format: "%02x", $0) }.joined()
+        #if DEBUG
+        let env = "sandbox"
+        #else
+        let env = "production"
+        #endif
+        try? await api.registerPush(token: hex, env: env, locale: Locale.current.language.languageCode?.identifier ?? "tr")
+    }
+}
+
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Task { @MainActor in await AppState.shared.registerPush(deviceToken: deviceToken) }
+    }
+}
