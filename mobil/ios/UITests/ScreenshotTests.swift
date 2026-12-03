@@ -61,3 +61,4 @@ final class ScreenshotTests: XCTestCase {
         snap("07-giris-acik")
     }
 }
+// tetik
