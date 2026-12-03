@@ -86,6 +86,29 @@ final class ScreenshotTests: XCTestCase {
             }
         }
         app.terminate()
+        // Durum sayfaları, sayfa duyuruları ve duyuru formu (538).
+        let pg = launch(dark: dark, lang: lang, scenario: "problem")
+        XCTAssertTrue(pg.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))
+        tab(pg, 4)
+        let pagesRow = pg.staticTexts[lang == "tr" ? "Durum sayfaları" : "Status pages"].firstMatch
+        if pagesRow.waitForExistence(timeout: 10) {
+            pagesRow.tap()
+            sleep(2)
+            snap("17-durum-sayfalari-\(tag)")
+            let page = pg.staticTexts["Kadir durum"].firstMatch
+            if page.waitForExistence(timeout: 10) {
+                page.tap()
+                sleep(2)
+                snap("18-duyurular-\(tag)")
+                let add = pg.buttons["ann.add"].firstMatch
+                if add.waitForExistence(timeout: 10) {
+                    add.tap()
+                    sleep(2)
+                    snap("19-duyuru-ekle-\(tag)")
+                }
+            }
+        }
+        pg.terminate()
 
         let calm = launch(dark: dark, lang: lang, scenario: "calm")
         XCTAssertTrue(calm.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))

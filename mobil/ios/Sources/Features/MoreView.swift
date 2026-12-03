@@ -45,7 +45,12 @@ struct MoreView: View {
                 .padding(.vertical, 4)
             }
             if let n = m.statusPages {
-                NavigationLink(value: Dest.pages) { rowTitle(L("more.pages"), L("more.pagesCount", n)) }
+                // Liste ve duyurular yönetim düzeyinin uçları (mobile_scope): değilse satır yalnız sayıyı gösterir.
+                if state.canManage && state.features?.mobileManage == true {
+                    NavigationLink(value: Dest.pages) { rowTitle(L("more.pages"), L("more.pagesCount", n)) }
+                } else {
+                    rowTitle(L("more.pages"), L("more.pagesCount", n))
+                }
             }
             if let ch = m.channels {
                 let t = m.sendTotals
@@ -178,6 +183,7 @@ struct MoreView: View {
         case .device: DeviceView()
         case .account, .notifications: AccountView(embedded: true)
         case .maintenance: MaintenanceListView()
+        case .pages: StatusPagesListView()
         default: MorePlaceholder(title: title(d))
         }
     }

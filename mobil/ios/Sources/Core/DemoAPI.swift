@@ -23,6 +23,8 @@ final class DemoAPI: PanelAPI {
     /// Sunucu yönetimi (540) bellekteki kayıtları.
     let serverManage = DemoServerManage()
     var demoNow: Int { base }
+    /// Durum sayfası duyuruları örnek listesi (StatusPagesAPI.swift), sayfa kimliğine göre.
+    var demoAnn: [Int: [Announcement]]?
     private let base: Int
 
     init(scenario: Scenario, now: Int = Int(Date().timeIntervalSince1970)) {
