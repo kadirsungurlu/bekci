@@ -1,0 +1,403 @@
+import SwiftUI
+import UIKit
+
+/// İzleyici ayrıntısı (MOBIL-TASARIM-2 taslak "İzleyici ayrıntısı"): dört paralel istek
+/// (izleyici, 24 saat ham seri, 7 gün saatlik + p95, son olaylar). 30 gün seçilince ayrıca çekilir.
+struct MonitorDetailView: View {
+    @Environment(AppState.self) private var state
+    var monitorId: Int
+
+    enum Range: Hashable { case h24, d7, d30 }
+
+    @State private var detail: MonitorDetail?
+    @State private var raw: [SeriesPoint] = []
+    @State private var week: HourlySeries?
+    @State private var month: HourlySeries?
+    @State private var incidents: [Incident] = []
+    @State private var range: Range = .h24
+    @State private var failed = false
+    @State private var showEdit = false
+
+    var body: some View {
+        ScrollView {
+            if let d = detail {
+                content(d)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 28)
+            } else if failed {
+                VStack(spacing: 10) {
+                    Image(systemName: "wifi.exclamationmark").font(.title2).foregroundStyle(.secondary)
+                    Text(L("monitor.loadFailed")).font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    Button(L("load.retry")) { Task { await load() } }
+                        .buttonStyle(ActionButtonStyle(prominent: false))
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 80)
+            } else {
+                ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
+            }
+        }
+        .background(Theme.background)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button(L("monitor.edit")) { showEdit = true }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .tint(Theme.ink)
+                Menu {
+                    Button {
+                        UIPasteboard.general.string = "bekci://izleyici/\(monitorId)"
+                    } label: { Label(L("monitor.copyLink"), systemImage: "link") }
+                    if let url = panelURL {
+                        Link(destination: url) { Label(L("monitor.openPanel"), systemImage: "safari") }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+                .accessibilityLabel(L("monitor.moreActions"))
+            }
+        }
+        .sheet(isPresented: $showEdit) { editSheet }
+        .refreshable { await load() }
+        .task { await load() }
+    }
+
+    private var panelURL: URL? {
+        guard let acc = state.account, !acc.demo else { return nil }
+        return URL(string: acc.address + "/#/monitors/\(monitorId)")
+    }
+
+    @ViewBuilder
+    private var editSheet: some View {
+        if state.canManage {
+            ComingSoonSheet(title: L("monitor.edit"), text: L("monitor.editSoon"))
+        } else {
+            ComingSoonSheet(title: L("monitor.edit"), text: L("monitor.manageOff"), actionTitle: L("monitor.manageOpen")) {
+                state.tab = .more
+                state.showAccount = true
+            }
+        }
+    }
+
+    // MARK: Veri
+
+    private func load() async {
+        guard let api = state.api else { return }
+        async let d = api.monitor(id: monitorId)
+        async let r = api.series24h(monitorId: monitorId)
+        async let w = api.seriesHourly(monitorId: monitorId, range: "7d")
+        async let i = api.monitorIncidents(monitorId: monitorId)
+        do {
+            let det = try await d
+            // Seri ve olaylar eski panelde ya da yetkisizse boş kalır; ekran düşmez.
+            let (rr, ww, ii) = (try? await r, try? await w, try? await i)
+            detail = det
+            raw = rr ?? []
+            week = ww
+            incidents = Array((ii ?? []).prefix(5))
+            failed = false
+        } catch {
+            if detail == nil { failed = true }
+        }
+        if range == .d30 { await loadMonth() }
+    }
+
+    private func loadMonth() async {
+        guard month == nil, let api = state.api else { return }
+        month = try? await api.seriesHourly(monitorId: monitorId, range: "30d")
+    }
+
+    // MARK: Görünüm
+
+    @ViewBuilder
+    private func content(_ d: MonitorDetail) -> some View {
+        let m = d.monitor
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                StatusMark(tone: m.tone)
+                Text(stateLine(d)).font(.subheadline).foregroundStyle(m.tone == .down ? Theme.down : .secondary)
+            }
+            .accessibilityElement(children: .combine)
+            .padding(.top, 6)
+            Text(m.name)
+                .font(.title2.weight(.semibold))
+                .padding(.top, 4)
+                .accessibilityAddTraits(.isHeader)
+            if let t = m.target, !t.isEmpty {
+                Text(t).font(.subheadline).foregroundStyle(.secondary).textSelection(.enabled)
+                    .padding(.top, 2)
+            }
+
+            Picker(L("monitor.range"), selection: $range) {
+                Text(L("range.24h")).tag(Range.h24)
+                Text(L("range.7d")).tag(Range.d7)
+                Text(L("range.30d")).tag(Range.d30)
+            }
+            .pickerStyle(.segmented)
+            .padding(.top, 16)
+            .onChange(of: range) { _, r in
+                if r == .d30 { Task { await loadMonth() } }
+            }
+
+            chart
+                .padding(.top, 30)
+
+            stats(d)
+                .padding(.top, 20)
+
+            if let w = week, !w.points.isEmpty {
+                SectionTitle(L("steps.title")).padding(.top, 26).padding(.bottom, 8)
+                stepsCard(w)
+            }
+
+            if !m.locStates.isEmpty {
+                SectionTitle(L("monitor.locations")).padding(.top, 26).padding(.bottom, 8)
+                locations(m.locStates)
+            }
+
+            if !incidents.isEmpty {
+                SectionTitle(L("monitor.recentIncidents")).padding(.top, 26).padding(.bottom, 8)
+                incidentList
+            }
+        }
+    }
+
+    private func stateLine(_ d: MonitorDetail) -> String {
+        let m = d.monitor
+        if m.isPaused { return L("monitors.paused") }
+        if m.tone == .maintenance { return L("monitors.maintenance") }
+        if m.status == MonitorStatus.down {
+            if let s = d.openIncidentSince, s > 0 { return L("monitor.downFor", Fmt.duration(state.now - s)) }
+            return L("monitors.down")
+        }
+        if m.status == MonitorStatus.pending { return L("monitor.pending") }
+        if let last = incidents.filter({ !$0.isOpen && $0.kind == "monitor" }).map(\.resolvedAt).max() {
+            return L("monitor.upSince", Fmt.duration(state.now - last))
+        }
+        return L("monitor.up")
+    }
+
+    // MARK: Grafik
+
+    private struct Prepared {
+        var points: [ResponsePoint]
+        var bands: [DownBand]
+        var hourly: Bool
+    }
+
+    private var prepared: Prepared? {
+        switch range {
+        case .h24:
+            guard !raw.isEmpty else { return nil }
+            return Self.binRaw(raw, now: state.now)
+        case .d7:
+            guard let w = week, !w.points.isEmpty else { return nil }
+            return Self.binHourly(w.points, group: 1)
+        case .d30:
+            guard let m = month, !m.points.isEmpty else { return nil }
+            return Self.binHourly(m.points, group: 4)
+        }
+    }
+
+    /// 24 saatlik ham kontroller 10 dakikalık 144 dilime iner (Charts için nokta sayısı sınırlı kalır).
+    private static func binRaw(_ pts: [SeriesPoint], now: Int) -> Prepared {
+        let n = 144, step = 600, start = now - n * step
+        var sum = Array(repeating: 0, count: n), cnt = Array(repeating: 0, count: n), down = Array(repeating: false, count: n)
+        for p in pts {
+            let i = (p.t - start) / step
+            guard i >= 0, i < n else { continue }
+            if p.s == MonitorStatus.down { down[i] = true }
+            if let ms = p.p, ms >= 0, p.s == MonitorStatus.up { sum[i] += ms; cnt[i] += 1 }
+        }
+        let vals = (0..<n).map { cnt[$0] > 0 ? sum[$0] / cnt[$0] : nil }
+        return assemble(vals: vals, down: down, start: start, step: step, hourly: true)
+    }
+
+    /// Saatlik kovalar; group > 1 ise kovalar birleştirilir (30 gün: 4 saatlik).
+    private static func binHourly(_ b: [HourBucket], group: Int) -> Prepared {
+        guard let first = b.first else { return Prepared(points: [], bands: [], hourly: false) }
+        let step = 3600 * group
+        let n = (b.count + group - 1) / group
+        var sum = Array(repeating: 0, count: n), cnt = Array(repeating: 0, count: n), down = Array(repeating: false, count: n)
+        for x in b {
+            let i = min(n - 1, max(0, (x.t - first.t) / step))
+            if x.down > 0 { down[i] = true }
+            if x.ping >= 0 { sum[i] += x.ping; cnt[i] += 1 }
+        }
+        let vals = (0..<n).map { cnt[$0] > 0 ? sum[$0] / cnt[$0] : nil }
+        return assemble(vals: vals, down: down, start: first.t, step: step, hourly: false)
+    }
+
+    private static func assemble(vals: [Int?], down: [Bool], start: Int, step: Int, hourly: Bool) -> Prepared {
+        var pts: [ResponsePoint] = [], bands: [DownBand] = []
+        var seg = 0, prevNil = true
+        for (i, v) in vals.enumerated() {
+            if v == nil { if !prevNil { seg += 1 }; prevNil = true } else { prevNil = false }
+            let date = Date(timeIntervalSince1970: TimeInterval(start + i * step + step / 2))
+            pts.append(ResponsePoint(id: i, date: date, ms: v, down: down[i], segment: seg))
+        }
+        var i = 0
+        while i < down.count {
+            guard down[i] else { i += 1; continue }
+            var j = i
+            while j + 1 < down.count && down[j + 1] { j += 1 }
+            bands.append(DownBand(id: i, start: Date(timeIntervalSince1970: TimeInterval(start + i * step)),
+                                  end: Date(timeIntervalSince1970: TimeInterval(start + (j + 1) * step))))
+            i = j + 1
+        }
+        return Prepared(points: pts, bands: bands, hourly: hourly)
+    }
+
+    @ViewBuilder
+    private var chart: some View {
+        if let p = prepared {
+            let p95 = week?.p95.flatMap { $0 > 0 ? $0 : nil }
+            ResponseChart(points: p.points, bands: p.bands, p95: p95,
+                          p95Label: p95.map { L("chart.p95", ResponseChart.msLabel($0)) },
+                          hourly: p.hourly, accessibilityText: chartSentence(p, p95: p95))
+        } else if range == .d30 && month == nil {
+            ProgressView().frame(maxWidth: .infinity).frame(height: 180)
+        } else {
+            Text(L("monitor.noData")).font(.subheadline).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity).frame(height: 180)
+        }
+    }
+
+    private func chartSentence(_ p: Prepared, p95: Int?) -> String {
+        let vals = p.points.compactMap(\.ms)
+        guard let lo = vals.min(), let hi = vals.max() else { return L("row.a11y.nodata") }
+        var s = L("chart.a11y", lo, hi, p.bands.count)
+        if let p95 { s += " " + L("chart.a11y.p95", p95) }
+        return s
+    }
+
+    // MARK: Sayılar
+
+    private func median(_ pts: [SeriesPoint]) -> Int? {
+        let v = pts.filter { $0.s == MonitorStatus.up }.compactMap(\.p).filter { $0 >= 0 }.sorted()
+        guard !v.isEmpty else { return nil }
+        return v[v.count / 2]
+    }
+
+    private func stats(_ d: MonitorDetail) -> some View {
+        let med = median(raw) ?? d.avgPing24h
+        return HStack(alignment: .top, spacing: 8) {
+            stat(StatusV2Format.pct(d.uptime24h), L("range.24h"))
+            stat(StatusV2Format.pct(d.uptime7d), L("range.7d"))
+            stat(StatusV2Format.pct(d.uptime30d), L("range.30d"))
+            stat(med.map { ResponseChart.msLabel($0) } ?? "-", L("monitor.median"))
+        }
+    }
+
+    private func stat(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(.headline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
+            Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Durum basamağı
+
+    /// 7 günün saatlik kovaları 3 saatlik 56 dilime iner: kesik (hiç başarılı yok), kesintili, sorunsuz.
+    private func stepsCard(_ w: HourlySeries) -> some View {
+        let group = 3
+        var slots: [StepSlot] = []
+        let pts = w.points
+        var k = 0
+        while k < pts.count {
+            let chunk = pts[k..<min(k + group, pts.count)]
+            var level = -1
+            for b in chunk {
+                let l: Int
+                if b.up == 0 && b.down == 0 { l = -1 } else if b.up == 0 { l = 2 } else if b.down > 0 { l = 1 } else { l = 0 }
+                level = max(level, l)
+            }
+            let s = chunk.first!.t
+            slots.append(StepSlot(id: k, start: Date(timeIntervalSince1970: TimeInterval(s)),
+                                  end: Date(timeIntervalSince1970: TimeInterval(s + group * 3600)), level: level))
+            k += group
+        }
+        let partial = slots.filter { $0.level == 1 }.count, down = slots.filter { $0.level == 2 }.count
+        let first = pts.first.map { Date(timeIntervalSince1970: TimeInterval($0.t)) } ?? .now
+        return VStack(alignment: .leading, spacing: 6) {
+            StatusSteps(slots: slots, accessibilityText: L("steps.a11y", partial * group, down * group))
+            HStack {
+                Text(first.formatted(.dateTime.day().month(.abbreviated)))
+                Spacer()
+                Text(L("day.today"))
+            }
+            .font(.caption2).foregroundStyle(.secondary)
+            .padding(.leading, 74)
+            .accessibilityHidden(true)
+        }
+        .padding(14)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    // MARK: Konumlar
+
+    private func locations(_ locs: [LocationDot]) -> some View {
+        let top = max(locs.compactMap(\.pingMs).max() ?? 1, 1)
+        let scale = Double(top) * 1.03
+        return VStack(spacing: 0) {
+            ForEach(Array(locs.enumerated()), id: \.offset) { i, l in
+                if i > 0 { Divider().padding(.leading, 38) }
+                let down = l.status == "down"
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 10) {
+                        StatusMark(tone: down ? .down : (l.status == "up" ? .ok : .maintenance))
+                        Text(l.name).font(.body).lineLimit(1)
+                        Spacer(minLength: 8)
+                        Text(down ? L("monitors.down") : (l.pingMs.map { L("monitors.ms", $0) } ?? "-"))
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(down ? Theme.down : .secondary)
+                    }
+                    if let ms = l.pingMs, ms >= 0, !down {
+                        FillMeter(pct: Double(ms) / scale * 100,
+                                  accessibilityText: L("monitor.loc.a11y", l.name, ms))
+                            .padding(.leading, 24)
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    // MARK: Son olaylar
+
+    private var incidentList: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(incidents.enumerated()), id: \.element.id) { i, inc in
+                if i > 0 { Divider().padding(.leading, 38) }
+                NavigationLink(value: inc.id) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 10) {
+                            StatusMark(tone: inc.kind == "monitor" ? .down : .degraded)
+                            Text(inc.cause ?? inc.title ?? inc.displayName).font(.body).lineLimit(1)
+                            Spacer(minLength: 8)
+                            Text(Fmt.duration(inc.duration(now: state.now)))
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(inc.isOpen ? Theme.down : .secondary)
+                        }
+                        Text(Fmt.dayTitle(inc.startedAt, now: state.now) + " " + Fmt.time(inc.startedAt))
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .padding(.leading, 24)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}

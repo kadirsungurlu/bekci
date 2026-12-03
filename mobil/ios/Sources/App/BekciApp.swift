@@ -52,10 +52,7 @@ struct MainTabs: View {
             StatusView()
                 .tabItem { Label(L("tab.status"), systemImage: "waveform.path.ecg") }
                 .tag(AppState.Tab.status)
-            NavigationStack {
-                AllMonitorsView()
-                    .navigationDestination(for: Int.self) { IncidentDetailView(incidentId: $0) }
-            }
+            MonitorsTab()
                 .tabItem { Label(L("tab.monitors"), systemImage: "list.bullet") }
                 .tag(AppState.Tab.monitors)
             IncidentsView()

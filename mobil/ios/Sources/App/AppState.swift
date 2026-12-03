@@ -12,11 +12,15 @@ struct Account: Codable, Equatable {
     var deviceName: String
     var panelVersion: String
     var demo: Bool
+    /// Cihaz erişim düzeyi (watch | respond | manage); eski panelde ve eski kayıtta nil.
+    var access: String? = nil
 
     /// Belirteç Keychain'de, hesap adı panel adresi.
     var keychainKey: String { address }
     /// Rol izleyici ya da "yalnız izle" ise onay, erteleme ve bakım yok.
     var canAct: Bool { !readOnly && role != "viewer" }
+    /// Yönetim düzeyi: izleyici ekleme/düzenleme gibi yapılandırma değişiklikleri.
+    var canManage: Bool { canAct && access == "manage" }
 }
 
 @MainActor
@@ -56,6 +60,14 @@ final class AppState {
     var now: Int { Int(Date().timeIntervalSince1970) }
 
     var canAct: Bool { account?.canAct ?? false }
+    var canManage: Bool { account?.canManage ?? false }
+    /// Derin bağlantı ya da Durum satırından açılacak izleyici (İzleyiciler sekmesi gezinir, sonra sıfırlar).
+    var openMonitorId: Int?
+
+    func openMonitor(_ id: Int) {
+        tab = .monitors
+        openMonitorId = id
+    }
 
     // MARK: Açılış
 
@@ -87,7 +99,8 @@ final class AppState {
 
     func startDemo(scenario: DemoAPI.Scenario = .problem) {
         let acc = Account(address: "demo", panelName: L("demo.panelName"), username: "demo", role: "admin",
-                          readOnly: false, deviceId: 0, deviceName: "iPhone", panelVersion: "1.9.0", demo: true)
+                          readOnly: false, deviceId: 0, deviceName: "iPhone", panelVersion: "1.9.0", demo: true,
+                          access: "manage")
         account = acc
         api = DemoAPI(scenario: scenario)
         phase = .signedIn
@@ -100,7 +113,8 @@ final class AppState {
         let name = address.host ?? address.absoluteString
         let acc = Account(address: address.absoluteString, panelName: name, username: result.user.username,
                           role: result.role, readOnly: result.readOnly, deviceId: result.device.id,
-                          deviceName: result.device.name, panelVersion: result.version, demo: false)
+                          deviceName: result.device.name, panelVersion: result.version, demo: false,
+                          access: result.access)
         Keychain.set(result.token, for: acc.keychainKey)
         persist(acc)
         account = acc
@@ -211,15 +225,7 @@ final class AppState {
             tab = .incidents
             openIncidentId = id
         case .monitor(let id):
-            // İzleyici ayrıntısı sonraki işte; açık olayı varsa olaya, yoksa listeye.
-            let open = monitors.first { $0.id == id }?.openIncidentId
-                ?? home?.problemMonitors.first { $0.id == id }?.openIncidentId
-            if let open {
-                tab = .incidents
-                openIncidentId = open
-            } else {
-                tab = .monitors
-            }
+            openMonitor(id)
         case .server(let id):
             tab = .servers
             openServerId = id

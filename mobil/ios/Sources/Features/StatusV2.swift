@@ -126,7 +126,10 @@ struct StatusV2: View {
                 VStack(spacing: 0) {
                     ForEach(Array(list.prefix(5).enumerated()), id: \.element.id) { i, m in
                         if i > 0 { Divider().padding(.leading, 38) }
-                        HomeMonitorRow(m: m)
+                        Button { state.openMonitor(m.id) } label: {
+                            HomeMonitorRow(m: m).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -382,8 +385,13 @@ struct FlowChips: View {
 /// Durum'daki izleyici satırı: işaret, ad, uptime; altında 24 saatlik satır çizgisi.
 struct HomeMonitorRow: View {
     var m: HomeMonitor
+    /// İzleyiciler sekmesinde adın yanında tür ("HTTP", "DNS").
+    var typeLabel: String? = nil
+    /// Kesintideki izleyicide süre ("18 dk"); verilirse sağda kalın kesinti renginde.
+    var downFor: String? = nil
 
     private var trailing: String {
+        if let downFor, m.status == MonitorStatus.down, !m.isPaused { return downFor }
         if m.isPaused { return L("monitors.paused") }
         if m.tone == .maintenance { return L("monitors.maintenance") }
         if m.status == MonitorStatus.down { return L("monitors.down") }
@@ -396,8 +404,12 @@ struct HomeMonitorRow: View {
                 StatusMark(tone: m.tone)
                 Text(m.name).font(.body).lineLimit(1).truncationMode(.middle)
                     .foregroundStyle(m.isPaused ? .secondary : .primary)
+                    .layoutPriority(1)
+                if let typeLabel {
+                    Text(typeLabel).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
                 Spacer(minLength: 8)
-                Text(trailing).font(.subheadline.monospacedDigit())
+                Text(trailing).font(downFor != nil && m.tone == .down ? .subheadline.weight(.semibold).monospacedDigit() : .subheadline.monospacedDigit())
                     .foregroundStyle(m.tone == .down ? Theme.down : .secondary)
             }
             Group {

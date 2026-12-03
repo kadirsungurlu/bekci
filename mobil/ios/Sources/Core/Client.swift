@@ -27,6 +27,10 @@ protocol PanelAPI {
     func server(id: Int) async throws -> ServerItem
     func series24h(monitorId: Int) async throws -> [SeriesPoint]
     func monitors() async throws -> [MonitorItem]
+    func monitor(id: Int) async throws -> MonitorDetail
+    /// range: "7d" ya da "30d" (saatlik kovalar + p95).
+    func seriesHourly(monitorId: Int, range: String) async throws -> HourlySeries
+    func monitorIncidents(monitorId: Int) async throws -> [Incident]
     func quickMaintenance(minutes: Int, title: String) async throws
     func endMaintenance(id: Int) async throws
     func registerPush(token: String, env: String, locale: String) async throws
@@ -206,6 +210,16 @@ struct BekciClient: PanelAPI {
     func server(id: Int) async throws -> ServerItem { try await get("/api/servers/\(id)") }
 
     func monitors() async throws -> [MonitorItem] { try await get("/api/monitors") }
+
+    func monitor(id: Int) async throws -> MonitorDetail { try await get("/api/monitors/\(id)") }
+
+    func seriesHourly(monitorId: Int, range: String) async throws -> HourlySeries {
+        try await get("/api/monitors/\(monitorId)/series?range=\(range)")
+    }
+
+    func monitorIncidents(monitorId: Int) async throws -> [Incident] {
+        try await get("/api/monitors/\(monitorId)/incidents?limit=5")
+    }
 
     func series24h(monitorId: Int) async throws -> [SeriesPoint] {
         let r: SeriesResponse = try await get("/api/monitors/\(monitorId)/series?range=24h")

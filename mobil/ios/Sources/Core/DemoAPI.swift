@@ -143,7 +143,8 @@ final class DemoAPI: PanelAPI {
     func incidents(limit: Int) async throws -> [Incident] { Array(incidentsStore.prefix(limit)) }
 
     func incidentDetail(id: Int) async throws -> IncidentDetail {
-        guard let inc = incidentsStore.first(where: { $0.id == id }) else { throw BekciError.server("404") }
+        let synthetic = id >= 5000 ? demoMonitorIncidents((id - 5000) / 10).first { $0.id == id } : nil
+        guard let inc = incidentsStore.first(where: { $0.id == id }) ?? synthetic else { throw BekciError.server("404") }
         let isMonitor = inc.kind == "monitor"
         let locations: [IncidentLocation]? = isMonitor ? [
             IncidentLocation(probeId: 1, name: "İstanbul", status: inc.isOpen ? "down" : "up", message: inc.isOpen ? inc.cause : "200"),
@@ -188,10 +189,101 @@ final class DemoAPI: PanelAPI {
             let id = i + 1
             let isDown = down.contains(id)
             let inc = incidentsStore.first { $0.isOpen && $0.monitorId == id }
-            return MonitorItem(id: id, name: name, type: "http", active: id != 13, status: isDown ? 0 : 1,
+            return MonitorItem(id: id, name: name, type: Self.demoType(id), active: id != 13, status: isDown ? 0 : 1,
                                uptime24h: isDown ? 97.8 : 100 - Double(i % 3) * 0.05, pings: [120 + i * 9],
-                               inMaintenance: false, openIncidentId: inc?.id)
+                               inMaintenance: false, openIncidentId: inc?.id, tags: Self.demoTags(id),
+                               target: Self.demoTarget(id, name))
         }
+    }
+
+    static func demoType(_ id: Int) -> String {
+        switch id {
+        case 4: return "dns"
+        case 5, 6: return "tcp"
+        case 9: return "ping"
+        case 10: return "tcp"
+        case 11: return "postgres"
+        case 12: return "redis"
+        case 14: return "push"
+        default: return "http"
+        }
+    }
+
+    static func demoTarget(_ id: Int, _ name: String) -> String {
+        switch demoType(id) {
+        case "http": return id == 7 ? "https://portal.ornek-lojistik.com.tr/yonetim/giris" : "https://\(name)"
+        case "tcp": return "\(name):\(id == 5 ? 993 : id == 6 ? 587 : 22)"
+        case "ping": return "node2.kadir.app"
+        default: return name
+        }
+    }
+
+    static func demoTags(_ id: Int) -> [MonitorTagRef] {
+        var t: [MonitorTagRef] = []
+        if [1, 2, 3, 7, 8].contains(id) { t.append(MonitorTagRef(id: 1, name: "Web", value: nil)) }
+        if [5, 6].contains(id) { t.append(MonitorTagRef(id: 2, name: "E-posta", value: nil)) }
+        if [9, 10, 11, 12].contains(id) { t.append(MonitorTagRef(id: 3, name: "Altyapı", value: nil)) }
+        return t
+    }
+
+    /// İzleyicinin temel yanıt süresi ve saate bağlı dalgalanma (ekran görüntüleri için kararlı).
+    private static func demoPing(_ id: Int, _ t: Int) -> Int {
+        let hour = Double(t % 86400) / 3600
+        return 110 + id * 13 + Int(38 * sin(hour * 0.55 + Double(id))) + Int(9 * sin(Double(t / 300) * 1.7))
+    }
+
+    func monitor(id: Int) async throws -> MonitorDetail {
+        guard let m = try await monitors().first(where: { $0.id == id }) else { throw BekciError.notFound }
+        let down = m.status == MonitorStatus.down
+        let locs: [LocationDot] = [
+            LocationDot(probeId: 1, name: "İstanbul", status: down ? "down" : "up", pingMs: down ? nil : 38 + id),
+            LocationDot(probeId: 2, name: "Paris", status: down && id == 1 ? "down" : "up", pingMs: down && id == 1 ? nil : 96 + id),
+            LocationDot(probeId: nil, name: L("demo.loc.main"), status: down ? "down" : "up", pingMs: down ? nil : Self.demoPing(id, now)),
+        ]
+        let info = MonitorInfo(id: m.id, name: m.name, type: m.type, active: m.active ?? true, status: m.status,
+                               target: m.target, interval: 60, inMaintenance: m.inMaintenance ?? false,
+                               openIncidentId: m.openIncidentId, locStates: locs, tags: m.tags ?? [])
+        let since = incidentsStore.first { $0.isOpen && $0.monitorId == id }?.startedAt
+        return MonitorDetail(monitor: info, uptime24h: m.uptime24h, uptime7d: down ? 99.71 : 99.91,
+                             uptime30d: down ? 99.88 : 99.96, avgPing24h: Self.demoPing(id, now), openIncidentSince: since)
+    }
+
+    func seriesHourly(monitorId: Int, range: String) async throws -> HourlySeries {
+        let hours = range == "30d" ? 720 : 168
+        let end = now - now % 3600
+        let open = incidentsStore.first { $0.isOpen && $0.monitorId == monitorId }
+        var pts: [HourBucket] = []
+        for k in 0..<hours {
+            let t = end - (hours - 1 - k) * 3600
+            var down = 0
+            if [37, 38, 95].contains(k % 168) && (monitorId % 3 != 2) { down = k % 168 == 37 ? 12 : 2 }
+            if let o = open, t + 3600 > o.startedAt { down = 12 }
+            pts.append(HourBucket(t: t, up: 12 - min(down, 12), down: down, ping: down >= 12 ? -1 : Self.demoPing(monitorId, t)))
+        }
+        let pings = pts.map(\.ping).filter { $0 >= 0 }.sorted()
+        let p95 = pings.isEmpty ? nil : pings[Int(Double(pings.count - 1) * 0.95)] + 40
+        return HourlySeries(points: pts, p95: p95)
+    }
+
+    private func demoMonitorIncidents(_ id: Int) -> [Incident] {
+        guard let m = ["bekci.app", "api.kadir.app", "durum.kadir.app", "dns.kadir.app", "mail.kadir.app", "smtp.kadir.app",
+                       "panel.kadir.app", "uptime.kadir.app", "node2 ping", "cp ssh", "Postgres", "Redis", "ntfy",
+                       "Yedek push"].enumerated().first(where: { $0.offset + 1 == id })?.element else { return [] }
+        let day = now - now % 86400
+        func make(_ k: Int, _ kind: String, start: Int, minutes: Int, cause: String) -> Incident {
+            Incident(id: 5000 + id * 10 + k, kind: kind, monitorId: id, monitorName: m, serverId: nil, serverName: nil,
+                     startedAt: start, resolvedAt: start + minutes * 60, cause: cause, title: nil,
+                     ackedAt: start + 60, ackedBy: "kadir", ackNote: nil, snoozedUntil: 0)
+        }
+        return [
+            make(1, "monitor", start: day - 86400 + 3 * 3600 + 600, minutes: 2, cause: "HTTP 503 Service Unavailable"),
+            make(2, "degraded", start: day - 4 * 86400 + 21 * 3600 + 2400, minutes: 11, cause: L("demo.slow")),
+        ]
+    }
+
+    func monitorIncidents(monitorId: Int) async throws -> [Incident] {
+        let own = incidentsStore.filter { $0.monitorId == monitorId }
+        return Array((own + demoMonitorIncidents(monitorId)).prefix(5))
     }
 
     func series24h(monitorId: Int) async throws -> [SeriesPoint] {
@@ -204,7 +296,10 @@ final class DemoAPI: PanelAPI {
             // Geçmişte iki kısa kesinti.
             if monitorId == 1, (t > now - 9 * 3600 && t < now - 9 * 3600 + 600) { down = true }
             if monitorId == 1, (t > now - 20 * 3600 && t < now - 20 * 3600 + 900) { down = true }
-            pts.append(SeriesPoint(t: t, s: down ? 0 : 1, p: down ? -1 : 120))
+            var p = Self.demoPing(monitorId, t)
+            // Bir saatlik yavaşlama: ayrıntı grafiğinde p95 çizgisinin üstüne çıkan tepe.
+            if (now - t) > 13 * 3600 && (now - t) < 13 * 3600 + 900 { p += 640 }
+            pts.append(SeriesPoint(t: t, s: down ? 0 : 1, p: down ? -1 : p))
             t += 300
         }
         return pts

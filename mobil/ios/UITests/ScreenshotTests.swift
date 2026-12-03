@@ -53,6 +53,12 @@ final class ScreenshotTests: XCTestCase {
         snap("06-durum-sorunsuz-\(tag)")
         tab(calm, 1)
         snap("07-izleyiciler-\(tag)")
+        let row = calm.staticTexts["panel.kadir.app"].firstMatch
+        if row.waitForExistence(timeout: 10) {
+            row.tap()
+            sleep(3)
+            snap("09-izleyici-ayrinti-\(tag)")
+        }
         calm.terminate()
     }
 

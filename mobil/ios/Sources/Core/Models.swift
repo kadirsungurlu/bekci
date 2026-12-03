@@ -52,6 +52,8 @@ struct LoginResult: Decodable {
     var role: String
     var readOnly: Bool
     var version: String
+    /// Cihaz erişim düzeyi (watch | respond | manage); eski panel göndermez.
+    var access: String?
 }
 
 struct TwoFactorChallenge: Decodable {
@@ -225,6 +227,8 @@ struct MonitorItem: Decodable, Equatable, Identifiable {
     var pings: [Int]?
     var inMaintenance: Bool?
     var openIncidentId: Int?
+    var tags: [MonitorTagRef]? = nil
+    var target: String? = nil
 
     var isPaused: Bool { active == false }
     var lastPing: Int? { pings?.last(where: { $0 >= 0 }) }
@@ -465,7 +469,8 @@ extension MonitorItem {
         let c = try decoder.container(keyedBy: AnyKey.self)
         self.init(id: try c.req("id"), name: try c.req("name"), type: c.opt("type"), active: c.opt("active"),
                   status: c.opt("status") ?? MonitorStatus.pending, uptime24h: c.opt("uptime24h", "uptime24H"),
-                  pings: c.opt("pings"), inMaintenance: c.opt("inMaintenance"), openIncidentId: c.opt("openIncidentId"))
+                  pings: c.opt("pings"), inMaintenance: c.opt("inMaintenance"), openIncidentId: c.opt("openIncidentId"),
+                  tags: c.opt("tags"), target: c.opt("target"))
     }
 }
 
@@ -485,5 +490,81 @@ extension HomeMonitor: Decodable {
                   status: c.opt("status") ?? MonitorStatus.pending, active: c.opt("active") ?? true,
                   inMaintenance: c.opt("inMaintenance") ?? false, uptime24h: c.opt("uptime24h", "uptime24H"),
                   h: c.opt("h") ?? [], d: c.opt("d") ?? [], lastPing: c.opt("lastPing"))
+    }
+}
+
+// MARK: İzleyici ayrıntısı (GET /api/monitors/{id}, /series, /incidents)
+
+struct MonitorTagRef: Decodable, Equatable, Hashable {
+    var id: Int
+    var name: String
+    var value: String?
+}
+
+/// GET /api/monitors/{id} "monitor" nesnesi; yalnız ayrıntı ekranının kullandığı alanlar.
+struct MonitorInfo: Equatable {
+    var id: Int
+    var name: String
+    var type: String?
+    var active: Bool
+    var status: Int
+    var target: String?
+    var interval: Int?
+    var inMaintenance: Bool
+    var openIncidentId: Int?
+    var locStates: [LocationDot]
+    var tags: [MonitorTagRef]
+
+    var isPaused: Bool { !active }
+    var tone: Tone {
+        if !active || inMaintenance || status == MonitorStatus.maintenance { return .maintenance }
+        switch status {
+        case MonitorStatus.down: return .down
+        case MonitorStatus.pending: return .degraded
+        default: return .ok
+        }
+    }
+}
+
+struct MonitorDetail: Equatable {
+    var monitor: MonitorInfo
+    var uptime24h: Double?
+    var uptime7d: Double?
+    var uptime30d: Double?
+    var avgPing24h: Int?
+    var openIncidentSince: Int?
+}
+
+/// /series?range=7d|30d: saatlik kovalar ve dönemin p95 yanıt süresi.
+struct HourBucket: Decodable, Equatable {
+    var t: Int
+    var up: Int
+    var down: Int
+    var ping: Int
+}
+
+struct HourlySeries: Decodable, Equatable {
+    var points: [HourBucket]
+    var p95: Int?
+}
+
+extension MonitorInfo: Decodable {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: AnyKey.self)
+        self.init(id: try c.req("id"), name: try c.req("name"), type: c.opt("type"), active: c.opt("active") ?? true,
+                  status: c.opt("status") ?? MonitorStatus.pending, target: c.opt("target"), interval: c.opt("interval"),
+                  inMaintenance: c.opt("inMaintenance") ?? false, openIncidentId: c.opt("openIncidentId"),
+                  locStates: c.opt("locStates") ?? [], tags: c.opt("tags") ?? [])
+    }
+}
+
+extension MonitorDetail: Decodable {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: AnyKey.self)
+        // "uptime" sözlüğünün anahtarları "24h", "7d", "30d"; değer null olabilir.
+        let up: [String: Double?] = c.opt("uptime") ?? [:]
+        self.init(monitor: try c.req("monitor"), uptime24h: up["24h"] ?? nil, uptime7d: up["7d"] ?? nil,
+                  uptime30d: up["30d"] ?? nil, avgPing24h: c.opt("avgPing24h", "avgPing24H"),
+                  openIncidentSince: c.opt("openIncidentSince"))
     }
 }
