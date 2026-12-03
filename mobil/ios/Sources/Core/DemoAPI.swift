@@ -268,7 +268,7 @@ final class DemoAPI: PanelAPI {
 
     static func demoTarget(_ id: Int, _ name: String) -> String {
         switch demoType(id) {
-        case "http": return id == 7 ? "https://portal.ornek-lojistik.com.tr/yonetim/giris" : "https://\(name)"
+        case "http": return id == 7 ? "https://panel.kadir.app/yonetim/giris?kaynak=bekci-izleme" : "https://\(name)"
         case "tcp": return "\(name):\(id == 5 ? 993 : id == 6 ? 587 : 22)"
         case "ping": return "node2.kadir.app"
         default: return name
