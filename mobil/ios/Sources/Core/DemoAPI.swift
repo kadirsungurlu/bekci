@@ -37,7 +37,7 @@ final class DemoAPI: PanelAPI {
 
         func srv(_ id: Int, _ name: String, state: String = "online", seen: Int = 20, cpu: Double, mem: Double, disk: Double, firing: [String] = []) -> ServerItem {
             ServerItem(id: id, name: name, active: true, state: state, lastSeenAt: n - seen, firing: firing,
-                       firingDetail: firing.contains("disk") ? [FiringAlert(metric: "disk", value: disk, threshold: 90)] : nil,
+                       firingDetail: firing.contains("disk") ? [FiringAlert(metric: "disk", mount: "/", value: disk, threshold: 90, unit: "%", level: "critical")] : nil,
                        latest: ServerStats(cpu: cpu, load1: cpu / 40, memTotal: 8_000_000_000, memUsed: 8_000_000_000 * mem / 100,
                                            swapTotal: 0, swapUsed: 0, uptime: 86400 * 41,
                                            disks: [DiskInfo(mount: "/", total: 100_000_000_000, used: 100_000_000_000 * disk / 100)]),
@@ -63,7 +63,7 @@ final class DemoAPI: PanelAPI {
             ProblemMonitor(id: $0.monitorId ?? 0, name: $0.monitorName ?? "", type: "http", status: 0, openIncidentId: $0.id)
         }
         let badServers = serversStore.filter { !$0.firingList.isEmpty || $0.isOffline }.map {
-            ProblemServer(id: $0.id, name: $0.name, state: $0.state, firing: $0.firingList, lastSeenAt: $0.lastSeenAt)
+            ProblemServer(id: $0.id, name: $0.name, state: $0.state, firing: $0.firingList, firingDetail: $0.firingDetail, lastSeenAt: $0.lastSeenAt)
         }
         let total = 14
         let summary = Summary(down: problems.count, up: total - 1 - problems.count, total: total, paused: 1, pending: 0,

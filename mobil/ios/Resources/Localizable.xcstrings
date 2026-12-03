@@ -2161,6 +2161,38 @@
           }
         }
       }
+    },
+    "alert.valueThresholdUnit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ %@, eşik %@ %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ %@, threshold %@ %@"
+          }
+        }
+      }
+    },
+    "alert.valueUnit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ %@"
+          }
+        }
+      }
     }
   }
 }

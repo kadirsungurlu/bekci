@@ -138,6 +138,7 @@ struct StatusView: View {
 
     private func serverReason(_ s: ProblemServer) -> String {
         if s.state == "offline" || s.state == "unavailable" { return L("server.offline") }
+        if let d = s.firingDetail, !d.isEmpty { return FiringAlert.text(names: d.map(\.metric), details: d, latest: state.servers.first { $0.id == s.id }?.latest) }
         if let full = state.servers.first(where: { $0.id == s.id }), !full.firingList.isEmpty { return full.firingText }
         return (s.firing ?? []).joined(separator: ", ")
     }
