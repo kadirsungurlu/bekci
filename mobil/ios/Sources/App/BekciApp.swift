@@ -21,15 +21,25 @@ struct BekciApp: App {
 struct RootView: View {
     @Environment(AppState.self) private var state
 
+    private var forced: ColorScheme? {
+        let a = ProcessInfo.processInfo.arguments
+        if a.contains("-BekciForceDark") { return .dark }
+        if a.contains("-BekciForceLight") { return .light }
+        return nil
+    }
+
     var body: some View {
-        switch state.phase {
-        case .launching:
-            Theme.background.ignoresSafeArea()
-        case .signedOut:
-            SignInView()
-        case .signedIn:
-            MainTabs()
+        Group {
+            switch state.phase {
+            case .launching:
+                Theme.background.ignoresSafeArea()
+            case .signedOut:
+                SignInView()
+            case .signedIn:
+                MainTabs()
+            }
         }
+        .preferredColorScheme(forced)
     }
 }
 

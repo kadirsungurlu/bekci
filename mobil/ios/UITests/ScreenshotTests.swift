@@ -11,8 +11,7 @@ final class ScreenshotTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-BekciDemo", "-BekciDemoScenario", scenario,
                                "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
-                               "-AppleInterfaceStyle", dark ? "Dark" : "Light"]
-        XCUIDevice.shared.appearance = dark ? .dark : .light
+                               dark ? "-BekciForceDark" : "-BekciForceLight"]
         app.launch()
         return app
     }
@@ -61,4 +60,4 @@ final class ScreenshotTests: XCTestCase {
         snap("07-giris-acik")
     }
 }
-// tetik 3
+// tetik 4
