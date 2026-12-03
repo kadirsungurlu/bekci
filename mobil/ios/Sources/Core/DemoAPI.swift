@@ -18,6 +18,8 @@ final class DemoAPI: PanelAPI {
     /// İzleyici formunun bellekteki kayıtları (ekle/düzenle denenebilsin).
     var formStore: [Int: MonitorEditData] = [:]
     var nextMonitorId = 100
+    /// Bakım yönetimi örnek listesi (MaintenanceAPI.swift).
+    var demoMaint: [Maintenance]?
     private let base: Int
 
     init(scenario: Scenario, now: Int = Int(Date().timeIntervalSince1970)) {
@@ -443,7 +445,10 @@ final class DemoAPI: PanelAPI {
                                                 nextEnd: now + minutes * 60, allMonitors: true))
     }
 
-    func endMaintenance(id: Int) async throws { maintenanceStore.removeAll { $0.id == id } }
+    func endMaintenance(id: Int) async throws {
+        maintenanceStore.removeAll { $0.id == id }
+        if let i = demoMaint?.firstIndex(where: { $0.id == id }) { demoMaint?[i].status = "ended" }
+    }
     func registerPush(token: String, env: String, locale: String) async throws {}
     func registerActivity(token: String, env: String, type: String, incidentId: Int?) async throws {}
     func revokeDevice(id: Int) async throws {}

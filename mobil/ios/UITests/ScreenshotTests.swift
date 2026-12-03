@@ -45,6 +45,19 @@ final class ScreenshotTests: XCTestCase {
         snap("04-sunucular-\(tag)")
         tab(app, 4)
         snap("05-daha-fazla-\(tag)")
+        // Bakım listesi ve Bakım planla (537).
+        let maintRow = app.staticTexts[lang == "tr" ? "Bakım" : "Maintenance"].firstMatch
+        if maintRow.waitForExistence(timeout: 10) {
+            maintRow.tap()
+            sleep(2)
+            snap("12-bakim-\(tag)")
+            let plan = app.buttons["maint.plan"].firstMatch
+            if plan.waitForExistence(timeout: 10) {
+                plan.tap()
+                sleep(2)
+                snap("13-bakim-planla-\(tag)")
+            }
+        }
         app.terminate()
 
         let calm = launch(dark: dark, lang: lang, scenario: "calm")

@@ -177,6 +177,7 @@ struct MoreView: View {
         switch d {
         case .device: DeviceView()
         case .account, .notifications: AccountView(embedded: true)
+        case .maintenance: MaintenanceListView()
         default: MorePlaceholder(title: title(d))
         }
     }
