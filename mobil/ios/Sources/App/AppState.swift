@@ -35,6 +35,7 @@ final class AppState {
     var home: Home?
     var servers: [ServerItem] = []
     var incidents: [Incident] = []
+    var monitors: [MonitorItem] = []
     var strips: [Int: [Bool?]] = [:]
     var loadedAt: Int?
     var loadFailed = false
@@ -122,6 +123,7 @@ final class AppState {
         home = nil
         servers = []
         incidents = []
+        monitors = []
         strips = [:]
         loadedAt = nil
         loadFailed = false
@@ -149,6 +151,8 @@ final class AppState {
             self.incidents = incidents
             loadedAt = now
             loadFailed = false
+            // Liste eski panelde ya da yetkisizse boş kalır; ana ekranı düşürmez.
+            if let m = try? await api.monitors() { monitors = m }
             await loadStrips(for: home.problemMonitors.map(\.id), api: api)
         } catch BekciError.unauthorized {
             sessionNotice = L("session.expired")

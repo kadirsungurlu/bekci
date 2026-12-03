@@ -14,7 +14,7 @@ struct StatusView: View {
                         if !home.problemMonitors.isEmpty { monitorsSection(home) }
                         if !home.problemServers.isEmpty { serversSection(home) }
                         if sentence.severity == .calm { lastIncident }
-                        else { othersLine(home) }
+                        monitorList(home)
                         if !home.maintenance.isEmpty { maintenanceSection(home) }
                         if sentence.severity == .calm { journal }
                         if state.canAct { maintenanceButton }
@@ -210,7 +210,40 @@ struct StatusView: View {
         return inc.displayName
     }
 
-    /// Sorunlu ekranın altında tek satır: kalan izleyiciler.
+    /// İzleyiciler: sorunlu bölümde gösterilmeyenler kısa liste, fazlası "Tümü" ile tam listede.
+    /// Eski panel listeyi vermezse yalnız sayı satırı kalır.
+    private static let shortLimit = 8
+
+    @ViewBuilder
+    private func monitorList(_ home: Home) -> some View {
+        let shownAbove = Set(home.problemMonitors.map(\.id))
+        let rest = MonitorOrder.sorted(state.monitors.filter { !shownAbove.contains($0.id) })
+        if rest.isEmpty {
+            if !home.problemMonitors.isEmpty { othersLine(home) }
+        } else {
+            VStack(alignment: .leading, spacing: 14) {
+                SectionTitle(home.problemMonitors.isEmpty ? L("monitors.title") : L("monitors.others"))
+                MonitorCard(items: Array(rest.prefix(Self.shortLimit)))
+                if state.monitors.count > Self.shortLimit || !shownAbove.isEmpty {
+                    NavigationLink {
+                        AllMonitorsView()
+                    } label: {
+                        HStack {
+                            Text(L("monitors.all", state.monitors.count)).font(.body.weight(.semibold))
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                        }
+                        .frame(minHeight: 44)
+                        .padding(.horizontal, 14)
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private func othersLine(_ home: Home) -> some View {
         let n = max(0, home.summary.up)

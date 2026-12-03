@@ -22,6 +22,7 @@ protocol PanelAPI {
     func servers() async throws -> [ServerItem]
     func server(id: Int) async throws -> ServerItem
     func series24h(monitorId: Int) async throws -> [SeriesPoint]
+    func monitors() async throws -> [MonitorItem]
     func quickMaintenance(minutes: Int, title: String) async throws
     func endMaintenance(id: Int) async throws
     func registerPush(token: String, env: String, locale: String) async throws
@@ -195,6 +196,8 @@ struct BekciClient: PanelAPI {
     }
 
     func server(id: Int) async throws -> ServerItem { try await get("/api/servers/\(id)") }
+
+    func monitors() async throws -> [MonitorItem] { try await get("/api/monitors") }
 
     func series24h(monitorId: Int) async throws -> [SeriesPoint] {
         let r: SeriesResponse = try await get("/api/monitors/\(monitorId)/series?range=24h")

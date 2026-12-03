@@ -106,6 +106,22 @@ struct ProblemMonitor: Decodable, Equatable, Identifiable {
     var openIncidentId: Int?
 }
 
+/// GET /api/monitors satırı (yalnız mobilde kullanılan alanlar).
+struct MonitorItem: Decodable, Equatable, Identifiable {
+    var id: Int
+    var name: String
+    var type: String?
+    var active: Bool?
+    var status: Int
+    var uptime24h: Double?
+    var pings: [Int]?
+    var inMaintenance: Bool?
+    var openIncidentId: Int?
+
+    var isPaused: Bool { active == false }
+    var lastPing: Int? { pings?.last(where: { $0 >= 0 }) }
+}
+
 struct ProblemServer: Decodable, Equatable, Identifiable {
     var id: Int
     var name: String
@@ -284,4 +300,40 @@ struct ServersResponse: Decodable {
 struct APIErrorBody: Decodable {
     var error: String?
     var code: String?
+}
+
+// "uptime_24h", "incidents_24h": convertFromSnakeCase rakamla başlayan parçayı
+// platforma göre "24h" ya da "24H" yapabilir; ikisi de denenir.
+private struct AnyKey: CodingKey {
+    var stringValue: String
+    var intValue: Int? { nil }
+    init(_ s: String) { stringValue = s }
+    init?(stringValue: String) { self.stringValue = stringValue }
+    init?(intValue: Int) { nil }
+}
+
+private extension KeyedDecodingContainer where K == AnyKey {
+    func opt<T: Decodable>(_ names: String...) -> T? {
+        for n in names { if let v = try? decodeIfPresent(T.self, forKey: AnyKey(n)) { return v } }
+        return nil
+    }
+    func req<T: Decodable>(_ name: String) throws -> T { try decode(T.self, forKey: AnyKey(name)) }
+}
+
+extension Summary {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: AnyKey.self)
+        self.init(down: try c.req("down"), up: try c.req("up"), total: try c.req("total"),
+                  paused: c.opt("paused") ?? 0, pending: c.opt("pending") ?? 0, maintenance: c.opt("maintenance") ?? 0,
+                  incidents24h: c.opt("incidents24h", "incidents24H"), uptime24h: c.opt("uptime24h", "uptime24H"))
+    }
+}
+
+extension MonitorItem {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: AnyKey.self)
+        self.init(id: try c.req("id"), name: try c.req("name"), type: c.opt("type"), active: c.opt("active"),
+                  status: c.opt("status") ?? MonitorStatus.pending, uptime24h: c.opt("uptime24h", "uptime24H"),
+                  pings: c.opt("pings"), inMaintenance: c.opt("inMaintenance"), openIncidentId: c.opt("openIncidentId"))
+    }
 }

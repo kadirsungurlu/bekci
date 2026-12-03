@@ -26,6 +26,18 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(h.problemMonitors.first?.openIncidentId, 1)
         XCTAssertTrue(h.openIncidents[0].isOpen)
         XCTAssertFalse(h.openIncidents[0].isAcked)
+        XCTAssertEqual(h.summary.uptime24h ?? 0, 66.67, accuracy: 0.01)
+        XCTAssertEqual(h.summary.incidents24h, 1)
+    }
+
+    func testMonitors() throws {
+        let json = #"[{"id":2,"name":"b","type":"http","active":true,"status":1,"uptime_24h":99.5,"pings":[-1,120,-1],"in_maintenance":false,"open_incident_id":null,"config":{}},{"id":1,"name":"a","type":"tcp","active":false,"status":0,"uptime_24h":null,"open_incident_id":7}]"#
+        let m: [MonitorItem] = try Fixture.decode(json)
+        XCTAssertEqual(m[0].uptime24h, 99.5)
+        XCTAssertEqual(m[0].lastPing, 120)
+        XCTAssertTrue(m[1].isPaused)
+        XCTAssertEqual(m[1].openIncidentId, 7)
+        XCTAssertEqual(MonitorOrder.sorted(m).map(\.id), [2, 1])
     }
 
     func testIncidentDetail() throws {

@@ -112,6 +112,20 @@ final class DemoAPI: PanelAPI {
         return s
     }
 
+    func monitors() async throws -> [MonitorItem] {
+        let down = Set(incidentsStore.filter { $0.isOpen && $0.kind == "monitor" }.compactMap(\.monitorId))
+        let names = ["bekci.app", "api.kadir.app", "durum.kadir.app", "dns.kadir.app", "mail.kadir.app", "smtp.kadir.app",
+                     "panel.kadir.app", "uptime.kadir.app", "node2 ping", "cp ssh", "Postgres", "Redis", "ntfy", "Yedek push"]
+        return names.enumerated().map { i, name in
+            let id = i + 1
+            let isDown = down.contains(id)
+            let inc = incidentsStore.first { $0.isOpen && $0.monitorId == id }
+            return MonitorItem(id: id, name: name, type: "http", active: id != 13, status: isDown ? 0 : 1,
+                               uptime24h: isDown ? 97.8 : 100 - Double(i % 3) * 0.05, pings: [120 + i * 9],
+                               inMaintenance: false, openIncidentId: inc?.id)
+        }
+    }
+
     func series24h(monitorId: Int) async throws -> [SeriesPoint] {
         var pts: [SeriesPoint] = []
         let open = incidentsStore.first { $0.isOpen && $0.monitorId == monitorId }
