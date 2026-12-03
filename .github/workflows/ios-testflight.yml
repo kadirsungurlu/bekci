@@ -58,6 +58,14 @@ jobs:
           if [ -z "$NUM" ] && [ -f TESTFLIGHT ]; then NUM=$(tr -dc '0-9' < TESTFLIGHT); fi
           echo "BUILD_NUMBER=${NUM:-${{ github.run_number }}}" >> "$GITHUB_ENV"
 
+      - name: Record CI certificates
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+          python3 ci/asc_sertifika.py once "$RUNNER_TEMP/sertifika-once.json"
+
       - name: Generate project
         run: xcodegen generate
 
@@ -118,6 +126,13 @@ jobs:
           export API_PRIVATE_KEYS_DIR="$(dirname "$ASC_KEY_PATH")"
           xcrun altool --upload-app -f build/export/Bekci.ipa -t ios \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Revoke certificates created by this run
+        if: always()
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 ci/asc_sertifika.py temizle "$RUNNER_TEMP/sertifika-once.json" || true
 
       - name: Remove API key
         if: always()
