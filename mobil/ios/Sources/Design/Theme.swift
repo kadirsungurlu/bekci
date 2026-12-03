@@ -112,22 +112,20 @@ struct StripView: View {
     }
 }
 
-/// Marka işareti K/> (kadir/sungurlu, /root/claude-proje/marka isaret-tek-renk.svg), tek renk.
+/// Bekci işareti: üç eş merkezli daire (web/public/favicon.svg ile aynı, 64 birimlik kutu: r 30/20/12, opaklık .22/.35/1).
 struct BrandMark: View {
     var color: Color
     var body: some View {
         Canvas { ctx, size in
-            // Kaynak görünüm kutusu: x 16...176, y 14...106 (160 x 92).
-            let sx = size.width / 160, sy = size.height / 92
-            func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: (x - 16) * sx, y: (y - 14) * sy) }
-            var path = Path()
-            path.move(to: pt(22, 20)); path.addLine(to: pt(22, 100))
-            path.move(to: pt(66, 20)); path.addLine(to: pt(30, 60)); path.addLine(to: pt(66, 100))
-            path.move(to: pt(136, 20)); path.addLine(to: pt(170, 60)); path.addLine(to: pt(136, 100))
-            path.move(to: pt(90, 100)); path.addLine(to: pt(114, 20))
-            ctx.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 12 * sx, lineCap: .round, lineJoin: .round))
+            let k = min(size.width, size.height) / 64
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            for (r, o) in [(30.0, 0.22), (20.0, 0.35), (12.0, 1.0)] {
+                let rr = CGFloat(r) * k
+                ctx.fill(Path(ellipseIn: CGRect(x: c.x - rr, y: c.y - rr, width: rr * 2, height: rr * 2)),
+                         with: .color(color.opacity(o)))
+            }
         }
-        .aspectRatio(160.0 / 92.0, contentMode: .fit)
+        .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)
     }
 }
