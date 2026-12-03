@@ -107,3 +107,15 @@ func L(_ key: String, _ args: CVarArg...) -> String {
     if args.isEmpty { return format }
     return String(format: format, locale: Locale.current, arguments: args)
 }
+
+extension Fmt {
+    /// "%99,95" (tr) / "99.95%" (en); yoksa tire.
+    static func pct(_ v: Double?) -> String {
+        guard let v else { return "-" }
+        let f = NumberFormatter()
+        f.locale = Locale.current
+        f.minimumFractionDigits = 2
+        f.maximumFractionDigits = 2
+        return L("monitors.uptime", f.string(from: NSNumber(value: v)) ?? String(format: "%.2f", v))
+    }
+}

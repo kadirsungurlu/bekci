@@ -42,6 +42,10 @@ targets:
       path: Resources/Bekci.entitlements
       properties:
         aps-environment: development
+        com.apple.security.application-groups: [group.app.kadir.bekci]
+        keychain-access-groups: ["$(AppIdentifierPrefix)app.kadir.bekci.shared"]
+    dependencies:
+      - target: BekciWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.kadir.bekci
@@ -60,6 +64,59 @@ targets:
       configs:
         Debug:
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+        Release:
+          SWIFT_COMPILATION_MODE: wholemodule
+
+  BekciWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+        excludes:
+          - "Info.plist"
+          - "BekciWidget.entitlements"
+      - path: Sources/WidgetUI
+      - path: Sources/Core/Models.swift
+      - path: Sources/Core/Client.swift
+      - path: Sources/Core/Keychain.swift
+      - path: Sources/Core/SharedStore.swift
+      - path: Sources/Core/StatusSentence.swift
+      - path: Sources/Design/Theme.swift
+      - path: Sources/Design/Charts.swift
+      - path: Resources/Localizable.xcstrings
+        buildPhase: resources
+      - path: Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: "Bekci"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: tr
+        CFBundleLocalizations: [tr, en]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widget/BekciWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.kadir.bekci]
+        keychain-access-groups: ["$(AppIdentifierPrefix)app.kadir.bekci.shared"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.kadir.bekci.widget
+        PRODUCT_NAME: BekciWidget
+        # Uygulamanın MARKETING_VERSION değeriyle aynı olmalı (App Store doğrulaması).
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        DEVELOPMENT_TEAM: 6R984FTPZ7
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_STRICT_CONCURRENCY: minimal
+        SWIFT_EMIT_LOC_STRINGS: YES
+        SKIP_INSTALL: YES
+      configs:
         Release:
           SWIFT_COMPILATION_MODE: wholemodule
 

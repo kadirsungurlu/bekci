@@ -10,3 +10,5 @@ build/
 screenshots/
 Resources/Info.plist
 Resources/Bekci.entitlements
+Widget/Info.plist
+Widget/BekciWidget.entitlements

@@ -30,6 +30,9 @@ struct RootView: View {
 
     var body: some View {
         Group {
+            if ProcessInfo.processInfo.arguments.contains("-BekciWidgetGallery") {
+                WidgetGallery()
+            } else {
             switch state.phase {
             case .launching:
                 Theme.background.ignoresSafeArea()
@@ -37,6 +40,7 @@ struct RootView: View {
                 SignInView()
             case .signedIn:
                 MainTabs()
+            }
             }
         }
         .preferredColorScheme(forced)

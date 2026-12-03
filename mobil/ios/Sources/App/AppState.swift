@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import WidgetKit
 import UIKit
 
 struct Account: Codable, Equatable {
@@ -86,6 +87,12 @@ final class AppState {
                 return
             }
             if let token = Keychain.get(acc.keychainKey), let url = URL(string: acc.address) {
+                // 530 öncesi belirteç varsayılan grupta: widget okuyabilsin diye ortak gruba bir kez taşınır.
+                if !UserDefaults.standard.bool(forKey: "BekciKeychainShared") {
+                    Keychain.set(token, for: acc.keychainKey)
+                    UserDefaults.standard.set(true, forKey: "BekciKeychainShared")
+                }
+                SharedStore.account = SharedStore.Account(address: acc.address, demo: false)
                 account = acc
                 api = BekciClient(baseURL: url, token: token)
                 phase = .signedIn
@@ -102,6 +109,7 @@ final class AppState {
                           readOnly: false, deviceId: 0, deviceName: "iPhone", panelVersion: "1.9.0", demo: true,
                           access: "manage")
         account = acc
+        SharedStore.account = SharedStore.Account(address: "demo", demo: true)
         api = DemoAPI(scenario: scenario)
         phase = .signedIn
         Task { await refresh() }
@@ -116,6 +124,8 @@ final class AppState {
                           deviceName: result.device.name, panelVersion: result.version, demo: false,
                           access: result.access)
         Keychain.set(result.token, for: acc.keychainKey)
+        UserDefaults.standard.set(true, forKey: "BekciKeychainShared")
+        SharedStore.account = SharedStore.Account(address: acc.address, demo: false)
         persist(acc)
         account = acc
         api = BekciClient(baseURL: address, token: result.token)
@@ -140,6 +150,8 @@ final class AppState {
     private func clearLocal() {
         if let acc = account { Keychain.delete(acc.keychainKey) }
         UserDefaults.standard.removeObject(forKey: Self.accountKey)
+        SharedStore.account = nil
+        WidgetCenter.shared.reloadAllTimelines()
         account = nil
         api = nil
         reset()
@@ -181,6 +193,9 @@ final class AppState {
             self.servers = servers
             self.incidents = incidents
             loadedAt = now
+            // Widget aynı özeti gösterir; uygulama yenileyince zaman çizelgesi de yenilenir.
+            SharedStore.snapshot = WidgetSnapshot(home: home)
+            WidgetCenter.shared.reloadAllTimelines()
             loadFailed = false
             // Özellikler oturumda bir kez sorulur; eski panel bilmiyorsa boş sayılır.
             if features == nil {
