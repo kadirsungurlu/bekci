@@ -84,7 +84,7 @@ jobs:
                       name = item.get("suggestedHumanReadableName") or item["exportedFileName"]
                       base = os.path.splitext(name)[0].split("_")[0]
                       if os.path.exists(src):
-                          shutil.copy(src, os.path.join("screenshots", base + ".png"))
+                          shutil.copy(src, os.path.join("screenshots", base + (os.path.splitext(item["exportedFileName"])[1] or ".png")))
                           seen += 1
           print("exported", seen)
           PY

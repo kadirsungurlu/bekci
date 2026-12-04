@@ -292,6 +292,40 @@ final class ScreenshotTests: XCTestCase {
     func testEnLight() { run(dark: false, lang: "en") }
     func testEnDark() { run(dark: true, lang: "en") }
 
+    /// Dynamic Type en büyük erişilebilirlik boyu + XCTest erişilebilirlik denetimi
+    /// (etiketsiz öğe, kırpılan metin, Dynamic Type desteklemeyen metin). Bulgular testi
+    /// düşürmez, "a11y-<ekran>" metin eki olarak yazılır.
+    func testDynamicTypeAndVoiceOver() {
+        for lang in ["tr", "en"] {
+            let app = launch(dark: false, lang: lang, scenario: "problem",
+                             extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+            XCTAssertTrue(app.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))
+            sleep(2)
+            for (i, name) in ["durum", "izleyiciler", "olaylar", "sunucular", "daha-fazla"].enumerated() {
+                if i > 0 { tab(app, i) }
+                snap("30-dt-\(name)-\(lang)")
+                if lang == "tr" { audit(app, "a11y-\(name)") }
+            }
+            app.terminate()
+        }
+    }
+
+    private func audit(_ app: XCUIApplication, _ name: String) {
+        var lines: [String] = []
+        do {
+            try app.performAccessibilityAudit(for: [.sufficientElementDescription, .dynamicType, .textClipped]) { issue in
+                lines.append("\(issue.auditType): \(issue.compactDescription) | \(issue.element?.label ?? "-") | \(issue.element?.identifier ?? "")")
+                return true
+            }
+        } catch {
+            lines.append("audit error: \(error)")
+        }
+        let a = XCTAttachment(string: lines.isEmpty ? "temiz" : lines.joined(separator: "\n"))
+        a.name = name
+        a.lifetime = .keepAlways
+        add(a)
+    }
+
     func testSignIn() {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
