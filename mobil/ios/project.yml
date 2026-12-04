@@ -44,7 +44,6 @@ targets:
       path: Resources/Bekci.entitlements
       properties:
         aps-environment: development
-        com.apple.security.application-groups: [group.app.kadir.bekci]
         keychain-access-groups: ["$(AppIdentifierPrefix)app.kadir.bekci.shared"]
     dependencies:
       - target: BekciWidget
@@ -106,7 +105,6 @@ targets:
     entitlements:
       path: Widget/BekciWidget.entitlements
       properties:
-        com.apple.security.application-groups: [group.app.kadir.bekci]
         keychain-access-groups: ["$(AppIdentifierPrefix)app.kadir.bekci.shared"]
     settings:
       base:

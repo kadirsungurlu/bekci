@@ -1,9 +1,10 @@
 import Foundation
 
-/// Uygulama ile widget arasında App Group (group.app.kadir.bekci) üzerinden paylaşılan bilgi:
-/// hangi panele bağlı olunduğu ve son ana ekran özeti. Belirteç burada değil, Keychain ortak grubundadır.
+/// Uygulama ile widget arasında paylaşılan bilgi: hangi panele bağlı olunduğu ve son ana ekran özeti.
+/// Keychain ortak erişim grubunda (Keychain.sharedGroup) tutulur. App Group kullanılmaz: grup kimliği
+/// Apple geliştirici portalında elle açılmak zorunda ve CI'daki API anahtarlı imzalama onu açamıyor
+/// (TestFlight "No profiles ... Authentication failed" ile düşüyordu).
 enum SharedStore {
-    static let appGroup = "group.app.kadir.bekci"
     private static let accountKey = "widget.account"
     private static let snapshotKey = "widget.snapshot"
 
@@ -12,29 +13,29 @@ enum SharedStore {
         var demo: Bool
     }
 
-    static var defaults: UserDefaults { UserDefaults(suiteName: appGroup) ?? .standard }
+    private static func load<T: Decodable>(_ key: String) -> T? {
+        Keychain.get(key).flatMap { try? JSONDecoder().decode(T.self, from: Data($0.utf8)) }
+    }
+
+    private static func save<T: Encodable>(_ value: T?, _ key: String) {
+        if let value, let data = try? JSONEncoder().encode(value), let text = String(data: data, encoding: .utf8) {
+            Keychain.set(text, for: key)
+        } else {
+            Keychain.delete(key)
+        }
+    }
 
     static var account: Account? {
-        get { defaults.data(forKey: accountKey).flatMap { try? JSONDecoder().decode(Account.self, from: $0) } }
+        get { load(accountKey) }
         set {
-            if let newValue, let data = try? JSONEncoder().encode(newValue) {
-                defaults.set(data, forKey: accountKey)
-            } else {
-                defaults.removeObject(forKey: accountKey)
-                defaults.removeObject(forKey: snapshotKey)
-            }
+            save(newValue, accountKey)
+            if newValue == nil { Keychain.delete(snapshotKey) }
         }
     }
 
     static var snapshot: WidgetSnapshot? {
-        get { defaults.data(forKey: snapshotKey).flatMap { try? JSONDecoder().decode(WidgetSnapshot.self, from: $0) } }
-        set {
-            if let newValue, let data = try? JSONEncoder().encode(newValue) {
-                defaults.set(data, forKey: snapshotKey)
-            } else {
-                defaults.removeObject(forKey: snapshotKey)
-            }
-        }
+        get { load(snapshotKey) }
+        set { save(newValue, snapshotKey) }
     }
 }
 
