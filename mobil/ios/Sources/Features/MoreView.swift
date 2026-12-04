@@ -54,15 +54,19 @@ struct MoreView: View {
             }
             if let ch = m.channels {
                 let t = m.sendTotals
-                NavigationLink(value: Dest.channels) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        rowTitle(L("more.channels"), L("more.channelsCount", ch.count))
-                        if t.sends.contains(where: { $0 > 0 }) {
-                            SendBars(sends: t.sends, failed: t.failed,
-                                     accessibilityText: L("more.sends.a11y", t.sends.reduce(0, +), t.failed.filter { $0 }.count))
-                        }
+                let content = VStack(alignment: .leading, spacing: 8) {
+                    rowTitle(L("more.channels"), L("more.channelsCount", ch.count))
+                    if t.sends.contains(where: { $0 > 0 }) {
+                        SendBars(sends: t.sends, failed: t.failed,
+                                 accessibilityText: L("more.sends.a11y", t.sends.reduce(0, +), t.failed.filter { $0 }.count))
                     }
-                    .padding(.vertical, 4)
+                }
+                .padding(.vertical, 4)
+                // Kanal listesi, test ve aç/kapat yönetim düzeyinin uçları (mobile_scope): değilse satır yalnız özeti gösterir.
+                if state.canManage && state.features?.mobileManage == true {
+                    NavigationLink(value: Dest.channels) { content }
+                } else {
+                    content
                 }
             }
             if let p = m.probes, !p.isEmpty {
@@ -184,6 +188,7 @@ struct MoreView: View {
         case .account, .notifications: AccountView(embedded: true)
         case .maintenance: MaintenanceListView()
         case .pages: StatusPagesListView()
+        case .channels: ChannelsListView()
         default: MorePlaceholder(title: title(d))
         }
     }

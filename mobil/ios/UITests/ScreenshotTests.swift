@@ -109,6 +109,23 @@ final class ScreenshotTests: XCTestCase {
             }
         }
         pg.terminate()
+        // Bildirim kanalları listesi ve kanal ayrıntısı (539).
+        let ch = launch(dark: dark, lang: lang, scenario: "problem")
+        XCTAssertTrue(ch.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))
+        tab(ch, 4)
+        let chRow = ch.staticTexts[lang == "tr" ? "Bildirim kanalları" : "Notification channels"].firstMatch
+        if chRow.waitForExistence(timeout: 10) {
+            chRow.tap()
+            sleep(2)
+            snap("20-bildirim-kanallari-\(tag)")
+            let tg = ch.staticTexts["Telegram nöbet"].firstMatch
+            if tg.waitForExistence(timeout: 10) {
+                tg.tap()
+                sleep(2)
+                snap("21-kanal-ayrinti-\(tag)")
+            }
+        }
+        ch.terminate()
 
         let calm = launch(dark: dark, lang: lang, scenario: "calm")
         XCTAssertTrue(calm.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))

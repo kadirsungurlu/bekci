@@ -25,6 +25,8 @@ final class DemoAPI: PanelAPI {
     var demoNow: Int { base }
     /// Durum sayfası duyuruları örnek listesi (StatusPagesAPI.swift), sayfa kimliğine göre.
     var demoAnn: [Int: [Announcement]]?
+    /// Bildirim kanallarının aç/kapat durumu (ChannelsAPI.swift), kanal kimliğine göre.
+    var demoChannelActive: [Int: Bool] = [:]
     private let base: Int
 
     init(scenario: Scenario, now: Int = Int(Date().timeIntervalSince1970)) {
@@ -157,10 +159,12 @@ final class DemoAPI: PanelAPI {
             MoreInfo.Block(id: 2, title: "node2 çekirdek", start: n + 5 * 3600, end: n + 6 * 3600, ongoing: false),
             MoreInfo.Block(id: 3, title: "DNS taşıma", start: n + 9 * 3600, end: n + 10 * 3600 + 1800, ongoing: false),
         ]
-        let types = ["email", "ntfy", "telegram", "webpush", "slack", "webhook", "email"]
-        let channels = types.enumerated().map { i, t in
-            MoreInfo.Channel(id: i + 1, name: t, type: t, active: true,
-                             sends14: (0..<14).map { d in [3, 5, 2, 8, 4, 6, 3, 9, 5, 4, 7, 3, 6, 5][d] + (i + d) % 2 },
+        // Kanal adları ve türleri ChannelsAPI.swift örnek listesiyle aynı (7. kanal kapalı).
+        let named = [("E-posta: ekip", "email"), ("ntfy telefon", "ntfy"), ("Telegram nöbet", "telegram"), ("Tarayıcı", "webpush"),
+                     ("Slack #ops", "slack"), ("Webhook: olay kaydı", "webhook"), ("E-posta: müşteri", "email")]
+        let channels = named.enumerated().map { i, nt in
+            MoreInfo.Channel(id: i + 1, name: nt.0, type: nt.1, active: demoChannelActive[i + 1] ?? (i != 6),
+                             sends14: (0..<14).map { d in i == 6 ? 0 : [3, 5, 2, 8, 4, 6, 3, 9, 5, 4, 7, 3, 6, 5][d] + (i + d) % 2 },
                              fails14: (0..<14).map { d in i == 2 && d == 9 ? 1 : 0 })
         }
         let probes = [
