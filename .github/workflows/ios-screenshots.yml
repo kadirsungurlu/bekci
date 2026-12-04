@@ -17,6 +17,11 @@ jobs:
   screenshots:
     runs-on: macos-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # buyuk: iPhone NN Pro Max (440 pt); kucuk: duz iPhone NN (~390 pt, taslağın genişliği).
+        device: [buyuk, kucuk]
     defaults:
       run:
         working-directory: mobil/ios
@@ -35,7 +40,8 @@ jobs:
       - name: Pick simulator
         run: |
           xcrun simctl list devices available
-          ID=$(xcrun simctl list devices available | grep -E '^ +iPhone [0-9]+ Pro Max \(' | grep -oE '\([0-9A-F-]{36}\)' | head -1 | tr -d '()')
+          if [ "${{ matrix.device }}" = kucuk ]; then PAT='^ +iPhone [0-9]+ \('; else PAT='^ +iPhone [0-9]+ Pro Max \('; fi
+          ID=$(xcrun simctl list devices available | grep -E "$PAT" | grep -oE '\([0-9A-F-]{36}\)' | head -1 | tr -d '()')
           if [ -z "$ID" ]; then ID=$(xcrun simctl list devices available | grep -E '^ +iPhone' | grep -oE '\([0-9A-F-]{36}\)' | head -1 | tr -d '()'); fi
           test -n "$ID"
           echo "SIM_ID=$ID" >> "$GITHUB_ENV"
@@ -87,7 +93,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-screenshots
+          name: ios-screenshots-${{ matrix.device }}
           path: |
             mobil/ios/screenshots
             mobil/ios/Screenshots.xcresult
