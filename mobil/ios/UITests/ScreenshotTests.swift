@@ -41,6 +41,8 @@ final class ScreenshotTests: XCTestCase {
         snap("02-olaylar-\(tag)")
         app.staticTexts["bekci.app"].firstMatch.tap()
         snap("03-olay-ayrinti-\(tag)")
+        // Olay ayrıntısında sekme çubuğu gizli (Fable 12): önce geri dön.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         tab(app, 3)
         snap("04-sunucular-\(tag)")
         // Sunucu yönetimi (540): kurallar, kural düzenle (24 sa grafik + eşik), sertifikalar, denetimler.
