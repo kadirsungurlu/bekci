@@ -28,6 +28,9 @@ enum Theme {
     static let ok = Color(UIColor(hex: 0x0E9F6E))
     /// Eylem düğmeleri mürekkep renginde; ayrı vurgu rengi yok.
     static let ink = Color.dynamic(light: 0x1C1F24, dark: 0xF2F3F5)
+    /// Anahtar (Toggle) açık izi: koyuda mürekkep beyaza yakın olduğundan beyaz
+    /// topuz kayboluyordu (Fable 18); koyuda orta ton arduvaz.
+    static let toggleOn = Color.dynamic(light: 0x1C1F24, dark: 0x6B7A90)
     static let inkOnFill = Color.dynamic(light: 0xFFFFFF, dark: 0x111316)
     static let quiet = Color(uiColor: .tertiarySystemFill)
     static let background = Color(uiColor: .systemGroupedBackground)

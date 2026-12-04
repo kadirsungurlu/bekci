@@ -77,7 +77,7 @@ struct MaintenanceFormView: View {
 
     private var targetsSection: some View {
         let cat = MaintTarget.catalog(state)
-        return Section(L("maint.targets")) {
+        return Section {
             if allMonitors { removable(Text(L("maint.allMonitors"))) { allMonitors = false } }
             if allServers { removable(Text(L("maint.allServers"))) { allServers = false } }
             ForEach(serverIds, id: \.self) { id in
@@ -95,7 +95,13 @@ struct MaintenanceFormView: View {
             NavigationLink {
                 MaintTargetPicker(monitorIds: $monitorIds, serverIds: $serverIds, allMonitors: $allMonitors, allServers: $allServers)
             } label: {
-                Text(L("maint.add")).padding(.leading, 21)
+                Label(L("maint.add"), systemImage: "plus.circle").foregroundStyle(Theme.ink)
+            }
+        } header: {
+            Text(L("maint.targets"))
+        } footer: {
+            if !allMonitors, !allServers, serverIds.isEmpty, monitorIds.isEmpty {
+                Text(L("maint.targetsEmpty"))
             }
         }
     }

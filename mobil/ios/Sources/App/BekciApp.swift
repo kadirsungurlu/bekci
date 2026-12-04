@@ -71,6 +71,7 @@ struct MainTabs: View {
                 .tag(AppState.Tab.more)
         }
         .tint(Theme.ink)
+        .toggleStyle(SwitchToggleStyle(tint: Theme.toggleOn))
         .onOpenURL { _ = state.open(url: $0) }
         .sheet(item: $s.confirming) { r in ConfirmSheet(request: r) }
         .sheet(isPresented: $s.editingDemo) { MonitorEditView(monitorId: 7) }

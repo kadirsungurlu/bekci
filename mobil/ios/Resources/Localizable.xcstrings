@@ -8930,6 +8930,22 @@
         }
       }
     },
+    "maint.targetsEmpty": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz hedef yok. Bakıma alınacak izleyici ya da sunucuları seçin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No targets yet. Choose the monitors or servers to put in maintenance."
+          }
+        }
+      }
+    },
     "maint.allMonitors": {
       "localizations": {
         "tr": {

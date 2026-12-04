@@ -110,7 +110,8 @@ struct ResponseChart: View {
                 RuleMark(x: .value("t", m.date))
                     .foregroundStyle(Color.secondary)
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
-                    .annotation(position: .top, alignment: .leading, spacing: 2) {
+                    .annotation(position: .top, alignment: .leading, spacing: 2,
+                                overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                         Text(m.label).font(.caption2).foregroundStyle(.secondary)
                     }
             }
