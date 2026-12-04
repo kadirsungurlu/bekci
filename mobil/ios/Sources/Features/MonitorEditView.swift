@@ -95,10 +95,11 @@ struct MonitorEditView: View {
                 if !creating && !draft.kind.full {
                     chip(typeTitle(data?.type ?? ""), on: true, enabled: true) {}
                 } else {
-                    ForEach(creating ? MonitorKind.addable : [.http, .keyword, .tcp, .ping, .dns]) { k in
-                        // Düzenlemede tür değişmez; yalnız HTTP(S) <-> anahtar kelime (aynı panel türü).
-                        let ok = creating || k.panelType == draft.kind.panelType
-                        chip(k.title, on: draft.kind == k, enabled: ok) {
+                    // Düzenlemede tür değişmez; yalnız HTTP(S) <-> anahtar kelime (aynı panel türü).
+                    // Seçilemeyen türler soluk gösterilmez, hiç gösterilmez (FABLE 4).
+                    ForEach((creating ? MonitorKind.addable : [.http, .keyword, .tcp, .ping, .dns])
+                        .filter { creating || $0.panelType == draft.kind.panelType }) { k in
+                        chip(k.title, on: draft.kind == k, enabled: true) {
                             draft.kind = k
                             error = nil
                         }
@@ -456,10 +457,13 @@ struct TimeoutChart: View {
     var preview: TimeoutPreview
 
     var body: some View {
-        let top = max(Double(preview.timeout), preview.slowest) * 1.06
+        // Logaritmik eksen (FABLE 3): 200 ms'lik yanıtlar ile 30 sn'lik zaman aşımı aynı grafikte
+        // okunur kalsın; doğrusal eksende çizgi tabana yapışıyordu.
+        let top = max(Double(preview.timeout), preview.slowest) * 1.3
+        let lo = max(0.005, min(preview.points.map(\.sec).filter { $0 > 0 }.min() ?? 0.05, preview.slowest) * 0.7)
         Chart {
             ForEach(preview.points) { p in
-                LineMark(x: .value("t", p.date), y: .value("s", p.sec))
+                LineMark(x: .value("t", p.date), y: .value("s", max(p.sec, lo)))
                     .foregroundStyle(Theme.line)
                     .lineStyle(StrokeStyle(lineWidth: 1.2, lineCap: .round, lineJoin: .round))
                     .interpolationMethod(.monotone)
@@ -467,22 +471,22 @@ struct TimeoutChart: View {
             RuleMark(y: .value("slowest", preview.slowest))
                 .foregroundStyle(Color.secondary)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                .annotation(position: .top, alignment: .leading, spacing: 1) {
+                .annotation(position: .top, alignment: .trailing, spacing: 2) {
                     Text(L("form.timeout.slowest", Fmt.secondsFrac(preview.slowest)))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             RuleMark(y: .value("timeout", Double(preview.timeout)))
                 .foregroundStyle(Theme.degraded)
-                .lineStyle(StrokeStyle(lineWidth: 1.2))
-                .annotation(position: .bottom, alignment: .trailing, spacing: 1) {
+                .lineStyle(StrokeStyle(lineWidth: 1, dash: [5, 3]))
+                .annotation(position: .top, alignment: .trailing, spacing: 2) {
                     Text(L("form.timeout.mark", preview.timeout))
                         .font(.caption2).foregroundStyle(Theme.degraded)
                 }
         }
-        .chartYScale(domain: 0...top)
+        .chartYScale(domain: lo...top, type: .log)
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
-        .frame(height: 72)
+        .frame(height: 80)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L("form.timeout.a11yLabel"))
         .accessibilityValue(L("form.timeout.a11y", Fmt.secondsFrac(preview.slowest), preview.timeout))

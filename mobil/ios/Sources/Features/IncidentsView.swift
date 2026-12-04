@@ -247,6 +247,7 @@ struct IncidentDetailView: View {
         .background(Theme.background)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) { actionBar }
+        .toolbar(.hidden, for: .tabBar)
         .toolbar {
             if let inc = current, inc.isManual, state.canManageIncidents {
                 ToolbarItem(placement: .topBarTrailing) {

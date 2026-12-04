@@ -177,7 +177,7 @@ struct MaintenanceFormView: View {
             + otherBlocks.map { TimeStrip.Block(start: $0.start, end: $0.end, ongoing: false) }
         let text = conflict.map { L("maint.conflict", $0) } ?? L("maint.noConflict")
         return VStack(alignment: .leading, spacing: 6) {
-            TimeStrip(blocks: blocks, now: now, height: 16,
+            TimeStrip(blocks: blocks, now: now, height: 16, mainColor: Theme.ink,
                       accessibilityText: L("maint.stripA11y", MaintTime.dayTime(startUnix, tz: tz, now: now),
                                            MaintTime.dayTime(startUnix + minutes * 60, tz: tz, now: now)) + ". " + text)
             HStack {

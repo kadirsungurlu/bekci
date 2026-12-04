@@ -111,7 +111,7 @@ struct ThresholdMiniChart: View {
         .chartYAxis(.hidden)
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 3)) { v in
-                AxisValueLabel {
+                AxisValueLabel(anchor: .topTrailing) {
                     if let d = v.as(Date.self) { Text(d.formatted(date: .omitted, time: .shortened)).font(.caption2) }
                 }
             }
@@ -186,7 +186,7 @@ struct ForecastChart: View {
         .chartYAxis(.hidden)
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 3)) { v in
-                AxisValueLabel {
+                AxisValueLabel(anchor: .topTrailing) {
                     if let d = v.as(Date.self) { Text(d.formatted(.dateTime.day().month(.abbreviated))).font(.caption2) }
                 }
             }

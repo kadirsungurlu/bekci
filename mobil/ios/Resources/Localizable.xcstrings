@@ -813,7 +813,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "24 hours, %d outages"
+            "value": "24 hours, outages: %d"
           }
         }
       }

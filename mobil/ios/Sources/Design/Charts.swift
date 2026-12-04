@@ -269,6 +269,8 @@ struct TimeStrip: View {
     var blocks: [Block]
     var now: Int
     var height: CGFloat = 10
+    /// Sürmekte olan / bu bakımın rengi (formda Theme.ink: hangisinin bu bakım olduğu belli olsun).
+    var mainColor: Color = Theme.maintenance
     var accessibilityText: String
 
     var body: some View {
@@ -276,12 +278,13 @@ struct TimeStrip: View {
             let w = size.width, h = size.height
             let span = 24.0 * 3600
             func x(_ t: Int) -> CGFloat { CGFloat(min(max(Double(t - now) / span, 0), 1)) * w }
-            ctx.fill(Path(roundedRect: CGRect(x: 0, y: h / 2 - 2, width: w, height: 4), cornerRadius: 2), with: .color(Theme.track))
+            // Tam yükseklikte ray: bloklar havada kalmasın (FABLE 1).
+            ctx.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: w, height: h), cornerRadius: min(4, h / 2)), with: .color(Theme.track))
             for b in blocks where b.end > now && b.start < now + Int(span) {
                 let x0 = x(b.start), x1 = x(b.end)
                 let r = b.ongoing ? CGRect(x: x0, y: 0, width: max(3, x1 - x0), height: h)
                                   : CGRect(x: x0, y: 2, width: max(3, x1 - x0), height: h - 4)
-                ctx.fill(Path(roundedRect: r, cornerRadius: 3), with: .color(Theme.maintenance.opacity(b.ongoing ? 1 : 0.42)))
+                ctx.fill(Path(roundedRect: r, cornerRadius: 3), with: .color(b.ongoing ? mainColor : Theme.maintenance.opacity(0.42)))
             }
             ctx.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: 2, height: h), cornerRadius: 1), with: .color(Theme.ink))
         }

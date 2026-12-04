@@ -144,7 +144,8 @@ struct ResponseChart: View {
         }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { v in
-                AxisValueLabel {
+                // Etiket çentiğin soluna: en sağdaki saat kenarda kesilmesin ("4..." FABLE 5).
+                AxisValueLabel(anchor: .topTrailing) {
                     if let d = v.as(Date.self) {
                         Text(hourly ? d.formatted(date: .omitted, time: .shortened) : d.formatted(.dateTime.day().month(.abbreviated)))
                             .font(.caption2)
