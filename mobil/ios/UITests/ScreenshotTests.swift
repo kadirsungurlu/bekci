@@ -126,6 +126,37 @@ final class ScreenshotTests: XCTestCase {
             }
         }
         ch.terminate()
+        // Yönetici ekranları (542): kullanıcılar, kullanıcı ayrıntısı, işlem kaydı, ayarlar, lisans.
+        let ad = launch(dark: dark, lang: lang, scenario: "problem")
+        XCTAssertTrue(ad.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))
+        tab(ad, 4)
+        sleep(1)
+        ad.swipeUp()
+        let tr = lang == "tr"
+        let screens: [(String, String)] = [(tr ? "Kullanıcılar" : "Users", "22-kullanicilar"),
+                                           (tr ? "İşlem kaydı" : "Audit log", "24-islem-kaydi"),
+                                           (tr ? "Ayarlar" : "Settings", "25-ayarlar"),
+                                           (tr ? "Lisans" : "License", "26-lisans")]
+        for (label, name) in screens {
+            let r = ad.staticTexts[label].firstMatch
+            guard r.waitForExistence(timeout: 10) else { continue }
+            r.tap()
+            sleep(2)
+            snap("\(name)-\(tag)")
+            if name == "22-kullanicilar" {
+                let u = ad.staticTexts["Nöbetçi ekip"].firstMatch
+                if u.waitForExistence(timeout: 5) {
+                    u.tap()
+                    sleep(1)
+                    snap("23-kullanici-\(tag)")
+                    ad.navigationBars.buttons.element(boundBy: 0).tap()
+                    sleep(1)
+                }
+            }
+            ad.navigationBars.buttons.element(boundBy: 0).tap()
+            sleep(1)
+        }
+        ad.terminate()
 
         let calm = launch(dark: dark, lang: lang, scenario: "calm")
         XCTAssertTrue(calm.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))

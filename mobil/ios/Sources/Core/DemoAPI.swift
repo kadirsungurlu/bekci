@@ -27,6 +27,9 @@ final class DemoAPI: PanelAPI {
     var demoAnn: [Int: [Announcement]]?
     /// Bildirim kanallarının aç/kapat durumu (ChannelsAPI.swift), kanal kimliğine göre.
     var demoChannelActive: [Int: Bool] = [:]
+    // Yönetici ekranları (542): rol değişikliği işlem kaydına düşer.
+    var demoUsers: [UserRow]?
+    var demoAuditRows: [AuditRow]?
     private let base: Int
 
     init(scenario: Scenario, now: Int = Int(Date().timeIntervalSince1970)) {

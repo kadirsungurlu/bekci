@@ -96,17 +96,15 @@ struct MoreView: View {
         } footer: {
             if m.channels != nil { Text(L("more.sendsFooter")) }
         }
-        if m.users != nil || m.license != nil || m.auditLast != nil {
+        // Yönetici grubu yalnız admin rolünde (542). Alt ekranlar yönetim düzeyinin uçları: değilse yalnız değer.
+        if state.isAdmin && (m.users != nil || m.license != nil || m.auditLast != nil) {
             Section(L("more.admin")) {
-                if let n = m.users { NavigationLink(value: Dest.users) { rowTitle(L("more.users"), "\(n)") } }
-                if let a = m.auditLast {
-                    NavigationLink(value: Dest.audit) { rowTitle(L("more.audit"), L("more.auditLast", Fmt.time(a))) }
-                }
-                NavigationLink(value: Dest.settings) { rowTitle(L("more.settings"), L("more.settingsView")) }
+                if let n = m.users { adminRow(.users, rowTitle(L("more.users"), "\(n)")) }
+                if let a = m.auditLast { adminRow(.audit, rowTitle(L("more.audit"), L("more.auditLast", Fmt.time(a)))) }
+                adminRow(.settings, rowTitle(L("more.settings"), L("more.settingsView")))
                 if let l = m.license {
-                    NavigationLink(value: Dest.license) {
-                        rowTitle(L("more.license"), licenseText(l), tone: (l.daysLeft ?? 99) <= 14 ? Theme.degraded : nil)
-                    }
+                    let r = rowTitle(L("more.license"), licenseText(l), tone: (l.daysLeft ?? 99) <= 14 ? Theme.degraded : nil)
+                    if state.adminAPI != nil { NavigationLink(value: Dest.license) { r } } else { r }
                 }
             }
         }
@@ -159,6 +157,11 @@ struct MoreView: View {
         .accessibilityElement(children: .combine)
     }
 
+    @ViewBuilder
+    private func adminRow(_ d: Dest, _ label: some View) -> some View {
+        if state.canAdmin { NavigationLink(value: d) { label } } else { label }
+    }
+
     private func maintValue(_ m: MoreInfo.Maint) -> String {
         if m.active == 0 && m.planned == 0 { return L("more.maintNone") }
         if m.active == 0 { return L("more.maintPlanned", m.planned) }
@@ -189,6 +192,10 @@ struct MoreView: View {
         case .maintenance: MaintenanceListView()
         case .pages: StatusPagesListView()
         case .channels: ChannelsListView()
+        case .users: UsersListView()
+        case .audit: AuditListView()
+        case .settings: SettingsReadView()
+        case .license: LicenseReadView()
         default: MorePlaceholder(title: title(d))
         }
     }
