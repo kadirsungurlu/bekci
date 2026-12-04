@@ -78,9 +78,16 @@ struct ServerRow: View {
                 StatusMark(tone: s.tone)
                 Text(s.name).font(.body.weight(.semibold)).lineLimit(1)
                 Spacer(minLength: 8)
-                Text(value).font(warn ? .subheadline.weight(.semibold) : .subheadline.monospacedDigit())
-                    .foregroundStyle(warn ? Theme.degraded : s.isOffline ? Theme.down : .secondary)
-                    .lineLimit(1).minimumScaleFactor(0.85)
+                if !warn {
+                    Text(value).font(.subheadline.monospacedDigit())
+                        .foregroundStyle(s.isOffline ? Theme.down : .secondary)
+                        .lineLimit(1).minimumScaleFactor(0.85)
+                }
+            }
+            // Uyarı metni (eşik + tahmin) başlıkta kesiliyordu (FABLE 9): kendi satırında, en çok 2 satır.
+            if warn {
+                Text(value).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.degraded)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
             if s.isWaiting || s.isDisabled || s.latest == nil {
                 Text(s.isWaiting ? L("server.waitingShort") : s.isDisabled ? L("server.disabledHint") : lastSeen)
