@@ -153,7 +153,8 @@ func TestHeartbeatMainLoss(t *testing.T) {
 func TestHeartbeatOldPanel(t *testing.T) {
 	h := newHBServer(t)
 	h.set(func(h *hbServer) { h.mode = "404" })
-	c := newHBClient(t, h, func(cfg *Config) { cfg.HeartbeatRetry = time.Minute })
+	// Unit büyük: istek zaman aşımı panel aralığı (5 x Unit); 5 ms yüklü makinede düşüyordu.
+	c := newHBClient(t, h, func(cfg *Config) { cfg.HeartbeatRetry = time.Minute; cfg.Unit = 100 * time.Millisecond })
 	if wait := c.heartbeatOnce(context.Background()); wait != time.Minute {
 		t.Fatalf("geri çekilme %v", wait)
 	}
