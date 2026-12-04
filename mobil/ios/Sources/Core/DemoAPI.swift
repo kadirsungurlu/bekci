@@ -30,6 +30,11 @@ final class DemoAPI: PanelAPI {
     // Yönetici ekranları (542): rol değişikliği işlem kaydına düşer.
     var demoUsers: [UserRow]?
     var demoAuditRows: [AuditRow]?
+    // Kontrol noktaları ve etiketler (541, ProbesTagsAPI.swift).
+    var demoTagRows: [TagRow]?
+    var demoProbeRequested = false
+    var demoProbeUpdated = false
+    var scenarioIsProblem: Bool { scenario == .problem }
     private let base: Int
 
     init(scenario: Scenario, now: Int = Int(Date().timeIntervalSince1970)) {
@@ -173,9 +178,10 @@ final class DemoAPI: PanelAPI {
         let probes = [
             MoreInfo.Probe(id: 1, name: "İstanbul", online: true, active: true, version: "1.10.0", outdated: false),
             MoreInfo.Probe(id: 2, name: "Paris", online: true, active: true, version: "1.10.0", outdated: false),
-            MoreInfo.Probe(id: 3, name: "Frankfurt", online: true, active: true, version: "1.9.0", outdated: true),
+            MoreInfo.Probe(id: 3, name: "Frankfurt", online: true, active: true, version: demoProbeUpdated ? "1.10.0" : "1.9.0",
+                           outdated: !demoProbeUpdated),
         ]
-        return MoreInfo(maint: .init(active: 1, planned: 2, strip: strip), tags: 9, probes: probes, statusPages: 3,
+        return MoreInfo(maint: .init(active: 1, planned: 2, strip: strip), tags: demoTagRows?.count ?? 9, probes: probes, statusPages: 3,
                         channels: channels, users: 4, auditLast: n - 1840,
                         license: .init(active: true, plan: "Pro", daysLeft: 214, expires: nil))
     }
@@ -532,8 +538,8 @@ extension DemoAPI: MonitorFormAPI {
     }
 
     func tagOptions() async throws -> [TagOption] {
-        [TagOption(id: 1, name: "Web", color: "#2563eb"), TagOption(id: 2, name: "E-posta", color: "#7c3aed"),
-         TagOption(id: 3, name: "Altyapı", color: "#0891b2"), TagOption(id: 4, name: L("demo.tag.customer"), color: "#b45309")]
+        // Etiketler ekranıyla (541) aynı liste.
+        try await tags().map { TagOption(id: $0.id, name: $0.name, color: $0.color) }
     }
 
     func saveMonitor(id: Int?, body: MonitorSaveBody) async throws -> Int {

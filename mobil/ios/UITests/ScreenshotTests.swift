@@ -157,6 +157,40 @@ final class ScreenshotTests: XCTestCase {
             sleep(1)
         }
         ad.terminate()
+        // Kontrol noktaları, nokta ayrıntısı (bağlantılar), etiketler ve etiket formu (541).
+        let pt = launch(dark: dark, lang: lang, scenario: "problem")
+        XCTAssertTrue(pt.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))
+        tab(pt, 4)
+        sleep(1)
+        let pr = pt.staticTexts[tr ? "Kontrol noktaları" : "Probes"].firstMatch
+        if pr.waitForExistence(timeout: 10) {
+            pr.tap()
+            sleep(2)
+            snap("40-kontrol-noktalari-\(tag)")
+            let fra = pt.buttons["probe.3"].firstMatch
+            if fra.waitForExistence(timeout: 5) {
+                fra.tap()
+                sleep(2)
+                snap("41-nokta-ayrinti-\(tag)")
+                pt.navigationBars.buttons.element(boundBy: 0).tap()
+                sleep(1)
+            }
+            pt.navigationBars.buttons.element(boundBy: 0).tap()
+            sleep(1)
+        }
+        let tg = pt.staticTexts[tr ? "Etiketler" : "Tags"].firstMatch
+        if tg.waitForExistence(timeout: 10) {
+            tg.tap()
+            sleep(2)
+            snap("42-etiketler-\(tag)")
+            let w = pt.buttons["tag.1"].firstMatch
+            if w.waitForExistence(timeout: 5) {
+                w.tap()
+                sleep(2)
+                snap("43-etiket-formu-\(tag)")
+            }
+        }
+        pt.terminate()
 
         let calm = launch(dark: dark, lang: lang, scenario: "calm")
         XCTAssertTrue(calm.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))

@@ -72,7 +72,7 @@ struct MoreView: View {
             if let p = m.probes, !p.isEmpty {
                 let old = p.filter { $0.outdated == true }.count
                 let off = p.filter { !$0.online && $0.active != false }.count
-                NavigationLink(value: Dest.probes) {
+                let row =
                     VStack(alignment: .leading, spacing: 8) {
                         rowTitle(L("more.probes"),
                                  off > 0 ? L("more.probesOffline", off) : (old > 0 ? L("more.probesOld", old) : L("more.probesCount", p.count)),
@@ -88,10 +88,12 @@ struct MoreView: View {
                         .accessibilityHidden(true)
                     }
                     .padding(.vertical, 4)
-                }
+                // Liste, matris ve güncelleme yönetici + yönetim düzeyi uçları (541): değilse satır yalnız özeti gösterir.
+                if state.canProbes { NavigationLink(value: Dest.probes) { row } } else { row }
             }
             if let n = m.tags {
-                NavigationLink(value: Dest.tags) { rowTitle(L("more.tags"), "\(n)") }
+                let row = rowTitle(L("more.tags"), "\(n)")
+                if state.canTags { NavigationLink(value: Dest.tags) { row } } else { row }
             }
         } footer: {
             if m.channels != nil { Text(L("more.sendsFooter")) }
@@ -196,6 +198,8 @@ struct MoreView: View {
         case .audit: AuditListView()
         case .settings: SettingsReadView()
         case .license: LicenseReadView()
+        case .probes: ProbesListView()
+        case .tags: TagsListView()
         default: MorePlaceholder(title: title(d))
         }
     }
