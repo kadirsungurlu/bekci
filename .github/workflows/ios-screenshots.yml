@@ -82,7 +82,7 @@ jobs:
           mkdir -p screenshots raw
           xcrun xcresulttool export attachments --path Screenshots.xcresult --output-path raw || true
           python3 - <<'PY'
-          import json, os, shutil
+          import json, os, re, shutil
           raw = "raw"
           seen = 0
           m = os.path.join(raw, "manifest.json")
@@ -91,7 +91,7 @@ jobs:
                   for item in test.get("attachments", []):
                       src = os.path.join(raw, item["exportedFileName"])
                       name = item.get("suggestedHumanReadableName") or item["exportedFileName"]
-                      base = os.path.splitext(name)[0].split("_")[0]
+                      base = re.sub(r'[^A-Za-z0-9._-]+', '-', os.path.splitext(name)[0].split("_")[0])[:120]
                       if os.path.exists(src):
                           shutil.copy(src, os.path.join("screenshots", base + (os.path.splitext(item["exportedFileName"])[1] or ".png")))
                           seen += 1
