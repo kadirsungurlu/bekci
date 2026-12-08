@@ -131,12 +131,12 @@ struct ConfirmSheet: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(request.title)
-                .font(.title2.weight(.semibold))
+                .font(.system(size: 22, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 6)
                 .accessibilityAddTraits(.isHeader)
             Text(request.detail)
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.system(size: 15)).foregroundStyle(TK.ink2)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 14)
             if let h = request.history, !h.isEmpty {
@@ -148,13 +148,13 @@ struct ConfirmSheet: View {
                     Spacer()
                     Text(L("confirm.today"))
                 }
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.system(size: 13)).foregroundStyle(TK.ink2)
                 .padding(.top, 4)
                 .accessibilityHidden(true)
             }
             if let a = state.account {
                 Text(L("confirm.audit", a.username, a.deviceName))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.system(size: 13)).foregroundStyle(TK.ink2)
                     .padding(.top, 14)
             }
             if needPassword {
@@ -173,7 +173,7 @@ struct ConfirmSheet: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.init(top: 22, leading: 20, bottom: 18, trailing: 20))
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(TK.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 
     private var bioName: String { state.account?.demo == true ? "Face ID" : ConfirmKey.biometryName }
@@ -213,10 +213,10 @@ private struct ConfirmButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline)
-            .foregroundStyle(tone == nil ? Theme.ink : (tone == Theme.ink ? Theme.inkOnFill : .white))
+            .font(.system(size: 18, weight: .semibold))
+            .foregroundStyle(tone == nil ? Theme.ink : (tone == Theme.ink ? TK.btnOn : .white))
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(tone ?? Color(uiColor: .secondarySystemGroupedBackground)))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(tone ?? TK.surface))
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
     }
 }
@@ -229,9 +229,10 @@ struct HistoryStrip: View {
         Canvas { ctx, size in
             let w = size.width / CGFloat(days.count)
             for (i, v) in days.enumerated() {
-                let h: CGFloat = v > 0 ? size.height : size.height * 0.62
+                // Taslak: sorunsuz gün 10 pt, çizgi rengi .22; uyarı/kesinti tam 16 pt.
+                let h: CGFloat = v > 0 ? size.height : 10
                 let r = CGRect(x: CGFloat(i) * w + 0.4, y: (size.height - h) / 2, width: max(w - 0.8, 0.5), height: h)
-                let color: Color = v == 2 ? Theme.down : (v == 1 ? Theme.degraded : Theme.ink.opacity(0.18))
+                let color: Color = v == 2 ? Theme.down : (v == 1 ? Theme.degraded : TK.line.opacity(0.22))
                 ctx.fill(Path(roundedRect: r, cornerRadius: 1), with: .color(color))
             }
         }

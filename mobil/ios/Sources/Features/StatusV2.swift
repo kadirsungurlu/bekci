@@ -13,8 +13,10 @@ struct StatusV2: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if hasProblem { problemBody } else { calmBody }
+            if hasProblem { problemBody.padding(.bottom, -16) } else { calmBody }
         }
+        // Taslak: başlık bloğu durum çubuğunun hemen altında (StatusView'in 24 pt üst boşluğunun yerine 4 pt).
+        .padding(.top, -20)
     }
 
     // MARK: Ortak
@@ -27,9 +29,9 @@ struct StatusV2: View {
             state.tab = .more
             state.showAccount = true
         } label: {
-            Text(String(name.prefix(2)).uppercased())
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
+            Text(state.account?.demo == true ? "KS" : String(name.prefix(2)).uppercased())
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.ink2)
                 .frame(width: 34, height: 34)
                 .background(Theme.quiet, in: Circle())
                 .frame(width: 44, height: 44)
@@ -58,15 +60,50 @@ struct StatusV2: View {
     }
 
     private func sectionHeader(_ title: String, link: String? = nil, action: (() -> Void)? = nil) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: .center) {
             SectionTitle(title)
             Spacer()
             if let link, let action {
                 Button(link, action: action)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.ink2)
                     .frame(minHeight: 44)
             }
+        }
+        .frame(height: 30)
+    }
+
+    /// "bu gece 03:10'da", "bugün 11:20'de", "dün 21:40'ta"; daha eskisi göreli.
+    static func whenText(_ t: Int, now: Int) -> String {
+        let cal = Calendar.current
+        let d = Date(timeIntervalSince1970: TimeInterval(t)), n = Date(timeIntervalSince1970: TimeInterval(now))
+        let clock = Fmt.time(t)
+        let tr = Locale.current.language.languageCode?.identifier == "tr"
+        let at = tr ? clock + "'" + trLocative(clock) : clock
+        if cal.isDate(d, inSameDayAs: n) {
+            return cal.component(.hour, from: d) < 6 ? L("when.tonight", at) : L("when.today", at)
+        }
+        if let y = cal.date(byAdding: .day, value: -1, to: n), cal.isDate(d, inSameDayAs: y) { return L("when.yesterday", at) }
+        return Fmt.relative(t, now: now)
+    }
+
+    /// Saatin okunuşuna göre bulunma eki: 03:10 -> da, 14:20 -> de, 21:40 -> ta.
+    static func trLocative(_ clock: String) -> String {
+        let digits = clock.filter(\.isNumber)
+        guard let last = digits.last, let lv = Int(String(last)) else { return "de" }
+        if lv == 0 {
+            let tens = digits.count >= 2 ? Int(String(digits[digits.index(digits.endIndex, offsetBy: -2)])) ?? 0 : 0
+            // 00 sıfır, 10 on, 20 yirmi, 30 otuz, 40 kırk, 50 elli
+            switch tens {
+            case 0, 1, 3: return "da"
+            case 4: return "ta"
+            default: return "de"
+            }
+        }
+        switch lv {
+        case 1, 2, 7, 8: return "de"
+        case 3, 4, 5: return "te"
+        default: return "da"
         }
     }
 
@@ -81,18 +118,17 @@ struct StatusV2: View {
             }
             DialWithLabels(dial: dial, incidents24h: home.summary.incidents24h,
                            accessibilityText: Self.dialText(dial, nowDown: false, downCount: 0))
-                .padding(.vertical, 4)
-            sentenceLines(size: 28).padding(.top, 8)
+            sentenceLines(size: 28).padding(.top, 6)
             if let last = lastClosed {
-                Text(L("last.eventV2", Fmt.relative(last.resolvedAt, now: state.now), last.displayName,
+                Text(L("last.eventV2", Self.whenText(last.resolvedAt, now: state.now), last.displayName,
                        Fmt.duration(last.duration(now: state.now))))
-                    .font(.subheadline).foregroundStyle(.secondary)
-                    .padding(.top, 6)
+                    .font(.subheadline).foregroundStyle(Theme.ink2)
+                    .padding(.top, 8)
             }
-            monitorsBlock.padding(.top, 24)
-            serversBlock.padding(.top, 24)
+            monitorsBlock.padding(.top, 26)
+            serversBlock.padding(.top, 26)
             Text(L("footer.updated", Fmt.time(state.loadedAt ?? home.time)))
-                .font(.footnote).foregroundStyle(.secondary).padding(.top, 18)
+                .font(.footnote).foregroundStyle(Theme.ink2).padding(.top, 16)
         }
     }
 
@@ -101,19 +137,18 @@ struct StatusV2: View {
     }
 
     private var orderedMonitors: [HomeMonitor] {
-        (home.monitors ?? []).sorted {
-            let a = rank($0), b = rank($1)
-            return a != b ? a < b : $0.name.localizedStandardCompare($1.name) == .orderedAscending
-        }
+        // Sorunlular önce, sonra panelin sırası (taslak listesiyle aynı).
+        (home.monitors ?? []).enumerated().sorted {
+            let a = rank($0.element), b = rank($1.element)
+            return a != b ? a < b : $0.offset < $1.offset
+        }.map(\.element)
     }
 
     private func rank(_ m: HomeMonitor) -> Int {
         switch m.tone {
         case .down: return 0
         case .degraded: return 1
-        case .maintenance: return 2
-        case .ok: return 3
-        case .idle: return 4
+        default: return 2
         }
     }
 
@@ -125,31 +160,34 @@ struct StatusV2: View {
                 sectionHeader(L("monitors.title"), link: L("common.allCount", list.count)) { state.tab = .monitors }
                 VStack(spacing: 0) {
                     ForEach(Array(list.prefix(5).enumerated()), id: \.element.id) { i, m in
-                        if i > 0 { Divider().padding(.leading, 38) }
+                        if i > 0 { Rectangle().fill(Theme.sep).frame(height: 0.5).padding(.leading, 40) }
                         Button { state.openMonitor(m.id) } label: {
                             HomeMonitorRow(m: m).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }
                 }
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
         }
     }
 
     @ViewBuilder
     private var serversBlock: some View {
-        let list = state.servers.sorted { rankServer($0) < rankServer($1) }
+        let list = state.servers.enumerated().sorted {
+            let a = rankServer($0.element), b = rankServer($1.element)
+            return a != b ? a < b : $0.offset < $1.offset
+        }.map(\.element)
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 sectionHeader(L("servers.title"), link: L("common.allCount", list.count)) { state.tab = .servers }
                 VStack(spacing: 0) {
                     ForEach(Array(list.prefix(2).enumerated()), id: \.element.id) { i, s in
-                        if i > 0 { Divider().padding(.leading, 38) }
+                        if i > 0 { Rectangle().fill(Theme.sep).frame(height: 0.5).padding(.leading, 40) }
                         ServerMiniRow(s: s)
                     }
                 }
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
         }
     }
@@ -158,9 +196,7 @@ struct StatusV2: View {
         switch s.tone {
         case .down: return 0
         case .degraded: return 1
-        case .maintenance: return 2
-        case .ok: return 3
-        case .idle: return 4
+        default: return 2
         }
     }
 
@@ -180,30 +216,74 @@ struct StatusV2: View {
                 Spacer()
                 avatar
             }
-            .padding(.bottom, 14)
-            sentenceLines(size: 28)
+            .padding(.bottom, 10)
+            sentenceLines(size: 32).padding(.top, 2)
             if !home.problemMonitors.isEmpty {
-                SectionTitle(L("section.down")).padding(.top, 24).padding(.bottom, 10)
+                SectionTitle(L("section.down")).padding(.top, 18).padding(.bottom, 8)
                 VStack(spacing: 10) {
-                    ForEach(home.problemMonitors) { m in problemCard(m) }
+                    ForEach(sortedProblems) { m in problemCard(m) }
                 }
                 if home.problemMonitorsMore == true {
                     Text(L("section.more")).font(.footnote).foregroundStyle(.secondary).padding(.top, 6)
                 }
             }
             if !home.problemServers.isEmpty {
-                SectionTitle(L("section.servers")).padding(.top, 24).padding(.bottom, 10)
+                SectionTitle(L("section.servers")).padding(.top, 18).padding(.bottom, 8)
                 VStack(spacing: 10) {
                     ForEach(home.problemServers) { s in serverCard(s) }
                 }
             }
-            let others = max(0, home.summary.up)
+            let others = max(0, home.summary.total - home.summary.down)
             if others > 0, !home.problemMonitors.isEmpty {
                 Text(others == 1 ? L("others.one") : L("others", others))
                     .font(.subheadline).foregroundStyle(.secondary)
                     .padding(.top, 18)
             }
         }
+    }
+
+    /// En uzun süren kesinti en üstte.
+    private var sortedProblems: [ProblemMonitor] {
+        home.problemMonitors.enumerated().sorted { a, b in
+            let sa = startOf(a.element) ?? Int.max, sb = startOf(b.element) ?? Int.max
+            return sa != sb ? sa < sb : a.offset < b.offset
+        }.map(\.element)
+    }
+
+    private func startOf(_ m: ProblemMonitor) -> Int? {
+        home.openIncidents.first { $0.id == m.openIncidentId }?.startedAt
+    }
+
+    /// Kesintiye giren son kontrollerin başladığı sıra (sondaki başarısız dizinin ilki).
+    static func outageIndex(_ p: [Int?]) -> Int? {
+        guard let lastOk = p.lastIndex(where: { $0 != nil }), lastOk < p.count - 1 else { return nil }
+        return lastOk + 1
+    }
+
+    /// Kesinti öncesi yanıt süresi kaç kat arttı (ilk yarının ortancasına göre); 3'ten azsa nil.
+    static func trendFactor(_ p: [Int?], outage k: Int) -> Int? {
+        let before = p.prefix(k).compactMap { $0 }
+        guard before.count >= 6, let last = before.last else { return nil }
+        let half = before.prefix(before.count / 2).sorted()
+        let med = Double(half[half.count / 2])
+        guard med > 0 else { return nil }
+        let f = Double(last) / med
+        guard f >= 3 else { return nil }
+        let n = Int(f.rounded(.down))
+        return n >= 10 ? n / 5 * 5 : n
+    }
+
+    private func pingMarks(_ p: [Int?], start: Int?) -> [PingChart.Mark] {
+        let n = p.count
+        guard n > 1 else { return [] }
+        guard let start, let k = Self.outageIndex(p) else {
+            return [PingChart.Mark(index: n - 1, text: L("chart.now"))]
+        }
+        var marks = [PingChart.Mark(index: 0, text: Fmt.time(start - k * 60))]
+        // Ortadaki etiket kenarlara çok yakınsa sığmaz.
+        if k > n / 5, k < n - n / 5 { marks.append(PingChart.Mark(index: k, text: Fmt.time(start))) }
+        marks.append(PingChart.Mark(index: n - 1, text: L("chart.now")))
+        return marks
     }
 
     @ViewBuilder
@@ -216,32 +296,48 @@ struct StatusV2: View {
                 Spacer(minLength: 8)
                 if let inc {
                     Text(Fmt.duration(inc.duration(now: state.now)))
-                        .font(.body.weight(.semibold).monospacedDigit()).foregroundStyle(Theme.down)
+                        .font(.body.weight(.semibold).monospacedDigit()).foregroundStyle(Theme.ink2)
                 }
             }
             if let c = inc?.cause, !c.isEmpty {
-                Text(c).font(.subheadline).foregroundStyle(.secondary).lineLimit(3)
-                    .padding(.leading, 21).padding(.top, 2)
+                let trend = m.pings.flatMap { p in Self.outageIndex(p).flatMap { Self.trendFactor(p, outage: $0) } }
+                Text(c + (trend.map { L("trend.rose", $0) } ?? ""))
+                    .font(.subheadline).foregroundStyle(Theme.ink2).lineLimit(3)
+                    .padding(.leading, 24).padding(.top, 2).padding(.bottom, 10)
             }
             if let p = m.pings, p.count > 1 {
-                PingChart(pings: p, startLabel: L("chart.checks", p.count), endLabel: L("chart.now"),
-                          accessibilityText: Self.pingText(p))
-                    .padding(.top, 10)
+                PingChart(pings: p, startLabel: nil, endLabel: L("chart.now"),
+                          accessibilityText: Self.pingText(p), marks: pingMarks(p, start: inc?.startedAt))
             } else if let b = state.strips[m.id] {
-                StripView(buckets: b).padding(.top, 10)
+                StripView(buckets: b)
             }
             if let locs = m.locStates, !locs.isEmpty {
-                FlowChips(locs: locs).padding(.top, 12)
+                FlowChips(locs: locs).padding(.top, 20)
             }
         }
-        .padding(14)
+        .padding(.vertical, 14)
+        .padding(.horizontal, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         if let id = m.openIncidentId {
             NavigationLink(value: id) { card }.buttonStyle(.plain)
         } else {
             card
         }
+    }
+
+    /// Kartın sağındaki kısa değer: "Disk %91", "Bellek %94", "CPU %97".
+    static func shortValue(_ d: FiringAlert?, names: [String]?, latest: ServerStats?) -> String {
+        if let d, let v = d.value, (d.unit ?? "%") == "%" {
+            let n = Int(v.rounded())
+            switch d.metric {
+            case "disk": return L("meter.disk", n)
+            case "mem", "memory": return L("meter.mem", n)
+            case "cpu": return L("meter.cpu", n)
+            default: break
+            }
+        }
+        return FiringAlert.text(names: [d?.metric ?? (names?.first ?? "")], details: d.map { [$0] }, latest: latest)
     }
 
     static func pingText(_ p: [Int?]) -> String {
@@ -257,28 +353,38 @@ struct StatusV2: View {
         let offline = s.state == "offline" || s.state == "unavailable"
         let detail = s.firingDetail?.first
         let full = state.servers.first { $0.id == s.id }
-        let value: String = offline ? L("server.offline")
-            : FiringAlert.text(names: [detail?.metric ?? (s.firing?.first ?? "")], details: detail.map { [$0] }, latest: full?.latest)
-        return VStack(alignment: .leading, spacing: 8) {
+        let value: String = offline ? L("server.offline") : Self.shortValue(detail, names: s.firing, latest: full?.latest)
+        let forecast = full?.nearestForecast
+        return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 StatusMark(tone: offline ? .down : .degraded)
                 Text(s.name).font(.body.weight(.semibold)).lineLimit(2)
                 Spacer(minLength: 8)
-                Text(value).font(.subheadline.weight(.semibold)).foregroundStyle(offline ? Theme.down : Theme.degraded)
+                Text(value).font(.subheadline.monospacedDigit()).foregroundStyle(offline ? Theme.down : Theme.ink2)
                     .multilineTextAlignment(.trailing)
             }
             if !offline, let d = detail, let v = d.value, (d.unit ?? "%") == "%" {
                 FillMeter(pct: v, threshold: d.threshold, accessibilityText: value)
-                    .padding(.leading, 21)
+                    .padding(.leading, 24).padding(.top, 10)
+                if d.metric == "disk" {
+                    let thr = d.threshold.map { L("srv.threshold", Int($0.rounded())) } ?? ""
+                    let fill = forecast?.days.map { L("srv.fillsIn", Int($0.rounded(.up))) } ?? ""
+                    let line = [thr, fill].filter { !$0.isEmpty }.joined(separator: " ")
+                    if !line.isEmpty {
+                        Text(line).font(.system(size: 15)).foregroundStyle(Theme.ink2)
+                            .padding(.leading, 24).padding(.top, 8)
+                    }
+                }
             }
             if (s.firing?.count ?? 0) > 1 {
                 Text(FiringAlert.text(names: Array((s.firing ?? []).dropFirst()), details: s.firingDetail, latest: full?.latest))
-                    .font(.footnote).foregroundStyle(.secondary).padding(.leading, 21)
+                    .font(.footnote).foregroundStyle(.secondary).padding(.leading, 24).padding(.top, 6)
             }
         }
-        .padding(14)
+        .padding(.vertical, 14)
+        .padding(.horizontal, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -317,7 +423,7 @@ struct DialWithLabels: View {
                             p.move(to: start)
                         }
                         p.addLine(to: CGPoint(x: lx - 8, y: y))
-                        ctx.stroke(p, with: .color(Color.secondary), lineWidth: 0.75)
+                        ctx.stroke(p, with: .color(Theme.ink2), lineWidth: 0.75)
                         ctx.fill(Path(ellipseIn: CGRect(x: start.x - 2.2, y: start.y - 2.2, width: 4.4, height: 4.4)),
                                  with: .color(i == 2 ? .white : Theme.ink))
                     }
@@ -325,9 +431,9 @@ struct DialWithLabels: View {
                 .accessibilityHidden(true)
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(r.title).font(.caption).foregroundStyle(.secondary)
+                        Text(r.title).font(.system(size: 12)).foregroundStyle(Theme.ink2)
                         Text(r.value)
-                            .font(.system(.title3, design: .default).weight(.medium))
+                            .font(.system(size: 19, weight: .semibold))
                             .monospacedDigit()
                             .minimumScaleFactor(0.6)
                     }
@@ -363,17 +469,17 @@ struct FlowChips: View {
     var locs: [LocationDot]
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: 14) {
                 ForEach(locs) { l in
                     let up = l.status == "up"
                     HStack(spacing: 6) {
-                        StatusMark(tone: up ? .ok : .down, scale: 0.7)
+                        Group {
+                            if up { Circle().fill(Theme.ok) } else { RoundedRectangle(cornerRadius: 2).fill(Theme.down) }
+                        }
+                        .frame(width: 8, height: 8)
                         Text(up && (l.pingMs ?? 0) > 0 ? L("loc.ms", l.name, l.pingMs ?? 0) : l.name)
-                            .font(.footnote)
+                            .font(.system(size: 13)).foregroundStyle(Theme.ink2)
                     }
-                    .padding(.horizontal, 10)
-                    .frame(minHeight: 28)
-                    .background(Theme.quiet, in: Capsule())
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(L(up ? "loc.a11y.up" : "loc.a11y.down", l.name))
                 }
@@ -418,7 +524,19 @@ struct HomeMonitorRow: View {
                         var p = Path()
                         p.move(to: CGPoint(x: 0, y: size.height / 2))
                         p.addLine(to: CGPoint(x: size.width, y: size.height / 2))
-                        ctx.stroke(p, with: .color(Color.secondary.opacity(0.6)), style: StrokeStyle(lineWidth: 1.2, dash: [2, 4]))
+                        ctx.stroke(p, with: .color(Theme.ink3), style: StrokeStyle(lineWidth: 1.2, dash: [2, 4]))
+                    }
+                    .frame(height: 20)
+                    .accessibilityHidden(true)
+                } else if m.type == "push", m.h.allSatisfy({ $0 == nil }) {
+                    // Push izleyici: süre yok, saatlik gelen sinyaller tik olarak.
+                    Canvas { ctx, size in
+                        let n = 24
+                        let step = (size.width - 2) / CGFloat(n - 1)
+                        for i in 0..<n {
+                            let r = CGRect(x: CGFloat(i) * step, y: (size.height - 10) / 2, width: 2, height: 10)
+                            ctx.fill(Path(roundedRect: r, cornerRadius: 1), with: .color(Theme.line.opacity(i % 4 == 0 ? 0.75 : 0.18)))
+                        }
                     }
                     .frame(height: 20)
                     .accessibilityHidden(true)
@@ -430,8 +548,9 @@ struct HomeMonitorRow: View {
             }
             .padding(.leading, 24)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.top, 11)
+        .padding(.bottom, 10)
         .accessibilityElement(children: .combine)
     }
 
@@ -454,24 +573,32 @@ struct ServerMiniRow: View {
                 Text(s.name).font(.body).lineLimit(1)
                 Spacer(minLength: 8)
                 Text(trailing).font(.subheadline.monospacedDigit())
-                    .foregroundStyle(s.tone == .degraded ? Theme.degraded : (s.tone == .down ? Theme.down : .secondary))
-                    .fontWeight(s.tone == .degraded ? .semibold : .regular)
+                    .foregroundStyle(s.tone == .down ? Theme.down : Theme.ink2)
             }
             if s.isWaiting {
                 Text(L("server.waiting")).font(.footnote).foregroundStyle(.secondary).padding(.leading, 24)
             } else if let st = s.latest {
-                HStack(spacing: 14) {
-                    if let m = st.memPct { meter(L("meter.mem", Int(m.rounded())), m, nil) }
+                HStack(alignment: .top, spacing: 14) {
+                    if let hist = s.cpuHist, hist.count > 1 {
+                        VStack(alignment: .leading, spacing: 3) {
+                            RowLine(values: hist.map { Int($0.rounded()) }, down: [], accessibilityText: L("meter.cpuHour"), fixedMax: 100)
+                                .frame(height: 20)
+                            Text(L("meter.cpuHour")).font(.caption).foregroundStyle(Theme.ink2)
+                        }
+                        .frame(width: 132)
+                    }
+                    if let m = st.memPct { meter(L("meter.mem", Int(m.rounded())), m, nil, warn: false) }
                     if let d = st.diskPct {
-                        let thr = s.firingDetail?.first { $0.metric == "disk" }?.threshold
-                        meter(L("meter.disk", Int(d.rounded())), d, thr)
+                        let det = s.firingDetail?.first { $0.metric == "disk" }
+                        meter(L("meter.disk", Int(d.rounded())), d, det?.threshold, warn: det != nil || s.nearestForecast != nil)
                     }
                 }
                 .padding(.leading, 24)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.top, 11)
+        .padding(.bottom, 10)
         .accessibilityElement(children: .combine)
     }
 
@@ -481,10 +608,10 @@ struct ServerMiniRow: View {
         return s.stateText
     }
 
-    private func meter(_ caption: String, _ v: Double, _ thr: Double?) -> some View {
+    private func meter(_ caption: String, _ v: Double, _ thr: Double?, warn: Bool) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             FillMeter(pct: v, threshold: thr, accessibilityText: caption)
-            Text(caption).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+            Text(caption).font(.caption).foregroundStyle(warn ? Theme.degraded : Theme.ink2).monospacedDigit()
         }
         .frame(maxWidth: .infinity)
     }

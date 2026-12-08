@@ -43,7 +43,7 @@ struct MonitorDetailView: View {
                 ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
             }
         }
-        .background(Theme.background)
+        .background(TK.bg)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -181,49 +181,48 @@ struct MonitorDetailView: View {
         let m = d.monitor
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                StatusMark(tone: m.tone)
-                Text(stateLine(d)).font(.subheadline).foregroundStyle(m.tone == .down ? Theme.down : .secondary)
+                TKMark(tone: m.tone, paused: !m.active)
+                Text(stateLine(d)).font(.system(size: 15)).foregroundStyle(m.tone == .down ? Theme.down : TK.ink2)
             }
             .accessibilityElement(children: .combine)
             .padding(.top, 6)
             Text(m.name)
-                .font(.title2.weight(.semibold))
-                .padding(.top, 4)
+                .font(.system(size: 26, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
                 .accessibilityAddTraits(.isHeader)
             if let t = m.target, !t.isEmpty {
-                Text(t).font(.subheadline).foregroundStyle(.secondary).textSelection(.enabled)
-                    .padding(.top, 2)
+                Text(t).font(.system(size: 15)).foregroundStyle(TK.ink2).textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
             }
 
-            Picker(L("monitor.range"), selection: $range) {
-                Text(L("range.24h")).tag(Range.h24)
-                Text(L("range.7d")).tag(Range.d7)
-                Text(L("range.30d")).tag(Range.d30)
-            }
-            .pickerStyle(.segmented)
-            .padding(.top, 16)
-            .onChange(of: range) { _, r in
-                if r == .d30 { Task { await loadMonth() } }
-            }
+            TKSegmented(items: [(Range.h24, L("range.24h")), (Range.d7, L("range.7d")), (Range.d30, L("range.30d"))],
+                        selection: $range)
+                .accessibilityLabel(L("monitor.range"))
+                .padding(.top, 14)
+                .onChange(of: range) { _, r in
+                    if r == .d30 { Task { await loadMonth() } }
+                }
 
             chart
-                .padding(.top, 30)
+                .padding(.top, 10)
 
             stats(d)
-                .padding(.top, 20)
+                .padding(.top, 26)
 
             if let w = week, !w.points.isEmpty {
-                SectionTitle(L("steps.title")).padding(.top, 26).padding(.bottom, 8)
+                sec(L("steps.title"))
                 stepsCard(w)
             }
 
             if !m.locStates.isEmpty {
-                SectionTitle(L("monitor.locations")).padding(.top, 26).padding(.bottom, 8)
+                sec(L("monitor.locations"))
                 locations(m.locStates)
             }
 
             if !incidents.isEmpty {
-                SectionTitle(L("monitor.recentIncidents")).padding(.top, 26).padding(.bottom, 8)
+                sec(L("monitor.recentIncidents"))
                 incidentList
             }
         }
@@ -316,18 +315,31 @@ struct MonitorDetailView: View {
     }
 
     @ViewBuilder
+    /// .sec h3: 20 pt yarı kalın, üstte 26, altta 8.
+    private func sec(_ t: String) -> some View {
+        Text(t).font(TK.secFont).padding(.top, 26).padding(.bottom, 8).accessibilityAddTraits(.isHeader)
+    }
+
     private var chart: some View {
         if let p = prepared {
             let p95 = week?.p95.flatMap { $0 > 0 ? $0 : nil }
             ResponseChart(points: p.points, bands: p.bands, p95: p95,
                           p95Label: p95.map { L("chart.p95", ResponseChart.msLabel($0)) },
-                          hourly: p.hourly, accessibilityText: chartSentence(p, p95: p95))
+                          hourly: p.hourly, accessibilityText: chartSentence(p, p95: p95),
+                          height: 202,
+                          initialSelection: state.account?.demo == true ? Self.peak(p.points) : nil)
+                .id(range)
         } else if range == .d30 && month == nil {
-            ProgressView().frame(maxWidth: .infinity).frame(height: 180)
+            ProgressView().frame(maxWidth: .infinity).frame(height: 202)
         } else {
             Text(L("monitor.noData")).font(.subheadline).foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity).frame(height: 180)
+                .frame(maxWidth: .infinity).frame(height: 202)
         }
+    }
+
+    /// Örnek panelde taslaktaki gibi en yüksek nokta seçili açılır.
+    private static func peak(_ pts: [ResponsePoint]) -> Int? {
+        pts.indices.filter { pts[$0].ms != nil }.max { (pts[$0].ms ?? 0) < (pts[$1].ms ?? 0) }
     }
 
     private func chartSentence(_ p: Prepared, p95: Int?) -> String {
@@ -348,18 +360,23 @@ struct MonitorDetailView: View {
 
     private func stats(_ d: MonitorDetail) -> some View {
         let med = median(raw) ?? d.avgPing24h
-        return HStack(alignment: .top, spacing: 8) {
-            stat(Fmt.pct(d.uptime24h), L("range.24h"))
-            stat(Fmt.pct(d.uptime7d), L("range.7d"))
-            stat(Fmt.pct(d.uptime30d), L("range.30d"))
-            stat(med.map { ResponseChart.msLabel($0) } ?? "-", L("monitor.median"))
+        return Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 14) {
+            GridRow {
+                stat(Fmt.pct(d.uptime24h), L("range.24h"))
+                stat(Fmt.pct(d.uptime7d), L("range.7d"))
+            }
+            GridRow {
+                stat(Fmt.pct(d.uptime30d), L("range.30d"))
+                stat(med.map { ResponseChart.msLabel($0) } ?? "-", L("monitor.median"))
+            }
         }
     }
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.headline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            Text(value).font(.system(size: 22, weight: .semibold)).fontWidth(.expanded).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(label).font(.system(size: 13)).foregroundStyle(TK.ink2).lineLimit(2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -393,14 +410,14 @@ struct MonitorDetailView: View {
             HStack {
                 Text(first.formatted(.dateTime.day().month(.abbreviated)))
                 Spacer()
-                Text(L("day.today"))
+                Text(L("day.today").lowercased())
             }
-            .font(.caption2).foregroundStyle(.secondary)
-            .padding(.leading, 74)
+            .font(.system(size: 11)).foregroundStyle(TK.ink2)
+            .padding(.leading, StatusSteps.labelColumn)
             .accessibilityHidden(true)
         }
-        .padding(14)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, 16).padding(.vertical, 14)
+        .background(TK.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     // MARK: Konumlar
@@ -410,29 +427,30 @@ struct MonitorDetailView: View {
         let scale = Double(top) * 1.03
         return VStack(spacing: 0) {
             ForEach(Array(locs.enumerated()), id: \.offset) { i, l in
-                if i > 0 { Divider().padding(.leading, 38) }
+                if i > 0 { TKSep(leading: 40) }
                 let down = l.status == "down"
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 10) {
-                        StatusMark(tone: down ? .down : (l.status == "up" ? .ok : .maintenance))
+                        TKMark(tone: down ? .down : (l.status == "up" ? .ok : .maintenance))
                         Text(l.name).font(.body).lineLimit(1)
                         Spacer(minLength: 8)
                         Text(down ? L("monitors.down") : (l.pingMs.map { L("monitors.ms", $0) } ?? "-"))
-                            .font(.subheadline.monospacedDigit())
-                            .foregroundStyle(down ? Theme.down : .secondary)
+                            .font(.system(size: 15)).monospacedDigit()
+                            .foregroundStyle(down ? Theme.down : TK.ink2)
                     }
+                    .frame(minHeight: 24)
                     if let ms = l.pingMs, ms >= 0, !down {
                         FillMeter(pct: Double(ms) / scale * 100,
                                   accessibilityText: L("monitor.loc.a11y", l.name, ms))
                             .padding(.leading, 24)
                     }
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
+                .padding(.horizontal, 16)
+                .padding(.top, 11).padding(.bottom, 10)
                 .accessibilityElement(children: .combine)
             }
         }
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(TK.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     // MARK: Son olaylar
@@ -440,29 +458,30 @@ struct MonitorDetailView: View {
     private var incidentList: some View {
         VStack(spacing: 0) {
             ForEach(Array(incidents.enumerated()), id: \.element.id) { i, inc in
-                if i > 0 { Divider().padding(.leading, 38) }
+                if i > 0 { TKSep(leading: 40) }
                 NavigationLink(value: inc.id) {
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 10) {
-                            StatusMark(tone: inc.kind == "monitor" ? .down : .degraded)
+                            TKMark(tone: inc.kind == "monitor" ? .down : .degraded)
                             Text(inc.cause ?? inc.title ?? inc.displayName).font(.body).lineLimit(1)
                             Spacer(minLength: 8)
                             Text(Fmt.duration(inc.duration(now: state.now)))
-                                .font(.subheadline.monospacedDigit())
-                                .foregroundStyle(inc.isOpen ? Theme.down : .secondary)
+                                .font(.system(size: 15)).monospacedDigit()
+                                .foregroundStyle(inc.isOpen ? Theme.down : TK.ink2)
                         }
+                        .frame(minHeight: 24)
                         Text(Fmt.dayTitle(inc.startedAt, now: state.now) + " " + Fmt.time(inc.startedAt))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.system(size: 13)).foregroundStyle(TK.ink2)
                             .padding(.leading, 24)
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 11).padding(.bottom, 10)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .combine)
             }
         }
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(TK.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }

@@ -46,20 +46,21 @@ struct MonitorEditView: View {
                     ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
-            .background(Theme.background)
+            .background(TK.bg)
             .navigationTitle(creating ? L("form.titleAdd") : L("form.titleEdit"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("form.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    if saving {
-                        ProgressView()
-                    } else {
-                        Button(L("form.save")) { Task { await save() } }
-                            .fontWeight(.semibold)
-                            .disabled(!loaded)
-                    }
-                }
+            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                // Taslak .fnav: düz "Vazgeç", ortada başlık, sağda mürekkep "Kaydet" hapı.
+                TKFormNav(title: creating ? L("form.titleAdd") : L("form.titleEdit"),
+                          cancel: L("form.cancel"), primary: L("form.save"),
+                          primaryEnabled: loaded && !saving,
+                          onCancel: { dismiss() },
+                          onPrimary: { Task { await save() } })
+                    .overlay(alignment: .trailing) { if saving { ProgressView().padding(.trailing, 34) } }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .background(TK.bg)
             }
             .interactiveDismissDisabled(draft != initial)
         }
@@ -86,6 +87,10 @@ struct MonitorEditView: View {
             otherSection
             if let footer, !creating { footerSection(footer) }
         }
+        .scrollContentBackground(.hidden)
+        .background(TK.bg)
+        .listSectionSpacing(.compact)
+        .environment(\.defaultMinListRowHeight, 46)
         .scrollDismissesKeyboard(.interactively)
     }
 
@@ -113,12 +118,7 @@ struct MonitorEditView: View {
 
     private func chip(_ title: String, on: Bool, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(.subheadline.weight(on ? .semibold : .regular))
-                .foregroundStyle(on ? Theme.inkOnFill : Theme.ink)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 34)
-                .background(on ? Theme.ink : Theme.quiet, in: Capsule())
+            TKChip(text: title, on: on)
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
@@ -136,12 +136,12 @@ struct MonitorEditView: View {
             switch draft.kind {
             case .http, .keyword:
                 field(L("form.url"), text: $draft.url, prompt: "https://", err: .target, url: true)
-                Picker(L("form.accepted"), selection: $draft.accepted) {
-                    ForEach(acceptedOptions, id: \.self) { Text($0).tag($0) }
+                menuRow(L("form.accepted"), draft.accepted) {
+                    ForEach(acceptedOptions, id: \.self) { v in Button(v) { draft.accepted = v } }
                 }
                 if draft.kind == .keyword {
                     field(L("form.keyword"), text: $draft.keyword, prompt: L("form.keywordPrompt"), err: .keyword)
-                    Toggle(L("form.keywordInvert"), isOn: $draft.keywordInvert)
+                    Toggle(L("form.keywordInvert"), isOn: $draft.keywordInvert).toggleStyle(TKToggleStyle())
                 }
             case .tcp:
                 field(L("form.host"), text: $draft.host, prompt: "ornek.com", err: .target, url: true)
@@ -150,8 +150,8 @@ struct MonitorEditView: View {
                 field(L("form.host"), text: $draft.host, prompt: "ornek.com", err: .target, url: true)
             case .dns:
                 field(L("form.dnsName"), text: $draft.host, prompt: "ornek.com", err: .target, url: true)
-                Picker(L("form.recordType"), selection: $draft.recordType) {
-                    ForEach(MonitorDraft.recordTypes, id: \.self) { Text($0).tag($0) }
+                menuRow(L("form.recordType"), draft.recordType) {
+                    ForEach(MonitorDraft.recordTypes, id: \.self) { v in Button(v) { draft.recordType = v } }
                 }
                 field(L("form.expected"), text: $draft.expected, prompt: L("form.optional"), err: nil)
                 field(L("form.dnsServer"), text: $draft.dnsServer, prompt: "1.1.1.1", err: nil, url: true)
@@ -175,8 +175,10 @@ struct MonitorEditView: View {
     private func field(_ label: String, text: Binding<String>, prompt: String, err: FormField?,
                        url: Bool = false, number: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            LabeledContent(label) {
-                TextField(label, text: text, prompt: Text(prompt))
+            HStack(spacing: 10) {
+                Text(label).foregroundStyle(Theme.ink).lineLimit(1).layoutPriority(1)
+                TextField(label, text: text, prompt: Text(prompt).foregroundStyle(TK.ink3))
+                    .foregroundStyle(TK.ink2)
                     .multilineTextAlignment(.trailing)
                     .lineLimit(1)
                     .truncationMode(.head)
@@ -192,6 +194,20 @@ struct MonitorEditView: View {
         }
     }
 
+    /// .fr + .chev: değer ink2, sağda ok; dokununca seçenek menüsü.
+    private func menuRow<C: View>(_ label: String, _ value: String, @ViewBuilder _ items: () -> C) -> some View {
+        Menu { items() } label: {
+            HStack(spacing: 10) {
+                Text(label).foregroundStyle(Theme.ink)
+                Spacer(minLength: 8)
+                Text(value).foregroundStyle(TK.ink2).lineLimit(1)
+                TKChevron()
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityValue(value)
+    }
+
     // Ne sıklıkla
 
     private var howOftenSection: some View {
@@ -201,7 +217,7 @@ struct MonitorEditView: View {
                 stepper(L("form.timeout"), value: $draft.timeout, steps: MonitorDraft.timeoutSteps, err: .timeout)
                 if let preview = TimeoutPreview(points: series, timeout: draft.timeout) {
                     TimeoutChart(preview: preview)
-                    Text(preview.advice).font(.footnote).foregroundStyle(.secondary)
+                    Text(preview.advice).font(.system(size: 13)).foregroundStyle(TK.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -210,17 +226,20 @@ struct MonitorEditView: View {
 
     private func stepper(_ label: String, value: Binding<Int>, steps: [Int], err: FormField) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Stepper {
-                LabeledContent(label) {
-                    Text(Fmt.seconds(value.wrappedValue)).monospacedDigit().foregroundStyle(Theme.ink)
-                }
-            } onIncrement: {
-                value.wrappedValue = MonitorDraft.step(value.wrappedValue, in: steps, up: true)
-                if error?.field == err { error = nil }
-            } onDecrement: {
-                value.wrappedValue = MonitorDraft.step(value.wrappedValue, in: steps, up: false)
-                if error?.field == err { error = nil }
+            // Taslak .stp: değer mürekkep, yanında −/+ parçalı adımlayıcı.
+            HStack(spacing: 10) {
+                Text(label).foregroundStyle(Theme.ink).lineLimit(1)
+                Spacer(minLength: 8)
+                Text(Fmt.seconds(value.wrappedValue)).monospacedDigit().foregroundStyle(Theme.ink)
+                TKStepper(dec: {
+                    value.wrappedValue = MonitorDraft.step(value.wrappedValue, in: steps, up: false)
+                    if error?.field == err { error = nil }
+                }, inc: {
+                    value.wrappedValue = MonitorDraft.step(value.wrappedValue, in: steps, up: true)
+                    if error?.field == err { error = nil }
+                })
             }
+            .accessibilityElement(children: .contain)
             .accessibilityValue(Fmt.seconds(value.wrappedValue))
             if error?.field == err, let error {
                 Text(error.message).font(.footnote).foregroundStyle(Theme.down)
@@ -236,14 +255,14 @@ struct MonitorEditView: View {
         return Section {
             VStack(alignment: .leading, spacing: 10) {
                 FlowLayout(spacing: 8) {
-                    chip(L("form.localLocation"), on: loc.includeLocal, enabled: true) {
+                    tk(L("form.localLocation"), on: loc.includeLocal) {
                         var l = loc
                         l.includeLocal.toggle()
                         if !l.includeLocal && l.probeIds.isEmpty { l.includeLocal = true }
                         draft.location = l
                     }
                     ForEach(probes) { p in
-                        chip(p.name, on: loc.probeIds.contains(p.id), enabled: true) {
+                        tk(p.name, on: loc.probeIds.contains(p.id)) {
                             var l = loc
                             if let i = l.probeIds.firstIndex(of: p.id) { l.probeIds.remove(at: i) } else { l.probeIds.append(p.id) }
                             if !l.includeLocal && l.probeIds.isEmpty { l.includeLocal = true }
@@ -253,12 +272,26 @@ struct MonitorEditView: View {
                 }
                 if loc.probeIds.count + (loc.includeLocal ? 1 : 0) > 1 {
                     Text(L("form.where.\(loc.downWhen == "all" || loc.downWhen == "majority" ? loc.downWhen : "any")"))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.system(size: 13)).foregroundStyle(TK.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(.vertical, 4)
         } header: { header(L("form.where")) }
+    }
+
+    /// Taslak .tk: 32 pt kapsül, 14 pt; seçili mürekkep zemin.
+    private func tk(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.system(size: 14)).lineLimit(1)
+                .foregroundStyle(on ? TK.btnOn : Theme.ink)
+                .padding(.horizontal, 12)
+                .frame(height: 32)
+                .background(on ? TK.btnInk : TK.quiet, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     // Kime haber verilir
@@ -275,7 +308,7 @@ struct MonitorEditView: View {
                         }
                     }
                 }
-                .tint(Theme.ink)
+                .toggleStyle(TKToggleStyle())
             }
             if error?.field == .channels, let error {
                 Text(error.message).font(.footnote).foregroundStyle(Theme.down)
@@ -314,12 +347,12 @@ struct MonitorEditView: View {
     /// Taslak "İzleyici düzenle" alt düğmeleri. Kaydedilmemiş değişiklik varken eylem formu kapatmaz.
     private func footerSection(_ f: MonitorEditFooter) -> some View {
         Section {
-            Button { f.handle(.clone) } label: { Label(L("mact.clone"), systemImage: "plus.square.on.square") }
+            Button { f.handle(.clone) } label: { Text(L("mact.clone")).foregroundStyle(Theme.ink) }
             Button { f.handle(f.paused ? .resume : .pause) } label: {
-                Label(f.paused ? L("mact.resume") : L("mact.pause"), systemImage: f.paused ? "play" : "pause")
+                Text(f.paused ? L("mact.resume") : L("mact.pause")).foregroundStyle(Theme.ink)
             }
             Button(role: .destructive) { f.handle(.delete) } label: {
-                Label(L("mact.delete"), systemImage: "trash").foregroundStyle(Theme.down)
+                Text(L("mact.delete")).foregroundStyle(Theme.down)
             }
         } footer: {
             if draft != initial { Text(L("mact.unsaved")) }
@@ -329,7 +362,8 @@ struct MonitorEditView: View {
     }
 
     private func header(_ s: String) -> some View {
-        Text(s).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).textCase(nil)
+        // Taslak .fh: 13 pt, ink2, büyük harfe çevrilmez.
+        Text(s).font(.system(size: 13)).foregroundStyle(TK.ink2).textCase(nil)
     }
 
     // MARK: Veri

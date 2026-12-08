@@ -138,19 +138,21 @@ struct MonitorListView: View {
     var body: some View {
         let list = visible
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) {
+                header(list)
+                searchField
                 filterBar
                 if list.isEmpty {
                     emptyState
                 } else {
                     LazyVStack(spacing: 0) {
                         ForEach(Array(list.enumerated()), id: \.element.id) { i, m in
-                            if i > 0 { Divider().padding(.leading, 38) }
+                            if i > 0 { TKSep(leading: 40) }
                             if selecting {
                                 selectRow(m)
                             } else {
                                 NavigationLink(value: MonitorRoute(id: m.id)) {
-                                    HomeMonitorRow(m: m, typeLabel: MonitorTypeName.label(m.type), downFor: downFor(m.id))
+                                    HomeMonitorRow(m: m, typeLabel: nil, downFor: downFor(m.id))
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
@@ -158,47 +160,21 @@ struct MonitorListView: View {
                             }
                         }
                     }
-                    .padding(.vertical, 2)
-                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(TK.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     Text(state.home?.monitors != nil ? L("monitors.lineNote") : L("monitors.lineNoteOld"))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.system(size: 13)).foregroundStyle(TK.ink2)
+                        .padding(.top, 12)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
-            .padding(.vertical, 12)
+            .padding(.top, 4)
+            .padding(.bottom, 24)
         }
-        .background(Theme.background)
+        .background(TK.bg)
         .refreshable { await state.refresh() }
-        .searchable(text: $query, prompt: L("monitors.searchShort"))
+        .toolbar(.hidden, for: .navigationBar)
         .navigationTitle(L("monitors.title"))
-        .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            if selecting {
-                ToolbarItem(placement: .topBarLeading) {
-                    let ids = Set(list.map(\.id))
-                    Button(selected == ids && !ids.isEmpty ? L("sel.none") : L("sel.all")) {
-                        selected = selected == ids ? [] : ids
-                    }
-                }
-            }
-            if state.canManageMonitors && !rows.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(selecting ? L("sel.done") : L("sel.select")) {
-                        selecting.toggle()
-                        selected = []
-                    }
-                    .fontWeight(selecting ? .semibold : .regular)
-                    .accessibilityIdentifier("monitors.select")
-                }
-            }
-            if state.canManage && !selecting {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showAdd = true } label: { Image(systemName: "plus") }
-                        .accessibilityLabel(L("monitors.add"))
-                }
-            }
-        }
         .safeAreaInset(edge: .bottom) {
             if selecting {
                 MonitorBulkBar(selected: selected) {
@@ -238,7 +214,7 @@ struct MonitorListView: View {
                     .font(.title3)
                     .foregroundStyle(on ? Theme.ink : Color.secondary)
                     .padding(.leading, 12)
-                HomeMonitorRow(m: m, typeLabel: MonitorTypeName.label(m.type), downFor: downFor(m.id))
+                HomeMonitorRow(m: m, typeLabel: nil, downFor: downFor(m.id))
             }
             .contentShape(Rectangle())
         }
@@ -265,6 +241,61 @@ struct MonitorListView: View {
                              let tagIds = meta[m.id]?.tags?.map(\.id) ?? []
                              Task { await state.askDeleteMonitor(id: m.id, name: m.name, tagIds: tagIds) }
                          })
+    }
+
+    // MARK: Başlık ve arama (taslak .lt, .search)
+
+    private func header(_ list: [HomeMonitor]) -> some View {
+        TKLargeTitle(text: L("monitors.title")) {
+            HStack(spacing: 14) {
+                if selecting {
+                    let ids = Set(list.map(\.id))
+                    Button(selected == ids && !ids.isEmpty ? L("sel.none") : L("sel.all")) {
+                        selected = selected == ids ? [] : ids
+                    }
+                    .font(.system(size: 17)).foregroundStyle(TK.ink2)
+                }
+                if state.canManageMonitors && !rows.isEmpty {
+                    Button(selecting ? L("sel.done") : L("sel.select")) {
+                        selecting.toggle()
+                        selected = []
+                    }
+                    .font(.system(size: 17, weight: selecting ? .semibold : .regular))
+                    .foregroundStyle(selecting ? Theme.ink : TK.ink2)
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("monitors.select")
+                }
+                if state.canManage && !selecting {
+                    Button { showAdd = true } label: { TKCircleIcon(systemName: "plus") }
+                        .buttonStyle(.plain)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .accessibilityLabel(L("monitors.add"))
+                }
+            }
+        }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").font(.system(size: 16)).foregroundStyle(TK.ink2)
+                .accessibilityHidden(true)
+            TextField("", text: $query, prompt: Text(L("monitors.searchShort")).foregroundStyle(TK.ink2))
+                .font(.system(size: 17))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+            if !query.isEmpty {
+                Button { query = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(TK.ink3)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L("filter.clear"))
+            }
+        }
+        .padding(.horizontal, 10)
+        .frame(height: 38)
+        .background(TK.quiet, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(.bottom, 12)
     }
 
     // MARK: Süzgeç
@@ -304,9 +335,10 @@ struct MonitorListView: View {
                     }
                 }
             }
-            .padding(.vertical, 2)
         }
         .scrollClipDisabled()
+        .padding(.top, -5)
+        .padding(.bottom, 9)
     }
 
     private func chip(_ text: String, _ on: Bool, _ action: @escaping () -> Void) -> some View {
@@ -316,16 +348,8 @@ struct MonitorListView: View {
     }
 
     private func chipLabel(_ text: String, _ on: Bool, menu: Bool) -> some View {
-        HStack(spacing: 4) {
-            Text(text).font(.footnote.weight(on ? .semibold : .medium)).lineLimit(1)
-            if menu { Image(systemName: "chevron.down").font(.caption2.weight(.semibold)) }
-        }
-        .foregroundStyle(on ? Theme.inkOnFill : Theme.ink)
-        .padding(.horizontal, 12)
-        .frame(minHeight: 30)
-        .background(on ? Theme.ink : Theme.surface, in: Capsule())
-        .contentShape(Capsule())
-        .frame(minHeight: 44)
+        TKChip(text: text, on: on, menu: menu)
+            .frame(minHeight: 44)
     }
 
     @ViewBuilder

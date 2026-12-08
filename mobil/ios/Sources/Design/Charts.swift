@@ -48,7 +48,7 @@ struct WatchDial: View {
                 .frame(width: size * 12 / 30, height: size * 12 / 30)
             if let t = centerText {
                 Text(t)
-                    .font(.system(size: size * 12 / 30 * 0.46, weight: .semibold))
+                    .font(.system(size: size * 0.21, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(.white)
                     .minimumScaleFactor(0.5)
@@ -136,12 +136,20 @@ struct RowLine: View {
     }
 }
 
-/// Sorun kartı: son 30 kontrolün yanıt süresi, başarısız kontroller kesinti bandı.
+/// Sorun kartı: son 30 kontrolün yanıt süresi, başarısız kontroller kesinti bandı (taslak lineChart:
+/// alt boşluk %35, üst %15, kesinti dolgusu + 3 pt alt çubuk, son değerde nokta, altta saat etiketleri).
 struct PingChart: View {
+    struct Mark: Hashable {
+        var index: Int
+        var text: String
+    }
+
     var pings: [Int?]
     var startLabel: String?
     var endLabel: String
     var accessibilityText: String
+    /// Verilirse altta bu kontrollerin hizasında saat etiketleri (ilk sola, son sağa yaslı).
+    var marks: [Mark] = []
 
     var body: some View {
         VStack(spacing: 4) {
@@ -150,7 +158,9 @@ struct PingChart: View {
                 guard n > 1 else { return }
                 let slot = size.width / CGFloat(n - 1)
                 let nums = pings.compactMap { $0 }
-                let hi = Double(max(nums.max() ?? 1, 1))
+                let mn = Double(nums.min() ?? 0), mx = Double(nums.max() ?? 1)
+                let span = max(mx - mn, 1)
+                let lo = max(0, mn - span * 0.35), hi = mx + span * 0.15
                 let top: CGFloat = 6
                 let h = size.height - top
                 // Kesinti bandı
@@ -160,8 +170,9 @@ struct PingChart: View {
                     var j = i
                     while j + 1 < n && pings[j + 1] == nil { j += 1 }
                     let x0 = max(0, CGFloat(i) * slot - slot / 2), x1 = min(size.width, CGFloat(j) * slot + slot / 2)
-                    ctx.fill(Path(CGRect(x: x0, y: 0, width: x1 - x0, height: size.height)), with: .color(Theme.down.opacity(0.12)))
-                    ctx.fill(Path(CGRect(x: x0, y: size.height - 3, width: x1 - x0, height: 3)), with: .color(Theme.down))
+                    ctx.fill(Path(CGRect(x: x0, y: top, width: x1 - x0, height: h)), with: .color(Theme.downFill))
+                    ctx.fill(Path(roundedRect: CGRect(x: x0, y: size.height - 3, width: x1 - x0, height: 3), cornerRadius: 1.5),
+                             with: .color(Theme.down))
                     i = j + 1
                 }
                 var line = Path(), area = Path()
@@ -177,7 +188,7 @@ struct PingChart: View {
                         pen = false
                         continue
                     }
-                    let pt = CGPoint(x: CGFloat(k) * slot, y: top + h * (1 - CGFloat(Double(v) / hi)))
+                    let pt = CGPoint(x: CGFloat(k) * slot, y: top + h * (1 - CGFloat((Double(v) - lo) / (hi - lo))))
                     if pen {
                         line.addLine(to: pt); area.addLine(to: pt)
                     } else {
@@ -188,19 +199,36 @@ struct PingChart: View {
                 }
                 if pen { closeArea() }
                 ctx.fill(area, with: .color(Theme.lineFill))
-                ctx.stroke(line, with: .color(Theme.ink.opacity(0.78)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-                if pings.last.flatMap({ $0 }) != nil {
-                    ctx.fill(Path(ellipseIn: CGRect(x: last.x - 3, y: last.y - 3, width: 6, height: 6)), with: .color(Theme.ink))
+                ctx.stroke(line, with: .color(Theme.line), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                if !nums.isEmpty {
+                    ctx.fill(Path(ellipseIn: CGRect(x: last.x - 3, y: last.y - 3, width: 6, height: 6)), with: .color(Theme.line))
                 }
             }
             .frame(height: 46)
-            HStack {
-                Text(startLabel ?? "")
-                Spacer()
-                Text(endLabel)
+            if marks.isEmpty {
+                HStack {
+                    Text(startLabel ?? "")
+                    Spacer()
+                    Text(endLabel)
+                }
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(Theme.ink2)
+            } else {
+                GeometryReader { g in
+                    let n = max(pings.count - 1, 1)
+                    ForEach(marks, id: \.self) { m in
+                        let x = g.size.width * CGFloat(m.index) / CGFloat(n)
+                        let first = m.index == 0, end = m.index >= n
+                        Text(m.text)
+                            .font(.system(size: 11).monospacedDigit())
+                            .foregroundStyle(Theme.ink2)
+                            .lineLimit(1)
+                            .frame(width: 80, alignment: first ? .leading : (end ? .trailing : .center))
+                            .position(x: first ? x + 40 : (end ? x - 40 : x), y: 7)
+                    }
+                }
+                .frame(height: 13)
             }
-            .font(.caption2.monospacedDigit())
-            .foregroundStyle(.secondary)
         }
         .accessibilityElement()
         .accessibilityLabel(accessibilityText)
@@ -222,7 +250,7 @@ struct FillMeter: View {
             ctx.fill(Path(roundedRect: CGRect(x: 0, y: mid - 2, width: w, height: 4), cornerRadius: 2), with: .color(Theme.track))
             let f = CGFloat(min(max(pct, 0), 100) / 100)
             ctx.fill(Path(roundedRect: CGRect(x: 0, y: mid - 2, width: max(w * f, 4), height: 4), cornerRadius: 2),
-                     with: .color(over ? Theme.degraded : Theme.ink.opacity(0.4)))
+                     with: .color(over ? Theme.degraded : Theme.line.opacity(0.55)))
             if let t = threshold {
                 let x = w * CGFloat(t / 100)
                 ctx.fill(Path(CGRect(x: x - 0.75, y: 0, width: 1.5, height: size.height)), with: .color(Color.secondary))

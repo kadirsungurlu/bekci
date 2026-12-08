@@ -27,6 +27,7 @@ struct MaintenanceFormView: View {
     @State private var busy = false
     @State private var error: String?
     @State private var loaded = false
+    @State private var showStart = false
 
     private static let presets = [30, 60, 120]
     private static let custom = -1
@@ -42,10 +43,13 @@ struct MaintenanceFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    TextField(L("maint.titlePlaceholder"), text: $title)
-                        .font(.body)
-                        .accessibilityLabel(L("maint.titleField"))
+                // Taslakta yeni bakımda ad alanı yok (boşsa "Bakım" yazılır); düzenlemede ad değiştirilebilir kalır.
+                if existing != nil {
+                    Section {
+                        TextField(L("maint.titlePlaceholder"), text: $title)
+                            .font(.body)
+                            .accessibilityLabel(L("maint.titleField"))
+                    }
                 }
                 targetsSection
                 if scheduleEditable { whenSection } else { fixedScheduleSection }
@@ -53,20 +57,27 @@ struct MaintenanceFormView: View {
                 if let error {
                     Section { Text(error).font(.subheadline).foregroundStyle(Theme.down) }
                 }
-                Section { EmptyView() } footer: { Text(L("maint.footnote")) }
+                Section { EmptyView() } footer: {
+                    Text(L("maint.footnote")).font(.system(size: 13)).foregroundStyle(TK.ink2)
+                }
             }
             .scrollContentBackground(.hidden)
-            .background(Theme.background)
+            .background(TK.bg)
+            .listSectionSpacing(.compact)
+            .environment(\.defaultMinListRowHeight, 46)
             .navigationTitle(existing == nil ? L("maint.plan.title") : L("maint.edit.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("maint.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    if busy { ProgressView() } else {
-                        Button(existing == nil ? L("maint.plan") : L("maint.save")) { save() }
-                            .disabled(!hasTargets || (weekly && weekdays.isEmpty))
-                    }
-                }
+            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                // Taslak .fnav: düz "Vazgeç", ortada başlık, sağda mürekkep "Planla" hapı.
+                TKFormNav(title: existing == nil ? L("maint.plan.title") : L("maint.edit.title"),
+                          cancel: L("maint.cancel"), primary: existing == nil ? L("maint.plan") : L("maint.save"),
+                          primaryEnabled: !busy && hasTargets && !(weekly && weekdays.isEmpty),
+                          onCancel: { dismiss() }, onPrimary: { save() })
+                    .overlay(alignment: .trailing) { if busy { ProgressView().padding(.trailing, 34) } }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .background(TK.bg)
             }
             .disabled(busy)
             .task { await setup() }
@@ -95,13 +106,13 @@ struct MaintenanceFormView: View {
             NavigationLink {
                 MaintTargetPicker(monitorIds: $monitorIds, serverIds: $serverIds, allMonitors: $allMonitors, allServers: $allServers)
             } label: {
-                Label(L("maint.add"), systemImage: "plus.circle").foregroundStyle(Theme.ink)
+                Text(L("maint.add")).foregroundStyle(Theme.ink).padding(.leading, 24)
             }
         } header: {
-            Text(L("maint.targets"))
+            fh(L("maint.targets"))
         } footer: {
             if !allMonitors, !allServers, serverIds.isEmpty, monitorIds.isEmpty {
-                Text(L("maint.targetsEmpty"))
+                Text(L("maint.targetsEmpty")).font(.system(size: 13)).foregroundStyle(TK.ink2)
             }
         }
     }
@@ -111,16 +122,33 @@ struct MaintenanceFormView: View {
             .accessibilityAction(named: L("maint.remove"), remove)
     }
 
+    /// Taslak .fh: 13 pt, ink2, büyük harfe çevrilmez.
+    private func fh(_ s: String) -> some View {
+        Text(s).font(.system(size: 13)).foregroundStyle(TK.ink2).textCase(nil)
+    }
+
     private var whenSection: some View {
-        Section(L("maint.when")) {
-            DatePicker(L("maint.startAt"), selection: $start, displayedComponents: [.date, .hourAndMinute])
-                .environment(\.timeZone, tz)
-            VStack(alignment: .leading, spacing: 10) {
-                Picker(L("maint.duration"), selection: $preset) {
-                    ForEach(Self.presets, id: \.self) { Text(Fmt.duration($0 * 60)).tag($0) }
-                    Text(L("maint.custom")).tag(Self.custom)
+        Section {
+            // Taslak: "Başlangıç  Bu gece 23:00" düz satır; dokununca takvim açılır.
+            Button { withAnimation { showStart.toggle() } } label: {
+                HStack {
+                    Text(L("maint.startAt")).foregroundStyle(Theme.ink)
+                    Spacer(minLength: 8)
+                    Text(MaintTime.dayTime(startUnix, tz: tz, now: state.now)).foregroundStyle(Theme.ink).monospacedDigit()
                 }
-                .pickerStyle(.segmented)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if showStart {
+                DatePicker(L("maint.startAt"), selection: $start, displayedComponents: [.date, .hourAndMinute])
+                    .datePickerStyle(.graphical)
+                    .environment(\.timeZone, tz)
+                    .tint(Theme.ink)
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                TKSegmented(items: Self.presets.map { ($0, Fmt.duration($0 * 60)) } + [(Self.custom, L("maint.custom"))],
+                            selection: $preset)
+                    .accessibilityLabel(L("maint.duration"))
                 if preset == Self.custom {
                     Stepper(value: $customMinutes, in: 15...(weekly ? 1425 : 14 * 1440), step: 15) {
                         Text(L("maint.durationValue", Fmt.duration(customMinutes * 60))).font(.body)
@@ -135,9 +163,9 @@ struct MaintenanceFormView: View {
                 LabeledContent(L("maint.repeat"), value: repeatValue)
             }
             if tz.identifier != TimeZone.current.identifier {
-                Text(L("maint.tzNote", tz.identifier)).font(.footnote).foregroundStyle(.secondary)
+                Text(L("maint.tzNote", tz.identifier)).font(.system(size: 13)).foregroundStyle(TK.ink2)
             }
-        }
+        } header: { fh(L("maint.when")) }
     }
 
     private var fixedScheduleSection: some View {
@@ -146,21 +174,30 @@ struct MaintenanceFormView: View {
                 LabeledContent(L("maint.schedule"), value: MaintText.schedule(m, now: state.now))
                 LabeledContent(L("maint.repeat"), value: MaintText.strategyName(m))
             }
-        } header: { Text(L("maint.when")) } footer: { Text(L("maint.fixedNote")) }
+        } header: { fh(L("maint.when")) } footer: { Text(L("maint.fixedNote")).font(.system(size: 13)).foregroundStyle(TK.ink2) }
     }
 
     private var announceSection: some View {
-        Section(L("maint.announce")) {
-            Toggle(L("maint.announceShow"), isOn: $announce)
+        Section {
+            Toggle(L("maint.announceShow"), isOn: $announce).toggleStyle(TKToggleStyle())
             if announce {
-                Picker(L("maint.announcePage"), selection: $pageId) {
-                    ForEach(pages) { Text($0.title).tag(Optional($0.id)) }
+                Menu {
+                    ForEach(pages) { p in Button(p.title) { pageId = p.id } }
+                } label: {
+                    HStack(spacing: 10) {
+                        Text(L("maint.announcePage")).foregroundStyle(Theme.ink)
+                        Spacer(minLength: 8)
+                        Text(pages.first { $0.id == pageId }?.title ?? "").foregroundStyle(TK.ink2).lineLimit(1)
+                        TKChevron()
+                    }
+                    .contentShape(Rectangle())
                 }
                 TextField(L("maint.announcePlaceholder"), text: $announceText, axis: .vertical)
+                    .font(.system(size: 15))
                     .lineLimit(2...6)
                     .accessibilityLabel(L("maint.announceText"))
             }
-        }
+        } header: { fh(L("maint.announce")) }
     }
 
     // MARK: Şerit ve çakışma
@@ -183,17 +220,28 @@ struct MaintenanceFormView: View {
             + otherBlocks.map { TimeStrip.Block(start: $0.start, end: $0.end, ongoing: false) }
         let text = conflict.map { L("maint.conflict", $0) } ?? L("maint.noConflict")
         return VStack(alignment: .leading, spacing: 6) {
-            TimeStrip(blocks: blocks, now: now, height: 16, mainColor: Theme.ink,
-                      accessibilityText: L("maint.stripA11y", MaintTime.dayTime(startUnix, tz: tz, now: now),
-                                           MaintTime.dayTime(startUnix + minutes * 60, tz: tz, now: now)) + ". " + text)
-            HStack {
-                Text(L("maint.strip.now")); Spacer()
-                Text(L("maint.strip.tomorrow", MaintTime.time(now + 86400, tz: tz)))
-            }
-            .font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
-            Text(text).font(.subheadline).foregroundStyle(conflict == nil ? Color.secondary : Theme.degraded)
+            TKStrip(blocks: blocks, now: now, height: 16, mainColor: Theme.maintenance,
+                    labels: stripLabels(blocks, now: now),
+                    accessibilityText: L("maint.stripA11y", MaintTime.dayTime(startUnix, tz: tz, now: now),
+                                         MaintTime.dayTime(startUnix + minutes * 60, tz: tz, now: now)) + ". " + text)
+            Text(text).font(.system(size: 13)).foregroundStyle(conflict == nil ? TK.ink2 : Theme.degraded)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
         }
+    }
+
+    /// Şerit etiketleri: "şimdi", blok başlangıç saatleri (çakışmayanlar), "yarın HH:MM".
+    private func stripLabels(_ blocks: [TimeStrip.Block], now: Int) -> [TKStrip.Mark] {
+        var out = [TKStrip.Mark(text: L("maint.strip.now"), hours: 0, anchor: .topLeading)]
+        var last = 0.0
+        for st in blocks.map(\.start).sorted() {
+            let h = Double(st - now) / 3600
+            guard h >= 2.5, h <= 20.5, h - last >= 3 else { continue }
+            out.append(.init(text: MaintTime.time(st, tz: tz), hours: h, anchor: .top))
+            last = h
+        }
+        out.append(.init(text: L("maint.strip.tomorrow", MaintTime.time(now + 86400, tz: tz)), hours: 24, anchor: .topTrailing))
+        return out
     }
 
     private var repeatValue: String {

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Olaylar (MOBIL-TASARIM-2, taslak "Olaylar"): üstte 30 günün kesinti dakikası, açık olaylar üstte,
-/// kapananlar gün gruplarıyla; satırda süre cetveli; kaydırarak onayla/ertele.
+/// Olaylar (taslak "Olaylar"): kendi büyük başlık + artı dairesi (sistem çubuğu gizli), kart dışında 30 gün cümlesi,
+/// kesinti çubukları kartı, açık olaylar üstte, kapananlar gün gruplarıyla; satırda süre cetveli; uzun basınca onayla/ertele.
 struct IncidentsView: View {
     @Environment(AppState.self) private var state
     @State private var path: [Int] = []
@@ -9,59 +9,68 @@ struct IncidentsView: View {
 
     private var open: [Incident] { state.incidents.filter(\.isOpen) }
 
+    /// Kapananlar gün gruplarıyla: gece yarısından 06:00'ya kadar "Bu gece", sonra Bugün / Dün / "1 Aralık".
     private var closedGroups: [(title: String, items: [Incident])] {
         var order: [String] = []
         var map: [String: [Incident]] = [:]
         for i in state.incidents where !i.isOpen {
-            let t = Fmt.dayTitle(i.startedAt, now: state.now)
+            let t = Self.groupTitle(i.startedAt, now: state.now)
             if map[t] == nil { order.append(t) }
             map[t, default: []].append(i)
         }
         return order.map { ($0, map[$0] ?? []) }
     }
 
+    static func groupTitle(_ unix: Int, now: Int) -> String {
+        let cal = Calendar.current
+        let d = Date(timeIntervalSince1970: TimeInterval(unix)), n = Date(timeIntervalSince1970: TimeInterval(now))
+        if cal.isDate(d, inSameDayAs: n) { return cal.component(.hour, from: d) < 6 ? L("day.lastNight") : L("day.today") }
+        if let y = cal.date(byAdding: .day, value: -1, to: n), cal.isDate(d, inSameDayAs: y) { return L("day.yesterday") }
+        let f = DateFormatter()
+        f.locale = Locale.current
+        f.setLocalizedDateFormatFromTemplate("dMMMM")
+        return f.string(from: d)
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
-            Group {
-                if state.incidents.isEmpty {
-                    VStack(spacing: 10) {
-                        StatusMark(tone: .ok)
-                        Text(L("incidents.empty")).font(.title3.weight(.semibold))
-                        Text(L("incidents.emptyHint")).font(.subheadline).foregroundStyle(.secondary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    TZLargeTitle(text: L("tab.incidents")) {
+                        // Elle olay (536): panel bildirmiyorsa ya da yönetim yetkisi yoksa gizli.
+                        if state.canManageIncidents {
+                            Button { showNew = true } label: { TZPlusIcon() }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(L("incidents.new"))
+                                .accessibilityIdentifier("incidents.new")
+                        }
                     }
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding(32)
-                } else {
-                    List {
-                        Section { summary }
+                    if state.incidents.isEmpty {
+                        VStack(spacing: 10) {
+                            TZMark(tone: .ok)
+                            Text(L("incidents.empty")).font(.title3.weight(.semibold))
+                            Text(L("incidents.emptyHint")).font(.subheadline).foregroundStyle(TZ.ink2)
+                        }
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 120)
+                    } else {
+                        summary
                         if !open.isEmpty {
-                            Section {
-                                ForEach(open) { row($0) }
-                            } header: { header(L("incidents.open")) }
+                            TZGroupTitle(L("incidents.open"))
+                            group(open)
                         }
                         ForEach(closedGroups, id: \.title) { g in
-                            Section {
-                                ForEach(g.items) { row($0) }
-                            } header: { header(g.title) }
+                            TZGroupTitle(g.title)
+                            group(g.items)
                         }
                     }
-                    .listStyle(.insetGrouped)
                 }
+                .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 32)
             }
-            .background(Theme.background)
+            .background(TZ.bg)
             .refreshable { await state.refresh() }
-            .navigationTitle(L("tab.incidents"))
-            .toolbar {
-                // Elle olay (536): panel bildirmiyorsa ya da yönetim yetkisi yoksa gizli.
-                if state.canManageIncidents {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button { showNew = true } label: { Image(systemName: "plus") }
-                            .accessibilityLabel(L("incidents.new"))
-                            .accessibilityIdentifier("incidents.new")
-                    }
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Int.self) { id in IncidentDetailView(incidentId: id) }
         }
         .sheet(isPresented: $showNew) {
@@ -75,64 +84,63 @@ struct IncidentsView: View {
         }
     }
 
-    private func header(_ t: String) -> some View {
-        Text(t).font(.subheadline.weight(.semibold)).textCase(nil)
-    }
-
     // MARK: 30 gün
 
     private var summary: some View {
         let o = OutageStats(incidents: state.incidents, now: state.now)
-        return VStack(alignment: .leading, spacing: 14) {
-            Text(o.count == 0 ? L("incidents.sum30.none")
-                 : L("incidents.sum30", o.count, Fmt.duration(Int(o.minutes.reduce(0, +) * 60))))
-                .font(.title3.weight(.semibold))
+        // Süre birimleri bölünmesin ("3 sa 2 dk").
+        let total = Fmt.duration(Int(o.minutes.reduce(0, +) * 60)).replacingOccurrences(of: " ", with: "\u{00A0}")
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(o.count == 0 ? L("incidents.sum30.none") : L("incidents.sum30", o.count, total))
+                .font(.system(size: 22, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
-            OutageBars(minutes: o.minutes, days: o.days, accessibilityText: o.sentence)
+                .padding(.bottom, 14)
+            TZOutageBars(minutes: o.minutes, days: o.days, accessibilityText: o.sentence)
+                .padding(.horizontal, 16).padding(.vertical, 14)
+                .background(TZ.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
-        .padding(.vertical, 6)
     }
 
     // MARK: Satır
 
+    private func group(_ items: [Incident]) -> some View {
+        TZList {
+            ForEach(Array(items.enumerated()), id: \.element.id) { i, inc in
+                if i > 0 { TZRowSep() }
+                row(inc)
+            }
+        }
+    }
+
     private func row(_ inc: Incident) -> some View {
         let dur = inc.duration(now: state.now)
-        let red = inc.isOpen && inc.kind == "monitor"
+        let red = inc.isOpen && Self.tone(inc) == .down
         return NavigationLink(value: inc.id) {
-            HStack(alignment: .top, spacing: 12) {
-                StatusMark(tone: Self.tone(inc)).padding(.top, 5)
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(inc.displayName).font(inc.isOpen ? .body.weight(.semibold) : .body).lineLimit(2)
-                        Spacer(minLength: 6)
-                        Text(Fmt.duration(dur))
-                            .font(inc.isOpen ? .subheadline.weight(.semibold).monospacedDigit() : .subheadline.monospacedDigit())
-                            .foregroundStyle(inc.isOpen ? (red ? Theme.down : Theme.degraded) : .secondary)
-                    }
-                    HStack(spacing: 10) {
-                        Text(caption(inc)).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        DurationRuler(minutes: Double(dur) / 60, open: red,
-                                      accessibilityText: L("inc.a11y.duration", Fmt.duration(dur)))
-                    }
+            TZRow(tone: Self.tone(inc), name: inc.displayName, nameBold: inc.isOpen,
+                  value: Fmt.duration(dur), valueBold: inc.isOpen) {
+                HStack(spacing: 10) {
+                    Text(caption(inc)).font(.system(size: 13)).foregroundStyle(TZ.ink2).lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    TZDurCap(minutes: Double(dur) / 60, open: red)
                 }
+                .padding(.top, 6)
             }
-            .padding(.vertical, 3)
         }
-        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+        .buttonStyle(.plain)
+        // Kaydırma eylemleri List'e özgüydü: uzun basınca onayla / ertele.
+        .contextMenu {
             if state.canAct && inc.isOpen {
-                Button { Task { _ = await state.snooze(inc.id, minutes: 60) } } label: { Text(L("action.snooze")) }
-                    .tint(Theme.maintenance)
-            }
-        }
-        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            if state.canAct && inc.isOpen && !inc.isAcked {
-                Button { Task { _ = await state.ack(inc.id) } } label: { Text(L("action.ack")) }
-                    .tint(Theme.ink)
+                if !inc.isAcked {
+                    Button { Task { _ = await state.ack(inc.id) } } label: { Label(L("action.ack"), systemImage: "checkmark") }
+                }
+                Button { Task { _ = await state.snooze(inc.id, minutes: 60) } } label: { Label(L("action.snooze"), systemImage: "moon") }
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityHint(inc.isOpen && state.canAct ? L("inc.a11y.swipe") : "")
+        .accessibilityHint(inc.isOpen && state.canAct ? L("incidents.a11y.longPress") : "")
+        .accessibilityAction(named: Text(L("action.ack"))) {
+            if state.canAct && inc.isOpen && !inc.isAcked { Task { _ = await state.ack(inc.id) } }
+        }
     }
 
     static func tone(_ inc: Incident) -> Tone {
@@ -149,7 +157,6 @@ struct IncidentsView: View {
         } else if let c = inc.cause, !c.isEmpty { parts.append(c) }
         if inc.isAcked { parts.append(L("inc.ackedByShort", inc.ackedBy ?? "-")) }
         else if inc.isOpen && inc.isSnoozed(now: state.now) { parts.append(L("inc.snoozed")) }
-        if !inc.isOpen { parts.append(Fmt.time(inc.startedAt)) }
         return parts.joined(separator: ", ")
     }
 }
@@ -209,58 +216,50 @@ struct IncidentDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 0) {
+                TZNavBar { moreMenu }
                 if let inc = current {
                     head(inc)
-                    if let w = window, !w.points.isEmpty {
-                        VStack(alignment: .leading, spacing: 16) {
-                            ResponseChart(points: w.points, bands: w.bands, p95: nil, p95Label: nil, hourly: true,
-                                          accessibilityText: w.sentence, marks: w.marks, height: 150)
-                            if let m = w.medianBefore {
-                                Text(L("incident.before", ResponseChart.msLabel(m))).font(.subheadline).foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
+                    if let w = window, w.samples.count > 1 {
+                        TZIncidentChart(samples: w.samples, notifyAt: w.notifyAt, leftLabel: Fmt.time(w.samples[0].t),
+                                        midLabel: Fmt.time(inc.startedAt),
+                                        rightLabel: inc.isOpen ? L("chart.now") : Fmt.time(w.samples[w.samples.count - 1].t),
+                                        accessibilityText: w.sentence)
+                            .padding(.top, 40)
+                        if let m = w.medianBefore {
+                            Text(L("incident.before", "\(m) ms")).font(.system(size: 13)).foregroundStyle(TZ.ink2)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 24)
                         }
                     }
                     if let d = detail {
-                        if inc.isManual { ManualIncidentInfo(incident: inc, affected: d.affected ?? []) }
-                        if inc.isManual || !(d.updates ?? []).isEmpty { IncidentUpdatesList(updates: d.updates ?? []) }
-                        if let locs = d.locations, !locs.isEmpty { locations(locs) }
-                        if let ev = d.events, !ev.isEmpty { timeline(ev) }
+                        if inc.isManual { ManualIncidentInfo(incident: inc, affected: d.affected ?? []).padding(.top, TZ.secTop) }
+                        if inc.isManual || !(d.updates ?? []).isEmpty { IncidentUpdatesList(updates: d.updates ?? []).padding(.top, TZ.secTop) }
+                        if let locs = d.locations, !locs.isEmpty { locations(locs, inc: inc, events: d.events ?? []) }
+                        let tl = timelineItems(inc, events: d.events ?? [])
+                        if !tl.isEmpty {
+                            TZSection(L("detail.timeline"))
+                            TZTimeline(items: tl)
+                        }
                         if let m = d.monitor, let t = m.target, !t.isEmpty {
-                            VStack(alignment: .leading, spacing: 4) {
-                                SectionTitle(L("detail.target"))
-                                Text(t).font(.body).foregroundStyle(.secondary).textSelection(.enabled)
-                            }
+                            TZSection(L("detail.target"))
+                            Text(t).font(.system(size: 15)).foregroundStyle(TZ.ink2).textSelection(.enabled)
                         }
                     } else if failed {
-                        Text(L("load.failed")).foregroundStyle(.secondary)
+                        Text(L("load.failed")).foregroundStyle(TZ.ink2).padding(.top, 24)
                     } else {
-                        ProgressView()
+                        ProgressView().frame(maxWidth: .infinity).padding(.top, 24)
                     }
-                    if actionFailed { Text(L("err.action")).font(.subheadline).foregroundStyle(Theme.down) }
+                    if actionFailed { Text(L("err.action")).font(.subheadline).foregroundStyle(TZ.down).padding(.top, 12) }
+                    Color.clear.frame(height: 70)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(20)
+            .padding(.horizontal, 20).padding(.top, 4)
         }
-        .background(Theme.background)
-        .navigationBarTitleDisplayMode(.inline)
+        .background(TZ.bg)
+        .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .bottom) { actionBar }
-        .toolbar(.hidden, for: .tabBar)
-        .toolbar {
-            if let inc = current, inc.isManual, state.canManageIncidents {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button { showEdit = true } label: { Label(L("mi.edit"), systemImage: "pencil") }
-                        Button(role: .destructive) {
-                            state.confirmDeleteIncident(inc) { deleted = true }
-                        } label: { Label(L("mi.delete"), systemImage: "trash") }
-                    } label: { Image(systemName: "ellipsis.circle") }
-                    .accessibilityLabel(L("mi.more"))
-                }
-            }
-        }
         .sheet(isPresented: $showEdit, onDismiss: { Task { await load() } }) {
             if let inc = current {
                 IncidentFormSheet(editing: inc, editingAffected: (detail?.affected ?? []).map(\.id))
@@ -275,25 +274,42 @@ struct IncidentDetailView: View {
         .task { await load() }
     }
 
+    @ViewBuilder
+    private var moreMenu: some View {
+        if let inc = current, inc.isManual, state.canManageIncidents {
+            Menu {
+                Button { showEdit = true } label: { Label(L("mi.edit"), systemImage: "pencil") }
+                Button(role: .destructive) {
+                    state.confirmDeleteIncident(inc) { deleted = true }
+                } label: { Label(L("mi.delete"), systemImage: "trash") }
+            } label: { TZCircleSymbol(systemName: "ellipsis") }
+            .accessibilityLabel(L("mi.more"))
+        }
+    }
+
     private struct UpdateTarget: Identifiable {
         var state: String
         var id: String { state }
     }
 
     private func head(_ inc: Incident) -> some View {
-        let dur = Fmt.duration(inc.duration(now: state.now))
-        let color: Color = inc.isOpen ? (IncidentsView.tone(inc) == .down ? Theme.down : Theme.degraded) : .secondary
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                StatusMark(tone: inc.isOpen ? IncidentsView.tone(inc) : .ok)
-                Text(inc.isOpen ? L("detail.openFor", dur) : L("detail.resolvedAfter", dur))
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(color)
+        let secs = inc.duration(now: state.now)
+        let tone = inc.isOpen ? IncidentsView.tone(inc) : Tone.ok
+        let color: Color = inc.isOpen ? (tone == .down ? TZ.down : TZ.warn) : TZ.ink2
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 10) {
+                TZMark(tone: tone)
+                Text(inc.isOpen ? L("detail.openForLong", TZText.since(secs)) : L("detail.resolvedAfter", Fmt.duration(secs)))
+                    .font(.system(size: 15, weight: .semibold)).foregroundStyle(color)
             }
-            Text(inc.displayName).font(.title.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
-            Text(startLine(inc)).font(.subheadline).foregroundStyle(.secondary)
+            .padding(.top, 6).padding(.bottom, 2)
+            Text(inc.displayName).font(.system(size: 28, weight: .semibold)).lineSpacing(-2)
                 .fixedSize(horizontal: false, vertical: true)
-            if inc.isAcked { Text(L("detail.ackedBy", inc.ackedBy ?? "-")).font(.subheadline).foregroundStyle(.secondary) }
-            else if inc.isSnoozed(now: state.now) { Text(L("detail.snoozedUntil", Fmt.time(inc.snoozedUntil ?? 0))).font(.subheadline).foregroundStyle(.secondary) }
+                .padding(.vertical, 2)
+            Text(startLine(inc)).font(.system(size: 15)).foregroundStyle(TZ.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+            if inc.isAcked { Text(L("detail.ackedBy", inc.ackedBy ?? "-")).font(.system(size: 15)).foregroundStyle(TZ.ink2) }
+            else if inc.isSnoozed(now: state.now) { Text(L("detail.snoozedUntil", Fmt.time(inc.snoozedUntil ?? 0))).font(.system(size: 15)).foregroundStyle(TZ.ink2) }
         }
         .accessibilityElement(children: .combine)
     }
@@ -304,46 +320,52 @@ struct IncidentDetailView: View {
         return c + ", " + start
     }
 
-    private func locations(_ locs: [IncidentLocation]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionTitle(L("detail.locations"))
-            VStack(spacing: 0) {
+    private func locations(_ locs: [IncidentLocation], inc: Incident, events: [IncidentEvent]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TZSection(L("detail.locations"))
+            TZList {
                 ForEach(Array(locs.enumerated()), id: \.element.id) { i, l in
-                    HStack(spacing: 10) {
-                        StatusMark(tone: l.status == "down" ? .down : .ok)
-                        Text(l.name).font(.body)
-                        Spacer(minLength: 8)
-                        if let msg = l.message, !msg.isEmpty {
-                            Text(msg).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                        }
-                    }
-                    .padding(.horizontal, 14).padding(.vertical, 11)
-                    .accessibilityElement(children: .combine)
-                    if i < locs.count - 1 { Divider().padding(.leading, 14) }
+                    if i > 0 { TZRowSep() }
+                    TZRow(tone: l.status == "down" ? .down : .ok, name: l.name, value: locValue(l, inc: inc, events: events))
+                        .accessibilityElement(children: .combine)
                 }
             }
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
         }
     }
 
-    private func timeline(_ ev: [IncidentEvent]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(L("detail.timeline"))
-            ForEach(ev) { e in
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(Fmt.time(e.time)).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
-                        .frame(minWidth: 48, alignment: .leading)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(L("event." + e.kind)).font(.subheadline.weight(.medium))
-                            .foregroundStyle(e.kind == "down" ? Theme.down : Theme.ink)
-                        if let m = e.message, !m.isEmpty {
-                            Text(m).font(.footnote).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                .accessibilityElement(children: .combine)
-            }
+    /// "502, 14:17'den beri" (kesinti) / "200, 142 ms" (sağlıklı): iletideki HTTP kodu + süre ya da başlangıç.
+    private func locValue(_ l: IncidentLocation, inc: Incident, events: [IncidentEvent]) -> String? {
+        let msg = l.message ?? ""
+        let code = msg.range(of: #"\b[1-5][0-9]{2}\b"#, options: .regularExpression).map { String(msg[$0]) }
+        if l.status == "down" {
+            let since = events.filter { $0.kind == "down" && $0.location == l.name }.map(\.time).min() ?? inc.startedAt
+            return L("loc.since", code ?? (msg.isEmpty ? L("status.down") : msg), TZText.timeAblative(since))
         }
+        let ms = msg.range(of: #"[0-9]+\s?ms"#, options: .regularExpression).map { String(msg[$0]) }
+        let parts = [code, ms].compactMap { $0 }
+        return parts.isEmpty ? (msg.isEmpty ? nil : msg) : parts.joined(separator: ", ")
+    }
+
+    /// En yeni üstte; kesinti başlangıcı kırmızı kare, düzelme yeşil; en altta önceki sorunsuz dönem (aynı izleyici).
+    private func timelineItems(_ inc: Incident, events: [IncidentEvent]) -> [TZTimelineItem] {
+        var out: [TZTimelineItem] = events.sorted { $0.time > $1.time }.map { e in
+            TZTimelineItem(id: "e\(e.id)", time: Fmt.time(e.time),
+                           dot: e.kind == "down" ? .down : (e.kind == "up" || e.kind == "resolved") ? .good : .plain,
+                           title: L("event." + e.kind), detail: e.message)
+        }
+        if let mid = inc.monitorId,
+           let prev = state.incidents.filter({ $0.monitorId == mid && $0.id != inc.id && $0.startedAt < inc.startedAt })
+               .max(by: { $0.startedAt < $1.startedAt }) {
+            let end = prev.resolvedAt > 0 ? prev.resolvedAt : prev.startedAt
+            let days = max(1, (inc.startedAt - end) / 86400)
+            let f = DateFormatter()
+            f.locale = Locale.current
+            f.setLocalizedDateFormatFromTemplate("dMMMM")
+            out.append(TZTimelineItem(id: "prev", time: Fmt.time(inc.startedAt - 45 * 60), dot: .good,
+                                      title: L("incident.calmFor", days),
+                                      detail: L("incident.prevOn", f.string(from: Date(timeIntervalSince1970: TimeInterval(prev.startedAt))))))
+        }
+        return out
     }
 
     @ViewBuilder
@@ -360,8 +382,8 @@ struct IncidentDetailView: View {
                             .buttonStyle(ActionButtonStyle(prominent: true))
                     }
                 }
-                .padding(.horizontal, 20).padding(.vertical, 12)
-                .background(.bar)
+                .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 8)
+                .background(TZActionFade())
             }
         } else if let inc = current, inc.isOpen, state.canAct {
             HStack(spacing: 12) {
@@ -372,8 +394,8 @@ struct IncidentDetailView: View {
                     .disabled(inc.isAcked)
             }
             .disabled(busy)
-            .padding(.horizontal, 20).padding(.vertical, 12)
-            .background(.bar)
+            .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 8)
+            .background(TZActionFade())
         }
     }
 
@@ -394,10 +416,10 @@ struct IncidentDetailView: View {
 }
 
 /// Olay penceresi: başlangıçtan 45 dk önce ile şimdi (kapanmışsa bitişten 45 dk sonra) arası yanıt süresi.
+/// Olay süresince örnekler kesinti sayılır (bant); bildirim anı işaretlenir.
 struct IncidentWindow {
-    var points: [ResponsePoint] = []
-    var bands: [DownBand] = []
-    var marks: [ChartEventMark] = []
+    var samples: [TZIncidentChart.Sample] = []
+    var notifyAt: Int?
     var medianBefore: Int?
     var sentence = ""
 
@@ -406,6 +428,7 @@ struct IncidentWindow {
         guard let mid = inc.monitorId, mid > 0, let api = state.api else { return nil }
         let now = state.now
         let from = inc.startedAt - 45 * 60
+        let end = inc.isOpen ? now : inc.resolvedAt
         let to = inc.isOpen ? now : min(now, inc.resolvedAt + 45 * 60)
         var raw: [(t: Int, ms: Int?, down: Bool)] = []
         if now - from <= 24 * 3600 {
@@ -423,16 +446,10 @@ struct IncidentWindow {
             return nil
         }
         var w = IncidentWindow()
-        var seg = 0, prevNil = true
-        for (i, r) in raw.enumerated() {
-            if r.ms == nil { if !prevNil { seg += 1 }; prevNil = true } else { prevNil = false }
-            w.points.append(ResponsePoint(id: i, date: Date(timeIntervalSince1970: TimeInterval(r.t)), ms: r.ms, down: r.down, segment: seg))
+        w.samples = raw.map { r in
+            TZIncidentChart.Sample(t: r.t, ms: r.ms, down: r.down || (r.t >= inc.startedAt && r.t <= end))
         }
-        w.bands = [DownBand(id: 0, start: Date(timeIntervalSince1970: TimeInterval(inc.startedAt)),
-                            end: Date(timeIntervalSince1970: TimeInterval(inc.isOpen ? now : inc.resolvedAt)))]
-        if let n = events?.filter({ $0.kind == "notify" }).map(\.time).min() {
-            w.marks = [ChartEventMark(id: 0, date: Date(timeIntervalSince1970: TimeInterval(n)), label: L("chart.notified"))]
-        }
+        w.notifyAt = events?.filter({ $0.kind == "notify" }).map(\.time).min()
         let before = raw.filter { $0.t < inc.startedAt }.compactMap(\.ms).sorted()
         if !before.isEmpty { w.medianBefore = before[before.count / 2] }
         let vals = raw.compactMap(\.ms)
@@ -440,5 +457,52 @@ struct IncidentWindow {
             w.sentence = L("incident.a11y.window", lo, hi)
         }
         return w
+    }
+}
+
+/// Uzun süre ve Türkçe ek yardımcıları (olay ve sunucu ayrıntısı).
+enum TZText {
+    /// "18 dakikadır", "2 saat 5 dakikadır", "3 gündür" (EN: "18 minutes").
+    static func since(_ seconds: Int) -> String {
+        let m = max(1, seconds / 60)
+        if m < 60 { return L("dur.since.minutes", m) }
+        let h = m / 60
+        if h < 24 { return m % 60 == 0 ? L("dur.since.hours", h) : L("dur.since.hoursMinutes", h, m % 60) }
+        return L("dur.since.days", h / 24)
+    }
+
+    /// "47 gündür" yerine yalın uzun süre: "47 gün", "5 saat", "18 dakika".
+    static func long(_ seconds: Int) -> String {
+        let m = max(1, seconds / 60)
+        if m < 60 { return L("dur.long.minutes", m) }
+        let h = m / 60
+        if h < 24 { return L("dur.long.hours", h) }
+        return L("dur.long.days", h / 24)
+    }
+
+    /// "14:17'den" (Türkçede saat okunuşuna göre ünlü/ünsüz uyumu), diğer dillerde yalnız saat.
+    static func timeAblative(_ unix: Int) -> String {
+        let t = Fmt.time(unix)
+        guard Locale.current.language.languageCode?.identifier == "tr" else { return t }
+        let d = Date(timeIntervalSince1970: TimeInterval(unix))
+        let cal = Calendar.current
+        let h = cal.component(.hour, from: d), m = cal.component(.minute, from: d)
+        let ones = ["dan", "den", "den", "ten", "ten", "ten", "dan", "den", "den", "dan"]
+        let tens = ["dan", "dan", "den", "dan", "tan", "den"]
+        let suffix: String
+        if m % 10 != 0 { suffix = ones[m % 10] }
+        else if m > 0 { suffix = tens[m / 10] }
+        else if h % 10 != 0 { suffix = ones[h % 10] }
+        else { suffix = h == 0 ? "dan" : tens[min(h / 10, 5)] }
+        return t + "'" + suffix
+    }
+}
+
+/// .actbar zemini: üstte saydam, %22'den sonra sayfa zemini.
+struct TZActionFade: View {
+    var body: some View {
+        LinearGradient(stops: [.init(color: TZ.bg.opacity(0), location: 0), .init(color: TZ.bg, location: 0.22)],
+                       startPoint: .top, endPoint: .bottom)
+            .ignoresSafeArea(edges: .bottom)
     }
 }

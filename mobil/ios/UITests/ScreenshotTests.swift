@@ -39,18 +39,29 @@ final class ScreenshotTests: XCTestCase {
         snap("01-durum-sorun-\(tag)")
         tab(app, 2)
         snap("02-olaylar-\(tag)")
-        app.staticTexts["bekci.app"].firstMatch.tap()
+        // Satır birleşik erişilebilirlik öğesi: metin bulunamazsa etiketi adla başlayan düğme.
+        let irow = app.staticTexts["bekci.app"].firstMatch
+        if irow.waitForExistence(timeout: 5) { irow.tap() } else {
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "bekci.app")).firstMatch.tap()
+        }
+        sleep(2)
         snap("03-olay-ayrinti-\(tag)")
-        // Olay ayrıntısında sekme çubuğu gizli (Fable 12): önce geri dön.
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        // Ayrıntıda sistem gezinme çubuğu gizli: kendi geri düğmesi (nav.back).
+        let back = app.buttons["nav.back"].firstMatch
+        if back.waitForExistence(timeout: 3) { back.tap() } else { app.navigationBars.buttons.element(boundBy: 0).tap() }
         tab(app, 3)
         snap("04-sunucular-\(tag)")
         // Sunucu yönetimi (540): kurallar, kural düzenle (24 sa grafik + eşik), sertifikalar, denetimler.
-        let srow = app.staticTexts["CP Server"].firstMatch
-        if srow.waitForExistence(timeout: 10) {
+        var srow = app.staticTexts["CP Server"].firstMatch
+        if !srow.waitForExistence(timeout: 10) {
+            srow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "CP Server")).firstMatch
+        }
+        if srow.waitForExistence(timeout: 5) {
             srow.tap()
             sleep(2)
-            app.swipeUp()
+            snap("14-sunucu-ayrinti-\(tag)")
+            // Yönetim bölümü ayrıntının en sonunda.
+            for _ in 0..<4 where !app.buttons["sm.rules"].firstMatch.isHittable { app.swipeUp() }
             let shots: [(String, String)] = [("sm.rules", "15-sunucu-kurallar"), ("sm.certs", "17-sunucu-sertifikalar"), ("sm.checks", "18-sunucu-denetimler")]
             for (id, name) in shots {
                 let link = app.buttons[id].firstMatch
@@ -281,6 +292,13 @@ final class ScreenshotTests: XCTestCase {
         sleep(2)
         snap("10-widget-\(lang)-\(dark ? "koyu" : "acik")")
         app.terminate()
+        // Kilit ekranı (taslak S.lock): duvar kağıdı, saat, aksesuarlar, Canlı Etkinlik.
+        let lock = launch(dark: dark, lang: lang, scenario: "problem", extra: ["-BekciWidgetGallery", "-BekciLockGallery"])
+        XCTAssertTrue(lock.otherElements["kilit-ekrani"].firstMatch.waitForExistence(timeout: 30)
+                      || lock.staticTexts.firstMatch.waitForExistence(timeout: 5))
+        sleep(2)
+        snap("10-kilit-\(lang)-\(dark ? "koyu" : "acik")")
+        lock.terminate()
     }
 
     func testWidgetsLight() { widgets(dark: false, lang: "tr") }

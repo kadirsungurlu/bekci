@@ -20,6 +20,19 @@ struct AccountView: View {
                         row(L("account.device"), a.deviceName)
                         row(L("account.version"), a.panelVersion)
                     }
+                    if a.demo {
+                        Section {
+                            Picker(L("account.demoScenario"), selection: Binding(
+                                get: { state.demoScenario },
+                                set: { state.setDemoScenario($0) })) {
+                                Text(L("demo.scenario.calm")).tag(DemoAPI.Scenario.calm)
+                                Text(L("demo.scenario.problem")).tag(DemoAPI.Scenario.problem)
+                            }
+                            .frame(minHeight: 44)
+                        } footer: {
+                            Text(L("account.demoScenarioFooter"))
+                        }
+                    }
                     Section {
                         Button(role: .destructive) { confirm = true } label: {
                             Text(a.demo ? L("account.exitDemo") : L("account.signOut"))

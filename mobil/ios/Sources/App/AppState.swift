@@ -66,7 +66,14 @@ final class AppState {
     private(set) var api: PanelAPI?
     private static let accountKey = "account.v1"
 
-    var now: Int { Int(Date().timeIntervalSince1970) }
+    /// Örnek panelde taslağın sabit saati (14:35), gerçek panelde duvar saati.
+    var now: Int {
+        if let d = api as? DemoAPI { return d.demoNow }
+        return Int(Date().timeIntervalSince1970)
+    }
+
+    /// Örnek paneldeki senaryo (Hesap ekranındaki seçim).
+    private(set) var demoScenario: DemoAPI.Scenario = .calm
 
     var canAct: Bool { account?.canAct ?? false }
     var canManage: Bool { account?.canManage ?? false }
@@ -84,14 +91,15 @@ final class AppState {
         guard phase == .launching else { return }
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-BekciDemo") {
-            let scenario = DemoAPI.Scenario(rawValue: UserDefaults.standard.string(forKey: "BekciDemoScenario") ?? "") ?? .problem
+            let scenario = DemoAPI.Scenario(rawValue: UserDefaults.standard.string(forKey: "BekciDemoScenario") ?? "") ?? .calm
             startDemo(scenario: scenario)
             return
         }
         if let data = UserDefaults.standard.data(forKey: Self.accountKey),
            let acc = try? JSONDecoder().decode(Account.self, from: data) {
             if acc.demo {
-                startDemo(scenario: .problem)
+                let saved = DemoAPI.Scenario(rawValue: UserDefaults.standard.string(forKey: "BekciDemoScenario") ?? "")
+                startDemo(scenario: saved ?? .calm)
                 return
             }
             if let token = Keychain.get(acc.keychainKey), let url = URL(string: acc.address) {
@@ -112,8 +120,18 @@ final class AppState {
         phase = .signedOut
     }
 
-    func startDemo(scenario: DemoAPI.Scenario = .problem) {
-        let acc = Account(address: "demo", panelName: L("demo.panelName"), username: "demo", role: "admin",
+    /// Örnek senaryoyu değiştirir: seçim saklanır, örnek panel yeni veriyle kurulur.
+    func setDemoScenario(_ scenario: DemoAPI.Scenario) {
+        guard account?.demo == true, scenario != demoScenario else { return }
+        UserDefaults.standard.set(scenario.rawValue, forKey: "BekciDemoScenario")
+        demoScenario = scenario
+        api = DemoAPI(scenario: scenario)
+        Task { await refresh() }
+    }
+
+    func startDemo(scenario: DemoAPI.Scenario = .calm) {
+        demoScenario = scenario
+        let acc = Account(address: "demo", panelName: "uptime.kadir.app", username: "kadir", role: "admin",
                           readOnly: false, deviceId: 0, deviceName: "iPhone", panelVersion: "1.9.0", demo: true,
                           access: "manage")
         account = acc

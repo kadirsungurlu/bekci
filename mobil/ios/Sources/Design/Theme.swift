@@ -39,7 +39,22 @@ enum Theme {
     static let line = ink.opacity(0.72)
     static let lineFill = ink.opacity(0.055)
     /// Grafik izi (boş dilim, ölçek zemini).
-    static let track = Color.dynamic(light: 0xE3E5E9, dark: 0x2C2C2E)
+    /// Taslak --track: açıkta rgba(60,60,67,.10), koyuda beyaz .10.
+    static let track = rgba(light: (60, 60, 67, 0.10), dark: (255, 255, 255, 0.10))
+    /// Taslak --ink2 / --ink3 (ikincil ve sönük yazı).
+    static let ink2 = rgba(light: (60, 60, 67, 0.62), dark: (235, 235, 245, 0.60))
+    static let ink3 = rgba(light: (60, 60, 67, 0.30), dark: (235, 235, 245, 0.28))
+    /// Taslak --downFill (kesinti bandı).
+    static let downFill = rgba(light: (217, 45, 32, 0.10), dark: (249, 112, 102, 0.14))
+    /// Liste ayırıcı (taslak --sep).
+    static let sep = rgba(light: (60, 60, 67, 0.16), dark: (84, 84, 88, 0.55))
+
+    static func rgba(light: (CGFloat, CGFloat, CGFloat, CGFloat), dark: (CGFloat, CGFloat, CGFloat, CGFloat)) -> Color {
+        Color(UIColor { t in
+            let c = t.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: c.0 / 255, green: c.1 / 255, blue: c.2 / 255, alpha: c.3)
+        })
+    }
 }
 
 enum Tone {

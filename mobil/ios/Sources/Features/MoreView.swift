@@ -12,11 +12,18 @@ struct MoreView: View {
     var body: some View {
         @Bindable var s = state
         NavigationStack {
-            List {
-                if let m = state.more { full(m) } else { fallback }
-                accountSection
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    TKLargeTitle(L("tab.more"))
+                    if let m = state.more { full(m) } else { fallback }
+                    accountSection
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 4)
+                .padding(.bottom, 32)
             }
-            .listStyle(.insetGrouped)
+            .background(TK.bg)
+            .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(L("tab.more"))
             .navigationDestination(for: Dest.self) { d in destination(d) }
             .navigationDestination(isPresented: $s.showAccount) { AccountView(embedded: true) }
@@ -29,139 +36,176 @@ struct MoreView: View {
         }
     }
 
-    // MARK: Bölümler
+    // MARK: Bölümler (taslak S.more: .fg grupları, .fh başlıkları)
 
     @ViewBuilder
     private func full(_ m: MoreInfo) -> some View {
-        Section {
-            NavigationLink(value: Dest.maintenance) {
-                VStack(alignment: .leading, spacing: 8) {
-                    rowTitle(L("more.maint"), maintValue(m.maint), tone: m.maint.active > 0 ? Theme.maintenance : nil)
+        let manage = state.canManage && state.features?.mobileManage == true
+        TKGroup {
+            link(.maintenance, true) {
+                TKFRow(glyph: .maint, title: L("more.maint"), value: maintValue(m.maint)) {
                     if let blocks = m.maint.strip, !blocks.isEmpty {
-                        TimeStrip(blocks: blocks.map { .init(start: $0.start, end: $0.end, ongoing: $0.ongoing) },
-                                  now: state.now, accessibilityText: maintValue(m.maint))
+                        TKStrip(blocks: blocks.map { .init(start: $0.start, end: $0.end, ongoing: $0.ongoing) },
+                                now: state.now, height: 10, accessibilityText: maintValue(m.maint))
                     }
                 }
-                .padding(.vertical, 4)
             }
             if let n = m.statusPages {
+                TKSep(leading: 48)
                 // Liste ve duyurular yönetim düzeyinin uçları (mobile_scope): değilse satır yalnız sayıyı gösterir.
-                if state.canManage && state.features?.mobileManage == true {
-                    NavigationLink(value: Dest.pages) { rowTitle(L("more.pages"), L("more.pagesCount", n)) }
-                } else {
-                    rowTitle(L("more.pages"), L("more.pagesCount", n))
+                link(.pages, manage) {
+                    TKFRow(glyph: .page, title: L("more.pages"), value: L("more.pagesCount", n), chevron: manage)
                 }
             }
             if let ch = m.channels {
                 let t = m.sendTotals
-                let content = VStack(alignment: .leading, spacing: 8) {
-                    rowTitle(L("more.channels"), L("more.channelsCount", ch.count))
-                    if t.sends.contains(where: { $0 > 0 }) {
-                        SendBars(sends: t.sends, failed: t.failed,
-                                 accessibilityText: L("more.sends.a11y", t.sends.reduce(0, +), t.failed.filter { $0 }.count))
+                TKSep(leading: 48)
+                // Kanal listesi, test ve aç/kapat yönetim düzeyinin uçları (mobile_scope).
+                link(.channels, manage) {
+                    TKFRow(glyph: .bell, title: L("more.channels"), value: L("more.channelsCount", ch.count), chevron: manage) {
+                        if t.sends.contains(where: { $0 > 0 }) {
+                            SendBars(sends: t.sends, failed: t.failed,
+                                     accessibilityText: L("more.sends.a11y", t.sends.reduce(0, +), t.failed.filter { $0 }.count))
+                        }
                     }
-                }
-                .padding(.vertical, 4)
-                // Kanal listesi, test ve aç/kapat yönetim düzeyinin uçları (mobile_scope): değilse satır yalnız özeti gösterir.
-                if state.canManage && state.features?.mobileManage == true {
-                    NavigationLink(value: Dest.channels) { content }
-                } else {
-                    content
                 }
             }
             if let p = m.probes, !p.isEmpty {
                 let old = p.filter { $0.outdated == true }.count
                 let off = p.filter { !$0.online && $0.active != false }.count
-                let row =
-                    VStack(alignment: .leading, spacing: 8) {
-                        rowTitle(L("more.probes"),
-                                 off > 0 ? L("more.probesOffline", off) : (old > 0 ? L("more.probesOld", old) : L("more.probesCount", p.count)),
-                                 tone: off > 0 ? Theme.down : (old > 0 ? Theme.degraded : nil))
-                        HStack(spacing: 12) {
-                            ForEach(p) { pr in
-                                HStack(spacing: 5) {
-                                    StatusMark(tone: !pr.online ? .down : (pr.outdated == true ? .degraded : .ok), scale: 0.7)
-                                    Text(pr.name).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                                }
-                            }
-                        }
-                        .accessibilityHidden(true)
+                TKSep(leading: 48)
+                // Liste, matris ve güncelleme yönetici + yönetim düzeyi uçları (541).
+                link(.probes, state.canProbes) {
+                    TKFRow(glyph: .probe, title: L("more.probes"),
+                           value: off > 0 ? L("more.probesOffline", off) : (old > 0 ? L("more.probesOld", old) : L("more.probesCount", p.count)),
+                           valueColor: off > 0 ? Theme.down : (old > 0 ? Theme.degraded : TK.ink2),
+                           chevron: state.canProbes) {
+                        probeLine(p)
                     }
-                    .padding(.vertical, 4)
-                // Liste, matris ve güncelleme yönetici + yönetim düzeyi uçları (541): değilse satır yalnız özeti gösterir.
-                if state.canProbes { NavigationLink(value: Dest.probes) { row } } else { row }
+                }
             }
             if let n = m.tags {
-                let row = rowTitle(L("more.tags"), "\(n)")
-                if state.canTags { NavigationLink(value: Dest.tags) { row } } else { row }
-            }
-        } footer: {
-            if m.channels != nil { Text(L("more.sendsFooter")) }
-        }
-        // Yönetici grubu yalnız admin rolünde (542). Alt ekranlar yönetim düzeyinin uçları: değilse yalnız değer.
-        if state.isAdmin && (m.users != nil || m.license != nil || m.auditLast != nil) {
-            Section(L("more.admin")) {
-                if let n = m.users { adminRow(.users, rowTitle(L("more.users"), "\(n)")) }
-                if let a = m.auditLast { adminRow(.audit, rowTitle(L("more.audit"), L("more.auditLast", Fmt.time(a)))) }
-                adminRow(.settings, rowTitle(L("more.settings"), L("more.settingsView")))
-                if let l = m.license {
-                    let r = rowTitle(L("more.license"), licenseText(l), tone: (l.daysLeft ?? 99) <= 14 ? Theme.degraded : nil)
-                    if state.adminAPI != nil { NavigationLink(value: Dest.license) { r } } else { r }
+                TKSep(leading: 48)
+                link(.tags, state.canTags) {
+                    TKFRow(glyph: .tag, title: L("more.tags"), value: "\(n)", chevron: state.canTags)
                 }
             }
         }
+        if m.channels != nil { TKFooter(L("more.sendsFooter")) }
+
+        // Yönetici grubu yalnız admin rolünde (542). Alt ekranlar yönetim düzeyinin uçları: değilse yalnız değer.
+        if state.isAdmin && (m.users != nil || m.license != nil || m.auditLast != nil) {
+            TKHeader(L("more.admin"), top: 26)
+            TKGroup {
+                if let n = m.users {
+                    link(.users, state.canAdmin) { TKFRow(glyph: .users, title: L("more.users"), value: "\(n)", chevron: state.canAdmin) }
+                    TKSep(leading: 48)
+                }
+                if let a = m.auditLast {
+                    link(.audit, state.canAdmin) {
+                        TKFRow(glyph: .log, title: L("more.audit"), value: L("more.auditLast", Fmt.time(a)), chevron: state.canAdmin)
+                    }
+                    TKSep(leading: 48)
+                }
+                link(.settings, state.canAdmin) {
+                    TKFRow(glyph: .gear, title: L("more.settings"), value: L("more.settingsView"), chevron: state.canAdmin)
+                }
+                if let l = m.license {
+                    TKSep(leading: 48)
+                    link(.license, state.adminAPI != nil) {
+                        TKFRow(glyph: .key, title: L("more.license"), value: licenseText(l),
+                               valueColor: (l.daysLeft ?? 99) <= 14 ? Theme.degraded : TK.ink2,
+                               chevron: state.adminAPI != nil)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Kontrol noktaları alt satırı: 13 pt, 7 pt nokta (eski sürüm üçgen, çevrimdışı kare).
+    private func probeLine(_ p: [MoreInfo.Probe]) -> some View {
+        HStack(spacing: 14) {
+            ForEach(p) { pr in
+                HStack(spacing: 5) {
+                    Group {
+                        if !pr.online {
+                            RoundedRectangle(cornerRadius: 1.5).fill(Theme.down).frame(width: 7, height: 7)
+                        } else if pr.outdated == true {
+                            TriangleShape().fill(Theme.degraded).frame(width: 8, height: 7)
+                        } else {
+                            Circle().fill(Theme.ok).frame(width: 7, height: 7)
+                        }
+                    }
+                    Text(pr.name).font(.system(size: 13)).foregroundStyle(TK.ink2).lineLimit(1)
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 
     private var fallback: some View {
-        Section {
-            NavigationLink(value: Dest.maintenance) { rowTitle(L("more.maint"), "") }
+        TKGroup {
+            link(.maintenance, true) { TKFRow(glyph: .maint, title: L("more.maint")) }
         }
     }
 
+    @ViewBuilder
     private var accountSection: some View {
-        Section(L("more.account")) {
-            if let a = state.account {
-                NavigationLink(value: Dest.account) {
+        if let a = state.account {
+            TKHeader(L("more.account"), top: 26)
+            TKGroup {
+                link(.account, true) {
                     HStack(spacing: 12) {
                         Text(String(a.username.prefix(2)).uppercased())
-                            .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                            .font(.system(size: 13, weight: .semibold)).foregroundStyle(TK.ink2)
                             .frame(width: 34, height: 34)
-                            .background(Theme.quiet, in: Circle())
+                            .background(TK.quiet, in: Circle())
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(a.username).font(.body)
+                            Text(a.username).font(.body).foregroundStyle(Theme.ink)
                             Text(L("more.accountSub", roleName(a), a.panelName))
-                                .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                                .font(.system(size: 13)).foregroundStyle(TK.ink2).lineLimit(1)
                         }
+                        Spacer(minLength: 0)
+                        TKChevron()
                     }
-                    .padding(.vertical, 2)
+                    .frame(minHeight: 58)
+                    .padding(.leading, 16).padding(.trailing, 14)
+                    .contentShape(Rectangle())
+                    .accessibilityElement(children: .combine)
                 }
-                NavigationLink(value: Dest.device) {
-                    rowTitle(L("more.device"), state.features?.mobileManage != nil ? DeviceView.levelName(a)
-                             : (a.readOnly ? L("more.deviceRead") : L("more.deviceManage")))
+                TKSep(leading: 62)
+                link(.device, true) {
+                    TKFRow(glyph: .phone, title: L("more.device"),
+                           value: state.features?.mobileManage != nil ? DeviceView.levelName(a)
+                               : (a.readOnly ? L("more.deviceRead") : L("more.deviceManage")))
                 }
-                NavigationLink(value: Dest.notifications) { rowTitle(L("more.notifications"), L("more.notificationsValue")) }
-                Button(role: .destructive) { confirm = true } label: {
-                    Text(a.demo ? L("account.exitDemo") : L("account.signOut")).frame(minHeight: 44, alignment: .leading)
+                TKSep(leading: 48)
+                link(.notifications, true) {
+                    TKFRow(glyph: .bell, title: L("more.notifications"), value: L("more.notificationsValue"))
                 }
+                TKSep(leading: 48)
+                Button { confirm = true } label: {
+                    Text(a.demo ? L("account.exitDemo") : L("account.signOut"))
+                        .font(.body).foregroundStyle(Theme.down)
+                        .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
+                        .padding(.leading, 48)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(TKRowButtonStyle())
             }
         }
     }
 
     // MARK: Yardımcılar
 
-    private func rowTitle(_ title: String, _ value: String, tone: Color? = nil) -> some View {
-        HStack {
-            Text(title)
-            Spacer(minLength: 8)
-            Text(value).foregroundStyle(tone ?? .secondary).monospacedDigit()
-        }
-        .frame(minHeight: 32)
-        .accessibilityElement(children: .combine)
-    }
-
+    /// Yetki varsa satır NavigationLink, yoksa düz satır (yalnız değer).
     @ViewBuilder
-    private func adminRow(_ d: Dest, _ label: some View) -> some View {
-        if state.canAdmin { NavigationLink(value: d) { label } } else { label }
+    private func link<Row: View>(_ d: Dest, _ enabled: Bool, @ViewBuilder _ label: () -> Row) -> some View {
+        if enabled {
+            NavigationLink(value: d) { label() }.buttonStyle(TKRowButtonStyle())
+        } else {
+            label().accessibilityElement(children: .combine)
+        }
     }
 
     private func maintValue(_ m: MoreInfo.Maint) -> String {
