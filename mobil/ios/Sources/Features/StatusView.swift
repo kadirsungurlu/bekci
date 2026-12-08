@@ -12,7 +12,7 @@ struct StatusView: View {
                         StatusV2(home: home, dial: dial)
                         if state.canAct { maintenanceButton }
                     } else if let home = state.home {
-                        let sentence = StatusSentence.make(home: home, serverCount: state.servers.count)
+                        let sentence = StatusSentence.make(home: home, serverCount: state.servers.filter { !$0.isWaiting && !$0.isDisabled }.count)
                         header(sentence)
                         if !home.problemMonitors.isEmpty { monitorsSection(home) }
                         if !home.problemServers.isEmpty { serversSection(home) }

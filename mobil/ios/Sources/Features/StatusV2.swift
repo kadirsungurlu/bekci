@@ -8,7 +8,7 @@ struct StatusV2: View {
     var home: Home
     var dial: Dial
 
-    private var sentence: StatusSentence { StatusSentence.make(home: home, serverCount: state.servers.count) }
+    private var sentence: StatusSentence { StatusSentence.make(home: home, serverCount: state.servers.filter { !$0.isWaiting && !$0.isDisabled }.count) }
     private var hasProblem: Bool { sentence.severity != .calm }
 
     var body: some View {
@@ -508,15 +508,15 @@ struct HomeMonitorRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
                 StatusMark(tone: m.tone)
-                Text(m.name).font(.body).lineLimit(1).truncationMode(.middle)
+                Text(m.name).font(.body).lineLimit(1).truncationMode(.tail)
                     .foregroundStyle(m.isPaused ? .secondary : .primary)
-                    .layoutPriority(1)
                 if let typeLabel {
                     Text(typeLabel).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 8)
                 Text(trailing).font(downFor != nil && m.tone == .down ? .subheadline.weight(.semibold).monospacedDigit() : .subheadline.monospacedDigit())
                     .foregroundStyle(m.tone == .down ? Theme.down : .secondary)
+                    .lineLimit(1).fixedSize()
             }
             Group {
                 if m.isPaused {

@@ -223,7 +223,7 @@ final class DemoAPI: PanelAPI {
             ProblemServer(id: $0.id, name: $0.name, state: $0.state, firing: $0.firingList, firingDetail: $0.firingDetail, lastSeenAt: $0.lastSeenAt)
         }
         let total = Self.demoMonitorList.count
-        let summary = Summary(down: problems.count, up: total - 2 - problems.count, total: total, paused: 1, pending: 0,
+        let summary = Summary(down: problems.count, up: total - 2 - problems.count, total: total, paused: 0, pending: 0,
                               maintenance: 1, incidents24h: problems.isEmpty ? 1 : 3, uptime24h: problems.isEmpty ? 99.98 : 99.21)
         var home = Home(time: now, summary: summary, openIncidents: open, problemMonitors: problems, problemMonitorsMore: false,
                         problemServers: badServers, maintenance: maintenanceStore)
