@@ -192,7 +192,7 @@ struct LockDialView: View {
                     Circle().fill(Color.primary)
                     if s.nowDown {
                         Text("\(s.downCount)")
-                            .font(.system(size: size * 0.2, weight: .bold).width(.expanded))
+                            .font(.system(size: size * 0.2, weight: .semibold))
                             .monospacedDigit()
                             .minimumScaleFactor(0.5)
                             .blendMode(.destinationOut)

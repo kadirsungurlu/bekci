@@ -327,7 +327,7 @@ struct DialWithLabels: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(r.title).font(.caption).foregroundStyle(.secondary)
                         Text(r.value)
-                            .font(.system(.title3, design: .default).weight(.semibold).width(.expanded))
+                            .font(.system(.title3, design: .default).weight(.medium))
                             .monospacedDigit()
                             .minimumScaleFactor(0.6)
                     }
