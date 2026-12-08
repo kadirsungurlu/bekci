@@ -26,6 +26,13 @@ final class ScreenshotTests: XCTestCase {
         add(a)
     }
 
+    /// Geri: taslak başlığındaki özel düğme (nav.back), yoksa sistem gezinme çubuğu.
+    private func goBack(_ app: XCUIApplication) {
+        let b = app.buttons["nav.back"].firstMatch
+        if b.waitForExistence(timeout: 2) { b.tap() } else { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        sleep(1)
+    }
+
     private func tab(_ app: XCUIApplication, _ i: Int) {
         app.tabBars.buttons.element(boundBy: i).tap()
         sleep(1)
@@ -48,7 +55,7 @@ final class ScreenshotTests: XCTestCase {
         snap("03-olay-ayrinti-\(tag)")
         // Ayrıntıda sistem gezinme çubuğu gizli: kendi geri düğmesi (nav.back).
         let back = app.buttons["nav.back"].firstMatch
-        if back.waitForExistence(timeout: 3) { back.tap() } else { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        if back.waitForExistence(timeout: 3) { back.tap() } else { goBack(app) }
         tab(app, 3)
         snap("04-sunucular-\(tag)")
         // Sunucu yönetimi (540): kurallar, kural düzenle (24 sa grafik + eşik), sertifikalar, denetimler.
@@ -75,11 +82,11 @@ final class ScreenshotTests: XCTestCase {
                         disk.tap()
                         sleep(2)
                         snap("16-sunucu-kural-duzenle-\(tag)")
-                        app.navigationBars.buttons.element(boundBy: 0).tap()
+                        goBack(app)
                         sleep(1)
                     }
                 }
-                app.navigationBars.buttons.element(boundBy: 0).tap()
+                goBack(app)
                 sleep(1)
             }
         }
@@ -162,11 +169,11 @@ final class ScreenshotTests: XCTestCase {
                     u.tap()
                     sleep(1)
                     snap("23-kullanici-\(tag)")
-                    ad.navigationBars.buttons.element(boundBy: 0).tap()
+                    goBack(ad)
                     sleep(1)
                 }
             }
-            ad.navigationBars.buttons.element(boundBy: 0).tap()
+            goBack(ad)
             sleep(1)
         }
         ad.terminate()
@@ -185,10 +192,10 @@ final class ScreenshotTests: XCTestCase {
                 fra.tap()
                 sleep(2)
                 snap("41-nokta-ayrinti-\(tag)")
-                pt.navigationBars.buttons.element(boundBy: 0).tap()
+                goBack(pt)
                 sleep(1)
             }
-            pt.navigationBars.buttons.element(boundBy: 0).tap()
+            goBack(pt)
             sleep(1)
         }
         let tg = pt.staticTexts[tr ? "Etiketler" : "Tags"].firstMatch
@@ -211,7 +218,7 @@ final class ScreenshotTests: XCTestCase {
         snap("06-durum-sorunsuz-\(tag)")
         tab(calm, 1)
         snap("07-izleyiciler-\(tag)")
-        let row = calm.staticTexts["panel.kadir.app"].firstMatch
+        let row = calm.staticTexts["Sipariş takip portalı, yönetim girişi"].firstMatch
         if row.waitForExistence(timeout: 10) {
             row.tap()
             sleep(3)
@@ -232,10 +239,10 @@ final class ScreenshotTests: XCTestCase {
             if upd.waitForExistence(timeout: 5) {
                 upd.tap()
                 snap("13-olay-guncelle-\(tag)")
-                man.navigationBars.buttons.element(boundBy: 0).tap()
+                goBack(man)
                 sleep(1)
             }
-            man.navigationBars.buttons.element(boundBy: 0).tap()
+            goBack(man)
             sleep(1)
         }
         let plus = man.buttons["incidents.new"].firstMatch
