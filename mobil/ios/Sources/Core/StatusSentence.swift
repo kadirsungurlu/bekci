@@ -87,7 +87,7 @@ enum Fmt {
 
     static func relative(_ unix: Int, now: Int) -> String {
         let f = RelativeDateTimeFormatter()
-        f.unitsStyle = .short
+        f.unitsStyle = .full
         f.locale = Locale.current
         return f.localizedString(for: Date(timeIntervalSince1970: TimeInterval(unix)), relativeTo: Date(timeIntervalSince1970: TimeInterval(now)))
     }

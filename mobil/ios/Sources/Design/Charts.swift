@@ -48,7 +48,7 @@ struct WatchDial: View {
                 .frame(width: size * 12 / 30, height: size * 12 / 30)
             if let t = centerText {
                 Text(t)
-                    .font(.system(size: size * 12 / 30 * 0.52, weight: .bold).width(.expanded))
+                    .font(.system(size: size * 12 / 30 * 0.46, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(.white)
                     .minimumScaleFactor(0.5)
@@ -107,7 +107,7 @@ struct RowLine: View {
             let lineH = size.height - 5
             let nums = values.compactMap { $0 }
             if var lo = nums.min(), let hi = nums.max() {
-                var span = max(Double(hi - lo), Double(hi) * 0.25, 1)
+                var span = max(Double(hi - lo), Double(hi) * 0.12, 1)
                 if let fixedMax { lo = 0; span = Double(max(fixedMax, 1)) }
                 var p = Path()
                 var pen = false

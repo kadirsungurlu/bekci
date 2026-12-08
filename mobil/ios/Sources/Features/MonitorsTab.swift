@@ -317,12 +317,12 @@ struct MonitorListView: View {
 
     private func chipLabel(_ text: String, _ on: Bool, menu: Bool) -> some View {
         HStack(spacing: 4) {
-            Text(text).font(.subheadline.weight(on ? .semibold : .regular)).lineLimit(1)
+            Text(text).font(.footnote.weight(on ? .semibold : .medium)).lineLimit(1)
             if menu { Image(systemName: "chevron.down").font(.caption2.weight(.semibold)) }
         }
         .foregroundStyle(on ? Theme.inkOnFill : Theme.ink)
-        .padding(.horizontal, 14)
-        .frame(minHeight: 36)
+        .padding(.horizontal, 12)
+        .frame(minHeight: 30)
         .background(on ? Theme.ink : Theme.surface, in: Capsule())
         .contentShape(Capsule())
         .frame(minHeight: 44)
