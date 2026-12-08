@@ -320,6 +320,7 @@ struct MonitorDetailView: View {
         Text(t).font(TK.secFont).padding(.top, 26).padding(.bottom, 8).accessibilityAddTraits(.isHeader)
     }
 
+    @ViewBuilder
     private var chart: some View {
         if let p = prepared {
             let p95 = week?.p95.flatMap { $0 > 0 ? $0 : nil }
