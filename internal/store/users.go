@@ -45,14 +45,18 @@ type User struct {
 	PickedMonitorIDs []int64   `json:"picked_monitor_ids"`
 	TagRules         []TagRule `json:"tag_rules"`
 	ServerIDs        []int64   `json:"server_ids"` // kısıtlıysa görebileceği sunucular (user_servers.go)
-	LastLoginAt      int64     `json:"last_login_at"`
-	CreatedAt        int64     `json:"created_at"`
-	TwoFactorEnabled bool      `json:"two_factor_enabled"` // TOTP (migration 6, twofactor.go)
-	Lang             string    `json:"lang"`               // arayüz dili; "" = tarayıcı dili (migration 16)
-	Email            string    `json:"email"`              // isteğe bağlı (migration 31; şifre sıfırlama)
-	OIDC             bool      `json:"oidc"`               // bir OIDC sağlayıcısına bağlı (auth_ext.go)
-	Theme            string    `json:"theme"`              // arayüz teması: "" (sistem) | light | dark (migration 33)
-	PasswordHash     string    `json:"-"`
+	// ScopeServerIDs ve Scoped eklenti kapsamından (Pro müşteri) gelir, kalıcı değildir
+	// (user_scope.go): Scoped doğruysa rol/kısıt kayıttan değil kapsamdan gelir.
+	ScopeServerIDs   []int64 `json:"scope_server_ids,omitempty"`
+	Scoped           bool    `json:"scoped,omitempty"`
+	LastLoginAt      int64   `json:"last_login_at"`
+	CreatedAt        int64   `json:"created_at"`
+	TwoFactorEnabled bool    `json:"two_factor_enabled"` // TOTP (migration 6, twofactor.go)
+	Lang             string  `json:"lang"`               // arayüz dili; "" = tarayıcı dili (migration 16)
+	Email            string  `json:"email"`              // isteğe bağlı (migration 31; şifre sıfırlama)
+	OIDC             bool    `json:"oidc"`               // bir OIDC sağlayıcısına bağlı (auth_ext.go)
+	Theme            string  `json:"theme"`              // arayüz teması: "" (sistem) | light | dark (migration 33)
+	PasswordHash     string  `json:"-"`
 	// APIKeyName istek bir API anahtarıyla yetkilendirildiyse anahtarın adı
 	// (yalnızca istek süresince; işlem kaydına yazılır). Saklanmaz.
 	APIKeyName string `json:"-"`
@@ -108,9 +112,7 @@ func (s *Store) scanUser(ctx context.Context, row *sql.Row) (User, error) {
 	if err != nil {
 		return u, err
 	}
-	if u.Restricted() {
-		err = s.loadRestriction(ctx, &u)
-	}
+	err = s.applyRestriction(ctx, &u)
 	return u, err
 }
 
@@ -186,10 +188,8 @@ func (s *Store) ListUsers(ctx context.Context) ([]User, error) {
 	}
 	rows.Close()
 	for i := range out {
-		if out[i].Restricted() {
-			if err := s.loadRestriction(ctx, &out[i]); err != nil {
-				return nil, err
-			}
+		if err := s.applyRestriction(ctx, &out[i]); err != nil {
+			return nil, err
 		}
 	}
 	return out, nil
@@ -229,6 +229,10 @@ func (s *Store) CreateUser(ctx context.Context, u *User, hash string) error {
 // hiç aktif yönetici kalmayacaksa ErrLastAdmin döner ve hiçbir şey yazılmaz.
 // Devre dışı bırakılan kullanıcının oturumları aynı işlemde kapanır.
 func (s *Store) UpdateUser(ctx context.Context, u *User) error {
+	servers, err := s.persistedServers(ctx, u.ID, u.ServerIDs)
+	if err != nil {
+		return err
+	}
 	return s.tx(ctx, func(tx *Tx) error {
 		res, err := tx.ExecContext(ctx, `
 			UPDATE users SET display_name = ?, role = ?, disabled = ?, all_monitors = ?, email = ? WHERE id = ?`,
@@ -256,7 +260,7 @@ func (s *Store) UpdateUser(ctx context.Context, u *User) error {
 		if err := setTagRulesTx(ctx, tx, "user_tags", "user_id", u.ID, u.TagRules); err != nil {
 			return err
 		}
-		return setUserServers(ctx, tx, u.ID, u.ServerIDs)
+		return setUserServers(ctx, tx, u.ID, servers)
 	})
 }
 
