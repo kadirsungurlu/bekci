@@ -129,7 +129,7 @@ jobs:
   # Gerçek Chromium ile uçtan uca: tarayıcı bildirimi (Web Push) aboneliği, deneme
   # bildirimi ve olay uyarısı (web/e2e/push.mjs). Panel bu işte derlenip açılır.
   arayuz-e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # playwright --with-deps ubuntu-latest (26.04) paketlerini bulamıyor (2026-12-09)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6

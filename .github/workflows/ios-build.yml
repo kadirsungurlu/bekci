@@ -8,6 +8,10 @@ on:
   pull_request:
     paths: ['mobil/**', '.github/workflows/ios-build.yml']
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'macOS runner (arm64 kuyruğu dolarsa macos-15-intel)'
+        default: macos-latest
 
 concurrency:
   group: ios-build-${{ github.ref }}
@@ -15,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 45
     defaults:
       run:
