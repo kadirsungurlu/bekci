@@ -275,7 +275,19 @@ struct MonitorDetailView: View {
             if p.s == MonitorStatus.down { down[i] = true }
             if let ms = p.p, ms >= 0, p.s == MonitorStatus.up { sum[i] += ms; cnt[i] += 1 }
         }
-        let vals = (0..<n).map { cnt[$0] > 0 ? sum[$0] / cnt[$0] : nil }
+        var vals = (0..<n).map { cnt[$0] > 0 ? sum[$0] / cnt[$0] : nil }
+        // Aralığı 10 dakikadan uzun izleyicide (ör. 15 dk) dilimlerin bir kısmı boş kalır; kesinti olmayan
+        // kısa boşluklar (en çok 3 dilim) komşu değerler arasında doğrusal doldurulur, çizgi kesik görünmez.
+        var i = 0
+        while i < n {
+            guard vals[i] == nil, !down[i], i > 0, let a = vals[i - 1] else { i += 1; continue }
+            var j = i
+            while j < n && vals[j] == nil && !down[j] { j += 1 }
+            if j < n, j - i <= 3, let b = vals[j] {
+                for k in i..<j { vals[k] = a + (b - a) * (k - i + 1) / (j - i + 1) }
+            }
+            i = j + 1
+        }
         return assemble(vals: vals, down: down, start: start, step: step, hourly: true)
     }
 

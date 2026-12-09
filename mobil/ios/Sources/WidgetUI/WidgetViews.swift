@@ -142,8 +142,12 @@ struct MediumWidgetView: View {
                     }
                     .accessibilityElement(children: .combine)
                 } else {
-                    ForEach(s.problems.prefix(3)) { p in
+                    let alerts = s.alerts ?? []
+                    ForEach(s.problems.prefix(alerts.isEmpty ? 3 : 2)) { p in
                         Link(destination: p.link) { row(p) }
+                    }
+                    if let a = alerts.first {
+                        Link(destination: a.link) { alertRow(a) }
                     }
                 }
             }
@@ -165,15 +169,54 @@ struct MediumWidgetView: View {
                 Text(dur).foregroundStyle(Theme.down).monospacedDigit()
             }
             .font(.caption.weight(.semibold))
-            if !p.pings.isEmpty {
-                RowLine(values: p.pings, down: p.pings.map { $0 == nil }, stroke: Theme.line,
-                        accessibilityText: L("widget.row.a11y", p.name, dur))
-                    .frame(height: 14)
-                    .clipped()
+            GeometryReader { g in
+                // Kesinti çubuğu: süreyle orantılı (30 dk = satırın %70'i), solunda son kontrollerin çizgisi.
+                let secs = Double(s.duration(of: p, now: now) ?? 0)
+                let bar = g.size.width * min(0.7, max(0.12, secs / 1800 * 0.7))
+                HStack(alignment: .center, spacing: 6) {
+                    if !p.pings.isEmpty {
+                        RowLine(values: p.pings, down: p.pings.map { $0 == nil }, stroke: Theme.line,
+                                accessibilityText: L("widget.row.a11y", p.name, dur))
+                            .clipped()
+                    } else {
+                        Spacer(minLength: 0)
+                    }
+                    Capsule().fill(Theme.down).frame(width: bar, height: 4)
+                }
             }
+            .frame(height: 14)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(L("widget.row.a11y", p.name, dur))
+    }
+
+    /// Sunucu uyarısı: ad + "disk %91", altında doluluk ölçeği ve eşik çentiği.
+    private func alertRow(_ a: WidgetSnapshot.Alert) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(a.name).foregroundStyle(Color.primary).lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(a.label).foregroundStyle(Theme.degraded).monospacedDigit().lineLimit(1)
+            }
+            .font(.caption.weight(.semibold))
+            if let v = a.value, v <= 100 {
+                GeometryReader { g in
+                    let w = g.size.width
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Theme.ink.opacity(0.1)).frame(height: 4)
+                        Capsule().fill(Theme.degraded).frame(width: w * CGFloat(v / 100), height: 4)
+                        if let t = a.threshold, t <= 100 {
+                            Rectangle().fill(Theme.ink.opacity(0.6)).frame(width: 1.5, height: 9)
+                                .offset(x: w * CGFloat(t / 100) - 0.75)
+                        }
+                    }
+                    .frame(height: 9)
+                }
+                .frame(height: 9)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(a.name), \(a.label)")
     }
 }
 

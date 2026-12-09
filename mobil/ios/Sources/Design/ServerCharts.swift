@@ -629,7 +629,8 @@ struct TZForecastChart: View {
     var fullAt: Date?
     var threshold: Double?
     var accessibilityText: String
-    private let h: CGFloat = 96, padT: CGFloat = 2, padB: CGFloat = 2
+    /// padT: üstteki "%100" etiketi çizim alanının içinde kalsın (kesilmesin).
+    private let h: CGFloat = 96, padT: CGFloat = 16, padB: CGFloat = 2
 
     private var lower: Double {
         let lo = min(past.map(\.value).min() ?? 70, threshold ?? 100)

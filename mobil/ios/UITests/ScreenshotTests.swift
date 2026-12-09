@@ -87,6 +87,10 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))
         sleep(2)
         snap("01-durum-sorun-\(tag)")
+        // İzleyiciler: taslak kesintili senaryoyu gösterir.
+        tab(app, 1)
+        sleep(1)
+        snap("07-izleyiciler-\(tag)")
         tab(app, 2)
         snap("02-olaylar-\(tag)")
         // Satır birleşik erişilebilirlik öğesi: metin bulunamazsa etiketi adla başlayan düğme.
@@ -259,7 +263,6 @@ final class ScreenshotTests: XCTestCase {
         sleep(2)
         snap("06-durum-sorunsuz-\(tag)")
         tab(calm, 1)
-        snap("07-izleyiciler-\(tag)")
         let row = calm.staticTexts["Sipariş takip portalı, yönetim girişi"].firstMatch
         if row.waitForExistence(timeout: 10) {
             row.tap()
@@ -363,6 +366,10 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitMain(app))
         sleep(2)
         snap("01-durum-sorun-\(tag)")
+        // İzleyiciler: taslak kesintili senaryoyu gösterir.
+        tab(app, 1)
+        sleep(1)
+        snap("07-izleyiciler-\(tag)")
         tab(app, 2)
         snap("02-olaylar-\(tag)")
         let irow = app.staticTexts["bekci.app"].firstMatch
@@ -381,8 +388,6 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(waitMain(calm))
         sleep(2)
         snap("06-durum-sorunsuz-\(tag)")
-        tab(calm, 1)
-        snap("07-izleyiciler-\(tag)")
         calm.terminate()
     }
 

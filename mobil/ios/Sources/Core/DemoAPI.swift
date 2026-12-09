@@ -154,13 +154,13 @@ final class DemoAPI: PanelAPI {
                             ackNote: nil, snoozedUntil: 0)
         }
         if scenario == .problem {
-            inc.append(make(101, "monitor", monitor: 1, start: at(0, 14, 17), minutes: nil, cause: "HTTP 502 Bad Gateway"))
+            inc.append(make(101, "monitor", monitor: 1, start: at(0, 14, 17), minutes: nil, cause: "HTTP 502, İstanbul ve Paris"))
             inc.append(make(102, "monitor", monitor: 2, start: at(0, 14, 31), minutes: nil, cause: "Zaman aşımı (10 sn)"))
-            inc.append(make(103, "server_alert", server: (3, "CP Server"), start: at(0, 12, 25), minutes: nil, cause: "disk %91"))
+            inc.append(make(103, "server_alert", server: (3, "CP Server"), start: at(0, 12, 25), minutes: nil, cause: "Disk %91, eşik %90"))
         }
         inc.append(make(98, "monitor", monitor: 4, start: at(0, 3, 8), minutes: 2, cause: "HTTP 503", ackedBy: "kadir"))
         inc.append(make(97, "monitor", monitor: 3, start: at(-2, 16, 4), minutes: 22, cause: "HTTP 500 Internal Server Error"))
-        inc.append(make(96, "server_alert", server: (5, "Fırlama AI (L40S, 12 çekirdek)"), start: at(-2, 9, 12), minutes: 41, cause: "bellek %94"))
+        inc.append(make(96, "server_alert", server: (5, "Fırlama AI (L40S, 12 çekirdek)"), start: at(-2, 9, 12), minutes: 41, cause: "Bellek %94, eşik %90"))
         inc.append(make(95, "monitor", monitor: 8, start: at(-6, 11, 55), minutes: 95, cause: "Bağlantı reddedildi"))
         inc.append(make(94, "monitor", monitor: 6, start: at(-12, 22, 40), minutes: 7, cause: "TLS el sıkışması zaman aşımı"))
         inc.append(make(93, "monitor", monitor: 10, start: at(-27, 4, 15), minutes: 12, cause: "HTTP 504 Gateway Timeout"))
@@ -284,6 +284,8 @@ final class DemoAPI: PanelAPI {
             MoreInfo.Probe(id: 2, name: "Paris", online: true, active: true, version: "1.10.0", outdated: false),
             MoreInfo.Probe(id: 3, name: "Frankfurt", online: true, active: true, version: demoProbeUpdated ? "1.10.0" : "1.9.0",
                            outdated: !demoProbeUpdated),
+            // Taslak S.more: dört konum (panelin kendi konumu dahil, bağlantı matrisindeki düğüm 0).
+            MoreInfo.Probe(id: 0, name: "Ana sunucu", online: true, active: true, version: "1.10.0", outdated: false),
         ]
         return MoreInfo(maint: .init(active: 1, planned: 2, strip: strip), tags: demoTagRows?.count ?? 9, probes: probes, statusPages: 3,
                         channels: channels, users: 4, auditLast: Self.at(n, 12, 41),
@@ -401,7 +403,7 @@ final class DemoAPI: PanelAPI {
     /// Taslak S.server: CPU lat(81,96,31,20,.06), bellek lat(83,96,58,6), disk 88,6 + i x 0,025 (+0,3 son çeyrek).
     func serverStats(id: Int, range: String) async throws -> ServerSeries {
         let s = try await server(id: id)
-        let span = range == "1h" ? 3600 : range == "7d" ? 7 * 86400 : 86400
+        let span = range == "1h" ? 3600 : range == "7d" ? 7 * 86400 : range == "30d" ? 30 * 86400 : 86400
         let n = range == "1h" ? 60 : 96, step = span / n
         let cpuBase = s.latest?.cpu ?? 20
         let memNow = s.latest?.memPct ?? 50, diskNow = s.latest?.diskPct ?? 40
@@ -414,7 +416,9 @@ final class DemoAPI: PanelAPI {
             mem = TaslakRNG.lat(83 + id * 2, n, memNow, 6)
         }
         let pts = (0..<n).map { i -> ServerSeriesPoint in
-            let disk = id == 3
+            let disk = id == 3 && range == "30d" && diskNow > 80
+                ? 74 + Double(i) * 17 / Double(n - 1) + sin(Double(i) * 1.3) * 0.25
+                : id == 3
                 ? (diskNow > 80 ? 88.6 + Double(i) * 0.025 + (i > 70 ? 0.3 : 0) : diskNow - Double(n - 1 - i) * 0.004)
                 : diskNow - Double(n - 1 - i) * 0.004
             return ServerSeriesPoint(t: now - (n - 1 - i) * step, cpu: Double(min(100, max(0, cpu[i]))),

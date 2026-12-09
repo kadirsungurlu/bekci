@@ -6471,13 +6471,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "90 günlük geçmişi, %1$d olay kaydı ve %2$d durum sayfasındaki yeri de silinir. Geri alınamaz."
+            "value": "90 günlük geçmişi, %1$d olay kaydı ve %2$@ durum sayfasındaki yeri de silinir. Geri alınamaz."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Its 90-day history, %1$d incident records and its place on %2$d status pages are deleted too. This cannot be undone."
+            "value": "Its 90-day history, %1$d incident records and its place on %2$@ status pages are deleted too. This cannot be undone."
           }
         }
       }

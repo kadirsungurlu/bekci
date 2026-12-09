@@ -67,6 +67,15 @@ enum Fmt {
         return L("dur.days", h / 24)
     }
 
+    /// Cümle içi küçük sayı: 1-9 yazıyla ("iki durum sayfası" / "two status pages"), üstü rakamla.
+    static func countWord(_ n: Int) -> String {
+        guard (1...9).contains(n) else { return "\(n)" }
+        let f = NumberFormatter()
+        f.numberStyle = .spellOut
+        f.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "tr")
+        return f.string(from: NSNumber(value: n)) ?? "\(n)"
+    }
+
     /// Form değerleri: 2 dakikaya kadar "90 sn", üstü duration ("5 dk").
     static func seconds(_ s: Int) -> String {
         s < 120 ? L("dur.seconds", s) : duration(s)

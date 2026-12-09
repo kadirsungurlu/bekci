@@ -55,6 +55,17 @@ struct WidgetSnapshot: Codable, Equatable {
         }
     }
 
+    /// Açık sunucu uyarısı (orta widget'ta doluluk ölçeğiyle tek satır): "CP Server, disk %91".
+    struct Alert: Codable, Equatable, Identifiable {
+        var id: Int
+        var name: String
+        var label: String
+        var value: Double?
+        var threshold: Double?
+
+        var link: URL { URL(string: "bekci://olay/\(id)")! }
+    }
+
     var time: Int
     var d30: [Int]
     var h24: [Int]
@@ -63,6 +74,8 @@ struct WidgetSnapshot: Codable, Equatable {
     var badHours: Int
     var downCount: Int
     var problems: [Problem]
+    /// Eski kayıtlarda yok (nil).
+    var alerts: [Alert]? = nil
 
     var nowDown: Bool { downCount > 0 }
 
@@ -83,6 +96,28 @@ struct WidgetSnapshot: Codable, Equatable {
         }
         // En uzun süren kesinti önce.
         problems.sort { ($0.startedAt ?? Int.max) < ($1.startedAt ?? Int.max) }
+        let al = home.openIncidents
+            .filter { $0.kind == "server_alert" && $0.isOpen }
+            .sorted { $0.startedAt < $1.startedAt }
+            .map { Self.alert($0) }
+        alerts = al.isEmpty ? nil : al
+    }
+
+    /// Uyarı nedeninden ("Disk %91, eşik %90") kısa etiket ("disk %91") ile değer ve eşik.
+    static func alert(_ i: Incident) -> Alert {
+        let cause = i.cause ?? ""
+        let head = cause.split(separator: ",").first.map { String($0).trimmingCharacters(in: .whitespaces) } ?? cause
+        let label = head.prefix(1).lowercased(with: Locale(identifier: "tr")) + head.dropFirst()
+        var nums: [Double] = []
+        var cur = ""
+        for ch in cause + " " {
+            if ch.isNumber || (ch == "." && !cur.isEmpty) { cur.append(ch) } else if !cur.isEmpty {
+                if let d = Double(cur) { nums.append(d) }
+                cur = ""
+            }
+        }
+        return Alert(id: i.id, name: i.displayName, label: label,
+                     value: nums.first, threshold: nums.count > 1 ? nums[1] : nil)
     }
 
     /// En uzun açık kesintinin süresi (sn).

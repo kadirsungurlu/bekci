@@ -43,7 +43,7 @@ extension AppState {
         guard let a = monitorActions else { return }
         let sum = await a.deleteSummary(id: id, tagIds: tagIds)
         confirming = ConfirmRequest(title: L("confirm.monitorDelete.title", name),
-                                    detail: L("confirm.monitorDelete.detail", sum.incidents, sum.pages),
+                                    detail: L("confirm.monitorDelete.detail", sum.incidents, Fmt.countWord(sum.pages)),
                                     verb: L("confirm.verb.delete"), destructive: true, history: sum.days) { [weak self] signer in
             try await a.deleteMonitor(id: id, signer: signer)
             await self?.refresh()

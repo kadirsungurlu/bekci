@@ -132,7 +132,7 @@ final class AppState {
     func startDemo(scenario: DemoAPI.Scenario = .calm) {
         demoScenario = scenario
         let acc = Account(address: "demo", panelName: "uptime.kadir.app", username: "kadir", role: "admin",
-                          readOnly: false, deviceId: 0, deviceName: "iPhone", panelVersion: "1.9.0", demo: true,
+                          readOnly: false, deviceId: 0, deviceName: "iPhone 15 Pro", panelVersion: "1.9.0", demo: true,
                           access: "manage")
         account = acc
         SharedStore.account = SharedStore.Account(address: "demo", demo: true)

@@ -147,10 +147,10 @@ struct LockScreenGallery: View {
         return f.string(from: Date(timeIntervalSince1970: TimeInterval(t)))
     }
 
-    /// Canlı Etkinlik: en uzun süren kesinti.
+    /// Canlı Etkinlik: en uzun süren izleyici kesintisi (sunucu uyarısı kesinti değildir, etkinlik açmaz).
     @ViewBuilder
     private func activity(_ h: Home) -> some View {
-        let inc = h.openIncidents.min { $0.startedAt < $1.startedAt }
+        let inc = h.openIncidents.filter { $0.kind == "monitor" }.min { $0.startedAt < $1.startedAt }
         if let inc {
             let now = h.time
             let total = max(60, now - (inc.startedAt - 45 * 60))
@@ -165,7 +165,7 @@ struct LockScreenGallery: View {
                         if let c = inc.cause { Text(c).font(.system(size: 13)).opacity(0.75).lineLimit(1) }
                     }
                     Spacer(minLength: 6)
-                    Text(String(format: "%d:%02d", el / 60, el % 60))
+                    Text(el >= 3600 ? String(format: "%d:%02d:%02d", el / 3600, el / 60 % 60, el % 60) : String(format: "%d:%02d", el / 60, el % 60))
                         .font(.system(size: 26, weight: .semibold)).monospacedDigit()
                 }
                 GeometryReader { g in

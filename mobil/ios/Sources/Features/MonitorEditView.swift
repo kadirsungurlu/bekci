@@ -75,8 +75,8 @@ struct MonitorEditView: View {
         // Fable 17: sistem Form'u yerine taslak grupları (TKFormSection, 14 pt köşe); davranış aynı.
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                // Taslak .fnav ile çipler arası ~12 pt (önceki 8 + 4 fazlaydı).
                 kindChips
-                    .padding(.top, 8)
                 if error?.field == .general, let error {
                     Text(error.message).font(.footnote).foregroundStyle(Theme.down)
                         .fixedSize(horizontal: false, vertical: true)
@@ -114,7 +114,7 @@ struct MonitorEditView: View {
                     }
                 }
             }
-            .padding(.vertical, 4)
+            .padding(.bottom, 4)
         }
         .accessibilityLabel(L("form.kind"))
     }
