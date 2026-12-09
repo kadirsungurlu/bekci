@@ -25,8 +25,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # buyuk: iPhone NN Pro Max (440 pt); kucuk: duz iPhone NN (~390 pt, taslağın genişliği).
-        device: ${{ fromJSON(inputs.hizli && '["kucuk"]' || '["buyuk","kucuk"]') }}
+        # buyuk: iPhone NN Pro Max (440 pt, ASC 6.9" 1320x2868); kucuk: duz iPhone NN (~390 pt, taslağın genişliği);
+        # ipad: iPad Pro 13-inch (ASC 13" 2064x2752), yalnız ana ekranlar (testIPadTr/En).
+        device: ${{ fromJSON(inputs.hizli && '["kucuk"]' || '["buyuk","kucuk","ipad"]') }}
     defaults:
       run:
         working-directory: mobil/ios
@@ -45,9 +46,15 @@ jobs:
       - name: Pick simulator
         run: |
           xcrun simctl list devices available
-          if [ "${{ matrix.device }}" = kucuk ]; then PAT='^ +iPhone [0-9]+ \('; else PAT='^ +iPhone [0-9]+ Pro Max \('; fi
-          ID=$(xcrun simctl list devices available | grep -E "$PAT" | grep -oE '\([0-9A-F-]{36}\)' | head -1 | tr -d '()')
-          if [ -z "$ID" ]; then ID=$(xcrun simctl list devices available | grep -E '^ +iPhone' | grep -oE '\([0-9A-F-]{36}\)' | head -1 | tr -d '()'); fi
+          SEC="head -1"
+          case "${{ matrix.device }}" in
+            kucuk) PAT='^ +iPhone [0-9]+ \('; YEDEK='^ +iPhone' ;;
+            # iPad: en yeni çalışma zamanı ve model listede en sonda (M4, M5 ...).
+            ipad) PAT='^ +iPad Pro 13-inch'; YEDEK='^ +iPad Pro'; SEC="tail -1" ;;
+            *) PAT='^ +iPhone [0-9]+ Pro Max \('; YEDEK='^ +iPhone' ;;
+          esac
+          ID=$(xcrun simctl list devices available | grep -E "$PAT" | grep -oE '\([0-9A-F-]{36}\)' | $SEC | tr -d '()')
+          if [ -z "$ID" ]; then ID=$(xcrun simctl list devices available | grep -E "$YEDEK" | grep -oE '\([0-9A-F-]{36}\)' | $SEC | tr -d '()'); fi
           test -n "$ID"
           echo "SIM_ID=$ID" >> "$GITHUB_ENV"
 
@@ -62,7 +69,9 @@ jobs:
           set +e
           set -o pipefail
           ONLY="-only-testing:BekciUITests/ScreenshotTests"
-          if [ "${{ inputs.hizli }}" = "true" ]; then
+          if [ "${{ matrix.device }}" = ipad ]; then
+            ONLY="-only-testing:BekciUITests/ScreenshotTests/testIPadTr -only-testing:BekciUITests/ScreenshotTests/testIPadEn"
+          elif [ "${{ inputs.hizli }}" = "true" ]; then
             ONLY="-only-testing:BekciUITests/ScreenshotTests/testTrLight -only-testing:BekciUITests/ScreenshotTests/testTrDark -only-testing:BekciUITests/ScreenshotTests/testWidgetsLight -only-testing:BekciUITests/ScreenshotTests/testWidgetsDark"
           fi
           xcodebuild test \
@@ -81,8 +90,10 @@ jobs:
         run: |
           mkdir -p screenshots raw
           xcrun xcresulttool export attachments --path Screenshots.xcresult --output-path raw || true
-          python3 - <<'PY'
+          AYGIT="${{ matrix.device }}" python3 - <<'PY'
           import json, os, re, shutil
+          # Aygıt eki: ASC boyut sınıfı (iphone69 = 6.9", iphone61 = 6.1/6.3", ipad13 = 13").
+          ek = {"buyuk": "iphone69", "kucuk": "iphone61", "ipad": "ipad13"}.get(os.environ.get("AYGIT", ""), os.environ.get("AYGIT", "aygit"))
           raw = "raw"
           seen = 0
           m = os.path.join(raw, "manifest.json")
@@ -93,7 +104,7 @@ jobs:
                       name = item.get("suggestedHumanReadableName") or item["exportedFileName"]
                       base = re.sub(r'[^A-Za-z0-9._-]+', '-', os.path.splitext(name)[0].split("_")[0])[:120]
                       if os.path.exists(src):
-                          shutil.copy(src, os.path.join("screenshots", base + (os.path.splitext(item["exportedFileName"])[1] or ".png")))
+                          shutil.copy(src, os.path.join("screenshots", base + "-" + ek + (os.path.splitext(item["exportedFileName"])[1] or ".png")))
                           seen += 1
           print("exported", seen)
           PY

@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Ekran görüntüleri: demo kipinde (-BekciDemo) simülatörde alınır, ek olarak saklanır.
@@ -44,8 +45,39 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
     }
 
+    /// iPad (regular genişlik): sekme çubuğu yerine kenar çubuğu (NavigationSplitView); tabBars yoksa
+    /// sekmeyi (TR ya da EN) etiketiyle düğme, hücre veya metin olarak arar.
+    private static let tabLabels: [[String]] = [["Durum", "Status"], ["İzleyiciler", "Monitors"],
+                                                ["Olaylar", "Incidents"], ["Sunucular", "Servers"], ["Daha fazla", "More"]]
+    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
+    private func tabElement(_ app: XCUIApplication, _ i: Int) -> XCUIElement {
+        let bar = app.tabBars.buttons.element(boundBy: i)
+        if bar.exists || !isPad { return bar }
+        for label in Self.tabLabels[i] {
+            // Kenar çubuğu satırı (NavigationSplitView listesi) hücre olarak gelir; rozetli satırın
+            // etiketi "Olaylar, 3" olabilir: önce tam eşleşme, sonra önek.
+            for q in [app.cells, app.buttons, app.staticTexts] {
+                var e = q.matching(NSPredicate(format: "label == %@", label)).firstMatch
+                if !e.exists { e = q.matching(NSPredicate(format: "label BEGINSWITH %@", label + ",")).firstMatch }
+                if e.exists { return e }
+            }
+        }
+        return bar
+    }
+
+    /// Ana ekran hazır mı: iPhone'da sekme çubuğu, iPad'de herhangi bir sekme öğesi.
+    private func waitMain(_ app: XCUIApplication) -> Bool {
+        let deadline = Date().addingTimeInterval(30)
+        while Date() < deadline {
+            if tabElement(app, 0).exists { return true }
+            sleep(1)
+        }
+        return false
+    }
+
     private func tab(_ app: XCUIApplication, _ i: Int) {
-        app.tabBars.buttons.element(boundBy: i).tap()
+        tabElement(app, i).tap()
         sleep(1)
     }
 
@@ -321,6 +353,41 @@ final class ScreenshotTests: XCTestCase {
     func testWidgetsLight() { widgets(dark: false, lang: "tr") }
     func testWidgetsDark() { widgets(dark: true, lang: "tr") }
     func testWidgetsEn() { widgets(dark: false, lang: "en") }
+
+    /// iPad 13" (ASC 2064x2752): yalnız ana ekranlar 01-07, açık tema. iPhone'da atlanır;
+    /// iPhone testleri iPad'de çalıştırılmaz (iş akışı -only-testing ile seçer).
+    private func ipadRun(lang: String) throws {
+        try XCTSkipUnless(isPad, "yalnız iPad")
+        let tag = "\(lang)-acik"
+        let app = launch(dark: false, lang: lang, scenario: "problem")
+        XCTAssertTrue(waitMain(app))
+        sleep(2)
+        snap("01-durum-sorun-\(tag)")
+        tab(app, 2)
+        snap("02-olaylar-\(tag)")
+        let irow = app.staticTexts["bekci.app"].firstMatch
+        if irow.waitForExistence(timeout: 5) { irow.tap() } else {
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "bekci.app")).firstMatch.tap()
+        }
+        sleep(2)
+        snap("03-olay-ayrinti-\(tag)")
+        goBack(app)
+        tab(app, 3)
+        snap("04-sunucular-\(tag)")
+        tab(app, 4)
+        snap("05-daha-fazla-\(tag)")
+        app.terminate()
+        let calm = launch(dark: false, lang: lang, scenario: "calm")
+        XCTAssertTrue(waitMain(calm))
+        sleep(2)
+        snap("06-durum-sorunsuz-\(tag)")
+        tab(calm, 1)
+        snap("07-izleyiciler-\(tag)")
+        calm.terminate()
+    }
+
+    func testIPadTr() throws { try ipadRun(lang: "tr") }
+    func testIPadEn() throws { try ipadRun(lang: "en") }
 
     func testTrLight() { run(dark: false, lang: "tr") }
     func testTrDark() { run(dark: true, lang: "tr") }
