@@ -618,7 +618,7 @@ extension DemoAPI: MonitorFormAPI {
         switch type {
         case "http":
             cfg = ["url": target, "method": "GET", "accepted_codes": ["200-299"], "headers": "Accept: text/html",
-                   "keyword": id == 3 ? "Giriş" : ""]
+                   "keyword": ""]
         case "tcp":
             let parts = target.split(separator: ":")
             cfg = ["host": String(parts.first ?? ""), "port": Int(parts.last ?? "") ?? 22]

@@ -222,7 +222,7 @@ struct MaintenanceFormView: View {
             + otherBlocks.map { TimeStrip.Block(start: $0.start, end: $0.end, ongoing: false) }
         let base = conflict.map { L("maint.conflict", $0) } ?? L("maint.noConflict")
         // Taslak: "Koyu blok bu bakım. Açık bloklar zaten planlı olanlar: 03:00 Coolify yedeği, ... Çakışma yok."
-        let planned = otherBlocks.filter { $0.end > now && $0.start < now + 86400 }.sorted { $0.start < $1.start }
+        let planned = otherBlocks.filter { $0.start > now && $0.start < now + 86400 }.sorted { $0.start < $1.start }
             .map { MaintTime.time($0.start, tz: tz) + " " + $0.title }
         let text = planned.isEmpty ? base : L("maint.stripNote", planned.joined(separator: ", ")) + " " + base + "."
         return VStack(alignment: .leading, spacing: 6) {
@@ -306,7 +306,7 @@ struct MaintenanceFormView: View {
         if let d = cal.date(bySettingHour: 23, minute: 0, second: 0, of: day) { start = d; weekdays = [weekday(Int(d.timeIntervalSince1970))] }
         let cat = MaintTarget.catalog(state)
         serverIds = cat.servers.filter { $0.name == "CP Server" }.map(\.id)
-        monitorIds = ["cp.serversystem.com.tr", "IMAP SYNC"].compactMap { n in cat.monitors.first { $0.name == n }?.id }
+        monitorIds = ["bekci.app", "IMAP SYNC"].compactMap { n in cat.monitors.first { $0.name == n }?.id }
         announce = true
         announceText = L("maint.demoNote")
     }
