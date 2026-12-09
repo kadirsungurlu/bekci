@@ -24,7 +24,7 @@ If 2FA is on for your account, the app asks for a verification code after your p
 
 ## Signing in with SSO (OIDC) {#oidc}
 
-For now the app signs in with a username and password. If you only sign in to your panel with SSO (OIDC) and have no local password, ask your panel administrator to set a password for your account. SSO sign-in for the app will come in a later version.
+If your panel and app version support SSO (OIDC) sign-in for mobile, an SSO button appears on the sign-in screen; sign-in opens in the system browser and returns to the app. If you do not see the button, update the panel or ask your panel administrator to set a local password for your account; the app also signs in with a username and password.
 
 ## Notifications don't arrive {#notifications}
 

@@ -24,7 +24,7 @@ Hesabınızda 2FA açıksa parolanızdan sonra uygulama doğrulama kodunu ister.
 
 ## SSO (OIDC) ile giriş {#oidc}
 
-Uygulama şimdilik kullanıcı adı ve parolayla oturum açar. Panelinize yalnızca SSO (OIDC) ile giriyorsanız ve yerel parolanız yoksa panel yöneticinizden hesabınız için bir parola tanımlamasını isteyin. SSO ile uygulama girişi ilerideki bir sürümde gelecek.
+Paneliniz ve uygulama sürümünüz SSO (OIDC) ile mobil girişi destekliyorsa giriş ekranında SSO düğmesi görünür; oturum sistem tarayıcısında açılır ve uygulamaya geri döner. Düğme görünmüyorsa paneli güncelleyin ya da panel yöneticinizden hesabınız için yerel bir parola tanımlamasını isteyin; uygulama kullanıcı adı ve parolayla da giriş yapar.
 
 ## Bildirim gelmiyor {#bildirim}
 
