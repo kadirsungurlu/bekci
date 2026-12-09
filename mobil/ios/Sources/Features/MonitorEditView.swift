@@ -180,10 +180,10 @@ struct MonitorEditView: View {
             HStack(spacing: 10) {
                 Text(label).foregroundStyle(Theme.ink).lineLimit(1).layoutPriority(1)
                 TextField(label, text: text, prompt: Text(prompt).foregroundStyle(TK.ink3))
-                    .foregroundStyle(TK.ink2)
+                    .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.trailing)
                     .lineLimit(1)
-                    .truncationMode(.head)
+                    .truncationMode(.tail)
                     .textInputAutocapitalization(url ? .never : .sentences)
                     .autocorrectionDisabled(url || number)
                     .keyboardType(number ? .numberPad : url ? .URL : .default)
@@ -257,12 +257,6 @@ struct MonitorEditView: View {
         return Section {
             VStack(alignment: .leading, spacing: 10) {
                 FlowLayout(spacing: 8) {
-                    tk(L("form.localLocation"), on: loc.includeLocal) {
-                        var l = loc
-                        l.includeLocal.toggle()
-                        if !l.includeLocal && l.probeIds.isEmpty { l.includeLocal = true }
-                        draft.location = l
-                    }
                     ForEach(probes) { p in
                         tk(p.name, on: loc.probeIds.contains(p.id)) {
                             var l = loc
@@ -270,6 +264,12 @@ struct MonitorEditView: View {
                             if !l.includeLocal && l.probeIds.isEmpty { l.includeLocal = true }
                             draft.location = l
                         }
+                    }
+                    tk(L("form.localLocation"), on: loc.includeLocal) {
+                        var l = loc
+                        l.includeLocal.toggle()
+                        if !l.includeLocal && l.probeIds.isEmpty { l.includeLocal = true }
+                        draft.location = l
                     }
                 }
                 if loc.probeIds.count + (loc.includeLocal ? 1 : 0) > 1 {

@@ -306,7 +306,7 @@ struct MaintenanceFormView: View {
         if let d = cal.date(bySettingHour: 23, minute: 0, second: 0, of: day) { start = d; weekdays = [weekday(Int(d.timeIntervalSince1970))] }
         let cat = MaintTarget.catalog(state)
         serverIds = cat.servers.filter { $0.name == "CP Server" }.map(\.id)
-        monitorIds = ["bekci.app", "IMAP SYNC"].compactMap { n in cat.monitors.first { $0.name == n }?.id }
+        monitorIds = ["ntfy.kadir.app", "IMAP SYNC"].compactMap { n in cat.monitors.first { $0.name == n }?.id }
         announce = true
         announceText = L("maint.demoNote")
     }
