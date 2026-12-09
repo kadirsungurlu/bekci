@@ -144,9 +144,9 @@ struct MaintenanceFormView: View {
 
     /// NavigationLink satırı: ScrollView'da sistem oku yok, taslak oku elle.
     private func linkRow<V: View>(@ViewBuilder _ v: () -> V) -> some View {
+        // İçerik kendi HStack'inde sola yaslı: içindeki Spacer değeri oka yaslar (iki Spacer boşluğu bölüyordu).
         HStack(spacing: 10) {
-            v()
-            Spacer(minLength: 8)
+            HStack(spacing: 10) { v() }.frame(maxWidth: .infinity, alignment: .leading)
             TKChevron()
         }
         .contentShape(Rectangle())
