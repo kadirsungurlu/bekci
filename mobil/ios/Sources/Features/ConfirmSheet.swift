@@ -18,7 +18,7 @@ struct ConfirmRequest: Identifiable {
     static func monitorDeleteSample(name: String) -> ConfirmRequest {
         let days = (0..<90).map { i in i == 31 || i == 77 ? 2 : (i == 12 || i == 58 ? 1 : 0) }
         return ConfirmRequest(title: L("confirm.monitorDelete.title", name),
-                              detail: L("confirm.monitorDelete.detail", 14, 2),
+                              detail: L("confirm.monitorDelete.detail", 14, Fmt.countWord(2)),
                               verb: L("confirm.verb.delete"), destructive: true, history: days) { _ in }
     }
 }
