@@ -102,7 +102,7 @@ final class DemoAPI: PanelAPI {
     static let demoMonitorList: [DemoMonitor] = [
         DemoMonitor(id: 1, name: "bekci.app", type: "http", target: "https://bekci.app", uptime: 100, seed: 3, base: 142, jit: 30, spikes: 0, downHours: []),
         DemoMonitor(id: 2, name: "api.kadir.app/v1/health", type: "http", target: "https://api.kadir.app/v1/health", uptime: 99.98, seed: 5, base: 88, jit: 18, spikes: 0, downHours: []),
-        DemoMonitor(id: 3, name: "Sipariş takip portalı, yönetim girişi", type: "http", target: "https://portal.ornek-lojistik.com.tr/yonetim/giris", uptime: 100, seed: 7, base: 310, jit: 60, spikes: 0.08, downHours: []),
+        DemoMonitor(id: 3, name: "Sipariş takip portalı, yönetim girişi", type: "http", target: "https://portal.ornek-lojistik.com.tr/yonetim/giris", uptime: 99.98, seed: 7, base: 310, jit: 60, spikes: 0.08, downHours: []),
         DemoMonitor(id: 4, name: "IMAP SYNC", type: "tcp", target: "mail.serversystem.com.tr:143", uptime: 99.86, seed: 9, base: 41, jit: 8, spikes: 0, downHours: [9]),
         DemoMonitor(id: 5, name: "Fırlama AI llama-swap API", type: "http", target: "https://185.210.92.198:8443/v1/models", uptime: 100, seed: 11, base: 620, jit: 140, spikes: 0.1, downHours: []),
         DemoMonitor(id: 6, name: "mail.serversystem.com.tr:993", type: "tcp", target: "mail.serversystem.com.tr:993", uptime: 100, seed: 13, base: 57, jit: 10, spikes: 0, downHours: []),
@@ -159,7 +159,7 @@ final class DemoAPI: PanelAPI {
             inc.append(make(103, "server_alert", server: (3, "CP Server"), start: at(0, 12, 25), minutes: nil, cause: "Disk %91, eşik %90"))
         }
         inc.append(make(98, "monitor", monitor: 4, start: at(0, 3, 8), minutes: 2, cause: "HTTP 503", ackedBy: "kadir"))
-        inc.append(make(97, "monitor", monitor: 3, start: at(-2, 16, 4), minutes: 22, cause: "HTTP 500 Internal Server Error"))
+        inc.append(make(97, "monitor", monitor: 3, start: at(-6, 9, 4), minutes: 22, cause: "HTTP 500 Internal Server Error"))
         inc.append(make(96, "server_alert", server: (5, "Fırlama AI (L40S, 12 çekirdek)"), start: at(-2, 9, 12), minutes: 41, cause: "Bellek %94, eşik %90"))
         inc.append(make(95, "monitor", monitor: 8, start: at(-6, 11, 55), minutes: 95, cause: "Bağlantı reddedildi"))
         inc.append(make(94, "monitor", monitor: 6, start: at(-12, 22, 40), minutes: 7, cause: "TLS el sıkışması zaman aşımı"))

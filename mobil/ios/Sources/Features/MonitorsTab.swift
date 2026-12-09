@@ -110,6 +110,10 @@ struct MonitorListView: View {
     private var visible: [HomeMonitor] {
         let q = query.trimmingCharacters(in: .whitespaces)
         let info = meta
+        var since: [Int: Int] = [:]
+        for i in state.incidents where i.isOpen && i.kind == "monitor" {
+            if let id = i.monitorId { since[id] = min(since[id] ?? i.startedAt, i.startedAt) }
+        }
         return rows.filter { m in
             guard matches(m, filter) else { return false }
             if let t = typeFilter, m.type != t { return false }
@@ -119,7 +123,10 @@ struct MonitorListView: View {
         }
         .sorted {
             let a = Self.rank($0), b = Self.rank($1)
-            return a != b ? a < b : $0.name.localizedStandardCompare($1.name) == .orderedAscending
+            if a != b { return a < b }
+            // Kesintidekiler arasında en uzun süren önce (taslak: bekci.app 18 dk, sonra api 4 dk).
+            if a == 0, let x = since[$0.id], let y = since[$1.id], x != y { return x < y }
+            return $0.name.localizedStandardCompare($1.name) == .orderedAscending
         }
     }
 
