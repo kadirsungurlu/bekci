@@ -254,7 +254,7 @@ func (s *Server) addIncidentUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	inc, err := s.store.GetIncident(r.Context(), id)
-	if err == nil && !canSeeIncident(userFrom(r), inc) {
+	if err == nil && !s.canSeeIncident(r.Context(), userFrom(r), inc) {
 		err = store.ErrNotFound // görmediği olaya (ör. mesh: yalnız yönetici) yazamaz
 	}
 	if err != nil {
@@ -300,7 +300,7 @@ func (s *Server) deleteIncidentUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	inc, err := s.store.GetIncident(r.Context(), id)
-	if err == nil && !canSeeIncident(userFrom(r), inc) {
+	if err == nil && !s.canSeeIncident(r.Context(), userFrom(r), inc) {
 		err = store.ErrNotFound
 	}
 	if err != nil {

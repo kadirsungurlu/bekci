@@ -99,12 +99,16 @@ type IncidentFilter struct {
 	MonitorIDs []int64 // müşteri kısıtı: görebileceği monitörler
 	ServerIDs  []int64 // müşteri kısıtı: görebileceği sunucular
 	NoMesh     bool    // mesh (kontrol noktası ağı) olaylarını gizle: yönetici olmayanlar
-	Kind       string  // süzgeç grubu: monitor | partial | server | degraded | manual ("" = hepsi)
-	Before     int64   // sayfalama: bu id'den küçükler
-	Since      int64
-	Open       bool // yalnızca süren (çözülmemiş) olaylar
-	Limit      int
-	Offset     int // sayfa numaralı liste (Before ile birlikte kullanılmaz)
+	// ManualScoped: elle açılan olay yalnız etkilediği monitörlerden biri
+	// MonitorIDs içindeyse görünür (kapsamlı kullanıcı; başka müşterinin
+	// durum sayfası iletişimi sızmaz).
+	ManualScoped bool
+	Kind         string // süzgeç grubu: monitor | partial | server | degraded | manual ("" = hepsi)
+	Before       int64  // sayfalama: bu id'den küçükler
+	Since        int64
+	Open         bool // yalnızca süren (çözülmemiş) olaylar
+	Limit        int
+	Offset       int // sayfa numaralı liste (Before ile birlikte kullanılmaz)
 	// Süzgeçler (olay listesi): From/To başlangıç zamanı aralığı (unix; 0 = yok),
 	// Query başlık, neden, monitör/sunucu adında (büyük/küçük harf duyarsız) arama.
 	From, To int64
@@ -154,7 +158,14 @@ func incidentWhere(f IncidentFilter) (string, []any) {
 	}
 	if f.MonitorIDs != nil || f.ServerIDs != nil {
 		// Manuel olaylar (durum sayfası iletişimi) herkese görünür.
-		or := []string{"i.kind = '" + IncidentManual + "'"}
+		or := []string{}
+		if !f.ManualScoped {
+			or = append(or, "i.kind = '"+IncidentManual+"'")
+		} else if len(f.MonitorIDs) > 0 {
+			in, a := inClause(f.MonitorIDs)
+			or = append(or, "(i.kind = '"+IncidentManual+"' AND EXISTS (SELECT 1 FROM incident_monitors im WHERE im.incident_id = i.id AND im.monitor_id IN ("+in+")))")
+			args = append(args, a...)
+		}
 		if len(f.MonitorIDs) > 0 {
 			in, a := inClause(f.MonitorIDs)
 			or = append(or, "i.monitor_id IN ("+in+")")
@@ -164,6 +175,9 @@ func incidentWhere(f IncidentFilter) (string, []any) {
 			in, a := inClause(f.ServerIDs)
 			or = append(or, "i.server_id IN ("+in+")")
 			args = append(args, a...)
+		}
+		if len(or) == 0 {
+			or = append(or, "1 = 0")
 		}
 		q += " AND (" + strings.Join(or, " OR ") + ")"
 	}

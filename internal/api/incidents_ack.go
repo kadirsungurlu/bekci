@@ -48,7 +48,7 @@ func (s *Server) ackTarget(w http.ResponseWriter, r *http.Request) (store.Incide
 		return store.Incident{}, false
 	}
 	inc, err := s.store.GetIncident(r.Context(), id)
-	if err == nil && !canSeeIncident(userFrom(r), inc) {
+	if err == nil && !s.canSeeIncident(r.Context(), userFrom(r), inc) {
 		err = store.ErrNotFound
 	}
 	if err != nil {

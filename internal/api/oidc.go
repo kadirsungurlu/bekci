@@ -677,7 +677,10 @@ func (s *Server) oidcResolveUser(ctx context.Context, o OIDCSettings, issuer, su
 		}
 	}
 	// Rol eşlemesi her girişte uygulanır (claim ayarlıysa ve eşleşme varsa).
-	if role != "" && role != u.Role {
+	// Müşteri kapsamlı kullanıcıda (Scoped) bellekteki rol viewer'a
+	// indirilmiştir; eşleme atlanır: kayıttaki rolü IdP değiştirip kapsamı
+	// (ör. admin ile) kaldıramaz, erişimi müşteri üyeliği belirler.
+	if role != "" && role != u.Role && !u.Scoped {
 		if err := s.store.SetUserRole(ctx, u.ID, role); err == nil {
 			s.store.AddAudit(ctx, store.AuditEntry{Action: "user.oidc_role", TargetType: "user", TargetID: u.ID, TargetName: u.Username, Detail: "rol: " + role})
 			u.Role = role

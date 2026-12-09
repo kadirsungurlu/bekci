@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"slices"
@@ -40,6 +41,25 @@ type incidentServer struct {
 
 // canSeeIncident: sunucu olayı atanmış sunucular, monitör olayı (normal ve
 // kısmi) izinli monitörler için görünür.
+// Elle açılan olay herkese açıktır; müşteri kapsamlı kullanıcı (Scoped) ise
+// yalnız etkilediği monitörlerden birini görebiliyorsa görür.
+func (s *Server) canSeeIncident(ctx context.Context, u store.User, inc store.Incident) bool {
+	if inc.Kind == store.IncidentManual && u.Scoped {
+		ids, err := s.store.IncidentMonitorIDs(ctx, inc.ID)
+		if err != nil {
+			return false
+		}
+		vis := visibleTo(u)
+		for _, id := range ids {
+			if vis.can(id) {
+				return true
+			}
+		}
+		return false
+	}
+	return canSeeIncident(u, inc)
+}
+
 func canSeeIncident(u store.User, inc store.Incident) bool {
 	vis := visibleTo(u)
 	if inc.Kind == store.IncidentManual {
@@ -209,8 +229,9 @@ func (s *Server) manualIncidentDetail(w http.ResponseWriter, r *http.Request, u 
 		return
 	}
 	out := incidentDetailView{Incident: inc, Locations: []incidentLocationView{}, Events: []store.IncidentEvent{}, Updates: updates, Affected: []incidentAffected{}}
+	vis := visibleTo(u)
 	for _, id := range ids {
-		if m, ok := mons[id]; ok {
+		if m, ok := mons[id]; ok && vis.can(id) {
 			out.Affected = append(out.Affected, incidentAffected{ID: m.ID, Name: m.Name})
 		}
 	}
@@ -235,7 +256,7 @@ func (s *Server) getIncident(w http.ResponseWriter, r *http.Request) {
 	}
 	u := userFrom(r)
 	inc, err := s.store.GetIncident(r.Context(), id)
-	if err == nil && !canSeeIncident(u, inc) {
+	if err == nil && !s.canSeeIncident(r.Context(), u, inc) {
 		err = store.ErrNotFound
 	}
 	if err != nil {

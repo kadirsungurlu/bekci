@@ -133,6 +133,7 @@ func (s *Server) listIncidents(w http.ResponseWriter, r *http.Request) {
 	if vis := visibleTo(userFrom(r)); !vis.all {
 		// Müşteri kısıtlı izleyici: izinli monitörlerin ve atanmış sunucuların olayları.
 		f.MonitorIDs, f.ServerIDs = vis.list(), vis.serverList()
+		f.ManualScoped = userFrom(r).Scoped
 	}
 	asCSV := q.Get("format") == "csv"
 	var list []store.Incident

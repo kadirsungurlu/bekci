@@ -58,6 +58,15 @@ func (s *Store) applyRestriction(ctx context.Context, u *User) error {
 	if !u.Restricted() {
 		return nil
 	}
+	if u.Scoped {
+		// Kapsamlı kullanıcı yalnız kapsamı görür: müşteriye atanmadan önceki
+		// kişisel seçim (user_monitors/user_tags/user_servers) birleşmez,
+		// yoksa eski seçimdeki başka müşterinin kaynağı görünür kalır.
+		u.MonitorIDs = unionIDs([]int64{}, sc.MonitorIDs)
+		u.ScopeServerIDs = unionIDs(nil, sc.ServerIDs)
+		u.ServerIDs = unionIDs([]int64{}, sc.ServerIDs)
+		return nil
+	}
 	if err := s.loadRestriction(ctx, u); err != nil {
 		return err
 	}

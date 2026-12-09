@@ -125,7 +125,7 @@ func (s *Server) liveActivityRefresh(ctx context.Context, incidentID int64, forc
 		ok, seen := users[a.UserID]
 		if !seen {
 			u, err := s.store.UserByID(ctx, a.UserID)
-			ok = err == nil && canSeeIncident(u, inc)
+			ok = err == nil && s.canSeeIncident(ctx, u, inc)
 			users[a.UserID] = ok
 		}
 		if !ok { // görme yetkisi gitti: etkinliği kapat
@@ -198,7 +198,7 @@ func (s *Server) mobileActivitySet(w http.ResponseWriter, r *http.Request, d sto
 		return
 	}
 	inc, err := s.store.GetIncident(r.Context(), incidentID)
-	if err == nil && !canSeeIncident(userFrom(r), inc) {
+	if err == nil && !s.canSeeIncident(r.Context(), userFrom(r), inc) {
 		err = store.ErrNotFound
 	}
 	if err != nil {

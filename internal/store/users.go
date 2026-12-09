@@ -233,6 +233,32 @@ func (s *Store) UpdateUser(ctx context.Context, u *User) error {
 	if err != nil {
 		return err
 	}
+	if u.Role != RoleAdmin {
+		// Müşteri kapsamlı kullanıcının bellekteki rolü/seçimi kapsamdan
+		// türer; form kaydı bunları kalıcı yapmasın (müşteriden çıkınca
+		// kayıttaki rolüne döner). Yalnız ad, e-posta, devre dışı yazılır.
+		if sc, ok, err := s.userScope(ctx, u.ID); err != nil {
+			return err
+		} else if ok && sc.Restrict {
+			return s.tx(ctx, func(tx *Tx) error {
+				res, err := tx.ExecContext(ctx, `UPDATE users SET display_name = ?, disabled = ?, email = ? WHERE id = ?`,
+					u.DisplayName, boolInt(u.Disabled), NormalizeEmail(u.Email), u.ID)
+				if IsUniqueViolation(err) {
+					return ErrEmailTaken
+				}
+				if err != nil {
+					return err
+				}
+				if n, _ := res.RowsAffected(); n == 0 {
+					return ErrNotFound
+				}
+				if u.Disabled {
+					_, err = tx.ExecContext(ctx, "DELETE FROM sessions WHERE user_id = ?", u.ID)
+				}
+				return err
+			})
+		}
+	}
 	return s.tx(ctx, func(tx *Tx) error {
 		res, err := tx.ExecContext(ctx, `
 			UPDATE users SET display_name = ?, role = ?, disabled = ?, all_monitors = ?, email = ? WHERE id = ?`,
