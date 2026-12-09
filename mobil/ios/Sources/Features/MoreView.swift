@@ -6,6 +6,7 @@ import SwiftUI
 struct MoreView: View {
     @Environment(AppState.self) private var state
     @State private var confirm = false
+    @AppStorage(AppLock.key) private var appLock = false
 
     enum Dest: Hashable { case maintenance, pages, channels, probes, tags, users, audit, settings, license, account, device, notifications }
 
@@ -16,6 +17,7 @@ struct MoreView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     TKLargeTitle(L("tab.more"))
                     if let m = state.more { full(m) } else { fallback }
+                    appSection
                     accountSection
                 }
                 .padding(.horizontal, 20)
@@ -149,6 +151,37 @@ struct MoreView: View {
         }
     }
 
+    /// 515 Uygulama: ayarlar, gizlilik, destek (dış bağlantı), hakkında, lisanslar.
+    private var appSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TKHeader(L("more.app"), top: 26)
+            TKGroup {
+                link(.appSettings, true) {
+                    TKFRow(glyph: .lock, title: L("app.settings"), value: appLock ? L("app.lockOn") : "")
+                }
+                TKSep(leading: 48)
+                link(.privacy, true) { TKFRow(glyph: .hand, title: L("app.privacy")) }
+                TKSep(leading: 48)
+                Link(destination: AppLinks.support) {
+                    HStack(spacing: 10) {
+                        TKGlyph(kind: .help)
+                        Text(L("app.support")).font(.body).foregroundStyle(Theme.ink)
+                        Spacer(minLength: 0)
+                        Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(TK.ink3).accessibilityHidden(true)
+                    }
+                    .frame(minHeight: 46).padding(.leading, 16).padding(.trailing, 14)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(TKRowButtonStyle())
+                TKSep(leading: 48)
+                link(.about, true) { TKFRow(glyph: .info, title: L("app.about"), value: AppLinks.versionShort) }
+                TKSep(leading: 48)
+                link(.licenses, true) { TKFRow(glyph: .doc, title: L("app.licenses")) }
+            }
+        }
+    }
+
     @ViewBuilder
     private var accountSection: some View {
         if let a = state.account {
@@ -244,6 +277,10 @@ struct MoreView: View {
         case .license: LicenseReadView()
         case .probes: ProbesListView()
         case .tags: TagsListView()
+        case .appSettings: AppSettingsView()
+        case .privacy: PrivacyView()
+        case .about: AboutView()
+        case .licenses: LicensesView()
         }
     }
 }

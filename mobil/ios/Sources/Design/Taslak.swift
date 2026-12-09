@@ -150,7 +150,7 @@ struct TKChevron: View {
 }
 
 /// Satır glifi (taslak G): tek renk, 20 pt kutu, ink2.
-enum TKGlyphKind { case maint, page, bell, probe, tag, users, log, gear, key, phone }
+enum TKGlyphKind { case maint, page, bell, probe, tag, users, log, gear, key, phone, lock, hand, help, info, doc }
 
 struct TKGlyph: View {
     var kind: TKGlyphKind
@@ -191,6 +191,11 @@ struct TKGlyph: View {
         case .gear: return "sun.max"
         case .key: return "key.horizontal"
         case .phone: return "iphone"
+        case .lock: return "lock"
+        case .hand: return "hand.raised"
+        case .help: return "questionmark.circle"
+        case .info: return "info.circle"
+        case .doc: return "doc.text"
         }
     }
 }

@@ -1,0 +1,24 @@
+{
+  "sourceLanguage": "tr",
+  "version": "1.0",
+  "strings": {
+    "NSFaceIDUsageDescription": {
+      "comment": "Info.plist",
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulama kilidini açmak ve silme gibi geri alınamayan işlemleri onaylamak için Face ID kullanılır."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID is used to unlock the app and to confirm irreversible actions such as deletions."
+          }
+        }
+      }
+    }
+  }
+}

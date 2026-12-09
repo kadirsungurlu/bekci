@@ -14,6 +14,8 @@ struct BekciApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active, state.phase == .signedIn { Task { await state.refresh() } }
                 }
+                // 519 uygulama kilidi: açılışta (initial) ve arka plandan dönüşte.
+                .onChange(of: scenePhase, initial: true) { _, phase in AppLock.shared.scenePhaseChanged(phase) }
         }
     }
 }

@@ -189,6 +189,19 @@ final class AppState {
         clearLocal()
     }
 
+    /// Hesap > "Bu cihazı panelden kaldır": çıkıştan farkı, panel iptali başarısızsa yerel oturum kalır
+    /// ve hata gösterilir (App Store 5.1.1(v): cihazın panel erişimi gerçekten kalkmalı).
+    func removeDevice() async -> Bool {
+        guard let acc = account else { return false }
+        if !acc.demo {
+            guard let api else { return false }
+            do { try await api.revokeDevice(id: acc.deviceId) } catch { return false }
+        }
+        await LiveActivityManager.shared.signOut()
+        clearLocal()
+        return true
+    }
+
     private func clearLocal() {
         if let acc = account { Keychain.delete(acc.keychainKey); ConfirmKey.delete(for: acc.keychainKey) }
         UserDefaults.standard.removeObject(forKey: Self.accountKey)

@@ -33,7 +33,7 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
-        NSFaceIDUsageDescription: "Silme ve yönetim gibi geri alınamayan işlemleri onaylamak için Face ID kullanılır."
+        NSFaceIDUsageDescription: "Uygulama kilidini açmak ve silme gibi geri alınamayan işlemleri onaylamak için Face ID kullanılır."
         CFBundleURLTypes:
           - CFBundleURLName: app.kadir.bekci
             CFBundleURLSchemes: [bekci]
