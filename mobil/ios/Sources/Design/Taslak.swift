@@ -465,3 +465,40 @@ extension View {
         frame(maxWidth: 720).frame(maxWidth: .infinity)
     }
 }
+
+// MARK: Form grubu (Fable 17)
+
+/// Sistem Form'unun büyük grup köşesi yerine taslak .fg grubu: 14 pt köşe, satırlar arası
+/// .5 pt ayırıcı, satır en az 46 pt. ScrollView içinde kullanılır; satırlar ViewBuilder çocuklarıdır.
+struct TKFormSection<Content: View>: View {
+    var header: String? = nil
+    var footer: String? = nil
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let header { TKHeader(header, top: 22) }
+            _VariadicView.Tree(TKFormRows()) { content }
+            if let footer { TKFooter(footer) }
+        }
+    }
+}
+
+/// Çocukları tek tek satıra çevirir; boşsa grup hiç çizilmez (Form'daki boş bölüm gibi).
+struct TKFormRows: _VariadicView_UnaryViewRoot {
+    @ViewBuilder
+    func body(children: _VariadicView.Children) -> some View {
+        if !children.isEmpty {
+            let last = children.last?.id
+            TKGroup {
+                ForEach(children) { child in
+                    child
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
+                    if child.id != last { TKSep() }
+                }
+            }
+        }
+    }
+}

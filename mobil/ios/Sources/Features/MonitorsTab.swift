@@ -66,6 +66,7 @@ struct MonitorsTab: View {
 struct MonitorListView: View {
     @Environment(AppState.self) private var state
     @State private var query = ""
+    @FocusState private var searchFocused: Bool
     @State private var filter: Filter = .all
     @State private var typeFilter: String?
     @State private var tagFilter: Int?
@@ -275,27 +276,35 @@ struct MonitorListView: View {
         }
     }
 
+    /// Kompakt arama (Fable 11): görünür 36 pt, dokunma alanı 44 pt (alanın tamamı odaklar).
     private var searchField: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").font(.system(size: 16)).foregroundStyle(TK.ink2)
+            Image(systemName: "magnifyingglass").font(.system(size: 15)).foregroundStyle(TK.ink2)
                 .accessibilityHidden(true)
             TextField("", text: $query, prompt: Text(L("monitors.searchShort")).foregroundStyle(TK.ink2))
                 .font(.system(size: 17))
+                .focused($searchFocused)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
             if !query.isEmpty {
                 Button { query = "" } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(TK.ink3)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .padding(.trailing, -10)
                 .accessibilityLabel(L("filter.clear"))
             }
         }
         .padding(.horizontal, 10)
-        .frame(height: 38)
-        .background(TK.quiet, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .padding(.bottom, 12)
+        .frame(height: 36)
+        .background(TK.quiet, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+        .onTapGesture { searchFocused = true }
+        .padding(.bottom, 8)
     }
 
     // MARK: Süzgeç

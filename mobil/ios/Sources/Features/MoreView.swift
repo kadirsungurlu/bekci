@@ -8,7 +8,7 @@ struct MoreView: View {
     @State private var confirm = false
     @AppStorage(AppLock.key) private var appLock = false
 
-    enum Dest: Hashable { case maintenance, pages, channels, probes, tags, users, audit, settings, license, account, device, notifications }
+    enum Dest: Hashable { case maintenance, pages, channels, probes, tags, users, audit, settings, license, account, device, notifications, appSettings, privacy, about, licenses }
 
     var body: some View {
         @Bindable var s = state

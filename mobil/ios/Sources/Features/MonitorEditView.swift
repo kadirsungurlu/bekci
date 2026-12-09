@@ -72,27 +72,28 @@ struct MonitorEditView: View {
     // MARK: Form
 
     private var form: some View {
-        Form {
-            Section {
+        // Fable 17: sistem Form'u yerine taslak grupları (TKFormSection, 14 pt köşe); davranış aynı.
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
                 kindChips
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                    .padding(.top, 8)
                 if error?.field == .general, let error {
                     Text(error.message).font(.footnote).foregroundStyle(Theme.down)
-                        .listRowBackground(Color.clear)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
                 }
+                whatSection
+                howOftenSection
+                if draft.kind != .push, !probes.isEmpty, draft.location != nil || creating { whereSection }
+                if let channels, !channels.isEmpty { notifySection(channels) }
+                otherSection
+                if let footer, !creating { footerSection(footer) }
             }
-            whatSection
-            howOftenSection
-            if draft.kind != .push, !probes.isEmpty, draft.location != nil || creating { whereSection }
-            if let channels, !channels.isEmpty { notifySection(channels) }
-            otherSection
-            if let footer, !creating { footerSection(footer) }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 32)
+            .tkReadable()
         }
-        .scrollContentBackground(.hidden)
         .background(TK.bg)
-        .listSectionSpacing(.compact)
-        .environment(\.defaultMinListRowHeight, 46)
         .scrollDismissesKeyboard(.interactively)
     }
 
@@ -133,7 +134,7 @@ struct MonitorEditView: View {
     // Ne izleniyor
 
     private var whatSection: some View {
-        Section {
+        TKFormSection(header: L("form.what")) {
             field(L("form.name"), text: $draft.name, prompt: L("form.namePrompt"), err: .name)
             switch draft.kind {
             case .http, .keyword:
@@ -161,13 +162,17 @@ struct MonitorEditView: View {
                 Text(L("form.pushNote")).font(.footnote).foregroundStyle(.secondary)
             case .other:
                 if let t = data?.target, !t.isEmpty {
-                    LabeledContent(L("form.target")) {
-                        Text(t).lineLimit(2).truncationMode(.middle).foregroundStyle(.secondary)
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(L("form.target")).foregroundStyle(Theme.ink)
+                        Spacer(minLength: 8)
+                        Text(t).lineLimit(2).truncationMode(.middle).foregroundStyle(TK.ink2)
+                            .multilineTextAlignment(.trailing)
                     }
+                    .accessibilityElement(children: .combine)
                 }
                 Text(L("form.panelOnly")).font(.footnote).foregroundStyle(.secondary)
             }
-        } header: { header(L("form.what")) }
+        }
     }
 
     private var acceptedOptions: [String] {
@@ -213,7 +218,7 @@ struct MonitorEditView: View {
     // Ne sıklıkla
 
     private var howOftenSection: some View {
-        Section {
+        TKFormSection(header: L("form.often")) {
             stepper(L("form.interval"), value: $draft.interval, steps: MonitorDraft.intervalSteps, err: .interval)
             VStack(alignment: .leading, spacing: 8) {
                 stepper(L("form.timeout"), value: $draft.timeout, steps: MonitorDraft.timeoutSteps, err: .timeout)
@@ -223,7 +228,7 @@ struct MonitorEditView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-        } header: { header(L("form.often")) }
+        }
     }
 
     private func stepper(_ label: String, value: Binding<Int>, steps: [Int], err: FormField) -> some View {
@@ -254,7 +259,7 @@ struct MonitorEditView: View {
 
     private var whereSection: some View {
         let loc = draft.location ?? LocationSetup(includeLocal: true, probeIds: [], downWhen: "all", notifyPartial: true)
-        return Section {
+        return TKFormSection(header: L("form.where")) {
             VStack(alignment: .leading, spacing: 10) {
                 FlowLayout(spacing: 8) {
                     ForEach(probes) { p in
@@ -279,7 +284,7 @@ struct MonitorEditView: View {
                 }
             }
             .padding(.vertical, 4)
-        } header: { header(L("form.where")) }
+        }
     }
 
     /// Taslak .tk: 32 pt kapsül, 14 pt; seçili mürekkep zemin.
@@ -299,7 +304,7 @@ struct MonitorEditView: View {
     // Kime haber verilir
 
     private func notifySection(_ list: [ChannelOption]) -> some View {
-        Section {
+        TKFormSection(header: L("form.notify")) {
             ForEach(list) { c in
                 Toggle(isOn: Binding(get: { draft.channels.contains(c.id) },
                                      set: { on in if on { draft.channels.insert(c.id) } else { draft.channels.remove(c.id) } })) {
@@ -315,57 +320,66 @@ struct MonitorEditView: View {
             if error?.field == .channels, let error {
                 Text(error.message).font(.footnote).foregroundStyle(Theme.down)
             }
-        } header: { header(L("form.notify")) }
+        }
     }
 
     // Diğer
 
     private var otherSection: some View {
-        Section {
+        TKFormSection(header: L("form.other"), footer: creating ? L("form.advancedLater") : nil) {
             if !tagOptions.isEmpty {
                 NavigationLink {
                     TagPickList(options: tagOptions, selected: $draft.tags)
                 } label: {
-                    LabeledContent(L("form.tags")) {
-                        Text(draft.tags.isEmpty ? L("form.none") : draft.tags.map(\.name).joined(separator: ", "))
-                            .lineLimit(1)
-                    }
+                    linkLabel(L("form.tags"), draft.tags.isEmpty ? L("form.none") : draft.tags.map(\.name).joined(separator: ", "))
                 }
+                .buttonStyle(.plain)
             }
             if let data, !creating {
                 NavigationLink {
                     AdvancedSummary(data: data)
                 } label: {
-                    LabeledContent(L("form.advanced")) {
-                        Text(AdvancedSummary.short(data)).lineLimit(1)
-                    }
+                    linkLabel(L("form.advanced"), AdvancedSummary.short(data))
                 }
+                .buttonStyle(.plain)
             }
-        } header: { header(L("form.other")) } footer: {
-            if creating { Text(L("form.advancedLater")) }
         }
+    }
+
+    /// Form'daki NavigationLink satırı: ad, değer ink2, ok; satırın tamamı dokunulur.
+    private func linkLabel(_ label: String, _ value: String) -> some View {
+        HStack(spacing: 10) {
+            Text(label).foregroundStyle(Theme.ink).lineLimit(1).layoutPriority(1)
+            Spacer(minLength: 8)
+            Text(value).foregroundStyle(TK.ink2).lineLimit(1)
+            TKChevron()
+        }
+        .frame(minHeight: 30)
+        .contentShape(Rectangle())
     }
 
     /// Taslak "İzleyici düzenle" alt düğmeleri. Kaydedilmemiş değişiklik varken eylem formu kapatmaz.
     private func footerSection(_ f: MonitorEditFooter) -> some View {
-        Section {
-            Button { f.handle(.clone) } label: { Text(L("mact.clone")).foregroundStyle(Theme.ink) }
+        TKFormSection(footer: draft != initial ? L("mact.unsaved") : nil) {
+            Button { f.handle(.clone) } label: { footerLabel(L("mact.clone"), Theme.ink) }
             Button { f.handle(f.paused ? .resume : .pause) } label: {
-                Text(f.paused ? L("mact.resume") : L("mact.pause")).foregroundStyle(Theme.ink)
+                footerLabel(f.paused ? L("mact.resume") : L("mact.pause"), Theme.ink)
             }
             Button(role: .destructive) { f.handle(.delete) } label: {
-                Text(L("mact.delete")).foregroundStyle(Theme.down)
+                footerLabel(L("mact.delete"), Theme.down)
             }
-        } footer: {
-            if draft != initial { Text(L("mact.unsaved")) }
         }
+        .padding(.top, 22)
+        .buttonStyle(.plain)
         .tint(Theme.ink)
         .disabled(draft != initial || saving)
+        .opacity(draft != initial || saving ? 0.45 : 1)
     }
 
-    private func header(_ s: String) -> some View {
-        // Taslak .fh: 13 pt, ink2, büyük harfe çevrilmez.
-        Text(s).font(.system(size: 13)).foregroundStyle(TK.ink2).textCase(nil)
+    private func footerLabel(_ text: String, _ color: Color) -> some View {
+        Text(text).foregroundStyle(color)
+            .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
+            .contentShape(Rectangle())
     }
 
     // MARK: Veri
