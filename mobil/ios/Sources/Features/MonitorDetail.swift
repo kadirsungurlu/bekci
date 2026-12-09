@@ -139,7 +139,7 @@ struct MonitorDetailView: View {
                             onSaved: { _ in Task { await load() } },
                             footer: footer(for: id))
         } else {
-            ComingSoonSheet(title: L("monitor.edit"), text: L("monitor.manageOff"), actionTitle: L("monitor.manageOpen")) {
+            ManageOffSheet(title: L("monitor.edit"), text: L("monitor.manageOff"), actionTitle: L("monitor.manageOpen")) {
                 state.tab = .more
                 state.showAccount = true
             }

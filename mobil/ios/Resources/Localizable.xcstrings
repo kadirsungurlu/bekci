@@ -2242,22 +2242,6 @@
         }
       }
     },
-    "monitor.editSoon": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Editing monitors arrives in the next version. For now, edit it in the panel."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "İzleyici düzenleme bir sonraki sürümde geliyor. Şimdilik panelden düzenleyebilirsiniz."
-          }
-        }
-      }
-    },
     "monitor.loadFailed": {
       "localizations": {
         "en": {
@@ -2494,22 +2478,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "İzleyici ekle"
-          }
-        }
-      }
-    },
-    "monitors.addSoon": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adding monitors from the app arrives in the next version."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uygulamadan izleyici ekleme bir sonraki sürümde geliyor."
           }
         }
       }
@@ -3790,38 +3758,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "view only"
-          }
-        }
-      }
-    },
-    "more.soon.text": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu bölüm sonraki sürümde uygulamaya geliyor. Şimdilik panelin web arayüzünden yönetebilirsiniz."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This section arrives in a later version. For now, manage it from the panel's web interface."
-          }
-        }
-      }
-    },
-    "more.soon.title": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu ekran yakında"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coming soon"
           }
         }
       }

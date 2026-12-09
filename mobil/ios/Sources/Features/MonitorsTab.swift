@@ -194,7 +194,7 @@ struct MonitorListView: View {
             if state.canManage {
                 MonitorEditView(monitorId: nil) { _ in Task { await state.refresh() } }
             } else {
-                ComingSoonSheet(title: L("monitors.add"), text: L("monitor.manageOff"), actionTitle: L("monitor.manageOpen")) {
+                ManageOffSheet(title: L("monitors.add"), text: L("monitor.manageOff"), actionTitle: L("monitor.manageOpen")) {
                     state.tab = .more
                     state.showAccount = true
                 }
@@ -372,8 +372,8 @@ struct MonitorListView: View {
     }
 }
 
-/// Sonraki işlerde gelecek eylemlerin yer tutucusu (izleyici formu 534, eylemler 535).
-struct ComingSoonSheet: View {
+/// Bu cihazda yönetim kapalıyken ekleme/düzenleme yerine açılan sayfa: nedeni ve "Bu cihaz" ekranına yol.
+struct ManageOffSheet: View {
     @Environment(\.dismiss) private var dismiss
     var title: String
     var text: String

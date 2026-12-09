@@ -244,39 +244,6 @@ struct MoreView: View {
         case .license: LicenseReadView()
         case .probes: ProbesListView()
         case .tags: TagsListView()
-        default: MorePlaceholder(title: title(d))
         }
-    }
-
-    private func title(_ d: Dest) -> String {
-        switch d {
-        case .maintenance: return L("more.maint")
-        case .pages: return L("more.pages")
-        case .channels: return L("more.channels")
-        case .probes: return L("more.probes")
-        case .tags: return L("more.tags")
-        case .users: return L("more.users")
-        case .audit: return L("more.audit")
-        case .settings: return L("more.settings")
-        case .license: return L("more.license")
-        case .account, .device, .notifications: return L("tab.account")
-        }
-    }
-}
-
-/// Henüz yazılmamış alt ekran: tasarlanmış boş durum, panele yönlendirir.
-struct MorePlaceholder: View {
-    var title: String
-    var body: some View {
-        VStack(spacing: 14) {
-            BrandMark(color: Theme.quiet).frame(width: 44, height: 44)
-            Text(L("more.soon.title")).font(.title3.weight(.semibold))
-            Text(L("more.soon.text")).font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center)
-        }
-        .padding(32)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.background)
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
