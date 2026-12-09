@@ -566,6 +566,8 @@ struct TZSpark: View {
 struct TZMeter: View {
     var pct: Double
     var threshold: Double?
+    /// nil: bulunduğu sütunu doldurur (iPad, geniş ekran).
+    var width: CGFloat? = 74
     var body: some View {
         Canvas { ctx, size in
             let w = size.width
@@ -580,7 +582,8 @@ struct TZMeter: View {
                 ctx.fill(Path(CGRect(x: w * CGFloat(t / 100) - 0.75, y: 0, width: 1.5, height: 10)), with: .color(TZ.ink2))
             }
         }
-        .frame(width: 74, height: 10)
+        .frame(width: width, height: 10)
+        .frame(maxWidth: width == nil ? .infinity : nil)
         .accessibilityHidden(true)
     }
 }

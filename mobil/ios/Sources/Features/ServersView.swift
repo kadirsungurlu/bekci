@@ -65,6 +65,7 @@ struct ServersView: View {
 struct ServerRow: View {
     var s: ServerItem
     var now: Int
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     /// 30 günün altındaki dolma tahmini (gün).
     private var forecastDays: Int? {
@@ -91,21 +92,26 @@ struct ServerRow: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Geniş ekranda (iPad) üç sütun eşit, çubuklar sütunu doldurur; telefonda taslak ölçüleri.
+    private var wide: Bool { sizeClass == .regular }
+    private var meterWidth: CGFloat? { wide ? nil : 74 }
+
     private func gauges(_ l: ServerStats) -> some View {
-        HStack(alignment: .bottom, spacing: 12) {
+        HStack(alignment: .bottom, spacing: wide ? 24 : 12) {
             VStack(alignment: .leading, spacing: 3) {
                 let hist = s.cpuHist ?? []
-                if hist.count > 1 { TZSpark(values: hist) } else { TZMeter(pct: l.cpu ?? 0, threshold: nil) }
+                if hist.count > 1 { TZSpark(values: hist) } else { TZMeter(pct: l.cpu ?? 0, threshold: nil, width: meterWidth) }
                 Text(hist.count > 1 ? L("server.cpu1h") : L("server.cpu")).font(.system(size: 13)).foregroundStyle(TZ.ink2).lineLimit(1)
             }
-            .frame(width: 132, alignment: .leading)
+            .frame(width: wide ? nil : 132, alignment: .leading)
+            .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
             VStack(alignment: .leading, spacing: 3) {
-                TZMeter(pct: l.memPct ?? 0, threshold: nil)
+                TZMeter(pct: l.memPct ?? 0, threshold: nil, width: meterWidth)
                 Text(L("server.memPct", Fmt.percent(l.memPct))).font(.system(size: 13)).foregroundStyle(TZ.ink2).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .leading, spacing: 3) {
-                TZMeter(pct: l.diskPct ?? 0, threshold: s.hasWarning ? diskThreshold : nil)
+                TZMeter(pct: l.diskPct ?? 0, threshold: s.hasWarning ? diskThreshold : nil, width: meterWidth)
                 Text(L("server.disk", Fmt.percent(l.diskPct))).font(.system(size: 13)).lineLimit(1)
                     .foregroundStyle(forecastDays != nil ? TZ.warn : TZ.ink2)
             }
