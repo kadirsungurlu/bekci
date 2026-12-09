@@ -263,7 +263,7 @@ final class ScreenshotTests: XCTestCase {
         sleep(2)
         snap("06-durum-sorunsuz-\(tag)")
         tab(calm, 1)
-        let row = calm.staticTexts["Sipariş takip portalı, yönetim girişi"].firstMatch
+        let row = calm.staticTexts[lang == "tr" ? "Sipariş takip portalı, yönetim girişi" : "Order tracking portal, admin login"].firstMatch
         if row.waitForExistence(timeout: 10) {
             row.tap()
             sleep(3)
@@ -275,7 +275,7 @@ final class ScreenshotTests: XCTestCase {
         let man = launch(dark: dark, lang: lang, scenario: "calm")
         XCTAssertTrue(man.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))
         tab(man, 2)
-        let mrow = man.staticTexts["E-posta gönderiminde gecikme"].firstMatch
+        let mrow = man.staticTexts[lang == "tr" ? "E-posta gönderiminde gecikme" : "Email delivery delayed"].firstMatch
         if mrow.waitForExistence(timeout: 10) {
             mrow.tap()
             sleep(2)

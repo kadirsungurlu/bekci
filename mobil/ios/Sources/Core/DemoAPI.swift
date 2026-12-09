@@ -102,17 +102,17 @@ final class DemoAPI: PanelAPI {
     static let demoMonitorList: [DemoMonitor] = [
         DemoMonitor(id: 1, name: "bekci.app", type: "http", target: "https://bekci.app", uptime: 100, seed: 3, base: 142, jit: 30, spikes: 0, downHours: []),
         DemoMonitor(id: 2, name: "api.kadir.app/v1/health", type: "http", target: "https://api.kadir.app/v1/health", uptime: 99.98, seed: 5, base: 88, jit: 18, spikes: 0, downHours: []),
-        DemoMonitor(id: 3, name: "Sipariş takip portalı, yönetim girişi", type: "http", target: "https://portal.ornek-lojistik.com.tr/yonetim/giris", uptime: 99.98, seed: 7, base: 310, jit: 60, spikes: 0.08, downHours: []),
+        DemoMonitor(id: 3, name: L("demo.mon.portal"), type: "http", target: "https://portal.ornek-lojistik.com.tr/yonetim/giris", uptime: 99.98, seed: 7, base: 310, jit: 60, spikes: 0.08, downHours: []),
         DemoMonitor(id: 4, name: "IMAP SYNC", type: "tcp", target: "mail.serversystem.com.tr:143", uptime: 99.86, seed: 9, base: 41, jit: 8, spikes: 0, downHours: [9]),
         DemoMonitor(id: 5, name: "Fırlama AI llama-swap API", type: "http", target: "https://185.210.92.198:8443/v1/models", uptime: 100, seed: 11, base: 620, jit: 140, spikes: 0.1, downHours: []),
         DemoMonitor(id: 6, name: "mail.serversystem.com.tr:993", type: "tcp", target: "mail.serversystem.com.tr:993", uptime: 100, seed: 13, base: 57, jit: 10, spikes: 0, downHours: []),
         DemoMonitor(id: 7, name: "dns.kadir.app", type: "dns", target: "dns.kadir.app", uptime: 100, seed: 17, base: 12, jit: 4, spikes: 0, downHours: []),
-        DemoMonitor(id: 8, name: "PostgreSQL yedek sunucusu", type: "postgres", target: "10.0.0.35:5432", uptime: 99.95, seed: 19, base: 9, jit: 3, spikes: 0, downHours: [17]),
-        DemoMonitor(id: 9, name: "uptime.kadir.app durum sayfası", type: "http", target: "https://uptime.kadir.app/durum/kadir", uptime: 100, seed: 23, base: 96, jit: 20, spikes: 0, downHours: []),
+        DemoMonitor(id: 8, name: L("demo.mon.pgbackup"), type: "postgres", target: "10.0.0.35:5432", uptime: 99.95, seed: 19, base: 9, jit: 3, spikes: 0, downHours: [17]),
+        DemoMonitor(id: 9, name: L("demo.mon.statuspage"), type: "http", target: "https://uptime.kadir.app/durum/kadir", uptime: 100, seed: 23, base: 96, jit: 20, spikes: 0, downHours: []),
         DemoMonitor(id: 10, name: "ntfy.kadir.app", type: "http", target: "https://ntfy.kadir.app", uptime: 100, seed: 29, base: 73, jit: 14, spikes: 0, downHours: []),
         DemoMonitor(id: 11, name: "coolify.kadir.app", type: "http", target: "https://coolify.kadir.app", uptime: 100, seed: 31, base: 210, jit: 40, spikes: 0, downHours: [], maint: true),
-        DemoMonitor(id: 12, name: "Gece yedeği (push)", type: "push", target: "", uptime: 100, seed: 0, base: 0, jit: 0, spikes: 0, downHours: []),
-        DemoMonitor(id: 13, name: "Windows kabul VM'i RDP", type: "tcp", target: "10.0.0.37:3389", uptime: nil, seed: 0, base: 0, jit: 0, spikes: 0, downHours: [], paused: true),
+        DemoMonitor(id: 12, name: L("demo.mon.nightly"), type: "push", target: "", uptime: 100, seed: 0, base: 0, jit: 0, spikes: 0, downHours: []),
+        DemoMonitor(id: 13, name: L("demo.mon.rdp"), type: "tcp", target: "10.0.0.37:3389", uptime: nil, seed: 0, base: 0, jit: 0, spikes: 0, downHours: [], paused: true),
     ]
 
     static var demoMonitorNames: [(Int, String)] { demoMonitorList.map { ($0.id, $0.name) } }
@@ -154,29 +154,29 @@ final class DemoAPI: PanelAPI {
                             ackNote: nil, snoozedUntil: 0)
         }
         if scenario == .problem {
-            inc.append(make(101, "monitor", monitor: 1, start: at(0, 14, 17), minutes: nil, cause: "HTTP 502, İstanbul ve Paris"))
-            inc.append(make(102, "monitor", monitor: 2, start: at(0, 14, 31), minutes: nil, cause: "Zaman aşımı (10 sn)"))
-            inc.append(make(103, "server_alert", server: (3, "CP Server"), start: at(0, 12, 25), minutes: nil, cause: "Disk %91, eşik %90"))
+            inc.append(make(101, "monitor", monitor: 1, start: at(0, 14, 17), minutes: nil, cause: L("demo.cause.502")))
+            inc.append(make(102, "monitor", monitor: 2, start: at(0, 14, 31), minutes: nil, cause: L("demo.cause.timeout10")))
+            inc.append(make(103, "server_alert", server: (3, "CP Server"), start: at(0, 12, 25), minutes: nil, cause: L("demo.cause.disk91")))
         }
         inc.append(make(98, "monitor", monitor: 4, start: at(0, 3, 8), minutes: 2, cause: "HTTP 503", ackedBy: "kadir"))
         inc.append(make(97, "monitor", monitor: 3, start: at(-6, 9, 4), minutes: 22, cause: "HTTP 500 Internal Server Error"))
-        inc.append(make(96, "server_alert", server: (5, "Fırlama AI (L40S, 12 çekirdek)"), start: at(-2, 9, 12), minutes: 41, cause: "Bellek %94, eşik %90"))
-        inc.append(make(95, "monitor", monitor: 8, start: at(-6, 11, 55), minutes: 95, cause: "Bağlantı reddedildi"))
-        inc.append(make(94, "monitor", monitor: 6, start: at(-12, 22, 40), minutes: 7, cause: "TLS el sıkışması zaman aşımı"))
+        inc.append(make(96, "server_alert", server: (5, L("demo.server.ai")), start: at(-2, 9, 12), minutes: 41, cause: L("demo.cause.mem94")))
+        inc.append(make(95, "monitor", monitor: 8, start: at(-6, 11, 55), minutes: 95, cause: L("demo.cause.refused")))
+        inc.append(make(94, "monitor", monitor: 6, start: at(-12, 22, 40), minutes: 7, cause: L("demo.cause.tls")))
         inc.append(make(93, "monitor", monitor: 10, start: at(-27, 4, 15), minutes: 12, cause: "HTTP 504 Gateway Timeout"))
         // Elle açılmış, kapanmış olay: durum sayfasında yayınlanan güncellemelerle.
         let ms = at(-16, 10, 5)
         var manual = Incident(id: 92, kind: "manual", monitorId: 0, monitorName: "", serverId: nil, serverName: nil,
                               startedAt: ms, resolvedAt: ms + 50 * 60, cause: "",
-                              title: "E-posta gönderiminde gecikme", ackedAt: 0, ackedBy: nil, ackNote: nil, snoozedUntil: 0)
+                              title: L("demo.manual.title"), ackedAt: 0, ackedBy: nil, ackNote: nil, snoozedUntil: 0)
         manual.pageId = 1; manual.pageTitle = "Kadir durum"; manual.severity = "major"; manual.state = "resolved"; manual.createdBy = "kadir"
         inc.append(manual)
         inc.sort { ($0.isOpen ? 1 : 0, $0.startedAt) > ($1.isOpen ? 1 : 0, $1.startedAt) }
         incidentsStore = inc
         updatesStore[92] = [
-            IncidentUpdate(id: 3, time: ms + 50 * 60, state: "resolved", body: "Kuyruk boşaldı, gönderim olağan.", username: "kadir"),
-            IncidentUpdate(id: 2, time: ms + 20 * 60, state: "identified", body: "Sağlayıcı tarafında hız sınırı; kuyruk yavaş boşalıyor.", username: "kadir"),
-            IncidentUpdate(id: 1, time: ms, state: "investigating", body: "Bazı e-postalar 10 dakikaya kadar gecikiyor.", username: "kadir"),
+            IncidentUpdate(id: 3, time: ms + 50 * 60, state: "resolved", body: L("demo.manual.u3"), username: "kadir"),
+            IncidentUpdate(id: 2, time: ms + 20 * 60, state: "identified", body: L("demo.manual.u2"), username: "kadir"),
+            IncidentUpdate(id: 1, time: ms, state: "investigating", body: L("demo.manual.u1"), username: "kadir"),
         ]
         affectedStore[92] = [6]
 
@@ -204,7 +204,7 @@ final class DemoAPI: PanelAPI {
             srv(3, "CP Server", os: "AlmaLinux 9.8", cores: 8, days: 47, cpuSeed: 75, cpuBase: 31, cpuJit: 18, spikes: 0.06,
                 mem: 58, disk: problem ? 91 : 64, firing: problem, upd: 14),
             srv(4, "Coolify node2", os: "Ubuntu 24.04", cores: 4, days: 17, cpuSeed: 77, cpuBase: 47, cpuJit: 22, spikes: 0.05, mem: 72, disk: 44),
-            srv(5, "Fırlama AI (L40S, 12 çekirdek)", os: "AlmaLinux 10.2", cores: 12, days: 9, cpuSeed: 79, cpuBase: 68, cpuJit: 30, spikes: 0.1, mem: 81, disk: 29),
+            srv(5, L("demo.server.ai"), os: "AlmaLinux 10.2", cores: 12, days: 9, cpuSeed: 79, cpuBase: 68, cpuJit: 30, spikes: 0.1, mem: 81, disk: 29),
             ServerItem(id: 6, name: "bekci-win", active: true, state: "waiting", lastSeenAt: 0, firing: nil, firingDetail: nil,
                        latest: nil, host: nil, security: nil, inMaintenance: false, containerCount: nil, tempMax: nil),
         ]
@@ -265,15 +265,15 @@ final class DemoAPI: PanelAPI {
         let n = now
         // Taslak S.more: süren bakım (0 - 1,4 sa), iki planlı (9 - 9,5 ve 13 - 13,5 sa).
         let strip = [
-            MoreInfo.Block(id: 1, title: "coolify.kadir.app sürüm yükseltme", start: n - 40 * 60, end: n + 44 * 60, ongoing: true),
-            MoreInfo.Block(id: 2, title: "node2 çekirdek", start: n + 9 * 3600, end: n + 9 * 3600 + 1800, ongoing: false),
-            MoreInfo.Block(id: 3, title: "DNS taşıma", start: n + 13 * 3600, end: n + 13 * 3600 + 1800, ongoing: false),
+            MoreInfo.Block(id: 1, title: L("demo.maint.coolify"), start: n - 40 * 60, end: n + 44 * 60, ongoing: true),
+            MoreInfo.Block(id: 2, title: L("demo.maint.kernel"), start: n + 9 * 3600, end: n + 9 * 3600 + 1800, ongoing: false),
+            MoreInfo.Block(id: 3, title: L("demo.maint.dns"), start: n + 13 * 3600, end: n + 13 * 3600 + 1800, ongoing: false),
         ]
         // Kanal adları ve türleri ChannelsAPI.swift örnek listesiyle aynı (7. kanal kapalı).
         // 14 günlük toplam gönderim taslakla aynı; 4. gün başarısız gönderim var.
         let totals = [12, 4, 6, 30, 3, 5, 9, 14, 2, 4, 7, 22, 5, 8]
-        let named = [("E-posta: ekip", "email"), ("ntfy telefon", "ntfy"), ("Telegram nöbet", "telegram"), ("Tarayıcı", "webpush"),
-                     ("Slack #ops", "slack"), ("Webhook: olay kaydı", "webhook"), ("E-posta: müşteri", "email")]
+        let named = [(L("demo.ch.team"), "email"), (L("demo.ch.ntfy"), "ntfy"), (L("demo.ch.tg"), "telegram"), (L("demo.ch.browser"), "webpush"),
+                     ("Slack #ops", "slack"), (L("demo.ch.webhook"), "webhook"), (L("demo.ch.customer"), "email")]
         let channels = named.enumerated().map { i, nt in
             MoreInfo.Channel(id: i + 1, name: nt.0, type: nt.1, active: demoChannelActive[i + 1] ?? (i != 6),
                              sends14: totals.map { t in i == 6 ? 0 : i == 0 ? t - 5 * (t / 8) : t / 8 },
@@ -321,7 +321,7 @@ final class DemoAPI: PanelAPI {
             ]
         } else { locations = nil }
         var events: [IncidentEvent] = [
-            IncidentEvent(id: 2, time: inc.startedAt + 60, kind: "notify", location: nil, message: "e-posta, iPhone"),
+            IncidentEvent(id: 2, time: inc.startedAt + 60, kind: "notify", location: nil, message: L("demo.notify.sent")),
             IncidentEvent(id: 1, time: inc.startedAt, kind: "down", location: nil, message: inc.cause),
         ]
         if !inc.isOpen { events.insert(IncidentEvent(id: 3, time: inc.resolvedAt, kind: "up", location: nil, message: ""), at: 0) }
