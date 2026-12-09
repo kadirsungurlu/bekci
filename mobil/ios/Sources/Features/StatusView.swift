@@ -31,7 +31,7 @@ struct StatusView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 20).tkReadable()
                 .padding(.vertical, 24)
             }
             .background(Theme.background)

@@ -66,7 +66,7 @@ struct IncidentsView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 32)
+                .padding(.horizontal, 20).tkReadable().padding(.top, 4).padding(.bottom, 32)
             }
             .background(TZ.bg)
             .refreshable { await state.refresh() }
@@ -255,7 +255,7 @@ struct IncidentDetailView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20).padding(.top, 4)
+            .padding(.horizontal, 20).tkReadable().padding(.top, 4)
         }
         .background(TZ.bg)
         .toolbar(.hidden, for: .navigationBar)

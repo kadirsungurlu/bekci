@@ -33,7 +33,7 @@ struct ServersView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 32)
+                .padding(.horizontal, 20).tkReadable().padding(.top, 4).padding(.bottom, 32)
             }
             .background(TZ.bg)
             .refreshable { await state.refresh() }
@@ -190,7 +190,7 @@ struct ServerDetailView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 32)
+            .padding(.horizontal, 20).tkReadable().padding(.top, 4).padding(.bottom, 32)
         }
         .background(TZ.bg)
         .toolbar(.hidden, for: .navigationBar)

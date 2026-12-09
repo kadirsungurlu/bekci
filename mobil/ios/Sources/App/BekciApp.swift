@@ -51,26 +51,18 @@ struct RootView: View {
 
 struct MainTabs: View {
     @Environment(AppState.self) private var state
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    private static let tabs: [AppState.Tab] = [.status, .monitors, .incidents, .servers, .more]
 
     var body: some View {
         @Bindable var s = state
-        TabView(selection: $s.tab) {
-            StatusView()
-                .tabItem { Label(L("tab.status"), systemImage: "waveform.path.ecg") }
-                .tag(AppState.Tab.status)
-            MonitorsTab()
-                .tabItem { Label(L("tab.monitors"), systemImage: "list.bullet") }
-                .tag(AppState.Tab.monitors)
-            IncidentsView()
-                .tabItem { Label(L("tab.incidents"), systemImage: "exclamationmark.bubble") }
-                .badge(state.incidents.filter { $0.isOpen && !$0.isAcked }.count)
-                .tag(AppState.Tab.incidents)
-            ServersView()
-                .tabItem { Label(L("tab.servers"), systemImage: "server.rack") }
-                .tag(AppState.Tab.servers)
-            MoreView()
-                .tabItem { Label(L("tab.more"), systemImage: "ellipsis.circle") }
-                .tag(AppState.Tab.more)
+        Group {
+            if sizeClass == .regular {
+                split
+            } else {
+                tabBar
+            }
         }
         .tint(Theme.ink)
         .toggleStyle(SwitchToggleStyle(tint: Theme.toggleOn))
@@ -84,6 +76,72 @@ struct MainTabs: View {
             Button(L("common.cancel"), role: .cancel) {}
         } message: {
             Text(L("device.manageOffMessage"))
+        }
+    }
+
+    private var openIncidents: Int { state.incidents.filter { $0.isOpen && !$0.isAcked }.count }
+
+    private var tabBar: some View {
+        @Bindable var s = state
+        return TabView(selection: $s.tab) {
+            ForEach(Self.tabs, id: \.self) { t in
+                root(t)
+                    .tabItem { Label(title(t), systemImage: icon(t)) }
+                    .badge(t == .incidents ? openIncidents : 0)
+                    .tag(t)
+            }
+        }
+    }
+
+    /// 522 iPad (regular genişlik): sabit kenar çubuğu + seçili sekmenin kök görünümü. Kök görünümler
+    /// kendi NavigationStack'lerini taşır; kenar çubuğu gizlenemez (kökler gezinme çubuğunu gizliyor).
+    private var split: some View {
+        NavigationSplitView(columnVisibility: .constant(.all)) {
+            List(selection: Binding<AppState.Tab?>(get: { state.tab }, set: { if let t = $0 { state.tab = t } })) {
+                ForEach(Self.tabs, id: \.self) { t in
+                    Label(title(t), systemImage: icon(t))
+                        .badge(t == .incidents ? openIncidents : 0)
+                        .frame(minHeight: 44)
+                        .tag(t)
+                }
+            }
+            .navigationTitle("Bekci")
+            .toolbar(removing: .sidebarToggle)
+            .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
+        } detail: {
+            root(state.tab).id(state.tab)
+        }
+        .navigationSplitViewStyle(.balanced)
+    }
+
+    @ViewBuilder
+    private func root(_ t: AppState.Tab) -> some View {
+        switch t {
+        case .status: StatusView()
+        case .monitors: MonitorsTab()
+        case .incidents: IncidentsView()
+        case .servers: ServersView()
+        case .more: MoreView()
+        }
+    }
+
+    private func title(_ t: AppState.Tab) -> String {
+        switch t {
+        case .status: return L("tab.status")
+        case .monitors: return L("tab.monitors")
+        case .incidents: return L("tab.incidents")
+        case .servers: return L("tab.servers")
+        case .more: return L("tab.more")
+        }
+    }
+
+    private func icon(_ t: AppState.Tab) -> String {
+        switch t {
+        case .status: return "waveform.path.ecg"
+        case .monitors: return "list.bullet"
+        case .incidents: return "exclamationmark.bubble"
+        case .servers: return "server.rack"
+        case .more: return "ellipsis.circle"
         }
     }
 }

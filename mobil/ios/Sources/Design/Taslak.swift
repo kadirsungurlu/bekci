@@ -456,3 +456,12 @@ struct TKMark: View {
         .accessibilityHidden(true)
     }
 }
+
+// MARK: Okunur genişlik (522 iPad)
+
+extension View {
+    /// iPad'de içerik çok genişlemesin: en çok 720 pt, ortalı. iPhone'da etkisiz.
+    func tkReadable() -> some View {
+        frame(maxWidth: 720).frame(maxWidth: .infinity)
+    }
+}

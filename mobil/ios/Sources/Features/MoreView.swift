@@ -20,7 +20,7 @@ struct MoreView: View {
                     appSection
                     accountSection
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 20).tkReadable()
                 .padding(.top, 4)
                 .padding(.bottom, 32)
             }
