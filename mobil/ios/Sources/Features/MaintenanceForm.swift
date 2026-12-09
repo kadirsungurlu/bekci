@@ -44,29 +44,37 @@ struct MaintenanceFormView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                // Taslakta yeni bakımda ad alanı yok (boşsa "Bakım" yazılır); düzenlemede ad değiştirilebilir kalır.
-                if existing != nil {
-                    Section {
-                        TextField(L("maint.titlePlaceholder"), text: $title)
-                            .font(.body)
-                            .accessibilityLabel(L("maint.titleField"))
+            // Fable 17: sistem Form'u (iOS 26'da 28 pt grup köşesi) yerine taslak grupları
+            // (TKFormSection, 14 pt köşe, 46 pt satır). Kaydırarak kaldırma List'e bağlıydı;
+            // yerine hedef satırında görünür kaldır düğmesi + erişilebilirlik eylemi.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    // Taslakta yeni bakımda ad alanı yok (boşsa "Bakım" yazılır); düzenlemede ad değiştirilebilir kalır.
+                    if existing != nil {
+                        TKFormSection {
+                            TextField(L("maint.titlePlaceholder"), text: $title)
+                                .font(.body)
+                                .accessibilityLabel(L("maint.titleField"))
+                        }
                     }
-                }
-                targetsSection
-                if scheduleEditable { whenSection } else { fixedScheduleSection }
-                if existing == nil, !weekly, !pages.isEmpty { announceSection }
-                if let error {
-                    Section { Text(error).font(.subheadline).foregroundStyle(Theme.down) }
-                }
-                Section { EmptyView() } footer: {
+                    targetsSection
+                    if scheduleEditable { whenSection } else { fixedScheduleSection }
+                    if existing == nil, !weekly, !pages.isEmpty { announceSection }
+                    if let error {
+                        Text(error).font(.subheadline).foregroundStyle(Theme.down)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 16)
+                    }
                     Text(L("maint.footnote")).font(.system(size: 13)).foregroundStyle(TK.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 18).padding(.horizontal, 16)
                 }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 32)
+                .tkReadable()
             }
-            .scrollContentBackground(.hidden)
             .background(TK.bg)
-            .listSectionSpacing(.compact)
-            .environment(\.defaultMinListRowHeight, 46)
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(existing == nil ? L("maint.plan.title") : L("maint.edit.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.hidden, for: .navigationBar)
@@ -90,7 +98,8 @@ struct MaintenanceFormView: View {
 
     private var targetsSection: some View {
         let cat = MaintTarget.catalog(state)
-        return Section {
+        let empty = !allMonitors && !allServers && serverIds.isEmpty && monitorIds.isEmpty
+        return TKFormSection(header: L("maint.targets"), footer: empty ? L("maint.targetsEmpty") : nil) {
             if allMonitors { removable(Text(L("maint.allMonitors"))) { allMonitors = false } }
             if allServers { removable(Text(L("maint.allServers"))) { allServers = false } }
             ForEach(serverIds, id: \.self) { id in
@@ -108,29 +117,43 @@ struct MaintenanceFormView: View {
             NavigationLink {
                 MaintTargetPicker(monitorIds: $monitorIds, serverIds: $serverIds, allMonitors: $allMonitors, allServers: $allServers)
             } label: {
-                Text(L("maint.add")).foregroundStyle(Theme.ink).padding(.leading, 24)
+                linkRow { Text(L("maint.add")).foregroundStyle(Theme.ink).padding(.leading, 24) }
             }
-        } header: {
-            fh(L("maint.targets"))
-        } footer: {
-            if !allMonitors, !allServers, serverIds.isEmpty, monitorIds.isEmpty {
-                Text(L("maint.targetsEmpty")).font(.system(size: 13)).foregroundStyle(TK.ink2)
-            }
+            .buttonStyle(.plain)
         }
     }
 
+    /// Hedef satırı + sağda kaldır düğmesi (44 pt dokunma alanı).
     private func removable<V: View>(_ v: V, remove: @escaping () -> Void) -> some View {
-        v.swipeActions { Button(L("maint.remove"), role: .destructive, action: remove) }
-            .accessibilityAction(named: L("maint.remove"), remove)
+        HStack(spacing: 8) {
+            v.frame(maxWidth: .infinity, alignment: .leading)
+            Button(action: { withAnimation { remove() } }) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 18))
+                    .foregroundStyle(TK.ink2.opacity(0.7))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.trailing, -12)
+            .accessibilityLabel(L("maint.remove"))
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAction(named: L("maint.remove"), remove)
     }
 
-    /// Taslak .fh: 13 pt, ink2, büyük harfe çevrilmez.
-    private func fh(_ s: String) -> some View {
-        Text(s).font(.system(size: 13)).foregroundStyle(TK.ink2).textCase(nil)
+    /// NavigationLink satırı: ScrollView'da sistem oku yok, taslak oku elle.
+    private func linkRow<V: View>(@ViewBuilder _ v: () -> V) -> some View {
+        HStack(spacing: 10) {
+            v()
+            Spacer(minLength: 8)
+            TKChevron()
+        }
+        .contentShape(Rectangle())
     }
 
     private var whenSection: some View {
-        Section {
+        TKFormSection(header: L("maint.when")) {
             // Taslak: "Başlangıç  Bu gece 23:00" düz satır; dokununca takvim açılır.
             Button { withAnimation { showStart.toggle() } } label: {
                 HStack {
@@ -162,25 +185,30 @@ struct MaintenanceFormView: View {
             NavigationLink {
                 MaintRepeatPicker(weekly: $weekly, weekdays: $weekdays)
             } label: {
-                LabeledContent(L("maint.repeat"), value: repeatValue)
+                linkRow {
+                    Text(L("maint.repeat")).foregroundStyle(Theme.ink)
+                    Spacer(minLength: 8)
+                    Text(repeatValue).foregroundStyle(TK.ink2).lineLimit(1)
+                }
             }
+            .buttonStyle(.plain)
             if tz.identifier != TimeZone.current.identifier {
                 Text(L("maint.tzNote", tz.identifier)).font(.system(size: 13)).foregroundStyle(TK.ink2)
             }
-        } header: { fh(L("maint.when")) }
+        }
     }
 
     private var fixedScheduleSection: some View {
-        Section {
+        TKFormSection(header: L("maint.when"), footer: L("maint.fixedNote")) {
             if let m = existing {
                 LabeledContent(L("maint.schedule"), value: MaintText.schedule(m, now: state.now))
                 LabeledContent(L("maint.repeat"), value: MaintText.strategyName(m))
             }
-        } header: { fh(L("maint.when")) } footer: { Text(L("maint.fixedNote")).font(.system(size: 13)).foregroundStyle(TK.ink2) }
+        }
     }
 
     private var announceSection: some View {
-        Section {
+        TKFormSection(header: L("maint.announce")) {
             Toggle(L("maint.announceShow"), isOn: $announce).toggleStyle(TKToggleStyle())
             if announce {
                 Menu {
@@ -199,7 +227,7 @@ struct MaintenanceFormView: View {
                     .lineLimit(2...6)
                     .accessibilityLabel(L("maint.announceText"))
             }
-        } header: { fh(L("maint.announce")) }
+        }
     }
 
     // MARK: Şerit ve çakışma
