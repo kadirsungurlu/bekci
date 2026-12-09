@@ -38,6 +38,9 @@ struct PanelInfo: Decodable, Equatable {
     var panelId: String
     var mobileApi: Int
     var minAppApi: Int
+    /// SSO başlangıç yolu (503); boşsa /api/mobile/oidc/start.
+    var oidcStart: String?
+    var oidcName: String?
     var features: Features?
 }
 

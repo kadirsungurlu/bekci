@@ -18065,6 +18065,70 @@
           }
         }
       }
+    },
+    "signin.sso": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tek oturum (SSO) ile giriş"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in with SSO"
+          }
+        }
+      }
+    },
+    "err.ssoOff": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu panelde mobil SSO girişi açık değil. Kullanıcı adı ve parola ile giriş yapın ya da paneli 1.11.1 veya üstüne yükseltin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mobile SSO sign-in is not enabled on this panel. Sign in with username and password, or upgrade the panel to 1.11.1 or later."
+          }
+        }
+      }
+    },
+    "err.ssoNoAccount": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSO hesabınız bu panelde bir kullanıcıyla eşleşmedi. Panel yöneticinize başvurun."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your SSO account does not match a user on this panel. Contact your panel administrator."
+          }
+        }
+      }
+    },
+    "err.ssoFailed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSO girişi tamamlanamadı. Yeniden deneyin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSO sign-in could not be completed. Try again."
+          }
+        }
+      }
     }
   }
 }

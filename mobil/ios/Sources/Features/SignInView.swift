@@ -10,6 +10,7 @@ struct SignInView: View {
     @State private var access = "respond"
     @State private var challenge: String?
     @State private var busy = false
+    @State private var oidc = OIDCLogin()
     @State private var error: String?
     @FocusState private var focus: Field?
     enum Field { case address, username, password, code }
@@ -77,6 +78,9 @@ struct SignInView: View {
                     Button(L("signin.back")) { challenge = nil; code = ""; error = nil }
                         .buttonStyle(ActionButtonStyle(prominent: false))
                 } else {
+                    Button(L("signin.sso")) { ssoLogin() }
+                        .buttonStyle(ActionButtonStyle(prominent: false))
+                        .disabled(busy || address.trimmingCharacters(in: .whitespaces).isEmpty)
                     Button(L("signin.demo")) { state.startDemo() }
                         .buttonStyle(ActionButtonStyle(prominent: false))
                     Text(L("signin.demoHint")).font(.footnote).foregroundStyle(.secondary)
@@ -151,6 +155,39 @@ struct SignInView: View {
                     case .twoFactor(let ch): challenge = ch
                     }
                 }
+            } catch {
+                self.error = Self.message(error)
+            }
+        }
+    }
+
+    /// SSO: panelin OIDC sağlayıcısında tarayıcıyla giriş, dönüşte tek kullanımlık kod ile cihaz anahtarı.
+    private func ssoLogin() {
+        error = nil
+        busy = true
+        Task {
+            defer { busy = false }
+            guard let url = Wire.normalizeAddress(address) else { error = L("err.address"); return }
+            let client = BekciClient(baseURL: url, token: nil)
+            do {
+                let info = try await client.info()
+                guard info.features?.oidcMobile == true else { error = L("err.ssoOff"); return }
+                let verifier = OIDCLogin.verifier()
+                let code = try await oidc.authorize(base: url, startPath: info.oidcStart, challenge: OIDCLogin.challenge(verifier))
+                var key: String?
+                if info.features?.confirmSig == true, access != "watch" { key = ConfirmKey.create(for: url.absoluteString) }
+                let r = try await client.oidcExchange(.init(
+                    code: code, verifier: verifier, deviceName: UIDevice.current.name,
+                    appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1",
+                    locale: Locale.current.language.languageCode?.identifier ?? "tr",
+                    access: info.features?.mobileManage != nil ? access : nil, confirmKey: key))
+                state.completeLogin(address: url, info: info, result: r)
+            } catch OIDCLogin.Failure.cancelled {
+                return
+            } catch OIDCLogin.Failure.provider(let c) {
+                error = c == "no_account" ? L("err.ssoNoAccount") : L("err.ssoFailed")
+            } catch BekciError.notFound {
+                error = L("err.noMobile")
             } catch {
                 self.error = Self.message(error)
             }
