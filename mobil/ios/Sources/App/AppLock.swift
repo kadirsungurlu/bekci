@@ -114,7 +114,7 @@ struct LockScreen: View {
     var body: some View {
         VStack(spacing: 22) {
             Spacer()
-            BrandMark(color: Theme.ink).frame(width: 64, height: 64).accessibilityHidden(true)
+            BrandMark(color: Theme.ok).frame(width: 64, height: 64).accessibilityHidden(true)
             Text("Bekci").font(.title2.weight(.semibold)).foregroundStyle(Theme.ink)
             if showLocked {
                 Text(L("lock.locked")).font(.body).foregroundStyle(TK.ink2).multilineTextAlignment(.center)

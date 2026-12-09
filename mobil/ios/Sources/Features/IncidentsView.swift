@@ -382,7 +382,7 @@ struct IncidentDetailView: View {
                             .buttonStyle(ActionButtonStyle(prominent: true))
                     }
                 }
-                .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 8)
+                .padding(.horizontal, 20).tkReadable().padding(.top, 10).padding(.bottom, 8)
                 .background(TZActionFade())
             }
         } else if let inc = current, inc.isOpen, state.canAct {
@@ -394,7 +394,7 @@ struct IncidentDetailView: View {
                     .disabled(inc.isAcked)
             }
             .disabled(busy)
-            .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 8)
+            .padding(.horizontal, 20).tkReadable().padding(.top, 10).padding(.bottom, 8)
             .background(TZActionFade())
         }
     }
