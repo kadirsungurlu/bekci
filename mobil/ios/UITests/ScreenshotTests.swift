@@ -433,11 +433,30 @@ final class ScreenshotTests: XCTestCase {
         add(a)
     }
 
+    /// Giriş ekranı (SSO düğmesi dahil) ve 519 Face ID kilit ekranı: TR/EN x açık/koyu.
+    /// -BekciForce* demo oturumu açmaz; -BekciLockDemo kilitli görünümü doğrulamasız gösterir.
     func testSignIn() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
-        app.launch()
-        XCTAssertTrue(app.buttons["Giriş yap"].waitForExistence(timeout: 30))
-        snap("08-giris-acik")
+        for lang in ["tr", "en"] {
+            for dark in [false, true] {
+                let tag = "\(lang)-\(dark ? "koyu" : "acik")"
+                let app = XCUIApplication()
+                app.launchArguments = ["-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "tr" ? "tr_TR" : "en_US",
+                                       dark ? "-BekciForceDark" : "-BekciForceLight"]
+                app.launch()
+                XCTAssertTrue(app.buttons[lang == "tr" ? "Giriş yap" : "Sign in"].waitForExistence(timeout: 30))
+                snap("08-giris-\(tag)")
+                app.swipeUp()
+                snap("08-giris-alt-\(tag)")
+                app.terminate()
+                let lock = XCUIApplication()
+                lock.launchArguments = ["-BekciLockDemo", "-AppleLanguages", "(\(lang))",
+                                        "-AppleLocale", lang == "tr" ? "tr_TR" : "en_US",
+                                        dark ? "-BekciForceDark" : "-BekciForceLight"]
+                lock.launch()
+                _ = lock.staticTexts["Bekci"].waitForExistence(timeout: 30)
+                snap("09-kilit-uygulama-\(tag)")
+                lock.terminate()
+            }
+        }
     }
 }

@@ -34,6 +34,8 @@ struct RootView: View {
         Group {
             if ProcessInfo.processInfo.arguments.contains("-BekciWidgetGallery") {
                 WidgetGallery()
+            } else if ProcessInfo.processInfo.arguments.contains("-BekciLockDemo") {
+                LockScreen(demo: true).environment(AppLock.shared)
             } else {
             switch state.phase {
             case .launching:

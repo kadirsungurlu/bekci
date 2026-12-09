@@ -8,6 +8,10 @@ on:
         description: 'Yalnız kucuk cihaz + TR testleri (testTrLight, testTrDark, testWidgetsLight, testWidgetsDark)'
         type: boolean
         default: false
+      ipad_giris:
+        description: 'Yalnız iPad ana ekranları + kucuk cihazda giriş/kilit ekranı (testSignIn)'
+        type: boolean
+        default: false
   push:
     branches: [gelistirme]
     paths:
@@ -27,7 +31,7 @@ jobs:
       matrix:
         # buyuk: iPhone NN Pro Max (440 pt, ASC 6.9" 1320x2868); kucuk: duz iPhone NN (~390 pt, taslağın genişliği);
         # ipad: iPad Pro 13-inch (ASC 13" 2064x2752), yalnız ana ekranlar (testIPadTr/En).
-        device: ${{ fromJSON(inputs.hizli && '["kucuk"]' || '["buyuk","kucuk","ipad"]') }}
+        device: ${{ fromJSON(inputs.ipad_giris && '["kucuk","ipad"]' || (inputs.hizli && '["kucuk"]' || '["buyuk","kucuk","ipad"]')) }}
     defaults:
       run:
         working-directory: mobil/ios
@@ -71,6 +75,8 @@ jobs:
           ONLY="-only-testing:BekciUITests/ScreenshotTests"
           if [ "${{ matrix.device }}" = ipad ]; then
             ONLY="-only-testing:BekciUITests/ScreenshotTests/testIPadTr -only-testing:BekciUITests/ScreenshotTests/testIPadEn"
+          elif [ "${{ inputs.ipad_giris }}" = "true" ]; then
+            ONLY="-only-testing:BekciUITests/ScreenshotTests/testSignIn"
           elif [ "${{ inputs.hizli }}" = "true" ]; then
             ONLY="-only-testing:BekciUITests/ScreenshotTests/testTrLight -only-testing:BekciUITests/ScreenshotTests/testTrDark -only-testing:BekciUITests/ScreenshotTests/testWidgetsLight -only-testing:BekciUITests/ScreenshotTests/testWidgetsDark"
           fi

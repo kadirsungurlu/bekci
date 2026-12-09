@@ -107,16 +107,19 @@ final class AppLock {
 /// Kilit ekranı: marka işareti; kilitliyken "Kilidi aç" düğmesi. Örtü kipinde yalnız işaret.
 struct LockScreen: View {
     @Environment(AppLock.self) private var lock
+    /// Ekran testi (-BekciLockDemo): kilitli görünüm, doğrulama başlatılmaz.
+    var demo = false
+    private var showLocked: Bool { demo || lock.locked }
 
     var body: some View {
         VStack(spacing: 22) {
             Spacer()
             BrandMark(color: Theme.ink).frame(width: 64, height: 64).accessibilityHidden(true)
             Text("Bekci").font(.title2.weight(.semibold)).foregroundStyle(Theme.ink)
-            if lock.locked {
+            if showLocked {
                 Text(L("lock.locked")).font(.body).foregroundStyle(TK.ink2).multilineTextAlignment(.center)
                 Button {
-                    Task { await lock.unlock() }
+                    if !demo { Task { await lock.unlock() } }
                 } label: {
                     Label(L("lock.unlock"), systemImage: "faceid")
                         .frame(minWidth: 180, minHeight: 44)
