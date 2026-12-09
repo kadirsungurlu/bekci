@@ -7,7 +7,7 @@ struct IncidentsView: View {
     @State private var path: [Int] = []
     @State private var showNew = false
 
-    private var open: [Incident] { state.incidents.filter(\.isOpen) }
+    private var open: [Incident] { state.incidents.filter(\.isOpen).sorted { $0.startedAt < $1.startedAt } }
 
     /// Kapananlar gün gruplarıyla: gece yarısından 06:00'ya kadar "Bu gece", sonra Bugün / Dün / "1 Aralık".
     private var closedGroups: [(title: String, items: [Incident])] {

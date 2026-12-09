@@ -258,7 +258,7 @@ struct ServerDetailView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).font(.system(size: 15)).foregroundStyle(TZ.ink2)
                 Spacer()
-                Text(Fmt.percent(now)).font(.system(size: 20, weight: .semibold).width(.expanded).monospacedDigit())
+                Text(Fmt.percent(now)).font(.system(size: 20, weight: .semibold).monospacedDigit())
                     .foregroundStyle(over ? TZ.warn : Theme.ink)
             }
             if series.count > 1 {

@@ -113,7 +113,7 @@ struct LockScreenGallery: View {
                 VStack(spacing: 0) {
                     Text(dateText(home.time)).font(.system(size: 19, weight: .semibold)).opacity(0.9)
                         .padding(.top, 20)
-                    Text(Fmt.time(home.time)).font(.system(size: 86, weight: .semibold).width(.expanded))
+                    Text(Fmt.time(home.time)).font(.system(size: 86, weight: .semibold))
                         .monospacedDigit().opacity(0.95).padding(.top, 4)
                     HStack(spacing: 12) {
                         WidgetBody(content: .data(snap), family: .accessoryCircular, now: home.time)
@@ -166,7 +166,7 @@ struct LockScreenGallery: View {
                     }
                     Spacer(minLength: 6)
                     Text(String(format: "%d:%02d", el / 60, el % 60))
-                        .font(.system(size: 26, weight: .semibold).width(.expanded)).monospacedDigit()
+                        .font(.system(size: 26, weight: .semibold)).monospacedDigit()
                 }
                 GeometryReader { g in
                     let w = g.size.width

@@ -375,7 +375,7 @@ struct MonitorDetailView: View {
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.system(size: 22, weight: .semibold)).fontWidth(.expanded).monospacedDigit()
+            Text(value).font(.system(size: 22, weight: .semibold)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(.system(size: 13)).foregroundStyle(TK.ink2).lineLimit(2)
         }
