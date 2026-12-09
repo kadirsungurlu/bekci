@@ -202,6 +202,9 @@ func (s *Store) UnlinkOIDC(ctx context.Context, userID int64) error {
 type OIDCState struct {
 	State, Nonce, Verifier, Next string
 	ExpiresAt                    int64
+	// Mobil giriş (503): dönüş adresi (yalnız bekci://oidc) ve istemcinin
+	// PKCE benzeri doğrulayıcı özeti (S256, base64url). Web girişinde boş.
+	MobileRedirect, Challenge string
 }
 
 // CreateOIDCState girişi kaydeder (idHash: tarayıcı çerezindeki kimliğin özeti).
@@ -210,8 +213,8 @@ func (s *Store) CreateOIDCState(ctx context.Context, idHash string, st OIDCState
 		if _, err := tx.ExecContext(ctx, "DELETE FROM oidc_states WHERE expires_at <= ?", now); err != nil {
 			return err
 		}
-		_, err := tx.ExecContext(ctx, "INSERT INTO oidc_states (id_hash, state, nonce, verifier, next, expires_at) VALUES (?, ?, ?, ?, ?, ?)",
-			idHash, st.State, st.Nonce, st.Verifier, st.Next, st.ExpiresAt)
+		_, err := tx.ExecContext(ctx, "INSERT INTO oidc_states (id_hash, state, nonce, verifier, next, expires_at, mobile_redirect, challenge) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+			idHash, st.State, st.Nonce, st.Verifier, st.Next, st.ExpiresAt, st.MobileRedirect, st.Challenge)
 		return err
 	})
 }
@@ -221,8 +224,8 @@ func (s *Store) CreateOIDCState(ctx context.Context, idHash string, st OIDCState
 func (s *Store) ConsumeOIDCState(ctx context.Context, idHash string, now int64) (OIDCState, error) {
 	var st OIDCState
 	err := s.tx(ctx, func(tx *Tx) error {
-		err := tx.QueryRowContext(ctx, "SELECT state, nonce, verifier, next, expires_at FROM oidc_states WHERE id_hash = ?", idHash).
-			Scan(&st.State, &st.Nonce, &st.Verifier, &st.Next, &st.ExpiresAt)
+		err := tx.QueryRowContext(ctx, "SELECT state, nonce, verifier, next, expires_at, mobile_redirect, challenge FROM oidc_states WHERE id_hash = ?", idHash).
+			Scan(&st.State, &st.Nonce, &st.Verifier, &st.Next, &st.ExpiresAt, &st.MobileRedirect, &st.Challenge)
 		if errors.Is(err, sql.ErrNoRows) {
 			return ErrNotFound
 		}
@@ -283,6 +286,9 @@ func (s *Store) UsernameTaken(ctx context.Context, username string) (bool, error
 // DeleteExpiredAuthTokens süresi dolmuş sıfırlama ve OIDC kayıtlarını siler (günlük bakım).
 func (s *Store) DeleteExpiredAuthTokens(ctx context.Context, now int64) error {
 	if _, err := s.db.ExecContext(ctx, "DELETE FROM password_resets WHERE expires_at <= ?", now); err != nil {
+		return err
+	}
+	if _, err := s.db.ExecContext(ctx, "DELETE FROM oidc_mobile_codes WHERE expires_at <= ?", now); err != nil {
 		return err
 	}
 	_, err := s.db.ExecContext(ctx, "DELETE FROM oidc_states WHERE expires_at <= ?", now)

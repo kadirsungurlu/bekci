@@ -70,11 +70,17 @@ func (s *Server) mobileInfo(w http.ResponseWriter, r *http.Request) {
 	}
 	oidc := s.oidcPublic(r.Context())
 	pushMode := s.iosPushMode(r.Context())
+	oidcStart, oidcName := "", ""
+	if oidc.Enabled {
+		// 503: uygulama bu yolu ?redirect=bekci://oidc&challenge=... ile tarayıcıda açar.
+		oidcStart, oidcName = "/api/mobile/oidc/start", oidc.Name
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"app": "bekci", "version": s.version, "panel_id": panelID, "push_mode": pushMode,
+		"oidc_start": oidcStart, "oidc_name": oidcName, "local_login": oidc.LocalLogin,
 		"mobile_api": mobileAPIVersion, "min_app_api": mobileMinAppAPI,
 		"features": map[string]bool{
-			"two_factor": true, "oidc": oidc.Enabled, "oidc_mobile": false,
+			"two_factor": true, "oidc": oidc.Enabled, "oidc_mobile": oidc.Enabled,
 			"home": true, "quick_maintenance": true, "push": pushMode != "",
 			"mobile_manage": s.mobileManageSetting(r.Context()), "confirm_sig": true,
 			"home_v2": true, "mobile_more": true,

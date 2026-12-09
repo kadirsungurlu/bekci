@@ -1506,7 +1506,7 @@ paths:
   /api/api-keys/{id}:
     delete: { tags: [auth], summary: Anahtarı iptal et, parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/mobile/info:
-    get: { tags: [mobile], summary: "Mobil uygulama için panel bilgisi (kimliksiz; IP başına dakikada 60)", security: [], responses: { "200": { description: "{app, version, panel_id, push_mode (direct: panel APNs anahtarıyla gönderir, relay: RELAY_URL rölesi, boş: yapılandırılmamış), mobile_api, min_app_api, features{two_factor, oidc, oidc_mobile, home, quick_maintenance, push (iOS bildirimi gönderilebilir), mobile_manage, confirm_sig, home_v2, mobile_more, live_activity}}; live_activity: Canlı Etkinlik belirteçleri (POST /api/mobile/push type activity|activity_start) kabul edilir; mobile_more: GET /api/mobile/more var; home_v2: /api/mobile/home dial, monitors ve problem_monitors[].pings/loc_states alanlarını verir; confirm_sig: panel X-Bekci-Onay cihaz imzasını destekler; mobile_manage: panel genelinde mobil yönetime izin (Ayarlar > Genel)" }, "429": { $ref: "#/components/responses/Error" } } }
+    get: { tags: [mobile], summary: "Mobil uygulama için panel bilgisi (kimliksiz; IP başına dakikada 60)", security: [], responses: { "200": { description: "{app, version, panel_id, push_mode (direct: panel APNs anahtarıyla gönderir, relay: RELAY_URL rölesi, boş: yapılandırılmamış), mobile_api, min_app_api, oidc_start (SSO açıksa \"/api/mobile/oidc/start\", değilse boş), oidc_name, local_login, features{two_factor, oidc, oidc_mobile (SSO açık ve mobil SSO destekleniyor), home, quick_maintenance, push (iOS bildirimi gönderilebilir), mobile_manage, confirm_sig, home_v2, mobile_more, live_activity}}; live_activity: Canlı Etkinlik belirteçleri (POST /api/mobile/push type activity|activity_start) kabul edilir; mobile_more: GET /api/mobile/more var; home_v2: /api/mobile/home dial, monitors ve problem_monitors[].pings/loc_states alanlarını verir; confirm_sig: panel X-Bekci-Onay cihaz imzasını destekler; mobile_manage: panel genelinde mobil yönetime izin (Ayarlar > Genel)" }, "429": { $ref: "#/components/responses/Error" } } }
   /api/mobile/login:
     post:
       tags: [mobile]
@@ -1522,6 +1522,25 @@ paths:
       security: []
       requestBody: { content: { application/json: { schema: { type: object, required: [challenge, code], properties: { challenge: { type: string }, code: { type: string }, device_name: { type: string }, platform: { type: string }, app_version: { type: string }, locale: { type: string }, read_only: { type: boolean }, access: { type: string, enum: [watch, respond, manage] }, confirm_key: { type: string } } } } } }
       responses: { "200": { description: "{token, device, user, role, read_only, version}" }, "401": { $ref: "#/components/responses/Error" }, "429": { $ref: "#/components/responses/Error" } }
+  /api/mobile/oidc/start:
+    get:
+      tags: [mobile]
+      summary: Mobil SSO girişini başlat (sistem tarayıcı oturumunda açılır)
+      description: "Sağlayıcıya 302; dönüş web akışıyla aynı /api/auth/oidc/callback. Başarıda `bekci://oidc?code=<kod>` (60 sn, tek kullanımlık), hatada `bekci://oidc?error=<kod>` (disabled, discovery, challenge, state, provider, exchange, token, nonce, no_account, disabled_account, server, ...) adresine 302. SSO 2FA sormaz (web ile aynı)."
+      security: []
+      parameters:
+        - { name: redirect, in: query, schema: { type: string, enum: ["bekci://oidc"] }, description: "Yalnız bekci://oidc (boş = bekci://oidc); başkası 400 code=redirect, yönlendirme yok" }
+        - { name: challenge, in: query, required: true, schema: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }, description: "base64url(sha256(verifier)), dolgusuz" }
+        - { name: challenge_method, in: query, schema: { type: string, enum: [S256] } }
+      responses: { "302": { description: "Sağlayıcıya ya da bekci://oidc?error=..." }, "400": { $ref: "#/components/responses/Error" }, "429": { $ref: "#/components/responses/Error" } }
+  /api/mobile/oidc/exchange:
+    post:
+      tags: [mobile]
+      summary: SSO kodunu cihaz belirtecine çevir (/api/mobile/login ile aynı yanıt)
+      description: "Kod bir kez kullanılır (doğrulayıcı tutmasa da yanar). X-Uptime: 1 başlığı gerekir. Hata hız sınırı web girişiyle ortak (IP)."
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, required: [code, verifier], properties: { code: { type: string }, verifier: { type: string, minLength: 43, maxLength: 128 }, device_name: { type: string, maxLength: 100 }, platform: { type: string, enum: [ios, android] }, app_version: { type: string }, locale: { type: string }, access: { type: string, enum: [watch, respond, manage] }, confirm_key: { type: string } } } } } }
+      responses: { "200": { description: "{token, device, access, user, role, read_only, version}" }, "400": { description: "code=oidc_code (geçersiz/kullanılmış/süresi dolmuş), oidc_verifier, oidc_disabled; ya da alan hatası" }, "403": { description: "code=account_disabled | password_change_required" }, "429": { $ref: "#/components/responses/Error" } }
   /api/mobile/devices:
     get:
       tags: [mobile]

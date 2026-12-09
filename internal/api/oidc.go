@@ -414,9 +414,20 @@ func (s *Server) oauthConfig(r *http.Request, o OIDCSettings, p *oidc.Provider) 
 
 // oidcStart state/nonce/PKCE üretir, çerezle eşler ve sağlayıcıya yönlendirir.
 func (s *Server) oidcStart(w http.ResponseWriter, r *http.Request) {
+	st := store.OIDCState{}
+	if next := r.URL.Query().Get("next"); strings.HasPrefix(next, "/#/") && len(next) < 200 {
+		st.Next = next
+	}
+	s.oidcBegin(w, r, st, "", s.oidcFail)
+}
+
+// oidcBegin web ve mobil girişin ortak başlangıcı: st'ye state/nonce/PKCE
+// eklenir, çerez kimliği (önek + rastgele) özetiyle saklanır.
+func (s *Server) oidcBegin(w http.ResponseWriter, r *http.Request, st store.OIDCState, cookiePrefix string,
+	fail func(http.ResponseWriter, *http.Request, string, error)) {
 	o, err := s.loadOIDC(r.Context())
 	if err != nil || !o.Enabled {
-		s.oidcFail(w, r, "disabled", err)
+		fail(w, r, "disabled", err)
 		return
 	}
 	if ok, _ := s.limiter.allowKeys(s.now(), "oidc-ip:"+clientIP(r)); !ok {
@@ -425,15 +436,12 @@ func (s *Server) oidcStart(w http.ResponseWriter, r *http.Request) {
 	}
 	p, err := s.oidcProviders.get(r.Context(), o.Issuer)
 	if err != nil {
-		s.oidcFail(w, r, "discovery", err)
+		fail(w, r, "discovery", err)
 		return
 	}
-	id := randomToken(32)
-	st := store.OIDCState{State: randomToken(24), Nonce: randomToken(24), Verifier: oauth2.GenerateVerifier(),
-		ExpiresAt: s.now().Add(oidcStateTTL).Unix()}
-	if next := r.URL.Query().Get("next"); strings.HasPrefix(next, "/#/") && len(next) < 200 {
-		st.Next = next
-	}
+	id := cookiePrefix + randomToken(32)
+	st.State, st.Nonce, st.Verifier = randomToken(24), randomToken(24), oauth2.GenerateVerifier()
+	st.ExpiresAt = s.now().Add(oidcStateTTL).Unix()
 	if err := s.store.CreateOIDCState(r.Context(), hashToken(id), st, s.now().Unix()); err != nil {
 		s.dbError(w, err)
 		return
@@ -455,54 +463,59 @@ type oidcClaims struct {
 func (s *Server) oidcCallback(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	now := s.now()
-	o, err := s.loadOIDC(ctx)
-	if err != nil || !o.Enabled {
-		s.oidcFail(w, r, "disabled", err)
-		return
-	}
 	c, err := r.Cookie(oidcCookie)
 	if err != nil || c.Value == "" {
 		s.oidcFail(w, r, "state", nil)
 		return
 	}
+	// Mobil çerez (önek "m."): hatalar giriş ekranı yerine bekci://oidc?error=... olur.
+	fail := s.oidcFail
+	if strings.HasPrefix(c.Value, oidcMobileCookiePrefix) {
+		fail = s.oidcMobileFail
+	}
+	o, err := s.loadOIDC(ctx)
+	if err != nil || !o.Enabled {
+		fail(w, r, "disabled", err)
+		return
+	}
 	st, err := s.store.ConsumeOIDCState(ctx, hashToken(c.Value), now.Unix())
 	if err != nil {
-		s.oidcFail(w, r, "state", nil)
+		fail(w, r, "state", nil)
 		return
 	}
 	q := r.URL.Query()
 	if subtle.ConstantTimeCompare([]byte(q.Get("state")), []byte(st.State)) != 1 {
-		s.oidcFail(w, r, "state", nil)
+		fail(w, r, "state", nil)
 		return
 	}
 	if e := q.Get("error"); e != "" {
-		s.oidcFail(w, r, "provider", errors.New(e+": "+q.Get("error_description")))
+		fail(w, r, "provider", errors.New(e+": "+q.Get("error_description")))
 		return
 	}
 	p, err := s.oidcProviders.get(ctx, o.Issuer)
 	if err != nil {
-		s.oidcFail(w, r, "discovery", err)
+		fail(w, r, "discovery", err)
 		return
 	}
 	xctx, cancel := context.WithTimeout(ctx, oidcHTTPTimeout)
 	defer cancel()
 	tok, err := s.oauthConfig(r, o, p).Exchange(xctx, q.Get("code"), oauth2.VerifierOption(st.Verifier))
 	if err != nil {
-		s.oidcFail(w, r, "exchange", err)
+		fail(w, r, "exchange", err)
 		return
 	}
 	raw, _ := tok.Extra("id_token").(string)
 	if raw == "" {
-		s.oidcFail(w, r, "token", errors.New("id_token yok"))
+		fail(w, r, "token", errors.New("id_token yok"))
 		return
 	}
 	idt, err := p.Verifier(&oidc.Config{ClientID: o.ClientID}).Verify(xctx, raw)
 	if err != nil {
-		s.oidcFail(w, r, "token", err)
+		fail(w, r, "token", err)
 		return
 	}
 	if subtle.ConstantTimeCompare([]byte(idt.Nonce), []byte(st.Nonce)) != 1 {
-		s.oidcFail(w, r, "nonce", nil)
+		fail(w, r, "nonce", nil)
 		return
 	}
 	var claims oidcClaims
@@ -543,16 +556,16 @@ func (s *Server) oidcCallback(w http.ResponseWriter, r *http.Request) {
 	}
 	u, err := s.oidcResolveUser(ctx, o, idt.Issuer, idt.Subject, claims, role, now)
 	if err != nil {
-		var fail *oidcError
-		if errors.As(err, &fail) {
-			s.oidcFail(w, r, fail.code, fail.err)
+		var oe *oidcError
+		if errors.As(err, &oe) {
+			fail(w, r, oe.code, oe.err)
 			return
 		}
 		s.dbError(w, err)
 		return
 	}
 	if u.Disabled {
-		s.oidcFail(w, r, "disabled_account", nil)
+		fail(w, r, "disabled_account", nil)
 		return
 	}
 	if u.MustChangePassword {
@@ -560,6 +573,10 @@ func (s *Server) oidcCallback(w http.ResponseWriter, r *http.Request) {
 		if err := s.store.ClearMustChangePassword(ctx, u.ID); err == nil {
 			u.MustChangePassword = false
 		}
+	}
+	if st.MobileRedirect != "" {
+		s.oidcMobileFinish(w, r, u, st, idt.Issuer, idt.Subject)
+		return
 	}
 	clearOIDCCookie(w, r)
 	if err := s.startSessionVia(w, r, u, store.SessionViaOIDC); err != nil {
