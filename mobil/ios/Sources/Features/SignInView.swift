@@ -80,7 +80,7 @@ struct SignInView: View {
                 } else {
                     Button(L("signin.sso")) { ssoLogin() }
                         .buttonStyle(ActionButtonStyle(prominent: false))
-                        .disabled(busy || address.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .disabled(busy)
                     Button(L("signin.demo")) { state.startDemo() }
                         .buttonStyle(ActionButtonStyle(prominent: false))
                     Text(L("signin.demoHint")).font(.footnote).foregroundStyle(.secondary)
@@ -164,6 +164,10 @@ struct SignInView: View {
     /// SSO: panelin OIDC sağlayıcısında tarayıcıyla giriş, dönüşte tek kullanımlık kod ile cihaz anahtarı.
     private func ssoLogin() {
         error = nil
+        // Adres boşken düğme soluk (devre dışı) değil: koyu temada okunmuyordu. Basınca adrese yönlendir.
+        if address.trimmingCharacters(in: .whitespaces).isEmpty {
+            error = L("err.address"); focus = .address; return
+        }
         busy = true
         Task {
             defer { busy = false }
