@@ -34,7 +34,7 @@ Bildirimleri yalnızca siz açarsanız ve panel yöneticiniz iOS bildirimlerini 
 - **Doğrudan:** Panel kendi Apple anahtarıyla Apple'a gönderir. Bu durumda Bekci altyapısı hiç devreye girmez.
 - **Röle:** Panel bildirimi push.bekci.app adresindeki röleye gönderir, röle de Apple'a iletir. Röle yalnızca iletim için şunları alır: panel kimliği (rastgele bir değer), cihaz belirteci ve bildirim metni (ör. izleyici adı ve durum).
 
-Röle bildirim metnini ve panel adresini saklamaz, günlüğe yazmaz. Kısa süreli işletim günlüğünde yalnızca zaman, panel kimliğinin ilk 8 karakteri, belirtecin son 6 karakteri ve gönderim sonucu bulunur. Kalıcı olarak yalnızca panel kimliği, panel anahtarının özeti ve sayaçlar tutulur (kötüye kullanımı sınırlamak için).
+Röle bildirim metnini ve panel adresini saklamaz, günlüğe yazmaz. İşletim günlüğünde yalnızca zaman, panel kimliğinin ilk 8 karakteri, belirtecin son 6 karakteri ve gönderim sonucu bulunur; bu günlük en çok 14 gün saklanır, sonra kendiliğinden silinir. Kalıcı olarak yalnızca panel kimliği, panel anahtarının özeti ve sayaçlar tutulur (kötüye kullanımı sınırlamak için).
 
 Bildirimleri istediğiniz an iOS Ayarlar > Bildirimler > Bekci bölümünden kapatabilirsiniz; cihazı panelden kaldırdığınızda belirteç de silinir.
 

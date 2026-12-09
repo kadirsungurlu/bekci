@@ -34,7 +34,7 @@ You only receive notifications if you turn them on and your panel administrator 
 - **Direct:** the panel sends to Apple with its own Apple key. Bekci infrastructure is not involved at all.
 - **Relay:** the panel sends the notification to the relay at push.bekci.app, which forwards it to Apple. For delivery only, the relay receives: the panel ID (a random value), the device token and the notification text (for example the monitor name and state).
 
-The relay does not store or log the notification text or the panel address. Its short-lived operational log contains only the time, the first 8 characters of the panel ID, the last 6 characters of the token and the delivery result. Only the panel ID, a hash of the panel key and counters are kept permanently (to limit abuse).
+The relay does not store or log the notification text or the panel address. Its operational log contains only the time, the first 8 characters of the panel ID, the last 6 characters of the token and the delivery result; this log is kept for at most 14 days and then deleted automatically. Only the panel ID, a hash of the panel key and counters are kept permanently (to limit abuse).
 
 You can turn notifications off at any time in iOS Settings > Notifications > Bekci; removing the device from the panel deletes the token as well.
 
