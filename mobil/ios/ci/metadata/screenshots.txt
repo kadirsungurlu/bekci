@@ -1,0 +1,21 @@
+# ASC'ye yüklenecek ekran görüntüleri (sırayla). Kaynak: ios-screenshots iş akışının
+# ios-screenshots-<aygit> eseri, dosya adı <ad>-<dil>-acik-<aygit>.png.
+# Aygıtlar: iphone69 = iPhone 6.9" (1320x2868, zorunlu), ipad13 = iPad 13" (2064x2752, zorunlu).
+# <dil> yerine tr ya da en yazılır (ASC yerelleştirmesi tr ve en-US).
+#
+# iphone69 (7 görüntü, dil başına)
+01-durum-sorun-<dil>-acik-iphone69.png
+02-olaylar-<dil>-acik-iphone69.png
+03-olay-ayrinti-<dil>-acik-iphone69.png
+04-sunucular-<dil>-acik-iphone69.png
+14-sunucu-ayrinti-<dil>-acik-iphone69.png
+07-izleyiciler-<dil>-acik-iphone69.png
+11-onay-<dil>-acik-iphone69.png
+#
+# ipad13 (6 görüntü, dil başına; testIPadTr/testIPadEn)
+01-durum-sorun-<dil>-acik-ipad13.png
+02-olaylar-<dil>-acik-ipad13.png
+03-olay-ayrinti-<dil>-acik-ipad13.png
+04-sunucular-<dil>-acik-ipad13.png
+06-durum-sorunsuz-<dil>-acik-ipad13.png
+07-izleyiciler-<dil>-acik-ipad13.png

@@ -1,0 +1,1 @@
+izleme,uptime,sunucu,kesinti,ping,ssl,durum sayfası,sistem,bildirim,ağ,web sitesi,monitör,devops

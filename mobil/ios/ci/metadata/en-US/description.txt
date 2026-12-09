@@ -1,0 +1,29 @@
+Bekci is an open source monitoring panel that runs on your own server. This app puts your Bekci panel in your pocket: when websites, APIs, servers or services misbehave, you are the first to know and you handle the incident from your phone.
+
+The app connects only to the panel address you enter. No sign-up, no ads, no analytics or tracking. Your data stays on your own panel.
+
+STATUS AT A GLANCE
+- Uptime for the last 24 hours and 30 days, open incidents and failing monitors on one screen.
+- See which locations cannot reach a service, response times and the outage timeline.
+- Follow the status without opening the app with Home Screen widgets and Live Activities.
+
+HANDLE INCIDENTS
+- Get outage and warning notifications instantly; acknowledge or snooze for an hour right from the notification.
+- Incident details with a timeline, affected locations and updates.
+- Start, pause or end planned maintenance; no needless alerts while it runs.
+
+MONITORS AND SERVERS
+- List, search and filter monitors for HTTP, TCP, DNS, ping, SSL certificates and more.
+- Add, edit and pause monitors; run bulk actions.
+- CPU, memory, disk and network metrics from the server agent; disk-full forecasts, security updates and certificates.
+
+SECURE ACCESS
+- A separate access level per device: watch only, respond, or manage.
+- Dangerous actions such as deleting are signed with Face ID; the key never leaves the Secure Enclave.
+- Two-factor authentication is supported. Optionally lock the app with Face ID on every launch.
+- Remove a device from the panel at any time.
+
+SAMPLE PANEL
+No Bekci panel yet? Tap "Try the sample panel" on the sign-in screen to explore the app with sample data. To set up your own panel: bekci.app
+
+The Bekci panel installs with Docker in a few minutes and is open source under AGPL-3.0. The app requires panel version 1.10 or later.

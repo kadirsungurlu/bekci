@@ -1,0 +1,1 @@
+Bekci iOS uygulamasının ilk sürümü: durum özeti, izleyiciler, olaylar, sunucular, bakım, bildirimler ve ana ekran araç takımları.

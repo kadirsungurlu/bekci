@@ -1,0 +1,20 @@
+REVIEW NOTES (EN)
+
+Bekci is a client for a self-hosted monitoring panel. There is no central Bekci account or server: users enter the address of their own panel. No demo account is needed.
+
+To review the app without a panel:
+1. Launch the app. The sign-in screen appears.
+2. Tap "Try the sample panel" (Turkish UI: "Örnek paneli dene") below the sign-in form.
+3. The app opens with generated sample data (monitors, incidents, servers, maintenance). Nothing is sent to any server in this mode.
+4. To leave the sample panel: More > Account > "Leave sample panel".
+
+Notes:
+- Push notifications and Face ID confirmation need a real panel; the sample panel shows the same screens with sample data.
+- Account deletion: accounts live on the user's own panel, so More > Account > "Delete account" explains that the panel administrator deletes accounts and links to the panel. "Remove this device from the panel" revokes the device immediately.
+- Privacy policy: https://bekci.app/en/privacy/  Support: https://bekci.app/en/support/
+
+INCELEME NOTLARI (TR)
+
+Bekci, kendi sunucusunda çalışan bir izleme panelinin istemcisidir. Merkezi bir Bekci hesabı yoktur; kullanıcı kendi panelinin adresini girer. Demo hesabı gerekmez.
+
+Panel olmadan incelemek için: uygulamayı açın, giriş ekranında "Örnek paneli dene" düğmesine dokunun. Uygulama örnek verilerle açılır ve hiçbir sunucuya bağlanmaz. Çıkmak için: Daha fazla > Hesap > "Örnek panelden çık".

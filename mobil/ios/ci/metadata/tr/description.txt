@@ -1,0 +1,29 @@
+Bekci, kendi sunucunda çalışan açık kaynak izleme panelidir. Bu uygulama Bekci panelini cebine taşır: web siteleri, API'ler, sunucular ve servisler sorun çıkardığında ilk sen bilirsin, olayı telefondan yönetirsin.
+
+Uygulama yalnızca senin girdiğin panel adresine bağlanır. Hesap açmak yok, reklam yok, analitik ve izleme yok. Verilerin kendi panelinde kalır.
+
+DURUM BİR BAKIŞTA
+- Son 24 saat ve 30 günün çalışma oranı, açık olaylar ve sorunlu izleyiciler tek ekranda.
+- Hangi konumdan erişilemediğini, yanıt sürelerini ve kesinti çizelgesini gör.
+- Ana ekran araç takımları ve Canlı Etkinlikler ile uygulamayı açmadan durumu takip et.
+
+OLAYLARI YÖNET
+- Kesinti ve uyarı bildirimlerini anında al; bildirimden onayla ya da bir saat ertele.
+- Olay ayrıntısında zaman çizelgesi, etkilenen konumlar ve güncellemeler.
+- Planlı bakım başlat, duraklat ya da bitir; bakım süresince gereksiz uyarı gelmez.
+
+İZLEYİCİLER VE SUNUCULAR
+- HTTP, TCP, DNS, ping, SSL sertifikası ve daha fazlası için izleyicileri listele, ara, süz.
+- İzleyici ekle, düzenle, duraklat; toplu işlem yap.
+- Sunucu ajanından gelen CPU, bellek, disk ve ağ ölçümleri; disk dolma tahmini, güvenlik güncellemeleri ve sertifikalar.
+
+GÜVENLİ ERİŞİM
+- Her cihaz için ayrı erişim düzeyi: yalnız izle, müdahale et ya da yönet.
+- Silme gibi tehlikeli işlemler Face ID ile imzalanır; anahtar Secure Enclave'den çıkmaz.
+- İki adımlı doğrulama desteklenir. İstersen uygulama kilidi ile her açılışta Face ID sor.
+- Cihazı istediğin an panelden kaldır.
+
+ÖRNEK PANEL
+Henüz bir Bekci panelin yok mu? Giriş ekranındaki "Örnek paneli dene" ile uygulamayı örnek verilerle gez. Kendi panelini kurmak için: bekci.app
+
+Bekci paneli Docker ile birkaç dakikada kurulur ve AGPL-3.0 lisanslı açık kaynaktır. Uygulamayı kullanmak için panel sürümü 1.10 ya da üstü gerekir.
