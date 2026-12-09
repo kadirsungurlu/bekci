@@ -156,6 +156,12 @@ html.docs-page {
     gap: 0 48px;
   }
 }
+/* Tek sayfa (gizlilik, destek): kenar menüsü ve sağ içindekiler yok. */
+.docs.docs-solo {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
+  margin-inline: auto;
+}
 .docs-main {
   min-width: 0;
   padding: 28px 0 72px;

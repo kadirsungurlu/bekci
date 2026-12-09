@@ -81,7 +81,7 @@ const T = {
     titleSuffix: 'Bekci belgeleri', ogImage: '/og.png', searchIndex: '/assets/docs-search-tr.json',
     callout: { NOTE: 'Not', TIP: 'İpucu', IMPORTANT: 'Önemli', WARNING: 'Uyarı', CAUTION: 'Dikkat', CHECK: 'Ne görmelisiniz?' },
     nav: [['/#ozellikler', 'Özellikler'], ['/#ekranlar', 'Ekranlar'], ['/#neden', 'Karşılaştırma'], ['/#kurulum', 'Kurulum'], ['/#sss', 'SSS']],
-    footer: [['/docs/', 'Belgeler'], ['https://hub.docker.com/r/kadirsungurlu/bekci', 'Docker Hub'], [GITHUB, 'GitHub'], [GITHUB + '/blob/main/LICENSE', 'Lisans: AGPL-3.0']],
+    footer: [['/docs/', 'Belgeler'], ['/gizlilik/', 'Gizlilik'], ['/destek/', 'Destek'], ['https://hub.docker.com/r/kadirsungurlu/bekci', 'Docker Hub'], [GITHUB, 'GitHub'], [GITHUB + '/blob/main/LICENSE', 'Lisans: AGPL-3.0']],
     contact: 'İletişim: GitHub', copyright: '© 2026 Bekci · Türkiye’de geliştirildi.',
   },
   en: {
@@ -94,7 +94,7 @@ const T = {
     titleSuffix: 'Bekci docs', ogImage: '/og-en.png', searchIndex: '/assets/docs-search-en.json',
     callout: { NOTE: 'Note', TIP: 'Tip', IMPORTANT: 'Important', WARNING: 'Warning', CAUTION: 'Caution', CHECK: 'What you should see' },
     nav: [['/en/#features', 'Features'], ['/en/#screenshots', 'Screenshots'], ['/en/#compare', 'Compare'], ['/en/#install', 'Install'], ['/en/#faq', 'FAQ']],
-    footer: [['/en/docs/', 'Docs'], ['https://hub.docker.com/r/kadirsungurlu/bekci', 'Docker Hub'], [GITHUB, 'GitHub'], [GITHUB + '/blob/main/LICENSE', 'License: AGPL-3.0']],
+    footer: [['/en/docs/', 'Docs'], ['/en/privacy/', 'Privacy'], ['/en/support/', 'Support'], ['https://hub.docker.com/r/kadirsungurlu/bekci', 'Docker Hub'], [GITHUB, 'GitHub'], [GITHUB + '/blob/main/LICENSE', 'License: AGPL-3.0']],
     contact: 'Contact: GitHub', copyright: '© 2026 Bekci · Made in Türkiye.',
   },
 };
@@ -408,15 +408,24 @@ function renderPage(page) {
 
 // ---------------------------------------------------------------- sayfalar
 
-function loadPages(lang) {
-  const dir = path.join(SRC, lang);
+// Tek sayfalar (gizlilik, destek): docs-src/sayfa/{tr,en}/*.md, ön bilgide
+// path: /gizlilik/ gibi tam adres. Belge menüsünde, arama dizininde ve
+// önceki/sonraki gezintisinde yer almazlar; düzen kenar menüsüzdür.
+function loadPages(lang, sub) {
+  const dir = sub ? path.join(SRC, sub, lang) : path.join(SRC, lang);
+  if (sub && !fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir)
     .filter((f) => f.endsWith('.md'))
     .map((f) => {
       const { meta, body } = parseFrontMatter(fs.readFileSync(path.join(dir, f), 'utf8'), `${lang}/${f}`);
       const base = lang === 'tr' ? '/docs/' : '/en/docs/';
-      return { ...meta, lang, file: `${lang}/${f}`, body, url: base + (meta.slug ? meta.slug + '/' : '') };
+      const file = sub ? `${sub}/${lang}/${f}` : `${lang}/${f}`;
+      if (sub) {
+        if (!/^\/[a-z0-9/-]+\/$/.test(meta.path || '')) fail(`${file}: ön bilgide "path" (/ad/ biçiminde) eksik`);
+        return { ...meta, lang, file, body, url: meta.path, solo: true };
+      }
+      return { ...meta, lang, file, body, url: base + (meta.slug ? meta.slug + '/' : '') };
     })
     .sort((a, b) => a.order - b.order);
 }
@@ -424,7 +433,9 @@ function loadPages(lang) {
 function header(page) {
   const t = T[page.lang];
   const navItems = t.nav.map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('\n        ');
-  const docsItem = `<li><a href="${t.docsHome}" class="active" aria-current="true">${t.docs}</a></li>`;
+  const docsItem = page.solo
+    ? `<li><a href="${t.docsHome}">${t.docs}</a></li>`
+    : `<li><a href="${t.docsHome}" class="active" aria-current="true">${t.docs}</a></li>`;
   return `<header class="site-header">
   <div class="wrap wrap-docs">
     <a class="brand" href="${t.home}" aria-label="${t.homeAria}">
@@ -537,7 +548,7 @@ function layout(page, pages) {
   const i = pages.indexOf(page);
   const prev = pages[i - 1];
   const next = pages[i + 1];
-  const title = `${page.title} — ${t.titleSuffix}`;
+  const title = `${page.title} — ${page.solo ? 'Bekci' : t.titleSuffix}`;
   const trUrl = page.lang === 'tr' ? page.url : page.pair.url;
   const enUrl = page.lang === 'en' ? page.url : page.pair.url;
   const crumbs = [`<li><a href="${t.docsHome}">${t.docs}</a></li>`];
@@ -566,7 +577,7 @@ function layout(page, pages) {
 <meta property="og:site_name" content="Bekci">
 <meta property="og:locale" content="${t.locale}">
 <meta property="og:url" content="${ORIGIN}${page.url}">
-<meta property="og:title" content="${esc(page.title)} — ${t.titleSuffix}">
+<meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(page.description)}">
 <meta property="og:image" content="${ORIGIN}${t.ogImage}">
 <meta name="twitter:card" content="summary_large_image">
@@ -579,26 +590,26 @@ function layout(page, pages) {
 <body>
 <a class="skip" href="#icerik">${t.skip}</a>
 ${header(page)}
-<div class="docs-bar">
+${page.solo ? '' : `<div class="docs-bar">
   <button class="docs-bar-btn" type="button" aria-expanded="false" aria-controls="belge-menu">${ICON.menu}<span>${t.menuShort}</span></button>
   <span class="docs-bar-where">${esc(page.section)}<span aria-hidden="true"> › </span>${esc(page.nav || page.title)}</span>
 </div>
 <div class="docs-shade" hidden></div>
-<div class="docs wrap-docs">
-${sidebar(page, pages)}
+`}<div class="docs wrap-docs${page.solo ? ' docs-solo' : ''}">
+${page.solo ? '' : sidebar(page, pages)}
 <main id="icerik" class="docs-main">
 <article class="doc">
-<nav class="crumbs" aria-label="${t.breadcrumb}"><ol>${crumbs.join('')}</ol></nav>
+${page.solo ? '' : `<nav class="crumbs" aria-label="${t.breadcrumb}"><ol>${crumbs.join('')}</ol></nav>`}
 <h1>${esc(page.title)}</h1>
 <p class="doc-lead">${esc(page.description)}</p>
 ${tocHtml(page, 'inline')}
 <div class="doc-body">
 ${page.html}</div>
 <div class="doc-feedback">${ICON.github}<p>${t.feedback} <a href="${GITHUB}/issues" rel="noopener">${t.feedbackLink}</a></p></div>
-<nav class="pn-nav" aria-label="${t.prev} / ${t.next}">${pn}</nav>
+${page.solo ? '' : `<nav class="pn-nav" aria-label="${t.prev} / ${t.next}">${pn}</nav>`}
 </article>
 </main>
-${tocHtml(page, 'side')}
+${page.solo ? '' : tocHtml(page, 'side')}
 </div>
 ${footer(page)}
 <div id="duyuru" class="sr-only" aria-live="polite"></div>
@@ -667,6 +678,7 @@ function write(file, content) {
 }
 
 const langs = { tr: loadPages('tr'), en: loadPages('en') };
+const solo = { tr: loadPages('tr', 'sayfa'), en: loadPages('en', 'sayfa') };
 for (const lang of ['tr', 'en']) {
   const other = lang === 'tr' ? 'en' : 'tr';
   for (const p of langs[lang]) {
@@ -674,8 +686,13 @@ for (const lang of ['tr', 'en']) {
     if (!p.pair) fail(`${p.file}: "${p.id}" için ${other} eşi yok`);
     p.siblings = langs[lang];
   }
+  for (const p of solo[lang]) {
+    p.pair = solo[other].find((q) => q.id === p.id);
+    if (!p.pair) fail(`${p.file}: "${p.id}" için ${other} eşi yok`);
+    p.siblings = [p];
+  }
   const urls = new Set();
-  for (const p of langs[lang]) {
+  for (const p of [...langs[lang], ...solo[lang]]) {
     if (urls.has(p.url)) fail(`${p.file}: yinelenen adres ${p.url}`);
     urls.add(p.url);
   }
@@ -684,10 +701,10 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-for (const p of [...langs.tr, ...langs.en]) renderPage(p);
+for (const p of [...langs.tr, ...langs.en, ...solo.tr, ...solo.en]) renderPage(p);
 
 const anchorsOf = (file) => new Set([...fs.readFileSync(path.join(SITE, file), 'utf8').matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
-checkLinks([...langs.tr, ...langs.en], { anchors: { '/': anchorsOf('index.html'), '/en/': anchorsOf('en/index.html') } });
+checkLinks([...langs.tr, ...langs.en, ...solo.tr, ...solo.en], { anchors: { '/': anchorsOf('index.html'), '/en/': anchorsOf('en/index.html') } });
 
 if (errors.length) {
   console.error(errors.join('\n'));
@@ -698,11 +715,12 @@ if (errors.length) {
 fs.rmSync(OUT, { recursive: true, force: true });
 for (const lang of ['tr', 'en']) {
   for (const p of langs[lang]) write(path.join(OUT, p.url, 'index.html'), layout(p, langs[lang]));
+  for (const p of solo[lang]) write(path.join(OUT, p.url, 'index.html'), layout(p, [p]));
   write(path.join(OUT, T[lang].searchIndex), JSON.stringify(searchIndex(langs[lang])));
 }
 
 // Site haritası: ana sayfalar + belge çiftleri (hreflang ile).
-const pairs = [['/', '/en/'], ...langs.tr.map((p) => [p.url, p.pair.url])];
+const pairs = [['/', '/en/'], ...[...langs.tr, ...solo.tr].map((p) => [p.url, p.pair.url])];
 const urlEntry = (loc, tr, en) => `  <url>
     <loc>${ORIGIN}${loc}</loc>
     <xhtml:link rel="alternate" hreflang="tr" href="${ORIGIN}${tr}"/>
@@ -718,4 +736,4 @@ ${pairs.flatMap(([tr, en]) => [urlEntry(tr, tr, en), urlEntry(en, tr, en)]).join
 `,
 );
 
-console.log(`belgeler: ${langs.tr.length} TR + ${langs.en.length} EN sayfa → ${OUT}`);
+console.log(`belgeler: ${langs.tr.length} TR + ${langs.en.length} EN sayfa, ${solo.tr.length + solo.en.length} tek sayfa → ${OUT}`);
