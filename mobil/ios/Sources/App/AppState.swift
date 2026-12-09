@@ -110,7 +110,7 @@ final class AppState {
                 }
                 SharedStore.account = SharedStore.Account(address: acc.address, demo: false)
                 account = acc
-                api = BekciClient(baseURL: url, token: token)
+                MaintTime.demoLocal = false; api = BekciClient(baseURL: url, token: token)
                 phase = .signedIn
                 Task { await PushManager.shared.refreshIfAuthorized() }
                 await refresh()
@@ -125,7 +125,7 @@ final class AppState {
         guard account?.demo == true, scenario != demoScenario else { return }
         UserDefaults.standard.set(scenario.rawValue, forKey: "BekciDemoScenario")
         demoScenario = scenario
-        api = DemoAPI(scenario: scenario)
+        MaintTime.demoLocal = true; api = DemoAPI(scenario: scenario)
         Task { await refresh() }
     }
 
@@ -136,7 +136,7 @@ final class AppState {
                           access: "manage")
         account = acc
         SharedStore.account = SharedStore.Account(address: "demo", demo: true)
-        api = DemoAPI(scenario: scenario)
+        MaintTime.demoLocal = true; api = DemoAPI(scenario: scenario)
         phase = .signedIn
         Task { await refresh() }
         if ProcessInfo.processInfo.arguments.contains("-BekciEditDemo") {
@@ -147,7 +147,10 @@ final class AppState {
         }
         if ProcessInfo.processInfo.arguments.contains("-BekciConfirmDemo") {
             Task {
+                // Taslak: onay, izleyici düzenleme formunun üstünde açılır.
                 try? await Task.sleep(for: .seconds(1.5))
+                editingDemo = true
+                try? await Task.sleep(for: .seconds(2))
                 confirming = .monitorDeleteSample(name: L("demo.confirmMonitor"))
             }
         }
@@ -166,7 +169,7 @@ final class AppState {
         SharedStore.account = SharedStore.Account(address: acc.address, demo: false)
         persist(acc)
         account = acc
-        api = BekciClient(baseURL: address, token: result.token)
+        MaintTime.demoLocal = false; api = BekciClient(baseURL: address, token: result.token)
         sessionNotice = nil
         reset()
         features = info.features ?? PanelInfo.Features()

@@ -31,6 +31,8 @@ struct MaintenanceFormView: View {
 
     private static let presets = [30, 60, 120]
     private static let custom = -1
+    /// Taslak: "30 dk · 1 saat · 2 saat".
+    private static func presetLabel(_ m: Int) -> String { m % 60 == 0 ? L("maint.hoursFull", m / 60) : Fmt.duration(m * 60) }
 
     private var mapi: MaintenanceAPI? { state.api as? MaintenanceAPI }
     private var tz: TimeZone { existing?.tz ?? MaintTime.zone(nil) }
@@ -146,7 +148,7 @@ struct MaintenanceFormView: View {
                     .tint(Theme.ink)
             }
             VStack(alignment: .leading, spacing: 10) {
-                TKSegmented(items: Self.presets.map { ($0, Fmt.duration($0 * 60)) } + [(Self.custom, L("maint.custom"))],
+                TKSegmented(items: Self.presets.map { ($0, Self.presetLabel($0)) } + [(Self.custom, L("maint.custom"))],
                             selection: $preset)
                     .accessibilityLabel(L("maint.duration"))
                 if preset == Self.custom {
@@ -218,7 +220,11 @@ struct MaintenanceFormView: View {
         let now = state.now
         let blocks = [TimeStrip.Block(start: startUnix, end: startUnix + minutes * 60, ongoing: true)]
             + otherBlocks.map { TimeStrip.Block(start: $0.start, end: $0.end, ongoing: false) }
-        let text = conflict.map { L("maint.conflict", $0) } ?? L("maint.noConflict")
+        let base = conflict.map { L("maint.conflict", $0) } ?? L("maint.noConflict")
+        // Taslak: "Koyu blok bu bakım. Açık bloklar zaten planlı olanlar: 03:00 Coolify yedeği, ... Çakışma yok."
+        let planned = otherBlocks.filter { $0.end > now && $0.start < now + 86400 }.sorted { $0.start < $1.start }
+            .map { MaintTime.time($0.start, tz: tz) + " " + $0.title }
+        let text = planned.isEmpty ? base : L("maint.stripNote", planned.joined(separator: ", ")) + " " + base + "."
         return VStack(alignment: .leading, spacing: 6) {
             TKStrip(blocks: blocks, now: now, height: 16, mainColor: Theme.maintenance,
                     labels: stripLabels(blocks, now: now),
@@ -290,6 +296,19 @@ struct MaintenanceFormView: View {
         }
         if state.servers.isEmpty, let s = try? await state.api?.servers() { state.servers = s }
         if state.monitors.isEmpty, state.home?.monitors?.isEmpty != false, let ms = try? await state.api?.monitors() { state.monitors = ms }
+        if existing == nil, state.api is DemoAPI { demoPrefill() }
+    }
+
+    /// Örnek panel: taslaktaki doldurulmuş form (CP Server + iki izleyici, bu gece 23:00, duyuru açık).
+    private func demoPrefill() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = tz
+        let day = Date(timeIntervalSince1970: TimeInterval(state.now))
+        if let d = cal.date(bySettingHour: 23, minute: 0, second: 0, of: day) { start = d; weekdays = [weekday(Int(d.timeIntervalSince1970))] }
+        let cat = MaintTarget.catalog(state)
+        serverIds = cat.servers.filter { $0.name == "CP Server" }.map(\.id)
+        monitorIds = ["cp.serversystem.com.tr", "IMAP SYNC"].compactMap { n in cat.monitors.first { $0.name == n }?.id }
+        announce = true
+        announceText = L("maint.demoNote")
     }
 
     private func save() {

@@ -73,8 +73,10 @@ struct MainTabs: View {
         .tint(Theme.ink)
         .toggleStyle(SwitchToggleStyle(tint: Theme.toggleOn))
         .onOpenURL { _ = state.open(url: $0) }
-        .sheet(item: $s.confirming) { r in ConfirmSheet(request: r) }
-        .sheet(isPresented: $s.editingDemo) { MonitorEditView(monitorId: 7) }
+        // Onay: sistem sayfası değil şeffaf tam ekran kaplama (taslak: kartlar karartılmış ekranın üstünde, cam katman yok).
+        // Örnek düzenleme formu açıkken onayı form sunar (bir sayfanın üstüne ikinci sayfa ancak oradan açılır).
+        .fullScreenCover(item: s.editingDemo ? .constant(nil) : $s.confirming) { r in ConfirmSheet(request: r) }
+        .sheet(isPresented: $s.editingDemo) { MonitorEditView(monitorId: 3) }
         .alert(L("err.manageOff"), isPresented: $s.manageOffNotice) {
             Button(L("device.enable")) { state.tab = .more; state.showDevice = true }
             Button(L("common.cancel"), role: .cancel) {}

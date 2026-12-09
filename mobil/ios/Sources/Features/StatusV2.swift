@@ -281,7 +281,8 @@ struct StatusV2: View {
         }
         var marks = [PingChart.Mark(index: 0, text: Fmt.time(start - k * 60))]
         // Ortadaki etiket kenarlara çok yakınsa sığmaz.
-        if k > n / 5, k < n - n / 5 { marks.append(PingChart.Mark(index: k, text: Fmt.time(start))) }
+        // Taslak: 30 noktada 24. noktadaki kesinti anı ("14:31") "şimdi" etiketinin yanında gösterilir.
+        if k > n / 5, k < n - max(4, n / 6) { marks.append(PingChart.Mark(index: k, text: Fmt.time(start))) }
         marks.append(PingChart.Mark(index: n - 1, text: L("chart.now")))
         return marks
     }
@@ -360,7 +361,8 @@ struct StatusV2: View {
                 StatusMark(tone: offline ? .down : .degraded)
                 Text(s.name).font(.body.weight(.semibold)).lineLimit(2)
                 Spacer(minLength: 8)
-                Text(value).font(.subheadline.monospacedDigit()).foregroundStyle(offline ? Theme.down : Theme.ink2)
+                // Taslak: "Disk %91" 15 pt yarı kalın.
+                Text(value).font(.system(size: 15, weight: .semibold).monospacedDigit()).foregroundStyle(offline ? Theme.down : Theme.ink2)
                     .multilineTextAlignment(.trailing)
             }
             if !offline, let d = detail, let v = d.value, (d.unit ?? "%") == "%" {

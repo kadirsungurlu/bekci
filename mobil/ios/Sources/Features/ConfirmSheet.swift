@@ -100,6 +100,7 @@ struct ConfirmSheet: View {
     @State private var password = ""
 
     var body: some View {
+        GeometryReader { geo in
         ScrollView {
             VStack(spacing: 8) {
                 card
@@ -119,10 +120,18 @@ struct ConfirmSheet: View {
             }
             .padding(.horizontal, 8)
             .padding(.top, 16)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .bottom)
         }
         .defaultScrollAnchor(.bottom)
         .scrollBounceBehavior(.basedOnSize)
-        .presentationDetents([.medium, .large])
+        }
+        // Taslak: arka ekran karartılır, kartlar doğrudan üstünde (sistem sayfasının cam katmanı yok).
+        .background {
+            Color.black.opacity(0.32).ignoresSafeArea()
+                .onTapGesture { if !busy { dismiss() } }
+                .accessibilityHidden(true)
+        }
         .presentationBackground(.clear)
         .presentationDragIndicator(.hidden)
         .interactiveDismissDisabled(busy)

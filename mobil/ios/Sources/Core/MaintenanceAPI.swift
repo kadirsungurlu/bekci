@@ -155,11 +155,13 @@ extension DemoAPI: MaintenanceAPI {
                             status: "active", nextStart: n - 40 * 60, nextEnd: n + 20 * 60)
         a.weekdays = []
         var b = a
-        b.id = 2; b.title = "node2 çekirdek"; b.start = local(n + 5 * 3600); b.end = local(n + 6 * 3600)
-        b.monitorIds = [3]; b.serverIds = [2]; b.status = "scheduled"; b.nextStart = n + 5 * 3600; b.nextEnd = n + 6 * 3600
+        // Taslak "Bakım planla" şeridi: 03:00 Coolify yedeği (30 dk), 08:00 haftalık güncelleme (1 sa).
+        let s2 = n + 12 * 3600 + 25 * 60
+        b.id = 2; b.title = "Coolify yedeği"; b.start = local(s2); b.end = local(s2 + 1800)
+        b.monitorIds = [3]; b.serverIds = [2]; b.status = "scheduled"; b.nextStart = s2; b.nextEnd = s2 + 1800
         var c = a
-        c.id = 3; c.title = "DNS taşıma"; c.strategy = Maintenance.Strategy.weekly; c.start = ""; c.end = ""
-        let s3 = n + 9 * 3600, e3 = n + 10 * 3600 + 1800
+        c.id = 3; c.title = "haftalık güncelleme"; c.strategy = Maintenance.Strategy.weekly; c.start = ""; c.end = ""
+        let s3 = n + 17 * 3600 + 25 * 60, e3 = s3 + 3600
         let wd = Calendar(identifier: .gregorian).dateComponents(in: tz, from: Date(timeIntervalSince1970: TimeInterval(s3))).weekday ?? 1
         c.weekdays = [wd - 1]; c.startTime = hm(s3); c.endTime = hm(e3)
         c.monitorIds = [5]; c.serverIds = []; c.allMonitors = false; c.status = "scheduled"; c.nextStart = s3; c.nextEnd = e3
@@ -170,7 +172,7 @@ extension DemoAPI: MaintenanceAPI {
     }
 
     func maintenances() async throws -> [Maintenance] {
-        if demoMaint == nil { demoMaint = Self.demoMaintenances(now: Int(Date().timeIntervalSince1970)) }
+        if demoMaint == nil { demoMaint = Self.demoMaintenances(now: demoNow) }
         return demoMaint ?? []
     }
 
@@ -232,8 +234,12 @@ extension DemoAPI: MaintenanceAPI {
 enum MaintTime {
     static let defaultZone = "Europe/Istanbul"
 
+    /// Örnek panel: taslağın saatleri cihazın yerel saatiyle (14:35) çizilir.
+    static var demoLocal = false
+
     static func zone(_ id: String?) -> TimeZone {
-        TimeZone(identifier: (id?.isEmpty == false ? id : nil) ?? defaultZone) ?? .current
+        if demoLocal { return .current }
+        return TimeZone(identifier: (id?.isEmpty == false ? id : nil) ?? defaultZone) ?? .current
     }
 
     private static func formatter(_ fmt: String, tz: TimeZone) -> DateFormatter {
@@ -287,7 +293,10 @@ enum MaintTime {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = tz
         let d = Date(timeIntervalSince1970: TimeInterval(unix))
-        if cal.isDate(d, inSameDayAs: Date(timeIntervalSince1970: TimeInterval(now))) { return time(unix, tz: tz) }
+        if cal.isDate(d, inSameDayAs: Date(timeIntervalSince1970: TimeInterval(now))) {
+            // Taslak: akşam saatleri "Bu gece 23:00".
+            return cal.component(.hour, from: d) >= 18 ? L("maint.tonight", time(unix, tz: tz)) : time(unix, tz: tz)
+        }
         let f = DateFormatter()
         f.locale = Locale.current
         f.timeZone = tz

@@ -29,6 +29,7 @@ struct MonitorEditView: View {
     private var creating: Bool { monitorId == nil }
 
     var body: some View {
+        @Bindable var s = state
         NavigationStack {
             Group {
                 if loaded {
@@ -65,6 +66,7 @@ struct MonitorEditView: View {
             .interactiveDismissDisabled(draft != initial)
         }
         .task { await load() }
+        .fullScreenCover(item: s.editingDemo ? $s.confirming : .constant(nil)) { r in ConfirmSheet(request: r) }
     }
 
     // MARK: Form
@@ -491,36 +493,36 @@ struct TimeoutChart: View {
     var preview: TimeoutPreview
 
     var body: some View {
-        // Logaritmik eksen (FABLE 3): 200 ms'lik yanıtlar ile 30 sn'lik zaman aşımı aynı grafikte
-        // okunur kalsın; doğrusal eksende çizgi tabana yapışıyordu.
-        let top = max(Double(preview.timeout), preview.slowest) * 1.3
-        let lo = max(0.005, min(preview.points.map(\.sec).filter { $0 > 0 }.min() ?? 0.05, preview.slowest) * 0.7)
+        // Taslak: doğrusal eksen 0 .. zaman aşımı x 1,06; zaman aşımı çizgisi üstte, yanıtlar tabanda.
+        // Aradaki boşluk "zaman aşımı en yavaş yanıtın kaç katı" sorusunu görsel olarak yanıtlar.
+        let top = max(Double(preview.timeout), preview.slowest) * 1.06
         Chart {
             ForEach(preview.points) { p in
-                LineMark(x: .value("t", p.date), y: .value("s", max(p.sec, lo)))
+                LineMark(x: .value("t", p.date), y: .value("s", min(p.sec, top)))
                     .foregroundStyle(Theme.line)
                     .lineStyle(StrokeStyle(lineWidth: 1.2, lineCap: .round, lineJoin: .round))
                     .interpolationMethod(.monotone)
             }
             RuleMark(y: .value("slowest", preview.slowest))
-                .foregroundStyle(Color.secondary)
-                .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                .annotation(position: .top, alignment: .trailing, spacing: 2) {
+                .foregroundStyle(TK.ink2.opacity(0.6))
+                .lineStyle(StrokeStyle(lineWidth: 0.8, dash: [3, 3]))
+                .annotation(position: .top, alignment: .leading, spacing: 2) {
                     Text(L("form.timeout.slowest", Fmt.secondsFrac(preview.slowest)))
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(.system(size: 11)).foregroundStyle(TK.ink2)
                 }
             RuleMark(y: .value("timeout", Double(preview.timeout)))
                 .foregroundStyle(Theme.degraded)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [5, 3]))
                 .annotation(position: .top, alignment: .trailing, spacing: 2) {
                     Text(L("form.timeout.mark", preview.timeout))
-                        .font(.caption2).foregroundStyle(Theme.degraded)
+                        .font(.system(size: 11)).foregroundStyle(Theme.degraded)
                 }
         }
-        .chartYScale(domain: lo...top, type: .log)
+        .chartYScale(domain: 0...top)
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
-        .frame(height: 80)
+        .chartPlotStyle { $0.padding(.top, 14) }
+        .frame(height: 78)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L("form.timeout.a11yLabel"))
         .accessibilityValue(L("form.timeout.a11y", Fmt.secondsFrac(preview.slowest), preview.timeout))

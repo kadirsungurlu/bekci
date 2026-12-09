@@ -17281,6 +17281,70 @@
           }
         }
       }
+    },
+    "maint.tonight": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu gece %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonight %@"
+          }
+        }
+      }
+    },
+    "maint.hoursFull": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld saat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%ld h"
+          }
+        }
+      }
+    },
+    "maint.stripNote": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koyu blok bu bakım. Açık bloklar zaten planlı olanlar: %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The dark block is this maintenance. Light blocks are already planned: %@."
+          }
+        }
+      }
+    },
+    "maint.demoNote": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çekirdek güncellemesi ve yeniden başlatma. E-posta 10 dakikaya kadar gecikebilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kernel update and reboot. Email may be delayed by up to 10 minutes."
+          }
+        }
+      }
     }
   }
 }

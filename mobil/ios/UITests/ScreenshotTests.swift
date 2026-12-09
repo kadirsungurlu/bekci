@@ -28,8 +28,19 @@ final class ScreenshotTests: XCTestCase {
 
     /// Geri: taslak başlığındaki özel düğme (nav.back), yoksa sistem gezinme çubuğu.
     private func goBack(_ app: XCUIApplication) {
-        let b = app.buttons["nav.back"].firstMatch
-        if b.waitForExistence(timeout: 2) { b.tap() } else { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        // Yığında birden çok nav.back olabilir (gizli önceki ekran): dokunulabilir olanı seç.
+        let all = app.buttons.matching(identifier: "nav.back")
+        _ = all.firstMatch.waitForExistence(timeout: 2)
+        for i in 0..<all.count {
+            let b = all.element(boundBy: i)
+            if b.isHittable { b.tap(); sleep(1); return }
+        }
+        let sys = app.navigationBars.buttons.element(boundBy: 0)
+        if sys.exists && sys.isHittable { sys.tap() } else {
+            // Son çare: soldan kaydırarak geri.
+            let s = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
+            s.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
+        }
         sleep(1)
     }
 
@@ -54,8 +65,7 @@ final class ScreenshotTests: XCTestCase {
         sleep(2)
         snap("03-olay-ayrinti-\(tag)")
         // Ayrıntıda sistem gezinme çubuğu gizli: kendi geri düğmesi (nav.back).
-        let back = app.buttons["nav.back"].firstMatch
-        if back.waitForExistence(timeout: 3) { back.tap() } else { goBack(app) }
+        goBack(app)
         tab(app, 3)
         snap("04-sunucular-\(tag)")
         // Sunucu yönetimi (540): kurallar, kural düzenle (24 sa grafik + eşik), sertifikalar, denetimler.
@@ -256,7 +266,7 @@ final class ScreenshotTests: XCTestCase {
         // Onay alt sayfası (Face ID ile sil, silinecek 90 günlük geçmiş şeridi).
         let conf = launch(dark: dark, lang: lang, scenario: "problem", extra: ["-BekciConfirmDemo"])
         XCTAssertTrue(conf.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 30))
-        sleep(3)
+        sleep(7)
         snap("11-onay-\(tag)")
         conf.terminate()
 
