@@ -157,6 +157,12 @@ export default {
       update: 'Agent version changed',
       update_failed: 'Agent update failed',
     },
+    report_schedule: {
+      create: 'Report schedule added',
+      update: 'Report schedule changed',
+      delete: 'Report schedule deleted',
+      send: 'Report sent manually',
+    },
     backup: {
       export: 'Backup downloaded',
       import: 'Import / restore performed',
@@ -178,5 +184,6 @@ export default {
     probe: 'Check location',
     server: 'Server',
     backup: 'Backup',
+    report_schedule: 'Report schedule',
   },
 } satisfies Shape<typeof tr>;

@@ -155,6 +155,12 @@ export default {
       update: 'Ajan sürümü değişti',
       update_failed: 'Ajan güncellemesi başarısız',
     },
+    report_schedule: {
+      create: 'Rapor zamanlaması eklendi',
+      update: 'Rapor zamanlaması değiştirildi',
+      delete: 'Rapor zamanlaması silindi',
+      send: 'Rapor elle gönderildi',
+    },
     backup: {
       export: 'Yedek indirildi',
       import: 'İçe aktarma / geri yükleme yapıldı',
@@ -176,5 +182,6 @@ export default {
     probe: 'Kontrol noktası',
     server: 'Sunucu',
     backup: 'Yedek',
+    report_schedule: 'Rapor zamanlaması',
   },
 };
