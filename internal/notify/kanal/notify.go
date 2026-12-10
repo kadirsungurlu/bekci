@@ -8,7 +8,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"slices"
@@ -873,7 +875,15 @@ func MergeSecrets(typ string, newCfg, oldCfg json.RawMessage) (json.RawMessage, 
 
 // HTTP yardımcıları ---------------------------------------------------------------
 
-var httpClient = &http.Client{Timeout: 20 * time.Second}
+// httpClient bildirim isteklerini yapar; bağlanılan adres netguard ile
+// denetlenir (metadata/link-local varsayılan engelli).
+var httpClient = &http.Client{Timeout: 20 * time.Second, Transport: guardedTransport()}
+
+func guardedTransport() *http.Transport {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.DialContext = netguard.Dialer(net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second}).DialContext
+	return t
+}
 
 func doRequest(ctx context.Context, method, u string, body io.Reader, headers map[string]string) error {
 	req, err := http.NewRequestWithContext(ctx, method, u, body)

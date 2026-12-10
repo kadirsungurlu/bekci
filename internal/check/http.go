@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"io"
 	"net"
 	"net/http"
@@ -233,7 +234,7 @@ func (httpChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	// benzer ve kopan bağlantılar bir sonraki kontrolü etkilemez.
 	transport := &http.Transport{
 		Proxy:                  proxy,
-		DialContext:            (&net.Dialer{KeepAlive: -1}).DialContext,
+		DialContext:            netguard.Dialer(net.Dialer{KeepAlive: -1}).DialContext,
 		TLSClientConfig:        tlsConfig,
 		DisableKeepAlives:      true,
 		ForceAttemptHTTP2:      true,
