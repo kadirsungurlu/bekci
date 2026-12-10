@@ -10,7 +10,7 @@
   import { pwa, stripAppManifest } from './lib/pwa.svelte';
   import { isThemePref, theme } from './lib/theme.svelte';
   import ThemeToggle from './components/ThemeToggle.svelte';
-  import { deviceLocale, isLocale, setLocale, t } from './lib/i18n';
+  import { deviceLocale, isLocale, setLocale, t, tOr } from './lib/i18n';
   import { APP_NAME } from './lib/brand';
   import Icon, { type IconName } from './components/Icon.svelte';
   import UpdateBanner from './components/UpdateBanner.svelte';
@@ -407,7 +407,7 @@
               title={p.durum === 'kilitli' ? t('nav.proLocked') : p.durum === 'hazirlaniyor' ? t('license.pro.soonMenu') : undefined}
             >
               <Icon name={p.ikon} size={17} />
-              <span>{t(`license.pages.${p.metin}`)}</span>
+              <span>{tOr(`license.menu.${p.metin}`, t(`license.pages.${p.metin}`))}</span>
               {#if p.durum === 'kilitli'}<span class="lk" aria-label={t('license.pro.locked')}><Icon name="lock" size={13} /></span>
               {:else if p.durum === 'hazirlaniyor'}<span class="soon-tag">{t('license.pro.soonTag')}</span>{/if}
             </a>

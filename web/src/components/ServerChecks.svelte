@@ -276,6 +276,10 @@
     gap: 12px;
     flex-wrap: wrap;
   }
+  /* Bilgi solda, eylemler (birincil en sağda) sağa yaslı. */
+  .head .spacer {
+    flex: 1;
+  }
   @media (max-width: 640px) {
     .head :global(.spacer) {
       display: none;

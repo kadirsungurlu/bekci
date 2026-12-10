@@ -110,6 +110,8 @@ export default {
     comesWith: 'Bu özellik Bekci Pro ile gelir.',
     notActive: 'Bu kurulumda Pro lisansı etkin değil.',
     openLicense: 'Ayarlar > Lisans',
+    addLicense: 'Lisans ekle',
+    manageLicense: 'Lisansı yönet',
     readOnly: 'Pro lisansı etkin değil: bu sayfa salt okunur; değişiklikler kaydedilmez.',
     loadFailed: 'Sayfa yüklenemedi',
     unknown: 'Böyle bir Pro sayfası yok',
@@ -117,6 +119,10 @@ export default {
     soonMenu: 'Lisansınız kapsıyor; sayfa sonraki sürümle gelecek',
     soonTitle: 'Bu bölüm henüz hazır değil',
     soonText: 'Lisansınız bu özelliği kapsıyor, ancak sayfası bu Bekci sürümünde henüz yok. Panel yeni sürüme güncellendiğinde burada açılır; ek bir işlem gerekmez.',
+  },
+  // Kenar çubuğunda tek satıra sığmayan sayfa adlarının kısa hâli (yoksa sayfa adı).
+  menu: {
+    denetimler: 'Denetimler',
   },
   pages: {
     filoGuvenlik: 'Filo güvenliği',

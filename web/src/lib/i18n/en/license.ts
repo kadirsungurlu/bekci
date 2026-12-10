@@ -112,6 +112,8 @@ export default {
     comesWith: 'This feature comes with Bekci Pro.',
     notActive: 'No Pro license is active on this installation.',
     openLicense: 'Settings > License',
+    addLicense: 'Add license',
+    manageLicense: 'Manage license',
     readOnly: 'No Pro license is active: this page is read-only and changes are not saved.',
     loadFailed: 'The page could not be loaded',
     unknown: 'No such Pro page',
@@ -119,6 +121,9 @@ export default {
     soonMenu: 'Covered by your license; the page arrives in a later release',
     soonTitle: 'This section is not ready yet',
     soonText: 'Your license covers this feature, but its page is not part of this Bekci release yet. It opens here once the panel is updated to a newer release; nothing else is needed.',
+  },
+  menu: {
+    denetimler: 'Hosting checks',
   },
   pages: {
     filoGuvenlik: 'Fleet security',

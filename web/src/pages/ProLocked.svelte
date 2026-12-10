@@ -33,7 +33,7 @@
     <p class="muted small">{t('license.pro.notActive')}{reason ? ` ${reason}` : ''}</p>
   {/if}
   {#if session.isAdmin}
-    <a class="btn primary" href="#/settings/license"><Icon name="key" size={16} /> {t('license.pro.openLicense')}</a>
+    <a class="btn primary" href="#/settings/license"><Icon name="key" size={16} /> {st?.etkin ? t('license.pro.manageLicense') : t('license.pro.addLicense')}</a>
   {/if}
 </div>
 {/if}
@@ -53,7 +53,8 @@
   }
   .locked {
     max-width: 560px;
-    margin: 24px auto;
+    /* Kart, içerik alanında dikey olarak ortaya yakın durur (üstte yapışık değil). */
+    margin: clamp(24px, calc(50vh - 260px), 200px) auto 24px;
     text-align: center;
     display: flex;
     flex-direction: column;
