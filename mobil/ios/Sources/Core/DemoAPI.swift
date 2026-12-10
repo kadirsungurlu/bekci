@@ -285,7 +285,7 @@ final class DemoAPI: PanelAPI {
             MoreInfo.Probe(id: 3, name: "Frankfurt", online: true, active: true, version: demoProbeUpdated ? "1.10.0" : "1.9.0",
                            outdated: !demoProbeUpdated),
             // Taslak S.more: dört konum (panelin kendi konumu dahil, bağlantı matrisindeki düğüm 0).
-            MoreInfo.Probe(id: 0, name: "Ana sunucu", online: true, active: true, version: "1.10.0", outdated: false),
+            MoreInfo.Probe(id: 0, name: L("demo.loc.main"), online: true, active: true, version: "1.10.0", outdated: false),
         ]
         return MoreInfo(maint: .init(active: 1, planned: 2, strip: strip), tags: demoTagRows?.count ?? 9, probes: probes, statusPages: 3,
                         channels: channels, users: 4, auditLast: Self.at(n, 12, 41),
