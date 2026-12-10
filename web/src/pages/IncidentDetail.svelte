@@ -136,7 +136,7 @@
   const probe = $derived(isProbeIncident(inc?.kind));
   const mesh = $derived(inc?.kind === 'mesh');
   const offline = $derived(inc?.kind === 'server_offline' || probe);
-  const sdata = $derived<ServerIncidentData | null>(server ? ((inc?.data ?? null) as ServerIncidentData | null) : null);
+  const sdata = $derived<ServerIncidentData | null>(server && inc?.kind !== 'mesh' ? ((inc?.data ?? null) as ServerIncidentData | null) : null);
   const smetric = $derived((sdata?.metric ?? '') as ServerMetric);
   const affected = $derived.by<string[]>(() => {
     const l = partial && !degraded ? inc?.data?.locations : null;
@@ -285,6 +285,12 @@
         r.tone = 'down';
         r.title = t('incidents.ev.meshChanged');
         r.sub = ev.message;
+        break;
+      case 'mesh_fallback':
+        r.icon = 'bell';
+        r.tone = 'pending';
+        r.title = t('incidents.ev.meshFallback', { name: ev.message });
+        r.note = t('incidents.ev.meshFallbackNote', { n: num(d.channels) });
         break;
       case 'change':
         r.icon = 'alert';

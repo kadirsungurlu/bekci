@@ -328,6 +328,8 @@ export default {
     confirmedBy: '{where} doğruladı',
     changed: 'Hata değişti',
     meshChanged: 'Yorum değişti',
+    meshFallback: '{name} yedek kanaldan bildirdi',
+    meshFallbackNote: 'Main\'e ulaşılamıyordu; {n} kanal',
     locUp: 'Çalışıyor',
     locDown: 'Çalışmıyor',
     locDownMsg: 'Çalışmıyor: {msg}',

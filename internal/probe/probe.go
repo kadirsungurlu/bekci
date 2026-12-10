@@ -259,6 +259,7 @@ type Client struct {
 
 	hb heartbeatState // kalp atışı (heartbeat.go)
 	up *uplink        // OOB hat yedeği (uplink.go)
+	ob meshOutbox     // yedek bildirim kuyruğu (meshoutbox.go)
 }
 
 type task struct {

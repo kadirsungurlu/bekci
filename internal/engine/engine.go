@@ -54,8 +54,10 @@ type Engine struct {
 	rate       resultRate // canlı topoloji: saniyedeki sonuç (rate.go)
 	pings      pingHist   // canlı topoloji: son kontrol süreleri (pinghist.go)
 	mainDown   map[int64]time.Time
-	oob        map[int64]bool        // OOB hattındaki ajanlar (uplink.go; sonuçları karara katılmaz)
-	meshEv     meshEval              // mesh kararı (watchProbes döngüsü)
+	oob        map[int64]bool // OOB hattındaki ajanlar (uplink.go; sonuçları karara katılmaz)
+	meshEv     meshEval       // mesh kararı (watchProbes döngüsü)
+	meshOutMu  sync.Mutex
+	meshOut    []meshOutboxEntry     // 446: ajanların yedek kanaldan bildirdikleri (MeshOutbox)
 	monLocks   map[int64]*sync.Mutex // monitör başına: Reload/Remove/start sıraya girer (bkz. lockMonitor)
 	retired    map[int64]retiredLocs // durdurulan çok konumlu runner'ların konum sonuçları (bkz. adoptLocations)
 

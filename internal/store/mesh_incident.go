@@ -20,6 +20,56 @@ const IncidentMesh = "mesh"
 // EventMeshChange açık mesh olayında yorum değişti (message: yeni neden, data: rapor).
 const EventMeshChange = "mesh_change"
 
+// EventMeshFallback ajan Main'e ulaşamazken yedek kanaldan bildirdi (446;
+// message: ajan adı, data: {"probe_id", "channels"}).
+const EventMeshFallback = "mesh_fallback"
+
+// MeshIncidentAt t anını kapsayan mesh olayı: açık olay ya da [başlangıç-g,
+// çözülme+g] aralığı t'yi içeren kapanmış olay (en yenisi). Yoksa 0.
+func (s *Store) MeshIncidentAt(ctx context.Context, t, g int64) (int64, error) {
+	var id int64
+	err := s.db.QueryRowContext(ctx, `SELECT id FROM incidents WHERE kind = ? AND
+		(resolved_at IS NULL OR (started_at <= ? AND resolved_at >= ?)) ORDER BY id DESC LIMIT 1`,
+		IncidentMesh, t+g, t-g).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, nil
+	}
+	return id, err
+}
+
+// RecordMeshFallbackIncident Main'in görmediği (kapalıyken yaşanan) kesinti için
+// kapanmış mesh olayı yazar: started anında açılış, yedek bildirim kayıtları,
+// resolved anında çözülme. Bildirim gönderilmez (ajan zaten bildirdi).
+func (s *Store) RecordMeshFallbackIncident(ctx context.Context, started, resolved int64, cause, data string, evs ...IncidentEvent) (int64, error) {
+	resolved = max(resolved, started)
+	var id int64
+	err := s.tx(ctx, func(tx *Tx) error {
+		var err error
+		id, err = insertID(ctx, tx, "INSERT INTO incidents (kind, started_at, resolved_at, cause, data) VALUES (?, ?, ?, ?, ?)",
+			IncidentMesh, started, resolved, cause, data)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx,
+			"INSERT INTO incident_events (incident_id, time, kind, location, message, data) VALUES (?, ?, ?, '', ?, ?)",
+			id, started, EventDown, cause, data); err != nil {
+			return err
+		}
+		for _, ev := range evs {
+			if _, err := tx.ExecContext(ctx,
+				"INSERT INTO incident_events (incident_id, time, kind, location, message, data) VALUES (?, ?, ?, '', ?, ?)",
+				id, ev.Time, ev.Kind, ev.Message, string(ev.Data)); err != nil {
+				return err
+			}
+		}
+		_, err = tx.ExecContext(ctx,
+			"INSERT INTO incident_events (incident_id, time, kind, location, message, data) VALUES (?, ?, ?, '', '', ?)",
+			id, resolved, EventUp, `{"downtime":`+strconv.FormatInt(resolved-started, 10)+`}`)
+		return err
+	})
+	return id, err
+}
+
 // OpenMeshIncident açık mesh olayı yoksa açar, varsa yorumunu günceller
 // (işlem geçmişine "mesh_change"). Olayın kimliğini ve yeni açılıp açılmadığını döner.
 func (s *Store) OpenMeshIncident(ctx context.Context, now int64, cause, data string) (int64, bool, error) {

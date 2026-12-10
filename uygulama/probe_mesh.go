@@ -23,12 +23,16 @@ type meshRunner struct {
 	peers  probe.MeshPeersResponse // son eş listesi (adlar, yedek bayrakları)
 
 	leader probe.MeshLeader // 445: Main'e ulaşılamayınca yedek kanal lideri
+	obNext time.Time        // 446: başarısız outbox yüklemesinden sonra sonraki deneme (yalnız leaderTick)
 }
 
 // meshClient lider döngüsünün ajandan okuduğu durum (probe.Client).
 type meshClient interface {
 	MainLoss() int
 	MeshChannels() []probe.MeshChannel
+	QueueMeshOutbox(probe.MeshOutboxItem)
+	MeshOutboxLen() int
+	FlushMeshOutbox(context.Context) error
 }
 
 func newMeshRunner(ctx context.Context, addr string, log *slog.Logger) *meshRunner {
@@ -146,6 +150,15 @@ func (r *meshRunner) leaderTick(c meshClient) {
 	}
 	chans := c.MeshChannels()
 	mainDown := c.MainLoss() >= max(timing.LossThreshold, 1)
+	if !mainDown && c.MeshOutboxLen() > 0 && !time.Now().Before(r.obNext) {
+		// Main döndü: yedek kanaldan gidenleri yükle (Main tekrar bildirmez).
+		fctx, cancel := context.WithTimeout(r.ctx, 15*time.Second)
+		if err := c.FlushMeshOutbox(fctx); err != nil {
+			r.obNext = time.Now().Add(30 * time.Second)
+			r.log.Warn("mesh: outbox yüklenemedi", "err", err)
+		}
+		cancel()
+	}
 	if !r.leader.Step(mainDown, len(chans) > 0, peers.Self, comp) {
 		return
 	}
@@ -154,7 +167,11 @@ func (r *meshRunner) leaderTick(c meshClient) {
 	rep := probe.MeshFallbackReport(peers.Self, peers.SelfName, peers.MainName, m.Peers(), links)
 	ctx, cancel := context.WithTimeout(r.ctx, 30*time.Second)
 	defer cancel()
-	n, err := probe.SendMeshFallback(ctx, chans, rep, time.Now())
+	at := time.Now()
+	n, err := probe.SendMeshFallback(ctx, chans, rep, at)
+	if n > 0 {
+		c.QueueMeshOutbox(probe.MeshOutboxItem{SentAt: at.Unix(), Channels: n, Report: rep})
+	}
 	if err != nil {
 		r.log.Warn("mesh: yedek kanal bildirimi", "basarili", n, "err", err)
 	} else {

@@ -35,11 +35,20 @@ func FindingText(lang string, f Finding, n Names) string {
 		}
 		return i18n.T(lang, "mesh.finding.partition", strings.Join(groups, " | "))
 	case KindNode:
+		if len(f.Nodes) < 1 {
+			break // dışarıdan gelen (ajan outbox'ı) bozuk yorum: paniğe düşme
+		}
 		return i18n.T(lang, "mesh.finding.node", n.In(lang, f.Nodes[0]))
 	case KindOneWay:
+		if len(f.Nodes) < 2 {
+			break
+		}
 		a, b := n.In(lang, f.Nodes[0]), n.In(lang, f.Nodes[1])
 		return i18n.T(lang, "mesh.finding.oneway", a, b, b, a)
 	case KindLink, KindInsufficient:
+		if len(f.Nodes) < 2 {
+			break
+		}
 		return i18n.T(lang, "mesh.finding."+f.Kind, n.In(lang, f.Nodes[0]), n.In(lang, f.Nodes[1]))
 	}
 	return f.Kind

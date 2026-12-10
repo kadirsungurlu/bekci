@@ -327,6 +327,8 @@ export default {
     confirmedBy: 'Confirmed by {where}',
     changed: 'Error changed',
     meshChanged: 'Interpretation changed',
+    meshFallback: '{name} notified via fallback channel',
+    meshFallbackNote: 'Main was unreachable; {n} channels',
     locUp: 'Up',
     locDown: 'Down',
     locDownMsg: 'Down: {msg}',

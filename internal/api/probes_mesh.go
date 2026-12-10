@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/kadirsungurlu/bekci/internal/engine"
 	"github.com/kadirsungurlu/bekci/internal/probe"
 	"github.com/kadirsungurlu/bekci/internal/store"
 )
@@ -28,6 +29,7 @@ func init() {
 		mux.Handle("POST /api/probe/mesh", s.probeOnly(s.probeMeshHeartbeat))
 		mux.Handle("GET /api/probe/mesh/peers", s.probeOnly(s.probeMeshPeers))
 		mux.Handle("GET /api/probe/mesh/channels", s.probeOnly(s.probeMeshChannels))
+		mux.Handle("POST /api/probe/mesh/outbox", s.probeOnly(s.probeMeshOutbox))
 	})
 }
 
@@ -223,4 +225,38 @@ func (s *Server) meshAddrOf(p store.Probe) string {
 		return net.JoinHostPort(p.LastIP, strconv.Itoa(port))
 	}
 	return ""
+}
+
+// meshOutboxMaxItems bir istekte kabul edilen en çok yedek bildirim kaydı.
+const meshOutboxMaxItems = 50
+
+// probeMeshOutbox (446) ajanın Main'e ulaşamazken yedek kanaldan gönderdiği
+// bildirimleri alır; motor olay geçmişine "<ajan> bildirdi" yazar ve aynı
+// kesinti için kendisi bildirmez. Gelecekteki ya da 7 günden eski kayıtlar atılır.
+func (s *Server) probeMeshOutbox(w http.ResponseWriter, r *http.Request) {
+	p := probeFrom(r)
+	if p.Kind != store.ProbeKindLocation {
+		writeError(w, http.StatusNotFound, "Bulunamadı")
+		return
+	}
+	var body probe.MeshOutboxBody
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, meshBodyMax)).Decode(&body); err != nil {
+		writeError(w, http.StatusBadRequest, "Geçersiz istek gövdesi")
+		return
+	}
+	now := s.now()
+	var items []engine.MeshFallback
+	for _, it := range body.Items {
+		at := time.Unix(it.SentAt, 0)
+		if at.After(now.Add(time.Minute)) || now.Sub(at) > 7*24*time.Hour || it.Channels <= 0 {
+			continue
+		}
+		it.Report.Owner = p.ID // gönderen ajanın kendisi; başka düğüm adına yazılamaz
+		items = append(items, engine.MeshFallback{Probe: p.ID, Name: p.Name, SentAt: at, Channels: it.Channels, Report: it.Report})
+		if len(items) == meshOutboxMaxItems {
+			break
+		}
+	}
+	s.engine.MeshOutbox(items, now)
+	w.WriteHeader(http.StatusNoContent)
 }

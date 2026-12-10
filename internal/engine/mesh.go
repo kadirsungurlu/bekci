@@ -25,6 +25,99 @@ type meshEval struct {
 	pendingSince time.Time
 }
 
+// MeshFallback ajanın Main'e ulaşamazken yedek kanaldan gönderdiği bildirim (446).
+type MeshFallback struct {
+	Probe    int64
+	Name     string
+	SentAt   time.Time
+	Channels int
+	Report   mesh.Report
+}
+
+type meshOutboxEntry struct {
+	MeshFallback
+	received time.Time
+}
+
+// meshOutboxMax Main'de bekleyen en çok yedek bildirim kaydı.
+const meshOutboxMax = 200
+
+// MeshOutbox ajanın yüklediği yedek bildirimleri kuyruğa alır; evalMesh bir
+// sonraki taramada olay geçmişine yazar. Kuyrukta kayıt varken açılan yeni mesh
+// olayı bildirilmez (aynı kesinti ajan tarafından bildirildi).
+func (e *Engine) MeshOutbox(items []MeshFallback, now time.Time) {
+	e.meshOutMu.Lock()
+	defer e.meshOutMu.Unlock()
+	for _, it := range items {
+		e.meshOut = append(e.meshOut, meshOutboxEntry{MeshFallback: it, received: now})
+	}
+	if n := len(e.meshOut) - meshOutboxMax; n > 0 {
+		e.meshOut = append([]meshOutboxEntry(nil), e.meshOut[n:]...)
+	}
+}
+
+func (e *Engine) takeMeshOutbox() []meshOutboxEntry {
+	e.meshOutMu.Lock()
+	defer e.meshOutMu.Unlock()
+	out := e.meshOut
+	e.meshOut = nil
+	return out
+}
+
+func (e *Engine) keepMeshOutbox(rest []meshOutboxEntry) {
+	if len(rest) == 0 {
+		return
+	}
+	e.meshOutMu.Lock()
+	defer e.meshOutMu.Unlock()
+	e.meshOut = append(rest, e.meshOut...)
+}
+
+// meshFallbackEvent olay geçmişi kaydı: "<ajan> bildirdi".
+func meshFallbackEvent(it meshOutboxEntry) store.IncidentEvent {
+	data, _ := json.Marshal(map[string]any{"probe_id": it.Probe, "channels": it.Channels})
+	return store.IncidentEvent{Time: it.SentAt.Unix(), Kind: store.EventMeshFallback, Message: it.Name, Data: data}
+}
+
+// meshOutboxStep bekleyen yedek bildirimleri olaylara bağlar: gönderim anını
+// kapsayan mesh olayı varsa ona yazılır; yoksa grace boyunca beklenir (Main
+// aynı kesintiyi açarsa commitMesh bağlar ve bildirmez); süre dolunca Main'in
+// görmediği kesinti kapanmış olay olarak kaydedilir.
+func (e *Engine) meshOutboxStep(ctx context.Context, now time.Time, grace time.Duration) {
+	pend := e.takeMeshOutbox()
+	var keep []meshOutboxEntry
+	g := int64(grace / time.Second)
+	for _, it := range pend {
+		id, err := e.store.MeshIncidentAt(ctx, it.SentAt.Unix(), g)
+		if err != nil {
+			e.log.Error("mesh yedek bildirimi okunamadı", "hata", err)
+			keep = append(keep, it)
+			continue
+		}
+		if id > 0 {
+			if err := e.store.AddIncidentEvents(ctx, id, meshFallbackEvent(it)); err != nil {
+				e.log.Error("mesh yedek bildirimi yazılamadı", "hata", err)
+				keep = append(keep, it)
+			}
+			continue
+		}
+		if now.Sub(it.received) < grace {
+			keep = append(keep, it)
+			continue
+		}
+		data, _ := json.Marshal(it.Report)
+		id, err = e.store.RecordMeshFallbackIncident(ctx, it.SentAt.Unix(), it.received.Unix(),
+			store.MeshIncidentCause(i18n.TR, string(data)), string(data), meshFallbackEvent(it))
+		if err != nil {
+			e.log.Error("mesh yedek bildirimi yazılamadı", "hata", err)
+			keep = append(keep, it)
+			continue
+		}
+		e.hub.Publish("incident", map[string]any{"incident_id": id, "kind": store.IncidentMesh})
+	}
+	e.keepMeshOutbox(keep)
+}
+
 // meshNodes mesh kararına katılan kontrol noktaları: etkin ve kalp atışı
 // gönderen (eski ajan mesh ölçmez, çevrimdışı bildirimi eskisi gibi tekil gider).
 // Mesh kapalıysa ya da düğüm sayısı 2'den azsa (Main + 1 probe yorum için
@@ -105,6 +198,7 @@ func (e *Engine) evalMesh(ctx context.Context, probes []store.Probe, online map[
 			}
 		}
 	}
+	e.meshOutboxStep(ctx, now, t.OfflineAfter()+3*delay)
 	nodes := e.meshNodes(probes)
 	var r mesh.Report
 	if nodes != nil {
@@ -166,6 +260,22 @@ func (e *Engine) commitMesh(ctx context.Context, r mesh.Report, key string, prob
 		return
 	}
 	m.committed, m.probes = key, unionIDs(m.probes, r.Probes())
+	if opened {
+		// Main dönmeden önce bir ajan aynı kesintiyi yedek kanaldan bildirdiyse
+		// (outbox) tekrar bildirilmez; olay geçmişine "<ajan> bildirdi" yazılır.
+		if pend := e.takeMeshOutbox(); len(pend) > 0 {
+			evs := make([]store.IncidentEvent, 0, len(pend))
+			for _, it := range pend {
+				evs = append(evs, meshFallbackEvent(it))
+			}
+			if err := e.store.AddIncidentEvents(ctx, id, evs...); err != nil {
+				e.log.Error("mesh yedek bildirimi yazılamadı", "hata", err)
+			}
+			e.log.Warn("kontrol noktası bağlantı sorunu (ajan yedek kanaldan bildirdi)", "yorum", key)
+			e.hub.Publish("incident", map[string]any{"incident_id": id, "kind": store.IncidentMesh})
+			return
+		}
+	}
 	ev.IncidentID, ev.MeshProbes = id, notifiable(probes, r.Probes())
 	e.log.Warn("kontrol noktası bağlantı sorunu", "yorum", key, "yeni", opened)
 	e.sendMesh(ev)

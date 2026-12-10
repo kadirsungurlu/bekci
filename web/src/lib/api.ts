@@ -749,6 +749,7 @@ export type IncidentEventKind =
   | "down"
   | "change"
   | "mesh_change"
+  | "mesh_fallback"
   | "location"
   | "reminder"
   | "maint_start"
