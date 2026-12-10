@@ -80,6 +80,12 @@ func visibleMaintenance(vis visibility, m store.Maintenance) (store.Maintenance,
 		}
 	}
 	m.ServerIDs = sids
+	// Tüm izleyicileri/sunucuları kapsayan bakım Pro müşterisine de görünür
+	// (kendi izleyicilerini etkiler) ama açıklama yöneticinin iç notudur; başka
+	// müşterilere ait ayrıntı taşıyabilir, kapsamlı kullanıcıya gitmez.
+	if vis.scoped && (m.AllMonitors || m.AllServers) {
+		m.Description = ""
+	}
 	return m, m.AllMonitors || len(ids) > 0 || m.AllServers || len(sids) > 0
 }
 

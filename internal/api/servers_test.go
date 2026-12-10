@@ -466,3 +466,16 @@ func TestIncidentEventsVisibility(t *testing.T) {
 		}
 	}
 }
+
+func TestScopedMaintenanceDescriptionHidden(t *testing.T) {
+	m := store.Maintenance{Title: "Gece", Description: "Müşteri B DB taşıma", AllMonitors: true}
+	vis := visibility{ids: map[int64]bool{1: true}}
+	if got, ok := visibleMaintenance(vis, m); !ok || got.Description == "" {
+		t.Fatalf("kısıtlı (müşteri olmayan) açıklamayı görmeli: %+v %v", got, ok)
+	}
+	vis.scoped = true
+	got, ok := visibleMaintenance(vis, m)
+	if !ok || got.Description != "" || got.Title != "Gece" {
+		t.Fatalf("müşteri kapsamında açıklama gizlenmeli: %+v %v", got, ok)
+	}
+}

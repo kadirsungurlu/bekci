@@ -116,6 +116,24 @@ func (s *Server) mobileMore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out.Tags = len(tags)
+	if u.Restricted() {
+		// Kısıtlı kullanıcı listTags gibi yalnız görebildiği izleyicilerde
+		// kullanılan etiketleri sayar; toplam etiket sayısı sızmaz.
+		links, err := s.store.MonitorTags(ctx)
+		if err != nil {
+			s.dbError(w, err)
+			return
+		}
+		used := map[int64]bool{}
+		for mid, list := range links {
+			if vis.can(mid) {
+				for _, t := range list {
+					used[t.ID] = true
+				}
+			}
+		}
+		out.Tags = len(used)
+	}
 
 	probes, err := s.store.ListProbesOfKind(ctx, store.ProbeKindLocation)
 	if err != nil {
