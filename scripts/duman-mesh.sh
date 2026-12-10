@@ -6,7 +6,8 @@
 #   2) düğüm:       C'nin tüm ağı düşürülür        -> "C genel erişim sorunu yaşıyor"
 #   3) bölünme:     A,B -> Main ve C düşürülür     -> "Ağ bölündü", bileşen başına bir bildirim (Main + A/B'den yedek kanal)
 #   4) Main durur:  panel durdurulur               -> yedek kanaldan TEK bildirim; panel dönünce yeniden bildirim yok,
-#                                                    olay geçmişinde mesh_fallback kaydı
+#                                                    olay geçmişinde mesh_fallback kaydı,
+#                                                    yedek kanala tek mesh_resolved
 # Kullanım (root, Docker + iptables + nsenter): IMAJ=kadirsungurlu/bekci:duman sh scripts/duman-mesh.sh
 # Oluşturduğu her şey bekci-mesh öneklidir ve sonda silinir. Süre ~4 dk.
 set -eu
@@ -171,6 +172,17 @@ once=$(mesajlar)
 sleep 45 # outbox yüklenir, kesinti bekleme süresi geçer
 yeni=$(docker logs $P-sink 2>/dev/null | tail -n +"$((once + 1))" | grep -v 'düzeldi' | grep -c '^GELDI ' || true)
 [ "$yeni" = 0 ] || hata "Main dönünce çift bildirim: $yeni"
+# 446-kalan: Main'in görmediği kesinti kapanmış olay olarak yazılınca yedek
+# kanala TEK "düzeldi" (mesh_resolved) gider.
+duz=0
+for _ in $(seq 1 90); do
+	duz=$(docker logs $P-sink 2>/dev/null | tail -n +"$((once + 1))" | grep '^GELDI ' | grep -c '"event":"mesh_resolved"' || true)
+	[ "$duz" -ge 1 ] && break
+	sleep 1
+done
+sleep 10 # ikinci bir düzeldi gelirse yakalansın
+duz=$(docker logs $P-sink 2>/dev/null | tail -n +"$((once + 1))" | grep '^GELDI ' | grep -c '"event":"mesh_resolved"' || true)
+[ "$duz" = 1 ] || hata "Main dönünce yedek kanala tek 'düzeldi' beklenirdi, gelen: $duz"
 api GET '/api/incidents?limit=20' >"$TMP/olaylar.json"
 oid=$(jget "max([i['id'] for i in (d if isinstance(d,list) else d.get('items',[])) if i.get('kind')=='mesh'] or [0])" <"$TMP/olaylar.json")
 [ "$oid" != 0 ] || hata "Main kapalı kesintisi olay olarak yazılmadı"
