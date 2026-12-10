@@ -3,6 +3,7 @@ package api
 import (
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -67,7 +68,8 @@ func TestSessionOnlyTable(t *testing.T) {
 }
 
 // Bulgu (D-7): şifreli durum sayfasında hatalı denemeler sayfa başına da
-// sayılıyor, 50 hata sayfayı herkese kapatıyordu. Kilit yalnızca IP+sayfa.
+// sayılıyor, 50 hata sayfayı herkese kapatıyordu. IP+sayfa kilidi diğer
+// ziyaretçileri etkilemez (sayfa toplamı: TestPageUnlockTotalAndCookie).
 func TestPagePasswordLockoutPerIP(t *testing.T) {
 	pe := setupPages(t)
 	pe.mustDo("POST", "/api/status-pages", map[string]any{"slug": "ozel", "title": "Özel", "password": "dogru-sifre"}, nil, 201)
@@ -136,5 +138,77 @@ func TestCommonPasswordRejected(t *testing.T) {
 	e.mustDo("POST", "/api/auth/setup", map[string]string{"username": "kadir", "password": "cok-gizli-sifre"}, nil, 200)
 	if code := e.do("POST", "/api/users", map[string]any{"username": "yeni", "role": "viewer", "password": "qwerty123"}, &resp); code != 400 {
 		t.Fatalf("kullanıcı eklerken yaygın şifre reddedilmeli: %d", code)
+	}
+}
+
+// GUV-O6: IPv6 /64 tek anahtar, sayfa başına toplam hata sınırı, çerez süresi.
+func TestPageUnlockTotalAndCookie(t *testing.T) {
+	if got := limitKey("2001:db8:1:2:aaaa::1"); got != "2001:db8:1:2::/64" {
+		t.Fatalf("limitKey v6 = %q", got)
+	}
+	if got := limitKey("::ffff:203.0.113.5"); got != "203.0.113.5" {
+		t.Fatalf("limitKey v4 eşlenmiş = %q", got)
+	}
+	pe := setupPages(t)
+	pe.mustDo("POST", "/api/status-pages", map[string]any{"slug": "ozel", "title": "Özel", "password": "dogru-sifre"}, nil, 201)
+	try := func(ip, pw string) (int, http.Header) {
+		code, h, _ := pe.rawReq("POST", "/api/public/pages/ozel/unlock",
+			map[string]string{"X-Uptime": "1", "Content-Type": "application/json", "X-Forwarded-For": ip},
+			map[string]string{"password": pw})
+		return code, h
+	}
+	// Aynı /64 içinde farklı adresler aynı sayacı paylaşır.
+	for i := 0; i < loginMaxPerIP; i++ {
+		if code, _ := try(fmt.Sprintf("2001:db8:5:6::%x", i+1), "yanlis"); code != 401 {
+			t.Fatalf("v6 %d. deneme: %d", i+1, code)
+		}
+	}
+	if code, _ := try("2001:db8:5:6::ffff", "dogru-sifre"); code != 429 {
+		t.Fatalf("aynı /64 kilitli olmalı: %d", code)
+	}
+	// Önceden açmış ziyaretçinin çerezi toplam kilitte de çalışır.
+	code, h := try("198.51.100.1", "dogru-sifre")
+	if code != 200 {
+		t.Fatalf("açma: %d", code)
+	}
+	var ck *http.Cookie
+	for _, c := range (&http.Response{Header: h}).Cookies() {
+		if c.Name == pageCookie {
+			ck = c
+		}
+	}
+	if ck == nil || !strings.Contains(ck.Value, ".") {
+		t.Fatalf("çerez yok ya da bitişsiz: %+v", ck)
+	}
+	get := func(val string) int {
+		code, _, _ := pe.rawReq("GET", "/api/public/pages/ozel", map[string]string{"Cookie": pageCookie + "=" + val}, nil)
+		return code
+	}
+	// Dağıtık tahmin: farklı IP'lerden toplam 50 hata sayfayı açma denemelerine kapatır.
+	n := loginMaxPerIP // /64'ten gelenler toplamda da sayıldı
+	for i := 0; n < pageUnlockMaxPerPage; i++ {
+		if code, _ := try(fmt.Sprintf("203.0.%d.%d", i/200, i%200+1), "yanlis"); code != 401 {
+			t.Fatalf("dağıtık %d. deneme: %d", n+1, code)
+		}
+		n++
+	}
+	if code, _ := try("192.0.2.77", "dogru-sifre"); code != 429 {
+		t.Fatalf("sayfa toplam sınırı dolunca yeni IP de beklemeli: %d", code)
+	}
+	if c := get(ck.Value); c != 200 {
+		t.Fatalf("çerezli ziyaretçi toplam kilitte sayfayı görmeli: %d", c)
+	}
+	// Bitişi uydurulmuş ya da eski biçimdeki (bitişsiz) çerez geçmez.
+	_, sig, _ := strings.Cut(ck.Value, ".")
+	if c := get("9999999999." + sig); c != 401 {
+		t.Fatalf("bitişi değiştirilmiş çerez kabul edildi: %d", c)
+	}
+	if c := get(sig); c != 401 {
+		t.Fatalf("bitişsiz çerez kabul edildi: %d", c)
+	}
+	// 30 gün sonra çerez geçersiz.
+	pe.advance(31 * 24 * time.Hour)
+	if c := get(ck.Value); c != 401 {
+		t.Fatalf("süresi geçmiş çerez kabul edildi: %d", c)
 	}
 }

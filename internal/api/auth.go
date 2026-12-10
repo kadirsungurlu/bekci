@@ -590,7 +590,7 @@ const (
 func newLoginLimiter() *loginLimiter { return &loginLimiter{keys: map[string]*attempts{}} }
 
 func limiterKeys(ip, username string) [2]string {
-	return [2]string{"ip:" + ip, "user:" + strings.ToLower(strings.TrimSpace(username))}
+	return [2]string{"ip:" + limitKey(ip), "user:" + strings.ToLower(strings.TrimSpace(username))}
 }
 
 func (l *loginLimiter) allow(ip, username string, now time.Time) (bool, time.Duration) {
@@ -646,7 +646,7 @@ func (l *loginLimiter) failKey(key string, limit int, now time.Time) {
 
 // success başarılı girişte sadece o IP'nin sayacını sıfırlar; kullanıcı adı
 // sayacı dağıtık saldırıyı izlemeye devam eder.
-func (l *loginLimiter) success(ip string) { l.reset("ip:" + ip) }
+func (l *loginLimiter) success(ip string) { l.reset("ip:" + limitKey(ip)) }
 
 // reset anahtarın sayacını siler.
 func (l *loginLimiter) reset(key string) {

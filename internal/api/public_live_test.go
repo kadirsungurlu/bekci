@@ -21,7 +21,7 @@ func TestPublicLiveStream(t *testing.T) {
 	e.mustDo("POST", "/api/monitors", map[string]any{"name": "Disarida", "type": "push", "interval": 60000, "config": map[string]any{}}, &b, 201)
 	e.mustDo("POST", "/api/status-pages", map[string]any{"slug": "canli", "title": "Canli", "published": true,
 		"sections": []map[string]any{{"title": "Web", "monitors": []map[string]any{{"id": a.ID}}}}}, nil, 201)
-	e.mustDo("POST", "/api/status-pages", map[string]any{"slug": "kilitli", "title": "Kilitli", "published": true, "password": "gizli",
+	e.mustDo("POST", "/api/status-pages", map[string]any{"slug": "kilitli", "title": "Kilitli", "published": true, "password": "gizli-sifre",
 		"sections": []map[string]any{}}, nil, 201)
 
 	if code := e.do("GET", "/api/public/pages/yok/events", nil, nil); code != 404 {

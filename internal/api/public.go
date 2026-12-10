@@ -24,6 +24,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/kadirsungurlu/bekci/internal/engine"
@@ -35,6 +36,8 @@ import (
 const (
 	pageCookie           = "uptime_sayfa"
 	pageCookieMaxAge     = 30 * 24 * time.Hour
+	pagePasswordMin      = 8  // yeni sayfa şifresinin en kısa uzunluğu (karakter)
+	pageUnlockMaxPerPage = 50 // sayfa başına 15 dakikada toplam hatalı deneme (tüm IP'ler)
 	publicDays           = 90
 	publicHours          = 24
 	publicRecentBeats    = 90 // "son kontroller" görünümünde en fazla çubuk (tek satır düzeni 90'a kadar gösterir)
@@ -488,25 +491,36 @@ func (s *Server) pageSecret(ctx context.Context) ([]byte, error) {
 	return []byte(v), nil
 }
 
-// unlockToken sayfa kimliği ve güncel şifre özetine bağlı imza: şifre
-// değişince (veya kaldırılıp yeniden konunca) eski çerezler geçersiz olur.
-func (s *Server) unlockToken(ctx context.Context, p store.StatusPage) (string, error) {
+// unlockToken sayfa kimliği, güncel şifre özeti ve bitiş zamanına bağlı
+// imza ("<bitiş unix>.<imza>"): şifre değişince (veya kaldırılıp yeniden
+// konunca) eski çerezler geçersiz olur; çerez çalınsa bile en çok 30 gün işler.
+func (s *Server) unlockToken(ctx context.Context, p store.StatusPage, exp int64) (string, error) {
 	key, err := s.pageSecret(ctx)
 	if err != nil {
 		return "", err
 	}
+	e := strconv.FormatInt(exp, 10)
 	mac := hmac.New(sha256.New, key)
-	mac.Write([]byte(strconv.FormatInt(p.ID, 10) + "\x00" + p.PasswordHash))
-	return base64.RawURLEncoding.EncodeToString(mac.Sum(nil)), nil
+	mac.Write([]byte(strconv.FormatInt(p.ID, 10) + "\x00" + p.PasswordHash + "\x00" + e))
+	return e + "." + base64.RawURLEncoding.EncodeToString(mac.Sum(nil)), nil
 }
 
 func (s *Server) unlocked(r *http.Request, p store.StatusPage) bool {
-	want, err := s.unlockToken(r.Context(), p)
-	if err != nil {
-		s.log.Error("durum sayfası anahtarı okunamadı", "hata", err)
-		return false
-	}
+	now := s.now().Unix()
 	for _, c := range r.CookiesNamed(pageCookie) {
+		e, _, ok := strings.Cut(c.Value, ".")
+		if !ok {
+			continue
+		}
+		exp, err := strconv.ParseInt(e, 10, 64)
+		if err != nil || exp <= now || exp > now+int64(pageCookieMaxAge/time.Second)+60 {
+			continue
+		}
+		want, err := s.unlockToken(r.Context(), p, exp)
+		if err != nil {
+			s.log.Error("durum sayfası anahtarı okunamadı", "hata", err)
+			return false
+		}
 		if hmac.Equal([]byte(c.Value), []byte(want)) {
 			return true
 		}
@@ -578,24 +592,28 @@ func (s *Server) publicUnlock(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 		return
 	}
-	// Kilit yalnızca IP + sayfa başına: bir saldırgan (ya da şifresini
-	// unutan tek ziyaretçi) sayfayı herkese kapatamaz. Giriş sınırından ayrı.
+	// İki sayaç: IP (IPv6'da /64) + sayfa başına 5 hata, ve dağıtık tahmine
+	// karşı sayfa başına toplam 50 hata (15 dk). Toplam sınır dolunca yalnız
+	// yeni açma denemeleri bekler; çerezi olan ziyaretçiler sayfayı görmeye
+	// devam eder. Giriş sınırından ayrı.
 	ip := clientIP(r)
-	ipKey := "sayfa:" + slug + " " + ip
+	ipKey := "sayfa:" + slug + " " + limitKey(ip)
+	pageKey := "sayfa-toplam:" + slug
 	lim := s.pages.limiter
-	if ok, wait := lim.allowKeys(s.now(), ipKey); !ok {
+	if ok, wait := lim.allowKeys(s.now(), ipKey, pageKey); !ok {
 		w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
 		writeError(w, http.StatusTooManyRequests, "Çok fazla hatalı deneme. "+strconv.Itoa(int(wait.Minutes())+1)+" dakika sonra tekrar deneyin.")
 		return
 	}
 	if len(in.Password) > 72 || bcrypt.CompareHashAndPassword([]byte(e.page.PasswordHash), []byte(in.Password)) != nil {
 		lim.failKey(ipKey, loginMaxPerIP, s.now())
+		lim.failKey(pageKey, pageUnlockMaxPerPage, s.now())
 		s.log.Warn("durum sayfası için hatalı şifre", "ip", ip, "sayfa", slug)
 		writeError(w, http.StatusUnauthorized, "Şifre hatalı")
 		return
 	}
 	lim.reset(ipKey)
-	token, err := s.unlockToken(r.Context(), e.page)
+	token, err := s.unlockToken(r.Context(), e.page, s.now().Add(pageCookieMaxAge).Unix())
 	if err != nil {
 		s.dbError(w, err)
 		return

@@ -104,7 +104,7 @@ func TestStatusPageCRUDAndValidation(t *testing.T) {
 	body := map[string]any{
 		"slug": "genel", "title": " Genel durum ", "description": "Açıklama", "footer": "Alt bilgi",
 		"sections": []map[string]any{{"title": "Web", "monitors": []map[string]any{{"id": a.ID, "name": " Ana site "}, {"id": b.ID}}}},
-		"password": "gizli",
+		"password": "gizli-sifre",
 	}
 	var p pageResp
 	pe.mustDo("POST", "/api/status-pages", body, &p, 201)
@@ -138,6 +138,7 @@ func TestStatusPageCRUDAndValidation(t *testing.T) {
 		{"slug": "x2", "title": "x", "custom_domain": "-a.example.com"},
 		{"slug": "x2", "title": "x", "custom_domain": "UPTIME.test"}, // uygulamanın kendi adresi
 		{"slug": "x2", "title": "x", "password": "abc"},
+		{"slug": "x2", "title": "x", "password": "1234567"}, // yeni şifre en az 8
 		{"slug": "x2", "title": "x", "password": strings.Repeat("a", 73)},
 		{"slug": "x2", "title": "x", "bilinmeyen": true},
 	}

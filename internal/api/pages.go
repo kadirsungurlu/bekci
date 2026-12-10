@@ -488,8 +488,9 @@ func (s *Server) normalizePage(ctx context.Context, in *pageInput, old *store.St
 		if *in.Password == "" {
 			p.PasswordHash = ""
 		} else {
-			if runes(*in.Password) < 4 || len(*in.Password) > 72 {
-				return p, badInput("Sayfa şifresi 4-72 karakter olmalı")
+			// Yeni şifre en az 8 karakter; daha kısa eski şifreler çalışmaya devam eder.
+			if runes(*in.Password) < pagePasswordMin || len(*in.Password) > 72 {
+				return p, badInput("Sayfa şifresi 8-72 karakter olmalı")
 			}
 			hash, err := bcrypt.GenerateFromPassword([]byte(*in.Password), bcryptCost)
 			if err != nil {

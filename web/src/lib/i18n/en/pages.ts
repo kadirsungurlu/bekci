@@ -191,7 +191,7 @@ export default {
     deleted: 'Status page deleted',
     errTitle: 'Title is required.',
     errSlug: 'The address (slug) must be 1-50 characters; lowercase letters, digits and hyphens only.',
-    errPassword: 'The page password must be at least 4 characters and at most 72 bytes (non-ASCII letters count as 2 bytes).',
+    errPassword: 'The page password must be at least 8 characters and at most 72 bytes (non-ASCII letters count as 2 bytes).',
     errDomain: 'Enter the custom domain without http:// and / (e.g. status.example.com).',
     errTooMany: 'A page can have at most 200 monitors.',
     addTitle: 'Add monitors',

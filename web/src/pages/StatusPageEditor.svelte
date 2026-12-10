@@ -399,7 +399,7 @@
   }
 
   // Kaydet ------------------------------------------------------------------------------
-  // Sunucu şifreyi en az 4 karakter, en fazla 72 bayt (bcrypt sınırı) kabul eder.
+  // Sunucu şifreyi en az 8 karakter (eski kısa şifreler çalışmaya devam eder), en fazla 72 bayt (bcrypt sınırı) kabul eder.
   const utf8Len = (v: string) => new TextEncoder().encode(v).length;
 
   function validate(): { msg: string; field?: string } | null {
@@ -407,7 +407,7 @@
     // Kısa ad sunucuda küçük harfe çevrilir; "Acme" de geçerli sayılır.
     if (!SLUG_RE.test(slug.trim().toLowerCase()))
       return { msg: t('pages.editor.errSlug'), field: 'sp-slug' };
-    if (pwMode === 'set' && ([...password].length < 4 || utf8Len(password) > 72))
+    if (pwMode === 'set' && ([...password].length < 8 || utf8Len(password) > 72))
       return {
         msg: t('pages.editor.errPassword'),
         field: 'sp-pw',

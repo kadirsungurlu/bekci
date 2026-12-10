@@ -189,7 +189,7 @@ export default {
     deleted: 'Durum sayfası silindi',
     errTitle: 'Başlık gerekli.',
     errSlug: 'Adres (kısa ad) 1-50 karakter olmalı; küçük harf, rakam ve tire kullanılabilir.',
-    errPassword: 'Sayfa şifresi en az 4 karakter, en fazla 72 bayt olmalı (Türkçe harfler 2 bayt sayılır).',
+    errPassword: 'Sayfa şifresi en az 8 karakter, en fazla 72 bayt olmalı (Türkçe harfler 2 bayt sayılır).',
     errDomain: 'Özel alan adını http:// ve / olmadan yazın (ör. durum.ornek.com).',
     errTooMany: 'Bir sayfada en fazla 200 monitör olabilir.',
     addTitle: 'Monitör ekle',

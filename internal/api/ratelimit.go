@@ -1,9 +1,29 @@
 package api
 
 import (
+	"net/netip"
 	"sync"
 	"time"
 )
+
+// limitKey sınır sayaçlarının IP anahtarı: IPv6 adresleri /64 ağına
+// indirgenir (tek bir abone /64 içinde sınırsız adres üretebilir), IPv4 ve
+// IPv4'e eşlenmiş adresler olduğu gibi kalır. Adres değilse metin aynen döner.
+func limitKey(ip string) string {
+	a, err := netip.ParseAddr(ip)
+	if err != nil {
+		return ip
+	}
+	a = a.Unmap()
+	if a.Is4() {
+		return a.String()
+	}
+	pfx, err := a.WithZone("").Prefix(64)
+	if err != nil {
+		return ip
+	}
+	return pfx.String()
+}
 
 // pushPerMinute /api/push/{token} için IP başına dakikalık istek sınırı.
 // Cömert tutulur: token tahmin edilemez (192 bit), sınır yalnızca kaynak
@@ -36,6 +56,7 @@ func newIPLimiterWindow(n int, window time.Duration) *ipLimiter {
 func (l *ipLimiter) allow(ip string, now time.Time) (bool, int) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	ip = limitKey(ip)
 	minute := now.Unix() / l.window
 	w := l.m[ip]
 	if w == nil || w.start != minute {
