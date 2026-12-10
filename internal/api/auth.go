@@ -185,6 +185,9 @@ func (s *Server) role(min string, h http.HandlerFunc) http.Handler {
 				return
 			}
 		}
+		if sess != "" && u.Role == store.RoleAdmin {
+			s.learnOrigin(r) // e-posta bağlantıları için panelin adresi (dis_adres.go)
+		}
 		s.touchSession(r, sess) // son görülme (seyrek; sessions.go)
 		ctx := context.WithValue(r.Context(), userKey, u)
 		ctx = context.WithValue(ctx, sessionKey, sess)

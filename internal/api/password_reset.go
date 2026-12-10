@@ -165,12 +165,19 @@ func (s *Server) forgotPassword(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, ok)
 		return
 	}
+	base, baseOK := s.mailBase(r)
+	if !baseOK {
+		s.log.Warn("şifre sıfırlama e-postası gönderilmedi: panelin dış adresi bilinmiyor; BASE_URL ayarlayın ya da yönetici olarak bir kez giriş yapın", "kullanıcı", u.Username)
+		s.audit(r, store.User{}, "login.reset_request", "user", u.ID, u.Username, "dış adres bilinmiyor")
+		writeJSON(w, http.StatusOK, ok)
+		return
+	}
 	token := randomToken(32)
 	if err := s.store.CreatePasswordReset(r.Context(), hashToken(token), u.ID, now.Unix(), now.Add(resetLifetime).Unix()); err != nil {
 		s.dbError(w, err)
 		return
 	}
-	link := s.externalURL(r) + "/#/reset/" + url.PathEscape(token)
+	link := base + "/#/reset/" + url.PathEscape(token)
 	lang := i18n.Or(u.Lang)
 	if u.Lang == "" {
 		lang = requestLang(r)
@@ -197,7 +204,8 @@ func resetMail(lang, username, link string, minutes int) (subject, text, html st
 	return subject, text, html
 }
 
-// externalURL bağlantılar için dış adres: BASE_URL, yoksa isteğin şeması + sunucu adı.
+// externalURL isteği yapanın kendi gördüğü dış adres: BASE_URL, yoksa isteğin
+// şeması + sunucu adı. E-postaya giren bağlantılarda kullanılmaz (mailBase).
 func (s *Server) externalURL(r *http.Request) string {
 	if s.BaseURL != "" {
 		return strings.TrimRight(s.BaseURL, "/")

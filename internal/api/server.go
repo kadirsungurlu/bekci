@@ -72,6 +72,8 @@ type Server struct {
 	subMailer HeaderMailer
 	// subs abonelik bildirimi birleştirme ve hız sınırları (subscribers_notify.go).
 	subs *subState
+	// origins yönetici oturumlarından öğrenilen dış adresler (dis_adres.go).
+	origins knownOrigins
 	// oidcProviders OIDC sağlayıcı keşif önbelleği (oidc.go).
 	oidcProviders *oidcProviders
 	// vapidKeys Web Push anahtar çifti önbelleği; pushClient push servisine
