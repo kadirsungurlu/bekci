@@ -11,14 +11,19 @@ type MeshPeer struct {
 	Addr string `json:"addr"`
 	// Key çift HMAC anahtarı (hex, 32 bayt); yalnız bu ajanın çiftleri gelir.
 	Key string `json:"key"`
+	// Fallback eş yedek bildirici mi (445 lider sırası; en küçük id önce).
+	Fallback bool `json:"fallback,omitempty"`
 }
 
 // MeshPeersResponse GET /api/probe/mesh/peers yanıtı.
 type MeshPeersResponse struct {
 	// Self isteği yapan ajanın kimliği (mesh çerçevelerinde gönderen id).
-	Self    int64      `json:"self"`
-	Version string     `json:"version"`
-	Peers   []MeshPeer `json:"peers"`
+	Self int64 `json:"self"`
+	// SelfName / MainName yedek kanal bildirimindeki adlar (445).
+	SelfName string     `json:"self_name,omitempty"`
+	MainName string     `json:"main_name,omitempty"`
+	Version  string     `json:"version"`
+	Peers    []MeshPeer `json:"peers"`
 }
 
 // MeshLinkReport ajanın bir eşe giden yönlü bağlantı ölçümü (Src = ajan).

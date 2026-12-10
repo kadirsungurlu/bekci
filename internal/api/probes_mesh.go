@@ -197,15 +197,17 @@ func (s *Server) meshPeersOf(ctx context.Context, self store.Probe, others []sto
 			if err != nil {
 				return probe.MeshPeersResponse{}, err
 			}
-			peers = append(peers, probe.MeshPeer{ID: o.ID, Name: o.Name, Addr: s.meshAddrOf(o), Key: key})
+			peers = append(peers, probe.MeshPeer{ID: o.ID, Name: o.Name, Addr: s.meshAddrOf(o), Key: key, Fallback: o.FallbackNotifier})
 		}
 	}
 	sort.Slice(peers, func(i, j int) bool { return peers[i].ID < peers[j].ID })
 	h := sha256.New()
 	for _, p := range peers {
-		h.Write([]byte(strconv.FormatInt(p.ID, 10) + "|" + p.Addr + "|" + p.Key + "\n"))
+		h.Write([]byte(strconv.FormatInt(p.ID, 10) + "|" + p.Addr + "|" + p.Key + "|" + strconv.FormatBool(p.Fallback) + "\n"))
 	}
-	return probe.MeshPeersResponse{Self: self.ID, Version: hex.EncodeToString(h.Sum(nil))[:16], Peers: peers}, nil
+	main := s.engine.LocalLocationName()
+	h.Write([]byte(self.Name + "|" + main))
+	return probe.MeshPeersResponse{Self: self.ID, SelfName: self.Name, MainName: main, Version: hex.EncodeToString(h.Sum(nil))[:16], Peers: peers}, nil
 }
 
 // meshAddrOf eşin dinleme adresi: "-" dinlemiyor; elle girilmiş adres olduğu

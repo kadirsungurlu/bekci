@@ -59,6 +59,9 @@ const (
 	meshHello meshFrameType = 1
 	meshPing  meshFrameType = 2
 	meshPong  meshFrameType = 3
+	// meshSent "Main'e ulaşılamadı, yedek kanaldan bildirdim" işareti (445);
+	// gören eş aynı kesinti için göndermez ve işareti diğer eşlerine aktarır.
+	meshSent meshFrameType = 4
 )
 
 var (
@@ -155,6 +158,9 @@ type MeshConfig struct {
 	LossThreshold int           // ardışık kayıp, vars. 3
 	Now           func() time.Time
 	Logf          func(format string, args ...any)
+	// OnSent eşten "gönderdim" işareti gelince çağrılır (445, meshleader.go).
+	// from işareti aktaran eş, payload işaretin yükü (ilk gönderen + zaman).
+	OnSent func(from int64, payload []byte)
 }
 
 type meshRole int
@@ -342,6 +348,7 @@ func (m *Mesh) SetPeers(selfListening bool, peers []MeshPeer) {
 		old := m.peers[np.ID]
 		if old != nil && old.peer.Addr == np.Addr && old.peer.Key == np.Key && old.role == role {
 			old.peer.Name = np.Name
+			old.peer.Fallback = np.Fallback
 			continue
 		}
 		p := &meshPeer{
@@ -409,6 +416,40 @@ func (m *Mesh) Report() []MeshLinkReport {
 	m.mu.Unlock()
 	sort.Slice(out, func(i, j int) bool { return out[i].Peer < out[j].Peer })
 	return out
+}
+
+// Peers panelden gelen eş listesinin kopyası (id sırasıyla).
+func (m *Mesh) Peers() []MeshPeer {
+	m.mu.Lock()
+	out := make([]MeshPeer, 0, len(m.peers))
+	for _, p := range m.peers {
+		out = append(out, p.peer)
+	}
+	m.mu.Unlock()
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	return out
+}
+
+// BroadcastSent "gönderdim" işaretini bağlı tüm eşlere (except hariç) yollar;
+// yollanan eş sayısını döner. Bağlantısı olmayan eşe gitmez (zaten erişilemiyor).
+func (m *Mesh) BroadcastSent(payload []byte, except int64) int {
+	m.mu.Lock()
+	var ss []*meshSession
+	for id, p := range m.peers {
+		if id != except && p.cur != nil {
+			ss = append(ss, p.cur)
+		}
+	}
+	m.mu.Unlock()
+	n := 0
+	for _, s := range ss {
+		if err := s.send(meshSent, payload); err == nil {
+			n++
+		} else {
+			m.logf("mesh: eş %d: gönderdim işareti yollanamadı: %v", s.p.peer.ID, err)
+		}
+	}
+	return n
 }
 
 // Close dinleyiciyi, bağlantıları ve tüm goroutine'leri kapatır.
@@ -683,6 +724,10 @@ func (s *meshSession) readLoop() {
 			s.mu.Unlock()
 			if ok {
 				s.m.recordOK(s.p, rtt)
+			}
+		case meshSent:
+			if s.m.cfg.OnSent != nil {
+				s.m.cfg.OnSent(s.p.peer.ID, f.Payload)
 			}
 		case meshHello:
 			s.m.logf("mesh: eş %d: oturum içinde beklenmeyen hello", s.p.peer.ID)

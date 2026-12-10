@@ -106,6 +106,7 @@ func probeMain(ctx context.Context, log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	go mesh.leaderLoop(client)
 
 	// İmajdaki HEALTHCHECK /healthz'i yoklar; kontrol noktası modunda da yanıt verilir.
 	if addr := env("ADDR", ":8080"); addr != "-" {

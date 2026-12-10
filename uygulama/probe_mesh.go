@@ -20,6 +20,15 @@ type meshRunner struct {
 	mu     sync.Mutex
 	mesh   *probe.Mesh
 	timing probe.MeshTiming
+	peers  probe.MeshPeersResponse // son eş listesi (adlar, yedek bayrakları)
+
+	leader probe.MeshLeader // 445: Main'e ulaşılamayınca yedek kanal lideri
+}
+
+// meshClient lider döngüsünün ajandan okuduğu durum (probe.Client).
+type meshClient interface {
+	MainLoss() int
+	MeshChannels() []probe.MeshChannel
 }
 
 func newMeshRunner(ctx context.Context, addr string, log *slog.Logger) *meshRunner {
@@ -71,12 +80,13 @@ func (r *meshRunner) onPeers(p probe.MeshPeersResponse) {
 		t := r.timing
 		m := probe.NewMesh(probe.MeshConfig{SelfID: p.Self, ListenAddr: r.addr,
 			PingInterval: time.Duration(max(t.PingSec, 1)) * time.Second, LossThreshold: max(t.LossThreshold, 1),
-			Logf: func(f string, a ...any) { r.log.Debug("mesh", "msg", fmt.Sprintf(f, a...)) }})
+			OnSent: r.onSent,
+			Logf:   func(f string, a ...any) { r.log.Debug("mesh", "msg", fmt.Sprintf(f, a...)) }})
 		if err := m.Start(r.ctx); err != nil {
 			// Port açılamadıysa yalnız giden bağlantılarla ölçülür.
 			r.log.Warn("mesh dinleyicisi açılamadı; yalnız giden bağlantı", "addr", r.addr, "err", err)
 			m = probe.NewMesh(probe.MeshConfig{SelfID: p.Self, PingInterval: time.Duration(max(t.PingSec, 1)) * time.Second,
-				LossThreshold: max(t.LossThreshold, 1)})
+				LossThreshold: max(t.LossThreshold, 1), OnSent: r.onSent})
 			if err := m.Start(r.ctx); err != nil {
 				r.mu.Unlock()
 				r.log.Warn("mesh başlatılamadı", "err", err)
@@ -87,6 +97,67 @@ func (r *meshRunner) onPeers(p probe.MeshPeersResponse) {
 		go func() { <-r.ctx.Done(); m.Close() }()
 	}
 	m := r.mesh
+	r.peers = p
 	r.mu.Unlock()
 	m.SetPeers(m.ListenPort() > 0, p.Peers)
+}
+
+// onSent eşten "gönderdim" işareti: kaydet, yeniyse diğer eşlere bir kez aktar.
+func (r *meshRunner) onSent(from int64, payload []byte) {
+	if r.leader.Seen(payload) {
+		if m := r.cur(); m != nil {
+			m.BroadcastSent(payload, from)
+		}
+	}
+}
+
+// leaderLoop saniyede bir lider kararını verir; Main'e ulaşılamıyorsa ve sıra
+// bu ajandaysa yedek kanallardan bir kez bildirir ve işareti yayar.
+func (r *meshRunner) leaderLoop(c meshClient) {
+	t := time.NewTicker(time.Second)
+	defer t.Stop()
+	for {
+		select {
+		case <-r.ctx.Done():
+			return
+		case <-t.C:
+		}
+		r.leaderTick(c)
+	}
+}
+
+func (r *meshRunner) leaderTick(c meshClient) {
+	r.mu.Lock()
+	m, peers, timing := r.mesh, r.peers, r.timing
+	r.mu.Unlock()
+	if m == nil || !timing.MeshEnabled {
+		return
+	}
+	links := m.Report()
+	up := map[int64]bool{}
+	for _, l := range links {
+		up[l.Peer] = l.State == "up"
+	}
+	var comp []probe.MeshPeer
+	for _, p := range m.Peers() {
+		if up[p.ID] {
+			comp = append(comp, p)
+		}
+	}
+	chans := c.MeshChannels()
+	mainDown := c.MainLoss() >= max(timing.LossThreshold, 1)
+	if !r.leader.Step(mainDown, len(chans) > 0, peers.Self, comp) {
+		return
+	}
+	mark := r.leader.MarkSent(peers.Self)
+	m.BroadcastSent(mark, 0)
+	rep := probe.MeshFallbackReport(peers.Self, peers.SelfName, peers.MainName, m.Peers(), links)
+	ctx, cancel := context.WithTimeout(r.ctx, 30*time.Second)
+	defer cancel()
+	n, err := probe.SendMeshFallback(ctx, chans, rep, time.Now())
+	if err != nil {
+		r.log.Warn("mesh: yedek kanal bildirimi", "basarili", n, "err", err)
+	} else {
+		r.log.Info("mesh: Main'e ulaşılamıyor, yedek kanaldan bildirildi", "kanal", n)
+	}
 }
