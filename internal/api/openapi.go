@@ -14,7 +14,57 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-var openAPIJSON = sync.OnceValues(func() ([]byte, error) { return yamlToJSON(apidocs.OpenAPI) })
+var openAPIJSON = sync.OnceValues(func() ([]byte, error) { return openAPIDoc(apidocs.OpenAPI, apidocs.Ekler()) })
+
+// openAPIDoc ana belgeye ek parçaları (apidocs.Ekle) katar ve JSON üretir:
+// tags sona eklenir, paths ve components.<tür> altındaki adlar ana belgede
+// yoksa eklenir (çakışmada ana belge kazanır).
+func openAPIDoc(ana []byte, ekler [][]byte) ([]byte, error) {
+	var doc map[string]any
+	if err := yaml.Unmarshal(ana, &doc); err != nil {
+		return nil, fmt.Errorf("openapi.yaml okunamadı: %w", err)
+	}
+	for i, e := range ekler {
+		var ek map[string]any
+		if err := yaml.Unmarshal(e, &ek); err != nil {
+			return nil, fmt.Errorf("openapi eki %d okunamadı: %w", i, err)
+		}
+		if t, ok := ek["tags"].([]any); ok {
+			old, _ := doc["tags"].([]any)
+			doc["tags"] = append(old, t...)
+		}
+		mergeMissing(doc, "paths", ek["paths"])
+		if c, ok := ek["components"].(map[string]any); ok {
+			comps, _ := doc["components"].(map[string]any)
+			if comps == nil {
+				comps = map[string]any{}
+				doc["components"] = comps
+			}
+			for kind, v := range c {
+				mergeMissing(comps, kind, v)
+			}
+		}
+	}
+	return json.Marshal(normalizeYAML(any(doc)))
+}
+
+// mergeMissing dst[key] eşlemine src eşlemindeki, dst'de olmayan anahtarları ekler.
+func mergeMissing(dst map[string]any, key string, src any) {
+	m, ok := src.(map[string]any)
+	if !ok {
+		return
+	}
+	cur, _ := dst[key].(map[string]any)
+	if cur == nil {
+		cur = map[string]any{}
+		dst[key] = cur
+	}
+	for k, v := range m {
+		if _, exists := cur[k]; !exists {
+			cur[k] = v
+		}
+	}
+}
 
 // yamlToJSON YAML belgesini JSON'a çevirir (anahtarlar dize olmalı).
 func yamlToJSON(src []byte) ([]byte, error) {

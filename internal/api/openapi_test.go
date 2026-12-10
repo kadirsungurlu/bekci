@@ -152,3 +152,50 @@ func TestOpenAPICoversRoutes(t *testing.T) {
 		t.Fatalf("GET /api/openapi.json: %d %s", code, h.Get("Content-Type"))
 	}
 }
+
+func TestOpenAPIEkler(t *testing.T) {
+	ek := []byte(`
+tags:
+  - name: pro-test
+paths:
+  /api/pro/deneme:
+    get: { tags: [pro-test], summary: Deneme, responses: { "200": { $ref: "#/components/responses/OK" } } }
+  /api/auth/state:
+    get: { summary: EZMEMELI }
+components:
+  schemas:
+    ProDeneme: { type: object }
+`)
+	b, err := openAPIDoc(apidocs.OpenAPI, [][]byte{ek})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Tags       []struct{ Name string }   `json:"tags"`
+		Paths      map[string]map[string]any `json:"paths"`
+		Components struct {
+			Schemas map[string]any `json:"schemas"`
+		} `json:"components"`
+	}
+	if err := json.Unmarshal(b, &doc); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := doc.Paths["/api/pro/deneme"]["get"]; !ok {
+		t.Error("ek yol eklenmedi")
+	}
+	if g, _ := doc.Paths["/api/auth/state"]["get"].(map[string]any); g["summary"] == "EZMEMELI" {
+		t.Error("ek ana belgedeki yolu ezdi")
+	}
+	if _, ok := doc.Components.Schemas["ProDeneme"]; !ok {
+		t.Error("ek şema eklenmedi")
+	}
+	if _, ok := doc.Components.Schemas["Error"]; !ok {
+		t.Error("ana şema kayboldu")
+	}
+	if doc.Tags[len(doc.Tags)-1].Name != "pro-test" {
+		t.Error("ek etiket sona eklenmedi")
+	}
+	if _, err := openAPIDoc(apidocs.OpenAPI, [][]byte{[]byte("paths: [")}); err == nil {
+		t.Error("bozuk ek hata vermedi")
+	}
+}
