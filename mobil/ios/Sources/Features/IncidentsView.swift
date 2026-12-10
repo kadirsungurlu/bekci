@@ -215,6 +215,10 @@ struct IncidentDetailView: View {
     @State private var updateState: String?
     @State private var deleted = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var hsc
+
+    /// iPad (regular): eylemler başlığın altında satır içi, sabit genişlikte; alta sabit çubuk yalnız compact (590 Fable 6).
+    private var inlineActions: Bool { hsc == .regular }
 
     private var current: Incident? {
         state.incidents.first { $0.id == incidentId } ?? detail?.incident
@@ -226,6 +230,9 @@ struct IncidentDetailView: View {
                 TZNavBar { moreMenu }
                 if let inc = current {
                     head(inc)
+                    if inlineActions, let a = actionButtons {
+                        a.frame(maxWidth: 400, alignment: .leading).padding(.top, 20)
+                    }
                     if let w = window, w.samples.count > 1 {
                         TZIncidentChart(samples: w.samples, notifyAt: w.notifyAt, leftLabel: Fmt.time(w.samples[0].t),
                                         midLabel: Fmt.time(inc.startedAt),
@@ -257,7 +264,7 @@ struct IncidentDetailView: View {
                         ProgressView().frame(maxWidth: .infinity).padding(.top, 24)
                     }
                     if actionFailed { Text(L("err.action")).font(.subheadline).foregroundStyle(TZ.down).padding(.top, 12) }
-                    Color.clear.frame(height: 70)
+                    Color.clear.frame(height: inlineActions ? 24 : 70)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -265,7 +272,12 @@ struct IncidentDetailView: View {
         }
         .background(TZ.bg)
         .toolbar(.hidden, for: .navigationBar)
-        .safeAreaInset(edge: .bottom) { actionBar }
+        .safeAreaInset(edge: .bottom) {
+            if !inlineActions, let a = actionButtons {
+                a.padding(.horizontal, 20).tkReadable().padding(.top, 10).padding(.bottom, 8)
+                    .background(TZActionFade())
+            }
+        }
         .sheet(isPresented: $showEdit, onDismiss: { Task { await load() } }) {
             if let inc = current {
                 IncidentFormSheet(editing: inc, editingAffected: (detail?.affected ?? []).map(\.id))
@@ -374,35 +386,31 @@ struct IncidentDetailView: View {
         return out
     }
 
-    @ViewBuilder
-    private var actionBar: some View {
+    /// Olay eylemleri (elle olayda güncelle/kapat, izleyici olayında ertele/onayla); yoksa nil.
+    private var actionButtons: AnyView? {
         if let inc = current, inc.isManual {
             // Elle olay: onay/erteleme yok; güncelleme yaz ve kapat (yönetim düzeyi).
-            if state.canManageIncidents {
-                HStack(spacing: 12) {
-                    Button(L("mi.update")) { updateState = inc.isOpen ? (inc.state ?? "investigating") : "investigating" }
-                        .accessibilityIdentifier("mi.update")
-                        .buttonStyle(ActionButtonStyle(prominent: !inc.isOpen))
-                    if inc.isOpen {
-                        Button(L("mi.close")) { updateState = "resolved" }
-                            .buttonStyle(ActionButtonStyle(prominent: true))
-                    }
+            guard state.canManageIncidents else { return nil }
+            return AnyView(HStack(spacing: 12) {
+                Button(L("mi.update")) { updateState = inc.isOpen ? (inc.state ?? "investigating") : "investigating" }
+                    .accessibilityIdentifier("mi.update")
+                    .buttonStyle(ActionButtonStyle(prominent: !inc.isOpen))
+                if inc.isOpen {
+                    Button(L("mi.close")) { updateState = "resolved" }
+                        .buttonStyle(ActionButtonStyle(prominent: true))
                 }
-                .padding(.horizontal, 20).tkReadable().padding(.top, 10).padding(.bottom, 8)
-                .background(TZActionFade())
-            }
+            })
         } else if let inc = current, inc.isOpen, state.canAct {
-            HStack(spacing: 12) {
+            return AnyView(HStack(spacing: 12) {
                 Button(L("action.snooze1h")) { run { await state.snooze(inc.id, minutes: 60) } }
                     .buttonStyle(ActionButtonStyle(prominent: false))
                 Button(L("action.ack")) { run { await state.ack(inc.id) } }
                     .buttonStyle(ActionButtonStyle(prominent: true))
                     .disabled(inc.isAcked)
             }
-            .disabled(busy)
-            .padding(.horizontal, 20).tkReadable().padding(.top, 10).padding(.bottom, 8)
-            .background(TZActionFade())
+            .disabled(busy))
         }
+        return nil
     }
 
     private func run(_ op: @escaping () async -> Bool) {
