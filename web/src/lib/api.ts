@@ -44,6 +44,8 @@ export interface User {
   servers?: boolean;
   /** Arayüz dili tercihi; "" = tarayıcı dili. Eski sunucuda gelmez. */
   lang?: "" | Locale;
+  /** Pro müşteri kapsamında (rol/izinler müşteriden gelir). Eski sunucuda gelmez. */
+  scoped?: boolean;
   /** İsteğe bağlı e-posta (şifre sıfırlama); eski sunucuda gelmez. */
   email?: string;
   /** Hesap bir OIDC/SSO sağlayıcısına bağlı. */

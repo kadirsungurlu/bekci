@@ -24,6 +24,8 @@ export default {
     active: 'Etkin',
     twoFactorOn: 'İki adımlı doğrulama açık',
     sso: 'SSO ile giriş yapıyor',
+    customer: 'Müşteri',
+    customerTitle: 'Pro müşteri kullanıcısı: yalnız müşteriye atanan kaynakları görür',
     never: 'Hiç',
     actionsFor: '{name} için işlemler',
   },

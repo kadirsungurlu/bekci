@@ -25,6 +25,8 @@ export default {
     active: 'Active',
     twoFactorOn: 'Two-factor authentication on',
     sso: 'Signs in with SSO',
+    customer: 'Customer',
+    customerTitle: 'Pro customer user: sees only the resources assigned to the customer',
     never: 'Never',
     actionsFor: 'Actions for {name}',
   },

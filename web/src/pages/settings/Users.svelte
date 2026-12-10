@@ -211,7 +211,11 @@
             </td>
             <td data-label={t('users.list.role')}>
               <span class="badge {u.role === 'admin' ? 'accent' : ''}">{ROLE_LABELS[u.role]}</span>
-              {#if u.role === 'viewer' && !u.all_monitors}
+              {#if u.scoped}
+                <a class="badge customer" href="#/pro/musteriler" title={t('users.list.customerTitle')}
+                  ><Icon name="users" size={11} /> {t('users.list.customer')}</a
+                >
+              {:else if u.role === 'viewer' && !u.all_monitors}
                 <span class="scope" title={t('users.list.scopeTitle')}
                   >{t('users.list.monitorCount', { count: u.monitor_ids?.length ?? 0 })}{u.server_ids?.length
                     ? ` · ${t('users.list.serverCount', { count: u.server_ids.length })}`
@@ -319,6 +323,11 @@
   .sso {
     margin-top: 2px;
     gap: 4px;
+  }
+  .customer {
+    gap: 4px;
+    margin-left: 4px;
+    text-decoration: none;
   }
   .av {
     width: 30px;
