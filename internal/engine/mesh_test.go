@@ -102,3 +102,46 @@ func TestMeshNodeVerdict(t *testing.T) {
 		t.Fatal("mesh olayı kapanmalı")
 	}
 }
+
+// 448b: [A,B] | [Main,C] bölünmesinde A ve B rapor gönderemez; Main A-B
+// bağını son raporlardan bilir ve yorum "ağ bölündü" olur. Uzun süre önce
+// ölmüş bir uçla yeni düşen uç birbirine bağlı sayılmaz.
+func TestMeshReportPartitionLastKnown(t *testing.T) {
+	f := newFixture(t)
+	now := f.clock
+	const a, b, c = 1, 2, 3
+	cut := now.Add(-60 * time.Second).Unix() // A ve B'nin son görülmesi
+	nodes := map[int64]store.Probe{
+		a: {ID: a, Name: "A", LastSeenAt: cut},
+		b: {ID: b, Name: "B", LastSeenAt: cut},
+		c: {ID: c, Name: "C", LastSeenAt: now.Unix()},
+	}
+	online := map[int64]bool{c: true}
+	links := []store.ProbeLink{
+		{Src: a, Dst: b, State: store.LinkUp, UpdatedAt: cut},
+		{Src: b, Dst: a, State: store.LinkUp, UpdatedAt: cut},
+		{Src: a, Dst: c, State: store.LinkUp, UpdatedAt: cut},
+		{Src: b, Dst: c, State: store.LinkUp, UpdatedAt: cut},
+		{Src: c, Dst: a, State: store.LinkDown, UpdatedAt: now.Unix()},
+		{Src: c, Dst: b, State: store.LinkDown, UpdatedAt: now.Unix()},
+	}
+	v := f.e.meshReport(nodes, online, links, now).Verdict
+	if len(v.Findings) != 1 || v.Findings[0].Kind != mesh.KindPartition {
+		t.Fatalf("bölünme beklenirdi: %+v", v.Findings)
+	}
+	if g := v.Findings[0].Groups; len(g) != 2 || len(g[0]) != 2 || len(g[1]) != 2 {
+		t.Fatalf("gruplar: %v", g)
+	}
+
+	// A bir saat önce öldü, B şimdi düştü: A'nın eski "up" raporu sayılmaz.
+	old := now.Add(-time.Hour).Unix()
+	nodes[a] = store.Probe{ID: a, Name: "A", LastSeenAt: old}
+	links[0].UpdatedAt, links[2].UpdatedAt = old, old
+	links[1].State = store.LinkDown // B, ölü A'yı kopuk görüyordu
+	v = f.e.meshReport(nodes, online, links, now).Verdict
+	for _, fd := range v.Findings {
+		if fd.Kind == mesh.KindPartition {
+			t.Fatalf("eski rapordan bölünme çıkmamalı: %+v", v.Findings)
+		}
+	}
+}

@@ -169,10 +169,28 @@ func (e *Engine) meshReport(nodes map[int64]store.Probe, online map[int64]bool, 
 		st := l.State
 		if !online[l.Src] || now.Sub(time.Unix(l.UpdatedAt, 0)) > maxAge {
 			st = mesh.StateUnknown
+			if lastKnownUp(l, p, nodes[l.Dst], online, maxAge) {
+				st = mesh.StateUp
+			}
 		}
 		edges = append(edges, mesh.Edge{Src: l.Src, Dst: l.Dst, State: st})
 	}
 	return mesh.Report{Verdict: mesh.Evaluate(ids, edges), Names: names, Owner: mesh.MainID}
+}
+
+// lastKnownUp Main'e ulaşamayan iki nokta arasındaki son bilinen "up"
+// ölçümü geçerli sayar (448b): bölünmede kopuk taraf rapor gönderemez, Main
+// A-B bağını yalnız son raporlardan bilir. Koşul: iki uç da çevrimdışı ve
+// rapor her iki ucun son görülmesinden en çok bir bayatlık süresi önce
+// (bağ kopuş anında hâlâ çalışıyordu). Böylece yorum "iki düğüm sorunu"
+// yerine "ağ bölündü" olur; uzun süre önce ölmüş bir uçla yeni düşen
+// başka bir uç birbirine bağlı sayılmaz.
+func lastKnownUp(l store.ProbeLink, src, dst store.Probe, online map[int64]bool, maxAge time.Duration) bool {
+	if l.State != mesh.StateUp || online[l.Src] || online[l.Dst] {
+		return false
+	}
+	at, age := l.UpdatedAt, int64(maxAge/time.Second)
+	return src.LastSeenAt > 0 && dst.LastSeenAt > 0 && at >= src.LastSeenAt-age && at >= dst.LastSeenAt-age
 }
 
 // evalMesh watchProbes taramasının sonunda çağrılır.

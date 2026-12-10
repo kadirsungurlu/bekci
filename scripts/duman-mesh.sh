@@ -142,11 +142,10 @@ yeni=$(docker logs $P-sink 2>/dev/null | tail -n +"$((once + 1))")
 ana=$(echo "$yeni" | grep '"event":"mesh"' | grep -c 'Mesaj sahibi: Ana sunucu' || true)
 yedek=$(echo "$yeni" | grep '"event":"mesh"' | grep -c 'Mesaj sahibi: Mesh [AB]' || true)
 [ "$ana" = 1 ] && [ "$yedek" = 1 ] || hata "bölünmede bileşen başına bir bildirim beklenirdi: Main $ana, yedek $yedek"
-# BİLİNEN (KUYRUK 448b): kopuk taraf rapor gönderemediği için Main A-B bağını bilmez,
-# yorum "Ağ bölündü" yerine "A/B genel erişim sorunu" olur. Düzelince BOLUNME_ZORUNLU=1 varsayılan olur.
+# 448b: Main A-B bağını iki ucun son raporlarından bilir (engine lastKnownUp); yorum "Ağ bölündü" olmalı.
 if ! echo "$yeni" | grep -q 'Ağ bölündü'; then
-	[ "${BOLUNME_ZORUNLU:-0}" = 1 ] && hata "bölünme yorumu yok"
-	echo "   UYARI: bölünme yorumu 'Ağ bölündü' gelmedi (bilinen, 448b)"
+	[ "${BOLUNME_ZORUNLU:-1}" = 1 ] && hata "bölünme yorumu yok"
+	echo "   UYARI: bölünme yorumu 'Ağ bölündü' gelmedi (BOLUNME_ZORUNLU=0)"
 fi
 onar
 sleep 30
