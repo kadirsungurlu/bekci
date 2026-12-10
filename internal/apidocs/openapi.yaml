@@ -1494,7 +1494,7 @@ paths:
     put: { tags: [users], summary: Kullanıcıyı güncelle (yönetici), requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/UserInput" } } } }, responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { description: Kullanıcı } } }
     delete: { tags: [users], summary: Kullanıcıyı sil (yönetici), responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/users/{id}/password:
-    post: { tags: [users], summary: Geçici şifre ver (oturumları kapatır; yönetici), parameters: [{ $ref: "#/components/parameters/id" }], requestBody: { content: { application/json: { schema: { type: object, properties: { password: { type: string } } } } } }, responses: { "200": { $ref: "#/components/responses/OK" } } }
+    post: { tags: [users], summary: Geçici şifre ver (oturumları ve mobil cihazları kapatır; yönetici), parameters: [{ $ref: "#/components/parameters/id" }], requestBody: { content: { application/json: { schema: { type: object, properties: { password: { type: string }, revoke_keys: { type: boolean, default: true, description: "Kullanıcının API anahtarlarını da iptal et; false ise anahtarlar şifre değişene kadar 403 password_change_required" } } } } } }, responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/users/{id}/2fa/reset:
     post: { tags: [users], summary: Kullanıcının 2FA'sını sıfırla (yönetici), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { $ref: "#/components/responses/OK" } } }
   /api/api-keys:

@@ -117,11 +117,13 @@
   let pw = $state('');
   let pwError = $state('');
   let pwBusy = $state(false);
+  let pwRevokeKeys = $state(true);
 
   function openPw(u: UserRecord) {
     pwUser = u;
     pw = randomPassword();
     pwError = '';
+    pwRevokeKeys = true;
     pwOpen = true;
   }
 
@@ -132,7 +134,7 @@
     if (pw.length < 8) return (pwError = t('users.errTempPassword'));
     pwBusy = true;
     try {
-      await api.resetUserPassword(pwUser.id, pw);
+      await api.resetUserPassword(pwUser.id, pw, pwRevokeKeys);
       users = users.map((x) => (x.id === pwUser!.id ? { ...x, must_change_password: true } : x));
       pwOpen = false;
       toast.success(t('users.toast.passwordSet'));
@@ -271,6 +273,13 @@
         <CopyButton class="btn icon" iconOnly ariaLabel={t('users.copyPassword')} text={pw} size={15} />
       </div>
     </div>
+    <label class="check">
+      <input type="checkbox" bind:checked={pwRevokeKeys} data-testid="pw-revoke-keys" />
+      <span>
+        {t('users.resetPassword.revokeKeys')}
+        <small>{t('users.resetPassword.revokeKeysHelp')}</small>
+      </span>
+    </label>
     {#if pwError}<div class="alert error" role="alert">{pwError}</div>{/if}
   </form>
   {#snippet footer()}

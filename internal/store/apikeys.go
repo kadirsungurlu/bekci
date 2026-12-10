@@ -142,6 +142,19 @@ func (s *Store) RevokeAPIKey(ctx context.Context, id, now int64) error {
 	return nil
 }
 
+// RevokeUserAPIKeys kullanıcının mobil olmayan tüm API anahtarlarını iptal
+// eder (yönetici şifre sıfırlaması); iptal edilen sayıyı döner.
+func (s *Store) RevokeUserAPIKeys(ctx context.Context, userID, now int64) (int64, error) {
+	res, err := s.db.ExecContext(ctx, `
+		UPDATE api_keys SET revoked_at = ? WHERE user_id = ? AND scope <> ? AND revoked_at IS NULL`,
+		now, userID, ScopeMobile)
+	if err != nil {
+		return 0, err
+	}
+	n, _ := res.RowsAffected()
+	return n, nil
+}
+
 // TouchAPIKey son kullanım zamanını yazar (çağıran seyreltir).
 func (s *Store) TouchAPIKey(ctx context.Context, id, now int64) error {
 	_, err := s.db.ExecContext(ctx, "UPDATE api_keys SET last_used_at = ? WHERE id = ?", now, id)

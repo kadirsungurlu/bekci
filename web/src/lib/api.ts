@@ -2377,8 +2377,8 @@ export const api = {
   updateUser: (id: number, u: UserInput) =>
     put<UserRecord>(`/api/users/${id}`, u),
   deleteUser: (id: number) => del<{ ok: boolean }>(`/api/users/${id}`),
-  resetUserPassword: (id: number, password: string) =>
-    post<{ ok: boolean }>(`/api/users/${id}/password`, { password }),
+  resetUserPassword: (id: number, password: string, revokeKeys = true) =>
+    post<{ ok: boolean }>(`/api/users/${id}/password`, { password, revoke_keys: revokeKeys }),
   resetUser2fa: (id: number) =>
     post<{ ok: boolean }>(`/api/users/${id}/2fa/reset`),
   audit: (q: AuditQuery) => get<AuditEntry[]>(`/api/audit${qs({ ...q })}`),

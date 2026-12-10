@@ -369,14 +369,16 @@ func (s *Server) deleteUser(w http.ResponseWriter, r *http.Request) {
 }
 
 // resetUserPassword yöneticinin verdiği geçici şifre; kullanıcı ilk girişte
-// değiştirmek zorunda, açık oturumları kapanır.
+// değiştirmek zorunda, açık oturumları ve mobil cihazları kapanır; API
+// anahtarları revoke_keys ile (varsayılan açık) iptal edilir.
 func (s *Server) resetUserPassword(w http.ResponseWriter, r *http.Request) {
 	id, ok := pathID(w, r)
 	if !ok {
 		return
 	}
 	var in struct {
-		Password string `json:"password"`
+		Password   string `json:"password"`
+		RevokeKeys *bool  `json:"revoke_keys"`
 	}
 	if !readJSON(w, r, &in) {
 		return
@@ -403,6 +405,22 @@ func (s *Server) resetUserPassword(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
-	s.audit(r, store.User{}, "user.password_reset", "user", id, u.Username, "")
+	now := s.now().Unix()
+	if err := s.store.RevokeUserMobileDevices(r.Context(), id, now); err != nil {
+		s.dbError(w, err)
+		return
+	}
+	detail := ""
+	if in.RevokeKeys == nil || *in.RevokeKeys {
+		n, err := s.store.RevokeUserAPIKeys(r.Context(), id, now)
+		if err != nil {
+			s.dbError(w, err)
+			return
+		}
+		if n > 0 {
+			detail = "api_keys_revoked=" + strconv.FormatInt(n, 10)
+		}
+	}
+	s.audit(r, store.User{}, "user.password_reset", "user", id, u.Username, detail)
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }

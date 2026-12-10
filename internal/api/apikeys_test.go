@@ -274,11 +274,16 @@ func TestAPIKeyRoleCapAndOwner(t *testing.T) {
 		t.Errorf("yönetici tüm anahtarları görmeli: %d", len(all))
 	}
 
-	// Yönetici şifreyi sıfırlayınca (zorunlu değişim) anahtar çalışmaya devam eder,
-	// şifre değişimi kapısına takılmaz.
-	admin.mustDo("POST", fmt.Sprintf("/api/users/%d/password", eu.ID), map[string]any{"password": "yeni-gecici-1"}, nil, 200)
+	// Yönetici şifreyi anahtarları koruyarak sıfırlayınca anahtar şifre değişene
+	// kadar 403 alır (password_change_required), değişince yeniden çalışır.
+	admin.mustDo("POST", fmt.Sprintf("/api/users/%d/password", eu.ID), map[string]any{"password": "yeni-gecici-1", "revoke_keys": false}, nil, 200)
+	if code, _, body := admin.rawReq("GET", "/api/monitors", bearer(vk.Secret), nil); code != 403 {
+		t.Errorf("zorunlu şifre değişimindeki sahibin anahtarı: %d %s, 403 bekleniyordu", code, body)
+	}
+	admin.loginAs("editor1", "yeni-gecici-1").mustDo("POST", "/api/auth/password",
+		map[string]string{"current": "yeni-gecici-1", "new": "kalici-sifre-2"}, nil, 200)
 	if code, _, body := admin.rawReq("GET", "/api/monitors", bearer(vk.Secret), nil); code != 200 {
-		t.Errorf("zorunlu şifre değişimindeki sahibin anahtarı: %d %s", code, body)
+		t.Errorf("şifre değiştikten sonra anahtar: %d %s", code, body)
 	}
 
 	// Sahibi devre dışı → geçersiz; tekrar açılınca çalışır; silinince geçersiz.

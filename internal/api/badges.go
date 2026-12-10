@@ -216,7 +216,7 @@ func parseBadgeOpts(r *http.Request) (badgeOpts, error) {
 // badgeAllowed herkese açıklık kuralı (bkz. dosya başı).
 func (s *Server) badgeAllowed(r *http.Request, id int64) (allowed, private bool, err error) {
 	if secret, ok := bearerAPIKey(r); ok {
-		if u, ok := s.userForAPIKey(r, secret); ok && store.RoleRank(u.Role) > 0 && visibleTo(u).can(id) {
+		if u, ok := s.userForAPIKey(r, secret); ok && !u.MustChangePassword && store.RoleRank(u.Role) > 0 && visibleTo(u).can(id) {
 			return true, true, nil
 		}
 	}

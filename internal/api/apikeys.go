@@ -149,7 +149,8 @@ func (s *Server) userForAPIKey(r *http.Request, secret string) (store.User, bool
 		u.Role = k.Role
 		u.AllMonitors = true // sahibi kısıtsız: izleyiciye düşen anahtar da her şeyi görür
 	}
-	u.MustChangePassword = false
+	// Şifre değişimi bekleyen hesabın anahtarı yalnız şifre uçlarına ulaşır
+	// (role() 403 password_change_required; /metrics ve rozet hiç kabul etmez).
 	u.APIKeyName = k.Name
 	u.APIKeyMobile = k.Scope == store.ScopeMobile
 	u.APIKeyID = k.ID

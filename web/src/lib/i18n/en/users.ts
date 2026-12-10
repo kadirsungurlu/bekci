@@ -61,9 +61,11 @@ export default {
   resetPassword: {
     title: 'Reset password',
     intro:
-      "A temporary password will be set for {user}. The user's open sessions are signed out and they will be asked to choose their own password at next sign-in.",
+      "A temporary password will be set for {user}. The user's open sessions and mobile devices are signed out and they will be asked to choose their own password at next sign-in.",
     random: 'New random password',
     submit: 'Reset password',
+    revokeKeys: 'Also revoke API keys',
+    revokeKeysHelp: 'Recommended. If unchecked, keys remain but stop working until the user changes their password.',
   },
   form: {
     editTitle: 'Edit user',

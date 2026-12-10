@@ -60,9 +60,11 @@ export default {
     title: 'Şifre sıfırla',
     /** {user}: kalın kullanıcı adı. */
     intro:
-      '{user} için geçici bir şifre belirlenecek. Kullanıcının açık oturumları kapanır ve bir sonraki girişte kendi şifresini belirlemesi istenir.',
+      '{user} için geçici bir şifre belirlenecek. Kullanıcının açık oturumları ve mobil cihazları kapanır, bir sonraki girişte kendi şifresini belirlemesi istenir.',
     random: 'Yeni rastgele şifre',
     submit: 'Şifreyi sıfırla',
+    revokeKeys: 'API anahtarlarını da iptal et',
+    revokeKeysHelp: 'Önerilir. İşaretlenmezse anahtarlar kalır ama kullanıcı şifresini değiştirene kadar çalışmaz.',
   },
   form: {
     editTitle: 'Kullanıcıyı düzenle',
