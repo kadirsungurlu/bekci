@@ -157,6 +157,9 @@ func (d *Dispatcher) Notify(ev Event) {
 			d.log.Error("bildirim kanalları okunamadı", "monitor", ev.MonitorID, "sunucu", ev.ProbeID, "hata", err)
 			return
 		}
+		if _, ext := extKinds[ev.Kind]; !ext && ev.Kind != KindMesh && ev.Kind != KindMeshResolved {
+			channels = d.withExtra(ctx, channels, ev)
+		}
 		if ev.Lang == "" {
 			ev.Lang = d.Lang(ctx)
 		}
