@@ -658,7 +658,7 @@ var errURLRe = regexp.MustCompile(`[a-zA-Z][a-zA-Z0-9+.-]*://[^\s"'<>/]+[^\s"'<>
 // adreslerin yalnızca şema ve sunucu adı kalır (Telegram token'ı, webhook
 // adresleri gizli bilgidir), kanal ayarındaki gizli değerler maskelenir, kısaltılır.
 func SanitizeSendError(typ string, cfg json.RawMessage, err error) string {
-	msg := redactURLError(err).Error()
+	msg := RedactURLError(err).Error()
 	msg = errURLRe.ReplaceAllStringFunc(msg, func(s string) string {
 		u, perr := url.Parse(s)
 		if perr != nil || u.Host == "" {

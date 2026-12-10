@@ -3,6 +3,7 @@ package notify
 import (
 	"context"
 
+	"github.com/kadirsungurlu/bekci/internal/notify/kanal"
 	"github.com/kadirsungurlu/bekci/internal/store"
 )
 
@@ -22,6 +23,7 @@ func RegisterKind(kind string, k ExtKind) {
 		panic("notify.RegisterKind: " + kind + " iki kez kaydedildi")
 	}
 	extKinds[kind] = k
+	kanal.RegisterKindTitle(kind, k.Title)
 }
 
 // ExtraChannels monitör ve sunucu olaylarında temel kanallara eklenecek kanalları

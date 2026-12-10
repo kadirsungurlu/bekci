@@ -27,7 +27,7 @@ func sendErrorText(err error) string {
 	if err == nil {
 		return ""
 	}
-	msg := []rune(redactURLError(err).Error())
+	msg := []rune(RedactURLError(err).Error())
 	if len(msg) > 240 {
 		msg = msg[:240]
 	}
