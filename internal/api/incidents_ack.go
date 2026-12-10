@@ -79,7 +79,7 @@ func (s *Server) respondIncident(w http.ResponseWriter, r *http.Request, id int6
 		return
 	}
 	inc.Cause = incidentCause(responseLang(w), inc)
-	s.hub.Publish("incident", map[string]any{"incident_id": inc.ID, "kind": inc.Kind})
+	s.publishIncident(r.Context(), inc, nil, false)
 	writeJSON(w, http.StatusOK, inc)
 }
 

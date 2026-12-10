@@ -489,8 +489,11 @@ func eventVisible(msg []byte, vis visibility) bool {
 	var ev struct {
 		Type string `json:"type"`
 		Data struct {
-			MonitorID int64 `json:"monitor_id"`
-			ID        int64 `json:"id"` // "server" olayında sunucunun kimliği
+			MonitorID  int64   `json:"monitor_id"`
+			ID         int64   `json:"id"` // "server" olayında sunucunun kimliği
+			Kind       string  `json:"kind"`
+			ServerID   int64   `json:"server_id"`
+			MonitorIDs []int64 `json:"monitor_ids"`
 		} `json:"data"`
 	}
 	if json.Unmarshal(msg, &ev) != nil {
@@ -501,10 +504,28 @@ func eventVisible(msg []byte, vis visibility) bool {
 	if ev.Type == "maintenance" {
 		return true
 	}
-	// Olay güncellemesi (manuel olay / güncelleme yazıldı) yalnızca kimlik taşır;
-	// manuel olaylar herkese görünür, otomatik olayın ayrıntısını API süzer.
+	// Olay güncellemesi yalnızca kimlik ve sahiplik taşır (publishIncident);
+	// görünürlük canSeeIncident ile aynı kural: elle olay herkese (müşteri
+	// kapsamlıya yalnız etkilenen izleyicisi kapsamdaysa), sunucu olayı sunucu
+	// iznine, mesh hiçbir kısıtlı kullanıcıya, diğerleri izleyici iznine bağlı.
 	if ev.Type == "incident" {
-		return true
+		switch {
+		case ev.Data.Kind == store.IncidentManual:
+			if !vis.scoped {
+				return true
+			}
+			for _, id := range ev.Data.MonitorIDs {
+				if vis.can(id) {
+					return true
+				}
+			}
+			return false
+		case ev.Data.Kind == store.IncidentMesh:
+			return false
+		case store.IsServerIncident(ev.Data.Kind):
+			return ev.Data.ServerID != 0 && vis.canServer(ev.Data.ServerID)
+		}
+		return ev.Data.MonitorID != 0 && vis.can(ev.Data.MonitorID)
 	}
 	// Sunucu olayı yalnızca kendisine atanmış sunucu için gider.
 	if ev.Type == "server" {

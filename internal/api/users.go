@@ -107,6 +107,7 @@ type visibility struct {
 	all     bool
 	ids     map[int64]bool
 	servers map[int64]bool // görebileceği sunucular (kısıtlıysa)
+	scoped  bool           // Pro müşteri kapsamı: elle olaylar da kapsamla süzülür
 }
 
 func (v visibility) can(id int64) bool { return v.all || v.ids[id] }
@@ -143,7 +144,7 @@ func visibleTo(u store.User) visibility {
 	for _, id := range u.ServerIDs {
 		servers[id] = true
 	}
-	return visibility{ids: ids, servers: servers}
+	return visibility{ids: ids, servers: servers, scoped: u.Scoped}
 }
 
 // canSeeConfig: monitör ayarları (başlıklar, gövde, şifreler), push token'ı ve

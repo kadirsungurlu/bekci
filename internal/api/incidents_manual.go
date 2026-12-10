@@ -168,7 +168,7 @@ func (s *Server) createManualIncident(w http.ResponseWriter, r *http.Request) {
 	if upd.State == store.StateResolved {
 		s.subNotifyManual(page.ID, id, "resolved", title)
 	}
-	s.hub.Publish("incident", map[string]any{"incident_id": id, "kind": store.IncidentManual})
+	s.publishIncident(r.Context(), store.Incident{ID: id, Kind: store.IncidentManual}, ids, false)
 	inc, err := s.store.GetIncident(r.Context(), id)
 	if err != nil {
 		s.dbError(w, err)
@@ -224,7 +224,7 @@ func (s *Server) updateManualIncident(w http.ResponseWriter, r *http.Request) {
 	}
 	s.pagesChanged(r.Context())
 	s.audit(r, store.User{}, "incident.update", "incident", inc.ID, title, sev)
-	s.hub.Publish("incident", map[string]any{"incident_id": inc.ID, "kind": store.IncidentManual})
+	s.publishIncident(r.Context(), inc, ids, false)
 	out, err := s.store.GetIncident(r.Context(), inc.ID)
 	if err != nil {
 		s.dbError(w, err)
@@ -238,13 +238,17 @@ func (s *Server) deleteManualIncident(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	mids, _ := s.store.IncidentMonitorIDs(r.Context(), inc.ID)
+	if mids == nil {
+		mids = []int64{}
+	}
 	if err := s.store.DeleteManualIncident(r.Context(), inc.ID); err != nil {
 		s.dbError(w, err)
 		return
 	}
 	s.pagesChanged(r.Context())
 	s.audit(r, store.User{}, "incident.delete", "incident", inc.ID, inc.Title, "")
-	s.hub.Publish("incident", map[string]any{"incident_id": inc.ID, "kind": store.IncidentManual, "deleted": true})
+	s.publishIncident(r.Context(), inc, mids, true)
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
@@ -285,7 +289,7 @@ func (s *Server) addIncidentUpdate(w http.ResponseWriter, r *http.Request) {
 	if inc.Kind == store.IncidentManual && in.State == store.StateResolved {
 		s.subNotifyManual(inc.PageID, id, "resolved", inc.Title)
 	}
-	s.hub.Publish("incident", map[string]any{"incident_id": id, "kind": inc.Kind})
+	s.publishIncident(r.Context(), inc, nil, false)
 	writeJSON(w, http.StatusCreated, upd)
 }
 
@@ -313,7 +317,7 @@ func (s *Server) deleteIncidentUpdate(w http.ResponseWriter, r *http.Request) {
 	}
 	s.pagesChanged(r.Context())
 	s.audit(r, store.User{}, "incident.update_delete", "incident", id, incidentLabel(inc), "")
-	s.hub.Publish("incident", map[string]any{"incident_id": id, "kind": inc.Kind})
+	s.publishIncident(r.Context(), inc, nil, false)
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 

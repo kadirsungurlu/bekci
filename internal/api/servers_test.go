@@ -434,3 +434,35 @@ func TestWindowsCommandUsesWindowsSHA(t *testing.T) {
 		t.Fatal("windows komutu sunucunun kendi programının özetini içermemeli")
 	}
 }
+
+func TestIncidentEventsVisibility(t *testing.T) {
+	ev := func(d map[string]any) []byte {
+		b, _ := json.Marshal(map[string]any{"type": "incident", "data": d})
+		return b
+	}
+	mon := visibility{ids: map[int64]bool{1: true}, servers: map[int64]bool{5: true}}
+	scoped := mon
+	scoped.scoped = true
+	cases := []struct {
+		name string
+		msg  []byte
+		vis  visibility
+		want bool
+	}{
+		{"izleyici olayı izinli", ev(map[string]any{"incident_id": 9, "kind": "down", "monitor_id": 1}), mon, true},
+		{"izleyici olayı izinsiz", ev(map[string]any{"incident_id": 9, "kind": "down", "monitor_id": 2}), mon, false},
+		{"sahipsiz eski biçim", ev(map[string]any{"incident_id": 9, "kind": "down"}), mon, false},
+		{"sunucu olayı izinli", ev(map[string]any{"incident_id": 9, "kind": store.IncidentServerAlert, "server_id": 5}), mon, true},
+		{"sunucu olayı izinsiz", ev(map[string]any{"incident_id": 9, "kind": store.IncidentServerOffline, "server_id": 6}), mon, false},
+		{"mesh", ev(map[string]any{"incident_id": 9, "kind": store.IncidentMesh}), mon, false},
+		{"elle olay kısıtlı", ev(map[string]any{"incident_id": 9, "kind": store.IncidentManual, "monitor_ids": []int64{7}}), mon, true},
+		{"elle olay kapsamlı, başka izleyici", ev(map[string]any{"incident_id": 9, "kind": store.IncidentManual, "monitor_ids": []int64{7}}), scoped, false},
+		{"elle olay kapsamlı, kendi izleyicisi", ev(map[string]any{"incident_id": 9, "kind": store.IncidentManual, "monitor_ids": []int64{7, 1}}), scoped, true},
+		{"elle olay kapsamlı, izleyicisiz", ev(map[string]any{"incident_id": 9, "kind": store.IncidentManual, "monitor_ids": []int64{}}), scoped, false},
+	}
+	for _, c := range cases {
+		if got := eventVisible(c.msg, c.vis); got != c.want {
+			t.Errorf("%s: %v, beklenen %v", c.name, got, c.want)
+		}
+	}
+}

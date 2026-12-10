@@ -558,3 +558,30 @@ func completeEvents(inc store.Incident, events []store.IncidentEvent) []store.In
 	}
 	return events
 }
+
+// publishIncident canlı akışa "incident" yazar. Olay kimliğinin yanında
+// sahiplik (izleyici, sunucu, elle olayın izleyicileri) da gider; böylece
+// eventVisible kısıtlı kullanıcıya göremeyeceği olayın kimliğini sızdırmaz.
+// mids elle olay için etkilenen izleyicilerdir; nil ise DB'den okunur.
+func (s *Server) publishIncident(ctx context.Context, inc store.Incident, mids []int64, deleted bool) {
+	data := map[string]any{"incident_id": inc.ID, "kind": inc.Kind}
+	if inc.MonitorID != 0 {
+		data["monitor_id"] = inc.MonitorID
+	}
+	if inc.ServerID != 0 {
+		data["server_id"] = inc.ServerID
+	}
+	if inc.Kind == store.IncidentManual {
+		if mids == nil {
+			mids, _ = s.store.IncidentMonitorIDs(ctx, inc.ID)
+		}
+		if mids == nil {
+			mids = []int64{}
+		}
+		data["monitor_ids"] = mids
+	}
+	if deleted {
+		data["deleted"] = true
+	}
+	s.hub.Publish("incident", data)
+}
