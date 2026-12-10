@@ -255,6 +255,7 @@ func (s *Server) setMonitorTags(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.audit(r, store.User{}, "monitor.tags", "monitor", id, m.Name, strconv.Itoa(len(list))+" etiket")
+	s.ScopeChanged()
 	all, err := s.store.MonitorTags(r.Context())
 	if err != nil {
 		s.dbError(w, err)

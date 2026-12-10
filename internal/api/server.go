@@ -61,6 +61,8 @@ type Server struct {
 	// sseRecheck canlı akışta keepalive ve erişimin yeniden doğrulanma aralığı
 	// (varsayılan 25 sn; testler kısaltır).
 	sseRecheck time.Duration
+	// scopeSig görünürlük değişikliğini açık akışlara duyurur (scope_signal.go).
+	scopeSig scopeSignal
 	// relaxTimeoutRule "zaman aşımı < kontrol aralığı" kuralını kapatır:
 	// yalnızca testler için (aralıklar milisaniye biriminde çalışır).
 	relaxTimeoutRule bool

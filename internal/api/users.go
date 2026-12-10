@@ -337,6 +337,7 @@ func (s *Server) updateUser(w http.ResponseWriter, r *http.Request) {
 		detail += ", devre dışı"
 	}
 	s.audit(r, store.User{}, "user.update", "user", u.ID, u.Username, detail)
+	s.ScopeChanged()
 	s.respondUser(w, r, id, http.StatusOK)
 }
 
@@ -363,6 +364,7 @@ func (s *Server) deleteUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.audit(r, store.User{}, "user.delete", "user", id, old.Username, "")
+	s.ScopeChanged()
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 

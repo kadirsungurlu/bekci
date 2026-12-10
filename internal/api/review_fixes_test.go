@@ -227,6 +227,45 @@ func TestEventsStreamScopeChange(t *testing.T) {
 	}
 }
 
+// Kapsam değişince açık akış düzenli denetimi beklemeden (burada 1 saat)
+// yeni kapsama geçer: ScopeChanged sinyali.
+func TestEventsStreamScopeChangeImmediate(t *testing.T) {
+	admin := newEnv(t, func(s *Server) { s.sseRecheck = time.Hour })
+	admin.mustDo("POST", "/api/auth/setup", map[string]string{"username": "kadir", "password": "cok-gizli-sifre"}, nil, 200)
+	a, b := admin.push("A"), admin.push("B")
+	customer, cu := admin.newUser("musteri", store.RoleViewer, []int64{a.ID})
+	lines, _, cancel := sseStream(t, customer, nil)
+	defer cancel()
+	admin.mustDo("PUT", fmt.Sprintf("/api/users/%d", cu.ID), map[string]any{"role": store.RoleViewer, "all_monitors": false, "monitor_ids": []int64{b.ID}}, nil, 200)
+	for _, m := range []monitorView{a, b} {
+		r, _ := http.Get(admin.srv.URL + "/api/push/" + m.PushToken)
+		r.Body.Close()
+	}
+	deadline := time.After(5 * time.Second)
+	for {
+		select {
+		case line := <-lines:
+			if !strings.HasPrefix(line, "data: ") {
+				continue
+			}
+			var ev struct {
+				Data struct {
+					MonitorID int64 `json:"monitor_id"`
+				} `json:"data"`
+			}
+			json.Unmarshal([]byte(strings.TrimPrefix(line, "data: ")), &ev)
+			if ev.Data.MonitorID == a.ID {
+				t.Fatal("kapsamdan çıkarılan monitörün olayı hâlâ geliyor")
+			}
+			if ev.Data.MonitorID == b.ID {
+				return
+			}
+		case <-deadline:
+			t.Fatal("yeni kapsamdaki monitörün olayı gelmedi")
+		}
+	}
+}
+
 // Konum mesajları izleyiciye temizlenmiş gider; kısıtlı izleyici yalnızca
 // kendi monitörlerinde kullanılan kontrol noktalarını görür.
 func TestLocationMessagesAndProbeListForViewers(t *testing.T) {

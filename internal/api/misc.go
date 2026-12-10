@@ -439,6 +439,25 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 	}
 	keepAlive := time.NewTicker(every)
 	defer keepAlive.Stop()
+	scopeC := s.scopeSig.wait()
+	recheck := func() bool {
+		cur, _, ok := s.authenticate(r)
+		if !ok || cur.ID != u.ID || cur.MustChangePassword ||
+			store.RoleRank(cur.Role) < store.RoleRank(store.RoleViewer) {
+			return false
+		}
+		u = cur
+		vis = visibleTo(u)
+		lang = streamLang(u, r) // dil tercihi bağlantı açıkken değişmiş olabilir
+		if !canSeeConfig(u) {
+			if g, err := s.groupIDs(r); err == nil {
+				groups = g
+			}
+		} else {
+			groups = nil
+		}
+		return true
+	}
 	for {
 		select {
 		case <-r.Context().Done():
@@ -446,6 +465,16 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 		case msg, open := <-ch:
 			if !open {
 				return // aynı kullanıcının daha yeni bir akışı için kapatıldı
+			}
+			// select hazır durumlar arasında rastgele seçer: kapsam sinyali
+			// bu olaydan önce geldiyse olay yeni kapsamla süzülür.
+			select {
+			case <-scopeC:
+				scopeC = s.scopeSig.wait()
+				if !recheck() {
+					return
+				}
+			default:
 			}
 			if !vis.all && !eventVisible(msg, vis) {
 				continue
@@ -457,23 +486,14 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 			if !write("data: %s\n\n", msg) {
 				return
 			}
-		case <-keepAlive.C:
-			cur, _, ok := s.authenticate(r)
-			if !ok || cur.ID != u.ID || cur.MustChangePassword ||
-				store.RoleRank(cur.Role) < store.RoleRank(store.RoleViewer) {
+		case <-scopeC:
+			// Kapsam değişti: bir sonraki olay eski kapsamla süzülmesin.
+			scopeC = s.scopeSig.wait()
+			if !recheck() {
 				return
 			}
-			u = cur
-			vis = visibleTo(u)
-			lang = streamLang(u, r) // dil tercihi bağlantı açıkken değişmiş olabilir
-			if !canSeeConfig(u) {
-				if g, err := s.groupIDs(r); err == nil {
-					groups = g
-				}
-			} else {
-				groups = nil
-			}
-			if !write(": ping\n\n") {
+		case <-keepAlive.C:
+			if !recheck() || !write(": ping\n\n") {
 				return
 			}
 		}
