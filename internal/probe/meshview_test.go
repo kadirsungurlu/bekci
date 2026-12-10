@@ -63,6 +63,15 @@ func TestMeshFallbackReportPartition(t *testing.T) {
 	}
 }
 
+func TestMainViewsAgree(t *testing.T) {
+	if !MainViewsAgree(nil) || !MainViewsAgree(map[int64]MeshPeerView{2: {Main: "up"}, 3: {Main: "down", Fresh: true}}) {
+		t.Fatal("bayat 'up' ya da 'down' anlaşmayı bozmamalı")
+	}
+	if MainViewsAgree(map[int64]MeshPeerView{2: {Main: "up", Fresh: true}}) {
+		t.Fatal("taze 'up' anlaşma sayılmamalı")
+	}
+}
+
 // Görünüm gerçek TCP ping yüküyle karşıya geçer.
 func TestMeshViewOverPing(t *testing.T) {
 	a, b := meshPair(t, true, true)

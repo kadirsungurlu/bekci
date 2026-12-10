@@ -165,3 +165,15 @@ func viewEdges(self int64, views map[int64]MeshPeerView) []mesh.Edge {
 	}
 	return edges
 }
+
+// MainViewsAgree Main'e ulaşamayan lider için: taze görünümü olan hiçbir eş
+// hâlâ "Main up" demiyorsa true. Kesintide eşlerin kalp atışı eşiği birkaç
+// saniye geriden gelir; lider bu kısa sürede bekler ki rapor çelişmesin.
+func MainViewsAgree(views map[int64]MeshPeerView) bool {
+	for _, v := range views {
+		if v.Fresh && v.Main == mesh.StateUp {
+			return false
+		}
+	}
+	return true
+}

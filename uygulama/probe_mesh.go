@@ -24,6 +24,7 @@ type meshRunner struct {
 
 	leader probe.MeshLeader // 445: Main'e ulaşılamayınca yedek kanal lideri
 	obNext time.Time        // 446: başarısız outbox yüklemesinden sonra sonraki deneme (yalnız leaderTick)
+	down   time.Time        // 448c: Main'e ulaşılamamaya başlanan an (yalnız leaderTick)
 }
 
 // meshClient lider döngüsünün ajandan okuduğu durum (probe.Client).
@@ -164,12 +165,24 @@ func (r *meshRunner) leaderTick(c meshClient) {
 		}
 		cancel()
 	}
+	views := m.PeerViews()
+	if !mainDown {
+		r.down = time.Time{}
+	} else if r.down.IsZero() {
+		r.down = time.Now()
+	}
+	// 448c: eşlerden biri hâlâ "Main up" diyorsa (kalp atışı eşiği geriden
+	// geliyor) en çok 2 panel + 2 ping aralığı bekle; rapor çelişkisiz olsun.
+	grace := time.Duration(2*max(timing.PanelSec, 1)+2*max(timing.PingSec, 1)) * time.Second
+	if mainDown && !probe.MainViewsAgree(views) && time.Since(r.down) < grace {
+		return
+	}
 	if !r.leader.Step(mainDown, len(chans) > 0, peers.Self, comp) {
 		return
 	}
 	mark := r.leader.MarkSent(peers.Self)
 	m.BroadcastSent(mark, 0)
-	rep := probe.MeshFallbackReport(peers.Self, peers.SelfName, peers.MainName, m.Peers(), links, m.PeerViews())
+	rep := probe.MeshFallbackReport(peers.Self, peers.SelfName, peers.MainName, m.Peers(), links, views)
 	ctx, cancel := context.WithTimeout(r.ctx, 30*time.Second)
 	defer cancel()
 	at := time.Now()
