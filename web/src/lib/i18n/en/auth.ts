@@ -49,6 +49,7 @@ export default {
     token: 'The identity token could not be verified.',
     nonce: 'The identity token does not belong to this sign-in.',
     no_account: 'No account is linked to this identity. Contact your administrator.',
+    admin_link: 'This email belongs to an administrator account; administrator accounts are not linked to an SSO identity automatically. Sign in with your password.',
     no_role: 'No group grants your account a role. Contact your administrator.',
     disabled_account: 'Your account has been disabled; contact your administrator.',
     provision: 'The account could not be created. Contact your administrator.',

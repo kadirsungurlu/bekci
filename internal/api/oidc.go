@@ -67,10 +67,13 @@ type OIDCSettings struct {
 	ClientSecret string `json:"client_secret"`
 	Scopes       string `json:"scopes"` // boşlukla ayrılmış; boş: openid profile email
 	// Hesap eşleme.
-	LinkEmail     bool   `json:"link_email"`     // e-postası eşleşen yerel hesaba bağla
-	AutoProvision bool   `json:"auto_provision"` // eşleşmeyen kullanıcı için hesap aç
-	DefaultRole   string `json:"default_role"`   // provision edilen hesabın rolü (claim eşleşmezse)
-	UsernameClaim string `json:"username_claim"` // boş: preferred_username
+	LinkEmail bool `json:"link_email"` // e-postası eşleşen yerel hesaba bağla
+	// TrustUnverifiedEmail: email_verified alanı HİÇ gönderilmezse e-posta doğrulanmış
+	// sayılır (varsayılan kapalı; alan false ise yine doğrulanmamış).
+	TrustUnverifiedEmail bool   `json:"trust_unverified_email"`
+	AutoProvision        bool   `json:"auto_provision"` // eşleşmeyen kullanıcı için hesap aç
+	DefaultRole          string `json:"default_role"`   // provision edilen hesabın rolü (claim eşleşmezse)
+	UsernameClaim        string `json:"username_claim"` // boş: preferred_username
 	// Rol eşlemesi: claim (ör. groups, roles) içindeki değerler.
 	RoleClaim    string `json:"role_claim"`
 	AdminValues  string `json:"admin_values"`  // virgülle ayrılmış
@@ -619,10 +622,19 @@ func claimValues(v any) []string {
 	return nil
 }
 
+// oidcEmailVerified: alan true ise doğrulanmış; alan yoksa yalnız yönetici
+// "doğrulama alanı göndermeyen sağlayıcıya güven" ayarını açtıysa.
+func oidcEmailVerified(o OIDCSettings, v *bool) bool {
+	if v == nil {
+		return o.TrustUnverifiedEmail
+	}
+	return *v
+}
+
 // oidcResolveUser kimliği hesaba eşler (bkz. dosya başı).
 func (s *Server) oidcResolveUser(ctx context.Context, o OIDCSettings, issuer, subject string, c oidcClaims, role string, now time.Time) (store.User, error) {
 	email, _ := normalizeEmail(c.Email)
-	verified := email != "" && (c.EmailVerified == nil || *c.EmailVerified)
+	verified := email != "" && oidcEmailVerified(o, c.EmailVerified)
 	u, err := s.store.OIDCUser(ctx, issuer, subject)
 	switch {
 	case err == nil:
@@ -632,6 +644,13 @@ func (s *Server) oidcResolveUser(ctx context.Context, o OIDCSettings, issuer, su
 		linked := false
 		if o.LinkEmail && verified {
 			if u, err = s.store.UserByEmail(ctx, email); err == nil {
+				// Yönetici hesabı e-postayla kendiliğinden bağlanmaz: sağlayıcıda
+				// e-postasını değiştiren biri yöneticiye (ve 2FA'sız) geçemesin.
+				if u.Role == store.RoleAdmin {
+					s.log.Warn("OIDC: yönetici hesabına e-postayla bağlama reddedildi", "kullanıcı", u.Username, "issuer", issuer)
+					s.store.AddAudit(ctx, store.AuditEntry{Action: "user.oidc_link_denied", TargetType: "user", TargetID: u.ID, TargetName: u.Username, Detail: "issuer: " + issuer})
+					return store.User{}, &oidcError{"admin_link", nil}
+				}
 				linked = true
 			} else if !errors.Is(err, store.ErrNotFound) {
 				return u, err

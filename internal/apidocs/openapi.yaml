@@ -603,6 +603,7 @@ components:
         client_secret: { type: string, description: Maskeli gelir; maskeli ya da boş gönderilirse korunur }
         scopes: { type: string }
         link_email: { type: boolean }
+        trust_unverified_email: { type: boolean, description: 'email_verified alanı hiç gelmezse e-postayı doğrulanmış say (varsayılan false)' }
         auto_provision: { type: boolean }
         default_role: { $ref: "#/components/schemas/Role" }
         username_claim: { type: string }

@@ -29,6 +29,7 @@
     client_secret: '',
     scopes: 'openid profile email',
     link_email: true,
+    trust_unverified_email: false,
     auto_provision: false,
     default_role: 'viewer',
     username_claim: '',
@@ -191,6 +192,12 @@
         <input type="checkbox" bind:checked={o.link_email} />
         <span>{t('settings.login.linkEmail')}<small>{t('settings.login.linkEmailHelp')}</small></span>
       </label>
+      {#if o.link_email}
+        <label class="check">
+          <input type="checkbox" bind:checked={o.trust_unverified_email} />
+          <span>{t('settings.login.trustUnverified')}<small>{t('settings.login.trustUnverifiedHelp')}</small></span>
+        </label>
+      {/if}
       <label class="check">
         <input type="checkbox" bind:checked={o.auto_provision} />
         <span>{t('settings.login.autoProvision')}<small>{t('settings.login.autoProvisionHelp')}</small></span>

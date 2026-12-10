@@ -33,6 +33,7 @@ type fakeIdP struct {
 	verified                   bool
 	groups                     []string
 	noEmailInToken             bool
+	omitVerified               bool // email_verified alanı hiç gönderilmez
 }
 
 type fakeCode struct{ nonce, challenge string }
@@ -99,6 +100,9 @@ func newFakeIdP(t *testing.T) *fakeIdP {
 			"iat": time.Now().Unix(), "nonce": c.nonce, "preferred_username": f.username, "name": f.name}
 		if !f.noEmailInToken {
 			claims["email"], claims["email_verified"] = f.email, f.verified
+			if f.omitVerified {
+				delete(claims, "email_verified")
+			}
 		}
 		if f.groups != nil {
 			claims["groups"] = f.groups
@@ -106,7 +110,11 @@ func newFakeIdP(t *testing.T) *fakeIdP {
 		json.NewEncoder(w).Encode(map[string]any{"access_token": "at-1", "token_type": "Bearer", "expires_in": 3600, "id_token": f.sign(claims)})
 	})
 	raw.HandleFunc("/userinfo", func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(map[string]any{"sub": f.sub, "email": f.email, "email_verified": f.verified, "preferred_username": f.username, "name": f.name})
+		m := map[string]any{"sub": f.sub, "email": f.email, "email_verified": f.verified, "preferred_username": f.username, "name": f.name}
+		if f.omitVerified {
+			delete(m, "email_verified")
+		}
+		json.NewEncoder(w).Encode(m)
 	})
 	f.srv = httptest.NewServer(mux)
 	t.Cleanup(f.srv.Close)
@@ -244,6 +252,39 @@ func TestOIDCLogin(t *testing.T) {
 	if un := st["user"].(map[string]any)["username"]; un != "kadir-2" {
 		t.Fatalf("doğrulanmamış e-posta yöneticiye bağlanmamalı; yeni hesap bekleniyordu: %v", un)
 	}
+	// GUV-O5: doğrulanmış e-posta bile yönetici hesabına kendiliğinden bağlanmaz.
+	idp.sub, idp.verified = "sub-4", true
+	resp, _ = ssoLogin(t, admin.srv.URL)
+	if !strings.Contains(resp.Request.URL.Fragment, "sso_error=admin_link") {
+		t.Fatalf("yönetici e-postası admin_link vermeli: %s", resp.Request.URL)
+	}
+	// email_verified alanı hiç yoksa doğrulanmamış sayılır: editör hesabına bağlanmaz.
+	admin.mustDo("POST", "/api/users", map[string]any{"username": "zeynep", "role": "editor", "password": "gecici-sifre-1", "email": "zeynep@ornek.com"}, nil, 201)
+	idp.sub, idp.email, idp.username, idp.omitVerified = "sub-5", "zeynep@ornek.com", "zeynep", true
+	resp, c = ssoLogin(t, admin.srv.URL)
+	c.mustDo("GET", "/api/auth/state", nil, &st, 200)
+	if un := st["user"].(map[string]any)["username"]; un != "zeynep-2" {
+		t.Fatalf("alan yokken bağlanmamalı; yeni hesap bekleniyordu: %v", un)
+	}
+	// Ayar açıkken alan göndermeyen sağlayıcıya güvenilir: yeni kimlik var olan hesaba bağlanır.
+	cfg["trust_unverified_email"] = true
+	admin.mustDo("PUT", "/api/settings/oidc", cfg, nil, 200)
+	admin.mustDo("POST", "/api/users", map[string]any{"username": "elif", "role": "editor", "password": "gecici-sifre-1", "email": "elif@ornek.com"}, nil, 201)
+	idp.sub, idp.email, idp.username = "sub-6", "elif@ornek.com", "elif"
+	resp, c = ssoLogin(t, admin.srv.URL)
+	c.mustDo("GET", "/api/auth/state", nil, &st, 200)
+	if un := st["user"].(map[string]any)["username"]; un != "elif" {
+		t.Fatalf("güven ayarı açıkken bağlanmalı: %v", un)
+	}
+	// Ayar açık olsa da yönetici hesabı yine bağlanmaz.
+	idp.sub, idp.email, idp.username = "sub-7", "kadir@ornek.com", "kadir"
+	resp, _ = ssoLogin(t, admin.srv.URL)
+	if !strings.Contains(resp.Request.URL.Fragment, "sso_error=admin_link") {
+		t.Fatalf("güven ayarında da yönetici bağlanmamalı: %s", resp.Request.URL)
+	}
+	idp.omitVerified = false
+	cfg["trust_unverified_email"] = false
+	admin.mustDo("PUT", "/api/settings/oidc", cfg, nil, 200)
 	// 4) Bozuk state: çerezsiz callback ve yanlış state parametresi.
 	jar, _ := cookiejar.New(nil)
 	cl := &http.Client{Jar: jar, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
@@ -273,7 +314,11 @@ func TestOIDCLogin(t *testing.T) {
 		t.Fatalf("login.oidc kayıtları: %d", len(audit))
 	}
 	admin.mustDo("GET", "/api/audit?action=user.oidc_provision", nil, &audit, 200)
-	if len(audit) != 2 {
+	if len(audit) != 3 {
 		t.Fatalf("user.oidc_provision kayıtları: %d", len(audit))
+	}
+	admin.mustDo("GET", "/api/audit?action=user.oidc_link_denied", nil, &audit, 200)
+	if len(audit) != 2 {
+		t.Fatalf("user.oidc_link_denied kayıtları: %d", len(audit))
 	}
 }

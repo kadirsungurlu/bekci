@@ -47,6 +47,7 @@ export default {
     token: 'Kimlik belirteci doğrulanamadı.',
     nonce: 'Kimlik belirteci bu girişe ait değil.',
     no_account: 'Bu kimliğe bağlı bir hesap yok. Yöneticinize başvurun.',
+    admin_link: 'Bu e-posta bir yönetici hesabına ait; yönetici hesapları SSO kimliğine kendiliğinden bağlanmaz. Şifrenizle giriş yapın.',
     no_role: 'Hesabınıza rol veren bir grup yok. Yöneticinize başvurun.',
     disabled_account: 'Hesabınız devre dışı bırakılmış; yöneticinize başvurun.',
     provision: 'Hesap açılamadı. Yöneticinize başvurun.',

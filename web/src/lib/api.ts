@@ -170,6 +170,7 @@ export interface OIDCSettings {
   client_secret: string;
   scopes: string;
   link_email: boolean;
+  trust_unverified_email: boolean;
   auto_provision: boolean;
   default_role: Role;
   username_claim: string;
