@@ -1290,7 +1290,7 @@
             </select>
             <span class="help">{t('monitors.form.downRuleHelp')}</span>
           </div>
-          <label class="check">
+          <label class="check partial-check">
             <input type="checkbox" bind:checked={locNotify} disabled={locCount < 2} />
             <span>{t('monitors.form.notifyPartial')}<small>{t('monitors.form.notifyPartialHelp')}</small></span>
           </label>
@@ -1733,6 +1733,9 @@
     font-size: 0.93rem;
     line-height: 1.3;
   }
+  .partial-check {
+    margin-top: 14px;
+  }
   .tdesc {
     grid-area: desc;
     font-size: 0.76rem;
@@ -1933,10 +1936,6 @@
     }
     .types {
       gap: 6px;
-    }
-    .tdesc {
-      display: block;
-      white-space: nowrap;
     }
     .tsearch {
       flex: 1 1 100%;

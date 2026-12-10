@@ -298,7 +298,7 @@
   </section>
 
   <div class="migrate" bind:this={migrateEl}>
-    <h2 class="mig-title">{t('backup.migrate.title')}<span class="dot">.</span></h2>
+    <h2 class="mig-title">{t('backup.migrate.title')}</h2>
     <p class="text-2 small mig-sub">{t('backup.migrate.text')}</p>
   </div>
 

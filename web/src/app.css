@@ -1108,10 +1108,10 @@ input[type='search'].input::-webkit-search-decoration {
    aşağıdaki --pub-* değerleri kullanılır; açık temada .pub-light tonları. */
 :root {
   --pub-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.18);
-  --pub-hero-up: linear-gradient(135deg, #0b3a2b, #0e241f);
-  --pub-hero-partial: linear-gradient(135deg, #3d2e0c, #2a2413);
-  --pub-hero-down: linear-gradient(135deg, #451a1a, #2e1620);
-  --pub-hero-unknown: linear-gradient(135deg, #171d29, #121620);
+  --pub-hero-up: #0d3326;
+  --pub-hero-partial: #36290f;
+  --pub-hero-down: #3d1a1d;
+  --pub-hero-unknown: #151a25;
   --pub-hero-text: #f3f6fb;
   --pub-hero-sub: rgba(243, 246, 251, 0.78);
   --pub-hero-ic: rgba(255, 255, 255, 0.16);
@@ -1183,10 +1183,10 @@ input[type='search'].input::-webkit-search-decoration {
   --tip-text-2: #b9c3d3;
   --shadow: 0 8px 30px rgba(15, 27, 45, 0.12);
   --pub-shadow: 0 1px 2px rgba(15, 27, 45, 0.05), 0 6px 20px rgba(15, 27, 45, 0.06);
-  --pub-hero-up: linear-gradient(135deg, #059669, #047857);
-  --pub-hero-partial: linear-gradient(135deg, #d97706, #b45309);
-  --pub-hero-down: linear-gradient(135deg, #dc2626, #b91c1c);
-  --pub-hero-unknown: linear-gradient(135deg, #64748b, #475569);
+  --pub-hero-up: #047857;
+  --pub-hero-partial: #b45309;
+  --pub-hero-down: #b91c1c;
+  --pub-hero-unknown: #475569;
   --pub-hero-text: #ffffff;
   --pub-hero-sub: rgba(255, 255, 255, 0.85);
   --pub-hero-ic: rgba(255, 255, 255, 0.22);

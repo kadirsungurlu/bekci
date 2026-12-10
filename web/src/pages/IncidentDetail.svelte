@@ -701,7 +701,7 @@
         {#if manual}
           <div class="card">
             <div class="card-head">
-              <h2 class="card-title">{t('incidents.manual.affectedCard')}<span class="dot">.</span></h2>
+              <h2 class="card-title">{t('incidents.manual.affectedCard')}</h2>
             </div>
             {#if data.affected?.length}
               <div class="aff">
@@ -727,7 +727,7 @@
         {#if partial && !degraded}
           <div class="card">
             <div class="card-head">
-              <h2 class="card-title">{t('incidents.detail.affected')}<span class="dot">.</span></h2>
+              <h2 class="card-title">{t('incidents.detail.affected')}</h2>
               <span class="muted small">{t('incidents.detail.affectedHint')}</span>
             </div>
             {#if affected.length}
@@ -750,7 +750,7 @@
         {#if sdata}
           <div class="card">
             <div class="card-head">
-              <h2 class="card-title">{offline ? t('incidents.detail.offlineTitle') : t('incidents.detail.alertTitle')}<span class="dot">.</span></h2>
+              <h2 class="card-title">{offline ? t('incidents.detail.offlineTitle') : t('incidents.detail.alertTitle')}</h2>
             </div>
             <dl class="facts">
               {#if offline}
@@ -794,7 +794,7 @@
         {#if data.locations.length && !partial && data.monitor.type !== 'group' && data.monitor.type !== 'push'}
           <div class="card">
             <div class="card-head">
-              <h2 class="card-title">{t('incidents.detail.locations')}<span class="dot">.</span></h2>
+              <h2 class="card-title">{t('incidents.detail.locations')}</h2>
               <span class="muted small">{t('incidents.detail.atStart')}</span>
             </div>
             <ul class="locs">
@@ -815,7 +815,7 @@
 
         <div class="card log">
           <div class="card-head">
-            <h2 class="card-title">{t('incidents.detail.timeline')}<span class="dot">.</span></h2>
+            <h2 class="card-title">{t('incidents.detail.timeline')}</h2>
             <span class="muted small">{t('incidents.detail.newestFirst')}</span>
           </div>
           <ol class="timeline">
@@ -866,7 +866,7 @@
           {:else if detail}
             <div class="card">
               <div class="card-head">
-                <h2 class="card-title">{t('incidents.detail.request')}<span class="dot">.</span></h2>
+                <h2 class="card-title">{t('incidents.detail.request')}</h2>
                 <div class="tools">
                   <div class="tabs" role="tablist" aria-label={t('incidents.detail.request')}>
                     <button role="tab" aria-selected={reqTab === 'url'} class:active={reqTab === 'url'} onclick={() => (reqTab = 'url')}>URL</button>
@@ -897,7 +897,7 @@
             <div class="card">
               <div class="card-head">
                 <div class="ttl">
-                  <h2 class="card-title">{t('incidents.detail.response')}<span class="dot">.</span></h2>
+                  <h2 class="card-title">{t('incidents.detail.response')}</h2>
                   {#if detail.status}
                     <span class="status" class:ok={detail.status < 400}>{detail.status} {detail.status_text ?? ''}</span>
                   {/if}

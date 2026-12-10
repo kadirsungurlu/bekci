@@ -74,7 +74,7 @@
 
 <div class="card upd">
   <div class="card-head">
-    <h2 class="card-title">{t('incidents.updates.title')}<span class="dot">.</span></h2>
+    <h2 class="card-title">{t('incidents.updates.title')}</h2>
     {#if canEdit && !formOpen}
       <button class="btn sm" onclick={() => (formOpen = true)}><Icon name="plus" size={14} /> {t('incidents.updates.add')}</button>
     {/if}

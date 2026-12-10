@@ -733,7 +733,7 @@
       onscroll={updateSideMore}
     >
       <div class="card status-card">
-        <h2 class="card-title">{t('monitors.list.currentStatus')}<span class="dot">.</span></h2>
+        <h2 class="card-title">{t('monitors.list.currentStatus')}</h2>
         <div class="big">
           <StatusIcon
             kind={counts.down > 0 ? 'down' : counts.up + counts.pending > 0 ? 'up' : counts.maint > 0 ? 'maintenance' : 'paused'}
@@ -767,7 +767,7 @@
       </div>
 
       <div class="card">
-        <h2 class="card-title">{t('monitors.list.last24')}<span class="dot">.</span></h2>
+        <h2 class="card-title">{t('monitors.list.last24')}</h2>
         <div class="counts three">
           <div>
             <b class={({ good: 'c-up', warn: 'c-warn', bad: 'c-down', none: 'c-up' })[uptimeTone(summary?.uptime_24h)]}>{fmtPct(summary?.uptime_24h)}</b>
@@ -781,7 +781,7 @@
 
       {#if incidents}
         <div class="card extra">
-          <h2 class="card-title">{t('overview.side.incidents')}<span class="dot">.</span></h2>
+          <h2 class="card-title">{t('overview.side.incidents')}</h2>
           {#if incidents.length}
             <ul class="mini">
               {#each incidents as inc (inc.id)}
@@ -810,7 +810,7 @@
 
       {#if sslSoon.length}
         <div class="card extra">
-          <h2 class="card-title">{t('overview.side.ssl')}<span class="dot">.</span></h2>
+          <h2 class="card-title">{t('overview.side.ssl')}</h2>
           <ul class="mini">
             {#each sslSoon as x (x.m.id)}
               <li>
@@ -827,7 +827,7 @@
 
       {#if upcoming.length}
         <div class="card extra">
-          <h2 class="card-title">{t('overview.side.maint')}<span class="dot">.</span></h2>
+          <h2 class="card-title">{t('overview.side.maint')}</h2>
           <ul class="mini">
             {#each upcoming as mt (mt.id)}
               <li>
@@ -846,7 +846,7 @@
 
       {#if slowest.length}
         <div class="card extra">
-          <h2 class="card-title" title={t('overview.side.avgTitle')}>{t('overview.side.slow')}<span class="dot">.</span></h2>
+          <h2 class="card-title" title={t('overview.side.avgTitle')}>{t('overview.side.slow')}</h2>
           <ul class="mini slow">
             {#each slowest as x (x.m.id)}
               <li>

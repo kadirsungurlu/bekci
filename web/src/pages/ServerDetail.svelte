@@ -518,7 +518,7 @@
 
   <!-- Grafikler -->
   <div class="chart-head">
-    <h2 class="sect-title">{t('servers.detail.history')}<span class="dot">.</span></h2>
+    <h2 class="sect-title">{t('servers.detail.history')}</h2>
     <div class="tabs" role="tablist" aria-label={t('servers.detail.rangeLabel')}>
       {#each RANGES as r (r.key)}
         <button role="tab" aria-selected={range === r.key} class:active={range === r.key} onclick={() => (range = r.key)}>{t(`servers.detail.ranges.${r.key}`)}</button>
@@ -648,7 +648,7 @@
 
   {#if disks.length}
     <section class="card block">
-      <h2 class="card-title">{t('servers.detail.disks.title')}<span class="dot">.</span></h2>
+      <h2 class="card-title">{t('servers.detail.disks.title')}</h2>
       <table class="table responsive disks">
         <thead>
           <tr>
@@ -698,7 +698,7 @@
   {#if containers.length || view.container_count}
     <section class="card block">
       <div class="sec-h">
-        <h2 class="card-title">{t('servers.detail.containers.title')}<span class="dot">.</span></h2>
+        <h2 class="card-title">{t('servers.detail.containers.title')}</h2>
         <span class="muted small">{t('servers.detail.containers.running', { count: containers.length || view.container_count })}</span>
       </div>
       {#if topContainers.length}
@@ -728,7 +728,7 @@
 
   <div class="two">
     <section class="card block">
-      <h2 class="card-title">{t('servers.detail.alertRules')}<span class="dot">.</span></h2>
+      <h2 class="card-title">{t('servers.detail.alertRules')}</h2>
       {#if detail}
         <AlertRulesEditor
           serverId={id}
@@ -746,7 +746,7 @@
 
     {#if session.canEdit}
       <section class="card block">
-        <h2 class="card-title">{t('servers.detail.channels.title')}<span class="dot">.</span></h2>
+        <h2 class="card-title">{t('servers.detail.channels.title')}</h2>
         <p class="help intro">{t('servers.detail.channels.intro')}</p>
         {#if channels === null}
           <div class="skeleton" style="height:80px"></div>
@@ -790,14 +790,14 @@
 
   {#if incidents}
     <section class="card block">
-      <h2 class="card-title">{t('incidents.serverCard.title')}<span class="dot">.</span></h2>
+      <h2 class="card-title">{t('incidents.serverCard.title')}</h2>
       <IncidentTable {incidents} {now} serverBadge={false} emptyText={t('incidents.serverCard.empty')} />
     </section>
   {/if}
 
   {#if !incidents || legacyEvents.length > 0}
   <section class="card block">
-    <h2 class="card-title">{incidents ? t('incidents.serverCard.legacy') : t('servers.detail.events.title')}<span class="dot">.</span></h2>
+    <h2 class="card-title">{incidents ? t('incidents.serverCard.legacy') : t('servers.detail.events.title')}</h2>
     {#if incidents}<p class="muted small legacy">{t('incidents.serverCard.legacyHint')}</p>{/if}
     {#if (incidents ? legacyEvents : events).length === 0}
       <p class="muted nomargin">{t('servers.detail.events.none')}</p>

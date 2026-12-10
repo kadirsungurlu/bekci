@@ -122,7 +122,7 @@
 
 <section class="card block tl">
   <div class="head">
-    <h2 class="card-title">{t('servers.timeline.title')}<span class="dot">.</span></h2>
+    <h2 class="card-title">{t('servers.timeline.title')}</h2>
     <div class="seg" role="group" aria-label={t('servers.timeline.filter')}>
       <button aria-pressed={filter === 'all'} class:active={filter === 'all'} onclick={() => (filter = 'all')}>{t('servers.timeline.all')}</button>
       <button aria-pressed={filter === 'problems'} class:active={filter === 'problems'} onclick={() => (filter = 'problems')}>{t('servers.timeline.problems')}</button>

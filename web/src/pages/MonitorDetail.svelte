@@ -483,7 +483,7 @@
 
   {#if monitor.type === 'push' && pushUrl}
     <div class="card block">
-      <h2 class="card-title">{t('monitors.detail.pushTitle')}<span class="dot">.</span></h2>
+      <h2 class="card-title">{t('monitors.detail.pushTitle')}</h2>
       <p class="text-2 small intro">
         {#each tParts('monitors.detail.pushIntro', { interval: fmtInterval(monitor.interval) }) as p, i (i)}{#if p.slot === 'down'}<b
               >{t('monitors.detail.pushDown')}</b
@@ -514,7 +514,7 @@
   {#if locations && locations.locations.length > 0}
     <div class="card block">
       <div class="loc-head">
-        <h2 class="card-title">{t('monitors.detail.locations')}<span class="dot">.</span></h2>
+        <h2 class="card-title">{t('monitors.detail.locations')}</h2>
         <span class="muted small">
           {locations.down_when === 'all'
             ? t('monitors.detail.downAll')
@@ -549,7 +549,7 @@
   {#if monitor.type !== 'group'}
   <div class="card block">
     <div class="chart-head">
-      <h2 class="card-title">{t('monitors.detail.responseTime')}<span class="dot">.</span></h2>
+      <h2 class="card-title">{t('monitors.detail.responseTime')}</h2>
       <div class="tabs" role="tablist">
         {#each RANGES as r (r.key)}
           <button role="tab" aria-selected={range === r.key} class:active={range === r.key} onclick={() => (range = r.key)}>
@@ -610,7 +610,7 @@
 
   {#if monitor.type === 'group' && children.length}
     <div class="card block">
-      <h2 class="card-title">{t('monitors.detail.children')}<span class="dot">.</span></h2>
+      <h2 class="card-title">{t('monitors.detail.children')}</h2>
       <ul class="kids">
         {#each children as c (c.id)}
           <li>
@@ -631,7 +631,7 @@
   {/if}
 
   <div class="card block">
-    <h2 class="card-title">{t('nav.incidents')}<span class="dot">.</span></h2>
+    <h2 class="card-title">{t('nav.incidents')}</h2>
     {#if detail?.open_incident_since}
       <div class="alert error ongoing">
         {t('monitors.detail.ongoing', { d: fmtDuration(now - detail.open_incident_since), date: fmtDate(detail.open_incident_since) })}

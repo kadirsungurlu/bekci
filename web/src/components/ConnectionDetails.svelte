@@ -115,7 +115,7 @@
 
 <div class="card conn">
   <div class="card-head">
-    <h2 class="card-title">{t('incidents.conn.title')}<span class="dot">.</span></h2>
+    <h2 class="card-title">{t('incidents.conn.title')}</h2>
     {#if g.error_class}
       <span class="cls">{className(g.error_class)}</span>
     {/if}

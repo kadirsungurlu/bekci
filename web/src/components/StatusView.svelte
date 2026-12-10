@@ -1789,7 +1789,6 @@
     display: flex;
     gap: 14px;
     padding: 16px 20px;
-    margin-bottom: 14px;
   }
   .mw-ic {
     display: inline-flex;
