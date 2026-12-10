@@ -294,9 +294,13 @@ struct StatusSteps: View {
             let w = size.width - lc
             let rh = size.height / 3
             func x(_ d: Date) -> CGFloat { lc + CGFloat(d.timeIntervalSince(start) / end.timeIntervalSince(start)) * w }
+            // Taslak hypno: her satırın ortasında 1 pt taban çizgisi (--track), etiket 11 pt.
             for r in 0..<3 {
-                ctx.draw(Text(labels[r]).font(.system(size: 12)).foregroundStyle(TK.ink2),
-                         at: CGPoint(x: 0, y: rh * (CGFloat(r) + 0.5)), anchor: .leading)
+                let y = rh * (CGFloat(r) + 0.5)
+                ctx.draw(Text(labels[r]).font(.system(size: 11)).foregroundStyle(TK.ink2),
+                         at: CGPoint(x: 0, y: y), anchor: .leading)
+                var base = Path(); base.move(to: CGPoint(x: lc, y: y)); base.addLine(to: CGPoint(x: size.width, y: y))
+                ctx.stroke(base, with: .color(TK.track), lineWidth: 1)
             }
             for (i, s) in list.enumerated() {
                 let cy = rh * (CGFloat(s.level) + 0.5)

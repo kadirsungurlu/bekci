@@ -4887,13 +4887,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partial"
+            "value": "Partial hours"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kesintili"
+            "value": "Kesintili saat"
           }
         }
       }
