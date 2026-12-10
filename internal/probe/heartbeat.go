@@ -28,6 +28,7 @@ type heartbeatState struct {
 	mainRTT  atomic.Int64 // son başarılı kalp atışının gidiş-dönüş süresi (ms); 0: henüz yok
 
 	peersVersion string // son alınan eş listesi sürümü
+	chans        meshChannelStore // yedek kanallar (meshchannels_state.go)
 	unsupported  bool   // panel 404 döndü (log bir kez)
 }
 
@@ -56,6 +57,7 @@ func (c *Client) flushEvery() time.Duration {
 func (c *Client) MainLoss() int { return int(c.hb.mainLoss.Load()) }
 
 func (c *Client) heartbeatLoop(ctx context.Context) {
+	c.loadMeshChannels()
 	wait := time.Duration(0) // ilk kalp atışı hemen
 	for {
 		select {
@@ -122,6 +124,7 @@ func (c *Client) heartbeatOnce(ctx context.Context) time.Duration {
 	if resp.PeersVersion != "" && resp.PeersVersion != c.hb.peersVersion && c.cfg.OnMeshPeers != nil {
 		c.fetchPeers(ctx)
 	}
+	c.syncMeshChannels(ctx, resp.ChannelsVersion)
 	return c.panelEvery()
 }
 

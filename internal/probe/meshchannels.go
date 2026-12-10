@@ -30,6 +30,8 @@ type MeshChannel struct {
 // MeshChannelsResponse GET /api/probe/mesh/channels yanıtı. Version kalp atışı
 // yanıtındaki channels_version ile aynıdır; Nonce + Data AES-256-GCM.
 type MeshChannelsResponse struct {
+	// Self isteği yapan ajanın kimliği (anahtar türetmede kullanılır; gizli değil).
+	Self    int64  `json:"self,omitempty"`
 	Version string `json:"version"`
 	Nonce   []byte `json:"nonce"`
 	Data    []byte `json:"data"`
@@ -80,7 +82,7 @@ func SealMeshChannels(token string, probeID int64, chans []MeshChannel) (MeshCha
 		return MeshChannelsResponse{}, err
 	}
 	ver := MeshChannelsVersion(probeID, plain)
-	return MeshChannelsResponse{Version: ver, Nonce: nonce, Data: aead.Seal(nil, nonce, plain, []byte(ver))}, nil
+	return MeshChannelsResponse{Self: probeID, Version: ver, Nonce: nonce, Data: aead.Seal(nil, nonce, plain, []byte(ver))}, nil
 }
 
 // OpenMeshChannels yükü çözer; sürüm ek doğrulanmış veridir (değiştirilemez).
