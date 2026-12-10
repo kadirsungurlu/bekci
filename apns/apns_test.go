@@ -124,12 +124,23 @@ func TestRelaySend(t *testing.T) {
 		w.Write([]byte(`{"ok":true}`))
 	}))
 	defer srv.Close()
-	r := NewRelay(srv.URL+"/", "panel-1", "gizli")
+	key := NewRelayKey()
+	if len(key) < RelayKeyMinLen || key == NewRelayKey() {
+		t.Fatalf("röle anahtarı: %q", key)
+	}
+	id := RelayID(key)
+	if len(id) != 36 || id != RelayID(key) || id == RelayID(key+"x") {
+		t.Fatalf("röle kimliği: %q", id)
+	}
+	if err := NewRelay(srv.URL, "kisa").Send(context.Background(), Notification{Token: "aa", Payload: json.RawMessage(`{"aps":{}}`)}); err == nil {
+		t.Fatal("kısa anahtarla istek gitti")
+	}
+	r := NewRelay(srv.URL+"/", key)
 	exp := time.Unix(2000000000, 0)
 	if err := r.Send(context.Background(), Notification{Token: "aa", Env: "production", Payload: json.RawMessage(`{"aps":{}}`), Expiration: exp, CollapseID: "inc-1"}); err != nil {
 		t.Fatal(err)
 	}
-	if auth != "Bearer gizli" || panel != "panel-1" || in.PanelID != "panel-1" || in.Expiration != exp.Unix() || in.CollapseID != "inc-1" || string(in.Payload) != `{"aps":{}}` {
+	if auth != "Bearer "+key || panel != id || in.PanelID != id || in.Expiration != exp.Unix() || in.CollapseID != "inc-1" || string(in.Payload) != `{"aps":{}}` {
 		t.Fatalf("röle isteği: %+v %q %q", in, auth, panel)
 	}
 	if err := r.Send(context.Background(), Notification{Token: "dead", Payload: json.RawMessage(`{}`)}); !errors.Is(err, ErrBadToken) {

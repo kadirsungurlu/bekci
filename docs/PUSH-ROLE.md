@@ -7,7 +7,7 @@ Gönderimin iki yolu var. Panel açılışta hangisinin etkin olduğunu seçer, 
 | Sıra | Yol | Ne zaman | Ayar |
 |---|---|---|---|
 | 1 | Doğrudan (`direct`) | Panelde APNs anahtarı varsa | `APNS_KEY_FILE`, `APNS_KEY_ID`, `APNS_TEAM_ID`, isteğe bağlı `APNS_TOPIC` (varsayılan `app.kadir.bekci`) |
-| 2 | Röle (`relay`) | Anahtar yoksa ve röle adresi verilmişse | `RELAY_URL` (ör. `https://push.bekci.app`), isteğe bağlı `RELAY_KEY` |
+| 2 | Röle (`relay`) | Anahtar yoksa ve röle adresi verilmişse | `RELAY_URL` (ör. `https://push.bekci.app`); röle anahtarını panel ilk kullanımda kendisi üretip saklar, röle yöneticisinden alınan anahtar varsa `RELAY_KEY` |
 | - | Yok | İkisi de yoksa | Kanal "yapılandırılmamış" hatası verir, `features.push=false` |
 
 - Anahtar (`AuthKey_XXXXXXXXXX.p8`) yalnız dosyadan okunur. Veritabanına, yedeğe, depoya girmez.
@@ -56,11 +56,11 @@ Panel yükü hazırlar; röle içeriği değiştirmez, saklamaz, günlüğe yazm
 ```
 POST {RELAY_URL}/v1/push
 Content-Type: application/json
-X-Bekci-Panel: <panel_id>
-Authorization: Bearer <RELAY_KEY>      (RELAY_KEY ayarlıysa)
+X-Bekci-Panel: <röle kimliği>
+Authorization: Bearer <röle anahtarı>      (zorunlu, en az 32 karakter)
 
 {
-  "panel_id":   "<panel kimliği, lisans panel_id ile aynı UUID>",
+  "panel_id":   "<röle kimliği: anahtardan türetilir, aşağıya bakın>",
   "token":      "<onaltılık APNs cihaz belirteci>",
   "env":        "sandbox" | "production",
   "topic":      "<isteğe bağlı; boşsa rölenin paket kimliği>",
@@ -76,16 +76,22 @@ Authorization: Bearer <RELAY_KEY>      (RELAY_KEY ayarlıysa)
 |---|---|---|
 | `200 {"ok":true}` | APNs kabul etti | gönderildi |
 | `410 {"reason":"Unregistered"}` ya da `400 {"reason":"BadDeviceToken" \| "DeviceTokenNotForTopic"}` | belirteç geçersiz | cihazın `push_token` alanı silinir |
-| `401` / `403` | panel tanınmıyor ya da anahtar yanlış | hata, kanal "gönderilemedi" |
+| `401` / `403` | anahtar yok/yanlış, panel tanınmıyor ya da kapatılmış | hata, kanal "gönderilemedi" |
 | `429` | panel ya da belirteç hız sınırı | hata (dispatcher yeniden dener) |
 | `5xx` | röle ya da APNs geçici hatası | hata (dispatcher yeniden dener) |
 
+Röle kimliği ve anahtar:
+- Röle anahtarı panelin sırrıdır: `RELAY_KEY` verilmişse o, yoksa panelin ilk kullanımda ürettiği ve veritabanında sakladığı değer (`brk_` + 32 rastgele bayt). Ayar uçlarında ve yedekte görünmez.
+- Röle kimliği anahtardan türer: `SHA-256("bekci-push-role/v1" + 0x00 + anahtar)` özetinin ilk 16 baytı, UUID biçiminde yazılır (`apns.RelayID`). Lisans `panel_id` değeriyle ilgisi yoktur; `GET /api/mobile/info` içindeki `panel_id` röleye gönderilmez.
+- Röle her istekte `Authorization` anahtarından kimliği yeniden hesaplar; gövdedeki `panel_id` ile uyuşmuyorsa ya da anahtar yoksa 401 `BadRelayKey`.
+- Anahtar değişirse kimlik de değişir (röle yeni panel olarak görür). Veritabanı geri yüklenince anahtar da geri gelir.
+
 Rölenin uyması gerekenler (507; uygulama Pro deposunda `pushrole/` + `cmd/push-role`, işletim belgesi orada `docs/PUSH-ROLE-SUNUCU.md`):
-- Panel kaydı: ilk istekte kendiliğinden (IP başına saatte sınırlı). İlk istek `RELAY_KEY` taşıyorsa anahtar panele bağlanır, sonra zorunludur (401 `BadRelayKey`).
-  Anahtarsız kaydolmuş panele sonradan anahtar bağlanmaz; anahtar röle yöneticisinden alınır. Röle kayıt kapalı kipteyse bilinmeyen panel 403 `PanelUnknown`, kapatılmış panel 403 `PanelBlocked`.
+- Panel kaydı: anahtarıyla gelen ilk istekte kendiliğinden (kaynak ağ başına ve toplamda saatlik sınırlı). Kimliği anahtardan türemeyen istek kayıt açmaz.
+  Röle kayıt kapalı kipteyse anahtar röle yöneticisinden alınır (`RELAY_KEY`); bilinmeyen panel 403 `PanelUnknown`, kapatılmış panel 403 `PanelBlocked`.
 - Rölenin kendi ret nedenleri: `BadPanelId`, `BadEnvironment`, `BadDeviceToken` (biçim), `BadCollapseId`, `BadPriority`, `BadPayload`, `TopicDisallowed` (400), `PayloadTooLarge` (413), `RelayNotConfigured` (503), `ApnsUnreachable` (502).
 - APNs yanıt nedenini (`reason`) olduğu gibi geri verir, durum kodunu korur.
-- İlk istekte `panel_id` kaydedilir. Kötüye kullanımda panel kimliği kapatılır. Hız sınırı panel ve belirteç başına uygulanır.
+- Kötüye kullanımda röle kimliği kapatılır. Hız sınırı panel ve belirteç başına uygulanır.
 - Günlüğe yalnız zaman, panel kimliğinin kısaltması, belirtecin son 6 karakteri ve sonuç yazılır. Yük yazılmaz.
 - Panel adresi röleye gönderilmez.
 

@@ -158,9 +158,26 @@ func (s *Store) VAPIDKeys(ctx context.Context) (string, bool, error) {
 // SaveVAPIDKeys anahtar çiftini yalnızca henüz yoksa yazar (iki örnek aynı
 // anda açılırsa ilk yazan kazanır); kayıtlı değeri döner.
 func (s *Store) SaveVAPIDKeys(ctx context.Context, v string) (string, error) {
+	return s.settingOnce(ctx, vapidKey, v)
+}
+
+// relayKey settings tablosunda panelin push rölesi anahtarı (yedekte yok,
+// ayar uçlarında görünmez).
+const relayKey = "push_role_anahtar"
+
+// RelayKey kayıtlı röle anahtarı; yoksa uret() ile üretilip bir kez yazılır.
+func (s *Store) RelayKey(ctx context.Context, uret func() string) (string, error) {
+	if v, ok, err := s.GetSetting(ctx, relayKey); err != nil || ok {
+		return v, err
+	}
+	return s.settingOnce(ctx, relayKey, uret())
+}
+
+// settingOnce değeri yalnız satır yoksa yazar; kayıtlı değeri döner.
+func (s *Store) settingOnce(ctx context.Context, key, v string) (string, error) {
 	err := s.tx(ctx, func(tx *Tx) error {
 		var cur string
-		err := tx.QueryRowContext(ctx, "SELECT value FROM settings WHERE key = ?", vapidKey).Scan(&cur)
+		err := tx.QueryRowContext(ctx, "SELECT value FROM settings WHERE key = ?", key).Scan(&cur)
 		if err == nil {
 			v = cur
 			return nil
@@ -168,7 +185,7 @@ func (s *Store) SaveVAPIDKeys(ctx context.Context, v string) (string, error) {
 		if !errors.Is(err, sql.ErrNoRows) {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, "INSERT INTO settings (key, value) VALUES (?, ?)", vapidKey, v)
+		_, err = tx.ExecContext(ctx, "INSERT INTO settings (key, value) VALUES (?, ?)", key, v)
 		return err
 	})
 	return v, err

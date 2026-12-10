@@ -30,6 +30,13 @@ func newFakeRelay(t *testing.T) *fakeRelay {
 			w.WriteHeader(400)
 			return
 		}
+		// Kimlik anahtardan türetilir; anahtarsız ya da başka kimlikle istek reddedilir.
+		key := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if len(key) < apns.RelayKeyMinLen || apns.RelayID(key) != in.PanelID {
+			w.WriteHeader(401)
+			w.Write([]byte(`{"reason":"BadRelayKey"}`))
+			return
+		}
 		f.mu.Lock()
 		f.reqs = append(f.reqs, in)
 		dead := f.dead[in.Token]
@@ -75,6 +82,7 @@ func TestIOSPushRelay(t *testing.T) {
 	var info struct {
 		Features map[string]bool `json:"features"`
 		PushMode string          `json:"push_mode"`
+		PanelID  string          `json:"panel_id"`
 	}
 	admin.mustDo("GET", "/api/mobile/info", nil, &info, 200)
 	if info.Features["push"] || info.PushMode != "" {
@@ -105,6 +113,31 @@ func TestIOSPushRelay(t *testing.T) {
 	if len(reqs) != 1 || reqs[0].Token != fmt.Sprintf("%064x", 1) || reqs[0].Env != "sandbox" || reqs[0].PanelID == "" {
 		t.Fatalf("röle isteği: %+v", reqs)
 	}
+	// Röle kimliği herkese açık panel_id değildir; panelin sakladığı anahtardan türer ve değişmez.
+	roleID := reqs[0].PanelID
+	admin.mustDo("GET", "/api/mobile/info", nil, &info, 200)
+	if info.PanelID == "" || roleID == info.PanelID {
+		t.Fatalf("röle kimliği açık panel kimliğiyle aynı: %q", roleID)
+	}
+	if st, b := admin.mobile("POST", "/api/mobile/push/test", tok, nil); st != 200 {
+		t.Fatalf("ikinci test bildirimi: %d %s", st, b)
+	}
+	if reqs = relay.all(); len(reqs) != 2 || reqs[1].PanelID != roleID {
+		t.Fatalf("röle kimliği değişti: %+v", reqs)
+	}
+	// RELAY_KEY verilmişse o anahtar kullanılır.
+	elle := apns.NewRelayKey()
+	t.Setenv("RELAY_KEY", elle)
+	if st, b := admin.mobile("POST", "/api/mobile/push/test", tok, nil); st != 200 {
+		t.Fatalf("RELAY_KEY ile test bildirimi: %d %s", st, b)
+	}
+	if reqs = relay.all(); len(reqs) != 3 || reqs[2].PanelID != apns.RelayID(elle) {
+		t.Fatalf("RELAY_KEY kimliği: %+v", reqs)
+	}
+	t.Setenv("RELAY_KEY", "")
+	relay.mu.Lock()
+	relay.reqs = relay.reqs[:1]
+	relay.mu.Unlock()
 
 	// Kanal: kesinti -> iki cihaza, olay kategorisi, cihaz dili.
 	m := admin.push("Ödeme API")

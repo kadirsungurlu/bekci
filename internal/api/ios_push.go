@@ -19,8 +19,8 @@ import (
 // iOS bildirim kanalı (notify/ios.go) gönderimi. İki yol:
 //  1. DOĞRUDAN: APNS_KEY_FILE + APNS_KEY_ID + APNS_TEAM_ID (isteğe bağlı
 //     APNS_TOPIC) ayarlıysa panel APNs'ye kendisi gönderir.
-//  2. RÖLE: anahtar yoksa ve RELAY_URL ayarlıysa röleye POST (isteğe bağlı
-//     RELAY_KEY). Sözleşme docs/PUSH-ROLE.md.
+//  2. RÖLE: anahtar yoksa ve RELAY_URL ayarlıysa röleye POST. Röle anahtarı
+//     RELAY_KEY, yoksa panel ilk kullanımda kendi üretir. Sözleşme docs/PUSH-ROLE.md.
 // İkisi de yoksa kanal notify.ErrIOSNotConfigured döner.
 
 // Bildirim kategorileri; eylemleri iOS uygulaması tanımlar (PushManager.swift).
@@ -55,7 +55,14 @@ func (s *Server) iosTransport(ctx context.Context) (apns.Sender, string, error) 
 		return s.ios.direct, "direct", nil
 	}
 	if url := strings.TrimSpace(os.Getenv("RELAY_URL")); url != "" {
-		r := apns.NewRelay(url, s.iosPanelID(ctx), os.Getenv("RELAY_KEY"))
+		key := strings.TrimSpace(os.Getenv("RELAY_KEY"))
+		if key == "" {
+			var err error
+			if key, err = s.store.RelayKey(ctx, apns.NewRelayKey); err != nil {
+				return nil, "", err
+			}
+		}
+		r := apns.NewRelay(url, key)
 		if s.pushClient != nil {
 			r.HTTP = s.pushClient
 		}
@@ -67,8 +74,9 @@ func (s *Server) iosTransport(ctx context.Context) (apns.Sender, string, error) 
 	return nil, "", notify.ErrIOSNotConfigured
 }
 
-// iosPanelID panel kimliği (lisans panel_id); yoksa üretilir. Röle bu kimlikle
-// tanır, uygulama çok panelde bildirimin hangi panelden geldiğini ayırır.
+// iosPanelID panel kimliği (lisans panel_id); yoksa üretilir. Uygulama çok
+// panelde bildirimin hangi panelden geldiğini bununla ayırır. Röle bu kimliği
+// kullanmaz (röle kimliği anahtardan türetilir, apns.RelayID).
 func (s *Server) iosPanelID(ctx context.Context) string {
 	if a, err := s.store.LisansOku(ctx); err == nil && a.PanelID != "" {
 		return a.PanelID
