@@ -7,7 +7,7 @@ yazılıdır; tutmayan adımın numarasını ve bir ekran görüntüsünü not e
 - TestFlight'tan son yapı (gelistirme üzerindeki en son TestFlight numarası) kurulu.
 - Panel en az mobil SSO içeren sürümde (1.11.1 adayı, migration 60). Canlı panel henüz
   bu sürümde değilse SSO adımı (A) panel yükseltilene kadar ertelenir; B-D yine yapılır.
-- Panelde OIDC ayarlı (Ayarlar > Giriş > Tek oturum açma) ve bir kullanıcı SSO kimliğine bağlı.
+- Panelde OIDC ayarlı (Ayarlar > Giriş ve SSO > Tek oturum açma) ve bir kullanıcı SSO kimliğine bağlı.
   Sağlayıcının izinli yönlendirme adresleri panelin mevcut geri dönüş adresidir; uygulama
   için ayrıca adres eklenmez (uygulamaya dönüş `bekci://oidc` ile panel yapar).
 - Cihazda Face ID (ya da Touch ID) ve cihaz parolası tanımlı.
