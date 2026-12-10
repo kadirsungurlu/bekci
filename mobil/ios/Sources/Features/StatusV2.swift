@@ -116,6 +116,8 @@ struct StatusV2: View {
     @ViewBuilder
     private var calmBody: some View {
         if wide {
+            VStack(alignment: .leading, spacing: 0) {
+            calmTitle
             HStack(alignment: .top, spacing: 32) {
                 VStack(alignment: .leading, spacing: 0) {
                     calmHead
@@ -123,14 +125,16 @@ struct StatusV2: View {
                 }
                 .frame(width: 360, alignment: .leading)
                 VStack(alignment: .leading, spacing: 0) {
-                    monitorsBlock.padding(.top, 58)
+                    monitorsBlock.padding(.top, 8)
                     serversBlock.padding(.top, 26)
                     updatedLine
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            }
         } else {
             VStack(alignment: .leading, spacing: 0) {
+                calmTitle
                 calmHead
                 monitorsBlock.padding(.top, 26)
                 serversBlock.padding(.top, 26)
@@ -153,13 +157,17 @@ struct StatusV2: View {
         }
     }
 
+    /// Panel adı + hesap düğmesi; geniş yerleşimde iki sütunun üstünde, avatar sağ köşede.
+    private var calmTitle: some View {
+        HStack {
+            Text(panelName).font(.headline).lineLimit(1)
+            Spacer()
+            avatar
+        }
+    }
+
     private var calmHead: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text(panelName).font(.headline).lineLimit(1)
-                Spacer()
-                avatar
-            }
             DialWithLabels(dial: dial, incidents24h: home.summary.incidents24h,
                            accessibilityText: Self.dialText(dial, nowDown: false, downCount: 0))
             sentenceLines(size: 28).padding(.top, 6)
