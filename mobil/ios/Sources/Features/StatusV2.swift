@@ -7,6 +7,10 @@ struct StatusV2: View {
     @Environment(AppState.self) private var state
     var home: Home
     var dial: Dial
+    /// iPad regular genişlik: iki sütun (Fable 2. tur #5). Telefonda false, yerleşim aynı kalır.
+    var wide: Bool = false
+    /// Verilirse "Hızlı bakım" düğmesi geniş yerleşimde sağ sütunda gösterilir (telefonda StatusView altta gösterir).
+    var onMaintenance: (() -> Void)? = nil
 
     private var sentence: StatusSentence { StatusSentence.make(home: home, serverCount: state.servers.filter { !$0.isWaiting && !$0.isDisabled }.count) }
     private var hasProblem: Bool { sentence.severity != .calm }
@@ -109,7 +113,47 @@ struct StatusV2: View {
 
     // MARK: Sorunsuz
 
+    @ViewBuilder
     private var calmBody: some View {
+        if wide {
+            HStack(alignment: .top, spacing: 32) {
+                VStack(alignment: .leading, spacing: 0) {
+                    calmHead
+                    maintenanceButton.padding(.top, 24)
+                }
+                .frame(width: 360, alignment: .leading)
+                VStack(alignment: .leading, spacing: 0) {
+                    monitorsBlock.padding(.top, 58)
+                    serversBlock.padding(.top, 26)
+                    updatedLine
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                calmHead
+                monitorsBlock.padding(.top, 26)
+                serversBlock.padding(.top, 26)
+                updatedLine
+            }
+        }
+    }
+
+    private var updatedLine: some View {
+        Text(L("footer.updated", Fmt.time(state.loadedAt ?? home.time)))
+            .font(.footnote).foregroundStyle(Theme.ink2).padding(.top, 16)
+    }
+
+    @ViewBuilder
+    private var maintenanceButton: some View {
+        if let onMaintenance {
+            Button(L("maint.start"), action: onMaintenance)
+                .buttonStyle(ActionButtonStyle(prominent: false))
+                .frame(maxWidth: 320)
+        }
+    }
+
+    private var calmHead: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text(panelName).font(.headline).lineLimit(1)
@@ -125,10 +169,6 @@ struct StatusV2: View {
                     .font(.subheadline).foregroundStyle(Theme.ink2)
                     .padding(.top, 8)
             }
-            monitorsBlock.padding(.top, 26)
-            serversBlock.padding(.top, 26)
-            Text(L("footer.updated", Fmt.time(state.loadedAt ?? home.time)))
-                .font(.footnote).foregroundStyle(Theme.ink2).padding(.top, 16)
         }
     }
 
@@ -204,6 +244,32 @@ struct StatusV2: View {
 
     private var problemBody: some View {
         VStack(alignment: .leading, spacing: 0) {
+            problemHead
+            if wide {
+                let left = !home.problemMonitors.isEmpty
+                HStack(alignment: .top, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if left { downSection } else { serversSection }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 0) {
+                        if left { serversSection }
+                        othersLine
+                        maintenanceButton.padding(.top, 18)
+                    }
+                    .frame(width: 340, alignment: .leading)
+                }
+                .padding(.bottom, 16)
+            } else {
+                downSection
+                serversSection
+                othersLine
+            }
+        }
+    }
+
+    private var problemHead: some View {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
                 WatchDial(d30: dial.d30, h24: dial.h24, nowDown: !home.problemMonitors.isEmpty, size: 64,
                           centerText: home.problemMonitors.isEmpty ? nil : "\(home.summary.down)",
@@ -218,6 +284,11 @@ struct StatusV2: View {
             }
             .padding(.bottom, 10)
             sentenceLines(size: 32).padding(.top, 2)
+        }
+    }
+
+    @ViewBuilder
+    private var downSection: some View {
             if !home.problemMonitors.isEmpty {
                 SectionTitle(L("section.down")).padding(.top, 18).padding(.bottom, 8)
                 VStack(spacing: 10) {
@@ -227,19 +298,26 @@ struct StatusV2: View {
                     Text(L("section.more")).font(.footnote).foregroundStyle(.secondary).padding(.top, 6)
                 }
             }
+    }
+
+    @ViewBuilder
+    private var serversSection: some View {
             if !home.problemServers.isEmpty {
                 SectionTitle(L("section.servers")).padding(.top, 18).padding(.bottom, 8)
                 VStack(spacing: 10) {
                     ForEach(home.problemServers) { s in serverCard(s) }
                 }
             }
+    }
+
+    @ViewBuilder
+    private var othersLine: some View {
             let others = max(0, home.summary.total - home.summary.down)
             if others > 0, !home.problemMonitors.isEmpty {
                 Text(others == 1 ? L("others.one") : L("others", others))
                     .font(.subheadline).foregroundStyle(.secondary)
                     .padding(.top, 18)
             }
-        }
     }
 
     /// En uzun süren kesinti en üstte.
@@ -308,7 +386,8 @@ struct StatusV2: View {
             }
             if let p = m.pings, p.count > 1 {
                 PingChart(pings: p, startLabel: nil, endLabel: L("chart.now"),
-                          accessibilityText: Self.pingText(p), marks: pingMarks(p, start: inc?.startedAt))
+                          accessibilityText: Self.pingText(p), marks: pingMarks(p, start: inc?.startedAt),
+                          height: wide ? 96 : 46)
             } else if let b = state.strips[m.id] {
                 StripView(buckets: b)
             }

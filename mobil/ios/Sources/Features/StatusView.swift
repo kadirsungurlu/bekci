@@ -3,14 +3,18 @@ import SwiftUI
 struct StatusView: View {
     @Environment(AppState.self) private var state
     @State private var showMaintenance = false
+    @Environment(\.horizontalSizeClass) private var hsc
+    /// iPad regular genişlik: durum ekranı iki sütun, okunur genişlik 720 yerine 1080 (Fable 2. tur #5).
+    private var wide: Bool { hsc == .regular && state.home?.dial != nil }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     if let home = state.home, let dial = home.dial {
-                        StatusV2(home: home, dial: dial)
-                        if state.canAct { maintenanceButton }
+                        StatusV2(home: home, dial: dial, wide: wide,
+                                 onMaintenance: state.canAct ? { showMaintenance = true } : nil)
+                        if state.canAct, !wide { maintenanceButton }
                     } else if let home = state.home {
                         let sentence = StatusSentence.make(home: home, serverCount: state.servers.filter { !$0.isWaiting && !$0.isDisabled }.count)
                         header(sentence)
@@ -31,7 +35,8 @@ struct StatusView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20).tkReadable()
+                .padding(.horizontal, wide ? 28 : 20)
+                .frame(maxWidth: wide ? 1080 : 720).frame(maxWidth: .infinity)
                 .padding(.vertical, 24)
             }
             .background(Theme.background)

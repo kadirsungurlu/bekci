@@ -150,6 +150,8 @@ struct PingChart: View {
     var accessibilityText: String
     /// Verilirse altta bu kontrollerin hizasında saat etiketleri (ilk sola, son sağa yaslı).
     var marks: [Mark] = []
+    /// Çizim yüksekliği; iPad geniş yerleşimde 96 (Fable 2. tur #5).
+    var height: CGFloat = 46
 
     var body: some View {
         VStack(spacing: 4) {
@@ -204,7 +206,7 @@ struct PingChart: View {
                     ctx.fill(Path(ellipseIn: CGRect(x: last.x - 3, y: last.y - 3, width: 6, height: 6)), with: .color(Theme.line))
                 }
             }
-            .frame(height: 46)
+            .frame(height: height)
             if marks.isEmpty {
                 HStack {
                     Text(startLabel ?? "")
