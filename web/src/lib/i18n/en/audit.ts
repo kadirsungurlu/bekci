@@ -152,6 +152,7 @@ export default {
       token: 'Check location token regenerated',
       update_request: 'Agent update requested',
       update_all: 'Update requested for all agents',
+      mesh_channels: 'Fallback notification channels sent to agent',
     },
     agent: {
       update: 'Agent version changed',

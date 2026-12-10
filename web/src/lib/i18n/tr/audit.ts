@@ -150,6 +150,7 @@ export default {
       token: 'Kontrol noktası token’ı yenilendi',
       update_request: 'Ajan güncellemesi istendi',
       update_all: 'Tüm ajanlar için güncelleme istendi',
+      mesh_channels: 'Yedek bildirim kanalları ajana gönderildi',
     },
     agent: {
       update: 'Ajan sürümü değişti',

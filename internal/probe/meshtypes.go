@@ -59,4 +59,7 @@ type MeshHeartbeatResponse struct {
 	ServerTime   int64      `json:"server_time"`
 	// OOB ikinci hat ayarı (oobtypes.go); eski panel göndermez.
 	OOB OOBConfig `json:"oob"`
+	// Yedek kanal listesinin sürüm özeti (444, meshchannels.go); yalnız
+	// yedek bildirici ajana dolu gelir. Değişince ajan GET /api/probe/mesh/channels ister.
+	ChannelsVersion string `json:"channels_version,omitempty"`
 }

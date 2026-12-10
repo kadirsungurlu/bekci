@@ -31,6 +31,7 @@ var internalRoutes = map[string]string{
 	"POST /api/probe/update":              "ajan güncelleme durumu protokolü",
 	"POST /api/probe/mesh":                "ajan kalp atışı / mesh protokolü",
 	"GET /api/probe/mesh/peers":           "ajan mesh eş listesi protokolü",
+	"GET /api/probe/mesh/channels":        "ajan yedek kanal protokolü (şifreli)",
 	"GET /api/public/resolve":             "arayüz: özel alan adı çözümü",
 	"GET /api/status-pages/{id}/preview":  "arayüz: tam ekran önizleme verisi",
 	"POST /api/status-pages/preview-data": "arayüz: canlı önizleme verisi",

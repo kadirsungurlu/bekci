@@ -27,6 +27,7 @@ func init() {
 	RegisterRoutes(func(s *Server, mux *http.ServeMux) {
 		mux.Handle("POST /api/probe/mesh", s.probeOnly(s.probeMeshHeartbeat))
 		mux.Handle("GET /api/probe/mesh/peers", s.probeOnly(s.probeMeshPeers))
+		mux.Handle("GET /api/probe/mesh/channels", s.probeOnly(s.probeMeshChannels))
 	})
 }
 
@@ -135,11 +136,19 @@ func (s *Server) probeMeshHeartbeat(w http.ResponseWriter, r *http.Request) {
 			s.hub.Publish("mesh", map[string]any{"links": all})
 		}
 	}
+	var chVer string
+	if p.FallbackNotifier {
+		if chVer, err = s.meshChannelsVersion(ctx, p.ID); err != nil {
+			s.dbError(w, err)
+			return
+		}
+	}
 	writeJSON(w, http.StatusOK, probe.MeshHeartbeatResponse{
-		Timing:       meshTimingOf(store.EffectiveProbeTiming(p, set)),
-		PeersVersion: peers.Version,
-		ServerTime:   now.UnixMilli(),
-		OOB:          probeOOBConfig(p),
+		Timing:          meshTimingOf(store.EffectiveProbeTiming(p, set)),
+		PeersVersion:    peers.Version,
+		ServerTime:      now.UnixMilli(),
+		OOB:             probeOOBConfig(p),
+		ChannelsVersion: chVer,
 	})
 }
 
