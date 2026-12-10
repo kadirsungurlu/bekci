@@ -18545,6 +18545,22 @@
           }
         }
       }
+    },
+    "demo.loc.ist": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Istanbul"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstanbul"
+          }
+        }
+      }
     }
   }
 }

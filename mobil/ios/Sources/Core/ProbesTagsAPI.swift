@@ -143,7 +143,7 @@ extension DemoAPI: ProbesTagsAPI {
         }
         let old = !demoProbeUpdated
         return [
-            ProbeRow(id: 1, name: "İstanbul", active: true, online: true, lastSeenAt: n - 12, version: "1.10.0",
+            ProbeRow(id: 1, name: L("demo.loc.ist"), active: true, online: true, lastSeenAt: n - 12, version: "1.10.0",
                      region: "Türkiye", code: "IST1", lastIp: "185.210.92.14", monitorCount: 18, update: upd(false)),
             ProbeRow(id: 2, name: "Paris", active: true, online: true, lastSeenAt: n - 8, version: "1.10.0",
                      region: "Fransa", code: "PAR1", lastIp: "51.158.64.20", monitorCount: 14, update: upd(false)),
@@ -153,7 +153,7 @@ extension DemoAPI: ProbesTagsAPI {
     }
 
     func mesh() async throws -> MeshMatrix {
-        let nodes = [MeshMatrix.Node(id: 0, name: "Ana sunucu"), .init(id: 1, name: "İstanbul"),
+        let nodes = [MeshMatrix.Node(id: 0, name: L("demo.loc.main")), .init(id: 1, name: L("demo.loc.ist")),
                      .init(id: 2, name: "Paris"), .init(id: 3, name: "Frankfurt")]
         let rtt: [Set<Int>: Int] = [[1, 2]: 54, [1, 3]: 41, [2, 3]: 12]
         var links: [MeshMatrix.Link] = []

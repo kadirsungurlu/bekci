@@ -130,7 +130,7 @@ final class DemoAPI: PanelAPI {
     static func demoLocs(_ id: Int) -> [LocationDot] {
         if id == 1 {
             return [
-                LocationDot(probeId: 1, name: "İstanbul", status: "down", pingMs: nil),
+                LocationDot(probeId: 1, name: L("demo.loc.ist"), status: "down", pingMs: nil),
                 LocationDot(probeId: 2, name: "Paris", status: "down", pingMs: nil),
                 LocationDot(probeId: nil, name: L("demo.loc.main"), status: "up", pingMs: 142),
             ]
@@ -280,7 +280,7 @@ final class DemoAPI: PanelAPI {
                              fails14: (0..<14).map { d in i == 2 && d == 3 ? 1 : 0 })
         }
         let probes = [
-            MoreInfo.Probe(id: 1, name: "İstanbul", online: true, active: true, version: "1.10.0", outdated: false),
+            MoreInfo.Probe(id: 1, name: L("demo.loc.ist"), online: true, active: true, version: "1.10.0", outdated: false),
             MoreInfo.Probe(id: 2, name: "Paris", online: true, active: true, version: "1.10.0", outdated: false),
             MoreInfo.Probe(id: 3, name: "Frankfurt", online: true, active: true, version: demoProbeUpdated ? "1.10.0" : "1.9.0",
                            outdated: !demoProbeUpdated),
@@ -308,7 +308,7 @@ final class DemoAPI: PanelAPI {
         if id == 101 {
             // Taslak S.incident: İstanbul ve Paris 502, ana sunucu 200 (142 ms).
             locations = [
-                IncidentLocation(probeId: 1, name: "İstanbul", status: "down", message: "HTTP 502"),
+                IncidentLocation(probeId: 1, name: L("demo.loc.ist"), status: "down", message: "HTTP 502"),
                 IncidentLocation(probeId: 2, name: "Paris", status: "down", message: "HTTP 502"),
                 IncidentLocation(probeId: 0, name: L("demo.loc.main"), status: "up", message: "200, 142 ms"),
             ]
@@ -316,7 +316,7 @@ final class DemoAPI: PanelAPI {
             locations = [
                 IncidentLocation(probeId: 0, name: L("demo.loc.main"), status: inc.isOpen ? "down" : "up",
                                  message: inc.isOpen ? inc.cause : "200"),
-                IncidentLocation(probeId: 1, name: "İstanbul", status: "up", message: "200"),
+                IncidentLocation(probeId: 1, name: L("demo.loc.ist"), status: "up", message: "200"),
                 IncidentLocation(probeId: 2, name: "Paris", status: "up", message: "200"),
             ]
         } else { locations = nil }
@@ -488,7 +488,7 @@ final class DemoAPI: PanelAPI {
             locs = Self.demoLocs(id)
         } else {
             locs = [
-                LocationDot(probeId: 1, name: "İstanbul", status: "up", pingMs: id == 3 ? 38 : max(1, Int(dm.base * 0.3))),
+                LocationDot(probeId: 1, name: L("demo.loc.ist"), status: "up", pingMs: id == 3 ? 38 : max(1, Int(dm.base * 0.3))),
                 LocationDot(probeId: 2, name: "Paris", status: "up", pingMs: id == 3 ? 96 : max(2, Int(dm.base * 0.7))),
                 LocationDot(probeId: nil, name: L("demo.loc.main"), status: "up", pingMs: median),
             ]
@@ -647,7 +647,7 @@ extension DemoAPI: MonitorFormAPI {
     }
 
     func probeOptions() async throws -> [ProbeOption] {
-        [ProbeOption(id: 1, name: "İstanbul", active: true), ProbeOption(id: 2, name: "Paris", active: true),
+        [ProbeOption(id: 1, name: L("demo.loc.ist"), active: true), ProbeOption(id: 2, name: "Paris", active: true),
          ProbeOption(id: 3, name: "Frankfurt", active: true)]
     }
 

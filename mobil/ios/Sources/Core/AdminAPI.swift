@@ -276,7 +276,7 @@ extension DemoAPI: AdminAPI {
         PanelSettings(retentionRawDays: 30, retentionHourlyDays: 365, retentionIncidentDays: 0, retentionCaptureDays: 30,
                       retentionAuditDays: 365, certDays: [21, 14, 7, 3, 1], domainDays: [30, 14, 7], backupKeep: 7,
                       notifyLang: "tr", systemMailChannelId: 3, agentAutoUpdate: true, updateCheck: true, mobileManage: true,
-                      localLocationName: "İstanbul", meshEnabled: true)
+                      localLocationName: L("demo.loc.ist"), meshEnabled: true)
     }
 
     func license() async throws -> LicenseInfo { try await licenseDetail() }
