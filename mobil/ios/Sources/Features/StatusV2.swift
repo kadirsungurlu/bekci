@@ -510,14 +510,16 @@ struct HomeMonitorRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
                 StatusMark(tone: m.tone)
-                Text(m.name).font(.body).lineLimit(1).truncationMode(.tail)
+                Text(m.name).font(.body).lineLimit(1).truncationMode(.middle)
                     .foregroundStyle(m.isPaused ? .secondary : .primary)
+                    .layoutPriority(1)
                 if let typeLabel {
                     Text(typeLabel).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 8)
                 Text(trailing).font(downFor != nil && m.tone == .down ? .subheadline.weight(.semibold).monospacedDigit() : .subheadline.monospacedDigit())
-                    .foregroundStyle(m.tone == .down ? Theme.down : .secondary)
+                    // Kesinti süresi taslaktaki gibi nötr yarı kalın; kırmızıyı soldaki işaret taşır (590 Fable 13).
+                    .foregroundStyle(m.tone == .down && downFor == nil ? Theme.down : .secondary)
                     .lineLimit(1).fixedSize()
             }
             Group {

@@ -47,9 +47,9 @@ struct MonitorDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
+                // Araç çubuğu zaten cam kapsül; ayrıca .bordered iç içe ikinci kapsül çiziyordu (590 Fable 3).
                 Button(L("monitor.edit")) { editTarget = EditTarget(id: monitorId) }
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
+                    .fontWeight(.semibold)
                     .tint(Theme.ink)
                 Menu {
                     if let d = detail {

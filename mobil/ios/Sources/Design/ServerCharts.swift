@@ -307,12 +307,14 @@ struct TZTimelineItem: Identifiable {
 struct TZTimeline: View {
     var items: [TZTimelineItem]
     var body: some View {
+        // 12 saat biçimi ("2:18 PM") 50 pt'ye sığmaz; sütun tüm satırlarda aynı genişlikte büyür (590 Fable 2).
+        let timeWidth: CGFloat = items.contains { $0.time.count > 5 } ? 78 : 50
         VStack(alignment: .leading, spacing: 14) {
             ForEach(items) { e in
                 HStack(alignment: .top, spacing: 0) {
                     Text(e.time).font(.system(size: 15).monospacedDigit()).foregroundStyle(TZ.ink2)
                         .lineLimit(1).minimumScaleFactor(0.8)
-                        .frame(width: 50, alignment: .leading)
+                        .frame(width: timeWidth, alignment: .leading)
                     dot(e.dot).frame(width: 12, height: 20, alignment: .top).padding(.top, 7)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(e.title).font(.system(size: 17)).foregroundStyle(Theme.ink)

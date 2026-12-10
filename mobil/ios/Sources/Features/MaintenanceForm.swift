@@ -135,6 +135,8 @@ struct MaintenanceFormView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            // Dokunma alanı 44 pt kalır ama satırı şişirmez: form ritmi diğer satırlarla aynı (590 Fable 4).
+            .padding(.vertical, -10)
             .padding(.trailing, -12)
             .accessibilityLabel(L("maint.remove"))
         }

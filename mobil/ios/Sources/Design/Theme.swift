@@ -168,8 +168,11 @@ struct ActionButtonStyle: ButtonStyle {
             .foregroundStyle(prominent ? Theme.inkOnFill : Theme.ink)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(
+                // İkincil düğme saydam sistem dolgusu taşır; zemin önce boyanır ki eylem çubuğunda
+                // altından kayan içerik okunmasın (590 Fable 1).
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(prominent ? Theme.ink : Theme.quiet)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.background))
             )
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
     }
