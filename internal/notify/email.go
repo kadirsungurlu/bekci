@@ -216,6 +216,33 @@ const mailImageCID = "mesh"
 // (Content-ID <mesh>, inline) } }; yoksa multipart/alternative{ text/plain,
 // text/html }. Düz metin istemci her durumda text/plain okur.
 func buildRawMailImage(from, to, subject, text, html string, extra map[string]string, img []byte) []byte {
+	return buildRawMailFull(from, to, subject, text, html, extra, img, nil)
+}
+
+// Attachment e-postaya eklenen dosya (rapor PDF/CSV). Name yalnız dosya adıdır;
+// tırnak ve satır sonu temizlenir.
+type Attachment struct {
+	Name string
+	Type string // ör. application/pdf
+	Data []byte
+}
+
+// SendMailAttach SendMail gibi; ekler multipart/mixed içinde gönderilir.
+func SendMailAttach(ctx context.Context, cfg json.RawMessage, to, subject, text, html string, atts []Attachment) error {
+	var c emailConfig
+	if err := json.Unmarshal(cfg, &c); err != nil {
+		return err
+	}
+	if _, err := mail.ParseAddressList(to); err != nil || strings.TrimSpace(to) == "" {
+		return fmt.Errorf("alıcı adresi geçersiz: %v", err)
+	}
+	return sendMail(ctx, c, to, func(from, toHdr string) []byte {
+		return buildRawMailFull(from, toHdr, subject, text, html, nil, nil, atts)
+	})
+}
+
+// buildRawMailFull: atts varsa yapı multipart/mixed{ <alternative gövde>, ekler... }.
+func buildRawMailFull(from, to, subject, text, html string, extra map[string]string, img []byte, atts []Attachment) []byte {
 	var b bytes.Buffer
 	h := func(k, v string) { fmt.Fprintf(&b, "%s: %s\r\n", k, v) }
 	h("From", from)
@@ -239,6 +266,13 @@ func buildRawMailImage(from, to, subject, text, html string, extra map[string]st
 		return fmt.Sprintf("bekci-%x", sep)
 	}
 	boundary := newBoundary()
+	mixed := ""
+	if len(atts) > 0 {
+		mixed = newBoundary()
+		h("Content-Type", `multipart/mixed; boundary="`+mixed+`"`)
+		b.WriteString("\r\n")
+		fmt.Fprintf(&b, "--%s\r\n", mixed)
+	}
 	h("Content-Type", `multipart/alternative; boundary="`+boundary+`"`)
 	b.WriteString("\r\n")
 	part := func(boundary, ctype, body string) {
@@ -266,5 +300,27 @@ func buildRawMailImage(from, to, subject, text, html string, extra map[string]st
 		part(boundary, "text/html", html)
 	}
 	fmt.Fprintf(&b, "--%s--\r\n", boundary)
+	if mixed != "" {
+		for _, a := range atts {
+			name := strings.Map(func(r rune) rune {
+				if r == '"' || r == '\\' || r < 0x20 {
+					return '_'
+				}
+				return r
+			}, a.Name)
+			ct := a.Type
+			if ct == "" || strings.ContainsAny(ct, "\r\n") {
+				ct = "application/octet-stream"
+			}
+			fmt.Fprintf(&b, "--%s\r\nContent-Type: %s; name=\"%s\"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"%s\"\r\n\r\n", mixed, ct, name, name)
+			enc := base64.StdEncoding.EncodeToString(a.Data)
+			for len(enc) > 76 {
+				b.WriteString(enc[:76] + "\r\n")
+				enc = enc[76:]
+			}
+			b.WriteString(enc + "\r\n")
+		}
+		fmt.Fprintf(&b, "--%s--\r\n", mixed)
+	}
 	return b.Bytes()
 }

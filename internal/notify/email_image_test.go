@@ -108,3 +108,28 @@ func TestMailInlineImage(t *testing.T) {
 		t.Fatalf("görüntüsüz yapı değişti: %+v", root.children[1].ctype)
 	}
 }
+
+func TestMailAttachments(t *testing.T) {
+	pdf := bytes.Repeat([]byte("%PDF-1.4 rapor "), 20)
+	raw := buildRawMailFull("a@x.com", "b@x.com", "Rapor", "metin", "<p>html</p>", nil, nil, []Attachment{
+		{Name: "sla.pdf", Type: "application/pdf", Data: pdf},
+		{Name: "s\"la\r\n.csv", Type: "text/csv\r\nX: y", Data: []byte("a;b\n1;2\n")},
+	})
+	root := parseMail(t, raw)
+	if root.ctype != "multipart/mixed" || len(root.children) != 3 {
+		t.Fatalf("kök %s, %d parça", root.ctype, len(root.children))
+	}
+	if alt := root.children[0]; alt.ctype != "multipart/alternative" || len(alt.children) != 2 || alt.children[0].body != "metin" {
+		t.Fatalf("gövde: %+v", alt)
+	}
+	if a := root.children[1]; a.ctype != "application/pdf" || a.body != string(pdf) || !strings.Contains(a.disp, `filename="sla.pdf"`) {
+		t.Fatalf("pdf eki: %s %q", a.ctype, a.disp)
+	}
+	if c := root.children[2]; c.ctype != "application/octet-stream" || c.body != "a;b\n1;2\n" || !strings.Contains(c.disp, `filename="s_la__.csv"`) {
+		t.Fatalf("csv eki: %s %q", c.ctype, c.disp)
+	}
+	// Eksiz ileti eski yapıda kalır.
+	if root := parseMail(t, buildRawMail("a@x.com", "b@x.com", "s", "t", "<p>h</p>")); root.ctype != "multipart/alternative" {
+		t.Fatalf("eksiz: %s", root.ctype)
+	}
+}
