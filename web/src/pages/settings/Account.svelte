@@ -195,7 +195,9 @@
       <label for="new2">{t('account.newPasswordAgain')}</label>
       <input id="new2" class="input" type="password" autocomplete="new-password" bind:value={next2} />
     </div>
-    <div class="actions">
+    <div class="field actions">
+      <!-- Görünmez etiket: düğme giriş kutularıyla aynı taban çizgisinde (sabit dolgu yerine). -->
+      <span class="label" aria-hidden="true">&nbsp;</span>
       <button class="btn primary" type="submit" disabled={pwBusy}>
         {#if pwBusy}<span class="spinner"></span>{/if}
         {t('account.submitPassword')}
@@ -265,11 +267,8 @@
     gap: 16px;
     align-items: start;
   }
-  /* Düğme, giriş kutularıyla aynı hizada (etiket yüksekliği kadar aşağıda). */
   .actions {
-    display: flex;
-    justify-content: flex-end;
-    padding-top: 1.55rem;
+    align-items: flex-end;
   }
   .card-title {
     margin-bottom: 0;
@@ -313,7 +312,9 @@
     }
     .actions {
       grid-column: 1 / -1;
-      padding-top: 0;
+    }
+    .actions > .label {
+      display: none;
     }
   }
   @media (max-width: 640px) {
@@ -321,8 +322,8 @@
     .pw-row {
       grid-template-columns: minmax(0, 1fr);
     }
-    .actions .btn {
-      flex: 1;
+    .actions {
+      align-items: stretch;
     }
   }
 </style>

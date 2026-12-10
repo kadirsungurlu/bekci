@@ -246,7 +246,7 @@
   {#if rawError}
     <div class="raw-h">
       <h3 class="sub-h">{t('incidents.conn.rawError')}</h3>
-      <CopyButton class="btn sm icon" iconOnly text={() => rawError} />
+      <CopyButton text={() => rawError} />
     </div>
     <pre class="raw">{rawError}</pre>
   {/if}

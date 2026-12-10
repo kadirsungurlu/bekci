@@ -19,7 +19,7 @@
     text: string | (() => string);
     label?: string;
     class?: string;
-    /** Yalnızca simge (ör. şifre alanının yanındaki kare düğme). */
+    /** Yalnızca simge: YALNIZ alan içinde (şifre alanının yanındaki kare düğme); başka her yerde metinli "Kopyala". */
     iconOnly?: boolean;
     ariaLabel?: string;
     disabled?: boolean;

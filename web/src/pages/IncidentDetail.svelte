@@ -875,8 +875,6 @@
                     </button>
                   </div>
                   <CopyButton
-                    class="btn sm icon"
-                    iconOnly
                     text={() => (reqTab === 'url' ? `${detail.method} ${detail.url}` : headersText(detail.request_headers))}
                   />
                 </div>
@@ -911,8 +909,6 @@
                       </button>
                     </div>
                     <CopyButton
-                      class="btn sm icon"
-                      iconOnly
                       text={() => (resTab === 'body' ? (detail.body ?? '') : headersText(detail.response_headers))}
                     />
                   </div>

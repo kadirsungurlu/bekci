@@ -75,7 +75,7 @@
       {#each shown as sec, i (i)}
         <div class="th-sec">
           {#if sec.title && !blank}
-            <span class="th-st">{sec.title}</span>
+            <span class="th-st" title={sec.title}>{sec.title}</span>
           {:else}
             <span class="th-line w40"></span>
           {/if}
@@ -292,13 +292,17 @@
     border: 1px solid var(--border);
     min-width: 0;
   }
+  /* Grup adı iki satıra kadar sarar (dar iki sütunlu önizlemede tek satır kesiliyordu). */
   .th-st {
     font-size: 9px;
     font-weight: 700;
     color: var(--text-2);
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
   .th-pills {
     display: flex;

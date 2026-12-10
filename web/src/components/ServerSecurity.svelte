@@ -153,9 +153,9 @@
         {:else if oldestSec}
           <p class="line" class:c-down={oldestOver}>
             {#if oldestOver}<Icon name="alert" size={14} />{/if}
-            {t('servers.security.updates.oldest', { d: oldestDays < 1 ? t('servers.security.pkgs.today') : fmtDays(oldestDays) })}
-            {#if data.age_threshold}<span class="muted small"> · {t('servers.security.updates.oldestOver', { d: fmtDays(data.age_threshold) })}</span>{/if}
+            <span>{t('servers.security.updates.oldest', { d: oldestDays < 1 ? t('servers.security.pkgs.today') : fmtDays(oldestDays) })}</span>
           </p>
+          {#if data.age_threshold}<p class="muted small sub">{t('servers.security.updates.oldestOver', { d: fmtDays(data.age_threshold) })}</p>{/if}
         {:else if upd.total === 0}
           <p class="line ok"><Icon name="check-circle" size={14} /> {t('servers.security.updates.none')}</p>
         {/if}
@@ -528,12 +528,19 @@
     color: var(--muted);
     font-size: 0.8rem;
   }
+  /* İkon + tek metin: metin sarınca ikon ilk satırda kalır (öksüz parça yok). */
   .line {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
+    align-items: flex-start;
     gap: 6px;
     margin: 6px 0;
+  }
+  .line > :global(svg) {
+    flex: none;
+    margin-top: 0.2em;
+  }
+  .sub {
+    margin: -2px 0 6px;
   }
   .ok {
     color: var(--up);
