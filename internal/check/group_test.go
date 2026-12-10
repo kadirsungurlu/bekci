@@ -118,3 +118,11 @@ func TestGroupCheckSource(t *testing.T) {
 		t.Errorf("okuma hatası bekliyor sayılmalı: %+v", r)
 	}
 }
+
+// check store'u içe almaz; durum kodları store'dakilerle aynı kalmalı (443).
+func TestStatusCodesMatchStore(t *testing.T) {
+	if StatusDown != store.StatusDown || StatusUp != store.StatusUp ||
+		StatusPending != store.StatusPending || StatusMaintenance != store.StatusMaintenance {
+		t.Fatal("check.Status* store.Status* ile ayrıştı")
+	}
+}

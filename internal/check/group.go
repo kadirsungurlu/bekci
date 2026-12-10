@@ -5,8 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
-
-	"github.com/kadirsungurlu/bekci/internal/store"
 )
 
 // TypeGroup alt monitörlerin durumunu birleştiren monitör tipi. Kendisi ağa
@@ -135,6 +133,16 @@ func AggregateGroup(mode string, children []ChildStatus) Result {
 // percent'ten büyükse grup çalışmıyor (eşit değilse: "%50'den fazlası" 4
 // monitörün 2'sinde çalışır sayılır, 3'ünde çalışmıyor). Durdurulmuş ve
 // bakımdaki alt monitörler hesaba katılmaz.
+// İzleyici durum kodları: store.StatusDown/Up/Pending/Maintenance ile aynı
+// değerler. check paketi store'u içe almaz (ajan ikilisi store'suz kalsın,
+// Mesh-2 443); eşitliği TestStatusCodesMatchStore denetler.
+const (
+	StatusDown        = 0
+	StatusUp          = 1
+	StatusPending     = 2
+	StatusMaintenance = 3
+)
+
 func AggregateGroupPct(mode string, percent int, children []ChildStatus) Result {
 	var downNames, pendingNames []string
 	var up, paused, maint int
@@ -142,11 +150,11 @@ func AggregateGroupPct(mode string, percent int, children []ChildStatus) Result 
 		switch {
 		case !c.Active:
 			paused++
-		case c.Status == store.StatusMaintenance:
+		case c.Status == StatusMaintenance:
 			maint++
-		case c.Status == store.StatusDown:
+		case c.Status == StatusDown:
 			downNames = append(downNames, c.Name)
-		case c.Status == store.StatusUp:
+		case c.Status == StatusUp:
 			up++
 		default:
 			pendingNames = append(pendingNames, c.Name)
