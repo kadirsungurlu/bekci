@@ -122,6 +122,7 @@ mobile_more.go: GET /api/mobile/more
 monitor_server.go: POST /api/monitors/server-suggestion
 notifications_active.go: PUT /api/notifications/{id}/active
 oidc.go: GET /api/settings/oidc | PUT /api/settings/oidc | POST /api/settings/oidc/test | GET /api/auth/oidc/start | GET /api/auth/oidc/callback
+oidc_mobile.go: GET /api/mobile/oidc/start | POST /api/mobile/oidc/exchange
 openapi.go: GET /api/openapi.json
 pages.go: GET /api/status-pages | POST /api/status-pages | GET /api/status-pages/{id} | PUT /api/status-pages/{id} | DELETE /api/status-pages/{id} | GET /api/status-pages/{id}/preview | POST /api/status-pages/preview-data | GET /api/status-pages/{id}/logo | PUT /api/status-pages/{id}/logo | DELETE /api/status-pages/{id}/logo | GET /api/status-pages/{id}/announcements | POST /api/status-pages/{id}/announcements | PUT /api/announcements/{id} | DELETE /api/announcements/{id} | GET /api/public/resolve | GET /api/public/pages/{slug} | POST /api/public/pages/{slug}/unlock | GET /api/public/pages/{slug}/logo | GET /api/public/pages/{slug}/events
 password_reset.go: POST /api/auth/email | POST /api/auth/forgot | POST /api/auth/reset
@@ -150,7 +151,7 @@ pages_period.go 25: incident_manual.go 26: servers_ext.go 27: beats_recent.go 28
 auth_ext.go 32: webpush.go 33: auth_ext.go 34: sessions.go 35: probes_update.go 36: subscribers.go 37: subscribers.go 38: updates.go 39: 
 incident_kinds.go 40: mesh.go 41: probes_oob.go 42: channel_sends.go 43: timescale.go 44: server_metrics.go 45: inventory.go 46: 
 server_events.go 47: apikeys.go 50: topology.go 51: security.go 52: security_auth.go 53: security.go 54: checks.go 55: checks.go 56: 
-sys_alerts.go 57: mobile.go 58: mobile.go 59: mobile_activity.go
+sys_alerts.go 57: mobile.go 58: mobile.go 59: mobile_activity.go 60: oidc_mobile.go 61: notifications.go
 ```
 
 ### Arayüz sayfaları / bileşenler / i18n ad alanları

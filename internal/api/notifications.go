@@ -87,6 +87,9 @@ type notificationInput struct {
 	// TagRules etiket kuralları: bu etiketi (= değeri) taşıyan her monitöre
 	// açık bağlantıya ek olarak gönderir (yok/null = kural yok; tag_rules.go).
 	TagRules []store.TagRule `json:"tag_rules"`
+	// Fallback yedek kanal (Mesh-2): yok/null = yeni kanalda kapalı,
+	// güncellemede değişmez (eski istemci işareti silmez).
+	Fallback *bool `json:"fallback"`
 }
 
 // Kural sınırları (dakika).
@@ -145,7 +148,8 @@ func (in *notificationInput) toNotification() (store.Notification, error) {
 		return store.Notification{}, errors.New("Bildirim dili tr veya en olmalı")
 	}
 	return store.Notification{Name: in.Name, Type: in.Type, Config: cfg, IsDefault: in.IsDefault, Active: active,
-		Events: events, Quiet: in.QuietHours, DelayMin: in.DelayMin, EscalateMin: in.EscalateMin, Lang: in.Lang}, nil
+		Events: events, Quiet: in.QuietHours, DelayMin: in.DelayMin, EscalateMin: in.EscalateMin, Lang: in.Lang,
+		Fallback: in.Fallback != nil && *in.Fallback}, nil
 }
 
 // sameKindSet iki tür listesi aynı kümeyi mi anlatıyor (sıra önemsiz)?
@@ -201,7 +205,7 @@ func (s *Server) createNotification(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	n, _ = s.store.GetNotification(r.Context(), n.ID) // etiket adlarıyla
-	s.audit(r, store.User{}, "notification.create", "notification", n.ID, n.Name, joinDetail(n.Type, tagRulesDetail(n.TagRules)))
+	s.audit(r, store.User{}, "notification.create", "notification", n.ID, n.Name, joinDetail(n.Type, tagRulesDetail(n.TagRules), fallbackDetail(false, n.Fallback)))
 	writeJSON(w, http.StatusCreated, masked(n))
 }
 
@@ -233,6 +237,9 @@ func (s *Server) updateNotification(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	n.ID, n.CreatedAt = id, old.CreatedAt
+	if in.Fallback == nil {
+		n.Fallback = old.Fallback
+	}
 	if in.TagRules == nil {
 		n.TagRules = old.TagRules // eski istemci: kurallar değişmez
 	} else if n.TagRules, err = s.normalizeTagRules(r.Context(), in.TagRules); err != nil {
@@ -244,7 +251,7 @@ func (s *Server) updateNotification(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	n, _ = s.store.GetNotification(r.Context(), n.ID)
-	s.audit(r, store.User{}, "notification.update", "notification", n.ID, n.Name, joinDetail(n.Type, tagRulesDetail(n.TagRules)))
+	s.audit(r, store.User{}, "notification.update", "notification", n.ID, n.Name, joinDetail(n.Type, tagRulesDetail(n.TagRules), fallbackDetail(old.Fallback, n.Fallback)))
 	writeJSON(w, http.StatusOK, masked(n))
 }
 
@@ -377,4 +384,16 @@ func (s *Server) sampleNotifications(w http.ResponseWriter, r *http.Request) {
 	})
 	s.audit(r, store.User{}, "notification.samples", "notification", id, ch.Name, fmt.Sprintf("%d örnek", len(events)))
 	writeJSON(w, http.StatusAccepted, map[string]int{"count": len(events)})
+}
+
+// fallbackDetail yedek kanal işaretinin değişimini işlem kaydına yazar
+// (değişmediyse boş).
+func fallbackDetail(old, cur bool) string {
+	switch {
+	case cur && !old:
+		return "yedek kanal açıldı"
+	case old && !cur:
+		return "yedek kanal kapatıldı"
+	}
+	return ""
 }

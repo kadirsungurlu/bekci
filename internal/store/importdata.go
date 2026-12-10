@@ -150,10 +150,10 @@ func (s *Store) Import(ctx context.Context, d *ImportData) (ImportResult, error)
 		for i, n := range d.Notifications {
 			id, err := insertID(ctx, tx, `
 				INSERT INTO notifications (name, type, config, is_default, active, created_at, updated_at,
-					events, quiet_hours, delay_min, escalate_min, lang)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+					events, quiet_hours, delay_min, escalate_min, lang, fallback)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 				n.Name, n.Type, string(n.Config), boolInt(n.IsDefault), boolInt(n.Active), now, now,
-				encodeEvents(n.Events), encodeQuiet(n.Quiet), n.DelayMin, n.EscalateMin, n.Lang)
+				encodeEvents(n.Events), encodeQuiet(n.Quiet), n.DelayMin, n.EscalateMin, n.Lang, boolInt(n.Fallback))
 			if err != nil {
 				return err
 			}
