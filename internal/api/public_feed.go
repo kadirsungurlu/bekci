@@ -74,17 +74,24 @@ type feedGUID struct {
 	Value       string `xml:",chardata"`
 }
 
-// publicBase akıştaki bağlantıların kökü: BASE_URL, yoksa isteğin şeması ve
-// sunucu adı (özel alan adında ziyaretçinin gördüğü adres).
-func (s *Server) publicBase(r *http.Request) string {
+// feedBase akıştaki bağlantıların kökü: BASE_URL; sayfanın kendi özel alan
+// adından gelen istekte o ad; yoksa panelin bildiği adres (istekteki Host
+// başlığı bilinmiyorsa kullanılmaz, önbelleğe yabancı adres girmesin).
+func (s *Server) feedBase(r *http.Request, p store.StatusPage) string {
 	if s.BaseURL != "" {
 		return strings.TrimRight(s.BaseURL, "/")
 	}
-	scheme := "http"
-	if isHTTPS(r) {
-		scheme = "https"
+	if p.CustomDomain != "" && strings.EqualFold(r.Host, p.CustomDomain) {
+		scheme := "http"
+		if isHTTPS(r) {
+			scheme = "https"
+		}
+		return scheme + "://" + strings.ToLower(p.CustomDomain)
 	}
-	return scheme + "://" + r.Host
+	if b, ok := s.linkBase(r); ok {
+		return b
+	}
+	return "" // hiç bilinen adres yok: bağlantılar köke göreli
 }
 
 func (s *Server) publicFeed(w http.ResponseWriter, r *http.Request) {
@@ -103,7 +110,7 @@ func (s *Server) publicFeed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	lang := i18n.Or(p.Lang)
-	base := s.publicBase(r)
+	base := s.feedBase(r, p)
 	pageURL := base + "/durum/" + p.Slug
 	if p.CustomDomain != "" && strings.EqualFold(r.Host, p.CustomDomain) {
 		pageURL = base + "/"

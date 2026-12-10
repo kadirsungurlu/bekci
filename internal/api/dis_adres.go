@@ -138,3 +138,33 @@ func (s *Server) mailBase(r *http.Request) (string, bool) {
 	}
 	return best, true
 }
+
+// knownBase adresin (BASE_URL ya da öğrenilmiş adreslerden biri) güvenilir
+// olup olmadığını söyler; değilse panelin güvenilir adresini döndürür.
+// ok=false: hiç güvenilir adres yok.
+func (s *Server) knownBase(ctx context.Context, base string) (string, bool) {
+	if s.BaseURL != "" {
+		return strings.TrimRight(s.BaseURL, "/"), true
+	}
+	base = strings.ToLower(strings.TrimRight(base, "/"))
+	k := &s.origins
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.load(ctx, s)
+	if len(k.list) == 0 {
+		return "", false
+	}
+	for _, o := range k.list {
+		if o == base {
+			return o, true
+		}
+	}
+	return k.list[0], true
+}
+
+// linkBase herkese açık isteğe verilecek ya da kaydedilecek bağlantıların
+// kökü: istekteki adres yalnız panelin bildiği bir adresse kullanılır.
+func (s *Server) linkBase(r *http.Request) (string, bool) {
+	o, _ := requestOrigin(r)
+	return s.knownBase(r.Context(), o)
+}

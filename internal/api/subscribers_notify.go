@@ -250,6 +250,10 @@ func (s *Server) subFlush(pageID int64) {
 			s.log.Warn("abone e-posta sınırı aşıldı; bildirim atlandı", "sayfa", p.Slug, "abone", sub.ID)
 			continue
 		}
+		if !s.subBase(ctx, p, &sub) {
+			s.log.Warn("abone bildirimi: panelin güvenilir adresi yok (BASE_URL ayarlayın)", "sayfa", p.Slug)
+			return
+		}
 		subject, text, html, headers := subUpdateMail(p, sub, items, now)
 		sctx, scancel := context.WithTimeout(ctx, 30*time.Second)
 		err := s.subMailer(sctx, mailer.Config, sub.Email, subject, text, html, headers)

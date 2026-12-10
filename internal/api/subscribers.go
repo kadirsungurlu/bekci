@@ -148,7 +148,7 @@ func (s *Server) subscriberForUnsub(ctx context.Context, token string, id, exp i
 
 // subLinks abonenin sayfa adresi kökü ve sayfa yolu: özel alan adı varsa
 // https://<alan adı>/ (akış bağlantılarıyla aynı kalıp), yoksa abone olurken
-// kaydedilen taban + /durum/<kısa ad>.
+// kaydedilen taban + /durum/<kısa ad>. Taban önceden subBase ile denetlenir.
 func subLinks(p store.StatusPage, sub store.PageSubscriber) (base, page string) {
 	if p.CustomDomain != "" {
 		base = "https://" + p.CustomDomain
@@ -156,6 +156,28 @@ func subLinks(p store.StatusPage, sub store.PageSubscriber) (base, page string) 
 	}
 	base = strings.TrimRight(sub.BaseURL, "/")
 	return base, base + "/durum/" + p.Slug
+}
+
+// subBase abonenin kayıtlı tabanını gönderim için güvenilir adrese çevirir:
+// panelin bilmediği (isteğin Host başlığından gelmiş) taban panel adresine
+// döner. ok=false: özel alan adı da güvenilir adres de yok, posta gönderilmez.
+func (s *Server) subBase(ctx context.Context, p store.StatusPage, sub *store.PageSubscriber) bool {
+	if p.CustomDomain != "" {
+		return true
+	}
+	base, ok := s.knownBase(ctx, sub.BaseURL)
+	if !ok {
+		return false
+	}
+	sub.BaseURL = base
+	return true
+}
+
+// subscribeBase abone kaydına yazılacak taban: yalnız panelin bildiği adres;
+// yoksa boş (gönderimde subBase yeniden çözer).
+func (s *Server) subscribeBase(r *http.Request) string {
+	b, _ := s.linkBase(r)
+	return b
 }
 
 // Genel uçlar -------------------------------------------------------------------------
@@ -220,7 +242,7 @@ func (s *Server) publicSubscribe(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusAccepted, accepted) // son onay postası çok yeni
 			return
 		}
-		sub.Lang, sub.BaseURL = lang, s.publicBase(r)
+		sub.Lang, sub.BaseURL = lang, s.subscribeBase(r)
 		if err := s.store.RenewSubscriberConfirm(ctx, sub.ID, hashToken(token), now.Add(subConfirmLifetime).Unix(), now.Unix(), sub.Lang, sub.BaseURL); err != nil {
 			s.dbError(w, err)
 			return
@@ -238,7 +260,7 @@ func (s *Server) publicSubscribe(w http.ResponseWriter, r *http.Request) {
 		}
 		key := make([]byte, 32)
 		rand.Read(key)
-		sub = store.PageSubscriber{PageID: p.ID, Email: email, Lang: lang, BaseURL: s.publicBase(r), CreatedAt: now.Unix(),
+		sub = store.PageSubscriber{PageID: p.ID, Email: email, Lang: lang, BaseURL: s.subscribeBase(r), CreatedAt: now.Unix(),
 			ConfirmHash: hashToken(token), ConfirmExpires: now.Add(subConfirmLifetime).Unix(), ConfirmSentAt: now.Unix(),
 			UnsubKey: hex.EncodeToString(key)}
 		if err := s.store.CreatePageSubscriber(ctx, &sub); err != nil {
@@ -249,6 +271,11 @@ func (s *Server) publicSubscribe(w http.ResponseWriter, r *http.Request) {
 		}
 	default:
 		s.dbError(w, err)
+		return
+	}
+	if !s.subBase(ctx, p, &sub) {
+		s.log.Warn("abonelik onay e-postası: panelin güvenilir adresi yok (BASE_URL ayarlayın)", "sayfa", p.Slug)
+		writeJSON(w, http.StatusAccepted, accepted)
 		return
 	}
 	_, pageURL := subLinks(p, sub)
