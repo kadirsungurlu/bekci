@@ -11,6 +11,8 @@ export default {
     addChannel: 'Add channel',
     default: 'Default',
     disabled: 'Disabled',
+    fallback: 'Fallback',
+    fallbackHint: 'If the panel is unreachable, probes notify through this channel.',
     monitorCount: '{count} monitor|{count} monitors',
     footHelp:
       '“Default” channels are selected automatically on newly added monitors. You can change each monitor’s channels on its edit page.',
@@ -31,6 +33,9 @@ export default {
     active: 'Enabled',
     activeHelp: 'Disabled channels don’t send notifications.',
     isDefault: 'Add to new monitors by default',
+    fallback: 'Fallback channel',
+    fallbackHelp: 'Its settings are distributed to probes encrypted; if the panel goes down or probes can’t reach it, the outage is reported once through this channel.',
+    fallbackEmail: 'As a fallback, email is sent from the probe’s own network: probes must be able to reach this channel’s SMTP server (587/465). An SMTP server on the same host as the panel won’t work when the panel is down.',
     applyExisting: 'Add to all existing monitors',
     applyExistingHelp: 'When you save, this channel is attached to all current monitors.',
     tagRules: 'Attach by tag',

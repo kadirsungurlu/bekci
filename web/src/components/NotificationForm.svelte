@@ -64,6 +64,9 @@
   let name = $state(orig?.name ?? '');
   let values = $state<Record<string, string>>(orig ? fromConfig(orig) : defaults('whatsapp'));
   let isDefault = $state(orig?.is_default ?? true);
+  let fallback = $state(orig?.fallback ?? false);
+  // webpush ve ios panelin kendi anahtarlarıyla gönderilir; ajan bunları kullanamaz.
+  const fallbackOk = $derived(type !== 'webpush' && type !== 'ios');
   let active = $state(orig?.active ?? true);
   let applyExisting = $state(false);
   // Etiket kuralları: bu etiketi taşıyan monitörlere açık bağlantıya ek olarak gönderir.
@@ -111,7 +114,7 @@
   // Kaydedilmemiş değişiklik: pencere kapatılırken (Vazgeç, ×, Esc, arka plan) ve
   // sayfadan ayrılırken sorulur.
   const formSnap = () =>
-    snapshot({ type, name: name.trim(), values, isDefault, active, applyExisting, rules: rulesBody(), tags: tagRules.map((r) => [r.tag_id, r.value]) });
+    snapshot({ type, name: name.trim(), values, isDefault, fallback, active, applyExisting, rules: rulesBody(), tags: tagRules.map((r) => [r.tag_id, r.value]) });
   const baseline = untrack(formSnap);
   const dirty = () => !saving && formSnap() !== baseline;
   async function canClose() {
@@ -248,6 +251,7 @@
       config: buildConfig(),
       is_default: isDefault,
       active,
+      fallback: fallbackOk && fallback,
       apply_existing: applyExisting,
       ...rulesBody(),
       tag_rules: tagRules.map((r) => ({ tag_id: r.tag_id, value: r.value })),
@@ -539,6 +543,15 @@
       <input type="checkbox" bind:checked={isDefault} />
       <span>{t('notifications.form.isDefault')}</span>
     </label>
+    {#if fallbackOk}
+      <label class="check">
+        <input type="checkbox" bind:checked={fallback} />
+        <span>{t('notifications.form.fallback')}<small>{t('notifications.form.fallbackHelp')}</small></span>
+      </label>
+      {#if fallback && type === 'email'}
+        <div class="alert warning" role="note">{t('notifications.form.fallbackEmail')}</div>
+      {/if}
+    {/if}
     <label class="check">
       <input type="checkbox" bind:checked={applyExisting} />
       <span>{t('notifications.form.applyExisting')}<small>{t('notifications.form.applyExistingHelp')}</small></span>

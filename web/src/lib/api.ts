@@ -998,6 +998,8 @@ export interface NotificationChannel extends NotificationRules {
   config: Record<string, unknown>;
   is_default: boolean;
   active: boolean;
+  /** Mesh-2 yedek kanal: Main'e ulaşılamazsa ajanlar bu kanaldan bildirir. */
+  fallback?: boolean;
   created_at: number;
   updated_at: number;
 }
@@ -1008,6 +1010,7 @@ export interface NotificationInput extends NotificationRules {
   config: Record<string, unknown>;
   is_default: boolean;
   active: boolean;
+  fallback: boolean;
   apply_existing: boolean;
 }
 

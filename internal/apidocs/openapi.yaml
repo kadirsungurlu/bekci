@@ -387,6 +387,7 @@ components:
         config: { type: object, additionalProperties: true, description: Gizli alanlar "••••••" ile maskeli; maskeli gönderilirse korunur }
         is_default: { type: boolean }
         active: { type: boolean }
+        fallback: { type: boolean, description: "Mesh-2 yedek kanal: Main'e ulaşılamazsa yedek bildirici probe'lar bu kanaldan bildirir (webpush ve ios desteklenmez). PUT'ta yoksa korunur" }
         created_at: { type: integer, format: int64 }
         updated_at: { type: integer, format: int64 }
         events: { type: array, items: { type: string }, description: Alınacak olay türleri; boş = varsayılan hepsi (acked hariç) }

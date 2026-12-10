@@ -89,6 +89,7 @@
           <span class="name">
             {ch.name}
             {#if ch.is_default}<span class="badge accent">{t('notifications.list.default')}</span>{/if}
+            {#if ch.fallback}<span class="badge" title={t('notifications.list.fallbackHint')}>{t('notifications.list.fallback')}</span>{/if}
             {#if !ch.active}<span class="badge paused">{t('notifications.list.disabled')}</span>{/if}
           </span>
           <span class="sub">

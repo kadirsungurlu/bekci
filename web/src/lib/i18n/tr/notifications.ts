@@ -9,6 +9,8 @@ export default {
     addChannel: 'Kanal ekle',
     default: 'Varsayılan',
     disabled: 'Devre dışı',
+    fallback: 'Yedek',
+    fallbackHint: 'Panele ulaşılamazsa kontrol noktaları bu kanaldan bildirir.',
     monitorCount: '{count} monitör',
     footHelp:
       '“Varsayılan” kanallar yeni eklenen monitörlerde otomatik seçili gelir. Her monitörün kanallarını monitör düzenleme sayfasından değiştirebilirsiniz.',
@@ -30,6 +32,9 @@ export default {
     active: 'Etkin',
     activeHelp: 'Devre dışı kanallara bildirim gönderilmez.',
     isDefault: 'Yeni monitörlere varsayılan olarak ekle',
+    fallback: 'Yedek kanal',
+    fallbackHelp: 'Panel çökerse ya da kontrol noktaları panele ulaşamazsa, ayarı şifreli olarak kontrol noktalarına dağıtılır ve kesinti bu kanaldan bir kez bildirilir.',
+    fallbackEmail: 'E-posta yedek kanalda kontrol noktasının kendi ağından gönderilir: bu kanalın SMTP sunucusuna (587/465) kontrol noktalarından erişilebilmeli. Panelle aynı sunucudaki bir SMTP sunucusu panel çöktüğünde çalışmaz.',
     applyExisting: 'Mevcut tüm monitörlere ekle',
     applyExistingHelp: 'Kaydettiğinizde bu kanal şu anki tüm monitörlere bağlanır.',
     tagRules: 'Etikete göre bağla',

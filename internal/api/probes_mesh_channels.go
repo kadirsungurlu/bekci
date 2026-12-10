@@ -22,6 +22,10 @@ func (s *Server) meshChannelList(ctx context.Context) ([]probe.MeshChannel, erro
 	}
 	out := make([]probe.MeshChannel, 0, len(ns))
 	for _, n := range ns {
+		// webpush ve ios panelin kendi anahtarlarıyla gönderilir; ajanda çalışmaz.
+		if n.Type == "webpush" || n.Type == "ios" {
+			continue
+		}
 		out = append(out, probe.MeshChannel{ID: n.ID, Name: n.Name, Type: n.Type, Config: n.Config, Lang: n.Lang})
 	}
 	return out, nil
