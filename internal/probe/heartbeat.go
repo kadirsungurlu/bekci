@@ -27,9 +27,9 @@ type heartbeatState struct {
 	mainLoss atomic.Int64 // art arda başarısız kalp atışı
 	mainRTT  atomic.Int64 // son başarılı kalp atışının gidiş-dönüş süresi (ms); 0: henüz yok
 
-	peersVersion string // son alınan eş listesi sürümü
+	peersVersion string           // son alınan eş listesi sürümü
 	chans        meshChannelStore // yedek kanallar (meshchannels_state.go)
-	unsupported  bool   // panel 404 döndü (log bir kez)
+	unsupported  bool             // panel 404 döndü (log bir kez)
 }
 
 // defaultPanelSec panel zamanlamayı bildirene kadarki kalp atışı aralığı (sn).
