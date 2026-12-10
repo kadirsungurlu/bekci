@@ -132,8 +132,9 @@ func decodeMeshSent(b []byte) (time.Time, error) {
 }
 
 // MeshFallbackReport ajanın kendi gözünden mesh raporu: düğümler Main + ajan +
-// eşler; kenarlar ajandan eşlere ölçülen durum ve ajan -> Main kopuk.
-func MeshFallbackReport(self int64, selfName, mainName string, peers []MeshPeer, links []MeshLinkReport) mesh.Report {
+// eşler; kenarlar ajandan eşlere ölçülen durum, ajan -> Main kopuk ve eşlerin
+// ping yüküyle bildirdiği görünümler (views, nil olabilir; viewEdges).
+func MeshFallbackReport(self int64, selfName, mainName string, peers []MeshPeer, links []MeshLinkReport, views map[int64]MeshPeerView) mesh.Report {
 	names := mesh.Names{mesh.MainID: mainName, self: selfName}
 	nodes := []int64{mesh.MainID, self}
 	edges := []mesh.Edge{{Src: self, Dst: mesh.MainID, State: mesh.StateDown}}
@@ -150,6 +151,7 @@ func MeshFallbackReport(self int64, selfName, mainName string, peers []MeshPeer,
 		}
 		edges = append(edges, mesh.Edge{Src: self, Dst: p.ID, State: st})
 	}
+	edges = append(edges, viewEdges(self, views)...)
 	return mesh.Report{Verdict: mesh.Evaluate(nodes, edges), Names: names, Owner: self}
 }
 

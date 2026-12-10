@@ -150,6 +150,11 @@ func (r *meshRunner) leaderTick(c meshClient) {
 	}
 	chans := c.MeshChannels()
 	mainDown := c.MainLoss() >= max(timing.LossThreshold, 1)
+	if mainDown {
+		m.SetMainState("down")
+	} else {
+		m.SetMainState("up")
+	}
 	if !mainDown && c.MeshOutboxLen() > 0 && !time.Now().Before(r.obNext) {
 		// Main döndü: yedek kanaldan gidenleri yükle (Main tekrar bildirmez).
 		fctx, cancel := context.WithTimeout(r.ctx, 15*time.Second)
@@ -164,7 +169,7 @@ func (r *meshRunner) leaderTick(c meshClient) {
 	}
 	mark := r.leader.MarkSent(peers.Self)
 	m.BroadcastSent(mark, 0)
-	rep := probe.MeshFallbackReport(peers.Self, peers.SelfName, peers.MainName, m.Peers(), links)
+	rep := probe.MeshFallbackReport(peers.Self, peers.SelfName, peers.MainName, m.Peers(), links, m.PeerViews())
 	ctx, cancel := context.WithTimeout(r.ctx, 30*time.Second)
 	defer cancel()
 	at := time.Now()

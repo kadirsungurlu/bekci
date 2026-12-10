@@ -124,7 +124,7 @@ func (n *simNet) run(dur time.Duration, mainDown bool) {
 					others = append(others, p)
 				}
 			}
-			rep := MeshFallbackReport(id, "p"+string(rune('0'+id)), "Main", others, links)
+			rep := MeshFallbackReport(id, "p"+string(rune('0'+id)), "Main", others, links, nil)
 			if k, err := SendMeshFallback(context.Background(), ch, rep, n.now); err != nil || k != 1 {
 				n.t.Fatalf("gönderim: %d %v", k, err)
 			}

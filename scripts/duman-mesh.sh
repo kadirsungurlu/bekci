@@ -142,11 +142,15 @@ yeni=$(docker logs $P-sink 2>/dev/null | tail -n +"$((once + 1))")
 ana=$(echo "$yeni" | grep '"event":"mesh"' | grep -c 'Mesaj sahibi: Ana sunucu' || true)
 yedek=$(echo "$yeni" | grep '"event":"mesh"' | grep -c 'Mesaj sahibi: Mesh [AB]' || true)
 [ "$ana" = 1 ] && [ "$yedek" = 1 ] || hata "bölünmede bileşen başına bir bildirim beklenirdi: Main $ana, yedek $yedek"
-# 448b: Main A-B bağını iki ucun son raporlarından bilir (engine lastKnownUp); yorum "Ağ bölündü" olmalı.
-if ! echo "$yeni" | grep -q 'Ağ bölündü'; then
-	[ "${BOLUNME_ZORUNLU:-1}" = 1 ] && hata "bölünme yorumu yok"
-	echo "   UYARI: bölünme yorumu 'Ağ bölündü' gelmedi (BOLUNME_ZORUNLU=0)"
-fi
+# 448b: Main A-B bağını iki ucun son raporlarından bilir (engine lastKnownUp);
+# 448c: lider (A/B) eşlerin ping yüküyle bildirdiği görünümden C -> Main'i bilir.
+# İki bildirimde de yorum "Ağ bölündü" olmalı.
+for sahip in 'Ana sunucu' 'Mesh [AB]'; do
+	if ! echo "$yeni" | grep '"event":"mesh"' | grep "Mesaj sahibi: $sahip" | grep -q 'Ağ bölündü'; then
+		[ "${BOLUNME_ZORUNLU:-1}" = 1 ] && hata "bölünme yorumu yok ($sahip)"
+		echo "   UYARI: '$sahip' bildiriminde 'Ağ bölündü' gelmedi (BOLUNME_ZORUNLU=0)"
+	fi
+done
 onar
 sleep 30
 olay_kapali

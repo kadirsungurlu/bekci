@@ -203,6 +203,7 @@ type meshPeer struct {
 	started bool
 	rep     MeshLinkReport
 	cur     *meshSession
+	view    *MeshPeerView // eşin ping yüküyle bildirdiği son görünüm (meshview.go)
 }
 
 // Mesh eşlere TCP ping ölçümü yapan çekirdek.
@@ -215,6 +216,7 @@ type Mesh struct {
 	ping          time.Duration
 	loss          int
 	selfListening bool
+	mainState     string // ping yüküne giden Main ulaşımı (SetMainState)
 	peers         map[int64]*meshPeer
 	helloSeq      map[int64]uint64 // eşten kabul edilen son hello sırası (yeniden oynatma koruması)
 	sendSeq       map[int64]uint64 // eşe giden yönün son sıra no'su
@@ -704,6 +706,7 @@ func (s *meshSession) readLoop() {
 		s.lastSeq = f.Seq
 		switch f.Type {
 		case meshPing:
+			s.m.recordView(s.p, f.Payload)
 			var pl [8]byte
 			binary.BigEndian.PutUint64(pl[:], f.Seq)
 			if err := s.send(meshPong, pl[:]); err != nil {
@@ -862,7 +865,7 @@ func (m *Mesh) runPeer(p *meshPeer) {
 			if lost {
 				m.recordLoss(p)
 			}
-			if err := cur.send(meshPing, nil); err != nil {
+			if err := cur.send(meshPing, m.viewPayload()); err != nil {
 				cur.close() // okuyucu biter, curDone tetiklenir
 			}
 		}
