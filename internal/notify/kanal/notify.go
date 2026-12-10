@@ -151,7 +151,11 @@ type Event struct {
 	UplinkName string
 	// MeshProbes mesh bildiriminin kanallarının alınacağı kontrol noktaları.
 	MeshProbes []int64
-	LocalName  string
+	// MeshFallback Main'in görmediği, yalnız ajanın yedek kanaldan bildirdiği
+	// kesintinin "düzeldi" bildirimi: kanallar MeshProbes yerine yedek kanallar
+	// (alarmı alanlar).
+	MeshFallback bool `json:",omitempty"`
+	LocalName    string
 
 	// Lang bildirim metninin dili (tr/en). Boşsa Dispatcher ayarlardaki
 	// bildirim dilini (AppSettings.NotifyLang) doldurur; yine boşsa tr.

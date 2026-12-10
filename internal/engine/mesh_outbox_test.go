@@ -141,8 +141,15 @@ func TestMeshOutboxRecordsUnseenOutage(t *testing.T) {
 		beat()
 		known = f.e.scanProbes(ctx, known)
 	}
-	if k := f.n.kinds(); len(k) != 0 {
-		t.Fatalf("bildirim gitmemeli: %v", k)
+	// Sorun bildirimi gitmez (ajan gönderdi); "düzeldi" yalnız yedek kanallara.
+	if k := f.n.kinds(); len(k) != 1 || k[0] != notify.KindMeshResolved {
+		t.Fatalf("yalnız düzeldi bildirimi beklenir: %v", k)
+	}
+	f.n.mu.Lock()
+	ok := f.n.events[0]
+	f.n.mu.Unlock()
+	if !ok.MeshFallback || ok.Downtime != recv.Sub(sent) || ok.IncidentID == 0 {
+		t.Fatalf("düzeldi bildirimi: fallback=%v süre=%v olay=%d", ok.MeshFallback, ok.Downtime, ok.IncidentID)
 	}
 	id, err := f.st.MeshIncidentAt(ctx, sent.Unix(), 0)
 	if err != nil || id == 0 {
@@ -160,5 +167,8 @@ func TestMeshOutboxRecordsUnseenOutage(t *testing.T) {
 	}
 	if open, _, _ := f.st.OpenMeshIncidentData(ctx); open != 0 {
 		t.Fatal("açık olay kalmamalı")
+	}
+	if ok.IncidentID != id {
+		t.Fatalf("düzeldi bildirimi başka olaya: %d != %d", ok.IncidentID, id)
 	}
 }

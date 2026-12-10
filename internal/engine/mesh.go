@@ -82,7 +82,8 @@ func meshFallbackEvent(it meshOutboxEntry) store.IncidentEvent {
 // meshOutboxStep bekleyen yedek bildirimleri olaylara bağlar: gönderim anını
 // kapsayan mesh olayı varsa ona yazılır; yoksa grace boyunca beklenir (Main
 // aynı kesintiyi açarsa commitMesh bağlar ve bildirmez); süre dolunca Main'in
-// görmediği kesinti kapanmış olay olarak kaydedilir.
+// görmediği kesinti kapanmış olay olarak kaydedilir ve yedek kanallara
+// "düzeldi" bildirilir.
 func (e *Engine) meshOutboxStep(ctx context.Context, now time.Time, grace time.Duration) {
 	pend := e.takeMeshOutbox()
 	var keep []meshOutboxEntry
@@ -113,7 +114,10 @@ func (e *Engine) meshOutboxStep(ctx context.Context, now time.Time, grace time.D
 			keep = append(keep, it)
 			continue
 		}
-		e.hub.Publish("incident", map[string]any{"incident_id": id, "kind": store.IncidentMesh})
+		// Alarm yalnız ajanın yedek kanallarından gitti: "düzeldi" de aynı
+		// kanallara gider (Main dönünce, kesinti süresi gönderimden alıma).
+		e.sendMesh(notify.Event{Kind: notify.KindMeshResolved, MonitorType: "probe", Time: it.received,
+			IncidentID: id, Downtime: it.received.Sub(it.SentAt), MeshFallback: true})
 	}
 	e.keepMeshOutbox(keep)
 }

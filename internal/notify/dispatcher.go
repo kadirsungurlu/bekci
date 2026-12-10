@@ -146,6 +146,8 @@ func (d *Dispatcher) Notify(ev Event) {
 		var err error
 		if ek, ok := extKinds[ev.Kind]; ok && ek.Channels != nil {
 			channels, err = ek.Channels(ctx, d.store, ev)
+		} else if ev.MeshFallback && ev.Kind == KindMeshResolved {
+			channels, err = d.store.FallbackNotifications(ctx)
 		} else if ev.Kind == KindMesh || ev.Kind == KindMeshResolved {
 			channels, err = d.meshChannels(ctx, ev.MeshProbes)
 		} else if ev.ProbeID != 0 {
