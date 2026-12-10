@@ -9,10 +9,13 @@ import (
 	"net/http"
 	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/kadirsungurlu/bekci/internal/engine"
+	"github.com/kadirsungurlu/bekci/internal/mesh"
 	"github.com/kadirsungurlu/bekci/internal/probe"
 	"github.com/kadirsungurlu/bekci/internal/store"
 )
@@ -230,6 +233,58 @@ func (s *Server) meshAddrOf(p store.Probe) string {
 // meshOutboxMaxItems bir istekte kabul edilen en çok yedek bildirim kaydı.
 const meshOutboxMaxItems = 50
 
+// Yedek bildirim kaydı sınırları: ajandan gelen yorum olay geçmişine yazılır.
+const (
+	meshOutboxMaxChannels = 1000
+	meshReportMaxNodes    = 256  // düğüm, ad ve yorum başına kimlik sayısı
+	meshReportMaxFindings = 64   // yorum sayısı
+	meshReportMaxGroups   = 16   // bölünmede grup sayısı
+	meshReportMaxPairs    = 4096 // çift sayısı
+	meshReportMaxName     = 128  // ad uzunluğu (bayt)
+)
+
+var (
+	meshFindingKinds = map[string]bool{mesh.KindPartition: true, mesh.KindNode: true, mesh.KindLink: true, mesh.KindOneWay: true, mesh.KindInsufficient: true}
+	meshPairStates   = map[string]bool{mesh.PairUp: true, mesh.PairDown: true, mesh.PairOneWay: true, mesh.PairUnknown: true}
+	meshEdgeStates   = map[string]bool{"": true, mesh.StateUp: true, mesh.StateDown: true, mesh.StateUnknown: true}
+)
+
+// meshReportValid yedek bildirim yorumunu izin listesine ve sınırlara göre
+// denetler; uymayan kayıt atılır.
+func meshReportValid(r mesh.Report) bool {
+	v := r.Verdict
+	if len(v.Nodes) > meshReportMaxNodes || len(v.Components) > meshReportMaxNodes ||
+		len(v.Findings) > meshReportMaxFindings || len(v.Pairs) > meshReportMaxPairs || len(r.Names) > meshReportMaxNodes {
+		return false
+	}
+	for _, c := range v.Components {
+		if len(c) > meshReportMaxNodes {
+			return false
+		}
+	}
+	for _, pr := range v.Pairs {
+		if !meshPairStates[pr.State] || !meshEdgeStates[pr.AB] || !meshEdgeStates[pr.BA] {
+			return false
+		}
+	}
+	for _, f := range v.Findings {
+		if !meshFindingKinds[f.Kind] || len(f.Nodes) > meshReportMaxNodes || len(f.Groups) > meshReportMaxGroups {
+			return false
+		}
+		for _, g := range f.Groups {
+			if len(g) > meshReportMaxNodes {
+				return false
+			}
+		}
+	}
+	for _, n := range r.Names {
+		if len(n) > meshReportMaxName || !utf8.ValidString(n) || strings.ContainsAny(n, "\x00\r\n") {
+			return false
+		}
+	}
+	return true
+}
+
 // probeMeshOutbox (446) ajanın Main'e ulaşamazken yedek kanaldan gönderdiği
 // bildirimleri alır; motor olay geçmişine "<ajan> bildirdi" yazar ve aynı
 // kesinti için kendisi bildirmez. Gelecekteki ya da 7 günden eski kayıtlar atılır.
@@ -237,6 +292,10 @@ func (s *Server) probeMeshOutbox(w http.ResponseWriter, r *http.Request) {
 	p := probeFrom(r)
 	if p.Kind != store.ProbeKindLocation {
 		writeError(w, http.StatusNotFound, "Bulunamadı")
+		return
+	}
+	if !p.FallbackNotifier { // kanal dağıtım ucuyla aynı şart
+		writeError(w, http.StatusForbidden, "Bu kontrol noktası yedek bildirici değil")
 		return
 	}
 	var body probe.MeshOutboxBody
@@ -248,7 +307,7 @@ func (s *Server) probeMeshOutbox(w http.ResponseWriter, r *http.Request) {
 	var items []engine.MeshFallback
 	for _, it := range body.Items {
 		at := time.Unix(it.SentAt, 0)
-		if at.After(now.Add(time.Minute)) || now.Sub(at) > 7*24*time.Hour || it.Channels <= 0 {
+		if at.After(now.Add(time.Minute)) || now.Sub(at) > 7*24*time.Hour || it.Channels <= 0 || it.Channels > meshOutboxMaxChannels || !meshReportValid(it.Report) {
 			continue
 		}
 		it.Report.Owner = p.ID // gönderen ajanın kendisi; başka düğüm adına yazılamaz

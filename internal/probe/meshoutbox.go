@@ -54,8 +54,9 @@ func (c *Client) MeshOutboxLen() int {
 	return len(o.items)
 }
 
-// FlushMeshOutbox bekleyen kayıtları Main'e yükler. 2xx ya da 404 (eski panel,
-// uç yok) kuyruğu boşaltır; diğer hatalarda kayıtlar bir sonraki denemeye kalır.
+// FlushMeshOutbox bekleyen kayıtları Main'e yükler. 2xx, 404 (eski panel, uç
+// yok), 403 (artık yedek bildirici değil) ya da 400 (gövde reddedildi) kuyruğu
+// boşaltır; diğer hatalarda kayıtlar bir sonraki denemeye kalır.
 // Yükleme sırasında eklenen kayıtlar korunur.
 func (c *Client) FlushMeshOutbox(ctx context.Context) error {
 	o := c.outbox()
@@ -69,7 +70,8 @@ func (c *Client) FlushMeshOutbox(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if status != http.StatusNotFound && (status < 200 || status > 299) {
+	drop := status == http.StatusNotFound || status == http.StatusForbidden || status == http.StatusBadRequest
+	if !drop && (status < 200 || status > 299) {
 		return &statusError{status}
 	}
 	o.mu.Lock()
