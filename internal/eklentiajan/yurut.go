@@ -121,10 +121,17 @@ func (e *Systemd) Run(ctx context.Context, s Spec) Outcome {
 	if err != nil {
 		return Outcome{ExitCode: -1, Err: err}
 	}
-	out := &headBuf{limit: eklenti.MaxOutput + 1} // fazlası: ayrıştırıcı kesildiğini görür
-	errb := &headBuf{limit: maxStderr}
 	cmd := exec.Command(path, e.Args(s)...)
 	cmd.Env = []string{"PATH=/usr/sbin:/usr/bin:/sbin:/bin"}
+	return runWait(ctx, cmd, s, func() { exec.Command("systemctl", "stop", s.Unit).Run() })
+}
+
+// runWait süreci başlatır, çıktıyı sınırlı toplar, bitene dek bekler. Süre
+// kafesin içinde kesilir; istemci takılırsa güvenlik sayacı önce extra'yı
+// (birimi durdur) sonra süreci öldürür.
+func runWait(ctx context.Context, cmd *exec.Cmd, s Spec, extra func()) Outcome {
+	out := &headBuf{limit: eklenti.MaxOutput + 1} // fazlası: ayrıştırıcı kesildiğini görür
+	errb := &headBuf{limit: maxStderr}
 	cmd.Stdin = bytes.NewReader(s.Body)
 	cmd.Stdout, cmd.Stderr = out, errb
 	cmd.WaitDelay = 5 * time.Second
@@ -133,7 +140,9 @@ func (e *Systemd) Run(ctx context.Context, s Spec) Outcome {
 		return Outcome{ExitCode: -1, Err: err}
 	}
 	stop := func() {
-		exec.Command("systemctl", "stop", s.Unit).Run()
+		if extra != nil {
+			extra()
+		}
 		cmd.Process.Kill()
 	}
 	guard := time.AfterFunc(s.Timeout+(2*stopSec+setupSlack)*time.Second, stop)
@@ -147,7 +156,7 @@ func (e *Systemd) Run(ctx context.Context, s Spec) Outcome {
 		case <-done:
 		}
 	}()
-	err = cmd.Wait()
+	err := cmd.Wait()
 	o := Outcome{Stdout: out.b, Truncated: out.over, Stderr: errb.b, Elapsed: time.Since(start)}
 	var xe *exec.ExitError
 	switch {

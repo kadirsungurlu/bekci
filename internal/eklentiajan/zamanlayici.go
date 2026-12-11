@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"math/rand/v2"
 	"net/http"
+	"os"
 	"runtime"
 	"slices"
 	"sync"
@@ -78,6 +79,15 @@ type Scheduler struct {
 func NewScheduler(log *slog.Logger) *Scheduler {
 	p := DefaultPaths()
 	s := &Scheduler{Paths: p, Kayit: &DosyaKayit{Dir: p.LogDir}, Log: log, Container: metrics.DetectContainer()}
+	if os.Getenv("PLUGIN_SANDBOX") == "kafes" {
+		// GUV2-O4b: systemd-run/D-Bus yerine ajanın çatalladığı kafes. Ajan
+		// birimi ad alanı kurmak için CAP_SYS_ADMIN ister; varsayılan geçiş
+		// VM kabulünden sonra.
+		if k := NewKafes(); k != nil {
+			s.Exec = k
+			return s
+		}
+	}
 	if e := NewSystemd(); e != nil {
 		s.Exec = e
 	}

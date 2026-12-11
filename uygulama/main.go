@@ -113,6 +113,9 @@ func run() error {
 	// Veritabanı gerektirmeyen komutlar.
 	if len(os.Args) > 1 {
 		// Eklenti iğnesi açık derlemede de vardır; Pro'nun `betik` komutundan önce.
+		if os.Args[1] == eklentiajan.KafesArg {
+			os.Exit(eklentiajan.KafesGiris(os.Args[2:]))
+		}
 		if os.Args[1] == "betik" && len(os.Args) > 2 && os.Args[2] == "eklenti" {
 			return eklentiajan.Komut(os.Args[3:], os.Stdout)
 		}
