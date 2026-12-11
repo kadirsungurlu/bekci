@@ -2,8 +2,8 @@ package check
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
 	"net/url"
 	"strconv"
@@ -11,7 +11,8 @@ import (
 	"time"
 
 	// pgx sürücüsünü database/sql'e "pgx" adıyla kaydeder.
-	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/stdlib"
 )
 
 // PostgresConfig PostgreSQL kontrol ayarları.
@@ -80,11 +81,13 @@ func (postgresChecker) Check(ctx context.Context, raw json.RawMessage) (res Resu
 	dg := newDiag("postgres", raw, sqlTarget(c.Username, c.Host, c.Port, c.Database)).network(c.Host, c.Port, true)
 	defer dg.attach(ctx, &res)
 
-	db, err := sql.Open("pgx", postgresDSN(ctx, c))
+	pcfg, err := pgx.ParseConfig(postgresDSN(ctx, c))
 	if err != nil {
 		dg.fail(ctx, PhaseConfig, err)
 		return down("Bağlantı ayarı geçersiz: " + err.Error())
 	}
+	pcfg.DialFunc = netguard.DialContext
+	db := stdlib.OpenDB(*pcfg)
 	defer db.Close()
 	db.SetMaxOpenConns(1)
 	db.SetMaxIdleConns(1)

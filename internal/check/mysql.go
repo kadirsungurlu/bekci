@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
 	"strconv"
 	"strings"
@@ -83,12 +84,14 @@ func (mysqlChecker) Check(ctx context.Context, raw json.RawMessage) (res Result)
 	cfg.DBName = c.Database
 	cfg.TLSConfig = c.TLS
 	cfg.Timeout = remainingTimeout(ctx)
+	cfg.DialFunc = netguard.DialContext
 
-	db, err := sql.Open("mysql", cfg.FormatDSN())
+	conn, err := mysql.NewConnector(cfg)
 	if err != nil {
 		dg.fail(ctx, PhaseConfig, err)
 		return down("Bağlantı ayarı geçersiz: " + err.Error())
 	}
+	db := sql.OpenDB(conn)
 	defer db.Close()
 	db.SetMaxOpenConns(1)
 	db.SetMaxIdleConns(1)

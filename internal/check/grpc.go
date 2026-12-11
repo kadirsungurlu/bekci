@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
 	"strings"
 	"time"
@@ -80,7 +81,13 @@ func (grpcChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 		creds = insecure.NewCredentials()
 	}
 
-	conn, err := grpc.NewClient(c.Target, grpc.WithTransportCredentials(creds))
+	dopts := []grpc.DialOption{grpc.WithTransportCredentials(creds)}
+	if !strings.HasPrefix(c.Target, "unix:") {
+		dopts = append(dopts, grpc.WithContextDialer(func(ctx context.Context, addr string) (net.Conn, error) {
+			return netguard.DialContext(ctx, "tcp", addr)
+		}))
+	}
+	conn, err := grpc.NewClient(c.Target, dopts...)
 	if err != nil {
 		dg.fail(ctx, PhaseConfig, err)
 		return down("Bağlantı oluşturulamadı: " + err.Error())

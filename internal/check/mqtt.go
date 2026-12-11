@@ -4,7 +4,10 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
+	"net"
 	"net/url"
 	"strings"
 	"time"
@@ -98,7 +101,8 @@ func (mqttChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 		SetClientID(fmt.Sprintf("bekci-%d", time.Now().UnixNano())).
 		SetConnectTimeout(timeout).
 		SetAutoReconnect(false).
-		SetCleanSession(true)
+		SetCleanSession(true).
+		SetDialer(netguard.Dialer(net.Dialer{Timeout: timeout}))
 	if c.Username != "" {
 		opts.SetUsername(c.Username)
 	}
@@ -109,6 +113,14 @@ func (mqttChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 		opts.SetTLSConfig(&tls.Config{InsecureSkipVerify: c.IgnoreTLS})
 	}
 
+	// websocket ve vekilli TLS yolunda kütüphane dial kancasını kullanmaz:
+	// adresler bağlantıdan önce de denetlenir.
+	if host, _ := urlHostPort(c.BrokerURL, mqttDefaultPorts); host != "" {
+		if err := netguard.CheckHost(ctx, host); errors.Is(err, netguard.ErrBlocked) {
+			dg.fail(ctx, PhaseConnect, err)
+			return down(err.Error())
+		}
+	}
 	start := time.Now()
 	client := mqtt.NewClient(opts)
 	if timedOut, err := mqttConnect(ctx, client); timedOut {

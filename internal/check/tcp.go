@@ -3,6 +3,7 @@ package check
 import (
 	"context"
 	"encoding/json"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
 	"strconv"
 	"strings"
@@ -48,7 +49,7 @@ func (tcpChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 	dg := newDiag("tcp", raw, addr).network(c.Host, c.Port, true)
 	defer dg.attach(ctx, &res)
 	start := time.Now()
-	conn, err := (&net.Dialer{}).DialContext(ctx, "tcp", addr)
+	conn, err := netguard.DialContext(ctx, "tcp", addr)
 	if err != nil {
 		dg.failDial(ctx, err)
 		return down(describeErr(ctx, err))

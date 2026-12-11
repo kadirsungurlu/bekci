@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Metadata adresine HTTP izleyici bağlantı anında engellenir.
@@ -13,5 +14,53 @@ func TestHTTPBlocksMetadata(t *testing.T) {
 	r := httpChecker{}.Check(context.Background(), raw)
 	if r.Up || !strings.Contains(r.Message, "blocked") {
 		t.Fatalf("want blocked down, got up=%v msg=%q", r.Up, r.Message)
+	}
+}
+
+// Diğer türler de metadata adresine bağlanmadan düşer: ya ileti engeli
+// söyler ya da bağlantı zaman aşımını beklemeden hemen biter.
+func TestOtherTypesBlockMetadata(t *testing.T) {
+	const ip = "169.254.169.254"
+	cases := map[string]map[string]any{
+		"tcp":       {"host": ip, "port": 80},
+		"dns":       {"host": "example.com", "server": ip, "port": 53, "record_type": "A"},
+		"redis":     {"host": ip, "port": 6379},
+		"mysql":     {"host": ip, "port": 3306, "username": "u"},
+		"postgres":  {"host": ip, "port": 5432, "username": "u"},
+		"mssql":     {"host": ip, "port": 1433, "username": "u"},
+		"mongodb":   {"uri": "mongodb://" + ip + ":27017"},
+		"grpc":      {"target": ip + ":50051"},
+		"websocket": {"url": "ws://" + ip + "/"},
+		"docker":    {"endpoint": "tcp://" + ip + ":2375", "container": "x"},
+		"smtp":      {"host": ip, "port": 25, "security": "none"},
+		"snmp":      {"host": ip, "port": 161, "version": "v2c", "community": "public", "oid": "1.3.6.1.2.1.1.1.0"},
+		"mqtt":      {"broker_url": "ws://" + ip + ":80/mqtt"},
+		"ping":      {"host": ip},
+	}
+	for name, cfg := range cases {
+		t.Run(name, func(t *testing.T) {
+			c, ok := Get(name)
+			if !ok {
+				t.Fatalf("no checker %s", name)
+			}
+			raw, _ := json.Marshal(cfg)
+			if n, err := c.Normalize(raw); err == nil {
+				raw = n
+			} else {
+				t.Fatalf("normalize: %v", err)
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+			defer cancel()
+			start := time.Now()
+			r := c.Check(ctx, raw)
+			el := time.Since(start)
+			if r.Up {
+				t.Fatalf("want down, got up: %q", r.Message)
+			}
+			if !strings.Contains(r.Message, "blocked") && el > 2*time.Second {
+				t.Fatalf("not blocked (%.1fs): %q", el.Seconds(), r.Message)
+			}
+			t.Logf("%.2fs %q", el.Seconds(), r.Message)
+		})
 	}
 }

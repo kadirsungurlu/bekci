@@ -5,6 +5,7 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
 	"strconv"
 	"strings"
@@ -88,6 +89,7 @@ func (redisChecker) Check(ctx context.Context, raw json.RawMessage) (res Result)
 		Username:     c.Username,
 		Password:     c.Password,
 		DB:           c.DB,
+		Dialer:       netguard.DialContext,
 		DialTimeout:  remainingTimeout(ctx),
 		ReadTimeout:  remainingTimeout(ctx),
 		WriteTimeout: remainingTimeout(ctx),

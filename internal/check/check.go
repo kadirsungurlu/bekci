@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
 	"os"
 	"sort"
@@ -104,6 +105,17 @@ func encode(v any) json.RawMessage {
 
 // describeErr ağ hatalarını anlaşılır Türkçe mesajlara çevirir.
 func describeErr(ctx context.Context, err error) string {
+	// Hedef adres politika gereği engellendiyse (netguard) bu söylenir; bazı
+	// sürücüler (mongo) hatayı sarmadan metne gömer ve süre dolana dek bekler.
+	if msg := err.Error(); errors.Is(err, netguard.ErrBlocked) || strings.Contains(msg, netguard.ErrBlocked.Error()) {
+		if i := strings.Index(msg, netguard.ErrBlocked.Error()); i >= 0 {
+			msg = msg[i:]
+			if j := strings.IndexAny(msg, ",\n\"}"); j > 0 {
+				msg = msg[:j]
+			}
+		}
+		return msg
+	}
 	if errors.Is(err, context.DeadlineExceeded) || errors.Is(ctx.Err(), context.DeadlineExceeded) || os.IsTimeout(err) {
 		return "Zaman aşımı"
 	}

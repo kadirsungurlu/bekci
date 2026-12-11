@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"io"
 	"net"
 	"net/http"
@@ -74,9 +75,9 @@ func dockerHTTPClient(endpoint string) (*http.Client, string, error) {
 		return &http.Client{Transport: transport}, "http://docker", nil
 	case strings.HasPrefix(endpoint, "tcp://"):
 		host := strings.TrimPrefix(endpoint, "tcp://")
-		return &http.Client{}, "http://" + host, nil
+		return guardedClient(), "http://" + host, nil
 	case strings.HasPrefix(endpoint, "http://"), strings.HasPrefix(endpoint, "https://"):
-		return &http.Client{}, strings.TrimRight(endpoint, "/"), nil
+		return guardedClient(), strings.TrimRight(endpoint, "/"), nil
 	default:
 		return nil, "", fmt.Errorf("bilinmeyen endpoint biçimi (unix://, tcp:// veya http(s):// olmalı)")
 	}
@@ -181,4 +182,13 @@ func (dockerChecker) Check(ctx context.Context, raw json.RawMessage) (res Result
 		return Result{Up: true, PingMs: ping, Message: "Çalışıyor (sağlıklı)"}
 	}
 	return Result{Up: true, PingMs: ping, Message: "Çalışıyor"}
+}
+
+// guardedClient, hedef adresi netguard ile denetlenen kontrole özel istemci.
+func guardedClient() *http.Client {
+	return &http.Client{Transport: &http.Transport{
+		Proxy:             http.ProxyFromEnvironment,
+		DialContext:       netguard.DialContext,
+		DisableKeepAlives: true,
+	}}
 }

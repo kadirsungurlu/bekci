@@ -3,6 +3,8 @@ package check
 import (
 	"context"
 	"encoding/json"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
+	"net"
 	"net/url"
 	"strings"
 	"time"
@@ -95,7 +97,7 @@ func (mongodbChecker) Check(ctx context.Context, raw json.RawMessage) (res Resul
 	defer dg.attach(ctx, &res)
 
 	timeout := remainingTimeout(ctx)
-	opts := options.Client().ApplyURI(c.URI).SetConnectTimeout(timeout).SetServerSelectionTimeout(timeout).SetTimeout(timeout)
+	opts := options.Client().ApplyURI(c.URI).SetConnectTimeout(timeout).SetServerSelectionTimeout(timeout).SetTimeout(timeout).SetDialer(netguard.Dialer(net.Dialer{}))
 	client, err := mongo.Connect(opts)
 	if err != nil {
 		dg.fail(ctx, PhaseConfig, err)

@@ -108,3 +108,26 @@ func Dialer(base net.Dialer) *net.Dialer {
 func DialContext(ctx context.Context, network, address string) (net.Conn, error) {
 	return Dialer(net.Dialer{}).DialContext(ctx, network, address)
 }
+
+// CheckHost, host'u çözer ve adreslerinden biri engelliyse hata döner.
+// Bağlantı kancası olmayan istemciler (ör. websocket üzerinden MQTT) için
+// bağlantıdan önce yapılan denetimdir; DNS yeniden bağlamaya karşı
+// Control kadar sağlam değildir.
+func CheckHost(ctx context.Context, host string) error {
+	if ip, err := netip.ParseAddr(host); err == nil {
+		if Blocked(ip) {
+			return fmt.Errorf("%w: %s", ErrBlocked, ip)
+		}
+		return nil
+	}
+	ips, err := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+	if err != nil {
+		return err
+	}
+	for _, ip := range ips {
+		if Blocked(ip) {
+			return fmt.Errorf("%w: %s", ErrBlocked, ip)
+		}
+	}
+	return nil
+}

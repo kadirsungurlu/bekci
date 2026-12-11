@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
 	"strconv"
 	"strings"
@@ -82,7 +83,7 @@ func (tlsCertChecker) Check(ctx context.Context, raw json.RawMessage) (res Resul
 // döner. Bağlantı hemen kapatılır; sadece handshake ve sertifika bilgisi için
 // kullanılır. grpc, smtp, websocket gibi tipler de bunu paylaşır.
 func dialTLSCert(ctx context.Context, network, addr string, tlsCfg *tls.Config) (*CertInfo, error) {
-	d := &tls.Dialer{Config: tlsCfg}
+	d := &tls.Dialer{NetDialer: netguard.Dialer(net.Dialer{}), Config: tlsCfg}
 	conn, err := d.DialContext(ctx, network, addr)
 	if err != nil {
 		return nil, err

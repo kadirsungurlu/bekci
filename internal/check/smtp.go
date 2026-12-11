@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
 	"net/textproto"
 	"strconv"
@@ -71,7 +72,7 @@ func (smtpChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 	defer dg.attach(ctx, &res)
 
 	start := time.Now()
-	conn, err := (&net.Dialer{}).DialContext(ctx, "tcp", addr)
+	conn, err := netguard.DialContext(ctx, "tcp", addr)
 	if err != nil {
 		dg.failDial(ctx, err)
 		return down(describeErr(ctx, err))

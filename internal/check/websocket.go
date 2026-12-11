@@ -5,6 +5,7 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net/http"
 	"net/url"
 	"strings"
@@ -71,6 +72,7 @@ func (webSocketChecker) Check(ctx context.Context, raw json.RawMessage) (res Res
 	// yok) bağlantı havuzda boşta kalıp birikmesin. Upgrade isteğinde
 	// DisableKeepAlives "Connection: close" eklemez (protokol değişimi).
 	transport := &http.Transport{
+		DialContext:       netguard.DialContext,
 		TLSClientConfig:   &tls.Config{InsecureSkipVerify: c.IgnoreTLS},
 		DisableKeepAlives: true,
 	}

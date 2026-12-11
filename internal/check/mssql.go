@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
 	"net/url"
 	"strconv"
@@ -69,11 +70,13 @@ func (mssqlChecker) Check(ctx context.Context, raw json.RawMessage) (res Result)
 	dg := newDiag("mssql", raw, sqlTarget(c.Username, c.Host, c.Port, c.Database)).network(c.Host, c.Port, true)
 	defer dg.attach(ctx, &res)
 
-	db, err := sql.Open("sqlserver", mssqlDSN(ctx, c))
+	conn, err := mssql.NewConnector(mssqlDSN(ctx, c))
 	if err != nil {
 		dg.fail(ctx, PhaseConfig, err)
 		return down("Bağlantı ayarı geçersiz: " + err.Error())
 	}
+	conn.Dialer = netguard.Dialer(net.Dialer{KeepAlive: 30 * time.Second})
+	db := sql.OpenDB(conn)
 	defer db.Close()
 	db.SetMaxOpenConns(1)
 	db.SetMaxIdleConns(1)

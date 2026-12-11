@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
 	"strconv"
 	"strings"
@@ -88,10 +89,10 @@ func (dnsChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 		timeout = time.Until(dl)
 	}
 	start := time.Now()
-	in, rtt, err := (&dns.Client{Net: "udp", Timeout: timeout}).ExchangeContext(ctx, msg, addr)
+	in, rtt, err := (&dns.Client{Net: "udp", Timeout: timeout, Dialer: netguard.Dialer(net.Dialer{Timeout: timeout})}).ExchangeContext(ctx, msg, addr)
 	if err == nil && in.Truncated {
 		dd.Transport = "tcp"
-		in, rtt, err = (&dns.Client{Net: "tcp", Timeout: timeout}).ExchangeContext(ctx, msg, addr)
+		in, rtt, err = (&dns.Client{Net: "tcp", Timeout: timeout, Dialer: netguard.Dialer(net.Dialer{Timeout: timeout})}).ExchangeContext(ctx, msg, addr)
 	}
 	dd.ElapsedMs = time.Since(start).Milliseconds()
 	if err != nil {

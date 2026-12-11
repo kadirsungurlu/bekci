@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
 	"strconv"
 	"strings"
@@ -154,6 +155,7 @@ func (snmpChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 		Timeout: timeout,
 		Retries: 1,
 		Context: ctx,
+		Control: netguard.Control,
 	}
 	switch c.Version {
 	case "v1":

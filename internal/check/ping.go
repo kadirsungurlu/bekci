@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/kadirsungurlu/bekci/internal/netguard"
+	"net/netip"
 	"runtime"
 	"strings"
 	"time"
@@ -56,6 +58,11 @@ func (pingChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 	if err != nil {
 		dg.fail(ctx, PhaseDNS, err)
 		return down(describeErr(ctx, err))
+	}
+	if ip, ok := netip.AddrFromSlice(p.IPAddr().IP); ok && netguard.Blocked(ip) {
+		err := fmt.Errorf("%w: %s", netguard.ErrBlocked, ip.Unmap())
+		dg.fail(ctx, PhaseConnect, err)
+		return down(err.Error())
 	}
 	dp := &DiagPing{Target: p.IPAddr().String()}
 	dg.ping = dp
