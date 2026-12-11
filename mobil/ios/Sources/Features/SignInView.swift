@@ -12,6 +12,10 @@ struct SignInView: View {
     @State private var busy = false
     @State private var oidc = OIDCLogin()
     @State private var error: String?
+    /// http adresi için kullanıcının onayladığı adres; onay bekleyen giriş türü (güvenlik 3/3 D8).
+    @State private var insecureOK: String?
+    @State private var insecureAsk: InsecureAction?
+    enum InsecureAction: Identifiable { case password, sso; var id: Self { self } }
     @FocusState private var focus: Field?
     enum Field { case address, username, password, code }
 
@@ -91,6 +95,25 @@ struct SignInView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Theme.background.ignoresSafeArea())
+        .alert(L("signin.http.title"), isPresented: Binding(get: { insecureAsk != nil }, set: { if !$0 { insecureAsk = nil } }),
+               presenting: insecureAsk) { action in
+            Button(L("signin.http.continue"), role: .destructive) {
+                insecureOK = Wire.normalizeAddress(address)?.absoluteString
+                if action == .password { submit() } else { ssoLogin() }
+            }
+            Button(L("common.cancel"), role: .cancel) {}
+        } message: { _ in
+            Text(L("signin.http.message"))
+        }
+    }
+
+    /// http adresinde önce onay ister; onaylanmışsa ya da https ise true.
+    private func insecureConfirmed(_ url: URL, _ action: InsecureAction) -> Bool {
+        if Wire.isInsecure(url), insecureOK != url.absoluteString {
+            insecureAsk = action
+            return false
+        }
+        return true
     }
 
     private var accessHint: String {
@@ -118,6 +141,7 @@ struct SignInView: View {
 
     private func submit() {
         error = nil
+        if let u = Wire.normalizeAddress(address), !insecureConfirmed(u, .password) { return }
         busy = true
         Task {
             defer { busy = false }
@@ -168,6 +192,7 @@ struct SignInView: View {
         if address.trimmingCharacters(in: .whitespaces).isEmpty {
             error = L("err.address"); focus = .address; return
         }
+        if let u = Wire.normalizeAddress(address), !insecureConfirmed(u, .sso) { return }
         busy = true
         Task {
             defer { busy = false }

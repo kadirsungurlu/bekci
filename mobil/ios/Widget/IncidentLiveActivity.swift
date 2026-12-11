@@ -32,7 +32,7 @@ struct IncidentLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(context.attributes.title)
+                        Text(context.attributes.title).privacySensitive()
                             .font(.headline)
                             .lineLimit(1)
                         if let d = context.state.detailText {

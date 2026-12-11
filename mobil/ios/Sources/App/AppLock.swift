@@ -12,7 +12,12 @@ final class AppLock {
     static let key = "appLock"
 
     /// Ekran görüntüsü, örnek ve UI testi argümanlarında (-Bekci...) kilit hiç devreye girmez.
+    /// Yalnız DEBUG: yayın derlemesinde başlatma argümanı kilidi kapatamaz (güvenlik 3/3 D10).
+    #if DEBUG
     static let suppressed = ProcessInfo.processInfo.arguments.contains { $0.hasPrefix("-Bekci") }
+    #else
+    static let suppressed = false
+    #endif
 
     /// Kimlik doğrulama bekleniyor (içerik gizli, "Kilidi aç" düğmesi).
     private(set) var locked = false
@@ -35,7 +40,11 @@ final class AppLock {
     /// Sahne durumu değişti (BekciApp). Arka plana giden uygulama dönüşte kilitlenir.
     func scenePhaseChanged(_ phase: ScenePhase) {
         guard enabled else {
-            locked = false; covered = false; update(); return
+            // Kilit kapalıyken de uygulama değiştirici görüntüsü örtülür (güvenlik 3/3 D9). Yalnız
+            // arka planda: inactive her Face ID onayında da olur, kilitsiz kullanıcıda örtü yanıp sönmesin.
+            locked = false
+            if phase == .background { covered = !Self.suppressed } else if phase == .active { covered = false }
+            update(); return
         }
         switch phase {
         case .background:

@@ -81,6 +81,14 @@ final class ModelTests: XCTestCase {
     func testAddress() {
         XCTAssertEqual(Wire.normalizeAddress("panel.ornek.com")?.scheme, "https")
         XCTAssertEqual(Wire.normalizeAddress("panel.ornek.com")?.host, "panel.ornek.com")
+        // Güvenlik 3/3 Ş2, D8: yönlendirme yalnız aynı kökene; http adresi şifresiz sayılır.
+        let a = URL(string: "https://panel.ornek.com")!
+        XCTAssertTrue(Wire.sameOrigin(a, URL(string: "https://PANEL.ornek.com:443/api/x")!))
+        XCTAssertFalse(Wire.sameOrigin(a, URL(string: "https://baska.ornek.com/api/x")!))
+        XCTAssertFalse(Wire.sameOrigin(a, URL(string: "http://panel.ornek.com/api/x")!))
+        XCTAssertFalse(Wire.sameOrigin(a, URL(string: "https://panel.ornek.com:8443/api/x")!))
+        XCTAssertTrue(Wire.isInsecure(Wire.normalizeAddress("http://10.0.0.5:8080")!))
+        XCTAssertFalse(Wire.isInsecure(Wire.normalizeAddress("10.0.0.5")!))
     }
 }
 

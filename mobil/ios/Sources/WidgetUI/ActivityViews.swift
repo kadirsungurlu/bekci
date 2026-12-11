@@ -54,7 +54,7 @@ struct ActivityLockView: View {
         HStack(alignment: .center, spacing: 12) {
             ActivityStatusMark(state: state, size: 12)
             VStack(alignment: .leading, spacing: 2) {
-                Text(attributes.title)
+                Text(attributes.title).privacySensitive()
                     .font(.headline)
                     .lineLimit(1)
                 HStack(spacing: 6) {

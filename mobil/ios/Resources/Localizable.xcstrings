@@ -18561,6 +18561,70 @@
           }
         }
       }
+    },
+    "signin.http.title": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şifresiz bağlantı"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unencrypted connection"
+          }
+        }
+      }
+    },
+    "signin.http.message": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu adres http ile başlıyor. Şifreniz ve cihaz anahtarınız ağda açık gider. Yalnız güvendiğiniz yerel ağda kullanın; mümkünse https adresi girin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This address starts with http. Your password and device key will travel unencrypted. Use it only on a local network you trust; enter an https address if you can."
+          }
+        }
+      }
+    },
+    "signin.http.continue": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yine de bağlan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect anyway"
+          }
+        }
+      }
+    },
+    "signout.revokePending": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çıkış yapıldı, ancak panele ulaşılamadı: cihaz anahtarı panelde hâlâ geçerli. Uygulama bir sonraki açılışta yeniden deneyecek; panelde Hesap > Mobil cihazlar bölümünden de kaldırabilirsiniz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed out, but the panel could not be reached: the device key is still valid there. The app will retry on next launch; you can also remove it under Account > Mobile devices on the panel."
+          }
+        }
+      }
     }
   }
 }

@@ -99,6 +99,8 @@ final class AppState {
 
     func bootstrap() async {
         guard phase == .launching else { return }
+        Self.firstLaunchCleanup()
+        Task.detached { await PendingRevoke.retry() }
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-BekciDemo") {
             let scenario = DemoAPI.Scenario(rawValue: UserDefaults.standard.string(forKey: "BekciDemoScenario") ?? "") ?? .calm
@@ -191,12 +193,25 @@ final class AppState {
     }
 
     /// Çıkış: cihaz belirteci panelde iptal edilir, sonra yerel veri silinir.
+    /// Panel ulaşılamazsa belirteç yeniden deneme kuyruğuna alınır ve kullanıcı uyarılır (güvenlik 3/3 D6).
     func signOut() async {
+        var notice: String?
         if let acc = account, !acc.demo, let api {
-            try? await api.revokeDevice(id: acc.deviceId)
+            do {
+                try await api.revokeDevice(id: acc.deviceId)
+            } catch BekciError.unauthorized {
+                // Belirteç panelde zaten geçersiz.
+            } catch BekciError.notFound {
+            } catch {
+                if let token = Keychain.get(acc.keychainKey) {
+                    PendingRevoke.add(.init(address: acc.address, deviceId: acc.deviceId, token: token))
+                }
+                notice = L("signout.revokePending")
+            }
         }
         await LiveActivityManager.shared.signOut()
         clearLocal()
+        if let notice { sessionNotice = notice }
     }
 
     /// Hesap > "Bu cihazı panelden kaldır": çıkıştan farkı, panel iptali başarısızsa yerel oturum kalır
@@ -213,7 +228,11 @@ final class AppState {
     }
 
     private func clearLocal() {
-        if let acc = account { Keychain.delete(acc.keychainKey); ConfirmKey.delete(for: acc.keychainKey) }
+        if let acc = account {
+            Keychain.delete(acc.keychainKey); ConfirmKey.delete(for: acc.keychainKey)
+            // APNs kaydı da bırakılır: panelde kalan eski kayıt bu cihaza bildirim ulaştıramasın.
+            if !acc.demo { UIApplication.shared.unregisterForRemoteNotifications() }
+        }
         UserDefaults.standard.removeObject(forKey: Self.accountKey)
         SharedStore.account = nil
         WidgetCenter.shared.reloadAllTimelines()
@@ -389,5 +408,80 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         Task { @MainActor in await AppState.shared.registerPush(deviceToken: deviceToken) }
+    }
+}
+
+// MARK: İlk açılış temizliği, bekleyen iptaller (güvenlik 3/3 D6, D7)
+
+extension AppState {
+    private static let installedKey = "BekciInstalled"
+
+    /// Keychain kayıtları uygulama silinince kalır, UserDefaults silinir. İşaret yoksa ve hesap kaydı da
+    /// yoksa bu yeni bir kurulumdur: önceki kurulumdan kalan belirteç, widget kaydı ve onay anahtarları
+    /// silinir; kalan belirteç panelde de iptal edilmek üzere kuyruğa alınır. Eski sürümden yükseltmede
+    /// (hesap kaydı var) dokunulmaz, yalnız işaret yazılır.
+    static func firstLaunchCleanup() {
+        let d = UserDefaults.standard
+        guard !d.bool(forKey: installedKey) else { return }
+        d.set(true, forKey: installedKey)
+        guard d.data(forKey: accountKey) == nil else { return }
+        var pending = PendingRevoke.all
+        if let old = SharedStore.account, !old.demo, let token = Keychain.get(old.address),
+           !pending.contains(where: { $0.token == token }) {
+            pending.append(.init(address: old.address, deviceId: nil, token: token))
+        }
+        Keychain.deleteAll()
+        ConfirmKey.deleteAll()
+        PendingRevoke.all = pending
+    }
+}
+
+/// Panelde iptal edilemeyen cihaz belirteçleri (çevrimdışı çıkış, eski kurulum). Keychain'de tutulur,
+/// her açılışta yeniden denenir; panel 401/403/404 dönerse belirteç zaten geçersizdir, kuyruktan düşer.
+struct PendingRevoke: Codable, Equatable, Sendable {
+    var address: String
+    /// nil: eski kurulumdan kalan belirteç; kimlik paneldeki "current" cihazdan bulunur.
+    var deviceId: Int?
+    var token: String
+
+    private static let key = "revoke.pending"
+
+    static var all: [PendingRevoke] {
+        get { Keychain.get(key).flatMap { try? JSONDecoder().decode([PendingRevoke].self, from: Data($0.utf8)) } ?? [] }
+        set {
+            if newValue.isEmpty { Keychain.delete(key); return }
+            if let data = try? JSONEncoder().encode(Array(newValue.suffix(10))), let text = String(data: data, encoding: .utf8) {
+                Keychain.set(text, for: key)
+            }
+        }
+    }
+
+    static func add(_ p: PendingRevoke) {
+        var list = all.filter { $0.token != p.token }
+        list.append(p)
+        all = list
+    }
+
+    static func retry() async {
+        let list = all
+        guard !list.isEmpty else { return }
+        var keep: [PendingRevoke] = []
+        for p in list {
+            guard let url = URL(string: p.address) else { continue }
+            let api = BekciClient(baseURL: url, token: p.token)
+            do {
+                var id = p.deviceId
+                if id == nil { id = try await api.mobileDevices().first(where: { $0.current == true })?.id }
+                if let id { try await api.revokeDevice(id: id) }
+            } catch BekciError.unauthorized {
+            } catch BekciError.forbidden(_) {
+            } catch BekciError.notFound {
+            } catch {
+                keep.append(p)
+            }
+        }
+        // Deneme sürerken eklenenler korunur.
+        let added = all.filter { a in !list.contains(a) }
+        all = keep + added
     }
 }

@@ -78,7 +78,9 @@ struct WatchEntryView: View {
     }
 
     var body: some View {
+        // İzleyici/sunucu adları kilit ekranında gizlenir (güvenlik 3/3 D9).
         WidgetBody(content: entry.content, family: family, now: Int(entry.date.timeIntervalSince1970))
+            .privacySensitive()
             .containerBackground(for: .widget) {
                 if isAccessory { Color.clear } else { Theme.surface }
             }

@@ -40,6 +40,15 @@ enum Keychain {
         return String(data: data, encoding: .utf8)
     }
 
+    /// Bu servisin tüm kayıtları (belirteçler, widget hesabı/özeti, bekleyen iptaller), her erişim grubunda.
+    static func deleteAll() {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+        ]
+        SecItemDelete(query as CFDictionary)
+    }
+
     static func delete(_ account: String) {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,

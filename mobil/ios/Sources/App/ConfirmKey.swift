@@ -57,6 +57,13 @@ enum ConfirmKey {
         SecItemDelete(q as CFDictionary)
     }
 
+    /// Tüm onay anahtarları (ilk açılış temizliği: önceki kurulumdan kalanlar).
+    static func deleteAll() {
+        let q: [String: Any] = [kSecClass as String: kSecClassKey,
+                                kSecAttrKeyClass as String: kSecAttrKeyClassPrivate]
+        SecItemDelete(q as CFDictionary)
+    }
+
     static func exists(for account: String) -> Bool {
         let ctx = LAContext()
         ctx.interactionNotAllowed = true

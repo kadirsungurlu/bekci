@@ -104,6 +104,31 @@ enum Wire {
         c.password = nil
         return c.url
     }
+
+    /// Şifresiz adres mi (giriş ekranı uyarı + onay ister; güvenlik 3/3 D8).
+    static func isInsecure(_ url: URL) -> Bool { url.scheme?.lowercased() == "http" }
+
+    /// Aynı köken: şema, ana makine ve kapı aynı (kapı yoksa şemanın varsayılanı).
+    static func sameOrigin(_ a: URL, _ b: URL) -> Bool {
+        func port(_ u: URL) -> Int? { u.port ?? (u.scheme?.lowercased() == "https" ? 443 : u.scheme?.lowercased() == "http" ? 80 : nil) }
+        return a.scheme?.lowercased() == b.scheme?.lowercased()
+            && a.host?.lowercased() == b.host?.lowercased()
+            && port(a) == port(b)
+    }
+}
+
+/// Panel isteklerinde yönlendirme yalnız aynı kökene izlenir: başka ana makineye (ya da https'ten
+/// http'ye) giden 30x izlenmez, Authorization başlığı oraya taşınamaz (güvenlik 3/3 Ş2).
+/// İzlenmeyen yönlendirme 30x yanıtı olarak döner ve hata gösterilir.
+final class SameOriginRedirect: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    static let shared = SameOriginRedirect()
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? {
+        guard let from = task.originalRequest?.url ?? response.url, let to = request.url,
+              Wire.sameOrigin(from, to) else { return nil }
+        return request
+    }
 }
 
 struct BekciClient: PanelAPI {
@@ -135,7 +160,7 @@ struct BekciClient: PanelAPI {
         let data: Data
         let resp: URLResponse
         do {
-            (data, resp) = try await session.data(for: req)
+            (data, resp) = try await session.data(for: req, delegate: SameOriginRedirect.shared)
         } catch {
             throw BekciError.transport((error as NSError).localizedDescription)
         }
@@ -176,7 +201,7 @@ struct BekciClient: PanelAPI {
             guard let url = URL(string: path, relativeTo: baseURL)?.absoluteURL else { continue }
             var req = URLRequest(url: url, timeoutInterval: 10)
             req.setValue("1", forHTTPHeaderField: "X-Uptime")
-            guard let (data, resp) = try? await session.data(for: req), let http = resp as? HTTPURLResponse,
+            guard let (data, resp) = try? await session.data(for: req, delegate: SameOriginRedirect.shared), let http = resp as? HTTPURLResponse,
                   (200..<400).contains(http.statusCode) else { continue }
             struct H: Decodable { var version: String? }
             return (true, (try? JSONDecoder().decode(H.self, from: data))?.version)
