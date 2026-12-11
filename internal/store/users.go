@@ -144,6 +144,13 @@ func (s *Store) CountUsers(ctx context.Context) (int, error) {
 func (s *Store) CreateFirstUser(ctx context.Context, username, hash string) (User, error) {
 	u := User{Username: username, Role: RoleAdmin, AllMonitors: true, PasswordHash: hash, CreatedAt: time.Now().Unix(), MonitorIDs: []int64{}}
 	err := s.tx(ctx, func(tx *Tx) error {
+		// PostgreSQL READ COMMITTED'da COUNT + INSERT yarışır (iki yönetici);
+		// işlem kilidi ikinci isteği ilki bitene dek bekletir. SQLite yazımı zaten tektir.
+		if s.postgres {
+			if _, err := tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtext('bekci_first_user'))"); err != nil {
+				return err
+			}
+		}
 		var n int
 		if err := tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM users").Scan(&n); err != nil {
 			return err

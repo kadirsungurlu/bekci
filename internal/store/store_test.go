@@ -3,9 +3,12 @@ package store
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"github.com/kadirsungurlu/bekci/internal/store/pgtestdb"
 	"os"
 	"path/filepath"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -61,6 +64,31 @@ func TestFirstUserOnlyOnce(t *testing.T) {
 	}
 	if _, err := s.CreateFirstUser(ctx, "baska", "h"); err == nil {
 		t.Fatal("ikinci kurulum reddedilmeliydi")
+	}
+}
+
+// GUV-Ş1: eşzamanlı kurulum istekleri (PostgreSQL READ COMMITTED) tek yönetici açar.
+func TestFirstUserConcurrent(t *testing.T) {
+	s := openTest(t)
+	ctx := context.Background()
+	const n = 8
+	var wg sync.WaitGroup
+	var ok atomic.Int32
+	start := make(chan struct{})
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			<-start
+			if _, err := s.CreateFirstUser(ctx, fmt.Sprintf("yonetici%d", i), "h"); err == nil {
+				ok.Add(1)
+			}
+		}(i)
+	}
+	close(start)
+	wg.Wait()
+	if c, _ := s.CountUsers(ctx); ok.Load() != 1 || c != 1 {
+		t.Fatalf("başarılı kurulum %d, kullanıcı %d; ikisi de 1 olmalı", ok.Load(), c)
 	}
 }
 
