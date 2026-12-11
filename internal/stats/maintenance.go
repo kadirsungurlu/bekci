@@ -6,9 +6,11 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -202,9 +204,53 @@ func (m *Maintenance) prune(keep int) error {
 func (m *Maintenance) pgDump(ctx context.Context, path string) error {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "pg_dump", "--format=custom", "--no-owner", "--file", path, "--dbname", m.pgDumpDSN)
+	// Parola argv'de görünmesin (ps): bağlantı dizesinden çıkarılıp PGPASSWORD ile verilir.
+	dsn, pw := splitDSNPassword(m.pgDumpDSN)
+	cmd := exec.CommandContext(ctx, "pg_dump", "--format=custom", "--no-owner", "--file", path, "--dbname", dsn)
+	cmd.Env = os.Environ()
+	if pw != "" {
+		cmd.Env = append(cmd.Env, "PGPASSWORD="+pw)
+	}
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("pg_dump: %w: %s", err, strings.TrimSpace(string(out)))
 	}
 	return nil
+}
+
+var dsnPasswordRe = regexp.MustCompile(`(^|\s)password\s*=\s*('(?:[^'\\]|\\.)*'|\S+)`)
+
+// splitDSNPassword bağlantı dizesinden (URL ya da anahtar=değer) parolayı
+// çıkarır; parolasız dize ve parola döner. Ayrıştırılamazsa dize olduğu gibi kalır.
+func splitDSNPassword(dsn string) (string, string) {
+	if strings.HasPrefix(dsn, "postgres://") || strings.HasPrefix(dsn, "postgresql://") {
+		u, err := url.Parse(dsn)
+		if err != nil {
+			return dsn, ""
+		}
+		var pw string
+		if u.User != nil {
+			if p, ok := u.User.Password(); ok {
+				pw = p
+				u.User = url.User(u.User.Username())
+			}
+		}
+		if q := u.Query(); q.Has("password") {
+			if pw == "" {
+				pw = q.Get("password")
+			}
+			q.Del("password")
+			u.RawQuery = q.Encode()
+		}
+		return u.String(), pw
+	}
+	m := dsnPasswordRe.FindStringSubmatchIndex(dsn)
+	if m == nil {
+		return dsn, ""
+	}
+	v := dsn[m[4]:m[5]]
+	if strings.HasPrefix(v, "'") {
+		v = strings.NewReplacer(`\'`, "'", `\\`, `\`).Replace(v[1 : len(v)-1])
+	}
+	rest := strings.TrimSpace(dsn[:m[0]] + dsn[m[1]:])
+	return rest, v
 }
