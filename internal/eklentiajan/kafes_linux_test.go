@@ -94,3 +94,21 @@ func TestKafesNagiosZamanAsimi(t *testing.T) {
 		t.Fatalf("iptal geç: %v", time.Since(start))
 	}
 }
+
+// TestKafesSeccomp kafeste seccomp süzgeci kurulu ve yasak çağrılar (unshare,
+// mount) root eklentide de reddediliyor; sıradan komutlar çalışıyor.
+func TestKafesSeccomp(t *testing.T) {
+	k := needKafes(t)
+	body := `grep '^Seccomp:' /proc/self/status; unshare -U true && echo UNSHARE_OK; mount -t tmpfs none /tmp 2>/dev/null && echo MOUNT_OK; ls / >/dev/null && echo LS_OK`
+	o := k.Run(context.Background(), Spec{RunAs: "root", Body: []byte(body), Timeout: 10 * time.Second})
+	out := string(o.Stdout)
+	if !strings.Contains(out, "Seccomp:\t2") {
+		t.Errorf("seccomp süzgeci yok: %q stderr=%s", out, o.Stderr)
+	}
+	if strings.Contains(out, "UNSHARE_OK") || strings.Contains(out, "MOUNT_OK") {
+		t.Errorf("yasak çağrı geçti: %q", out)
+	}
+	if !strings.Contains(out, "LS_OK") {
+		t.Errorf("sıradan komut çalışmadı: %q stderr=%s", out, o.Stderr)
+	}
+}
