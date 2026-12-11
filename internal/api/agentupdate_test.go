@@ -310,3 +310,14 @@ func TestAgentUpdateUnversionedPanel(t *testing.T) {
 		t.Fatalf("unversioned bekleniyordu: %+v", st)
 	}
 }
+
+// Ele geçmiş ajan belirteci agent.update_failed kaydını art arda yazdıramaz.
+func TestUpdateAuditLimit(t *testing.T) {
+	var l updateAuditLimit
+	if !l.allow(1, 1000) || l.allow(1, 1000+updateAuditEvery-1) || !l.allow(2, 1001) {
+		t.Fatal("ilk kayıt geçmeli, pencere içindeki ikinci kayıt geçmemeli, başka ajan bağımsız")
+	}
+	if !l.allow(1, 1000+updateAuditEvery) {
+		t.Fatal("pencere bitince yeniden kayıt")
+	}
+}

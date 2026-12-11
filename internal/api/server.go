@@ -74,6 +74,8 @@ type Server struct {
 	subs *subState
 	// origins yönetici oturumlarından öğrenilen dış adresler (dis_adres.go).
 	origins knownOrigins
+	// updFailAudit agent.update_failed kaydının ajan başına hız sınırı (agentupdate.go).
+	updFailAudit updateAuditLimit
 	// oidcProviders OIDC sağlayıcı keşif önbelleği (oidc.go).
 	oidcProviders *oidcProviders
 	// vapidKeys Web Push anahtar çifti önbelleği; pushClient push servisine

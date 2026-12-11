@@ -259,9 +259,13 @@ func (s *Server) probeUpdateReport(w http.ResponseWriter, r *http.Request) {
 			note = "yeni sürüm çalışmadı, eskisine dönüldü: " + note
 		}
 		s.log.Warn("ajan güncellemesi başarısız", "ajan", p.Name, "hedef", in.Version, "neden", note)
-		if err := s.store.AddAudit(r.Context(), store.AuditEntry{Time: now, Action: "agent.update_failed", TargetType: "probe",
-			TargetID: p.ID, TargetName: p.Name, Detail: p.Version + " → " + in.Version + ": " + note, IP: clientIP(r)}); err != nil {
-			s.log.Error("işlem kaydı yazılamadı", "işlem", "agent.update_failed", "hata", err)
+		// Ele geçmiş ajan belirteci işlem kaydını dolduramasın: ajan başına
+		// updateAuditEvery içinde tek kayıt (durum ve günlük yine güncellenir).
+		if s.updFailAudit.allow(p.ID, now) {
+			if err := s.store.AddAudit(r.Context(), store.AuditEntry{Time: now, Action: "agent.update_failed", TargetType: "probe",
+				TargetID: p.ID, TargetName: p.Name, Detail: p.Version + " → " + in.Version + ": " + note, IP: clientIP(r)}); err != nil {
+				s.log.Error("işlem kaydı yazılamadı", "işlem", "agent.update_failed", "hata", err)
+			}
 		}
 	default:
 		writeError(w, http.StatusBadRequest, "Durum started, failed veya rolled_back olmalı")
@@ -379,4 +383,28 @@ func parseAutoUpdate(raw json.RawMessage) (val *bool, set bool, err error) {
 		return nil, false, errors.New("auto_update true, false veya null olmalı")
 	}
 	return &b, true, nil
+}
+
+// updateAuditEvery bir ajanın agent.update_failed kayıtları arasındaki en kısa süre.
+const updateAuditEvery = 10 * 60
+
+type updateAuditLimit struct {
+	mu   sync.Mutex
+	last map[int64]int64
+}
+
+func (l *updateAuditLimit) allow(probeID, now int64) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.last == nil {
+		l.last = map[int64]int64{}
+	}
+	if t, ok := l.last[probeID]; ok && now-t < updateAuditEvery {
+		return false
+	}
+	if len(l.last) > 10000 {
+		clear(l.last)
+	}
+	l.last[probeID] = now
+	return true
 }
