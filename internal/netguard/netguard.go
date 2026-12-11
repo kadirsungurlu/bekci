@@ -131,3 +131,11 @@ func CheckHost(ctx context.Context, host string) error {
 	}
 	return nil
 }
+
+// Internal, ip'nin iç ağ adresi (loopback, özel ağ, CGNAT, belirtilmemiş,
+// bağlantı yerel) olup olmadığını söyler; politika ne olursa olsun.
+func Internal(ip netip.Addr) bool {
+	ip = ip.Unmap()
+	return !ip.IsValid() || ip.IsLoopback() || ip.IsPrivate() || ip.IsUnspecified() ||
+		cgnat.Contains(ip) || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip == awsMeta6
+}

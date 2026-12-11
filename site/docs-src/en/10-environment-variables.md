@@ -56,6 +56,8 @@ Add them under the application's **Environment Variables** and redeploy.
 | `ALLOW_LINK_LOCAL` | — | `1`: lets monitors and notification channels connect to link-local addresses (`169.254.0.0/16`, `fe80::/10`) and cloud metadata endpoints. Blocked by default; a monitor pointing there goes down with "target address blocked". The check runs after name resolution, on the IP actually dialed. |
 | `BLOCK_PRIVATE_TARGETS` | — | `1`: monitors and notification channels also cannot connect to loopback, private networks (`10/8`, `172.16/12`, `192.168/16`, `fc00::/7`), CGNAT (`100.64/10`) and `0.0.0.0`. For installations that do not watch an internal network and where several people add monitors. |
 
+Only an administrator can add or change keyword or JSON path checks on HTTP, WebSocket and MQTT monitors that target an internal address (loopback, private network, CGNAT); editors cannot probe the response bodies of internal services this way. The check runs at save time with the panel's name resolution; for monitors run by a check location, whether the target is internal to that network cannot be known. Resolving an MSSQL named instance (`host\INSTANCE`) uses an SQL Browser UDP query that is outside the address restriction.
+
 ## Server agent and check location {#agent}
 
 The install command from the panel sets these for you (in `/etc/uptime-agent.env`, `/etc/uptime-probe.env` or, on Windows, `C:\Program Files\Uptime\agent.env`). Normally you don't need to touch them.

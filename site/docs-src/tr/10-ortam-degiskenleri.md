@@ -56,6 +56,8 @@ Uygulamanın **Environment Variables** bölümüne ekleyip yeniden dağıtın.
 | `ALLOW_LINK_LOCAL` | — | `1`: monitörlerin ve bildirim kanallarının bağlantı yerel adreslere (`169.254.0.0/16`, `fe80::/10`) ve bulut metadata uçlarına bağlanmasına izin verir. Varsayılan olarak engellidir; bu adrese yönelen monitör "target address blocked" iletisiyle düşer. Denetim ad çözümünden sonra, bağlanılan IP üzerinde yapılır. |
 | `BLOCK_PRIVATE_TARGETS` | — | `1`: monitörler ve bildirim kanalları ayrıca loopback, özel ağ (`10/8`, `172.16/12`, `192.168/16`, `fc00::/7`), CGNAT (`100.64/10`) ve `0.0.0.0` adreslerine bağlanamaz. İç ağı izlemeyen, birden çok kişinin monitör eklediği kurulumlar için. |
 
+İç adres (loopback, özel ağ, CGNAT) hedefli HTTP, WebSocket ve MQTT izleyicilerine anahtar kelime ya da JSON yolu denetimini yalnız yönetici ekleyebilir veya değiştirebilir; editör iç servislerin yanıt gövdesini bu yolla sorgulayamaz. Denetim kayıt anında panelin ad çözümüyle yapılır; kontrol noktasında çalışan izleyicide hedefin o ağdaki iç adresliği ayrıca bilinemez. MSSQL adlı örnek (`sunucu\ORNEK`) çözümü SQL Browser UDP sorgusuyla yapılır ve bu sorgu adres kısıtının dışındadır.
+
 ## Sunucu ajanı ve kontrol noktası {#ajan}
 
 Bu değişkenleri panelden aldığınız kurulum komutu sizin için ayarlar (`/etc/uptime-agent.env`, `/etc/uptime-probe.env` ya da Windows'ta `C:\Program Files\Uptime\agent.env`). Normalde elle değiştirmeniz gerekmez.

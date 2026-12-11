@@ -501,6 +501,9 @@ func (s *Server) createMonitor(w http.ResponseWriter, r *http.Request) {
 	if !s.validateGroup(w, r, 0, m) {
 		return
 	}
+	if !s.checkInternalContent(w, r, m, nil) {
+		return
+	}
 	if in.ServerID != nil {
 		m.ServerID = *in.ServerID
 		if !s.validateMonitorServer(w, r, m.ServerID) {
@@ -575,6 +578,9 @@ func (s *Server) updateMonitor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !s.validateGroup(w, r, id, m) {
+		return
+	}
+	if !s.checkInternalContent(w, r, m, &old) {
 		return
 	}
 	links, err := s.store.MonitorNotificationIDs(r.Context())
