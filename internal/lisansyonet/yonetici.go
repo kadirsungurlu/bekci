@@ -227,8 +227,9 @@ func (y *Yonetici) istemci(an *lisans.Anahtar) *lisans.Istemci {
 }
 
 // kiraAl anahtar için sunucudan kira ister ve doğrular.
-func (y *Yonetici) kiraAl(ctx context.Context, an *lisans.Anahtar, panel string) (string, *lisans.Kira, error) {
-	ist := lisans.Istek{Lisans: an.Kimlik, Panel: panel, Surum: y.surum}
+// anahtarMetin imzalı anahtarın kendisidir: sunucu yeni panel kaydında sahiplik kanıtı ister.
+func (y *Yonetici) kiraAl(ctx context.Context, an *lisans.Anahtar, anahtarMetin, panel string) (string, *lisans.Kira, error) {
+	ist := lisans.Istek{Lisans: an.Kimlik, Anahtar: anahtarMetin, Panel: panel, Surum: y.surum}
 	if an.Cihaz != "" {
 		c, err := y.Cihaz()
 		if err != nil {
@@ -296,7 +297,7 @@ func (y *Yonetici) AnahtarKoy(ctx context.Context, metin, kiraMetin string) erro
 		kv[store.LisansKira] = kiraMetin
 		sil = append(sil, store.LisansSonBasari, store.LisansSonDeneme)
 	} else {
-		kiraMetin, k, err := y.kiraAl(ctx, an, panel)
+		kiraMetin, k, err := y.kiraAl(ctx, an, metin, panel)
 		yeniKira = k
 		if err != nil {
 			var ret *lisans.RetHatasi
@@ -376,13 +377,13 @@ func (y *Yonetici) Yenile(ctx context.Context) error {
 	y.islemMu.Lock()
 	defer y.islemMu.Unlock()
 	y.mu.RLock()
-	an, k, panel := y.anahtar, y.kira, y.ayar.PanelID
+	an, k, panel, anahtarMetin := y.anahtar, y.kira, y.ayar.PanelID, y.ayar.Anahtar
 	y.mu.RUnlock()
 	if !sunucuyaGidilir(an, k) {
 		return ErrGidilmez
 	}
 	simdi := y.Simdi()
-	kiraMetin, _, err := y.kiraAl(ctx, an, panel)
+	kiraMetin, _, err := y.kiraAl(ctx, an, anahtarMetin, panel)
 	if err != nil {
 		kv := map[string]string{store.LisansSonDeneme: store.LisansZaman(simdi), store.LisansSonHata: err.Error()}
 		if werr := y.st.LisansYaz(ctx, kv); werr != nil {

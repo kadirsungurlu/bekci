@@ -53,7 +53,10 @@ func KesinRet(err error) bool {
 
 // Istek POST /v1/kira gövdesidir; izleme verisi asla gönderilmez.
 type Istek struct {
-	Lisans       string `json:"lisans"`
+	Lisans string `json:"lisans"`
+	// Anahtar imzalı lisans anahtarının tam metni: sunucuya sahiplik kanıtıdır
+	// (kimlik gizli sayılmaz; yeni panel kaydı ve durum sorgusu bunu ister).
+	Anahtar      string `json:"anahtar,omitempty"`
 	Panel        string `json:"panel"`
 	Cihaz        string `json:"cihaz,omitempty"`
 	Surum        string `json:"surum"`

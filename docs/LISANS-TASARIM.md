@@ -48,7 +48,9 @@ bayt tohum, 600), hiçbir depoya girmez. Bilinmeyen JSON alanı reddedilmez (ile
 ## Lisans sunucusu isteği (panel tarafı; sunucu 7307)
 
 `POST <adres>/v1/kira`, JSON gövde YALNIZ:
-`{"lisans":"L-...","panel":"<uuid>","cihaz":"<yalnız cihaza bağlı lisansta>","surum":"1.9.0","sunucu_sayisi":12}`.
+`{"lisans":"L-...","anahtar":"<imzalı anahtar metni>","panel":"<uuid>","cihaz":"<yalnız cihaza bağlı lisansta>","surum":"1.9.0","sunucu_sayisi":12}`.
+`anahtar` sahiplik kanıtıdır (lisans kimliği gizli sayılmaz): yeni panel kaydı (taşıma, yeniden kurulum) ve
+`/v1/durum` onsuz 403 `anahtar_gerekli`; kayıtlı etkin panelin anahtarsız yenilemesi eski panellerle uyum için kabul.
 İzleme verisi asla gönderilmez (belge + Ayarlar > Lisans ekranında yazılı).
 - 200 `{"kira":"BEKCI-K1..."}` → doğrulanır (imza, lisans/panel/cihaz eşleşmesi), saklanır.
 - 4xx `{"kod":"iptal|bilinmeyen|cihaz|panel_sinir|tasima_sinir","mesaj":"..."}` → kesin ret. Yenilemede
