@@ -88,7 +88,7 @@ func (n *simNet) up(id int64) []MeshPeer {
 func (n *simNet) deliver(from int64, payload []byte) {
 	for id, nd := range n.nodes {
 		if id != from && n.comp[id] == n.comp[from] {
-			nd.leader.Seen(payload)
+			nd.leader.Seen(payload, n.peers())
 		}
 	}
 }
@@ -193,13 +193,57 @@ func TestMeshLeaderMarkBeforeOutage(t *testing.T) {
 	now := time.Unix(1_800_000_000, 0)
 	l := MeshLeader{Now: func() time.Time { return now }}
 	l.Step(false, true, 2, nil)
-	l.Seen(encodeMeshSent(1, now))
+	l.Seen(encodeMeshSent(1, now), []MeshPeer{{ID: 1, Fallback: true}})
 	now = now.Add(10 * time.Second)
 	for i := 0; i < 60; i++ {
 		if l.Step(true, true, 2, []MeshPeer{{ID: 3, Fallback: true}}) {
 			t.Fatal("işaret görülmüşken gönderildi")
 		}
 		now = now.Add(time.Second)
+	}
+}
+
+// TestMeshLeaderSeenRejects yedek bildirici olmayan ya da bilinmeyen eşin
+// işareti ve eski/ileri damgalı işaret bildirimi bastırmaz (GUV2-O7).
+func TestMeshLeaderSeenRejects(t *testing.T) {
+	peers := []MeshPeer{{ID: 1, Fallback: true}, {ID: 3, Fallback: false}}
+	for _, c := range []struct {
+		name    string
+		payload func(now time.Time) []byte
+	}{
+		{"yedek olmayan eş", func(now time.Time) []byte { return encodeMeshSent(3, now) }},
+		{"bilinmeyen eş", func(now time.Time) []byte { return encodeMeshSent(9, now) }},
+		{"eski damga", func(now time.Time) []byte { return encodeMeshSent(1, now.Add(-2*meshSentWindow)) }},
+		{"ileri damga", func(now time.Time) []byte { return encodeMeshSent(1, now.Add(2*meshSentWindow)) }},
+		{"kısa yük", func(time.Time) []byte { return []byte{1, 2, 3} }},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			now := time.Unix(1_800_000_000, 0)
+			l := MeshLeader{Now: func() time.Time { return now }}
+			if l.Seen(c.payload(now), peers) {
+				t.Fatal("işaret aktarılacak diye kabul edildi")
+			}
+			sent := false
+			for i := 0; i < 60; i++ {
+				if l.Step(true, true, 2, []MeshPeer{{ID: 3}}) {
+					sent = true
+					break
+				}
+				now = now.Add(time.Second)
+			}
+			if !sent {
+				t.Fatal("geçersiz işaret bildirimi bastırdı")
+			}
+		})
+	}
+	// Geçerli işaret (yedek eş, taze damga) bastırır.
+	now := time.Unix(1_800_000_000, 0)
+	l := MeshLeader{Now: func() time.Time { return now }}
+	if !l.Seen(encodeMeshSent(1, now), peers) {
+		t.Fatal("geçerli işaret kabul edilmedi")
+	}
+	if l.Step(true, true, 2, nil) {
+		t.Fatal("geçerli işarete rağmen gönderildi")
 	}
 }
 

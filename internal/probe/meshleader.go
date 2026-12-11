@@ -64,14 +64,32 @@ func (l *MeshLeader) now() time.Time {
 
 // Seen eşten gelen "gönderdim" işaretini kaydeder; işaret bu ajan için yeniyse
 // (daha önce aktarılmadıysa) true döner: çağıran diğer eşlerine aktarır.
-func (l *MeshLeader) Seen(payload []byte) bool {
-	at, err := decodeMeshSent(payload)
+// peers bu ajanın bildiği eşler: işaretin sahibi bunlardan yedek bildirici
+// (Fallback) olan biri değilse ya da yükteki zaman şimdiden meshSentWindow
+// kadar uzaksa (eski/ileri damga, tekrar oynatma) işaret atılır; yedek kanalı
+// olmayan bir eş sahte işaretle bildirimi bastıramaz (GUV2-O7).
+func (l *MeshLeader) Seen(payload []byte, peers []MeshPeer) bool {
+	owner, at, err := decodeMeshSentOwner(payload)
 	if err != nil {
+		return false
+	}
+	ok := false
+	for _, p := range peers {
+		if p.ID == owner && p.Fallback {
+			ok = true
+			break
+		}
+	}
+	if !ok {
+		return false
+	}
+	now := l.now()
+	if d := now.Sub(at); d > meshSentWindow || d < -meshSentWindow {
 		return false
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	l.seenAt = l.now()
+	l.seenAt = now
 	if !at.After(l.relayed) {
 		return false
 	}
@@ -124,11 +142,11 @@ func encodeMeshSent(owner int64, at time.Time) []byte {
 	return b
 }
 
-func decodeMeshSent(b []byte) (time.Time, error) {
+func decodeMeshSentOwner(b []byte) (int64, time.Time, error) {
 	if len(b) < 16 {
-		return time.Time{}, errors.New("mesh: gönderdim yükü eksik")
+		return 0, time.Time{}, errors.New("mesh: gönderdim yükü eksik")
 	}
-	return time.Unix(0, int64(binary.BigEndian.Uint64(b[8:]))), nil
+	return int64(binary.BigEndian.Uint64(b)), time.Unix(0, int64(binary.BigEndian.Uint64(b[8:]))), nil
 }
 
 // MeshFallbackReport ajanın kendi gözünden mesh raporu: düğümler Main + ajan +

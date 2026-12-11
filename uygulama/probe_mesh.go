@@ -109,10 +109,12 @@ func (r *meshRunner) onPeers(p probe.MeshPeersResponse) {
 
 // onSent eşten "gönderdim" işareti: kaydet, yeniyse diğer eşlere bir kez aktar.
 func (r *meshRunner) onSent(from int64, payload []byte) {
-	if r.leader.Seen(payload) {
-		if m := r.cur(); m != nil {
-			m.BroadcastSent(payload, from)
-		}
+	m := r.cur()
+	if m == nil {
+		return
+	}
+	if r.leader.Seen(payload, m.Peers()) {
+		m.BroadcastSent(payload, from)
 	}
 }
 
