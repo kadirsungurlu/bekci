@@ -83,6 +83,18 @@ The `latest` tag brings the newest version with every `pull`. If you want to dec
 
 To move to a new version, change the tag and run `docker compose up -d` (redeploy on Coolify).
 
+## Verifying the image {#verify-image}
+
+Release images from 1.11.0 on are signed with [cosign](https://docs.sigstore.dev/) during the release (keyless: the signature is bound to the GitHub Actions identity and recorded in the Sigstore log). The images also carry an SBOM and SLSA provenance. To check that an image comes from this repository's release workflow:
+
+```sh
+cosign verify kadirsungurlu/bekci:⟦1.11.0⟧ \
+  --certificate-identity-regexp '^https://github.com/kadirsungurlu/bekci/\.github/workflows/imajlar\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+On success it prints the signature and the image digest (`sha256:...`). For a strict pin, use that digest instead of a tag in your Compose file: `image: kadirsungurlu/bekci@sha256:⟦...⟧`. The same works for the database image (`docker buildx imagetools inspect timescale/timescaledb:2.31.0-pg18` shows its digest).
+
 ## Automatic backups {#automatic-backups}
 
 Bekci takes two kinds of backups on its own. Both live inside the data volume, in `/data/backups/`.

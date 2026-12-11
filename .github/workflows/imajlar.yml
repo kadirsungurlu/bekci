@@ -357,6 +357,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+      # cosign keyless imza: GitHub OIDC kimliği (Sigstore Fulcio + Rekor).
+      id-token: write
     env:
       DOCKERHUB_IMAGE: docker.io/kadirsungurlu/bekci
     strategy:
@@ -450,7 +452,8 @@ jobs:
           fi
           echo "AGENT_SIGNING_KEY: geçerli özel anahtar ($(openssl pkey -in "$f" -noout -text 2>/dev/null | head -1))"
       # amd64 katmanları duman testindeki derlemenin önbelleğinden gelir.
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+      - id: yukle
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: ${{ matrix.dockerfile }}
@@ -471,6 +474,24 @@ jobs:
             type=gha,scope=${{ matrix.etiket }}
             type=gha,scope=${{ matrix.etiket }}-coklu
           cache-to: type=gha,mode=max,scope=${{ matrix.etiket }}-coklu
+      # Yayın imajı cosign ile anahtarsız imzalanır (imza her iki kayıtta,
+      # özet üzerinden; tüm etiketler aynı özeti gösterir). Doğrulama komutu
+      # belgede (09 güncelleme/yedek, "İmajı doğrulama").
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: İmajı imzala (cosign keyless)
+        env:
+          OZET: ${{ steps.yukle.outputs.digest }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$OZET" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::imaj özeti alınamadı: $OZET"; exit 1; }
+          for imaj in "$DOCKERHUB_IMAGE" "ghcr.io/${REPO,,}"; do
+            cosign sign --yes "$imaj@$OZET"
+            cosign verify "$imaj@$OZET" \
+              --certificate-identity-regexp "^https://github.com/${REPO}/\.github/workflows/imajlar\.yml@refs/(heads/main|tags/v.*)$" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null
+            echo "imzalandı ve doğrulandı: $imaj@$OZET"
+          done
       - name: Yüklenen imajı iki mimaride çalıştır
         env:
           ONEK: ${{ matrix.onek }}

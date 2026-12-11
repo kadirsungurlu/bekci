@@ -83,6 +83,18 @@ Uygulamanın sayfasında **Redeploy** (ya da **Deploy**) düğmesine basın. Sab
 
 Yeni sürüme geçmek için etiketi değiştirip `docker compose up -d` çalıştırın (Coolify'da yeniden dağıtın).
 
+## İmajı doğrulama {#imaj-dogrulama}
+
+1.11.0 ve sonraki sürüm imajları yayın sırasında [cosign](https://docs.sigstore.dev/) ile imzalanır (anahtarsız: imza GitHub Actions kimliğine bağlıdır ve Sigstore günlüğüne yazılır). İmajlarda SBOM ve SLSA provenance kaydı da vardır. Çekeceğiniz imajın bu depodaki yayın iş akışından çıktığını şöyle doğrularsınız:
+
+```sh
+cosign verify kadirsungurlu/bekci:⟦1.11.0⟧ \
+  --certificate-identity-regexp '^https://github.com/kadirsungurlu/bekci/\.github/workflows/imajlar\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Komut başarılıysa imzayı ve imaj özetini (`sha256:...`) yazar. Tam sabitleme isterseniz Compose dosyasında etiket yerine bu özeti kullanabilirsiniz: `image: kadirsungurlu/bekci@sha256:⟦...⟧`. Aynı yöntem veritabanı imajı için de geçerlidir (`docker buildx imagetools inspect timescale/timescaledb:2.31.0-pg18` özeti gösterir).
+
 ## Otomatik yedekler {#otomatik-yedekler}
 
 Bekci iki tür yedeği kendisi alır. İkisi de veri biriminin içinde, `/data/backups/` klasöründedir.
