@@ -19,7 +19,7 @@ import (
 
 const (
 	publicLiveMaxStreams = 100 // tüm açık genel akışlar (panel akışlarına yer kalsın)
-	publicLiveMaxPerIP   = 8
+	publicLiveMaxPerIP   = 4 // IPv6 /64 başına (limitKey)
 	publicLiveFlush      = 2 * time.Second
 	publicLivePing       = 25 * time.Second
 )
@@ -231,7 +231,7 @@ func (s *Server) publicEvents(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "Bu sayfa şifre korumalı")
 		return
 	}
-	ip := clientIP(r)
+	ip := limitKey(clientIP(r)) // IPv6'da /64 tek kaynak sayılır
 	ch, ok := s.live.add(slug, ip)
 	if !ok {
 		writeError(w, http.StatusTooManyRequests, "Çok fazla canlı bağlantı")

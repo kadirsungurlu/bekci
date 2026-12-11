@@ -76,7 +76,7 @@ func (s *Server) mobileInfo(w http.ResponseWriter, r *http.Request) {
 		oidcStart, oidcName = "/api/mobile/oidc/start", oidc.Name
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"app": "bekci", "version": s.version, "panel_id": panelID, "push_mode": pushMode,
+		"app": "bekci", "version": shortVersion(s.version), "panel_id": panelID, "push_mode": pushMode,
 		"oidc_start": oidcStart, "oidc_name": oidcName, "local_login": oidc.LocalLogin,
 		"mobile_api": mobileAPIVersion, "min_app_api": mobileMinAppAPI,
 		"features": map[string]bool{

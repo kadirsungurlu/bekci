@@ -267,13 +267,14 @@ func (s *Server) authState(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
-	resp := map[string]any{"setup_needed": n == 0, "user": nil, "version": s.version}
+	resp := map[string]any{"setup_needed": n == 0, "user": nil, "version": shortVersion(s.version)}
 	// Giriş ekranı: şifre sıfırlama bağlantısı (sistem e-postası ayarlıysa) ve SSO düğmesi.
 	_, mailOK := s.systemMailer(r.Context())
 	resp["password_reset"] = mailOK
 	resp["oidc"] = s.oidcPublic(r.Context())
 	if u, _, ok := s.currentUser(r); ok {
 		resp["user"] = viewOf(u)
+		resp["version"] = s.version // tam sürüm yalnız oturumla (kimliksizde ana.küçük)
 		// Ana sunucu konum adı (boş: varsayılan, arayüz dile göre yazar).
 		resp["local_location_name"] = s.engine.Settings().LocalLocationName
 		setResponseLang(w, u.Lang)
@@ -647,4 +648,22 @@ func (l *loginLimiter) reset(key string) {
 	l.mu.Lock()
 	delete(l.keys, key)
 	l.mu.Unlock()
+}
+
+// shortVersion kimliksiz yanıtlar için sürümü ana.küçük'e kısaltır ("1.10.2-rc1" -> "1.10");
+// yama düzeyi bilinen açık taramasına ipucu vermesin, istemci uyumluluğu için yeterli.
+func shortVersion(v string) string {
+	pre := ""
+	if strings.HasPrefix(v, "v") {
+		pre, v = "v", v[1:]
+	}
+	parts := strings.SplitN(v, ".", 3)
+	if len(parts) < 2 {
+		return pre + v
+	}
+	minor := parts[1]
+	if i := strings.IndexAny(minor, "-+"); i >= 0 {
+		minor = minor[:i]
+	}
+	return pre + parts[0] + "." + minor
 }
