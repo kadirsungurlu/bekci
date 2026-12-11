@@ -53,6 +53,8 @@ Add them under the application's **Environment Variables** and redeploy.
 | `UPTIME_LOCK_WAIT` | `600` | How many seconds a second copy using the same data folder (SQLite) or the same database (PostgreSQL) waits at most for the first one to stop. When the time is up it exits with an error. Only one copy (replica) runs per database. |
 | `AGENT_DIR` | `/usr/local/share/uptime/agents` | Folder with the agent programs for other platforms. Ready in the official image; don't change it. |
 | `PROBE_IMAGE` | — | If set, the check location install command uses this Docker image instead of downloading the program. |
+| `ALLOW_LINK_LOCAL` | — | `1`: lets monitors and notification channels connect to link-local addresses (`169.254.0.0/16`, `fe80::/10`) and cloud metadata endpoints. Blocked by default; a monitor pointing there goes down with "target address blocked". The check runs after name resolution, on the IP actually dialed. |
+| `BLOCK_PRIVATE_TARGETS` | — | `1`: monitors and notification channels also cannot connect to loopback, private networks (`10/8`, `172.16/12`, `192.168/16`, `fc00::/7`), CGNAT (`100.64/10`) and `0.0.0.0`. For installations that do not watch an internal network and where several people add monitors. |
 
 ## Server agent and check location {#agent}
 
@@ -64,6 +66,7 @@ The install command from the panel sets these for you (in `/etc/uptime-agent.env
 | `PROBE_TOKEN` | — | The token given by the panel (starts with `upr_`). |
 | `PROBE_ALLOW_INSECURE` | — | `1` allows connecting to an unencrypted `http://` address (not recommended). |
 | `MAX_CONCURRENT_CHECKS` | `20` | The maximum number of simultaneous checks on a check location. |
+| `ALLOW_LINK_LOCAL`, `BLOCK_PRIVATE_TARGETS` | — | Same as on the panel: target address restriction for monitors run by the check location. |
 | `METRICS` | `1` | `0` turns off collecting server metrics entirely. |
 | `AUTO_UPDATE` | `1` | `0` stops the agent from updating itself to the signed version the panel offers ([updating](/en/docs/server-agent/#update)). |
 | `PROBE_STATE_DIR` | program directory | Directory that stores the panel's last known IP addresses (`uptime.dns.json`); if DNS fails the agent connects with that IP ([DNS outage](/en/docs/server-agent/#dns-cache)). |

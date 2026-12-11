@@ -53,6 +53,8 @@ Uygulamanın **Environment Variables** bölümüne ekleyip yeniden dağıtın.
 | `UPTIME_LOCK_WAIT` | `600` | Aynı veri klasörünü (SQLite) ya da aynı veritabanını (PostgreSQL) kullanan ikinci bir kopyanın, ilki kapanana kadar en fazla kaç saniye bekleyeceği. Süre dolarsa hata ile çıkar. Aynı veritabanıyla tek kopya (replika) çalışır. |
 | `AGENT_DIR` | `/usr/local/share/uptime/agents` | Diğer platformların ajan programlarının klasörü. Resmi imajda hazırdır; değiştirmeyin. |
 | `PROBE_IMAGE` | — | Verilirse kontrol noktası kurulum komutu programı indirmek yerine bu Docker imajını kullanır. |
+| `ALLOW_LINK_LOCAL` | — | `1`: monitörlerin ve bildirim kanallarının bağlantı yerel adreslere (`169.254.0.0/16`, `fe80::/10`) ve bulut metadata uçlarına bağlanmasına izin verir. Varsayılan olarak engellidir; bu adrese yönelen monitör "target address blocked" iletisiyle düşer. Denetim ad çözümünden sonra, bağlanılan IP üzerinde yapılır. |
+| `BLOCK_PRIVATE_TARGETS` | — | `1`: monitörler ve bildirim kanalları ayrıca loopback, özel ağ (`10/8`, `172.16/12`, `192.168/16`, `fc00::/7`), CGNAT (`100.64/10`) ve `0.0.0.0` adreslerine bağlanamaz. İç ağı izlemeyen, birden çok kişinin monitör eklediği kurulumlar için. |
 
 ## Sunucu ajanı ve kontrol noktası {#ajan}
 
@@ -64,6 +66,7 @@ Bu değişkenleri panelden aldığınız kurulum komutu sizin için ayarlar (`/e
 | `PROBE_TOKEN` | — | Panelin verdiği token (`upr_` ile başlar). |
 | `PROBE_ALLOW_INSECURE` | — | `1` ise şifrelenmemiş `http://` adrese bağlanmaya izin verilir (önerilmez). |
 | `MAX_CONCURRENT_CHECKS` | `20` | Kontrol noktasında aynı anda en fazla kontrol sayısı. |
+| `ALLOW_LINK_LOCAL`, `BLOCK_PRIVATE_TARGETS` | — | Panelle aynı: kontrol noktasında çalışan monitörlerin hedef adres kısıtı. |
 | `METRICS` | `1` | `0` ise sunucu ölçümleri hiç toplanmaz. |
 | `AUTO_UPDATE` | `1` | `0` ise ajan panelin sunduğu imzalı sürüme kendini güncellemez ([güncelleme](/docs/sunucu-ajani/#guncelleme)). |
 | `PROBE_STATE_DIR` | program dizini | Panelin son bilinen IP adreslerinin saklandığı dizin (`uptime.dns.json`); DNS çözülemezse ajan bu IP ile bağlanır ([DNS kesintisi](/docs/sunucu-ajani/#dns-onbellek)). |
