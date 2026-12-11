@@ -142,7 +142,7 @@ func runCmd(ctx context.Context, timeout time.Duration, name string, args ...str
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, path, args...)
-	cmd.Env = append(os.Environ(), "LC_ALL=C", "LANG=C")
+	cmd.Env = childEnv("LC_ALL=C", "LANG=C")
 	var out, serr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &serr
 	cmd.WaitDelay = 2 * time.Second

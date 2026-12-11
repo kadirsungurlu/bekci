@@ -24,11 +24,15 @@ func (s *systemSource) services(ctx context.Context) ([]InvService, string) {
 	if bin, err := exec.LookPath("systemctl"); err == nil && s.root == "" {
 		ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 		defer cancel()
-		out, err := exec.CommandContext(ctx, bin, "list-units", "--type=service", "--all", "--no-legend", "--no-pager", "--plain").Output()
+		lu := exec.CommandContext(ctx, bin, "list-units", "--type=service", "--all", "--no-legend", "--no-pager", "--plain")
+		lu.Env = childEnv()
+		out, err := lu.Output()
 		if err != nil {
 			return []InvService{}, NoteNoSystemd // systemd çalışmıyor (init başka)
 		}
-		files, _ := exec.CommandContext(ctx, bin, "list-unit-files", "--type=service", "--no-legend", "--no-pager", "--plain").Output()
+		lf := exec.CommandContext(ctx, bin, "list-unit-files", "--type=service", "--no-legend", "--no-pager", "--plain")
+		lf.Env = childEnv()
+		files, _ := lf.Output()
 		return parseSystemctl(string(out), string(files)), ""
 	}
 	if s.root != "" {
