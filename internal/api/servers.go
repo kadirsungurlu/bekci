@@ -538,10 +538,15 @@ func (s *Server) probeMetrics(w http.ResponseWriter, r *http.Request) {
 // ve paket yöneticisi önbellekleri (güvenlik sekmesindeki güncelleme
 // sorgusu dnf -C/apt-get -s ile önbelleğe kilit ve çözücü dosyası yazar).
 // "-" öneki: dizin yoksa birim yine başlar. Eklentiler systemd-run ile ayrı
-// geçici birimde çalışır, bu sınırdan etkilenmez (kendi kafesi yurut.go).
+// geçici birimde ya da ajanın kafesinde (kafes_linux.go) çalışır.
 const (
 	agentUnitProtectSystem = "ProtectSystem=strict"
-	agentUnitReadWrite     = "ReadWritePaths=/usr/local/bin -/var/log -/var/lib/bekci-betik -/var/cache/apt -/var/cache/dnf -/var/cache/libdnf5 -/var/cache/yum -/var/cache/zypp -/var/lib/dnf -/var/lib/zypp"
+	// Eklenti kafesi (GUV2-O4b) ajan çatalladığı süreçte ad alanı + bağlama
+	// (SYS_ADMIN), nobody'ye geçiş (SETUID/SETGID) ve sınır kümesi düşürme
+	// (SETPCAP), zaman aşımında nobody sürecini öldürme (KILL) ister; bunlar
+	// yoksa ajan eklentiyi systemd-run ile çalıştırır.
+	agentUnitCaps      = "CapabilityBoundingSet=CAP_NET_RAW CAP_DAC_READ_SEARCH CAP_SYS_ADMIN CAP_SETUID CAP_SETGID CAP_SETPCAP CAP_KILL"
+	agentUnitReadWrite = "ReadWritePaths=/usr/local/bin -/var/log -/var/lib/bekci-betik -/var/cache/apt -/var/cache/dnf -/var/cache/libdnf5 -/var/cache/yum -/var/cache/zypp -/var/lib/dnf -/var/lib/zypp"
 )
 
 func (s *Server) serverSetupCommands(server, token string) (dockerAgent, systemd, windows string) {
@@ -568,7 +573,7 @@ func (s *Server) serverSetupCommands(server, token string) (dockerAgent, systemd
 		"[Unit]", "Description="+brand.Name+" agent", "After=network-online.target", "Wants=network-online.target", "",
 		"[Service]", "EnvironmentFile="+agentEnvPath,
 		"ExecStart=/usr/local/bin/uptime probe", "Restart=always", "RestartSec=10",
-		"NoNewPrivileges=yes", "PrivateTmp=yes", "MemoryMax=256M", "CapabilityBoundingSet=CAP_NET_RAW CAP_DAC_READ_SEARCH",
+		"NoNewPrivileges=yes", "PrivateTmp=yes", "MemoryMax=256M", agentUnitCaps,
 		agentUnitProtectSystem, agentUnitReadWrite, "ProtectHome=read-only",
 		"RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK", "",
 		"[Install]", "WantedBy=multi-user.target",

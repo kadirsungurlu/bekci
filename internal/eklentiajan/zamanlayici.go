@@ -79,13 +79,25 @@ type Scheduler struct {
 func NewScheduler(log *slog.Logger) *Scheduler {
 	p := DefaultPaths()
 	s := &Scheduler{Paths: p, Kayit: &DosyaKayit{Dir: p.LogDir}, Log: log, Container: metrics.DetectContainer()}
-	if os.Getenv("PLUGIN_SANDBOX") == "kafes" {
-		// GUV2-O4b: systemd-run/D-Bus yerine ajanın çatalladığı kafes. Ajan
-		// birimi ad alanı kurmak için CAP_SYS_ADMIN ister; varsayılan geçiş
-		// VM kabulünden sonra.
+	// GUV2-O4b: varsayılan, ajanın çatalladığı kafes (D-Bus/systemd-run
+	// gerekmez). Birim gereken yetkileri vermiyorsa (eski kurulum komutu,
+	// Docker ajanı) ya da çekirdek eskiyse systemd-run sürer.
+	// PLUGIN_SANDBOX=systemd eski yolu, =kafes kafesi zorlar.
+	switch mod := os.Getenv("PLUGIN_SANDBOX"); mod {
+	case "systemd":
+	case "kafes":
 		if k := NewKafes(); k != nil {
 			s.Exec = k
 			return s
+		}
+	default:
+		if ok, neden := KafesHazir(); ok {
+			if k := NewKafes(); k != nil {
+				s.Exec = k
+				return s
+			}
+		} else if log != nil {
+			log.Debug("eklenti kafesi kullanılamıyor, systemd-run", "neden", neden)
 		}
 	}
 	if e := NewSystemd(); e != nil {

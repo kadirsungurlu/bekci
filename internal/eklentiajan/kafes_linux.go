@@ -22,10 +22,53 @@ const KafesArg = "__bekci-kafes"
 // Kafes systemd-run/D-Bus gerektirmeyen yürütücü: eklentiyi ajan kendisi
 // çatallar. Yeni bağlama, PID, IPC, UTS (ağsızsa ağ) ad alanı; kök salt
 // okunur (özyinelemeli), /tmp ayrı, gizli yollar örtülü, nobody, no_new_privs,
-// rlimit. Ajanın kendi yetkisinin üstüne çıkamaz. Kalan (GUV2-O4b devamı):
-// seccomp süzgeci, cgroup bellek/CPU/görev sınırı (rlimit yaklaşık).
+// rlimit, seccomp. Ajanın kendi yetkisinin üstüne çıkamaz. Kalan: cgroup
+// bellek/CPU/görev sınırı (rlimit yaklaşık).
 type Kafes struct {
 	Exe string // ajan ikilisi; boşsa /proc/self/exe
+}
+
+// kafesYetkileri kafesin kurulum için ajanda istediği yetkiler: ad alanı ve
+// bağlama (SYS_ADMIN), nobody'ye geçiş (SETUID/SETGID), sınır kümesinden
+// düşürme (SETPCAP), zaman aşımında nobody sürecini öldürme (KILL; yoksa
+// iptal EPERM ile düşer, ölçüm: TestKafesNagiosZamanAsimi birimde 30 sn).
+var kafesYetkileri = []uint{unix.CAP_SYS_ADMIN, unix.CAP_SETUID, unix.CAP_SETGID, unix.CAP_SETPCAP, unix.CAP_KILL}
+
+// KafesHazir varsayılan seçim için: root, gereken yetkiler etkin kümede ve
+// çekirdek mount_setattr'ı (5.12+) biliyor. Eski birim (CapabilityBoundingSet
+// SYS_ADMIN'siz) ya da Docker ajanı false döner: systemd-run sürer.
+func KafesHazir() (bool, string) {
+	if os.Geteuid() != 0 {
+		return false, "root değil"
+	}
+	hdr := unix.CapUserHeader{Version: unix.LINUX_CAPABILITY_VERSION_3}
+	var data [2]unix.CapUserData
+	if err := unix.Capget(&hdr, &data[0]); err != nil {
+		return false, "capget: " + err.Error()
+	}
+	for _, c := range kafesYetkileri {
+		if data[c/32].Effective&(1<<(c%32)) == 0 {
+			return false, fmt.Sprintf("yetki yok: %d", c)
+		}
+	}
+	var u unix.Utsname
+	if err := unix.Uname(&u); err != nil {
+		return false, "uname: " + err.Error()
+	}
+	if !cekirdekEnAz(unix.ByteSliceToString(u.Release[:]), 5, 12) {
+		return false, "çekirdek 5.12 öncesi (mount_setattr yok)"
+	}
+	return true, ""
+}
+
+// cekirdekEnAz "5.15.0-91-generic" gibi sürümü ana.küçük ile karşılaştırır;
+// ayrıştırılamazsa false.
+func cekirdekEnAz(rel string, ana, kucuk int) bool {
+	var a, k int
+	if n, _ := fmt.Sscanf(rel, "%d.%d", &a, &k); n != 2 {
+		return false
+	}
+	return a > ana || (a == ana && k >= kucuk)
 }
 
 // NewKafes Linux + root ise yürütücü, değilse nil.

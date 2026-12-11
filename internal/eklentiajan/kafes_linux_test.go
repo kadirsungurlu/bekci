@@ -112,3 +112,30 @@ func TestKafesSeccomp(t *testing.T) {
 		t.Errorf("sıradan komut çalışmadı: %q stderr=%s", out, o.Stderr)
 	}
 }
+
+func TestCekirdekEnAz(t *testing.T) {
+	for rel, want := range map[string]bool{
+		"5.12.0": true, "5.15.0-91-generic": true, "6.1.0-27-amd64": true, "6.12.0-211.el10.x86_64": true,
+		"5.11.22": false, "4.18.0-553.el8_10.x86_64": false, "3.10.0": false, "x": false, "": false,
+	} {
+		if got := cekirdekEnAz(rel, 5, 12); got != want {
+			t.Errorf("%q: %v, beklenen %v", rel, got, want)
+		}
+	}
+}
+
+// Root ve tam yetkide kafes varsayılan seçilir (test ortamı 5.12+ çekirdek).
+func TestKafesVarsayilan(t *testing.T) {
+	needKafes(t)
+	if ok, neden := KafesHazir(); !ok {
+		t.Fatalf("KafesHazir false: %s", neden)
+	}
+	t.Setenv("PLUGIN_SANDBOX", "")
+	if _, ok := NewScheduler(nil).Exec.(*Kafes); !ok {
+		t.Fatal("varsayılan yürütücü kafes değil")
+	}
+	t.Setenv("PLUGIN_SANDBOX", "systemd")
+	if _, ok := NewScheduler(nil).Exec.(*Kafes); ok {
+		t.Fatal("PLUGIN_SANDBOX=systemd yine kafes seçti")
+	}
+}

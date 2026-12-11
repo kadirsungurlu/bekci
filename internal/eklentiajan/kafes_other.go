@@ -13,6 +13,9 @@ const KafesArg = "__bekci-kafes"
 // Kafes yalnız Linux'ta.
 type Kafes struct{ Exe string }
 
+// KafesHazir Linux dışında hep false.
+func KafesHazir() (bool, string) { return false, "yalnız Linux" }
+
 // NewKafes Linux dışında nil.
 func NewKafes() *Kafes { return nil }
 

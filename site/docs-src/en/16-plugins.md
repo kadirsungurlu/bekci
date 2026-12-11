@@ -16,7 +16,7 @@ Because a plugin runs code on your server, Bekci requires three locks:
 
 - **Signature:** The manifest is signed with your Ed25519 key. The agent only accepts manifests that verify against public keys you added to it.
 - **Local pin:** The body of every plugin is pinned separately on the server, as root (`uptime betik eklenti izin <name> <sha256>`). The agent only runs a body whose sha256 is pinned. Even if the panel is compromised, or the signing key leaks, new content that isn't pinned on the server won't run. All the panel can do is turn a pinned plugin on or off and pick an interval within the manifest's limits.
-- **Sandbox:** Each run happens in its own transient systemd unit: user `nobody` by default, no network (`PrivateNetwork`), read-only file system (`ProtectSystem=strict`), private `/tmp`, 128 MB memory, 20% CPU, 32 processes and a timeout. The agent's environment file and `/etc/bekci` aren't visible from inside.
+- **Sandbox:** Each run happens in namespaces the agent creates: user `nobody` by default, no network, read-only file system, private `/tmp`, dangerous system calls (mount, ptrace, bpf, module loading and so on) blocked, memory/CPU/file limits and a timeout. If the agent unit does not grant the capabilities this needs (older install command) or the kernel is older than 5.12, the run happens in a transient systemd unit instead (128 MB memory, 20% CPU, 32 processes); `PLUGIN_SANDBOX=systemd` forces that path. The agent's environment file and `/etc/bekci` aren't visible from inside.
 
 The agent checks the signature, the pin and the validity period again before every run; when you remove the pin or the manifest expires, the next run doesn't happen.
 

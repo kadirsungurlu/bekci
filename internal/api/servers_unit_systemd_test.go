@@ -14,7 +14,7 @@ func TestAgentUnitSandboxSystemd(t *testing.T) {
 	if os.Getenv("BEKCI_TEST_SYSTEMD") != "1" {
 		t.Skip("BEKCI_TEST_SYSTEMD=1 değil")
 	}
-	props := []string{"NoNewPrivileges=yes", "PrivateTmp=yes", "CapabilityBoundingSet=CAP_NET_RAW CAP_DAC_READ_SEARCH",
+	props := []string{"NoNewPrivileges=yes", "PrivateTmp=yes", agentUnitCaps,
 		agentUnitProtectSystem, agentUnitReadWrite, "ProtectHome=read-only", "RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK"}
 	run := func(script string) (string, error) {
 		args := []string{"--quiet", "--wait", "--pipe", "--collect"}

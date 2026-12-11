@@ -16,7 +16,7 @@ Bir eklenti sunucunuzda kod çalıştırdığı için Bekci üç kilit ister:
 
 - **İmza:** Manifest sizin Ed25519 anahtarınızla imzalanır. Ajan yalnız kendisine eklediğiniz açık anahtarlarla doğrulanan manifesti kabul eder.
 - **Yerel izin:** Her eklentinin gövdesi sunucuda root ile ayrıca iğnelenir (`uptime betik eklenti izin <ad> <sha256>`). Ajan yalnız izin verilen sha256'ya sahip gövdeyi çalıştırır. Panel ele geçirilse, hatta imza anahtarı sızsa bile sunucuda izin verilmemiş yeni içerik çalışmaz. Panelin yetkisi yalnız izinli eklentiyi açıp kapatmak ve aralığı manifestin sınırları içinde seçmektir.
-- **Kafes:** Her çalıştırma ayrı bir systemd geçici biriminde olur: varsayılan kullanıcı `nobody`, ağ kapalı (`PrivateNetwork`), dosya sistemi salt okunur (`ProtectSystem=strict`), özel `/tmp`, 128 MB bellek, %20 CPU, 32 süreç, zaman aşımı. Ajanın ortam dosyası ve `/etc/bekci` kafesin içinden görünmez.
+- **Kafes:** Her çalıştırma ajanın açtığı ayrı ad alanlarında olur: varsayılan kullanıcı `nobody`, ağ kapalı, dosya sistemi salt okunur, özel `/tmp`, tehlikeli sistem çağrıları (mount, ptrace, bpf, modül yükleme vb.) kapalı, bellek/CPU/dosya sınırları, zaman aşımı. Ajan birimi bunun için gereken yetkileri vermiyorsa (eski kurulum komutu) ya da çekirdek 5.12'den eskiyse çalıştırma ayrı bir systemd geçici biriminde olur (128 MB bellek, %20 CPU, 32 süreç); `PLUGIN_SANDBOX=systemd` bu yolu zorlar. Ajanın ortam dosyası ve `/etc/bekci` kafesin içinden görünmez.
 
 Ajan imzayı, izni ve süreyi her çalıştırmadan önce yeniden denetler; izni kaldırdığınızda ya da manifestin süresi dolduğunda bir sonraki tur çalışmaz.
 
