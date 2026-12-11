@@ -219,6 +219,9 @@ func (s *Server) updateNotification(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
+	if st, err := s.store.LoadSettings(r.Context()); err == nil && st.SystemMailChannelID == id && keyNoSystemMail(w, r) {
+		return
+	}
 	var in notificationInput
 	if !readJSON(w, r, &in) {
 		return

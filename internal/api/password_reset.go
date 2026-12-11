@@ -278,3 +278,16 @@ func (s *Server) resetPassword(w http.ResponseWriter, r *http.Request) {
 	s.log.Info("şifre sıfırlama bağlantısıyla şifre değiştirildi", "kullanıcı", u.Username, "ip", ip)
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "username": u.Username})
 }
+
+// keyNoSystemMail API anahtarıyla gelen istekte sistem e-postası seçimini ya da
+// seçili kanalın ayarını değiştirmeyi reddeder (403 session_required). Yoksa
+// sızan yönetici anahtarı postayı kendi SMTP sunucusuna yönlendirip
+// /api/auth/forgot ile şifre sıfırlama bağlantısını ele geçirir ve oturum
+// gerektiren uçlara (dışa aktarma, kullanıcı yönetimi) yükselir (GUV-Ş2).
+func keyNoSystemMail(w http.ResponseWriter, r *http.Request) bool {
+	if userFrom(r).APIKeyID == 0 {
+		return false
+	}
+	writeJSON(w, http.StatusForbidden, map[string]string{"error": "sistem e-postası yalnız oturumla değiştirilir", "code": "session_required"})
+	return true
+}

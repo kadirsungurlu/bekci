@@ -294,6 +294,9 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if in.SystemMailChannelID != old.SystemMailChannelID && keyNoSystemMail(w, r) {
+		return
+	}
 	if err := s.validateSystemMail(r.Context(), in.SystemMailChannelID); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return

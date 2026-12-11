@@ -141,3 +141,44 @@ func TestForgotPassword(t *testing.T) {
 		t.Fatalf("e-posta kaldırılmalı: %+v", u)
 	}
 }
+
+// GUV-Ş2: yönetici API anahtarı sistem e-postasını (seçim ya da kanal ayarı) ve
+// OIDC ayarını değiştiremez; şifre sıfırlama postasını kendine yönlendirip
+// oturuma yükselemez. Oturumla değişiklik serbest.
+func TestSystemMailNotByAPIKey(t *testing.T) {
+	f := newFeatureEnv(t)
+	e := f.env
+	ak := e.newKey("yonetici", store.RoleAdmin, 0)
+	smtpCfg := map[string]any{"host": "smtp.example.com", "from": "bekci@ornek.com", "to": "ops@ornek.com", "password": "x", "username": "u"}
+	var smtp, smtp2 store.Notification
+	e.mustDo("POST", "/api/notifications", map[string]any{"name": "Posta", "type": "email", "config": smtpCfg}, &smtp, 201)
+	e.mustDo("POST", "/api/notifications", map[string]any{"name": "Posta2", "type": "email", "config": smtpCfg}, &smtp2, 201)
+	var settings store.AppSettings
+	e.mustDo("GET", "/api/settings", nil, &settings, 200)
+	settings.SystemMailChannelID = smtp.ID
+	e.mustDo("PUT", "/api/settings", settings, nil, 200)
+
+	// Seçimi değiştirmek: anahtarla 403, aynı seçimle başka ayar serbest.
+	settings.SystemMailChannelID = smtp2.ID
+	if code, _, body := e.rawReq("PUT", "/api/settings", bearer(ak.Secret), settings); code != 403 || !strings.Contains(string(body), "session_required") {
+		t.Fatalf("anahtarla sistem e-postası seçimi: %d %s, 403 bekleniyordu", code, body)
+	}
+	settings.SystemMailChannelID = smtp.ID
+	if code, _, body := e.rawReq("PUT", "/api/settings", bearer(ak.Secret), settings); code != 200 {
+		t.Fatalf("anahtarla seçimi değiştirmeyen ayar: %d %s", code, body)
+	}
+	// Seçili kanalın SMTP ayarı anahtarla değişmez; diğer kanal değişir.
+	evil := map[string]any{"name": "Posta", "type": "email", "config": map[string]any{"host": "kotu.example", "from": "bekci@ornek.com", "to": "ops@ornek.com"}}
+	if code, _, body := e.rawReq("PUT", fmt.Sprintf("/api/notifications/%d", smtp.ID), bearer(ak.Secret), evil); code != 403 {
+		t.Fatalf("anahtarla sistem e-posta kanalı: %d %s, 403 bekleniyordu", code, body)
+	}
+	if code, _, body := e.rawReq("PUT", fmt.Sprintf("/api/notifications/%d", smtp2.ID), bearer(ak.Secret), evil); code != 200 {
+		t.Fatalf("anahtarla başka kanal: %d %s", code, body)
+	}
+	if code, _, _ := e.rawReq("PUT", "/api/settings/oidc", bearer(ak.Secret), map[string]any{}); code != 401 {
+		t.Fatalf("anahtarla OIDC ayarı: %d, 401 bekleniyordu", code)
+	}
+	// Oturum etkilenmez.
+	settings.SystemMailChannelID = smtp2.ID
+	e.mustDo("PUT", "/api/settings", settings, nil, 200)
+}

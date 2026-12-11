@@ -110,7 +110,10 @@ func sessionOnly(method, path string) bool {
 		return true
 	}
 	write := method != http.MethodGet && method != http.MethodHead
-	return write && (path == "/api/users" || strings.HasPrefix(path, "/api/users/"))
+	// OIDC ayarı da öyle: anahtar kendi kimlik sağlayıcısını tanımlayıp
+	// tarayıcı oturumu elde edememeli.
+	return write && (path == "/api/users" || strings.HasPrefix(path, "/api/users/") ||
+		strings.HasPrefix(path, "/api/settings/oidc"))
 }
 
 func apiKeyAuthenticator(s *Server, r *http.Request) (store.User, bool) {
