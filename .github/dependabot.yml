@@ -1,0 +1,39 @@
+# Bağımlılık güncellemeleri (GUV2-O8). PR'lar gelistirme dalına açılır; iş akışı eylemleri tam commit SHA ile sabit.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    target-branch: gelistirme
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: gomod
+    directory: "/"
+    target-branch: gelistirme
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: "/web"
+    target-branch: gelistirme
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directory: "/"
+    target-branch: gelistirme
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directory: "/site"
+    target-branch: gelistirme
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: pip
+    directory: "/mobil/ios/ci"
+    target-branch: gelistirme
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

@@ -11,6 +11,8 @@ on:
     inputs:
       runner:
         description: 'macOS runner (arm64 kuyruğu dolarsa macos-15-intel)'
+        type: choice
+        options: [macos-latest, macos-15, macos-15-intel]
         default: macos-latest
 
 concurrency:
@@ -25,13 +27,13 @@ jobs:
       run:
         working-directory: mobil/ios
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode.app
 
       - name: Install tools
-        run: brew install xcodegen xcbeautify
+        run: sh ci/araclar.sh
 
       - name: Generate project
         run: xcodegen generate

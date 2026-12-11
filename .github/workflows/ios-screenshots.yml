@@ -36,13 +36,13 @@ jobs:
       run:
         working-directory: mobil/ios
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode.app
 
       - name: Install tools
-        run: brew install xcodegen xcbeautify
+        run: sh ci/araclar.sh
 
       - name: Generate project
         run: xcodegen generate
@@ -69,15 +69,19 @@ jobs:
           xcrun simctl status_bar "$SIM_ID" override --time 14:35 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 --dataNetwork wifi || true
 
       - name: UI tests
+        env:
+          HIZLI: ${{ inputs.hizli == true }}
+          IPAD_GIRIS: ${{ inputs.ipad_giris == true }}
+          CIHAZ: ${{ matrix.device }}
         run: |
           set +e
           set -o pipefail
           ONLY="-only-testing:BekciUITests/ScreenshotTests"
-          if [ "${{ matrix.device }}" = ipad ]; then
+          if [ "$CIHAZ" = ipad ]; then
             ONLY="-only-testing:BekciUITests/ScreenshotTests/testIPadTr -only-testing:BekciUITests/ScreenshotTests/testIPadEn"
-          elif [ "${{ inputs.ipad_giris }}" = "true" ]; then
+          elif [ "$IPAD_GIRIS" = "true" ]; then
             ONLY="-only-testing:BekciUITests/ScreenshotTests/testSignIn"
-          elif [ "${{ inputs.hizli }}" = "true" ]; then
+          elif [ "$HIZLI" = "true" ]; then
             ONLY="-only-testing:BekciUITests/ScreenshotTests/testTrLight -only-testing:BekciUITests/ScreenshotTests/testTrDark -only-testing:BekciUITests/ScreenshotTests/testWidgetsLight -only-testing:BekciUITests/ScreenshotTests/testWidgetsDark"
           fi
           xcodebuild test \
@@ -116,7 +120,7 @@ jobs:
           PY
           ls -la screenshots
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: ios-screenshots-${{ matrix.device }}
