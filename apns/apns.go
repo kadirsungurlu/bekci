@@ -18,10 +18,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"math/big"
 	"net/http"
 	"os"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -135,6 +137,9 @@ func New(c Config) (*Client, error) {
 	raw, err := os.ReadFile(c.KeyFile)
 	if err != nil {
 		return nil, fmt.Errorf("apns: anahtar dosyası okunamadı: %w", err)
+	}
+	if looseKeyPerm(c.KeyFile) {
+		slog.Warn("apns: anahtar dosyası başka kullanıcılarca okunabilir; izni 600 yapın", "dosya", c.KeyFile)
 	}
 	key, err := ParseKey(raw)
 	if err != nil {
@@ -308,4 +313,14 @@ type Aps struct {
 	ThreadID          string `json:"thread-id,omitempty"`
 	InterruptionLevel string `json:"interruption-level,omitempty"`
 	MutableContent    int    `json:"mutable-content,omitempty"`
+}
+
+// looseKeyPerm anahtar dosyasına grup ya da diğer kullanıcıların erişimi
+// varsa true (Windows'ta izin bitleri anlamsız: false).
+func looseKeyPerm(path string) bool {
+	if runtime.GOOS == "windows" {
+		return false
+	}
+	fi, err := os.Stat(path)
+	return err == nil && fi.Mode().Perm()&0o077 != 0
 }
