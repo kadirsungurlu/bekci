@@ -275,38 +275,70 @@ func TestMeshRejectsBadFrames(t *testing.T) {
 
 // Doğrulanmamış bağlantı seli: sınırı aşan bağlantı hemen kapatılır,
 // yuva boşalınca geçerli eş yine bağlanabilir.
-func TestMeshPendingHelloLimit(t *testing.T) {
-	keyHex, key := meshTestKey(t)
-	a := startTestMesh(t, 1, "127.0.0.1:0")
-	addr := meshAddr(a)
-	a.SetPeers(true, []MeshPeer{{ID: 2, Key: keyHex}})
-	idle := make([]net.Conn, 0, meshMaxPendingHello)
-	for range meshMaxPendingHello {
-		c, err := net.Dial("tcp", addr)
-		if err != nil {
-			t.Fatal(err)
-		}
-		idle = append(idle, c)
-	}
-	waitMesh(t, "yuvalar dolsun", func() bool { return len(a.hsSem) == meshMaxPendingHello })
-	extra, err := net.Dial("tcp", addr)
+// dialFrom yerel kaynak IP'yi seçerek bağlanır (Linux'ta 127.0.0.0/8 tamamı loopback).
+func dialFrom(t *testing.T, src, addr string) net.Conn {
+	t.Helper()
+	d := net.Dialer{LocalAddr: &net.TCPAddr{IP: net.ParseIP(src)}}
+	c, err := d.Dial("tcp", addr)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer extra.Close()
-	expectClosed(t, extra)
-	for _, c := range idle {
-		c.Close()
-	}
-	waitMesh(t, "yuvalar boşalsın", func() bool { return len(a.hsSem) == 0 })
-	c, err := net.Dial("tcp", addr)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer c.Close()
-	c.Write(rawFrame(t, meshHello, 2, 1, 5000, time.Now(), key))
+	return c
+}
+
+func helloAccepted(t *testing.T, c net.Conn, frame []byte) {
+	t.Helper()
+	c.Write(frame)
 	c.SetReadDeadline(time.Now().Add(3 * time.Second))
 	if _, err := readMeshBody(c); err != nil {
 		t.Fatalf("geçerli hello kabul edilmedi: %v", err)
 	}
+}
+
+func TestMeshPendingHelloLimit(t *testing.T) {
+	keyHex, key := meshTestKey(t)
+	a := startTestMesh(t, 1, "127.0.0.1:0")
+	addr := meshAddr(a)
+	// Eş 2 yazılı IP ile bilinir; eş 3 adsız (IP'si ilk doğrulanmış hello ile öğrenilir).
+	a.SetPeers(true, []MeshPeer{{ID: 2, Key: keyHex, Addr: "127.0.0.1:1"}, {ID: 3, Key: keyHex}})
+
+	// Tek yabancı kaynak en çok meshMaxPendingPerIP yuva tutar.
+	var idle []net.Conn
+	for range meshMaxPendingPerIP {
+		idle = append(idle, dialFrom(t, "127.0.0.2", addr))
+	}
+	waitMesh(t, "kaynak sınırı dolsun", func() bool { return len(a.hsSem) == meshMaxPendingPerIP })
+	extra := dialFrom(t, "127.0.0.2", addr)
+	expectClosed(t, extra)
+	extra.Close()
+	// Başka yabancı kaynak etkilenmez; eş 3'ün hello'su geçer ve IP'si öğrenilir.
+	c3 := dialFrom(t, "127.0.0.3", addr)
+	defer c3.Close()
+	helloAccepted(t, c3, rawFrame(t, meshHello, 3, 1, 4000, time.Now(), key))
+
+	// Genel yuvalar çok sayıda yabancı kaynakla dolar.
+	for i := 0; len(idle) < meshMaxPendingHello; i++ {
+		idle = append(idle, dialFrom(t, fmt.Sprintf("127.0.1.%d", 10+i), addr))
+	}
+	waitMesh(t, "genel yuvalar dolsun", func() bool { return len(a.hsSem) == meshMaxPendingHello })
+	stranger := dialFrom(t, "127.0.2.1", addr)
+	expectClosed(t, stranger)
+	stranger.Close()
+
+	// Bilinen eşler (yazılı IP ve öğrenilmiş IP) ayrılmış paydan bağlanmaya devam eder.
+	c2 := dialFrom(t, "127.0.0.1", addr)
+	defer c2.Close()
+	helloAccepted(t, c2, rawFrame(t, meshHello, 2, 1, 5000, time.Now(), key))
+	c3b := dialFrom(t, "127.0.0.3", addr)
+	defer c3b.Close()
+	helloAccepted(t, c3b, rawFrame(t, meshHello, 3, 1, 4001, time.Now(), key))
+
+	for _, c := range idle {
+		c.Close()
+	}
+	waitMesh(t, "yuvalar boşalsın", func() bool {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		return len(a.hsSem) == 0 && len(a.hsReserved) == 0 && len(a.hsPerIP) == 0
+	})
 }

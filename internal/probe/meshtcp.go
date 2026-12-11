@@ -30,6 +30,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/netip"
 	"sort"
 	"sync"
 	"time"
@@ -51,6 +52,12 @@ const (
 	// meshMaxPendingHello doğrulanmamış (hello bekleyen) eşzamanlı bağlantı
 	// sınırı; aşan bağlantı hemen kapatılır (bağlantı seli ile bellek tüketimi olmasın).
 	meshMaxPendingHello = 32
+	// meshMaxPendingPerIP bilinmeyen tek kaynak IP'nin aynı anda tutabileceği
+	// doğrulanmamış bağlantı sayısı (tek kaynağın tüm yuvaları doldurmasın).
+	meshMaxPendingPerIP = 4
+	// meshReservedHello yalnız bilinen eş adreslerine ayrılmış ek yuva sayısı:
+	// genel yuvalar yabancı kaynaklarla dolsa da eşler bağlanabilsin.
+	meshReservedHello = 8
 )
 
 type meshFrameType uint8
@@ -221,6 +228,9 @@ type Mesh struct {
 	helloSeq      map[int64]uint64 // eşten kabul edilen son hello sırası (yeniden oynatma koruması)
 	sendSeq       map[int64]uint64 // eşe giden yönün son sıra no'su
 	hsSem         chan struct{}    // hello bekleyen bağlantı yuvaları
+	hsReserved    chan struct{}    // yalnız bilinen eş adreslerine ayrılmış yuvalar
+	hsPerIP       map[netip.Addr]int
+	knownIP       map[netip.Addr]int64 // eş adresinden (yazılı IP) ya da doğrulanmış hello'dan öğrenilen IP -> eş
 	ctx           context.Context
 	cancel        context.CancelFunc
 	ln            net.Listener
@@ -238,6 +248,10 @@ func NewMesh(cfg MeshConfig) *Mesh {
 		helloSeq: map[int64]uint64{},
 		sendSeq:  map[int64]uint64{},
 		hsSem:    make(chan struct{}, meshMaxPendingHello),
+
+		hsReserved: make(chan struct{}, meshReservedHello),
+		hsPerIP:    map[netip.Addr]int{},
+		knownIP:    map[netip.Addr]int64{},
 	}
 	if m.now == nil {
 		m.now = time.Now
@@ -378,6 +392,7 @@ func (m *Mesh) SetPeers(selfListening bool, peers []MeshPeer) {
 			delete(m.peers, id)
 		}
 	}
+	m.refreshKnownLocked()
 	m.mu.Unlock()
 	for _, p := range stop {
 		m.stopPeer(p)
@@ -546,6 +561,76 @@ func (m *Mesh) checkFrame(body, key []byte, peer int64, lastSeq uint64) (meshFra
 	return f, nil
 }
 
+// refreshKnownLocked bilinen eş IP kümesini günceller: eş adresi yazılı IP ise
+// o IP, öğrenilmiş IP'lerden yalnız hâlâ var olan eşlerinkiler kalır.
+// Ad çözümlemesi yapılmaz (kabul döngüsü DNS beklemesin); adla yazılmış eşin
+// IP'si ilk doğrulanmış hello ile öğrenilir.
+func (m *Mesh) refreshKnownLocked() {
+	for ip, id := range m.knownIP {
+		if m.peers[id] == nil || m.peers[id].key == nil {
+			delete(m.knownIP, ip)
+		}
+	}
+	for id, p := range m.peers {
+		if p.key == nil || p.peer.Addr == "" {
+			continue
+		}
+		host, _, err := net.SplitHostPort(p.peer.Addr)
+		if err != nil {
+			continue
+		}
+		if ip, err := netip.ParseAddr(host); err == nil {
+			m.knownIP[ip.Unmap()] = id
+		}
+	}
+}
+
+func remoteIP(conn net.Conn) netip.Addr {
+	if ap, err := netip.ParseAddrPort(conn.RemoteAddr().String()); err == nil {
+		return ap.Addr().Unmap()
+	}
+	return netip.Addr{}
+}
+
+// acquireHello bağlantıya doğrulanmamış yuva ayırır. Bilinen eş IP'si önce
+// ayrılmış yuvayı, sonra genel yuvayı dener; bilinmeyen IP yalnız genel yuvayı
+// ve en çok meshMaxPendingPerIP tane. Yuva yoksa nil döner.
+func (m *Mesh) acquireHello(ip netip.Addr) func() {
+	m.mu.Lock()
+	_, known := m.knownIP[ip]
+	if !known && m.hsPerIP[ip] >= meshMaxPendingPerIP {
+		m.mu.Unlock()
+		return nil
+	}
+	var sem chan struct{}
+	if known {
+		select {
+		case m.hsReserved <- struct{}{}:
+			sem = m.hsReserved
+		default:
+		}
+	}
+	if sem == nil {
+		select {
+		case m.hsSem <- struct{}{}:
+			sem = m.hsSem
+		default:
+			m.mu.Unlock()
+			return nil
+		}
+	}
+	m.hsPerIP[ip]++
+	m.mu.Unlock()
+	return func() {
+		m.mu.Lock()
+		if m.hsPerIP[ip]--; m.hsPerIP[ip] <= 0 {
+			delete(m.hsPerIP, ip)
+		}
+		m.mu.Unlock()
+		<-sem
+	}
+}
+
 func (m *Mesh) acceptLoop(ln net.Listener) {
 	defer m.wg.Done()
 	for {
@@ -562,23 +647,23 @@ func (m *Mesh) acceptLoop(ln net.Listener) {
 			}
 			continue
 		}
-		select {
-		case m.hsSem <- struct{}{}:
-		default:
+		ip := remoteIP(conn)
+		rel := m.acquireHello(ip)
+		if rel == nil {
 			m.logf("mesh: çok sayıda doğrulanmamış bağlantı, %s kapatıldı", conn.RemoteAddr())
 			conn.Close()
 			continue
 		}
 		m.wg.Add(1)
-		go m.handshake(conn)
+		go m.handshake(conn, ip, rel)
 	}
 }
 
 // handshake gelen bağlantının ilk çerçevesini (hello) doğrular ve eş döngüsüne verir.
-func (m *Mesh) handshake(conn net.Conn) {
+func (m *Mesh) handshake(conn net.Conn, ip netip.Addr, rel func()) {
 	defer m.wg.Done()
 	var relOnce sync.Once
-	release := func() { relOnce.Do(func() { <-m.hsSem }) }
+	release := func() { relOnce.Do(rel) }
 	defer release()
 	stopAF := context.AfterFunc(m.ctx, func() { conn.Close() })
 	defer stopAF()
@@ -622,6 +707,9 @@ func (m *Mesh) handshake(conn net.Conn) {
 		return
 	}
 	m.helloSeq[f.From] = f.Seq
+	if ip.IsValid() {
+		m.knownIP[ip] = f.From
+	}
 	m.mu.Unlock()
 	conn.SetReadDeadline(time.Time{})
 	release() // doğrulandı; yuva eş döngüsünü beklerken tutulmaz
