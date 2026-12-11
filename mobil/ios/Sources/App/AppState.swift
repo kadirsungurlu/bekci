@@ -15,6 +15,9 @@ struct Account: Codable, Equatable {
     var demo: Bool
     /// Cihaz erişim düzeyi (watch | respond | manage); eski panelde ve eski kayıtta nil.
     var access: String? = nil
+    /// Panel kimliği (/api/mobile/info panel_id). Bildirim eylemi yalnız yükteki panel_id bununla
+    /// eşleşirse işlenir (GUV3-O2); eski kayıtta nil, ilk yenilemede doldurulur.
+    var panelId: String? = nil
 
     /// Belirteç Keychain'de, hesap adı panel adresi.
     var keychainKey: String { address }
@@ -22,6 +25,13 @@ struct Account: Codable, Equatable {
     var canAct: Bool { !readOnly && role != "viewer" }
     /// Yönetim düzeyi: izleyici ekleme/düzenleme gibi yapılandırma değişiklikleri.
     var canManage: Bool { canAct && access == "manage" }
+
+    /// Bildirim yükü bu hesabın paneline mi ait? İki taraf da dolu ve eşit olmalı;
+    /// bilinmiyorsa eylem (onayla/ertele/olay aç) yapılmaz, yalnız uygulama açılır.
+    static func pushMatches(payloadPanel: String?, accountPanel: String?) -> Bool {
+        guard let p = payloadPanel, !p.isEmpty, let a = accountPanel, !a.isEmpty else { return false }
+        return p == a
+    }
 }
 
 @MainActor
@@ -163,7 +173,7 @@ final class AppState {
         let acc = Account(address: address.absoluteString, panelName: name, username: result.user.username,
                           role: result.role, readOnly: result.readOnly, deviceId: result.device.id,
                           deviceName: result.device.name, panelVersion: result.version, demo: false,
-                          access: result.access)
+                          access: result.access, panelId: info.panelId.isEmpty ? nil : info.panelId)
         Keychain.set(result.token, for: acc.keychainKey)
         UserDefaults.standard.set(true, forKey: "BekciKeychainShared")
         SharedStore.account = SharedStore.Account(address: acc.address, demo: false)
@@ -255,8 +265,16 @@ final class AppState {
             WidgetCenter.shared.reloadAllTimelines()
             loadFailed = false
             // Özellikler oturumda bir kez sorulur; eski panel bilmiyorsa boş sayılır.
-            if features == nil {
-                features = (try? await api.panelInfo())?.features ?? PanelInfo.Features()
+            // Eski hesapta panel kimliği yoksa aynı istekle doldurulur (GUV3-O2).
+            let needPanelId = account.map { !$0.demo && ($0.panelId ?? "").isEmpty } ?? false
+            if features == nil || needPanelId {
+                let info = try? await api.panelInfo()
+                if features == nil { features = info?.features ?? PanelInfo.Features() }
+                if needPanelId, let id = info?.panelId, !id.isEmpty, var acc = account {
+                    acc.panelId = id
+                    persist(acc)
+                    account = acc
+                }
             }
             // Canlı Etkinlik (545): açık olaylarla eşitle, belirteçleri panele gönder.
             if account?.demo != true {

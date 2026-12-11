@@ -165,3 +165,20 @@ final class ConfirmSigTests: XCTestCase {
         XCTAssertEqual(info.features?.confirmSig, true)
     }
 }
+
+/// GUV3-O2: bildirim eylemi yalnız aynı panelin yükünde işlenir.
+final class PushPanelTests: XCTestCase {
+    func testPushMatches() {
+        XCTAssertTrue(Account.pushMatches(payloadPanel: "p1", accountPanel: "p1"))
+        XCTAssertFalse(Account.pushMatches(payloadPanel: "p2", accountPanel: "p1"))
+        XCTAssertFalse(Account.pushMatches(payloadPanel: nil, accountPanel: "p1"))
+        XCTAssertFalse(Account.pushMatches(payloadPanel: "p1", accountPanel: nil))
+        XCTAssertFalse(Account.pushMatches(payloadPanel: "", accountPanel: ""))
+    }
+
+    func testOldAccountDecodes() throws {
+        let old = #"{"address":"https://a","panelName":"a","username":"u","role":"admin","readOnly":false,"deviceId":1,"deviceName":"i","panelVersion":"1","demo":false}"#
+        let acc = try JSONDecoder().decode(Account.self, from: Data(old.utf8))
+        XCTAssertNil(acc.panelId)
+    }
+}

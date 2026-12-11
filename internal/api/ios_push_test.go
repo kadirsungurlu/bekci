@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -74,7 +75,7 @@ type iosTestPayload struct {
 func TestIOSPushRelay(t *testing.T) {
 	t.Setenv("APNS_KEY_FILE", "")
 	t.Setenv("RELAY_URL", "")
-	admin := setupAdmin(t)
+	admin, srv := setupAdminSrv(t)
 	tok := mobileTokenFor(t, admin, "en-US")
 	tok2 := mobileTokenFor(t, admin, "tr")
 
@@ -87,6 +88,11 @@ func TestIOSPushRelay(t *testing.T) {
 	admin.mustDo("GET", "/api/mobile/info", nil, &info, 200)
 	if info.Features["push"] || info.PushMode != "" {
 		t.Fatalf("yapılandırılmamış panel push açık diyor: %+v", info)
+	}
+	// GUV3-O2: info panel_id ilk istekte de dolu ve bildirim yüküyle aynı kaynaktan.
+	firstPanel := info.PanelID
+	if firstPanel == "" || firstPanel != srv.iosPanelID(context.Background()) {
+		t.Fatalf("info panel_id bildirimdekinden farklı: %q", firstPanel)
 	}
 	if st, _ := admin.mobile("POST", "/api/mobile/push/test", tok, nil); st != http.StatusConflict {
 		t.Fatalf("kayıtsız cihaz testi: %d", st)

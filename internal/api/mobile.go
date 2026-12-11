@@ -64,10 +64,9 @@ func (s *Server) mobileInfo(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusTooManyRequests, "Çok fazla istek; biraz sonra tekrar deneyin")
 		return
 	}
-	panelID := ""
-	if a, err := s.store.LisansOku(r.Context()); err == nil {
-		panelID = a.PanelID
-	}
+	// Bildirim yükündeki panel_id ile aynı kaynak (iosPanelID): uygulama eylemi
+	// yalnız bu kimlik eşleşirse işler (GUV3-O2).
+	panelID := s.iosPanelID(r.Context())
 	oidc := s.oidcPublic(r.Context())
 	pushMode := s.iosPushMode(r.Context())
 	oidcStart, oidcName := "", ""

@@ -69,12 +69,16 @@ final class PushManager: NSObject, UNUserNotificationCenterDelegate {
         let info = response.notification.request.content.userInfo
         let incident = (info["incident_id"] as? NSNumber)?.intValue ?? (info["incident_id"] as? Int)
         let action = response.actionIdentifier
-        await PushManager.shared.handle(action: action, incidentId: incident)
+        let panel = info["panel_id"] as? String
+        await PushManager.shared.handle(action: action, incidentId: incident, panelId: panel)
     }
 
-    private func handle(action: String, incidentId: Int?) async {
+    private func handle(action: String, incidentId: Int?, panelId: String?) async {
         let state = AppState.shared
         await state.bootstrap() // arka planda başlatıldıysa oturumu yükler
+        // Başka panelin (ya da kimliği bilinmeyen) bildirimi bu hesabın olayına dokunmaz:
+        // aynı numaralı olay başka panelde başka şeydir (GUV3-O2). Yalnız uygulama açılır.
+        guard Account.pushMatches(payloadPanel: panelId, accountPanel: state.account?.panelId) else { return }
         switch action {
         case Self.ackAction:
             if let id = incidentId { _ = await state.ack(id) }
