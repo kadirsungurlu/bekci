@@ -391,8 +391,10 @@ func kindNoun(kind string) string {
 // noktasına docker_command, sunucuya host'u gören docker_agent, systemd ve
 // windows komutları (servers.go) verilir.
 func (s *Server) probeSetup(r *http.Request, p store.Probe, token string, monitors int) map[string]any {
-	server := s.BaseURL
-	if server == "" {
+	// Adres e-posta bağlantılarıyla aynı kaynaktan (BASE_URL ya da yönetici
+	// oturumunda görülmüş adres); ikisi de yoksa isteğin kendi adresi.
+	server, ok := s.mailBase(r)
+	if !ok {
 		scheme := "http"
 		if isHTTPS(r) {
 			scheme = "https"

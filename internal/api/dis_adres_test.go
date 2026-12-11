@@ -108,3 +108,32 @@ func TestForgotPasswordLinkBase(t *testing.T) {
 		t.Fatalf("BASE_URL kullanılmalı: %s", text)
 	}
 }
+
+// Kurulum komutundaki panel adresi e-posta bağlantılarıyla aynı kaynaktan:
+// API anahtarıyla yabancı Host gönderen istek komuta kendi adresini koyamaz.
+func TestProbeSetupServerBase(t *testing.T) {
+	e := newEnv(t)
+	e.mustDo("POST", "/api/auth/setup", map[string]string{"username": "kadir", "password": "cok-gizli-sifre"}, nil, 200)
+	e.mustDo("GET", "/api/monitors", nil, nil, 200) // yönetici oturumu adresi öğretir
+	ck := e.newKey("otomasyon", "admin", 0)
+	b, _ := json.Marshal(map[string]any{"name": "Frankfurt"})
+	req, _ := http.NewRequest("POST", e.srv.URL+"/api/probes", bytes.NewReader(b))
+	req.Host = "saldirgan.example"
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+ck.Secret)
+	resp, err := (&http.Client{}).Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var cp struct {
+		ServerURL     string `json:"server_url"`
+		DockerCommand string `json:"docker_command"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&cp); err != nil || resp.StatusCode != 201 {
+		t.Fatalf("probe: %d %v", resp.StatusCode, err)
+	}
+	if cp.ServerURL != e.srv.URL || strings.Contains(cp.DockerCommand, "saldirgan") {
+		t.Fatalf("kurulum adresi %q, komut %q", cp.ServerURL, cp.DockerCommand)
+	}
+}
