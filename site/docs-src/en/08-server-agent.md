@@ -44,6 +44,7 @@ The command:
 - Creates `/etc/uptime-agent.env` readable only by root (mode 600) and writes the token into it. The token never appears on any command line (in `ps` output).
 - Starts a container named `uptime-agent`. The container sees the server's disks and `/proc`, `/sys` information **read-only**, all Linux capabilities are dropped (only `SYS_CHROOT` is kept for the Security tab, see [Docker agent](#security-docker)) and memory is limited to 256 MB.
 - Downloads the program once, verifies it against the **SHA-256** digest in the command and keeps it in the `uptime-agent-bin` volume.
+- Does **not** mount the Docker socket by default. If you want the container list and per-container CPU/memory charts, tick **Also monitor Docker containers** in the setup window; the command then adds `-v /var/run/docker.sock:/var/run/docker.sock:ro` (see [Docker socket](#docker-socket)).
 
 > [!CHECK]
 > `docker logs uptime-agent` should show these lines:
@@ -311,6 +312,24 @@ Limitations:
 - Reading nftables and iptables rules requires `NET_ADMIN`, which the container does not have. On a server using firewalld or ufw the state (on/off) still arrives, the rule count does not. If neither is present the card says "no NET_ADMIN capability"; add `--cap-add NET_ADMIN` to the container if you want to see the rules.
 - SUSE (zypper) and yum (CentOS 7) may not be able to query updates because they cannot write their lock file on a read-only root; the card then shows a "last query failed" note. Install the agent with the **Direct (systemd)** method on these systems.
 
+### Docker socket {#docker-socket}
+
+> [!WARNING] `:ro` does not protect the socket
+> Mounting `docker.sock` read-only only makes the file itself read-only; the Docker API behind it can still be written to. Any process that can open the socket can start a new privileged container and gain **full root on the host**. Mount the socket only if you really need the container inventory.
+
+For a stricter setup, give the agent a proxy that only allows read endpoints instead of the socket itself. Example ([docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy)): the proxy exposes only the container list and stats, `POST` requests are refused.
+
+```bash
+docker run -d --name docker-read --restart unless-stopped \
+  -p 127.0.0.1:2375:2375 -e CONTAINERS=1 -e POST=0 \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  tecnativa/docker-socket-proxy
+echo 'DOCKER_HOST=tcp://127.0.0.1:2375' >> /etc/uptime-agent.env
+docker restart uptime-agent
+```
+
+In that case install the agent with the box **unticked** (no socket). The proxy listens only on `127.0.0.1`; the agent reaches it because it runs with `--network host`. For a direct (systemd) install, add the same `DOCKER_HOST` line to `/etc/uptime-agent.env` and run `systemctl restart uptime-agent`.
+
 ### Provider firewall {#security-provider}
 
 The agent only sees the server's own firewall: it counts as **On** if there is a blocking rule or a default "drop/reject" policy in the incoming (INPUT) direction. Docker's own chains are not counted. A cloud provider's security group or network firewall (Hetzner Cloud Firewall, AWS Security Group etc.) is not visible from inside the server; if you filter traffic there, the card may say "Incoming traffic is not filtered". That is why the **Firewall off** rule is off by default; turn it on only for servers that use a firewall on the server itself. On Windows the decision follows the network profile the server is connected to; the local setting is read rather than settings that come from group policy.
@@ -428,6 +447,6 @@ Logs: on Docker `docker logs uptime-agent` (for a check location `uptime-probe`)
 | “The agent can’t read host metrics” in the panel | The agent runs in Docker without the server's `/proc` and `/sys` mounts. Use the command from the panel exactly as given, in full. |
 | `PROBE_SERVER https olmalı; şifrelenmemiş http için PROBE_ALLOW_INSECURE=1 gerekir` — “PROBE_SERVER must be https; unencrypted http needs PROBE_ALLOW_INSECURE=1” | The panel is at an `http://` address. Put the panel behind HTTPS or add `PROBE_ALLOW_INSECURE=1` to the settings file. |
 | `ana sunucuya ulaşılamıyor, tekrar denenecek` — “can't reach the main server, will retry” | The agent can't reach the panel's address. Check `BASE_URL`, DNS and outgoing connections from the agent's server (e.g. `curl -sI https://bekci.example.com/healthz`). |
-| “Docker wasn’t found or the agent can’t access the Docker socket” in the panel | Container data isn't collected; that's normal if there's no Docker. If there is, make sure the `/var/run/docker.sock` mount from the command is in place. |
+| “Docker wasn’t found or the agent can’t access the Docker socket” in the panel | Container data isn't collected; that's normal if there's no Docker. If there is, reinstall the agent with **Also monitor Docker containers** ticked or give it a read-only proxy (see [Docker socket](#docker-socket)). |
 | “Check location unreachable” in an incident or notification | No results arrive from that location (agent stopped, network down). The location is left out of the outage rule; a location whose last result was “down” keeps counting as down until that result goes stale (an agent restart doesn't close and reopen the incident). Check the agent and its access to the panel. |
 | “… server unreachable” notification, “Server unreachable” in the incident list | No data from the server agent for 3 minutes (offline alert). Check that the agent container/service is running and can reach the panel; once data arrives, a “… sending data again” notification is sent and the incident closes. |

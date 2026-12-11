@@ -44,6 +44,7 @@ Komut şunları yapar:
 - `/etc/uptime-agent.env` dosyasını yalnızca root'un okuyabileceği izinle (600) oluşturur ve token'ı buraya yazar. Token hiçbir komut satırında (`ps` çıktısında) görünmez.
 - `uptime-agent` adlı bir konteyner başlatır. Konteyner sunucunun disklerini ve `/proc`, `/sys` bilgilerini **salt okunur** görür, Linux yetkilerinin tamamı düşürülmüştür (yalnız güvenlik sekmesi için `SYS_CHROOT` kalır, bkz. [Docker ajanı](#guvenlik-docker)), bellek 256 MB ile sınırlıdır.
 - Programı bir kez indirir, komuttaki **SHA-256** özetiyle doğrular ve `uptime-agent-bin` biriminde saklar.
+- Docker soketini varsayılan olarak **bağlamaz**. Konteyner listesi ve konteyner CPU/bellek grafikleri isteniyorsa kurulum penceresinde **Docker kapsayıcılarını da izle** kutusunu işaretleyin; komuta `-v /var/run/docker.sock:/var/run/docker.sock:ro` eklenir (bkz. [Docker soketi](#docker-soketi)).
 
 > [!CHECK]
 > `docker logs uptime-agent` çıktısında şu satırları görmelisiniz:
@@ -311,6 +312,24 @@ Kısıtlar:
 - nftables ve iptables kurallarını okumak `NET_ADMIN` ister; konteynerde bu yetki yoktur. firewalld ya da ufw kullanan sunucuda durum (açık/kapalı) yine gelir, kural sayısı gelmez. İkisi de yoksa kart "NET_ADMIN yetkisi yok" der; kuralları görmek isterseniz konteynere `--cap-add NET_ADMIN` ekleyebilirsiniz.
 - SUSE (zypper) ve yum (CentOS 7) salt okunur kökte kilit dosyası yazamadığı için güncellemeler sorgulanamayabilir; bu durumda kart "son sorgu başarısız" notunu gösterir. Bu sistemlerde ajanı **Doğrudan (systemd)** yöntemiyle kurun.
 
+### Docker soketi {#docker-soketi}
+
+> [!WARNING] `:ro` soketi korumaz
+> `docker.sock` salt okunur bağlansa da yalnız dosyanın kendisi salt okunurdur; soket üzerinden Docker API'sine yazılabilir. Soketi açabilen süreç yeni bir ayrıcalıklı konteyner başlatarak ana makinede **tam root yetkisi** alabilir. Soketi yalnız konteyner envanteri gerçekten gerekiyorsa bağlayın.
+
+Daha sıkı kurulum için soketi doğrudan değil, yalnız okuma uçlarına izin veren bir vekil üzerinden verin. Örnek ([docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy)): vekil yalnız konteyner listesini ve istatistiklerini açar, `POST` istekleri kapalıdır.
+
+```bash
+docker run -d --name docker-okuma --restart unless-stopped \
+  -p 127.0.0.1:2375:2375 -e CONTAINERS=1 -e POST=0 \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  tecnativa/docker-socket-proxy
+echo 'DOCKER_HOST=tcp://127.0.0.1:2375' >> /etc/uptime-agent.env
+docker restart uptime-agent
+```
+
+Bu durumda ajanı kutu **işaretsiz** (soketsiz) komutla kurun. Vekil yalnız `127.0.0.1` üzerinde dinler; ajan `--network host` ile çalıştığı için ona ulaşır. Doğrudan (systemd) kurulumda aynı `DOCKER_HOST` satırı `/etc/uptime-agent.env` dosyasına eklenip `systemctl restart uptime-agent` çalıştırılır.
+
 ### Sağlayıcı güvenlik duvarı {#guvenlik-saglayici}
 
 Ajan yalnız sunucunun kendi güvenlik duvarını görür: gelen yönde (INPUT) engelleyen bir kural ya da varsayılan "drop/reject" politikası varsa **Açık** sayılır. Docker'ın kendi zincirleri sayılmaz. Bulut sağlayıcısının güvenlik grubu ya da ağ güvenlik duvarı (Hetzner Cloud Firewall, AWS Security Group vb.) sunucunun içinden görünmez; trafiği orada süzüyorsanız kart "Gelen trafik süzülmüyor" diyebilir. Bu nedenle **Güvenlik duvarı kapalı** kuralı varsayılan olarak kapalıdır; yalnız sunucu içi güvenlik duvarı kullandığınız sunucularda açın. Windows'ta karar sunucunun bağlı olduğu ağ profiline göre verilir; grup ilkesiyle gelen ayarlar yerine yerel ayar okunur.
@@ -428,6 +447,6 @@ Günlükler: Docker'da `docker logs uptime-agent` (kontrol noktası için `uptim
 | Panelde “Ajan host metriklerini okuyamıyor” | Ajan Docker'da, sunucunun `/proc` ve `/sys` bağlamaları olmadan çalışıyor. Komutu panelden olduğu gibi, eksiksiz kullanın. |
 | `PROBE_SERVER https olmalı; şifrelenmemiş http için PROBE_ALLOW_INSECURE=1 gerekir` | Panel `http://` adresinde. Paneli HTTPS arkasına alın ya da ayar dosyasına `PROBE_ALLOW_INSECURE=1` ekleyin. |
 | `ana sunucuya ulaşılamıyor, tekrar denenecek` | Ajan panelin adresine erişemiyor. `BASE_URL`'i, DNS'i ve ajanın sunucusundan dışarı çıkan bağlantıları kontrol edin (ör. `curl -sI https://bekci.ornek.com/healthz`). |
-| Panelde “Docker bulunamadı veya ajan Docker soketine erişemiyor” | Konteyner bilgisi toplanmaz; Docker yoksa bu normaldir. Docker varsa komuttaki `/var/run/docker.sock` bağlamasının yerinde olduğundan emin olun. |
+| Panelde “Docker bulunamadı veya ajan Docker soketine erişemiyor” | Konteyner bilgisi toplanmaz; Docker yoksa bu normaldir. Docker varsa ajanı **Docker kapsayıcılarını da izle** işaretli komutla yeniden kurun ya da salt okunur vekil verin (bkz. [Docker soketi](#docker-soketi)). |
 | Olayda ya da bildirimde “Kontrol noktasına ulaşılamıyor” | O konumdan sonuç gelmiyor (ajan durdu, ağ kesildi). Konum kesinti hesabına katılmaz; son sonucu “çalışmıyor” olan konum, sonuç eskiyene kadar kesinti saymaya devam eder (ajanın yeniden başlaması olayı kapatıp açmaz). Ajanı ve panele erişimini kontrol edin. |
 | Bildirimde “… sunucuya ulaşılamıyor”, olay listesinde “Sunucuya ulaşılamıyor” | Sunucu ajanından 3 dakikadır veri gelmiyor (çevrimdışı uyarısı). Ajan konteynerinin/hizmetinin çalıştığını ve panele bağlanabildiğini kontrol edin; veri gelince “… tekrar veri gönderiyor” bildirimi gider ve olay kapanır. |

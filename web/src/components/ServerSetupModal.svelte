@@ -27,6 +27,8 @@
   let busy = $state(false);
   let setup = $state.raw<ProbeSetup | null>(null);
   let tab = $state<'docker' | 'systemd' | 'windows'>('docker');
+  // Docker soketi yalnız kapsayıcı envanteri istenirse bağlanır (soket = ana makinede tam yetki).
+  let withSock = $state(false);
   // Bağlantı: komut gösterildiği andaki son örnek/son görülme; bunlar ilerleyince yeni ajan bağlanmıştır.
   let base = { metrics: 0, seen: 0 };
   let view = $state.raw<ServerView | null>(null);
@@ -105,7 +107,9 @@
     return () => clearInterval(t);
   });
 
-  const dockerCmd = $derived(setup ? setup.docker_agent || setup.docker_command : '');
+  const dockerCmd = $derived(
+    setup ? (withSock && setup.docker_agent_sock ? setup.docker_agent_sock : setup.docker_agent || setup.docker_command) : '',
+  );
   const systemdCmd = $derived(setup?.systemd ?? '');
   const windowsCmd = $derived(setup?.windows ?? '');
   const cmd = $derived(
@@ -168,6 +172,15 @@
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <pre tabindex="0" aria-label={t('servers.setup.command')}>{#each cmd.split('\n') as line, i (i)}<span class="ln">{line || ' '}</span>{/each}</pre>
       </div>
+      {#if tab === 'docker' && setup.docker_agent_sock}
+        <label class="check sock">
+          <input type="checkbox" bind:checked={withSock} />
+          <span>
+            <b>{t('servers.setup.sockOpt')}</b>
+            <span class="help">{t('servers.setup.sockWarn')}</span>
+          </span>
+        </label>
+      {/if}
       {#if tab !== 'windows'}
         <p class="help nomargin">
           {@render rich('servers.setup.rootHint', { sudo: "sudo sh <<'UPTIME_KURULUM'" }, { root: 'root' })}
@@ -186,7 +199,7 @@
                 { ro: t('servers.setup.docker.readOnly') },
               )}
             </li>
-            <li>{@render rich('servers.setup.docker.sock', { a: 'docker.sock:ro' }, {})}</li>
+            {#if withSock}<li>{@render rich('servers.setup.docker.sock', { a: 'docker.sock:ro' }, {})}</li>{/if}
             <li>{@render rich('servers.setup.docker.caps', { a: '--cap-drop ALL --cap-add SYS_CHROOT', b: '--security-opt no-new-privileges', c: '--memory' }, {})}</li>
             <li>{@render rich('servers.setup.docker.token', { file: '/etc/uptime-agent.env' }, {})}</li>
             <li>
@@ -330,6 +343,13 @@
     padding-left: 2ch;
     text-indent: -2ch;
     overflow-wrap: anywhere;
+  }
+  .check.sock {
+    align-items: flex-start;
+  }
+  .check.sock > span {
+    display: grid;
+    gap: 2px;
   }
   .explain {
     font-size: 0.85rem;

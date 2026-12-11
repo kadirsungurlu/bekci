@@ -415,6 +415,7 @@ func (s *Server) probeSetup(r *http.Request, p store.Probe, token string, monito
 		dockerAgent, systemd, windows := s.serverSetupCommands(server, token)
 		out["docker_agent"], out["systemd"], out["windows"] =
 			localizeScript(lang, dockerAgent), localizeScript(lang, systemd), localizeScript(lang, windows)
+		out["docker_agent_sock"] = localizeScript(lang, s.serverDockerCommand(server, token, true))
 		return out
 	}
 	amd, arm := s.linuxSHAs()

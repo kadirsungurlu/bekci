@@ -204,6 +204,21 @@ func TestInstallCommandsInsecure(t *testing.T) {
 	}
 }
 
+// Docker soketi yalnız istenirse bağlanır (rapor 2/3 O3): varsayılan komut
+// soketsiz, isteğe bağlı komut farkı yalnız soket bağlaması.
+func TestServerDockerSockOptional(t *testing.T) {
+	s := installCmdServer(t, "")
+	d, _, _ := s.serverSetupCommands("https://uptime.example.com", testInstallToken)
+	if strings.Contains(d, "docker.sock") {
+		t.Fatalf("varsayılan komut soketi bağlamamalı:\n%s", d)
+	}
+	ds := s.serverDockerCommand("https://uptime.example.com", testInstallToken, true)
+	const m = "-v /var/run/docker.sock:/var/run/docker.sock:ro "
+	if !strings.Contains(ds, m) || strings.Replace(ds, m, "", 1) != d {
+		t.Fatalf("soketli komut yalnız soket bağlamasıyla ayrılmalı:\n%s", ds)
+	}
+}
+
 // Program indirmesi IP başına dakikada binaryRatePerMin ile sınırlı.
 func TestProbeBinaryRateLimit(t *testing.T) {
 	var now atomic.Int64

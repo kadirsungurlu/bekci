@@ -532,11 +532,8 @@ func (s *Server) probeMetrics(w http.ResponseWriter, r *http.Request) {
 // argümanında görünmez, bkz. installcmd.go). Aynı komut tekrar çalıştırılınca
 // ajan güncellenir.
 func (s *Server) serverSetupCommands(server, token string) (dockerAgent, systemd, windows string) {
-	const hostFlags = "--network host --pid host -v /:/host:ro,rslave -v /var/run/docker.sock:/var/run/docker.sock:ro " +
-		"-e HOST_PROC=/host/proc -e HOST_SYS=/host/sys -e HOST_ETC=/host/etc -e HOST_ROOT=/host -e ADDR=- "
+	dockerAgent = s.serverDockerCommand(server, token, false)
 	amd, arm := s.linuxSHAs()
-	dockerAgent = dockerInstallCommand(agentEnvPath, installEnvLines(server, token),
-		"docker run -d --name uptime-agent --restart unless-stopped "+serverHardenFlags+hostFlags, s.ProbeImage, "uptime-agent-bin", amd, arm)
 
 	// systemd: sunucunun mimarisine uygun program /usr/local/bin/uptime'a iner
 	// ve SHA-256 ile doğrulanır; yalnızca bu komut tekrar çalıştırıldığında
@@ -570,6 +567,21 @@ func (s *Server) serverSetupCommands(server, token string) (dockerAgent, systemd
 	// Windows komutu Windows programının kendi özetiyle doğrular (sunucunun
 	// Linux programının özeti değil).
 	return dockerAgent, systemd, windowsAgentCommand(server, token, s.agentBinarySHA256("windows", "amd64"))
+}
+
+// serverDockerCommand host'u gören Docker ajanı kurulum komutu. Docker soketi
+// yalnız sock true iken bağlanır (kapsayıcı envanteri istenirse): ":ro" soketi
+// korumaz, soketi okuyabilen süreç Docker API'siyle ana makinede tam yetki
+// alabilir (rapor 2/3 O3). Varsayılan komut soketsizdir.
+func (s *Server) serverDockerCommand(server, token string, sock bool) string {
+	hostFlags := "--network host --pid host -v /:/host:ro,rslave "
+	if sock {
+		hostFlags += "-v /var/run/docker.sock:/var/run/docker.sock:ro "
+	}
+	hostFlags += "-e HOST_PROC=/host/proc -e HOST_SYS=/host/sys -e HOST_ETC=/host/etc -e HOST_ROOT=/host -e ADDR=- "
+	amd, arm := s.linuxSHAs()
+	return dockerInstallCommand(agentEnvPath, installEnvLines(server, token),
+		"docker run -d --name uptime-agent --restart unless-stopped "+serverHardenFlags+hostFlags, s.ProbeImage, "uptime-agent-bin", amd, arm)
 }
 
 // windowsAgentCommand Yönetici PowerShell'de çalıştırılan tek satırlık kurulum

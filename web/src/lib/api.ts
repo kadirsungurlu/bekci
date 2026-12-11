@@ -432,6 +432,7 @@ export interface ProbeSetup {
   docker_command: string;
   /** Sunucu ajanı (host metrikleri) için Docker komutu; eski sunucularda yok. */
   docker_agent?: string;
+  docker_agent_sock?: string;
   /** Doğrudan kurulum (systemd) betiği; eski sunucularda yok. */
   systemd?: string;
   /** Windows hizmeti kurulumu (Yönetici PowerShell); eski sunucularda yok. */

@@ -686,12 +686,15 @@ export default {
     leadWindowsB: 'PowerShell’i “Yönetici olarak çalıştır”',
     leadSystemd: 'Docker kullanmayan sunucular için.',
     rootHint: 'Komutun tamamını {root} olarak yapıştırın (ya da ilk satırı {sudo} yapın).',
+    sockOpt: 'Docker kapsayıcılarını da izle (Docker soketi bağlanır)',
+    sockWarn:
+      'Soket salt okunur bağlansa da Docker API\'si ana makinede tam yetki verir. Yalnız kapsayıcı listesi gerekiyorsa açın; daha sıkı kurulum için belgedeki salt okunur soket vekiline bakın.',
     explain: 'Bu komut ne yapar?',
     docker: {
       host: '{a}, {b}: ağ trafiği ve yük konteynerin değil, sunucunun kendisinden ölçülür.',
       mount: '{a}: sunucunun diskleri ve {proc}, {sys} bilgileri {ro} bağlanır; hiçbir şey yazılmaz. Sonradan takılan diskler de görünür.',
       readOnly: 'salt okunur',
-      sock: '{a}: konteyner listesi ve CPU/RAM kullanımları Docker’dan okunur. Docker yoksa bu kısmı silebilirsiniz.',
+      sock: '{a}: konteyner listesi ve CPU/RAM kullanımları Docker’dan okunur. “:ro” soketi korumaz; bu bağlama ajana ana makinede tam yetki verir.',
       caps: '{a}, {b}, {c}: konteynerin yetkileri ve kaynakları kısıtlanır.',
       token: 'Token bu sunucuya özel anahtardır; komut onu {file} dosyasına yalnızca root’un okuyabileceği (600) izinle yazar. Kimseyle paylaşmayın.',
       bin: 'Program bir kez indirilip SHA-256 ile doğrulanır ve {vol} biriminde saklanır; {b} (sürüm sabit). Güncellemek için: {cmd}, sonra komutu tekrar çalıştırın.',

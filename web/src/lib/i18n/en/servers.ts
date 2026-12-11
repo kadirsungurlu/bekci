@@ -687,12 +687,15 @@ export default {
     leadWindowsB: 'PowerShell with “Run as administrator”',
     leadSystemd: 'For servers without Docker.',
     rootHint: 'Paste the whole command as {root} (or change the first line to {sudo}).',
+    sockOpt: 'Also monitor Docker containers (mounts the Docker socket)',
+    sockWarn:
+      'Even mounted read-only, the Docker API grants full control of the host. Enable it only if you need the container list; for a stricter setup see the read-only socket proxy in the docs.',
     explain: 'What does this command do?',
     docker: {
       host: '{a}, {b}: network traffic and load are measured on the host itself, not inside the container.',
       mount: '{a}: the host’s disks and {proc}, {sys} are mounted {ro}; nothing is written. Disks attached later show up too.',
       readOnly: 'read-only',
-      sock: '{a}: the container list and CPU/RAM usage are read from Docker. Without Docker you can remove this part.',
+      sock: '{a}: the container list and CPU/RAM usage are read from Docker. “:ro” does not protect the socket; this mount gives the agent full control of the host.',
       caps: '{a}, {b}, {c}: the container’s privileges and resources are restricted.',
       token: 'The token is a key for this server only; the command writes it to {file}, readable only by root (600). Don’t share it.',
       bin: 'The program is downloaded once, verified with SHA-256 and kept in the {vol} volume; {b} (the version is pinned). To update: {cmd}, then run the command again.',
