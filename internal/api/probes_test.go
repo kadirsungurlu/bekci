@@ -3,6 +3,8 @@ package api
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -15,6 +17,7 @@ import (
 	"time"
 
 	"github.com/kadirsungurlu/bekci/internal/store"
+	"github.com/kadirsungurlu/bekci/lisans"
 )
 
 type createdProbe struct {
@@ -602,6 +605,45 @@ func TestProbeBinaryPlatforms(t *testing.T) {
 	f.s.AgentDir = ""
 	if code, _, _ := f.anon().rawReq("GET", winURL, nil, nil); code != 404 {
 		t.Errorf("AgentDir boş: %d", code)
+	}
+}
+
+// Pro derlemesinde çalışan program (os.Executable) kimliksiz uçtan hiç
+// verilmez: kendi platform da yalnız AgentDir'den; dosya yoksa 404 ve kurulum
+// komutu özeti AgentDir dosyasının özetidir.
+func TestProbeBinaryProOnlyAgentDir(t *testing.T) {
+	eski := lisans.ProDerleme
+	lisans.ProDerleme = true
+	t.Cleanup(func() { lisans.ProDerleme = eski })
+	f := newFeatureEnv(t)
+	dir := t.TempDir()
+	f.s.AgentDir = dir
+	url := "/api/probe/binary?os=" + runtime.GOOS + "&arch=" + runtime.GOARCH
+	file := "uptime-" + runtime.GOOS + "-" + runtime.GOARCH
+	code, _, body := f.anon().rawReq("GET", url, nil, nil)
+	if code != 404 || !strings.Contains(string(body), "AGENT_DIR") || !strings.Contains(string(body), file) {
+		t.Errorf("Pro, dosya yokken: %d %s", code, body)
+	}
+	if code, _, _ := f.anon().rawReq("GET", "/api/probe/binary", nil, nil); code != 404 {
+		t.Errorf("Pro, parametresiz: %d", code)
+	}
+	if sum := f.s.agentBinarySHA256(runtime.GOOS, runtime.GOARCH); sum != "" {
+		t.Errorf("Pro, dosya yokken özet: %q", sum)
+	}
+	bin := []byte("ajan klasöründeki program")
+	if err := os.WriteFile(filepath.Join(dir, file), bin, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, _, body = f.anon().rawReq("GET", url, nil, nil)
+	if code != 200 || !bytes.Equal(body, bin) {
+		t.Errorf("Pro, AgentDir dosyası: %d %q", code, body)
+	}
+	if code, _, body := f.anon().rawReq("GET", "/api/probe/binary", nil, nil); code != 200 || !bytes.Equal(body, bin) {
+		t.Errorf("Pro, parametresiz AgentDir: %d %d bayt", code, len(body))
+	}
+	sum := sha256.Sum256(bin)
+	if got := f.s.agentBinarySHA256(runtime.GOOS, runtime.GOARCH); got != hex.EncodeToString(sum[:]) {
+		t.Errorf("Pro, kurulum özeti AgentDir dosyasından değil: %q", got)
 	}
 }
 

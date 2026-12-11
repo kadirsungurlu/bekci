@@ -11,6 +11,9 @@ import (
 	"strconv"
 	"sync"
 	"time"
+
+	"github.com/kadirsungurlu/bekci/kanca"
+	"github.com/kadirsungurlu/bekci/lisans"
 )
 
 // Ajan program dosyasının yolu ve SHA-256'sı. Kurulum komutu indirmeyi bu
@@ -21,8 +24,10 @@ import (
 // agentBinaryPath verilen platformun ajan programının bu sunucudaki yolu.
 // Sunucunun kendi platformu için çalışan program (os.Executable), diğerleri
 // için AgentDir'deki uptime-<os>-<arch>[.exe] dosyası. Yoksa "" döner.
+// Pro derlemesinde çalışan program hiç sunulmaz (kimliksiz uçtan panel
+// ikilisi dağıtılmasın): tüm platformlar yalnız AgentDir'den.
 func (s *Server) agentBinaryPath(goos, goarch string) string {
-	if goos == runtime.GOOS && goarch == runtime.GOARCH {
+	if goos == runtime.GOOS && goarch == runtime.GOARCH && !proBuild() {
 		exe, err := os.Executable()
 		if err != nil {
 			return ""
@@ -38,6 +43,9 @@ func (s *Server) agentBinaryPath(goos, goarch string) string {
 	}
 	return filepath.Join(s.AgentDir, file)
 }
+
+// proBuild bu ikili Pro modülüyle derlendiyse true.
+func proBuild() bool { return lisans.ProDerleme || kanca.ProDerlemeMi() }
 
 type shaEntry struct {
 	sum     string

@@ -447,7 +447,8 @@ func (s *Server) probeBinary(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Geçersiz platform (ör. os=windows&arch=amd64)")
 		return
 	}
-	name, own := "uptime", goos == runtime.GOOS && goarch == runtime.GOARCH
+	// Pro derlemesinde kendi platform da AgentDir'den (agentBinaryPath ile aynı kural).
+	name, own := "uptime", goos == runtime.GOOS && goarch == runtime.GOARCH && !proBuild()
 	file := "uptime-" + goos + "-" + goarch
 	if goos == "windows" {
 		name, file = "uptime.exe", file+".exe"
@@ -465,6 +466,11 @@ func (s *Server) probeBinary(w http.ResponseWriter, r *http.Request) {
 		path = filepath.Join(s.AgentDir, file)
 	}
 	f, err := os.Open(path)
+	if err != nil && !own && (path == "" || errors.Is(err, os.ErrNotExist)) && proBuild() && goos == runtime.GOOS && goarch == runtime.GOARCH {
+		writeError(w, http.StatusNotFound, fmt.Sprintf("Bu sunucuda %s/%s için ajan programı yok. Pro derlemesi ajanı yalnız AGENT_DIR "+
+			"klasöründen verir; programı oraya %s adıyla koyun.", goos, goarch, file))
+		return
+	}
 	if err != nil && !own && (path == "" || errors.Is(err, os.ErrNotExist)) {
 		writeError(w, http.StatusNotFound, fmt.Sprintf("Bu sunucuda %s/%s için ajan programı yok. Resmi Docker imajı Windows (amd64) "+
 			"programını içerir; kendiniz derlediyseniz programı AGENT_DIR klasörüne %s adıyla koyun.", goos, goarch, file))
