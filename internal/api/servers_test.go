@@ -502,3 +502,33 @@ func TestScopedMaintenanceDescriptionHidden(t *testing.T) {
 		t.Fatalf("müşteri kapsamında açıklama gizlenmeli: %+v %v", got, ok)
 	}
 }
+
+func TestMaintenanceEventVisibility(t *testing.T) {
+	ev := func(d map[string]any) []byte {
+		d["maintenance_id"] = 3
+		b, _ := json.Marshal(map[string]any{"type": "maintenance", "data": d})
+		return b
+	}
+	vis := visibility{ids: map[int64]bool{1: true}, servers: map[int64]bool{5: true}, scoped: true}
+	cases := []struct {
+		name string
+		msg  []byte
+		want bool
+	}{
+		{"başka müşterinin izleyicisi", ev(map[string]any{"monitor_ids": []int64{2}, "server_ids": []int64{6}}), false},
+		{"hedefsiz", ev(map[string]any{}), false},
+		{"kendi izleyicisi", ev(map[string]any{"monitor_ids": []int64{2, 1}}), true},
+		{"kendi sunucusu", ev(map[string]any{"server_ids": []int64{5}}), true},
+		{"tüm izleyiciler", ev(map[string]any{"all_monitors": true}), true},
+		{"tüm sunucular", ev(map[string]any{"all_servers": true}), true},
+	}
+	for _, c := range cases {
+		if got := eventVisible(c.msg, vis); got != c.want {
+			t.Errorf("%s: %v, beklenen %v", c.name, got, c.want)
+		}
+	}
+	got := string(trimEventIDs(ev(map[string]any{"monitor_ids": []int64{2, 1}, "server_ids": []int64{6}}), vis))
+	if got != `{"data":{"maintenance_id":3},"type":"maintenance"}` {
+		t.Fatalf("kısıtlıya yalnız kimlik gitmeli: %s", got)
+	}
+}

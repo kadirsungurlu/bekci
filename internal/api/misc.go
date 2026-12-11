@@ -517,7 +517,18 @@ func trimEventIDs(msg []byte, vis visibility) []byte {
 		Type string                     `json:"type"`
 		Data map[string]json.RawMessage `json:"data"`
 	}
-	if json.Unmarshal(msg, &ev) != nil || ev.Type != "incident" {
+	if json.Unmarshal(msg, &ev) != nil {
+		return msg
+	}
+	if ev.Type == "maintenance" {
+		// Kısıtlı kullanıcıya yalnız bakım kimliği gider (arayüz bunu kullanır).
+		out, err := json.Marshal(map[string]any{"type": ev.Type, "data": map[string]json.RawMessage{"maintenance_id": ev.Data["maintenance_id"]}})
+		if err != nil {
+			return msg
+		}
+		return out
+	}
+	if ev.Type != "incident" {
 		return msg
 	}
 	raw, ok := ev.Data["monitor_ids"]
@@ -556,15 +567,33 @@ func eventVisible(msg []byte, vis visibility) bool {
 			Kind       string  `json:"kind"`
 			ServerID   int64   `json:"server_id"`
 			MonitorIDs []int64 `json:"monitor_ids"`
+			// "maintenance" olayının hedefleri (maintenanceChanged)
+			AllMonitors bool    `json:"all_monitors"`
+			AllServers  bool    `json:"all_servers"`
+			ServerIDs   []int64 `json:"server_ids"`
 		} `json:"data"`
 	}
 	if json.Unmarshal(msg, &ev) != nil {
 		return false
 	}
-	// Bakım değişikliği olayı yalnızca bakım kimliği taşır (içerik yok); kısıtlı
-	// izleyicinin ekranı da "Bakımda" durumunu hemen yenileyebilsin.
+	// Bakım değişikliği: kısıtlı kullanıcıya yalnız gördüğü bir izleyiciye ya da
+	// sunucuya dokunan (ya da tümünü kapsayan) bakım gider; başka müşterinin
+	// bakımının varlığı ve kimliği sızmaz.
 	if ev.Type == "maintenance" {
-		return true
+		if ev.Data.AllMonitors || ev.Data.AllServers {
+			return true
+		}
+		for _, id := range ev.Data.MonitorIDs {
+			if vis.can(id) {
+				return true
+			}
+		}
+		for _, id := range ev.Data.ServerIDs {
+			if vis.canServer(id) {
+				return true
+			}
+		}
+		return false
 	}
 	// Olay güncellemesi yalnızca kimlik ve sahiplik taşır (publishIncident);
 	// görünürlük canSeeIncident ile aynı kural: elle olay herkese (müşteri

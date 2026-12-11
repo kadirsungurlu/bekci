@@ -37,3 +37,22 @@ func TestProKapi(t *testing.T) {
 		t.Fatalf("lisanslı POST geçmeli: %d", w.Code)
 	}
 }
+
+func TestProKapiOkumaDaKapali(t *testing.T) {
+	s := &Server{}
+	gecti := 0
+	h := s.proKapiTam("filo", true, func(w http.ResponseWriter, r *http.Request) { gecti++ })
+	for _, m := range []string{http.MethodGet, http.MethodHead, http.MethodPost} {
+		w := httptest.NewRecorder()
+		h(w, httptest.NewRequest(m, "/api/pro/x", nil))
+		if w.Code != http.StatusPaymentRequired || gecti != 0 {
+			t.Fatalf("lisanssız %s 402 olmalı: %d", m, w.Code)
+		}
+	}
+	s.SetProOzellik(func(ad string) bool { return ad == "filo" })
+	w := httptest.NewRecorder()
+	h(w, httptest.NewRequest(http.MethodGet, "/api/pro/x", nil))
+	if w.Code != http.StatusOK || gecti != 1 {
+		t.Fatalf("lisanslı GET geçmeli: %d", w.Code)
+	}
+}

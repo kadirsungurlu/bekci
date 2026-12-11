@@ -427,7 +427,7 @@ func (s *Server) mobileQuickMaintenance(w http.ResponseWriter, r *http.Request) 
 		s.dbError(w, err)
 		return
 	}
-	s.maintenanceChanged(r, m.ID)
+	s.maintenanceChanged(r, m.ID, m)
 	s.audit(r, store.User{}, "maintenance.create", "maintenance", m.ID, m.Title, m.Strategy+", "+strconv.Itoa(in.Minutes)+" dk")
 	s.subNotifyMaintenance(r.Context(), m)
 	s.respondMaintenance(w, r, m.ID, http.StatusCreated)

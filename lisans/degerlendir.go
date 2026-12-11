@@ -122,6 +122,16 @@ func Degerlendir(g Girdi) Durum {
 		if kurulum.IsZero() {
 			kurulum = g.Simdi
 		}
+		// Gelecekteki kurulum tarihi (veritabanında elle ileri alınmış) deneme
+		// süresini uzatmaz: tolerans dışındaysa deneme yok, içindeyse şimdi
+		// sayılır (kalan gün en çok DenemeSuresi).
+		if kurulum.After(g.Simdi.Add(SaatToleransi)) {
+			d.Neden = NedenDenemeBitti
+			return d
+		}
+		if kurulum.After(g.Simdi) {
+			kurulum = g.Simdi
+		}
 		d.DenemeBitis = kurulum.Add(DenemeSuresi)
 		if g.Simdi.Before(d.DenemeBitis) {
 			d.Etkin = true

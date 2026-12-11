@@ -171,15 +171,29 @@ func (s *Server) toMaintenance(w http.ResponseWriter, r *http.Request, in mainte
 
 // maintenanceChanged motorun ve sunucu takibinin bellekteki bakım dizinini
 // yeniler ve canlı akışa haber verir (arayüz listeyi ve "bakımda" rozetlerini
-// yeniden yükler). Olay monitöre bağlı olmadığından kısıtlı izleyicilere gitmez.
-func (s *Server) maintenanceChanged(r *http.Request, id int64) {
+// yeniden yükler). Yük, verilen bakım kayıtlarının (güncellemede eski ve yeni)
+// hedeflerini taşır: kısıtlı kullanıcıya yalnız gördüğü izleyici/sunucuya
+// dokunan bakım gider (eventVisible), hedef listeleri ona gönderilmeden atılır.
+func (s *Server) maintenanceChanged(r *http.Request, id int64, ms ...store.Maintenance) {
 	if err := s.engine.ReloadMaintenance(r.Context()); err != nil {
 		s.log.Error("bakım pencereleri yenilenemedi", "hata", err)
 	}
 	if err := s.servers.ReloadMaintenance(r.Context()); err != nil {
 		s.log.Error("sunucu bakım pencereleri yenilenemedi", "hata", err)
 	}
-	s.hub.Publish("maintenance", map[string]any{"maintenance_id": id})
+	allMon, allSrv := false, false
+	mons, srvs := []int64{}, []int64{}
+	for _, m := range ms {
+		allMon = allMon || m.AllMonitors
+		allSrv = allSrv || m.AllServers
+		mons = append(mons, m.MonitorIDs...)
+		srvs = append(srvs, m.ServerIDs...)
+	}
+	s.hub.Publish("maintenance", map[string]any{
+		"maintenance_id": id,
+		"all_monitors":   allMon, "monitor_ids": mons,
+		"all_servers": allSrv, "server_ids": srvs,
+	})
 }
 
 func (s *Server) respondMaintenance(w http.ResponseWriter, r *http.Request, id int64, status int) {
@@ -204,7 +218,7 @@ func (s *Server) createMaintenance(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
-	s.maintenanceChanged(r, m.ID)
+	s.maintenanceChanged(r, m.ID, m)
 	s.audit(r, store.User{}, "maintenance.create", "maintenance", m.ID, m.Title, m.Strategy)
 	s.subNotifyMaintenance(r.Context(), m)
 	s.respondMaintenance(w, r, m.ID, http.StatusCreated)
@@ -215,7 +229,8 @@ func (s *Server) updateMaintenance(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if _, err := s.store.GetMaintenance(r.Context(), id); err != nil {
+	old, err := s.store.GetMaintenance(r.Context(), id)
+	if err != nil {
 		s.dbError(w, err)
 		return
 	}
@@ -232,7 +247,7 @@ func (s *Server) updateMaintenance(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
-	s.maintenanceChanged(r, id)
+	s.maintenanceChanged(r, id, old, m)
 	s.audit(r, store.User{}, "maintenance.update", "maintenance", id, m.Title, m.Strategy)
 	s.respondMaintenance(w, r, id, http.StatusOK)
 }
@@ -251,7 +266,7 @@ func (s *Server) deleteMaintenance(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
-	s.maintenanceChanged(r, id)
+	s.maintenanceChanged(r, id, old)
 	s.audit(r, store.User{}, "maintenance.delete", "maintenance", id, old.Title, "")
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
@@ -270,7 +285,7 @@ func (s *Server) setMaintenanceActive(w http.ResponseWriter, r *http.Request, ac
 		s.dbError(w, err)
 		return
 	}
-	s.maintenanceChanged(r, id)
+	s.maintenanceChanged(r, id, old)
 	action := "maintenance.pause"
 	if active {
 		action = "maintenance.resume"
@@ -300,7 +315,7 @@ func (s *Server) endMaintenance(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
-	s.maintenanceChanged(r, id)
+	s.maintenanceChanged(r, id, old)
 	s.audit(r, store.User{}, "maintenance.end", "maintenance", id, old.Title, "")
 	s.respondMaintenance(w, r, id, http.StatusOK)
 }

@@ -40,8 +40,11 @@ type RotaTanim struct {
 	Erisim Erisim
 	// Ozellik doluysa lisansta bu özellik yokken yalnızca GET/HEAD geçer,
 	// değiştiren istekler 402 {"code":"pro_lisans"} alır.
-	Ozellik  string
-	Isleyici http.HandlerFunc
+	Ozellik string
+	// OkumaDaKapali: Ozellik lisansta yokken GET/HEAD de 402 alır (salt
+	// görünüm olan, saklanan Pro verisi olmayan uçlar; ör. filo güvenlik).
+	OkumaDaKapali bool
+	Isleyici      http.HandlerFunc
 }
 
 var rotalar []RotaTanim

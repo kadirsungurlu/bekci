@@ -226,3 +226,15 @@ func TestUyariEsikleri(t *testing.T) {
 		t.Fatalf("bitis_7 beklenirdi: %+v", d)
 	}
 }
+
+func TestDenemeGelecekKurulum(t *testing.T) {
+	t0 := time.Date(2026, 12, 11, 8, 0, 0, 0, time.UTC)
+	d := Degerlendir(Girdi{ProDerleme: true, Kurulum: t0.AddDate(3, 0, 0), Simdi: t0})
+	if d.Etkin || d.Neden != NedenDenemeBitti {
+		t.Fatalf("gelecekteki kurulumda deneme olmamalı: %+v", d)
+	}
+	d = Degerlendir(Girdi{ProDerleme: true, Kurulum: t0.Add(time.Minute), Simdi: t0})
+	if !d.Etkin || d.KalanGun == nil || *d.KalanGun > 30 {
+		t.Fatalf("küçük saat farkında deneme sürmeli, en çok 30 gün: %+v", d)
+	}
+}

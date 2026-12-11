@@ -12,7 +12,7 @@ func init() {
 		for _, r := range kanca.Rotalar() {
 			h := r.Isleyici
 			if r.Ozellik != "" {
-				h = s.proKapi(r.Ozellik, h)
+				h = s.proKapiTam(r.Ozellik, r.OkumaDaKapali, h)
 			}
 			switch r.Erisim {
 			case kanca.Genel:
@@ -40,8 +40,14 @@ func (s *Server) proAcik(ozellik string) bool {
 // proKapi lisansta özellik yoksa yalnızca okuma (GET/HEAD) geçer; değiştiren
 // istekler 402 code=pro_lisans alır.
 func (s *Server) proKapi(ozellik string, h http.HandlerFunc) http.HandlerFunc {
+	return s.proKapiTam(ozellik, false, h)
+}
+
+// proKapiTam okumaKapali ise lisansta özellik yokken GET/HEAD de 402 alır.
+func (s *Server) proKapiTam(ozellik string, okumaKapali bool, h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if s.proAcik(ozellik) || r.Method == http.MethodGet || r.Method == http.MethodHead {
+		okuma := r.Method == http.MethodGet || r.Method == http.MethodHead
+		if s.proAcik(ozellik) || (okuma && !okumaKapali) {
 			h(w, r)
 			return
 		}
