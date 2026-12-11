@@ -178,6 +178,11 @@ func publicTarget(t string) string {
 		u.User, u.RawQuery, u.Fragment, u.ForceQuery = nil, "", "", false
 		return u.String()
 	}
+	// Şemasız veritabanı hedefleri (sqlTarget: kullanıcı@makine:port/db) de
+	// kullanıcı adını genel sayfaya taşımasın (GUV-Ş5).
+	if i := strings.LastIndex(t, "@"); i > 0 && !strings.ContainsAny(t[:i], " /") {
+		return t[i+1:]
+	}
 	return t
 }
 
