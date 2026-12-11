@@ -57,7 +57,7 @@ func maskMonitorConfig(typ string, cfg json.RawMessage) json.RawMessage {
 // şifreyi açık ağda göndermeyi engeller. Değişiklik gerekiyorsa gizli alan
 // yeniden girilmelidir.
 var monitorSecretBound = map[string][]string{
-	"http":      {"basic_user", "proxy_user", "oauth_client_id", "oauth_scopes", "method", "body"},
+	"http":      {"basic_user", "proxy_user", "oauth_client_id", "oauth_scopes", "method", "body", "ignore_tls", "tls_ca", "max_redirects"},
 	"postgres":  {"username", "database", "query", "expected", "sslmode"},
 	"mysql":     {"username", "database", "query", "expected", "tls"},
 	"mssql":     {"username", "database", "query", "expected", "encrypt"},

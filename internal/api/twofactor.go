@@ -453,6 +453,5 @@ func (s *Server) finishTwoFactor(w http.ResponseWriter, r *http.Request, challen
 		writeError(w, http.StatusForbidden, "Hesabınız devre dışı bırakılmış; yöneticinize başvurun")
 		return u, "", false
 	}
-	s.limiter.success(ip)
 	return u, method, true
 }

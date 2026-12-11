@@ -348,10 +348,14 @@ func TestClientIPTrustedProxy(t *testing.T) {
 		t.Errorf("güvenilmeyen CF kenarı: %q, %q bekleniyordu", got, cfEdge)
 	}
 
-	// TRUSTED_PROXY boş: eski davranış — özel/loopback eş XFF'e güvenilir.
+	// TRUSTED_PROXY boş: yalnız loopback eşin XFF'ine güvenilir; özel ağdaki
+	// eş (rootless Docker, userland-proxy) adres uyduramaz.
 	var none []netip.Prefix
-	if got := clientIPUsing(newReq("192.168.1.5:1234", "203.0.113.7", ""), none); got != "203.0.113.7" {
-		t.Errorf("varsayılan özel eş: %q, 203.0.113.7 bekleniyordu", got)
+	if got := clientIPUsing(newReq("192.168.1.5:1234", "203.0.113.7", ""), none); got != "192.168.1.5" {
+		t.Errorf("varsayılan özel eş XFF'e güvenmemeli: %q", got)
+	}
+	if got := clientIPUsing(newReq("127.0.0.1:1234", "203.0.113.7", ""), none); got != "203.0.113.7" {
+		t.Errorf("varsayılan loopback eş: %q, 203.0.113.7 bekleniyordu", got)
 	}
 	// Boşken CF kenarından doğrudan gelen istekte CF-Connecting-IP'ye güvenilir.
 	if got := clientIPUsing(newReq(cfEdge+":1234", "", "198.51.100.9"), none); got != "198.51.100.9" {

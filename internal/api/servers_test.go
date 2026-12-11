@@ -467,6 +467,27 @@ func TestIncidentEventsVisibility(t *testing.T) {
 	}
 }
 
+func TestTrimEventIDs(t *testing.T) {
+	vis := visibility{ids: map[int64]bool{1: true}}
+	msg := []byte(`{"type":"incident","data":{"incident_id":9,"kind":"manual","monitor_ids":[7,1,8]}}`)
+	var got struct {
+		Data struct {
+			IncidentID int64   `json:"incident_id"`
+			MonitorIDs []int64 `json:"monitor_ids"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(trimEventIDs(msg, vis), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Data.IncidentID != 9 || len(got.Data.MonitorIDs) != 1 || got.Data.MonitorIDs[0] != 1 {
+		t.Fatalf("gizli izleyici kimlikleri süzülmedi: %+v", got.Data)
+	}
+	other := []byte(`{"type":"monitor","data":{"monitor_id":1}}`)
+	if string(trimEventIDs(other, vis)) != string(other) {
+		t.Fatal("başka olay değişmemeli")
+	}
+}
+
 func TestScopedMaintenanceDescriptionHidden(t *testing.T) {
 	m := store.Maintenance{Title: "Gece", Description: "Müşteri B DB taşıma", AllMonitors: true}
 	vis := visibility{ids: map[int64]bool{1: true}}

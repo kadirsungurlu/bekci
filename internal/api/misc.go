@@ -476,8 +476,11 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 				}
 			default:
 			}
-			if !vis.all && !eventVisible(msg, vis) {
-				continue
+			if !vis.all {
+				if !eventVisible(msg, vis) {
+					continue
+				}
+				msg = trimEventIDs(msg, vis)
 			}
 			if msg = viewerEvent(u, msg, groups); msg == nil {
 				continue
@@ -502,6 +505,42 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 
 // sseWriteTimeout canlı akışta tek bir yazmanın en uzun süresi.
 const sseWriteTimeout = 30 * time.Second
+
+// trimEventIDs elle olay yükündeki monitor_ids listesinden kısıtlı
+// kullanıcının göremediği izleyicileri çıkarır; olay görünür olsa da başka
+// izleyicilerin kimlikleri sızmaz. Diğer olaylar aynen döner.
+func trimEventIDs(msg []byte, vis visibility) []byte {
+	var ev struct {
+		Type string                     `json:"type"`
+		Data map[string]json.RawMessage `json:"data"`
+	}
+	if json.Unmarshal(msg, &ev) != nil || ev.Type != "incident" {
+		return msg
+	}
+	raw, ok := ev.Data["monitor_ids"]
+	if !ok {
+		return msg
+	}
+	var ids []int64
+	if json.Unmarshal(raw, &ids) != nil {
+		return msg
+	}
+	keep := make([]int64, 0, len(ids))
+	for _, id := range ids {
+		if vis.can(id) {
+			keep = append(keep, id)
+		}
+	}
+	if len(keep) == len(ids) {
+		return msg
+	}
+	ev.Data["monitor_ids"], _ = json.Marshal(keep)
+	out, err := json.Marshal(ev)
+	if err != nil {
+		return msg
+	}
+	return out
+}
 
 // eventVisible kısıtlı kullanıcı için olayın izinli bir monitöre ait olup
 // olmadığını söyler; monitöre bağlı olmayan olaylar gönderilmez.

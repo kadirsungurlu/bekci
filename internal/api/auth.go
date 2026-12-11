@@ -404,11 +404,6 @@ func (s *Server) passwordLogin(w http.ResponseWriter, r *http.Request, in creden
 		writeError(w, http.StatusUnauthorized, "Kullanıcı adı veya şifre hatalı")
 		return store.User{}, false
 	}
-	if !u.TwoFactorEnabled {
-		// 2FA açıksa IP sayacı ancak kod da doğrulanınca sıfırlanır; yoksa şifreyi
-		// bilen biri her seferinde yeniden giriş yaparak kod denemesi sınırını aşardı.
-		s.limiter.success(ip)
-	}
 	if u.Disabled {
 		// Şifre doğru ama hesap kapalı: bunu söylemek bilgi sızdırmaz (şifreyi bilen kişiye söyleniyor).
 		writeError(w, http.StatusForbidden, "Hesabınız devre dışı bırakılmış; yöneticinize başvurun")
@@ -520,7 +515,10 @@ func parseCIDRList(s string) []netip.Prefix {
 //  2. O adres bir Cloudflare sunucusuysa asıl istemci CF-Connecting-IP'dedir.
 //
 // TRUSTED_PROXY ayarlıysa yalnızca oradaki ağlar güvenilir; ayarlı değilse
-// (varsayılan) tüm özel/loopback adresler güvenilir sayılır.
+// (varsayılan) yalnız loopback eş güvenilir. Özel ağdaki vekil (Docker ağı,
+// Coolify/Traefik) TRUSTED_PROXY ile verilmelidir: rootless Docker/Podman ya
+// da userland-proxy kurulumlarında istemciler de özel adresle görünür ve
+// X-Forwarded-For ile adres uydurup IP başına sınırları aşabilirdi.
 func clientIP(r *http.Request) string {
 	return clientIPUsing(r, trustedProxies())
 }
@@ -541,7 +539,7 @@ func clientIPUsing(r *http.Request, trusted []netip.Prefix) string {
 	if proxyMode {
 		trust = inNets(peer, trusted)
 	} else {
-		trust = peer.IsPrivate() || peer.IsLoopback()
+		trust = peer.IsLoopback()
 	}
 	if trust {
 		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
@@ -643,10 +641,6 @@ func (l *loginLimiter) failKey(key string, limit int, now time.Time) {
 		}
 	}
 }
-
-// success başarılı girişte sadece o IP'nin sayacını sıfırlar; kullanıcı adı
-// sayacı dağıtık saldırıyı izlemeye devam eder.
-func (l *loginLimiter) success(ip string) { l.reset("ip:" + limitKey(ip)) }
 
 // reset anahtarın sayacını siler.
 func (l *loginLimiter) reset(key string) {

@@ -66,7 +66,7 @@ services:
       MAX_CONCURRENT_CHECKS: ${MAX_CONCURRENT_CHECKS:-50}
       # Panel ters vekil arkasında: gerçek ziyaretçi IP'si için vekilin adresi
       # (bu compose ağı; bkz. belgeler: Ortam değişkenleri).
-      TRUSTED_PROXY: ${TRUSTED_PROXY:-}
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
     volumes:
       - bekci-data:/data
       # Pro cihaza bağlı lisans için; yoksa da çalışır.

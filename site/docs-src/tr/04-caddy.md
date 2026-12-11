@@ -154,7 +154,7 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       MAX_CONCURRENT_CHECKS: ${MAX_CONCURRENT_CHECKS:-50}
       # Gerçek ziyaretçi IP'si için güvenilen vekil ağı (.env, bkz. Ortam değişkenleri).
-      TRUSTED_PROXY: ${TRUSTED_PROXY:-}
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
     volumes:
       - bekci-data:/data
       # Pro cihaza bağlı lisans için; yoksa da çalışır.

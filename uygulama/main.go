@@ -226,12 +226,10 @@ func run() error {
 	go apiServer.RunUpdateCheck(ctx)
 	apiServer.RunExtensions(ctx, dataDir)
 	if env("TRUSTED_PROXY", "") == "" {
-		// Varsayılan geriye dönük uyumlu kalır (Coolify/Traefik gibi aynı
-		// makinedeki vekiller özel ağdan bağlanır); yine de kurulumun farkında
-		// olması için açılışta bir kez uyarılır. Ters vekilsiz, doğrudan
-		// yayınlanan (-p 8080:8080) kurulumda Docker NAT yüzünden herkes özel
-		// adresten görünür ve X-Forwarded-For ile istemci adresi uydurulabilir.
-		log.Warn("TRUSTED_PROXY ayarlı değil: tüm özel ağ adreslerinden gelen X-Forwarded-For başlığına güveniliyor; " +
+		// Boşken yalnız loopback eşin X-Forwarded-For'una güvenilir; Docker
+		// ağındaki vekil (Coolify/Traefik/Caddy) ayarlanmazsa herkes vekilin
+		// adresiyle görünür ve IP başına sınırlar ortak işler.
+		log.Warn("TRUSTED_PROXY ayarlı değil: X-Forwarded-For yalnız yerel (loopback) bağlantılardan kabul ediliyor; " +
 			"ters vekilin bulunduğu Docker ağını TRUSTED_PROXY ile verin (ör. 172.18.0.0/16; ağı öğrenmek için: docker network inspect bekci_default -f '{{(index .IPAM.Config 0).Subnet}}'), vekilsiz kurulumda 127.0.0.1/32 verin")
 	}
 	apiServer.ProbeImage = env("PROBE_IMAGE", "")

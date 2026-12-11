@@ -110,6 +110,20 @@ func TestMonitorSecretBoundFields(t *testing.T) {
 	}
 	editor.mustDo("PUT", fmt.Sprintf("/api/monitors/%d", rm.ID), map[string]any{"name": "R2", "type": "redis", "interval": 86400,
 		"config": map[string]any{"host": "127.0.0.1", "port": 1, "password": "••••••", "key": "saglik"}}, nil, 200)
+
+	// HTTP: maskeli parolayla TLS denetimi kapatılamaz, CA ve yönlendirme
+	// sayısı değiştirilemez (kayıtlı kimlik bilgisi araya girene gitmesin).
+	var hm monitorView
+	hcfg := map[string]any{"url": "https://127.0.0.1:1/", "basic_user": "u", "basic_pass": "gizli", "max_redirects": 0}
+	admin.mustDo("POST", "/api/monitors", map[string]any{"name": "H", "type": "http", "interval": 86400, "config": hcfg}, &hm, 201)
+	for k, v := range map[string]any{"ignore_tls": true, "tls_ca": "-----BEGIN CERTIFICATE-----\nx\n-----END CERTIFICATE-----", "max_redirects": 5} {
+		c := map[string]any{"url": "https://127.0.0.1:1/", "basic_user": "u", "basic_pass": "••••••", "max_redirects": 0}
+		c[k] = v
+		var he map[string]any
+		if code := editor.do("PUT", fmt.Sprintf("/api/monitors/%d", hm.ID), map[string]any{"name": "H", "type": "http", "interval": 86400, "config": c}, &he); code != 400 {
+			t.Errorf("http %s değişince maskeli parola reddedilmeli: %d %v", k, code, he)
+		}
+	}
 }
 
 // sseStream canlı akışı açar; satırlar lines kanalına, akış kapanınca done kapanır.

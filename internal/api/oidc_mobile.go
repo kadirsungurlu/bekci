@@ -156,6 +156,5 @@ func (s *Server) mobileOIDCExchange(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "Hesap devre dışı", "code": "account_disabled"})
 		return
 	}
-	s.limiter.success(ip)
 	s.issueMobileToken(w, r, u, in.mobileDeviceIn, "SSO")
 }

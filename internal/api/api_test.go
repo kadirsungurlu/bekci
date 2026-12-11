@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"net/netip"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -330,8 +331,14 @@ func TestSecurity(t *testing.T) {
 	e.mustDo("POST", "/api/auth/logout", nil, nil, 200)
 	e.mustDo("GET", "/api/summary", nil, nil, 401)
 
-	// Hatalı giriş sınırı: 5 hatadan sonra doğru şifre de 429 alır.
-	for i := 0; i < 5; i++ {
+	// Hatalı giriş sınırı: 5 hatadan sonra doğru şifre de 429 alır. Arada
+	// kendi hesabıyla başarılı giriş IP sayacını sıfırlamaz (aksi halde kendi
+	// hesabı olan biri her 4 denemede bir girerek IP sınırını aşardı).
+	for i := 0; i < 4; i++ {
+		e.mustDo("POST", "/api/auth/login", map[string]string{"username": "kadir", "password": "yanlis-sifre"}, nil, 401)
+	}
+	e.mustDo("POST", "/api/auth/login", map[string]string{"username": "kadir", "password": "cok-gizli-sifre"}, nil, 200)
+	for i := 0; i < 1; i++ {
 		e.mustDo("POST", "/api/auth/login", map[string]string{"username": "kadir", "password": "yanlis-sifre"}, nil, 401)
 	}
 	e.mustDo("POST", "/api/auth/login", map[string]string{"username": "kadir", "password": "cok-gizli-sifre"}, nil, 429)
@@ -512,6 +519,8 @@ func TestEventsSurviveServerTimeouts(t *testing.T) {
 }
 
 func TestClientIP(t *testing.T) {
+	// Traefik aynı makinede özel ağda: TRUSTED_PROXY ile verilmiş sayılır.
+	traefikNet := []netip.Prefix{netip.MustParsePrefix("10.0.0.0/8")}
 	cases := []struct {
 		name, remote, xff, cf, want string
 	}{
@@ -530,7 +539,7 @@ func TestClientIP(t *testing.T) {
 		if tc.cf != "" {
 			r.Header.Set("CF-Connecting-IP", tc.cf)
 		}
-		if got := clientIP(r); got != tc.want {
+		if got := clientIPUsing(r, traefikNet); got != tc.want {
 			t.Errorf("%s: %s, %s bekleniyordu", tc.name, got, tc.want)
 		}
 	}
