@@ -531,6 +531,19 @@ func (s *Server) probeMetrics(w http.ResponseWriter, r *http.Request) {
 // yalnızca 0600 izinli env dosyasına heredoc ile yazılır (hiçbir sürecin
 // argümanında görünmez, bkz. installcmd.go). Aynı komut tekrar çalıştırılınca
 // ajan güncellenir.
+// Ajan biriminin dosya sistemi sınırı (GUV2-O4): kök salt okunur, ev
+// dizinleri salt okunur (yedek klasörü denetimi okuyabilsin). Yazılabilir
+// kalanlar: program dizini (kendi kendini güncelleme, durum dosyaları:
+// PROBE_STATE_DIR varsayılanı), günlükler (eklenti kaydı, dnf/zypper günlüğü)
+// ve paket yöneticisi önbellekleri (güvenlik sekmesindeki güncelleme
+// sorgusu dnf -C/apt-get -s ile önbelleğe kilit ve çözücü dosyası yazar).
+// "-" öneki: dizin yoksa birim yine başlar. Eklentiler systemd-run ile ayrı
+// geçici birimde çalışır, bu sınırdan etkilenmez (kendi kafesi yurut.go).
+const (
+	agentUnitProtectSystem = "ProtectSystem=strict"
+	agentUnitReadWrite     = "ReadWritePaths=/usr/local/bin -/var/log -/var/lib/bekci-betik -/var/cache/apt -/var/cache/dnf -/var/cache/libdnf5 -/var/cache/yum -/var/cache/zypp -/var/lib/dnf -/var/lib/zypp"
+)
+
 func (s *Server) serverSetupCommands(server, token string) (dockerAgent, systemd, windows string) {
 	dockerAgent = s.serverDockerCommand(server, token, false)
 	amd, arm := s.linuxSHAs()
@@ -539,7 +552,7 @@ func (s *Server) serverSetupCommands(server, token string) (dockerAgent, systemd
 	// ve SHA-256 ile doğrulanır; yalnızca bu komut tekrar çalıştırıldığında
 	// yenilenir (hizmet yeniden başlarken indirmez). Token yalnızca root'un
 	// okuyabildiği env dosyasında. Sertleştirme: ayrıcalık yükseltme kapalı,
-	// bellek sınırlı, geçici dizin özel.
+	// bellek sınırlı, geçici dizin özel, kök salt okunur (agentUnitReadWrite).
 	body := []string{
 		linuxArchCase(amd, arm, "exit 1"),
 		`U="` + server + `/api/probe/binary?os=linux&arch=$A"`,
@@ -555,7 +568,9 @@ func (s *Server) serverSetupCommands(server, token string) (dockerAgent, systemd
 		"[Unit]", "Description="+brand.Name+" agent", "After=network-online.target", "Wants=network-online.target", "",
 		"[Service]", "EnvironmentFile="+agentEnvPath,
 		"ExecStart=/usr/local/bin/uptime probe", "Restart=always", "RestartSec=10",
-		"NoNewPrivileges=yes", "PrivateTmp=yes", "MemoryMax=256M", "CapabilityBoundingSet=CAP_NET_RAW CAP_DAC_READ_SEARCH", "",
+		"NoNewPrivileges=yes", "PrivateTmp=yes", "MemoryMax=256M", "CapabilityBoundingSet=CAP_NET_RAW CAP_DAC_READ_SEARCH",
+		agentUnitProtectSystem, agentUnitReadWrite, "ProtectHome=read-only",
+		"RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK", "",
 		"[Install]", "WantedBy=multi-user.target",
 		"UPTIME_UNIT",
 		"systemctl daemon-reload",
