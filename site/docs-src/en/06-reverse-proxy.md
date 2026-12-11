@@ -30,6 +30,16 @@ services:
     image: kadirsungurlu/bekci:latest
     restart: unless-stopped
     stop_grace_period: 30s
+    # Least privilege: SETUID/SETGID only for the entrypoint's user switch,
+    # NET_RAW for ping.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - NET_RAW
     ports:
       - "127.0.0.1:8080:8080"   # reachable from this server only
     environment:
@@ -109,6 +119,16 @@ services:
     image: kadirsungurlu/bekci:latest
     restart: unless-stopped
     stop_grace_period: 30s
+    # Least privilege: SETUID/SETGID only for the entrypoint's user switch,
+    # NET_RAW for ping.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - NET_RAW
     environment:
       BASE_URL: https://⟦bekci.example.com⟧
       TZ: Europe/Istanbul

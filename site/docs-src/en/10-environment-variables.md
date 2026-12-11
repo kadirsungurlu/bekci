@@ -8,7 +8,10 @@ order: 10
 slug: environment-variables
 ---
 
-Most of Bekci's settings are made in the panel. A few server-level settings are passed as environment variables when the container starts. None of them is required; we only recommend setting `BASE_URL`.
+Most of Bekci's settings are made in the panel. A few server-level settings are passed as environment variables when the container starts. If the panel sits behind a reverse proxy and is reachable from the internet, two of them are required in practice: `BASE_URL` and `TRUSTED_PROXY`.
+
+> [!WARNING]
+> When `BASE_URL` is empty, email and install links are built from addresses the panel has learned; set it so no wrong address is ever sent. When `TRUSTED_PROXY` does not include the proxy's network, every visitor appears to come from the proxy's single IP: login and status page rate limits become shared by everyone, and the audit log records the proxy's address.
 
 ## How to set them {#how}
 

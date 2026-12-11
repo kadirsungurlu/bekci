@@ -8,7 +8,10 @@ order: 10
 slug: ortam-degiskenleri
 ---
 
-Bekci'nin çoğu ayarı panelden yapılır. Sunucu düzeyindeki birkaç ayar ise konteyner başlatılırken ortam değişkeniyle verilir. Hiçbiri zorunlu değildir; yalnızca `BASE_URL`'i ayarlamanızı öneririz.
+Bekci'nin çoğu ayarı panelden yapılır. Sunucu düzeyindeki birkaç ayar ise konteyner başlatılırken ortam değişkeniyle verilir. Panel ters vekil arkasında ve internete açıksa iki değişken fiilen zorunludur: `BASE_URL` ve `TRUSTED_PROXY`.
+
+> [!WARNING]
+> `BASE_URL` boşsa e-posta ve kurulum bağlantıları panelin öğrendiği adreslerden kurulur; yanlış adres verilmesini önlemek için ayarlayın. `TRUSTED_PROXY` vekilin ağını içermezse tüm ziyaretçiler vekilin tek IP'sinden geliyor görünür: giriş ve durum sayfası hız sınırları herkes için ortak işler, işlem kaydındaki IP'ler vekilin adresi olur.
 
 ## Nasıl verilir? {#nasil}
 

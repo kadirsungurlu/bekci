@@ -144,6 +144,16 @@ services:
     restart: unless-stopped
     # Give the app time to shut down cleanly.
     stop_grace_period: 30s
+    # Least privilege: SETUID/SETGID only for the entrypoint's user switch,
+    # NET_RAW for ping.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - NET_RAW
     depends_on:
       db:
         condition: service_healthy

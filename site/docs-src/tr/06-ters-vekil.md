@@ -30,6 +30,16 @@ services:
     image: kadirsungurlu/bekci:latest
     restart: unless-stopped
     stop_grace_period: 30s
+    # En az yetki: SETUID/SETGID yalnız girişteki kullanıcı değişimi için,
+    # NET_RAW ping için.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - NET_RAW
     ports:
       - "127.0.0.1:8080:8080"   # yalnızca bu sunucudan erişilebilir
     environment:
@@ -109,6 +119,16 @@ services:
     image: kadirsungurlu/bekci:latest
     restart: unless-stopped
     stop_grace_period: 30s
+    # En az yetki: SETUID/SETGID yalnız girişteki kullanıcı değişimi için,
+    # NET_RAW ping için.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - NET_RAW
     environment:
       BASE_URL: https://⟦bekci.ornek.com⟧
       TZ: Europe/Istanbul

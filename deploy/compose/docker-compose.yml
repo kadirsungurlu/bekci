@@ -55,6 +55,16 @@ services:
     restart: unless-stopped
     # Kapanışta uygulama düzgünce kapansın diye 10 sn yerine 30 sn beklenir.
     stop_grace_period: 30s
+    # En az yetki: SETUID/SETGID yalnız girişteki kullanıcı değişimi için,
+    # NET_RAW ping için.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - NET_RAW
     depends_on:
       db:
         condition: service_healthy
