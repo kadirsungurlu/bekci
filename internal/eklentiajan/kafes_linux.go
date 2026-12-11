@@ -22,8 +22,8 @@ const KafesArg = "__bekci-kafes"
 // Kafes systemd-run/D-Bus gerektirmeyen yürütücü: eklentiyi ajan kendisi
 // çatallar. Yeni bağlama, PID, IPC, UTS (ağsızsa ağ) ad alanı; kök salt
 // okunur (özyinelemeli), /tmp ayrı, gizli yollar örtülü, nobody, no_new_privs,
-// rlimit, seccomp. Ajanın kendi yetkisinin üstüne çıkamaz. Kalan: cgroup
-// bellek/CPU/görev sınırı (rlimit yaklaşık).
+// rlimit, seccomp; birim Delegate=yes ise ayrı cgroup ile bellek/görev/CPU
+// sınırı (kafes_cgroup_linux.go). Ajanın kendi yetkisinin üstüne çıkamaz.
 type Kafes struct {
 	Exe string // ajan ikilisi; boşsa /proc/self/exe
 }
@@ -97,6 +97,11 @@ func (k *Kafes) Run(ctx context.Context, s Spec) Outcome {
 	cmd := exec.Command(exe, KafesArg, s.RunAs, strconv.Itoa(sec), net)
 	cmd.Env = []string{"PATH=/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL=C"}
 	cmd.SysProcAttr = &syscall.SysProcAttr{Cloneflags: flags, Pdeathsig: syscall.SIGKILL}
+	// Devredilmiş birimde süreç doğrudan sınırlı gruba doğar (CLONE_INTO_CGROUP).
+	if fd, kapat, err := kafesCg.ac(); err == nil {
+		defer kapat()
+		cmd.SysProcAttr.UseCgroupFD, cmd.SysProcAttr.CgroupFD = true, fd
+	}
 	return runWait(ctx, cmd, s, nil)
 }
 

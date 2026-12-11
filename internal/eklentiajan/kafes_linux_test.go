@@ -2,7 +2,10 @@ package eklentiajan
 
 import (
 	"context"
+	"fmt"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -137,5 +140,58 @@ func TestKafesVarsayilan(t *testing.T) {
 	t.Setenv("PLUGIN_SANDBOX", "systemd")
 	if _, ok := NewScheduler(nil).Exec.(*Kafes); ok {
 		t.Fatal("PLUGIN_SANDBOX=systemd yine kafes seçti")
+	}
+}
+
+// TestKafesCgroup gerçek Delegate=yes birimi: test ikilisi systemd-run ile
+// devredilmiş birimde yeniden koşar (BEKCI_TEST_SYSTEMD=1, root), içeride
+// kafes sınırlı alt gruba doğmalı, çatal bombası pids.max'ta durmalı ve grup
+// çalıştırma sonunda silinmeli.
+func TestKafesCgroup(t *testing.T) {
+	if os.Getenv("BEKCI_KAFES_CG_IC") == "1" {
+		kafesCgroupIc(t)
+		return
+	}
+	needKafes(t)
+	if os.Getenv("BEKCI_TEST_SYSTEMD") != "1" {
+		t.Skip("BEKCI_TEST_SYSTEMD=1 değil")
+	}
+	exe, _ := os.Executable()
+	out, err := exec.Command("systemd-run", "--quiet", "--wait", "--pipe", "--collect",
+		"-p", "Delegate=yes", "-p", "MemoryMax=256M", "--setenv=BEKCI_KAFES_CG_IC=1",
+		exe, "-test.run", "^TestKafesCgroup$", "-test.v").CombinedOutput()
+	t.Logf("%s", out)
+	if err != nil || !strings.Contains(string(out), "--- PASS: TestKafesCgroup") {
+		t.Fatalf("birim içi test: %v", err)
+	}
+}
+
+func kafesCgroupIc(t *testing.T) {
+	k := needKafes(t)
+	if err := kafesCg.hazirla(); err != nil {
+		t.Fatalf("hazırla: %v", err)
+	}
+	body := `cg=$(cut -d: -f3 /proc/self/cgroup); d=/sys/fs/cgroup$cg
+echo "yol=$cg mem=$(cat $d/memory.max) pids=$(cat $d/pids.max)"
+(i=0; while [ $i -lt 100 ]; do sleep 2 & i=$((i+1)); done; wait) 2>/dev/null; sleep 3
+echo "red=$(sed -n 's/^max //p' $d/pids.events)"`
+	o := k.Run(context.Background(), Spec{RunAs: "root", Network: true, Body: []byte(body), Timeout: 20 * time.Second})
+	s := string(o.Stdout)
+	t.Logf("çıktı %q stderr %q", s, o.Stderr)
+	if !strings.Contains(s, "/kafes-") || !strings.Contains(s, "mem=134217728") || !strings.Contains(s, "pids=64") {
+		t.Errorf("kafes sınırlı grupta değil: %q", s)
+	}
+	// pids.events "max": pids.max yüzünden reddedilen çatal sayısı.
+	var n int
+	if i := strings.Index(s, "red="); i < 0 {
+		t.Errorf("çatal sınırı ölçülmedi: %q", s)
+	} else if _, err := fmt.Sscanf(s[i+4:], "%d", &n); err != nil || n < 1 {
+		t.Errorf("çatal sınırı uygulanmadı: red=%d", n)
+	}
+	if kalan, _ := filepath.Glob(filepath.Join(kafesCg.kok, cgroupOnek+"*")); len(kalan) > 0 {
+		t.Errorf("grup silinmedi: %v", kalan)
+	}
+	if me, _ := kendiCgroup(); me != kafesCg.kok {
+		t.Errorf("kök %q / %q", me, kafesCg.kok)
 	}
 }
