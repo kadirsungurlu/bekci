@@ -883,6 +883,12 @@ paths:
       summary: Hedef adresinden sunucu önerisi (editör+); hiçbir şey kaydetmez, yalnız tam eşleşme (IP, ana makine adı, sunucu adı, DNS çözümü)
       requestBody: { content: { application/json: { schema: { type: object, required: [type, config], properties: { type: { type: string }, config: { type: object } } } } } }
       responses: { "200": { description: "{host, matches[{server_id, name, match: ip|hostname|name|dns, value}]}" } }
+  /api/monitors/push-cron-preview:
+    get:
+      tags: [monitors]
+      summary: Push monitörü cron modu önizlemesi (editör+); sonraki üç beklenen zaman, kaydetmez. Push config alanları cron (5 alan) + tz (boşsa Europe/Istanbul) + grace_sec
+      parameters: [{ name: cron, in: query, required: true, schema: { type: string } }, { name: tz, in: query, schema: { type: string } }]
+      responses: { "200": { description: "{next: [RFC3339 x3], tz}" }, "400": { $ref: "#/components/responses/Error" } }
   /api/monitors/bulk:
     post:
       tags: [monitors]
