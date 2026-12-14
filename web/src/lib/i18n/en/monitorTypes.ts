@@ -28,6 +28,11 @@ export default {
       desc: 'Checks whether an IP or mail domain is on DNS blacklists',
       about: 'Queries the IP address, or the IPs of a domain’s A and MX servers, on DNS blacklists (DNSBL); the monitor is down if any list includes it. List operators block frequent queries, so the interval is at least 1 hour.',
     },
+    ntp: {
+      label: 'NTP time server',
+      desc: 'Checks that an NTP server answers and its clock is correct',
+      about: 'Sends an SNTP request and measures the clock offset against this machine and the stratum. The monitor is down if the offset exceeds the limit, the server is unsynchronized or it refuses the request.',
+    },
     websocket: {
       desc: 'Connects to a WebSocket server and checks the response',
       about: 'Connects to a WebSocket server, optionally sends a message and checks the response.',
@@ -72,6 +77,7 @@ export default {
   },
   ph: {
     dbHost: 'db.example.com',
+    ntpHost: 'pool.ntp.org',
     mailHost: 'mail.example.com',
     redisHost: 'redis.example.com',
     dbUser: 'monitor',
@@ -120,6 +126,15 @@ export default {
       listsHelp: 'One list per line. If empty, 16 common lists are used (Spamhaus, SpamCop, Barracuda, UCEPROTECT 1 and others).',
       server: 'DNS resolver',
       serverHelp: 'If empty, the server’s own resolver. Spamhaus does not answer queries from public resolvers such as 1.1.1.1 / 8.8.8.8.',
+    },
+    ntp: {
+      host: 'NTP server',
+      maxOffset: 'Clock offset limit (ms)',
+      maxOffsetHelp: 'The monitor is down if the server clock differs from this machine by more than this. Measured against the clock of the machine running the check.',
+      maxOffsetMsg: 'Clock offset limit must be between 1 and 3600000 ms.',
+      maxStratum: 'Stratum limit',
+      maxStratumHelp: 'If set, the monitor is down when the stratum is higher than this (0 = not checked).',
+      maxStratumMsg: 'Stratum limit must be between 0 and 15.',
     },
     ws: {
       url: 'URL',

@@ -18,6 +18,7 @@ export type MonitorType =
   | "tlscert"
   | "smtp"
   | "rbl"
+  | "ntp"
   | "websocket"
   | "grpc"
   | "mqtt"

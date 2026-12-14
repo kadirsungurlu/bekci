@@ -428,6 +428,72 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: 'ntp',
+    get label() {
+      return t('monitorTypes.types.ntp.label');
+    },
+    badge: 'NTP',
+    get desc() {
+      return t('monitorTypes.types.ntp.desc');
+    },
+    get about() {
+      return t('monitorTypes.types.ntp.about');
+    },
+    icon: 'clock',
+    category: 'network',
+    keywords: 'ntp sntp saat time clock chrony',
+    fields: [
+      {
+        key: 'host',
+        get label() {
+          return t('monitorTypes.f.ntp.host');
+        },
+        kind: 'text',
+        get placeholder() {
+          return t('monitorTypes.ph.ntpHost');
+        },
+        required: true,
+        suggestName: true,
+      },
+      {
+        key: 'max_offset_ms',
+        get label() {
+          return t('monitorTypes.f.ntp.maxOffset');
+        },
+        kind: 'number',
+        def: 500,
+        min: 1,
+        max: 3600000,
+        pattern: /^\d{1,7}$/,
+        get patternMsg() {
+          return t('monitorTypes.f.ntp.maxOffsetMsg');
+        },
+        get help() {
+          return t('monitorTypes.f.ntp.maxOffsetHelp');
+        },
+      },
+      {
+        key: 'max_stratum',
+        get label() {
+          return t('monitorTypes.f.ntp.maxStratum');
+        },
+        kind: 'number',
+        def: 0,
+        min: 0,
+        max: 15,
+        pattern: /^\d{1,2}$/,
+        get patternMsg() {
+          return t('monitorTypes.f.ntp.maxStratumMsg');
+        },
+        advanced: true,
+        get help() {
+          return t('monitorTypes.f.ntp.maxStratumHelp');
+        },
+      },
+      port(123, { advanced: true }),
+    ],
+  },
+  {
     key: 'websocket',
     label: 'WebSocket',
     badge: 'WS',

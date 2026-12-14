@@ -27,6 +27,11 @@ export default {
       desc: 'IP ya da posta alan adının DNS kara listelerinde olup olmadığına bakar',
       about: 'IP adresini ya da alan adının A ve MX sunucularının IP adreslerini DNS kara listelerinde (DNSBL) sorgular; bir listede görünürse çalışmıyor sayılır. Liste işletmecileri sık sorguyu engellediği için aralık en az 1 saattir.',
     },
+    ntp: {
+      label: 'NTP saat sunucusu',
+      desc: 'NTP sunucusunun yanıt verdiğine ve saatinin doğru olduğuna bakar',
+      about: 'Sunucuya SNTP isteği gönderir; yanıttaki saatin bu makineye göre farkını ve stratum değerini ölçer. Fark sınırı aşarsa, sunucu eşitlenmemişse ya da isteği reddederse çalışmıyor sayılır.',
+    },
     websocket: {
       desc: 'WebSocket sunucusuna bağlanıp yanıtı kontrol eder',
       about: 'WebSocket sunucusuna bağlanır, isteğe bağlı mesaj gönderip yanıtı kontrol eder.',
@@ -75,6 +80,7 @@ export default {
   /** Örnek değerler (yer tutucular). */
   ph: {
     dbHost: 'db.ornek.com',
+    ntpHost: 'pool.ntp.org',
     mailHost: 'mail.ornek.com',
     redisHost: 'redis.ornek.com',
     dbUser: 'izleme',
@@ -123,6 +129,15 @@ export default {
       listsHelp: 'Her satıra bir liste. Boşsa 16 yaygın liste kullanılır (Spamhaus, SpamCop, Barracuda, UCEPROTECT 1 vb.).',
       server: 'DNS çözücü',
       serverHelp: 'Boşsa sunucunun kendi çözücüsü. Spamhaus 1.1.1.1 / 8.8.8.8 gibi açık çözücülerden gelen sorguyu yanıtlamaz.',
+    },
+    ntp: {
+      host: 'NTP sunucusu',
+      maxOffset: 'Saat farkı sınırı (ms)',
+      maxOffsetHelp: 'Sunucunun saati bu makineden bundan fazla saparsa çalışmıyor sayılır. Ölçüm, izleyiciyi çalıştıran makinenin saatine göredir.',
+      maxOffsetMsg: 'Saat farkı sınırı 1-3600000 ms arasında olmalı.',
+      maxStratum: 'Stratum sınırı',
+      maxStratumHelp: 'Doluysa stratum bu değerden büyükken çalışmıyor sayılır (0 = denetlenmez).',
+      maxStratumMsg: 'Stratum sınırı 0-15 arasında olmalı.',
     },
     ws: {
       url: 'Adres',
