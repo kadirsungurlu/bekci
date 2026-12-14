@@ -14,6 +14,8 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"net"
+	"net/netip"
 	"regexp"
 	"slices"
 	"sort"
@@ -409,6 +411,9 @@ func (t Tur) Hazirla(raw json.RawMessage, kimlikDir string) (Girdi, error) {
 		}
 		host, _ := hedefHost(p.Type, s)
 		if Loopback(host) {
+			if err := yerelAdCozumu(host); err != nil {
+				return Girdi{}, hata(HataTarget, "%s: %v", p.Name, err)
+			}
 			continue
 		}
 		if g.Kimlik == nil || !g.Kimlik.HostIzinli(host) {
@@ -416,6 +421,34 @@ func (t Tur) Hazirla(raw json.RawMessage, kimlikDir string) (Girdi, error) {
 		}
 	}
 	return g, nil
+}
+
+// yerelAdIP ad çözücü (test için değiştirilebilir).
+var yerelAdIP = func(ctx context.Context, host string) ([]netip.Addr, error) {
+	return net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+}
+
+// yerelAdCozumu "localhost" adının ajan makinesinde yalnız loopback adreslere
+// çözüldüğünü denetler (GUV2-Ş3). Go "localhost" adını sabitlemez: /etc/hosts'ta
+// kayıt yoksa ya da nsswitch DNS'i önce sorarsa arama alanıyla dış bir
+// adrese çözülebilir ve kimlik bilgisi oraya gider. IP hedefte iş yapmaz.
+func yerelAdCozumu(host string) error {
+	h := strings.Trim(host, "[]")
+	if _, err := netip.ParseAddr(h); err == nil {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	ips, err := yerelAdIP(ctx, strings.TrimSuffix(h, "."))
+	if err != nil || len(ips) == 0 {
+		return fmt.Errorf("%s çözülemedi; 127.0.0.1 yazın", host)
+	}
+	for _, a := range ips {
+		if !a.Unmap().IsLoopback() {
+			return fmt.Errorf("%s bu makinede loopback dışı bir adrese (%s) çözülüyor; 127.0.0.1 yazın", host, a)
+		}
+	}
+	return nil
 }
 
 // Yurut ajanda türü çalıştırır (zaman aşımı + panik koruması). code boşsa

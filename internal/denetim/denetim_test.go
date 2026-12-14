@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"strings"
@@ -189,5 +190,36 @@ func TestYurutPanikPlatform(t *testing.T) {
 	tur.Platforms = nil
 	if r, code := tur.Yurut(context.Background(), nil, "", "linux"); code != HataBuiltin || !strings.Contains(r.Message, "boom") {
 		t.Fatalf("panik: %+v %q", r, code)
+	}
+}
+
+// GUV2-Ş3: "localhost" ajan makinesinde loopback dışına çözülürse kimlik gitmez.
+func TestYerelAdCozumu(t *testing.T) {
+	eski := yerelAdIP
+	t.Cleanup(func() { yerelAdIP = eski })
+	var donus []netip.Addr
+	yerelAdIP = func(context.Context, string) ([]netip.Addr, error) { return donus, nil }
+	donus = []netip.Addr{netip.MustParseAddr("127.0.0.1"), netip.MustParseAddr("::1")}
+	if err := yerelAdCozumu("localhost"); err != nil {
+		t.Fatalf("loopback çözümü reddedildi: %v", err)
+	}
+	donus = []netip.Addr{netip.MustParseAddr("127.0.0.1"), netip.MustParseAddr("203.0.113.9")}
+	if err := yerelAdCozumu("localhost"); err == nil {
+		t.Fatal("dış adrese çözülen localhost kabul edildi")
+	}
+	donus = nil
+	if err := yerelAdCozumu("localhost"); err == nil {
+		t.Fatal("çözülemeyen localhost kabul edildi")
+	}
+	if err := yerelAdCozumu("127.0.0.1"); err != nil {
+		t.Fatalf("IP hedef: %v", err)
+	}
+	// Hazirla yolunda: dış çözüm HataTarget verir.
+	donus = []netip.Addr{netip.MustParseAddr("198.51.100.7")}
+	tur, _ := Bul("noop")
+	if _, err := tur.Hazirla(json.RawMessage(`{"target":"localhost:3306"}`), t.TempDir()); err == nil {
+		t.Fatal("Hazirla dış çözümlü localhost'u kabul etti")
+	} else if h, ok := err.(*Hata); !ok || h.Kod != HataTarget {
+		t.Fatalf("beklenen HataTarget, gelen %v", err)
 	}
 }
