@@ -3,6 +3,9 @@ package check
 import (
 	"context"
 	"encoding/json"
+	"strings"
+
+	"github.com/robfig/cron/v3"
 )
 
 // pushChecker pasif tiptir: hedef sistem /api/push/{token} adresine sinyal
@@ -15,8 +18,15 @@ func init() { Register(TypePush, pushChecker{}) }
 // aralığın üstüne bu kadar saniye daha beklenir, sonra "sinyal gelmedi"
 // sayılır (ör. bazen 20, bazen 35 dakika süren yedek için aralık 30 dk +
 // tolerans 15 dk). 0: tolerans yok (eski davranış).
+//
+// Cron doluysa sinyal aralıkla değil zamanlamayla beklenir: her sinyalden
+// sonraki ilk cron zamanı + tolerans geçince "sinyal gelmedi" sayılır
+// (ör. her gece 02:00'de çalışan yedek: "0 2 * * *"). TZ boşsa
+// DefaultTimezone. Cron boşsa aralık modu (eski davranış) aynen sürer.
 type PushConfig struct {
-	GraceSec int `json:"grace_sec,omitempty"`
+	GraceSec int    `json:"grace_sec,omitempty"`
+	Cron     string `json:"cron,omitempty"`
+	TZ       string `json:"tz,omitempty"`
 }
 
 // PushGraceMax toleransın üst sınırı (saniye; 24 saat).
@@ -30,6 +40,18 @@ func (pushChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if c.GraceSec < 0 || c.GraceSec > PushGraceMax {
 		return nil, invalid("Tolerans 0-86400 saniye arasında olmalı")
 	}
+	c.Cron = strings.Join(strings.Fields(c.Cron), " ")
+	c.TZ = strings.TrimSpace(c.TZ)
+	if c.Cron == "" {
+		c.TZ = ""
+	} else {
+		if c.TZ == "" {
+			c.TZ = DefaultTimezone
+		}
+		if _, err := CompileCron(c.Cron, c.TZ); err != nil {
+			return nil, err
+		}
+	}
 	b, _ := json.Marshal(c)
 	return b, nil
 }
@@ -41,6 +63,19 @@ func PushGrace(raw json.RawMessage) int {
 		return 0
 	}
 	return c.GraceSec
+}
+
+// PushSchedule cron modundaki zamanlama; aralık modunda ya da bozuk ayarda nil.
+func PushSchedule(raw json.RawMessage) cron.Schedule {
+	var c PushConfig
+	if len(raw) == 0 || json.Unmarshal(raw, &c) != nil || c.Cron == "" {
+		return nil
+	}
+	s, err := CompileCron(c.Cron, c.TZ)
+	if err != nil {
+		return nil
+	}
+	return s
 }
 
 func (pushChecker) Target(json.RawMessage) string { return "Push" }

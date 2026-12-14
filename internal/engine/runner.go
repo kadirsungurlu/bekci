@@ -5,6 +5,8 @@ import (
 	"math"
 	"time"
 
+	"github.com/robfig/cron/v3"
+
 	"github.com/kadirsungurlu/bekci/internal/check"
 	"github.com/kadirsungurlu/bekci/internal/notify"
 	"github.com/kadirsungurlu/bekci/internal/schedule"
@@ -152,6 +154,14 @@ func (r *runner) nextDelay(ran bool) time.Duration {
 		every = r.unit(r.m.RetryInterval)
 	}
 	if r.m.Type == check.TypePush {
+		if sched := check.PushSchedule(r.m.Config); sched != nil {
+			if r.retrying() && r.m.RetryInterval > 0 {
+				return every
+			}
+			// Az önce "sinyal gelmedi" denetimi yapıldı: sıradaki beklenen
+			// zaman, kaçırılan zamandan (şimdi - tolerans) sonraki ilk zaman.
+			return pushCronDelay(sched, r.e.now(), r.pushGrace(), false)
+		}
 		// Push: süre son sinyalden itibaren sayılır, ızgaraya bağlanmaz;
 		// tolerans (grace_sec) beklenen aralığın üstüne eklenir.
 		return every + r.pushGrace()
@@ -162,6 +172,36 @@ func (r *runner) nextDelay(ran bool) time.Duration {
 // pushGrace push monitörünün toleransı (aralık birimi cinsinden): sinyal
 // beklenen aralık + tolerans geçmeden "sinyal gelmedi" sayılmaz.
 func (r *runner) pushGrace() time.Duration { return r.unit(check.PushGrace(r.m.Config)) }
+
+// pushSignalDelay sinyal geldikten (ya da izleme başladıktan) sonra
+// "sinyal gelmedi" denetimine kadar bekleme: cron modunda şimdiden sonraki
+// ilk beklenen zaman + tolerans, aralık modunda aralık + tolerans.
+func (r *runner) pushSignalDelay() time.Duration {
+	if sched := check.PushSchedule(r.m.Config); sched != nil {
+		return pushCronDelay(sched, r.e.now(), r.pushGrace(), true)
+	}
+	return r.unit(r.m.Interval) + r.pushGrace()
+}
+
+// pushCronDelay cron modunda sıradaki denetime kadar bekleme. afterSignal:
+// sinyal şimdi geldi, beklenen zaman şimdiden sonraki ilk cron zamanı;
+// değilse bir zaman kaçırıldı (şimdi = beklenen + tolerans), sıradaki
+// beklenen zaman (şimdi - tolerans)'tan sonraki ilk zaman.
+func pushCronDelay(s cron.Schedule, now time.Time, grace time.Duration, afterSignal bool) time.Duration {
+	base := now
+	if !afterSignal {
+		base = now.Add(-grace)
+	}
+	next := s.Next(base)
+	if next.IsZero() {
+		return 24 * time.Hour // hiç gerçekleşmeyen ifade (ör. 30 Şubat)
+	}
+	d := next.Sub(now) + grace
+	if d < time.Second {
+		d = time.Second
+	}
+	return d
+}
 
 // retrying tekrar deneme aralığında mı kontrol edilmeli: genel durum
 // "tekrar deneniyor" ya da (çok konumlu) ana sunucunun kendi kontrolü
@@ -186,7 +226,7 @@ func (r *runner) loop(ctx context.Context) {
 		// Push'ta ilk kontrol şimdiden tam bir aralık (+ tolerans) sonra: uygulama
 		// kapalıyken veya monitör durdurulmuşken gelemeyen sinyaller yüzünden sahte
 		// DOWN olmasın.
-		first = r.unit(r.m.Interval) + r.pushGrace()
+		first = r.pushSignalDelay()
 	}
 	timer := time.NewTimer(first)
 	defer timer.Stop()
@@ -205,7 +245,11 @@ func (r *runner) loop(ctx context.Context) {
 			}
 		case res := <-r.pushCh:
 			r.process(res)
-			resetTimer(timer, r.nextDelay(true))
+			if r.m.Type == check.TypePush && !r.retrying() {
+				resetTimer(timer, r.pushSignalDelay())
+			} else {
+				resetTimer(timer, r.nextDelay(true))
+			}
 		case <-timer.C:
 			if r.locs != nil {
 				if !r.locationTick(ctx) {
