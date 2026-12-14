@@ -54,6 +54,10 @@ type runner struct {
 	// her sonuçta (yeni olay açılmadan önce) yeniden kapatılmaya çalışılır.
 	unresolved *pendingResolve
 
+	// Bağımlılık (depends.go): kesinti bildirimi üst monitör yüzünden
+	// bekletildi (depHold) ya da bastırıldı (depMuted).
+	depHold, depMuted bool
+
 	// Yavaş yanıt (slow.go): son başarılı kontrollerin yanıt süreleri (en çok
 	// SlowChecks) ve açık yavaş yanıt olayı.
 	slowPings []int64
@@ -346,7 +350,7 @@ func (r *runner) process(res check.Result) {
 		r.downBeats = 0
 		r.openIncident(ctx, now, res)
 		r.e.log.Warn("monitör DOWN", "monitor", r.m.Name, "neden", res.Message)
-		r.notify(notify.KindDown, now, res.Message, 0)
+		r.notifyDown(ctx, now, res.Message)
 
 	case resolving:
 		// Olay önce kapatılır (kaydedilen UP durumu ile açık olay arasındaki
@@ -367,12 +371,17 @@ func (r *runner) process(res check.Result) {
 			r.resolveEvent(ctx, r.incidentID, now, res.Message, downtime)
 		}
 		r.e.log.Info("monitör tekrar UP", "monitor", r.m.Name, "kesinti", downtime.Round(time.Second))
-		r.notify(notify.KindUp, now, res.Message, downtime)
+		if !r.depSilentUp() {
+			r.notify(notify.KindUp, now, res.Message, downtime)
+		}
 		r.resolvedID = r.incidentID
 		r.incidentID, r.locPrev, r.maintLogged, r.locLearn = 0, nil, false, false
 
 	case status == store.StatusDown:
 		r.downBeats++
+		if r.depStep(ctx, now, res.Message) {
+			break // üst monitör kapalı: hatırlatma da gönderilmez
+		}
 		if r.m.ResendEvery > 0 && r.downBeats%r.m.ResendEvery == 0 {
 			// Onaylanmış ya da susturulmuş olayda hatırlatma üretilmez
 			// (incident_ack.go); sayaç yine ilerler, susturma bitince sıradaki
