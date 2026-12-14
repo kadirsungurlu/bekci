@@ -54,9 +54,14 @@ var checkEN = map[string]string{
 	// ---------------------------------------------------------------------
 	// DNS
 	// ---------------------------------------------------------------------
-	"DNS yanıtı: %s":                     "DNS response: %s",
-	"%s kaydı bulunamadı":                "No %s record found",
-	"Beklenen değer yok (%s); gelen: %s": "Expected value not found (%s); got: %s",
+	"Kara listede: %s":                                          "Blacklisted: %s",
+	"Listede değil (%d IP, %d liste)":                           "Not listed (%d IP, %d lists)",
+	"Listede değil (%d IP, %d liste); sorgulanamayan: %s":       "Not listed (%d IP, %d lists); could not query: %s",
+	"Hiçbir liste sorgulanamadı (çözücü engelleniyor olabilir)": "No list could be queried (the resolver may be blocked)",
+	"%s için A ya da MX kaydı bulunamadı":                       "No A or MX record found for %s",
+	"DNS yanıtı: %s":                                            "DNS response: %s",
+	"%s kaydı bulunamadı":                                       "No %s record found",
+	"Beklenen değer yok (%s); gelen: %s":                        "Expected value not found (%s); got: %s",
 
 	// ---------------------------------------------------------------------
 	// Docker

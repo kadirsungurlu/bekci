@@ -423,6 +423,9 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 	}
 	if in.Interval == 0 {
 		in.Interval = 60
+		if in.Type == "rbl" {
+			in.Interval = check.RBLMinInterval
+		}
 	}
 	if in.RetryInterval == 0 {
 		in.RetryInterval = in.Interval
@@ -444,6 +447,8 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		return store.Monitor{}, errors.New("Tekrar deneme sayısı 0-20 olmalı")
 	case !between(in.Timeout, 1, 300):
 		return store.Monitor{}, errors.New("Zaman aşımı 1-300 saniye olmalı")
+	case in.Type == "rbl" && (in.Interval < check.RBLMinInterval || in.RetryInterval < check.RBLMinInterval):
+		return store.Monitor{}, errors.New("RBL izleyicisinde kontrol aralığı en az 1 saat olmalı")
 	case strict && usesTimeout && in.Timeout > in.Interval:
 		// Kontroller sırayla yapılır; tekrar deneme aralığından uzun zaman
 		// aşımı çakışma yaratmaz, yalnızca kontrol aralığını aşan reddedilir.
