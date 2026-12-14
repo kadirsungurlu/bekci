@@ -112,7 +112,7 @@ const host = (ph: () => string = () => t('monitorTypes.ph.dbHost')): CfgField =>
 });
 
 /** Port alanı; help sözlük anahtarıdır. */
-const port = (def: number, o: { required?: boolean; help?: TKey } = {}): CfgField => ({
+const port = (def: number, o: { required?: boolean; help?: TKey; advanced?: boolean } = {}): CfgField => ({
   key: 'port',
   get label() {
     return t('monitorTypes.f.port');
@@ -126,6 +126,7 @@ const port = (def: number, o: { required?: boolean; help?: TKey } = {}): CfgFiel
     return t('monitorTypes.f.portRange');
   },
   required: o.required,
+  advanced: o.advanced,
   get help() {
     return o.help ? t(o.help) : undefined;
   },
@@ -365,6 +366,65 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
           return t('monitorTypes.f.smtp.bannerHelp');
         },
       },
+    ],
+  },
+  {
+    key: 'rbl',
+    get label() {
+      return t('monitorTypes.types.rbl.label');
+    },
+    badge: 'RBL',
+    get desc() {
+      return t('monitorTypes.types.rbl.desc');
+    },
+    get about() {
+      return t('monitorTypes.types.rbl.about');
+    },
+    icon: 'mail',
+    category: 'network',
+    keywords: 'dnsbl blacklist kara liste spamhaus spam',
+    fields: [
+      {
+        key: 'host',
+        get label() {
+          return t('monitorTypes.f.rbl.host');
+        },
+        kind: 'text',
+        get placeholder() {
+          return t('monitorTypes.ph.mailHost');
+        },
+        required: true,
+        suggestName: true,
+        get help() {
+          return t('monitorTypes.f.rbl.hostHelp');
+        },
+      },
+      {
+        key: 'lists',
+        get label() {
+          return t('monitorTypes.f.rbl.lists');
+        },
+        kind: 'textarea',
+        optional: true,
+        mono: true,
+        placeholder: 'zen.spamhaus.org',
+        get help() {
+          return t('monitorTypes.f.rbl.listsHelp');
+        },
+      },
+      {
+        key: 'server',
+        get label() {
+          return t('monitorTypes.f.rbl.server');
+        },
+        kind: 'text',
+        optional: true,
+        advanced: true,
+        get help() {
+          return t('monitorTypes.f.rbl.serverHelp');
+        },
+      },
+      port(53, { advanced: true }),
     ],
   },
   {

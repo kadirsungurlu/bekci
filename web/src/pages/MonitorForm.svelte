@@ -393,6 +393,8 @@
       clearedSecrets = [];
       const prevHost = ['tcp', 'ping', 'dns'].includes(type) ? host.trim() : '';
       type = nt;
+      // RBL listeleri sık sorguyu engeller; sunucu en az 1 saat ister.
+      if (nt === 'rbl' && interval < 3600) intervalPreset = '3600';
       const f = typeDef(nt)?.fields;
       if (f) {
         if (nt === origType) extra = fieldValues(f, origConfig);

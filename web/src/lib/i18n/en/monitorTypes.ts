@@ -23,6 +23,11 @@ export default {
       desc: 'Verifies the mail server’s banner and EHLO flow',
       about: 'Connects to the mail server and verifies the banner and EHLO/STARTTLS flow.',
     },
+    rbl: {
+      label: 'RBL blacklist',
+      desc: 'Checks whether an IP or mail domain is on DNS blacklists',
+      about: 'Queries the IP address, or the IPs of a domain’s A and MX servers, on DNS blacklists (DNSBL); the monitor is down if any list includes it. List operators block frequent queries, so the interval is at least 1 hour.',
+    },
     websocket: {
       desc: 'Connects to a WebSocket server and checks the response',
       about: 'Connects to a WebSocket server, optionally sends a message and checks the response.',
@@ -107,6 +112,14 @@ export default {
       secTls: 'TLS (implicit)',
       banner: 'Expected banner text',
       bannerHelp: 'If set, the server’s greeting must contain this text.',
+    },
+    rbl: {
+      host: 'IP address or domain',
+      hostHelp: 'For a domain, the IPv4 addresses of its A record and MX servers are checked.',
+      lists: 'Blacklists',
+      listsHelp: 'One list per line. If empty, 16 common lists are used (Spamhaus, SpamCop, Barracuda, UCEPROTECT 1 and others).',
+      server: 'DNS resolver',
+      serverHelp: 'If empty, the server’s own resolver. Spamhaus does not answer queries from public resolvers such as 1.1.1.1 / 8.8.8.8.',
     },
     ws: {
       url: 'URL',

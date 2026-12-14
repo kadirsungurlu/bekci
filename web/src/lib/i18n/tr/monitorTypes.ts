@@ -22,6 +22,11 @@ export default {
       desc: 'Posta sunucusunun banner ve EHLO akışını doğrular',
       about: 'Posta sunucusuna bağlanır, banner ve EHLO/STARTTLS akışını doğrular.',
     },
+    rbl: {
+      label: 'RBL kara liste',
+      desc: 'IP ya da posta alan adının DNS kara listelerinde olup olmadığına bakar',
+      about: 'IP adresini ya da alan adının A ve MX sunucularının IP adreslerini DNS kara listelerinde (DNSBL) sorgular; bir listede görünürse çalışmıyor sayılır. Liste işletmecileri sık sorguyu engellediği için aralık en az 1 saattir.',
+    },
     websocket: {
       desc: 'WebSocket sunucusuna bağlanıp yanıtı kontrol eder',
       about: 'WebSocket sunucusuna bağlanır, isteğe bağlı mesaj gönderip yanıtı kontrol eder.',
@@ -110,6 +115,14 @@ export default {
       secTls: 'TLS (doğrudan)',
       banner: 'Beklenen banner metni',
       bannerHelp: 'Doluysa sunucunun karşılama mesajı bu metni içermeli.',
+    },
+    rbl: {
+      host: 'IP adresi ya da alan adı',
+      hostHelp: 'Alan adında A kaydı ve MX sunucularının IPv4 adresleri denetlenir.',
+      lists: 'Kara listeler',
+      listsHelp: 'Her satıra bir liste. Boşsa 16 yaygın liste kullanılır (Spamhaus, SpamCop, Barracuda, UCEPROTECT 1 vb.).',
+      server: 'DNS çözücü',
+      serverHelp: 'Boşsa sunucunun kendi çözücüsü. Spamhaus 1.1.1.1 / 8.8.8.8 gibi açık çözücülerden gelen sorguyu yanıtlamaz.',
     },
     ws: {
       url: 'Adres',

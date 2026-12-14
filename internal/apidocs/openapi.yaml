@@ -239,7 +239,7 @@ components:
         name: { type: string }
         type:
           type: string
-          enum: [http, tcp, ping, dns, tlscert, smtp, websocket, grpc, mqtt, snmp, mysql, postgres, mssql, redis, mongodb, docker, push, group]
+          enum: [http, tcp, ping, dns, tlscert, smtp, rbl, websocket, grpc, mqtt, snmp, mysql, postgres, mssql, redis, mongodb, docker, push, group]
         description: { type: string }
         active: { type: boolean }
         interval: { type: integer, description: Kontrol aralığı (sn) }
