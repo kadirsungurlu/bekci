@@ -477,6 +477,20 @@ func TestSecuritySessionsAndFirewallFlow(t *testing.T) {
 	if !reflect.DeepEqual(*got, SecFirewall{Active: false, Backend: FirewallNft, Policy: "accept"}) {
 		t.Fatalf("yalnız docker: %+v", got)
 	}
+	// D-Bus'a erişilemiyor (birim /run/dbus kapalı): durum systemctl'den.
+	dbusErr := cmdResult{Out: "Error: DBUS_ERROR: Failed to connect to socket /run/dbus/system_bus_socket\n", Code: 36}
+	withCtl := map[string]bool{"firewall-cmd": true, "systemctl": true}
+	got, note = fw(withCtl, map[string]cmdResult{"firewall-cmd --state": dbusErr, "systemctl is-active": {Out: "active\n"}})
+	if note != "" || got == nil || !got.Active || got.Backend != FirewallFirewalld {
+		t.Fatalf("dbus yok, firewalld açık: %+v %q", got, note)
+	}
+	got, note = fw(withCtl, map[string]cmdResult{"firewall-cmd --state": dbusErr, "systemctl is-active": {Out: "inactive\n", Code: 3}})
+	if note != "" || got == nil || got.Active || got.Backend != FirewallFirewalld {
+		t.Fatalf("dbus yok, firewalld kapalı: %+v %q", got, note)
+	}
+	if got, note = fw(map[string]bool{"firewall-cmd": true}, map[string]cmdResult{"firewall-cmd --state": dbusErr}); got != nil || note != NoteFailed {
+		t.Fatalf("dbus yok, systemctl yok: %+v %q", got, note)
+	}
 	got, _ = fw(map[string]bool{"iptables-legacy": true}, map[string]cmdResult{"iptables-legacy -S": {Out: secFixture(t, "iptables_legacy_drop.txt")}})
 	if !reflect.DeepEqual(*got, SecFirewall{Active: true, Backend: FirewallIptables, Rules: 4, Policy: "accept"}) {
 		t.Fatalf("iptables-legacy: %+v", got)

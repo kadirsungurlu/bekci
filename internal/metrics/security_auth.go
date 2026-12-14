@@ -382,12 +382,23 @@ func secFirewall(ctx context.Context, e secEnv) (*SecFirewall, string) {
 		tool = true
 		r := e.run(ctx, secCmdTimeout, "firewall-cmd", "--state")
 		switch {
-		case r.Err != nil:
-			failed = true
-		case parseFirewalldState(r.Out):
+		case r.Err == nil && parseFirewalldState(r.Out):
 			fw = &SecFirewall{Active: true, Backend: FirewallFirewalld}
-		default:
+		case r.Err == nil && (r.Code == 252 || strings.Contains(r.Out, "not running")):
 			lastBackend = FirewallFirewalld
+		default:
+			// firewall-cmd D-Bus ister; D-Bus'a erişemeyen ajan (birim
+			// /run/dbus'u kapatmış, ya da dbus düşmüş) hata kodu döner. Bunu
+			// "kapalı" saymak sahte firewall_off uyarısı olur: durum systemd'nin
+			// D-Bus'suz özel soketinden (systemctl, root) sorulur.
+			switch firewalldUnitState(ctx, e) {
+			case "active":
+				fw = &SecFirewall{Active: true, Backend: FirewallFirewalld}
+			case "inactive", "failed":
+				lastBackend = FirewallFirewalld
+			default:
+				failed = true
+			}
 		}
 	}
 	if fw == nil && e.look("ufw") {
@@ -461,6 +472,19 @@ func secFirewall(ctx context.Context, e secEnv) (*SecFirewall, string) {
 		return nil, NoteFailed
 	}
 	return nil, NoteNoTool
+}
+
+// firewalldUnitState `systemctl is-active firewalld` çıktısı (active,
+// inactive, failed...); systemctl yoksa ya da çalışmazsa boş.
+func firewalldUnitState(ctx context.Context, e secEnv) string {
+	if !e.look("systemctl") {
+		return ""
+	}
+	r := e.run(ctx, secCmdTimeout, "systemctl", "is-active", "firewalld")
+	if r.Err != nil {
+		return ""
+	}
+	return strings.TrimSpace(r.Out)
 }
 
 // permDenied komut yetki yüzünden mi başarısız (NET_ADMIN olmayan kapsayıcı).
