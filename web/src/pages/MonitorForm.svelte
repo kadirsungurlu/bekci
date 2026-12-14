@@ -42,7 +42,7 @@
   import TagChip from '../components/TagChip.svelte';
   import TagDialog from '../components/TagDialog.svelte';
   import ConfigFields, { fieldConfig, fieldDefaults, fieldError, fieldValues } from '../components/ConfigFields.svelte';
-  import { t, tParts, type TKey } from '../lib/i18n';
+  import { locale, t, tParts, type TKey } from '../lib/i18n';
 
   let { id }: { id?: number } = $props();
   // svelte-ignore state_referenced_locally
@@ -87,6 +87,48 @@
   let customInterval = $state<number | null>(60);
   // Push: beklenen aralığın üstüne eklenen tolerans (sn); 0 = yok.
   let pushGrace = $state<number | null>(0);
+  // Push zamanlaması: aralık (son sinyalden itibaren) ya da cron (beklenen zamanlar).
+  let pushMode = $state<'interval' | 'cron'>('interval');
+  let pushCron = $state('');
+  let pushTz = $state('Europe/Istanbul');
+  let cronPreview = $state<string[]>([]);
+  let cronPreviewErr = $state('');
+  const timezones: string[] = (() => {
+    try {
+      return typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+    } catch {
+      return [];
+    }
+  })();
+  // Önizleme: ifade değişince 400 ms sonra sunucudan sonraki üç zaman alınır.
+  $effect(() => {
+    const expr = pushCron.trim();
+    const tz = pushTz.trim() || 'Europe/Istanbul';
+    if (type !== 'push' || pushMode !== 'cron' || !expr) {
+      cronPreview = [];
+      cronPreviewErr = '';
+      return;
+    }
+    let stale = false;
+    const h = setTimeout(async () => {
+      try {
+        const r = await api.pushCronPreview(expr, tz);
+        if (stale) return;
+        cronPreview = r.next.map((v) =>
+          new Date(v).toLocaleString(locale(), { timeZone: r.tz, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        );
+        cronPreviewErr = '';
+      } catch (e) {
+        if (stale) return;
+        cronPreview = [];
+        cronPreviewErr = e instanceof Error ? e.message : String(e);
+      }
+    }, 400);
+    return () => {
+      stale = true;
+      clearTimeout(h);
+    };
+  });
   let retryInterval = $state<number | null>(null);
   // Yeni monitör varsayılanları: 1 tekrar deneme (tek anlık hata alarm
   // üretmesin) ve aralığın yarısını geçmeyen zaman aşımı (kullanıcı elle
@@ -292,6 +334,9 @@
     origType = m.type;
     origConfig = c;
     pushGrace = num(c, 'grace_sec', 0);
+    pushCron = str(c, 'cron');
+    pushTz = str(c, 'tz', 'Europe/Istanbul') || 'Europe/Istanbul';
+    pushMode = pushCron ? 'cron' : 'interval';
     switch (m.type) {
       case 'http': {
         url = str(c, 'url');
@@ -512,6 +557,7 @@
           ? { msg: t('monitors.form.v.intervalRange'), field: intervalPreset === 'custom' ? 'cint' : 'int' }
           : null,
       () => (type === 'push' && !inRange(pushGrace ?? 0, 0, 86400) ? { msg: t('monitors.form.v.pushGraceRange'), field: 'pgrace' } : null),
+      () => (type === 'push' && pushMode === 'cron' && !pushCron.trim() ? { msg: t('monitors.form.v.pushCronRequired'), field: 'pcron' } : null),
       validateType,
       () => (showLocations && !locLocal && locProbeIds.length === 0 ? { msg: t('monitors.form.v.locEmpty') } : null),
       () =>
@@ -645,7 +691,10 @@
           ? { monitor_ids: groupIds, mode: groupMode, percent: groupPercent ?? 50 }
           : { monitor_ids: groupIds, mode: groupMode };
       case 'push':
-        return pushGrace ? { grace_sec: pushGrace } : {};
+        return {
+          ...(pushGrace ? { grace_sec: pushGrace } : {}),
+          ...(pushMode === 'cron' ? { cron: pushCron.trim(), tz: pushTz.trim() || 'Europe/Istanbul' } : {}),
+        };
       default:
         return genericFields.length ? fieldConfig(genericFields, extra) : {};
     }
@@ -1110,6 +1159,43 @@
         <div class="alert warning small" role="status">{rebindMsg}</div>
       {/if}
 
+      {#if type === 'push'}
+        <div class="field pmode">
+          <label for="pmode">{t('monitors.form.pushMode')}</label>
+          <select id="pmode" class="input" bind:value={pushMode}>
+            <option value="interval">{t('monitors.form.pushModeInterval')}</option>
+            <option value="cron">{t('monitors.form.pushModeCron')}</option>
+          </select>
+        </div>
+      {/if}
+      {#if type === 'push' && pushMode === 'cron'}
+        <div class="grid-cron">
+          <div class="field">
+            <label for="pcron">{t('monitors.form.pushCron')}</label>
+            <input id="pcron" class="input mono" bind:value={pushCron} placeholder="0 2 * * *" autocapitalize="none" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="ptz">{t('monitors.form.pushTz')}</label>
+            <input id="ptz" class="input" list="ptzs" bind:value={pushTz} placeholder="Europe/Istanbul" autocapitalize="none" spellcheck="false" />
+            {#if timezones.length}
+              <datalist id="ptzs">
+                {#each timezones as z (z)}<option value={z}></option>{/each}
+              </datalist>
+            {/if}
+          </div>
+        </div>
+        <span class="help int-help">{t('monitors.form.pushCronHelp')}</span>
+        {#if cronPreviewErr}
+          <div class="alert warning small" role="status">{cronPreviewErr}</div>
+        {:else if cronPreview.length}
+          <div class="cron-next small" role="status">
+            <span class="text-2">{t('monitors.form.pushCronNext')}</span>
+            <ul>
+              {#each cronPreview as v, i (i)}<li>{v}</li>{/each}
+            </ul>
+          </div>
+        {/if}
+      {:else}
       <div class="grid-int">
         <div class="field">
           <label for="int">{type === 'push' ? t('monitors.form.intervalPush') : t('monitors.form.interval')}</label>
@@ -1130,6 +1216,7 @@
       </span>
       {#if timeoutClipped !== null}
         <span class="help clip-note" role="status">{t('monitors.form.timeoutClipped', { n: timeoutClipped })}</span>
+      {/if}
       {/if}
       {#if type === 'push'}
         <div class="field grace">
@@ -1868,6 +1955,24 @@
     display: grid;
     grid-template-columns: 220px 160px;
     gap: 16px;
+  }
+  .pmode {
+    max-width: 260px;
+    margin-bottom: 12px;
+  }
+  .grid-cron {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    max-width: 460px;
+  }
+  .cron-next {
+    margin-top: 8px;
+  }
+  .cron-next ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+    font-variant-numeric: tabular-nums;
   }
   .grace {
     margin-top: 12px;

@@ -2256,6 +2256,11 @@ export const api = {
   /** Hedef adresinden sunucu önerisi; hiçbir şey kaydetmez. */
   monitorServerSuggestion: (type: string, config: unknown) =>
     post<ServerSuggestion>("/api/monitors/server-suggestion", { type, config }),
+  /** Push cron modu: sonraki üç beklenen zaman (RFC3339, seçilen saat diliminde). */
+  pushCronPreview: (cron: string, tz: string) =>
+    get<{ next: string[]; tz: string }>(
+      `/api/monitors/push-cron-preview?cron=${encodeURIComponent(cron)}&tz=${encodeURIComponent(tz)}`,
+    ),
   updateMonitor: (id: number, m: MonitorInput) =>
     put<MonitorView>(`/api/monitors/${id}`, m),
   deleteMonitor: (id: number) => del<{ ok: boolean }>(`/api/monitors/${id}`),
