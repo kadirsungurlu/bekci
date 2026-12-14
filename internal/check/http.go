@@ -43,6 +43,11 @@ type HTTPConfig struct {
 	JSONOp       string `json:"json_op"`
 	JSONExpected string `json:"json_expected"`
 
+	// Yanıt başlığı doğrulamaları ve süre sınırı (ÜRÜN-5). MaxMs, yavaş uyarısından
+	// (SlowMs) ayrıdır: aşılınca monitör çalışmıyor sayılır. 0 = sınır yok.
+	HeaderAsserts []HeaderAssert `json:"header_asserts,omitempty"`
+	MaxMs         int            `json:"max_ms,omitempty"`
+
 	// Gelişmiş: proxy, istemci sertifikası (mTLS), OAuth2 (bkz. http_extras.go).
 	// Boşken kayıtlı ayara yazılmaz; eski kayıtlar olduğu gibi geçerli kalır.
 	ProxyURL  string `json:"proxy_url,omitempty"` // http://, https://, socks5://, socks5h:// (kimlik bilgisi ayrı alanlarda)
@@ -119,6 +124,12 @@ func (httpChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 		}
 	} else {
 		c.JSONOp, c.JSONExpected = "", ""
+	}
+	if err := normalizeHeaderAsserts(&c); err != nil {
+		return nil, err
+	}
+	if c.MaxMs < 0 || c.MaxMs > 300000 {
+		return nil, invalid("Yanıt süresi sınırı 0-300000 ms arasında olmalı")
 	}
 	if c.Method == "HEAD" && (c.Keyword != "" || c.JSONPath != "") {
 		return nil, invalid("HEAD isteği gövde döndürmez; kelime/JSON kontrolü için GET kullanın")
@@ -295,6 +306,15 @@ func (httpChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			total = int64(len(data))
 		}
 		return capture(res, resp, data, total)
+	}
+
+	if msg := checkHeaderAsserts(resp.Header, c.HeaderAsserts); msg != "" {
+		res.Message = msg
+		return capture(res, resp, nil, -1)
+	}
+	if c.MaxMs > 0 && ping > int64(c.MaxMs) {
+		res.Message = fmt.Sprintf("Yanıt süresi sınırı aşıldı: %d ms (en fazla %d ms)", ping, c.MaxMs)
+		return capture(res, resp, nil, -1)
 	}
 
 	if c.Keyword == "" && c.JSONPath == "" {
