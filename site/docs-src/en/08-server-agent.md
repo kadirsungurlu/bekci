@@ -330,6 +330,10 @@ docker restart uptime-agent
 
 In that case install the agent with the box **unticked** (no socket). The proxy listens only on `127.0.0.1`; the agent reaches it because it runs with `--network host`. For a direct (systemd) install, add the same `DOCKER_HOST` line to `/etc/uptime-agent.env` and run `systemctl restart uptime-agent`.
 
+#### Trust boundary {#trust-boundary}
+
+The agent trusts the panel: an administrator on the panel chooses the checks and plugins the agent runs, and the agent updates itself when the panel is updated. The Docker agent also sees the server's root directory (`/:/host`, read-only) and, if ticked, the Docker socket. So taking over the panel means access to the servers connected to it. If the panel is reachable from the internet, use strong passwords and two-factor authentication, keep administrator accounts few, and protect the panel server as well as the agent servers.
+
 ### Provider firewall {#security-provider}
 
 The agent only sees the server's own firewall: it counts as **On** if there is a blocking rule or a default "drop/reject" policy in the incoming (INPUT) direction. Docker's own chains are not counted. A cloud provider's security group or network firewall (Hetzner Cloud Firewall, AWS Security Group etc.) is not visible from inside the server; if you filter traffic there, the card may say "Incoming traffic is not filtered". That is why the **Firewall off** rule is off by default; turn it on only for servers that use a firewall on the server itself. On Windows the decision follows the network profile the server is connected to; the local setting is read rather than settings that come from group policy.

@@ -14,6 +14,7 @@ package api
 
 import (
 	"encoding/xml"
+	"html"
 	"net/http"
 	"sort"
 	"strconv"
@@ -129,6 +130,13 @@ func (s *Server) publicFeed(w http.ResponseWriter, r *http.Request) {
 	}}
 	if doc.Channel.Description == "" {
 		doc.Channel.Description = i18n.T(lang, "feed.description", p.Title)
+	}
+	// RSS 2.0'da <description> okuyucuda HTML olarak yorumlanır: yalnız XML
+	// kaçışı (encoding/xml) okuyucuda çözülüp etiket olarak işlenir. Metin
+	// düz yazıdır; HTML kaçışıyla okuyucu onu olduğu gibi gösterir.
+	doc.Channel.Description = html.EscapeString(doc.Channel.Description)
+	for i := range doc.Channel.Items {
+		doc.Channel.Items[i].Description = html.EscapeString(doc.Channel.Items[i].Description)
 	}
 	out, err := xml.MarshalIndent(doc, "", "  ")
 	if err != nil {

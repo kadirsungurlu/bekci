@@ -59,7 +59,7 @@ func TestPublicFeed(t *testing.T) {
 			t.Fatalf("3 kayıt bekleniyordu: %+v", ch.Items)
 		}
 		// En yeni önce: duyuru (now-100), süren olay (now-600), çözülen (now-3600).
-		if ch.Items[0].Title != "Bakım" || !strings.Contains(ch.Items[0].Description, "Gece <b>bakım</b>") || ch.Items[0].Category != "Announcement" {
+		if ch.Items[0].Title != "Bakım" || !strings.Contains(ch.Items[0].Description, "Gece &lt;b&gt;bakım&lt;/b&gt;") || ch.Items[0].Category != "Announcement" {
 			t.Errorf("duyuru kaydı yanlış: %+v", ch.Items[0])
 		}
 		if ch.Items[1].Title != "API: outage ongoing" || ch.Items[1].Category != "Incident" || !strings.HasPrefix(ch.Items[1].Description, "Started: ") {

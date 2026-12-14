@@ -330,6 +330,10 @@ docker restart uptime-agent
 
 Bu durumda ajanı kutu **işaretsiz** (soketsiz) komutla kurun. Vekil yalnız `127.0.0.1` üzerinde dinler; ajan `--network host` ile çalıştığı için ona ulaşır. Doğrudan (systemd) kurulumda aynı `DOCKER_HOST` satırı `/etc/uptime-agent.env` dosyasına eklenip `systemctl restart uptime-agent` çalıştırılır.
 
+#### Güven sınırı {#guven-siniri}
+
+Ajan panele güvenir: paneldeki yönetici ajanın çalıştıracağı denetimleri ve eklentileri seçer, panel güncellenince ajan da kendini günceller. Docker ajanı ayrıca sunucunun kök dizinini (`/:/host`, salt okunur) ve işaretlendiyse Docker soketini görür. Bu yüzden panelin ele geçirilmesi, ona bağlı sunuculara erişim demektir. Paneli internete açıyorsanız güçlü parola ve iki aşamalı doğrulama kullanın, yönetici hesaplarını az tutun, panel sunucusunu ajan sunucuları kadar koruyun.
+
 ### Sağlayıcı güvenlik duvarı {#guvenlik-saglayici}
 
 Ajan yalnız sunucunun kendi güvenlik duvarını görür: gelen yönde (INPUT) engelleyen bir kural ya da varsayılan "drop/reject" politikası varsa **Açık** sayılır. Docker'ın kendi zincirleri sayılmaz. Bulut sağlayıcısının güvenlik grubu ya da ağ güvenlik duvarı (Hetzner Cloud Firewall, AWS Security Group vb.) sunucunun içinden görünmez; trafiği orada süzüyorsanız kart "Gelen trafik süzülmüyor" diyebilir. Bu nedenle **Güvenlik duvarı kapalı** kuralı varsayılan olarak kapalıdır; yalnız sunucu içi güvenlik duvarı kullandığınız sunucularda açın. Windows'ta karar sunucunun bağlı olduğu ağ profiline göre verilir; grup ilkesiyle gelen ayarlar yerine yerel ayar okunur.
