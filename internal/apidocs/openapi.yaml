@@ -234,6 +234,7 @@ components:
       description: Monitör ayarları ve son durumu (liste görünümü ek alanlar taşır).
       properties:
         server_id: { type: integer, description: "Çalıştığı sunucu (kind=server); 0 bağı kaldırır, alan yoksa değişmez. Sunucu silinince boşalır" }
+        depends_on: { type: integer, description: "Üst monitör (bağımlılık): üst çalışmıyorken olay açılır, bildirim gönderilmez. 0 bağı kaldırır, alan yoksa değişmez; kendisi/döngü 400" }
         id: { type: integer, format: int64 }
         name: { type: string }
         type:
@@ -284,6 +285,7 @@ components:
       type: object
       properties:
         server_id: { type: integer, description: "Çalıştığı sunucu (kind=server); 0 bağı kaldırır, alan yoksa değişmez. Sunucu silinince boşalır" }
+        depends_on: { type: integer, description: "Üst monitör (bağımlılık): üst çalışmıyorken olay açılır, bildirim gönderilmez. 0 bağı kaldırır, alan yoksa değişmez; kendisi/döngü 400" }
         name: { type: string }
         type: { type: string }
         description: { type: string }
