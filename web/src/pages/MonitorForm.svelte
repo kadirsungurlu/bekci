@@ -193,6 +193,11 @@
   let jsonPath = $state('');
   let jsonOp = $state('==');
   let jsonExpected = $state('');
+  // ÜRÜN-5: yanıt başlığı doğrulamaları + yanıt süresi sınırı (http).
+  type HdrAssert = { name: string; op: 'exists' | 'equals' | 'contains' | 'regex'; value: string };
+  let hdrAsserts = $state<HdrAssert[]>([]);
+  let maxMs = $state<number | null>(0);
+  const HDR_OPS = ['exists', 'equals', 'contains', 'regex'] as const;
 
   // TCP / Ping / DNS
   let host = $state('');
@@ -356,6 +361,10 @@
         jsonPath = str(c, 'json_path');
         jsonOp = str(c, 'json_op', '==') || '==';
         jsonExpected = str(c, 'json_expected');
+        hdrAsserts = Array.isArray(c.header_asserts)
+          ? (c.header_asserts as HdrAssert[]).map((a) => ({ name: a.name ?? '', op: a.op ?? 'exists', value: a.value ?? '' }))
+          : [];
+        maxMs = num(c, 'max_ms', 0);
         contentMode = jsonPath ? 'json' : keyword ? 'keyword' : 'none';
         httpExtra = fieldValues(HTTP_EXTRA_FIELDS, c);
         break;
@@ -597,6 +606,12 @@
           };
         if (!inRange(maxRedirects, 0, 30)) return { msg: t('monitors.form.v.redirectsRange'), advanced: true, field: 'rd' };
         if (contentMode === 'keyword' && !keyword) return { msg: t('monitors.form.v.keywordRequired'), advanced: true, field: 'kw' };
+        if (!inRange(maxMs ?? 0, 0, 300000)) return { msg: t('monitors.form.v.maxMsRange'), advanced: true, field: 'mxms' };
+        for (const [i, a] of hdrAsserts.entries()) {
+          if (!a.name.trim() && !a.value.trim()) continue;
+          if (!/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/.test(a.name.trim())) return { msg: t('monitors.form.v.hdrName'), advanced: true, field: `ha-n${i}` };
+          if (a.op !== 'exists' && !a.value) return { msg: t('monitors.form.v.hdrValue'), advanced: true, field: `ha-v${i}` };
+        }
         if (contentMode === 'json' && !jsonPath.trim()) return { msg: t('monitors.form.v.jsonPathRequired'), advanced: true, field: 'jp' };
         if (method === 'HEAD' && contentMode !== 'none')
           return { msg: t('monitors.form.v.headNoBody'), advanced: true, field: 'method' };
@@ -673,6 +688,10 @@
           json_path: contentMode === 'json' ? jsonPath.trim() : '',
           json_op: contentMode === 'json' ? jsonOp : '',
           json_expected: contentMode === 'json' && jsonOp !== 'exists' ? jsonExpected : '',
+          header_asserts: hdrAsserts
+            .filter((a) => a.name.trim() || a.value.trim())
+            .map((a) => ({ name: a.name.trim(), op: a.op, value: a.op === 'exists' ? '' : a.value })),
+          max_ms: maxMs ?? 0,
           ...x,
         };
       }
@@ -1628,6 +1647,65 @@
             {/if}
 
             <div class="divider"></div>
+            <h3>{t('monitors.form.hdrTitle')}</h3>
+            <div class="grid-2">
+              <div class="field">
+                <label for="mxms">{t('monitors.form.maxMs')}</label>
+                <input id="mxms" class="input" type="number" min="0" max="300000" step="100" bind:value={maxMs} />
+                <span class="help">{t('monitors.form.maxMsHelp')}</span>
+              </div>
+            </div>
+            {#if hdrAsserts.length}
+              <ul class="hdr-asserts">
+                {#each hdrAsserts as a, i (i)}
+                  <li>
+                    <input
+                      id={`ha-n${i}`}
+                      class="input mono"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      bind:value={a.name}
+                      placeholder="Cache-Control"
+                      aria-label={t('monitors.form.hdrName')}
+                    />
+                    <select class="input" bind:value={a.op} aria-label={t('monitors.form.hdrOp')}>
+                      {#each HDR_OPS as o (o)}<option value={o}>{t(`monitors.form.hdrOps.${o}`)}</option>{/each}
+                    </select>
+                    {#if a.op !== 'exists'}
+                      <input
+                        id={`ha-v${i}`}
+                        class="input mono"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        bind:value={a.value}
+                        placeholder={a.op === 'regex' ? 'max-age=\\d+' : 'no-store'}
+                        aria-label={t('monitors.form.hdrValue')}
+                      />
+                    {:else}
+                      <span class="hdr-gap"></span>
+                    {/if}
+                    <button
+                      type="button"
+                      class="btn ghost icon sm"
+                      aria-label={t('monitors.form.hdrRemove')}
+                      onclick={() => (hdrAsserts = hdrAsserts.filter((_, j) => j !== i))}><Icon name="x" size={15} /></button
+                    >
+                  </li>
+                {/each}
+              </ul>
+            {/if}
+            <div>
+              <button
+                type="button"
+                class="btn sm"
+                disabled={hdrAsserts.length >= 10}
+                onclick={() => (hdrAsserts = [...hdrAsserts, { name: '', op: 'exists', value: '' }])}
+                ><Icon name="plus" size={14} /> {t('monitors.form.hdrAdd')}</button
+              >
+            </div>
+            <span class="help">{t('monitors.form.hdrHelp')}</span>
+
+            <div class="divider"></div>
             <h3>{t('monitors.form.connAuth')}</h3>
             <ConfigFields fields={HTTP_EXTRA_FIELDS} bind:values={httpExtra} idPrefix="hx" />
           {/if}
@@ -1896,6 +1974,38 @@
   }
   .mt-val {
     height: 34px;
+  }
+  .hdr-asserts {
+    list-style: none;
+    margin: 0 0 10px;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .hdr-asserts li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+  }
+  @media (max-width: 640px) {
+    .hdr-asserts {
+      gap: 18px;
+    }
+    .hdr-asserts li {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .hdr-asserts li > :nth-child(2),
+    .hdr-asserts li > :nth-child(3) {
+      grid-column: 1 / -1;
+    }
+    .hdr-asserts li > .hdr-gap {
+      display: none;
+    }
+    .hdr-asserts li > button {
+      grid-row: 1;
+      grid-column: 2;
+    }
   }
   .tag-add {
     display: flex;
