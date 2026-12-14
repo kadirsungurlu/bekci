@@ -27,6 +27,16 @@ export default {
       desc: 'IP ya da posta alan adının DNS kara listelerinde olup olmadığına bakar',
       about: 'IP adresini ya da alan adının A ve MX sunucularının IP adreslerini DNS kara listelerinde (DNSBL) sorgular; bir listede görünürse çalışmıyor sayılır. Liste işletmecileri sık sorguyu engellediği için aralık en az 1 saattir.',
     },
+    sftp: {
+      label: 'SFTP',
+      desc: 'SSH üzerinden SFTP girişine ve isteğe bağlı bir dosyanın varlığına bakar',
+      about: 'Sunucuya SSH ile bağlanır, parola ya da özel anahtarla giriş yapıp SFTP alt sistemini açar. Yol verilirse dosya ya da klasörün var olduğuna bakar (yedek dosyası gibi). Giriş reddedilir, sunucu anahtarı değişir ya da yol yoksa çalışmıyor sayılır.',
+    },
+    ftp: {
+      label: 'FTP / FTPS',
+      desc: 'FTP sunucusuna girişe ve isteğe bağlı bir yolun varlığına bakar',
+      about: 'FTP sunucusuna bağlanır, isteğe bağlı TLS (açık AUTH TLS ya da örtük) ile giriş yapar. Yol verilirse yalnız denetim kanalında (MLST, SIZE, CWD) varlığına bakar; veri bağlantısı açılmaz. Kullanıcı adı boşsa anonim giriş denenir.',
+    },
     ntp: {
       label: 'NTP saat sunucusu',
       desc: 'NTP sunucusunun yanıt verdiğine ve saatinin doğru olduğuna bakar',
@@ -81,6 +91,8 @@ export default {
   ph: {
     dbHost: 'db.ornek.com',
     ntpHost: 'pool.ntp.org',
+    fileHost: 'dosya.ornek.com',
+    anonymous: 'anonymous',
     mailHost: 'mail.ornek.com',
     redisHost: 'redis.ornek.com',
     dbUser: 'izleme',
@@ -129,6 +141,24 @@ export default {
       listsHelp: 'Her satıra bir liste. Boşsa 16 yaygın liste kullanılır (Spamhaus, SpamCop, Barracuda, UCEPROTECT 1 vb.).',
       server: 'DNS çözücü',
       serverHelp: 'Boşsa sunucunun kendi çözücüsü. Spamhaus 1.1.1.1 / 8.8.8.8 gibi açık çözücülerden gelen sorguyu yanıtlamaz.',
+    },
+    file: {
+      path: 'Denetlenecek yol',
+      pathHelp: 'Boş değilse bu dosya ya da klasör var olmalı; yoksa çalışmıyor sayılır.',
+    },
+    sftp: {
+      key: 'Özel anahtar',
+      keyHelp: 'Parola yerine ya da parolayla birlikte. OpenSSH ya da PKCS#8 biçimi.',
+      passphrase: 'Anahtar parolası',
+      hostKey: 'Sunucu anahtarı (SHA256)',
+      hostKeyHelp: 'Doluysa sunucu anahtarı bu parmak izine eşit olmalı. Boşken parmak izi kontrol iletisinde gösterilir; oradan kopyalayabilirsiniz.',
+    },
+    ftp: {
+      portHelp: 'Örtük TLS için genelde 990.',
+      security: 'Güvenlik',
+      secNone: 'Yok (düz FTP)',
+      secExplicit: 'Açık TLS (AUTH TLS)',
+      secImplicit: 'Örtük TLS (FTPS)',
     },
     ntp: {
       host: 'NTP sunucusu',

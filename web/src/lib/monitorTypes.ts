@@ -494,6 +494,127 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: 'sftp',
+    get label() {
+      return t('monitorTypes.types.sftp.label');
+    },
+    badge: 'SFTP',
+    get desc() {
+      return t('monitorTypes.types.sftp.desc');
+    },
+    get about() {
+      return t('monitorTypes.types.sftp.about');
+    },
+    icon: 'terminal',
+    category: 'network',
+    keywords: 'sftp ssh dosya file yedek backup',
+    fields: [
+      host(() => t('monitorTypes.ph.fileHost')),
+      port(22),
+      username({ required: true }),
+      password({ optional: true }),
+      {
+        key: 'path',
+        get label() {
+          return t('monitorTypes.f.file.path');
+        },
+        kind: 'text',
+        optional: true,
+        mono: true,
+        placeholder: '/var/yedek/gunluk.tgz',
+        get help() {
+          return t('monitorTypes.f.file.pathHelp');
+        },
+      },
+      {
+        key: 'private_key',
+        get label() {
+          return t('monitorTypes.f.sftp.key');
+        },
+        kind: 'pem',
+        secret: true,
+        advanced: true,
+        placeholder: '-----BEGIN OPENSSH PRIVATE KEY-----',
+        get help() {
+          return t('monitorTypes.f.sftp.keyHelp');
+        },
+      },
+      {
+        key: 'passphrase',
+        get label() {
+          return t('monitorTypes.f.sftp.passphrase');
+        },
+        kind: 'secret',
+        optional: true,
+        advanced: true,
+      },
+      {
+        key: 'host_key',
+        get label() {
+          return t('monitorTypes.f.sftp.hostKey');
+        },
+        kind: 'text',
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: 'SHA256:...',
+        get help() {
+          return t('monitorTypes.f.sftp.hostKeyHelp');
+        },
+      },
+    ],
+  },
+  {
+    key: 'ftp',
+    get label() {
+      return t('monitorTypes.types.ftp.label');
+    },
+    badge: 'FTP',
+    get desc() {
+      return t('monitorTypes.types.ftp.desc');
+    },
+    get about() {
+      return t('monitorTypes.types.ftp.about');
+    },
+    icon: 'archive',
+    category: 'network',
+    keywords: 'ftp ftps dosya file yedek backup tls',
+    fields: [
+      host(() => t('monitorTypes.ph.fileHost')),
+      port(21, { help: 'monitorTypes.f.ftp.portHelp' }),
+      {
+        key: 'security',
+        get label() {
+          return t('monitorTypes.f.ftp.security');
+        },
+        kind: 'select',
+        def: 'none',
+        wide: true,
+        options: [
+          opt('none', 'monitorTypes.f.ftp.secNone'),
+          opt('explicit', 'monitorTypes.f.ftp.secExplicit'),
+          opt('implicit', 'monitorTypes.f.ftp.secImplicit'),
+        ],
+      },
+      ignoreTls({ showIf: (v) => v.security !== 'none' }),
+      username({ optional: true, placeholder: 'monitorTypes.ph.anonymous' }),
+      password({ optional: true }),
+      {
+        key: 'path',
+        get label() {
+          return t('monitorTypes.f.file.path');
+        },
+        kind: 'text',
+        optional: true,
+        mono: true,
+        placeholder: '/yedek',
+        get help() {
+          return t('monitorTypes.f.file.pathHelp');
+        },
+      },
+    ],
+  },
+  {
     key: 'websocket',
     label: 'WebSocket',
     badge: 'WS',

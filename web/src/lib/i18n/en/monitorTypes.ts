@@ -28,6 +28,16 @@ export default {
       desc: 'Checks whether an IP or mail domain is on DNS blacklists',
       about: 'Queries the IP address, or the IPs of a domain’s A and MX servers, on DNS blacklists (DNSBL); the monitor is down if any list includes it. List operators block frequent queries, so the interval is at least 1 hour.',
     },
+    sftp: {
+      label: 'SFTP',
+      desc: 'Checks SFTP login over SSH and, optionally, that a file exists',
+      about: 'Connects over SSH, logs in with a password or private key and opens the SFTP subsystem. If a path is given, checks that the file or directory exists (such as a backup file). Down when login is rejected, the host key changes or the path is missing.',
+    },
+    ftp: {
+      label: 'FTP / FTPS',
+      desc: 'Checks FTP login and, optionally, that a path exists',
+      about: 'Connects to the FTP server and logs in, optionally over TLS (explicit AUTH TLS or implicit). If a path is given, checks it on the control channel only (MLST, SIZE, CWD); no data connection is opened. Anonymous login is tried when the username is empty.',
+    },
     ntp: {
       label: 'NTP time server',
       desc: 'Checks that an NTP server answers and its clock is correct',
@@ -78,6 +88,8 @@ export default {
   ph: {
     dbHost: 'db.example.com',
     ntpHost: 'pool.ntp.org',
+    fileHost: 'files.example.com',
+    anonymous: 'anonymous',
     mailHost: 'mail.example.com',
     redisHost: 'redis.example.com',
     dbUser: 'monitor',
@@ -126,6 +138,24 @@ export default {
       listsHelp: 'One list per line. If empty, 16 common lists are used (Spamhaus, SpamCop, Barracuda, UCEPROTECT 1 and others).',
       server: 'DNS resolver',
       serverHelp: 'If empty, the server’s own resolver. Spamhaus does not answer queries from public resolvers such as 1.1.1.1 / 8.8.8.8.',
+    },
+    file: {
+      path: 'Path to check',
+      pathHelp: 'If set, this file or directory must exist; otherwise the monitor is down.',
+    },
+    sftp: {
+      key: 'Private key',
+      keyHelp: 'Instead of or together with the password. OpenSSH or PKCS#8 format.',
+      passphrase: 'Key passphrase',
+      hostKey: 'Host key (SHA256)',
+      hostKeyHelp: 'If set, the server host key must match this fingerprint. When empty, the fingerprint is shown in the check message so you can copy it.',
+    },
+    ftp: {
+      portHelp: 'Usually 990 for implicit TLS.',
+      security: 'Security',
+      secNone: 'None (plain FTP)',
+      secExplicit: 'Explicit TLS (AUTH TLS)',
+      secImplicit: 'Implicit TLS (FTPS)',
     },
     ntp: {
       host: 'NTP server',

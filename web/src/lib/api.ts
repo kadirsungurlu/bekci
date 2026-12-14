@@ -19,6 +19,8 @@ export type MonitorType =
   | "smtp"
   | "rbl"
   | "ntp"
+  | "sftp"
+  | "ftp"
   | "websocket"
   | "grpc"
   | "mqtt"
