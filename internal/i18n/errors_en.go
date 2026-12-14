@@ -588,4 +588,7 @@ var errorsEN = map[string]string{
 	"Onay anahtarı geçersiz":                                                                                   "The confirmation key is invalid",
 	"Parolası olmayan hesapta onay anahtarı kaydedilemez":                                                      "A confirmation key can't be registered on an account without a password",
 	"Bu uç yalnız mobil cihaz belirteciyle kullanılır":                                                         "This endpoint is only available with a mobile device token",
+	"Monitör kendisine bağlı olamaz":                                                                           "A monitor can't depend on itself",
+	"Seçilen üst monitör bulunamadı":                                                                           "The selected parent monitor was not found",
+	"Üst monitör seçimi döngü oluşturuyor":                                                                     "The parent monitor selection creates a loop",
 }

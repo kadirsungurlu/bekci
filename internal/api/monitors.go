@@ -397,6 +397,8 @@ type monitorInput struct {
 	DomainExpiry *bool `json:"domain_expiry"`
 	// ServerID çalıştığı sunucu; 0 bağı kaldırır, alan yoksa değişmez.
 	ServerID *int64 `json:"server_id"`
+	// DependsOn üst monitör; 0 bağı kaldırır, alan yoksa değişmez.
+	DependsOn *int64 `json:"depends_on"`
 }
 
 func between(v, lo, hi int) bool { return v >= lo && v <= hi }
@@ -510,6 +512,12 @@ func (s *Server) createMonitor(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if in.DependsOn != nil {
+		m.DependsOn = *in.DependsOn
+		if !s.validateDependsOn(w, r, 0, m.DependsOn) {
+			return
+		}
+	}
 	ids, err := s.notificationIDs(r, in.NotificationIDs)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
@@ -601,6 +609,13 @@ func (s *Server) updateMonitor(w http.ResponseWriter, r *http.Request) {
 	if in.ServerID != nil {
 		m.ServerID = *in.ServerID
 		if !s.validateMonitorServer(w, r, m.ServerID) {
+			return
+		}
+	}
+	m.DependsOn = old.DependsOn
+	if in.DependsOn != nil {
+		m.DependsOn = *in.DependsOn
+		if !s.validateDependsOn(w, r, id, m.DependsOn) {
 			return
 		}
 	}
