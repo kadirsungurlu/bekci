@@ -14,6 +14,11 @@ Bu belge sözleşmedir: `lisans`, `internal/api/license*.go`, `web` Lisans ekran
   `product_uuid` ana makinede 0400 root olduğundan imaj giriş betiği (`deploy/giris.sh`) root olarak okuyup
   `/run/bekci/cihaz` (tmpfs, kalıcı değil) altına kopyalar ve `uptime` kullanıcısına düşer.
   Yedeği başka VM'e dönmek cihaz kimliğini taşımaz.
+  Tehdit sınırı (güvenlik 3/3 Ş1, 2026-12-15): cihaz kimliği bir sır değil, kopyalanabilir iki değerdir. Bu iki
+  değeri (ya da `BEKCI_CIHAZ_DIZIN` ile aynı dosyaları) ikinci makineye veren kişi `omur_cevrimdisi` anahtarını
+  orada da açar; klonlanan VM de aynı kimliği taşır. Çevrimdışı ömür lisansında bunu yakalayacak bir taraf yoktur
+  (bilinçli kabul: sözleşme + anahtar başına müşteri izi). Kiralı lisansta denetim lisans sunucusundadır
+  (panel kimliği + imzalı kira, taşımada müşteriye e-posta). Kod tarafında ek önlem alınmadı.
 - **Anahtar** (müşteriye verilen): uzun ömürlü, imzalı; tek başına (çevrimdışı ömür boyu dışında) Pro açmaz.
 - **Kira**: lisans sunucusunun panel kimliği (+ cihaz) için verdiği kısa ömürlü imzalı belge (14 gün).
   Panel günde bir yeniler. Ağdan yalıtılmış müşteriye elle yüklenen uzun süreli **çevrimdışı kira** de verilebilir.
