@@ -68,8 +68,14 @@ try {
   if ((await rows()) !== 50 || !(await hash()).includes('adet=50') || (await hash()).includes('sayfa=')) fail('sayfa boyu 50: ' + (await hash()));
 
   // Arama + sekme sayfalamayla birlikte: toplam daralır, ilk sayfaya döner.
-  await p.getByRole('radio', { name: /Elle|Manual/ }).click();
-  await p.locator('input[type="search"]').fill('sayfalama 0');
+  // Sekme tıklaması ile arama aynı görevde: sekmenin eşzamansız hashchange'i
+  // yazılan aramayı silmemeli (CI'da ara sıra olan yarış, 2026-12-14).
+  await p.evaluate(() => {
+    [...document.querySelectorAll('[role=radio]')].find((x) => /Elle|Manual/.test(x.textContent)).click();
+    const i = document.querySelector('input[type="search"]');
+    i.value = 'sayfalama 0';
+    i.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   await p.waitForTimeout(1200);
   const tot = await p.getByTestId('pager-total').textContent();
   if (!/\b9\b/.test(tot) || (await rows()) !== 9) fail('arama sonucu: ' + tot + ' / ' + (await rows()));

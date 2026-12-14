@@ -124,8 +124,13 @@
   }
 
   // Adresi günceller; push=false iken geçmişe yeni kayıt eklenmez (arama yazarken).
+  // Kendi push'umuzun hashchange'i eşzamansız gelir; o arada süzgeç değiştiyse
+  // (ör. sekme tıklanıp hemen arama yazıldı) eski adresi geri uygulamasın.
+  let ownHash = '';
   function sync(push = true) {
-    navigate(urlOf(current()), !push);
+    const path = urlOf(current());
+    if (push && location.hash !== '#' + path) ownHash = '#' + path;
+    navigate(path, !push);
   }
 
   // Olay ayrıntısındaki "geri" bağlantısı aynı sayfaya/süzgece dönsün.
@@ -161,6 +166,11 @@
   // Geri/ileri tuşu: adresteki durumu uygula.
   function onHashChange() {
     if (!location.hash.startsWith('#/incidents')) return;
+    if (ownHash && location.hash === ownHash) {
+      ownHash = '';
+      return;
+    }
+    ownHash = '';
     const u = readUrl();
     if (urlOf(u) === urlOf(current())) return;
     kind = u.kind;
