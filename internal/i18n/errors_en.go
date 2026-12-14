@@ -175,6 +175,12 @@ var errorsEN = map[string]string{
 	// Monitör ayarları (check paketi)
 	// ---------------------------------------------------------------------
 	"Geçersiz ayar: %s":                                                   "Invalid settings: %s",
+	"Parola ya da özel anahtar gerekli":                                   "Password or private key is required",
+	"Özel anahtar çok uzun":                                               "Private key is too long",
+	"Sunucu anahtarı parmak izi SHA256: ile başlamalı":                    "Host key fingerprint must start with SHA256:",
+	"Kullanıcı adı gerekli":                                               "Username is required",
+	"Yol çok uzun":                                                        "Path is too long",
+	"Satır sonu karakteri kullanılamaz":                                   "Line break characters are not allowed",
 	"Sunucu adresi gerekli":                                               "Server address is required",
 	"Sunucu adresi (host:port) gerekli":                                   "Server address (host:port) is required",
 	"Port 1-65535 arasında olmalı":                                        "Port must be between 1 and 65535",

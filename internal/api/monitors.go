@@ -28,6 +28,8 @@ var monitorSecrets = map[string][]string{
 	"mongodb":   {"uri"},
 	"mqtt":      {"password"},
 	"snmp":      {"community", "auth_password", "priv_password"},
+	"sftp":      {"password", "private_key", "passphrase"},
+	"ftp":       {"password"},
 	"grpc":      {"metadata"}, // genelde yetkilendirme başlığı taşır
 	"websocket": {"headers"},  // genelde yetkilendirme başlığı taşır
 }
@@ -67,6 +69,8 @@ var monitorSecretBound = map[string][]string{
 	"snmp":      {"version", "oid", "condition", "expected", "username", "auth_protocol", "priv_protocol"},
 	"grpc":      {"service", "tls", "ignore_tls"},
 	"websocket": {"send", "keyword", "ignore_tls"},
+	"sftp":      {"username", "host_key"},
+	"ftp":       {"username", "security", "ignore_tls"},
 }
 
 func mergeMonitorSecrets(typ string, newCfg, oldCfg json.RawMessage) (json.RawMessage, error) {

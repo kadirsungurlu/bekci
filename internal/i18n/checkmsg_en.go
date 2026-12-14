@@ -177,6 +177,33 @@ var checkEN = map[string]string{
 	"Beklenmeyen değer: %q (beklenen: %q)": "Unexpected value: %q (expected: %q)",
 
 	// ---------------------------------------------------------------------
+	// SFTP / FTP
+	// ---------------------------------------------------------------------
+	"Özel anahtar okunamadı: %s":                             "Could not read the private key: %s",
+	"Sunucu anahtarı değişmiş: %s (beklenen %s)":             "Server host key changed: %s (expected %s)",
+	"Giriş reddedildi (kullanıcı adı, parola ya da anahtar)": "Login rejected (username, password or key)",
+	"SSH bağlantısı kurulamadı: %s":                          "Could not establish the SSH connection: %s",
+	"SSH oturumu açılamadı: %s":                              "Could not open an SSH session: %s",
+	"Sunucu SFTP alt sistemini açmadı":                       "Server did not open the SFTP subsystem",
+	"SFTP başlatılamadı: %s":                                 "Could not start SFTP: %s",
+	"SFTP girişi tamam":                                      "SFTP login OK",
+	"SFTP girişi tamam (sunucu anahtarı %s)":                 "SFTP login OK (host key %s)",
+	"SFTP girişi tamam, klasör var: %s":                      "SFTP login OK, directory exists: %s",
+	"SFTP girişi tamam, dosya var: %s (%d bayt)":             "SFTP login OK, file exists: %s (%d bytes)",
+	"SFTP girişi tamam, dosya var: %s":                       "SFTP login OK, file exists: %s",
+	"Yol bulunamadı: %s":                                     "Path not found: %s",
+	"Yola erişim izni yok: %s":                               "No permission to access the path: %s",
+	"Yol denetlenemedi (SFTP durum %d): %s":                  "Could not check the path (SFTP status %d): %s",
+	"Yol denetlenemedi: %s":                                  "Could not check the path: %s",
+	"Karşılama okunamadı: %s":                                "Could not read the greeting: %s",
+	"AUTH TLS reddedildi: %s":                                "AUTH TLS rejected: %s",
+	"Giriş yapılamadı: %s":                                   "Could not log in: %s",
+	"Giriş reddedildi (%d %s)":                               "Login rejected (%d %s)",
+	"FTP girişi tamam":                                       "FTP login OK",
+	"FTP girişi tamam, klasör var: %s":                       "FTP login OK, directory exists: %s",
+	"FTP girişi tamam, dosya var: %s":                        "FTP login OK, file exists: %s",
+
+	// ---------------------------------------------------------------------
 	// SMTP
 	// ---------------------------------------------------------------------
 	"Banner okunamadı: %s":                "Could not read the banner: %s",
