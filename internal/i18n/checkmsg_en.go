@@ -59,6 +59,12 @@ var checkEN = map[string]string{
 	// ---------------------------------------------------------------------
 	// DNS
 	// ---------------------------------------------------------------------
+	"NTP sunucusu isteği reddetti (Kiss-o'-Death: %s)":          "NTP server refused the request (Kiss-o'-Death: %s)",
+	"NTP sunucusu eşitlenmemiş (alarm durumu)":                  "NTP server is not synchronized (alarm state)",
+	"NTP yanıtı gelmedi (zaman aşımı)":                          "No NTP response (timeout)",
+	"Saat farkı %d ms, sınır %d ms (stratum %d)":                "Clock offset %d ms, limit %d ms (stratum %d)",
+	"Stratum %d, sınır %d (saat farkı %d ms)":                   "Stratum %d, limit %d (clock offset %d ms)",
+	"Saat farkı %d ms, stratum %d":                              "Clock offset %d ms, stratum %d",
 	"Kara listede: %s":                                          "Blacklisted: %s",
 	"Listede değil (%d IP, %d liste)":                           "Not listed (%d IP, %d lists)",
 	"Listede değil (%d IP, %d liste); sorgulanamayan: %s":       "Not listed (%d IP, %d lists); could not query: %s",

@@ -222,6 +222,8 @@ var errorsEN = map[string]string{
 	"Geçersiz TLS modu: %s (false, true, skip-verify)":                    "Invalid TLS mode: %s (false, true, skip-verify)",
 	"Geçersiz sslmode: %s (prefer, disable, require, verify-full)":        "Invalid sslmode: %s (prefer, disable, require, verify-full)",
 	"Sorgulanacak alan adı gerekli":                                       "Domain name to query is required",
+	"Saat farkı sınırı 1-3600000 ms arasında olmalı":                      "Clock offset limit must be between 1 and 3600000 ms",
+	"Stratum sınırı 0-15 arasında olmalı":                                 "Stratum limit must be between 0 and 15",
 	"IP adresi ya da alan adı gerekli":                                    "IP address or domain name is required",
 	"Geçersiz IP adresi ya da alan adı: %s":                               "Invalid IP address or domain name: %s",
 	"En çok %d liste girilebilir":                                         "At most %d lists can be entered",

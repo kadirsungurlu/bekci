@@ -36,6 +36,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"snmp":      {"host": ip, "port": 161, "version": "v2c", "community": "public", "oid": "1.3.6.1.2.1.1.1.0"},
 		"mqtt":      {"broker_url": "ws://" + ip + ":80/mqtt"},
 		"ping":      {"host": ip},
+		"ntp":       {"host": ip},
 	}
 	for name, cfg := range cases {
 		t.Run(name, func(t *testing.T) {
