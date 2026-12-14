@@ -248,6 +248,10 @@ export default {
   form: {
     server: 'Server',
     serverLabel: 'Runs on server',
+    depends: 'Dependency',
+    dependsLabel: 'Parent monitor',
+    dependsNone: 'None',
+    dependsHelp: 'Optional. While the parent monitor is down, this monitor still opens an incident but sends no notification (e.g. sites behind a router that went down).',
     serverNone: 'Not set',
     serverHelp: 'Optional. Links the monitor to this server in the live topology; checks are not affected.',
     serverMatch: 'The target matches server {name} {how} ({value}). Nothing is linked until you save.',

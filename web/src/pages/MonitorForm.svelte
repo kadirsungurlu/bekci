@@ -106,6 +106,22 @@
   // Çalıştığı sunucu: hedef bir sunucuyla eşleşirse öneri gelir; yeni monitörde seçim
   // doldurulur, kaydetmek yine kullanıcının işidir. Elle seçim öneriyle ezilmez.
   let serverId = $state(0);
+  let dependsOn = $state(0);
+  // Üst monitör adayları: kendisi ve zinciri kendisine dönen (alt) monitörler hariç.
+  const parentOptions = $derived.by(() => {
+    const byId = new Map(live.monitors.map((m) => [m.id, m]));
+    const reachesSelf = (mid: number) => {
+      for (let cur: number | undefined = mid, n = 0; cur && n < 25; n++) {
+        if (cur === id) return true;
+        cur = byId.get(cur)?.depends_on;
+      }
+      return false;
+    };
+    return live.monitors
+      .filter((m) => !isEdit || !reachesSelf(m.id))
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name));
+  });
   let serverTouched = $state(false);
   let servers = $state.raw<ServerView[]>([]);
   let suggestion = $state.raw<ServerSuggestion['matches'][number] | null>(null);
@@ -236,6 +252,7 @@
 
   function fill(m: MonitorView) {
     serverId = m.server_id ?? 0;
+    dependsOn = m.depends_on ?? 0;
     pushToken = m.push_token ?? '';
     type = m.type;
     name = m.name;
@@ -674,6 +691,7 @@
       domain_expiry: hasDomainExpiry(type) ? domainExpiry : true,
       config: buildConfig(),
       server_id: serverId,
+      depends_on: dependsOn,
       // Kanal listesi alınamadıysa null: yeni monitörde varsayılanlar, düzenlemede mevcut bağlantılar korunur.
       notification_ids: channelsOk ? notifIds.filter((nid) => channels.some((c) => c.id === nid)) : null,
     };
@@ -1238,6 +1256,22 @@
               {/if}
             </span>
           {/if}
+        </div>
+      </section>
+    {/if}
+
+    {#if parentOptions.length > 0}
+      <section class="card">
+        <h2 class="card-title"><Icon name="link" size={17} /> {t('monitors.form.depends')}</h2>
+        <div class="field">
+          <label for="mon-depends">{t('monitors.form.dependsLabel')}</label>
+          <select id="mon-depends" class="input" bind:value={dependsOn}>
+            <option value={0}>{t('monitors.form.dependsNone')}</option>
+            {#each parentOptions as pm (pm.id)}
+              <option value={pm.id}>{pm.name}</option>
+            {/each}
+          </select>
+          <span class="help">{t('monitors.form.dependsHelp')}</span>
         </div>
       </section>
     {/if}

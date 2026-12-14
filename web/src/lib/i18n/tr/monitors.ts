@@ -248,6 +248,10 @@ export default {
   form: {
     server: 'Sunucu',
     serverLabel: 'Çalıştığı sunucu',
+    depends: 'Bağımlılık',
+    dependsLabel: 'Üst monitör',
+    dependsNone: 'Yok',
+    dependsHelp: 'İsteğe bağlı. Üst monitör çalışmıyorken bu monitörün olayı açılır ama bildirimi gönderilmez (ör. yönlendirici düşünce arkasındaki siteler).',
     serverNone: 'Belirtilmemiş',
     serverHelp: 'İsteğe bağlı. Canlı topolojide monitörü bu sunucuya bağlar; denetimi etkilemez.',
     serverMatch: 'Hedef {how} {name} sunucusuyla eşleşiyor ({value}). Kaydetmeden bağ oluşmaz.',

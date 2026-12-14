@@ -192,6 +192,8 @@ export interface Bucket {
 
 export interface MonitorView {
   server_id?: number;
+  /** Üst monitör (bağımlılık); yoksa alan gelmez. */
+  depends_on?: number;
   id: number;
   name: string;
   type: MonitorType;
@@ -564,6 +566,8 @@ export interface ImportSummary {
 export interface MonitorInput {
   /** Çalıştığı sunucu; 0 bağı kaldırır, alan yoksa değişmez. */
   server_id?: number;
+  /** Üst monitör; 0 bağı kaldırır, alan yoksa değişmez. */
+  depends_on?: number;
   name: string;
   type: MonitorType;
   description: string;
@@ -753,6 +757,7 @@ export type IncidentEventKind =
   | "mesh_change"
   | "mesh_fallback"
   | "location"
+  | "dependency"
   | "reminder"
   | "maint_start"
   | "maint_end"

@@ -312,6 +312,17 @@
         r.title = `${locName(ev.location)}: ${what}`;
         break;
       }
+      case 'dependency': {
+        // Üst monitör çalışmıyordu: bildirim bastırıldı / bekletildi / sonradan gönderildi.
+        const state = str(d.state);
+        r.icon = 'link';
+        r.tone = state === 'released' ? 'down' : 'muted';
+        r.title = t(
+          state === 'held' ? 'incidents.ev.depHeld' : state === 'released' ? 'incidents.ev.depReleased' : 'incidents.ev.depSuppressed',
+          { name: str(d.parent) },
+        );
+        break;
+      }
       case 'reminder':
         r.icon = 'bell-ring';
         r.tone = 'pending';
