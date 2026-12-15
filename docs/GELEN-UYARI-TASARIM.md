@@ -50,6 +50,7 @@ Bugün Bekci'de yalnız elle olay API'si var (kind manual, durum sayfası içind
 - D9 Sınırlar: IP başına 120 istek/dk (yeni `ipLimiter`), monitör başına 600/dk; gövde en çok 1 MiB (413); istekte en çok
   500 uyarı (fazlası 400); etiket/açıklama başına en çok 64 anahtar, anahtar 128, değer 2048 rune (fazlası kırpılır, olayda işaret);
   monitör başına aynı anda en çok 1000 açık uyarı (aşan yeni uyarılar tek "kota doldu" olayında toplanır, sessiz kayıp yok).
+  (19c-2: kota olayı ayrılmış parmak izi `bekci:kota`, şiddet `info` (DOWN yapmaz), bildirim gider, sonraki aşımlar geçmişe kayıt; açık sayı sınırın altına inince kapanır.)
   İsteğe bağlı `allow_ips` (CIDR listesi, en çok 20): eşleşmeyen IP 404.
 - D10 Duraklatılmış monitör: 200 + `{"ok":true,"ignored":N,"paused":true}`; olay açılmaz. Bakımda: olay açılır, bildirim
   mevcut bakım kuralıyla bastırılır (monitör olaylarıyla aynı davranış).

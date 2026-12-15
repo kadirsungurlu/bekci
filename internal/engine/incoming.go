@@ -20,7 +20,7 @@ import (
 // açma/kapama ve durum hesabı tek goroutine'de, tek DB işleminde yapılır.
 
 // IncomingMaxOpen monitör başına aynı anda en çok açık uyarı (D9).
-const IncomingMaxOpen = 1000
+var IncomingMaxOpen = 1000 // testler küçültür
 
 // incomingIdle incoming runner'ının zamanlayıcısı: denetim yok, yalnız istek.
 const incomingIdle = 24 * time.Hour
@@ -74,6 +74,9 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 	defer cancel()
 	now := r.e.now()
 	cfg := check.IncomingConfigOf(r.m.Config)
+	// Bağımlılık (ÜRÜN-2): üst monitör DOWN ise yeni uyarıların bildirimi
+	// bastırılır; olay açılır, geçmişe "üst monitör kapalı" yazılır.
+	depName, depDown, _ := r.parentState(ctx)
 	var res IncomingResult
 	var evs []notify.Event
 	var sevs []string
@@ -83,8 +86,21 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 		if err != nil {
 			return err
 		}
+		quota, err := store.IncomingAlertTx(ctx, tx, r.m.ID, store.IncomingQuotaFP)
+		if err != nil && !errors.Is(err, store.ErrNotFound) {
+			return err
+		}
+		quotaOpen := err == nil && quota.Status == store.IncomingFiring
+		if quotaOpen {
+			open-- // kota olayı sınıra sayılmaz
+		}
+		dropped := 0
 		for i := range p.Alerts {
 			a := &p.Alerts[i]
+			if a.Fingerprint == store.IncomingQuotaFP { // ayrılmış ad
+				res.Ignored++
+				continue
+			}
 			prev, err := store.IncomingAlertTx(ctx, tx, r.m.ID, a.Fingerprint)
 			exists := err == nil
 			if err != nil && !errors.Is(err, store.ErrNotFound) {
@@ -92,7 +108,11 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 			}
 			if a.Status == incoming.StatusFiring {
 				if exists && prev.Status == store.IncomingFiring {
-					// D2: açık uyarının tekrarı: yeni olay ve bildirim yok.
+					// D2: açık uyarının tekrarı: yeni olay ve bildirim yok;
+					// şiddet ya da açıklama değiştiyse geçmişe kayıt.
+					if err := incomingChange(ctx, tx, now, prev.IncidentID, a, p.Source); err != nil {
+						return err
+					}
 					prev.LastSeen, prev.Severity = now.Unix(), a.Severity
 					if err := store.UpsertIncomingAlertTx(ctx, tx, prev, false); err != nil {
 						return err
@@ -102,6 +122,7 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 				}
 				if open >= IncomingMaxOpen {
 					res.Ignored++
+					dropped++
 					continue
 				}
 				data, _ := json.Marshal(a.Data(p.Source))
@@ -115,6 +136,14 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 				}
 				open++
 				res.Opened++
+				if depDown {
+					if err := store.AddIncidentEventTx(ctx, tx, id, store.IncidentEvent{Time: now.Unix(), Kind: store.EventDependency,
+						Message: "Üst monitör " + depName + " kapalı",
+						Data:    store.EventData(map[string]any{"parent_id": r.m.DependsOn, "parent": depName, "state": depSuppressed})}); err != nil {
+						return err
+					}
+					continue
+				}
 				evs = append(evs, r.incomingEvent(notify.KindIncoming, now, id, a, cfg, 0))
 				continue
 			}
@@ -124,6 +153,10 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 				continue
 			}
 			at := a.ResolvedAt(now)
+			muted, err := store.IncidentHasEventTx(ctx, tx, prev.IncidentID, store.EventDependency)
+			if err != nil {
+				return err
+			}
 			started, closed, err := store.ResolveIncomingIncidentTx(ctx, tx, prev.IncidentID, at.Unix(), "")
 			if err != nil {
 				return err
@@ -134,10 +167,17 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 			}
 			open--
 			res.Resolved++
-			if closed {
+			if closed && !muted { // bildirimi gitmemiş uyarının düzelmesi de gitmez
 				evs = append(evs, r.incomingEvent(notify.KindIncomingResolved, now, prev.IncidentID, a, cfg,
 					time.Unix(at.Unix(), 0).Sub(time.Unix(started, 0))))
 			}
+		}
+		ev, err := r.incomingQuota(ctx, tx, now, cfg, quota, quotaOpen, open, dropped)
+		if err != nil {
+			return err
+		}
+		if ev != nil {
+			evs = append(evs, *ev)
 		}
 		sevs, err = store.OpenIncomingSeveritiesTx(ctx, tx, r.m.ID)
 		return err
@@ -145,9 +185,6 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 	if err != nil {
 		r.e.log.Error("gelen uyarı işlenemedi", "monitor", r.m.Name, "hata", err)
 		return IncomingResult{}, err
-	}
-	if res.Ignored > 0 && res.Opened+res.Resolved+res.Updated < len(p.Alerts) {
-		r.e.log.Debug("gelen uyarı: yok sayılanlar", "monitor", r.m.Name, "sayi", res.Ignored)
 	}
 	inMaint := r.e.InMaintenance(r.m.ID, now)
 	r.incomingBeat(ctx, now, cfg, sevs, inMaint)
@@ -158,6 +195,94 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 		}
 	}
 	return res, nil
+}
+
+// incomingQuotaSeverity kota olayının şiddeti: varsayılan down_severities
+// dışında, monitörü DOWN yapmaz.
+const incomingQuotaSeverity = "info"
+
+// incomingQuota D9: sınır aşılınca yeni uyarılar tek "kota doldu" olayında
+// toplanır (sessiz kayıp yok); açık uyarı sayısı sınırın altına inince kapanır.
+func (r *runner) incomingQuota(ctx context.Context, tx *store.Tx, now time.Time, cfg check.IncomingConfig,
+	quota store.IncomingAlert, quotaOpen bool, open, dropped int) (*notify.Event, error) {
+	a := &incoming.Alert{Fingerprint: store.IncomingQuotaFP, Severity: incomingQuotaSeverity,
+		Title:   "Uyarı kotası doldu",
+		Message: fmt.Sprintf("Aynı anda en çok %d açık uyarı tutulur; yeni uyarılar kaydedilmiyor", IncomingMaxOpen)}
+	switch {
+	case dropped > 0 && quotaOpen:
+		return nil, store.AddIncidentEventTx(ctx, tx, quota.IncidentID, store.IncidentEvent{Time: now.Unix(), Kind: store.EventChange,
+			Message: fmt.Sprintf("%d uyarı kota nedeniyle kaydedilmedi", dropped),
+			Data:    store.EventData(map[string]any{"dropped": dropped})})
+	case dropped > 0:
+		data, _ := json.Marshal(map[string]any{"source": "bekci", "fingerprint": a.Fingerprint, "severity": a.Severity,
+			"limit": IncomingMaxOpen, "dropped": dropped})
+		id, err := store.OpenIncomingIncidentTx(ctx, tx, r.m.ID, now.Unix(), a.Title, string(data))
+		if err != nil {
+			return nil, err
+		}
+		if err := store.UpsertIncomingAlertTx(ctx, tx, store.IncomingAlert{MonitorID: r.m.ID, Fingerprint: a.Fingerprint,
+			IncidentID: id, Status: store.IncomingFiring, Severity: a.Severity, FirstSeen: now.Unix(), LastSeen: now.Unix()}, true); err != nil {
+			return nil, err
+		}
+		if err := store.AddIncidentEventTx(ctx, tx, id, store.IncidentEvent{Time: now.Unix(), Kind: store.EventChange,
+			Message: fmt.Sprintf("%d uyarı kota nedeniyle kaydedilmedi", dropped),
+			Data:    store.EventData(map[string]any{"dropped": dropped})}); err != nil {
+			return nil, err
+		}
+		ev := r.incomingEvent(notify.KindIncoming, now, id, a, cfg, 0)
+		return &ev, nil
+	case quotaOpen && open < IncomingMaxOpen:
+		started, closed, err := store.ResolveIncomingIncidentTx(ctx, tx, quota.IncidentID, now.Unix(), "Açık uyarı sayısı sınırın altına indi")
+		if err != nil {
+			return nil, err
+		}
+		quota.Status, quota.LastSeen = store.IncomingResolved, now.Unix()
+		if err := store.UpsertIncomingAlertTx(ctx, tx, quota, false); err != nil {
+			return nil, err
+		}
+		if !closed {
+			return nil, nil
+		}
+		ev := r.incomingEvent(notify.KindIncomingResolved, now, quota.IncidentID, a, cfg, now.Sub(time.Unix(started, 0)))
+		return &ev, nil
+	}
+	return nil, nil
+}
+
+// incomingChange D2: açık uyarının şiddeti ya da açıklaması değiştiyse olayın
+// data'sını günceller ve işlem geçmişine "change" kaydı yazar.
+func incomingChange(ctx context.Context, tx *store.Tx, now time.Time, incidentID int64, a *incoming.Alert, source string) error {
+	old, err := store.IncomingIncidentDataTx(ctx, tx, incidentID)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil // olay silinmiş ya da elle kapatılmış
+	}
+	if err != nil {
+		return err
+	}
+	var prev struct {
+		Severity    string            `json:"severity"`
+		Annotations map[string]string `json:"annotations"`
+	}
+	_ = json.Unmarshal([]byte(old), &prev)
+	desc := a.Annotations["description"]
+	sevChanged := prev.Severity != a.Severity
+	descChanged := prev.Annotations["description"] != desc
+	if !sevChanged && !descChanged {
+		return nil
+	}
+	var parts []string
+	evData := map[string]any{}
+	if sevChanged {
+		parts = append(parts, fmt.Sprintf("Şiddet %s -> %s", prev.Severity, a.Severity))
+		evData["severity_from"], evData["severity_to"] = prev.Severity, a.Severity
+	}
+	if descChanged {
+		parts = append(parts, "Açıklama değişti")
+		evData["description"] = a.Message
+	}
+	data, _ := json.Marshal(a.Data(source))
+	return store.UpdateIncomingIncidentTx(ctx, tx, incidentID, string(data), store.IncidentEvent{Time: now.Unix(),
+		Kind: store.EventChange, Message: strings.Join(parts, "; "), Data: store.EventData(evData)})
 }
 
 // incomingEvent gelen uyarı bildirimi; şiddet down_severities dışındaysa uyarı seviyesi.

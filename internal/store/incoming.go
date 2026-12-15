@@ -286,3 +286,58 @@ func OpenIncomingSeveritiesTx(ctx context.Context, tx *Tx, monitorID int64) ([]s
 	}
 	return out, rows.Err()
 }
+
+// IncomingQuotaFP kota doldu bilgi olayının ayrılmış parmak izi (D9). Gerçek
+// parmak izleri onaltılık olduğundan çakışmaz.
+const IncomingQuotaFP = "bekci:kota"
+
+// IncomingIncidentDataTx açık gelen uyarı olayının data JSON'u (D2 değişiklik
+// karşılaştırması). Olay açık değilse ErrNotFound.
+func IncomingIncidentDataTx(ctx context.Context, tx *Tx, id int64) (string, error) {
+	var data string
+	err := tx.QueryRowContext(ctx, "SELECT data FROM incidents WHERE id = ? AND kind = ? AND resolved_at IS NULL",
+		id, IncidentIncoming).Scan(&data)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrNotFound
+	}
+	return data, err
+}
+
+// UpdateIncomingIncidentTx açık olayın data'sını günceller (boşsa dokunmaz) ve
+// işlem geçmişine kayıt ekler; kayıt sınırına (MaxIncidentEvents) ulaşılmışsa
+// yalnız data güncellenir.
+func UpdateIncomingIncidentTx(ctx context.Context, tx *Tx, id int64, data string, ev IncidentEvent) error {
+	if data != "" {
+		if _, err := tx.ExecContext(ctx, "UPDATE incidents SET data = ? WHERE id = ?", data, id); err != nil {
+			return err
+		}
+	}
+	return AddIncidentEventTx(ctx, tx, id, ev)
+}
+
+// AddIncidentEventTx işlem içinde tek kayıt ekler (MaxIncidentEvents sınırıyla).
+func AddIncidentEventTx(ctx context.Context, tx *Tx, id int64, ev IncidentEvent) error {
+	var n int
+	if err := tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM incident_events WHERE incident_id = ?", id).Scan(&n); err != nil {
+		return err
+	}
+	if n >= MaxIncidentEvents-1 {
+		return nil
+	}
+	data := ""
+	if len(ev.Data) > 0 && string(ev.Data) != "null" {
+		data = string(ev.Data)
+	}
+	_, err := tx.ExecContext(ctx,
+		"INSERT INTO incident_events (incident_id, time, kind, location, message, data) VALUES (?, ?, ?, ?, ?, ?)",
+		id, ev.Time, ev.Kind, ev.Location, ev.Message, data)
+	return err
+}
+
+// IncidentHasEventTx olayın işlem geçmişinde verilen türde kayıt var mı
+// (bağımlılık nedeniyle bastırılmış uyarının düzelme bildirimi de gitmez).
+func IncidentHasEventTx(ctx context.Context, tx *Tx, id int64, kind string) (bool, error) {
+	var n int
+	err := tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM incident_events WHERE incident_id = ? AND kind = ?", id, kind).Scan(&n)
+	return n > 0, err
+}

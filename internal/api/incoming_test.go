@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kadirsungurlu/bekci/internal/engine"
 	"github.com/kadirsungurlu/bekci/internal/notify"
 	"github.com/kadirsungurlu/bekci/internal/store"
 )
@@ -161,4 +162,135 @@ func TestIncomingMaskLogPath(t *testing.T) {
 	if got := maskLogPath("/api/incoming/bki_gizli"); got != "/api/incoming/***" {
 		t.Fatal(got)
 	}
+}
+
+// D9 kota olayı, D2 değişiklik kaydı ve bağımlılık bastırması.
+func TestIncomingQuotaChangeDepends(t *testing.T) {
+	old := engine.IncomingMaxOpen
+	engine.IncomingMaxOpen = 2
+	defer func() { engine.IncomingMaxOpen = old }()
+	var st *store.Store
+	e := newEnv(t, func(s *Server) { st = s.store })
+	hooks := &hookReceiver{}
+	hookSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var p notify.WebhookPayload
+		json.NewDecoder(r.Body).Decode(&p)
+		hooks.mu.Lock()
+		hooks.events = append(hooks.events, p)
+		hooks.mu.Unlock()
+	}))
+	defer hookSrv.Close()
+	e.mustDo("POST", "/api/auth/setup", map[string]string{"username": "kadir", "password": "cok-gizli-sifre"}, nil, 200)
+	e.mustDo("POST", "/api/notifications", map[string]any{
+		"name": "Kanca", "type": "webhook", "is_default": true, "config": map[string]any{"url": hookSrv.URL},
+	}, nil, 201)
+	ctx := context.Background()
+	newMon := func(name string, dep int64) (monitorView, string) {
+		var m monitorView
+		b := map[string]any{"name": name, "type": "incoming", "interval": 60000, "config": map[string]any{"down_severities": []string{"critical"}}}
+		if dep > 0 {
+			b["depends_on"] = dep
+		}
+		e.mustDo("POST", "/api/monitors", b, &m, 201)
+		tok, err := st.RotateIncomingToken(ctx, m.ID, time.Now().Unix())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return m, tok
+	}
+	post := func(tok, body string) incomingResp {
+		t.Helper()
+		resp, err := http.Post(e.srv.URL+"/api/incoming/"+tok, "application/json", strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var out incomingResp
+		json.NewDecoder(resp.Body).Decode(&out)
+		if resp.StatusCode != 200 {
+			t.Fatalf("durum %d", resp.StatusCode)
+		}
+		return out
+	}
+	type inc struct {
+		ID         int64  `json:"id"`
+		Cause      string `json:"cause"`
+		ResolvedAt *int64 `json:"resolved_at"`
+	}
+	incidents := func(id int64) []inc {
+		var l []inc
+		e.mustDo("GET", fmt.Sprintf("/api/monitors/%d/incidents", id), nil, &l, 200)
+		return l
+	}
+	events := func(id int64) []store.IncidentEvent {
+		var d struct{ Events []store.IncidentEvent }
+		e.mustDo("GET", fmt.Sprintf("/api/incidents/%d", id), nil, &d, 200)
+		return d.Events
+	}
+	hasKind := func(evs []store.IncidentEvent, kind, sub string) bool {
+		return slices.ContainsFunc(evs, func(ev store.IncidentEvent) bool { return ev.Kind == kind && strings.Contains(ev.Message, sub) })
+	}
+
+	mon, tok := newMon("Prometheus", 0)
+	r := post(tok, amBody("firing", amAlert("firing", "a1", "Disk", "critical"), amAlert("firing", "a2", "CPU", "critical"), amAlert("firing", "a3", "Ağ", "critical")))
+	if r.Opened != 2 || r.Ignored != 1 {
+		t.Fatalf("kota: %+v", r)
+	}
+	var quota, a1 inc
+	for _, i := range incidents(mon.ID) {
+		switch i.Cause {
+		case "Uyarı kotası doldu":
+			quota = i
+		case "Disk yüksek":
+			a1 = i
+		}
+	}
+	if quota.ID == 0 || a1.ID == 0 {
+		t.Fatalf("kota ya da a1 olayı yok: %+v", incidents(mon.ID))
+	}
+	// Kota doluyken ikinci aşım yeni olay açmaz, kayıt ekler.
+	post(tok, amBody("firing", amAlert("firing", "a4", "Bellek", "critical")))
+	if n := len(incidents(mon.ID)); n != 3 {
+		t.Fatalf("3 olay bekleniyordu: %d", n)
+	}
+	if !hasKind(events(quota.ID), store.EventChange, "kota") {
+		t.Fatalf("kota kaydı yok: %+v", events(quota.ID))
+	}
+	// D2: şiddet değişti -> change kaydı, yeni bildirim yok.
+	if r := post(tok, amBody("firing", amAlert("firing", "a1", "Disk", "warning"))); r.Updated != 1 {
+		t.Fatalf("güncelleme: %+v", r)
+	}
+	if !hasKind(events(a1.ID), store.EventChange, "critical -> warning") {
+		t.Fatalf("şiddet kaydı yok: %+v", events(a1.ID))
+	}
+	// a1 çözülünce açık sayı sınırın altına iner: kota olayı kapanır.
+	post(tok, amBody("resolved", amAlert("resolved", "a1", "Disk", "warning")))
+	for _, i := range incidents(mon.ID) {
+		if i.ID == quota.ID && i.ResolvedAt == nil {
+			t.Fatal("kota olayı kapanmadı")
+		}
+	}
+
+	// Bağımlılık: üst DOWN iken açılan uyarının sorun ve düzelme bildirimi gitmez.
+	parent, _ := newMon("Üst", 0)
+	if err := st.RecordBeat(ctx, store.BeatUpdate{Beat: store.Beat{MonitorID: parent.ID, Time: time.Now().Unix(),
+		Status: store.StatusDown, PingMs: -1, Message: "kapalı"}, LastChangeAt: time.Now().Unix()}); err != nil {
+		t.Fatal(err)
+	}
+	child, ctok := newMon("Alt", parent.ID)
+	before := len(hooks.kinds())
+	post(ctok, amBody("firing", amAlert("firing", "c1", "Servis", "critical")))
+	l := incidents(child.ID)
+	if len(l) != 1 || !hasKind(events(l[0].ID), store.EventDependency, "Üst") {
+		t.Fatalf("bağımlılık kaydı yok: %+v", l)
+	}
+	post(ctok, amBody("resolved", amAlert("resolved", "c1", "Servis", "critical")))
+	time.Sleep(300 * time.Millisecond)
+	hooks.mu.Lock()
+	for _, ev := range hooks.events[before:] {
+		if ev.Alert != nil && ev.Alert.Fingerprint == "c1" {
+			t.Fatalf("bastırılmış uyarı bildirildi: %+v", ev)
+		}
+	}
+	hooks.mu.Unlock()
 }
