@@ -89,3 +89,40 @@ func TestUserContacts(t *testing.T) {
 		t.Fatalf("kullanıcı silinince adımlar kalmamalı: %v %v", left, err)
 	}
 }
+
+func TestUserContactsSelfTest(t *testing.T) {
+	var srv *Server
+	a := newEnv(t, func(s *Server) { srv = s })
+	a.mustDo("POST", "/api/auth/setup", map[string]string{"username": "kadir", "password": "cok-gizli-sifre"}, nil, 200)
+	var hook map[string]any
+	a.mustDo("POST", "/api/notifications", map[string]any{"name": "Kanca", "type": "webhook",
+		"config": map[string]any{"url": "http://127.0.0.1:1/x"}}, &hook, 201)
+	hookID := int64(hook["id"].(float64))
+	ed, edUser := a.newUser("nobetci", store.RoleEditor, nil)
+
+	// Adım yoksa 400.
+	ed.mustDo("POST", "/api/auth/contacts/test", map[string]any{}, nil, 400)
+
+	if err := srv.store.SetUserEmail(context.Background(), edUser.ID, "nobetci@example.com"); err != nil {
+		t.Fatal(err)
+	}
+	step := func(m string, d int) map[string]any { return map[string]any{"method": m, "delay_min": d} }
+	ed.mustDo("PUT", "/api/auth/contacts", []map[string]any{step("webpush", 0), step("email", 5),
+		step(fmt.Sprintf("channel:%d", hookID), 10)}, nil, 200)
+
+	// Tarayıcı aboneliği yok, sistem e-postası ayarsız, kanca erişilemez: her adım
+	// ayrı sonuç döner, biri düşünce diğerleri yine denenir.
+	var res []contactTestResult
+	ed.mustDo("POST", "/api/auth/contacts/test", map[string]any{}, &res, 200)
+	if len(res) != 3 {
+		t.Fatalf("3 sonuç beklenir: %+v", res)
+	}
+	for i, m := range []string{"webpush", "email", fmt.Sprintf("channel:%d", hookID)} {
+		if res[i].Method != m || res[i].OK || res[i].Error == "" {
+			t.Fatalf("%d. sonuç: %+v", i+1, res[i])
+		}
+	}
+	if res[1].Error != "Sistem e-postası ayarlı değil (Ayarlar > Genel)" {
+		t.Fatalf("e-posta hatası: %q", res[1].Error)
+	}
+}

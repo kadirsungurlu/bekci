@@ -11,6 +11,7 @@
   import PushDevices from '../../components/PushDevices.svelte';
   import Sessions from '../../components/Sessions.svelte';
   import MobileDevices from '../../components/MobileDevices.svelte';
+  import ContactSteps from '../../components/ContactSteps.svelte';
   import { theme, type ThemePref } from '../../lib/theme.svelte';
 
   // Tema tercihi: hesapta saklanır (her cihazda geçerli) ve bu cihaza da yazılır.
@@ -207,6 +208,7 @@
   {#if pwError}<div class="alert error" role="alert">{pwError}</div>{/if}
 </form>
 
+<div class="push-wrap"><ContactSteps /></div>
 <div class="push-wrap"><PushDevices /></div>
 <div class="push-wrap"><Sessions /></div>
 <div class="push-wrap"><MobileDevices /></div>

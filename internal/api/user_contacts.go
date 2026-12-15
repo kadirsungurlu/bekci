@@ -1,10 +1,12 @@
 package api
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"strings"
 
+	"github.com/kadirsungurlu/bekci/internal/notify"
 	"github.com/kadirsungurlu/bekci/internal/store"
 )
 
@@ -15,6 +17,7 @@ func init() {
 	RegisterRoutes(func(s *Server, mux *http.ServeMux) {
 		mux.Handle("GET /api/auth/contacts", s.auth(s.getMyContacts))
 		mux.Handle("PUT /api/auth/contacts", s.auth(s.putMyContacts))
+		mux.Handle("POST /api/auth/contacts/test", s.auth(s.testMyContacts))
 		mux.Handle("GET /api/users/{id}/contacts", s.admin(s.getUserContacts))
 	})
 }
@@ -122,4 +125,108 @@ func contactsDetail(cs []store.UserContact) string {
 		parts[i] = fmt.Sprintf("%s+%d", c.Method, c.DelayMin)
 	}
 	return strings.Join(parts, ", ")
+}
+
+// contactTestResult "kendime deneme" sonucunda bir adım.
+type contactTestResult struct {
+	Method string `json:"method"`
+	OK     bool   `json:"ok"`
+	Error  string `json:"error,omitempty"`
+}
+
+// testMyContacts kayıtlı adımların her birine gecikmesiz deneme bildirimi
+// gönderir (sırayla, adım başına 20 sn) ve adım başına sonucu döner. Kanal
+// kurallarından (süzgeç, sessiz saat) geçmez. Dakikada test sınırı ortaktır.
+func (s *Server) testMyContacts(w http.ResponseWriter, r *http.Request) {
+	u := userFrom(r)
+	if !s.notifyRL.allowTest(u.ID, s.now()) {
+		w.Header().Set("Retry-After", "60")
+		writeError(w, http.StatusTooManyRequests, "Çok fazla test isteği; bir dakika sonra tekrar deneyin")
+		return
+	}
+	cs, err := s.store.UserContacts(r.Context(), u.ID)
+	if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	if len(cs) == 0 {
+		writeError(w, http.StatusBadRequest, "Kayıtlı bildirim yolu yok")
+		return
+	}
+	lang := userLang(r)
+	out := make([]contactTestResult, 0, len(cs))
+	for _, c := range cs {
+		ctx, cancel := context.WithTimeout(r.Context(), pushSendTimeout)
+		err := s.sendContactTest(ctx, u, c, lang)
+		cancel()
+		res := contactTestResult{Method: c.Method, OK: err == nil}
+		if err != nil {
+			res.Error = err.Error()
+		}
+		out = append(out, res)
+	}
+	s.audit(r, store.User{}, "user.contacts_test", "user", u.ID, u.Username, contactsDetail(cs))
+	writeJSON(w, http.StatusOK, out)
+}
+
+// sendContactTest tek adıma deneme bildirimi.
+func (s *Server) sendContactTest(ctx context.Context, u store.User, c store.UserContact, lang string) error {
+	ev := notify.Event{Kind: notify.KindTest, MonitorName: "Test", Time: s.now(), Lang: lang}
+	switch {
+	case c.Method == store.ContactIOS:
+		return (&iosSender{s}).SendIOS(ctx, []string{u.Username}, ev)
+	case c.Method == store.ContactWebPush:
+		subs, err := s.store.PushSubscriptionsForUser(ctx, u.ID)
+		if err != nil {
+			return fmt.Errorf("veritabanı hatası")
+		}
+		if len(subs) == 0 {
+			return fmt.Errorf("Bu hesapta kayıtlı tarayıcı yok")
+		}
+		if sent, failed := s.pushTo(ctx, subs, ev); sent == 0 {
+			return fmt.Errorf("%d cihazın hiçbirine ulaşılamadı", failed)
+		}
+		return nil
+	case c.Method == store.ContactEmail:
+		if u.Email == "" {
+			return fmt.Errorf("Hesapta e-posta adresi yok")
+		}
+		ch, ok := s.systemMailer(ctx)
+		if !ok {
+			return fmt.Errorf("Sistem e-postası ayarlı değil (Ayarlar > Genel)")
+		}
+		subject, text := contactTestMail(lang)
+		if err := s.mailer(ctx, ch.Config, u.Email, subject, text, ""); err != nil {
+			return fmt.Errorf("%s", notify.SanitizeSendError("email", ch.Config, err))
+		}
+		return nil
+	case c.ChannelID() > 0:
+		ch, err := s.store.GetNotification(ctx, c.ChannelID())
+		if err != nil {
+			return fmt.Errorf("Kanal bulunamadı")
+		}
+		if !ch.Active {
+			return fmt.Errorf("Kanal kapalı")
+		}
+		done := make(chan error, 1)
+		go func() { done <- s.notifier.TestLang(ch.Type, ch.Config, lang) }()
+		select {
+		case err := <-done:
+			if err != nil {
+				return fmt.Errorf("%s", notify.SanitizeSendError(ch.Type, ch.Config, err))
+			}
+			return nil
+		case <-ctx.Done():
+			return fmt.Errorf("zaman aşımı")
+		}
+	}
+	return fmt.Errorf("bilinmeyen yöntem")
+}
+
+// contactTestMail "kendime deneme" e-postasının konusu ve metni.
+func contactTestMail(lang string) (subject, text string) {
+	if lang == "en" {
+		return "Bekci: test notification", "This is a test of your personal notification route. If you received it, the e-mail step works."
+	}
+	return "Bekci: deneme bildirimi", "Bu, kişisel bildirim yolunuzun denemesidir. Bu e-postayı aldıysanız e-posta adımı çalışıyor."
 }

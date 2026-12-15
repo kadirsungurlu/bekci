@@ -51,6 +51,7 @@ export default {
       password_reset_self: 'Şifresini bağlantıyla sıfırladı',
       oidc_provision: 'SSO ile hesap açıldı',
       contacts_update: 'Bildirim yollarını değiştirdi',
+      contacts_test: 'Bildirim yollarına deneme gönderdi',
       oidc_link: 'Hesap SSO kimliğine bağlandı',
       oidc_link_denied: 'Yönetici hesabına SSO e-posta bağlaması reddedildi',
       oidc_role: 'Rol SSO eşlemesiyle değişti',

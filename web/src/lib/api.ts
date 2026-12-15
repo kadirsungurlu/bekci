@@ -961,6 +961,12 @@ export type NotificationType =
   | "ios";
 
 /** Web Push cihazı (kullanıcının kendi aboneliği). */
+/** Kişisel bildirim adımı: ios | webpush | email | channel:<id>; gecikme dakika. */
+export interface UserContact {
+  method: string;
+  delay_min: number;
+}
+
 export interface PushDevice {
   id: number;
   user_id: number;
@@ -2251,6 +2257,11 @@ export const api = {
     del<{ ok: boolean }>(`/api/webpush/subscriptions/${id}`),
   webpushTest: () =>
     post<{ sent: number; failed: number }>("/api/webpush/test", {}),
+  // Kişisel bildirim yolları (nöbet adımları; ÜRÜN-11)
+  myContacts: () => get<UserContact[]>("/api/auth/contacts"),
+  setMyContacts: (c: UserContact[]) => put<UserContact[]>("/api/auth/contacts", c),
+  testMyContacts: () =>
+    post<{ method: string; ok: boolean; error?: string }[]>("/api/auth/contacts/test", {}),
   changeEmail: (password: string, email: string) =>
     post<{ user: User }>("/api/auth/email", { password, email }),
   forgotPassword: (login: string) =>

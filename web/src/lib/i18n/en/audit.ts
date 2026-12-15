@@ -53,6 +53,7 @@ export default {
       password_reset_self: 'Reset their password via link',
       oidc_provision: 'Account created via SSO',
       contacts_update: 'Changed their notification steps',
+      contacts_test: 'Sent a test to their notification steps',
       oidc_link: 'Account linked to SSO identity',
       oidc_link_denied: 'SSO email link to an administrator account refused',
       oidc_role: 'Role changed by SSO mapping',
