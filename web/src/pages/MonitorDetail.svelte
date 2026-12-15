@@ -314,6 +314,7 @@
 
   const selRange = $derived(RANGES.find((r) => r.key === range)!);
   const curlUp = $derived(pushUrl ? `curl -fsS -m 10 --retry 3 "${pushUrl}"` : '');
+  const curlRun = $derived(pushUrl ? `curl -fsS -m 10 "${pushUrl}/start"\n./job.sh; curl -fsS -m 10 "${pushUrl}/$?"` : '');
   const curlDown = $derived(pushUrl ? `curl -fsS -m 10 "${pushUrl}?status=down&msg=${t('monitors.detail.pushFailMsg')}"` : '');
   // Grup hedefi ("3 monitör") geçerli dilde.
   const groupTargetText = $derived(monitor?.type === 'group' ? groupTarget(monitor.config, monitor.target) : '');
@@ -431,10 +432,12 @@
       </div>
     {:else}
       <div class="card stat">
-        <div class="label">{t('monitors.detail.avgResponse')}</div>
+        <div class="label">{monitor.type === 'push' ? t('monitors.detail.avgRuntime') : t('monitors.detail.avgResponse')}</div>
         <div class="value">{fmtMs(detail?.avg_ping_24h)}</div>
         <div class="sub">
-          {t('monitors.detail.lastMeasure', { v: monitor.last_check_at && kind === 'up' ? fmtMs(monitor.last_ping_ms) : '—' })}
+          {t(monitor.type === 'push' ? 'monitors.detail.lastRuntime' : 'monitors.detail.lastMeasure', {
+            v: monitor.last_check_at && kind === 'up' && (monitor.type !== 'push' || monitor.last_ping_ms > 0) ? fmtMs(monitor.last_ping_ms) : '—',
+          })}
         </div>
       </div>
     {/if}
@@ -498,6 +501,14 @@
         <code>{curlUp}</code>
         <CopyButton text={curlUp} />
       </div>
+      <div class="label mt">{t('monitors.detail.pushRun')}</div>
+      <div class="copybox">
+        <code class="pre">{curlRun}</code>
+        <CopyButton text={curlRun} />
+      </div>
+      {#if monitor.config?.max_runtime_sec}
+        <p class="help">{t('monitors.detail.pushMaxRuntime', { d: fmtInterval(Number(monitor.config.max_runtime_sec)) })}</p>
+      {/if}
       <div class="label mt">{t('monitors.detail.pushFail')}</div>
       <div class="copybox">
         <code>{curlDown}</code>
@@ -936,6 +947,9 @@
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
     padding: 8px 8px 8px 12px;
+  }
+  .copybox code.pre {
+    white-space: pre-wrap;
   }
   .copybox code {
     flex: 1;

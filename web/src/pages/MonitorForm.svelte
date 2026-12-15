@@ -91,6 +91,7 @@
   let customInterval = $state<number | null>(60);
   // Push: beklenen aralığın üstüne eklenen tolerans (sn); 0 = yok.
   let pushGrace = $state<number | null>(0);
+  let pushMaxRuntime = $state<number | null>(0);
   // Push zamanlaması: aralık (son sinyalden itibaren) ya da cron (beklenen zamanlar).
   let pushMode = $state<'interval' | 'cron'>('interval');
   let pushCron = $state('');
@@ -282,6 +283,9 @@
   // Push adresi (yalnızca düzenlemede; kaydedildikten sonra görünür).
   let pushToken = $state('');
   const pushUrl = $derived(pushToken ? `${location.origin}/api/push/${pushToken}` : '');
+  const pushRunCmd = $derived(
+    pushUrl ? `curl -fsS -m 10 "${pushUrl}/start"\n./job.sh; curl -fsS -m 10 "${pushUrl}/$?"` : '',
+  );
   let regenerating = $state(false);
   async function regeneratePush() {
     if (!isEdit) return;
@@ -347,6 +351,7 @@
     origType = m.type;
     origConfig = c;
     pushGrace = num(c, 'grace_sec', 0);
+    pushMaxRuntime = num(c, 'max_runtime_sec', 0);
     ipFamily = c.ip_family === '4' || c.ip_family === '6' ? c.ip_family : '';
     pushCron = str(c, 'cron');
     pushTz = str(c, 'tz', 'Europe/Istanbul') || 'Europe/Istanbul';
@@ -585,6 +590,7 @@
           ? { msg: t('monitors.form.v.intervalRange'), field: intervalPreset === 'custom' ? 'cint' : 'int' }
           : null,
       () => (type === 'push' && !inRange(pushGrace ?? 0, 0, 86400) ? { msg: t('monitors.form.v.pushGraceRange'), field: 'pgrace' } : null),
+      () => (type === 'push' && !inRange(pushMaxRuntime ?? 0, 0, 86400) ? { msg: t('monitors.form.v.pushMaxRuntimeRange'), field: 'pmaxrun' } : null),
       () => (type === 'push' && pushMode === 'cron' && !pushCron.trim() ? { msg: t('monitors.form.v.pushCronRequired'), field: 'pcron' } : null),
       validateType,
       () => (showLocations && !locLocal && locProbeIds.length === 0 ? { msg: t('monitors.form.v.locEmpty') } : null),
@@ -745,6 +751,7 @@
       case 'push':
         return {
           ...(pushGrace ? { grace_sec: pushGrace } : {}),
+          ...(pushMaxRuntime ? { max_runtime_sec: pushMaxRuntime } : {}),
           ...(pushMode === 'cron' ? { cron: pushCron.trim(), tz: pushTz.trim() || 'Europe/Istanbul' } : {}),
         };
       default:
@@ -1202,6 +1209,14 @@
             </div>
             <span class="help">{t('monitors.form.pushAddressHelp')}</span>
           </div>
+          <div class="field">
+            <span class="label">{t('monitors.form.pushRunExample')}</span>
+            <div class="pushbox">
+              <code class="pre">{pushRunCmd}</code>
+              <CopyButton text={pushRunCmd} />
+            </div>
+            <span class="help">{t('monitors.form.pushRunHelp')}</span>
+          </div>
         {:else}
           <div class="alert info">
             {#each tParts('monitors.form.pushInfo') as p, i (i)}{#if p.slot === 'push'}<b>{t('monitors.form.pushUrl')}</b>{:else}{p.text}{/if}{/each}
@@ -1337,6 +1352,11 @@
           <label for="pgrace">{t('monitors.form.pushGrace')}</label>
           <input id="pgrace" class="input" type="number" min="0" max="86400" step="1" bind:value={pushGrace} />
           <span class="help">{t('monitors.form.pushGraceHelp')}</span>
+        </div>
+        <div class="field grace">
+          <label for="pmaxrun">{t('monitors.form.pushMaxRuntime')}</label>
+          <input id="pmaxrun" class="input" type="number" min="0" max="86400" step="1" bind:value={pushMaxRuntime} />
+          <span class="help">{t('monitors.form.pushMaxRuntimeHelp')}</span>
         </div>
       {/if}
     </section>
@@ -1864,6 +1884,9 @@
     min-width: 0;
     word-break: break-all;
     font-size: 0.85rem;
+  }
+  .pushbox code.pre {
+    white-space: pre-wrap;
   }
 
   .errs {
