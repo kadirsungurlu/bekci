@@ -64,7 +64,7 @@ export interface ProMenuItem {
   ozellik: string;
   ikon: IconName;
   /** Ad ve açıklama: license.pages.<metin> / <metin>Desc. */
-  metin: 'topoloji' | 'filoGuvenlik' | 'denetimler' | 'raporlar' | 'musteriler' | 'betikler';
+  metin: 'topoloji' | 'filoGuvenlik' | 'denetimler' | 'raporlar' | 'musteriler' | 'nobet' | 'betikler';
   /** Menüyü görebilecek en düşük rol. */
   rol: Role;
   /** Geniş içerik alanı (tablolu sayfalar). */
@@ -78,6 +78,7 @@ export const PRO_MENU: readonly ProMenuItem[] = [
   { id: 'denetimler', ozellik: 'hosting_denetim', ikon: 'check-square', metin: 'denetimler', rol: 'admin' },
   { id: 'raporlar', ozellik: 'rapor', ikon: 'file', metin: 'raporlar', rol: 'editor' },
   { id: 'musteriler', ozellik: 'musteri', ikon: 'users', metin: 'musteriler', rol: 'admin' },
+  { id: 'nobet', ozellik: 'nobet', ikon: 'calendar', metin: 'nobet', rol: 'admin' },
   { id: 'betikler', ozellik: 'betik', ikon: 'terminal', metin: 'betikler', rol: 'admin', genis: true },
 ];
 

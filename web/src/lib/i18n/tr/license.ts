@@ -133,6 +133,8 @@ export default {
     raporlarDesc: 'Zamanlanmış SLA ve PDF raporları.',
     musteriler: 'Müşteriler',
     musterilerDesc: 'Müşteri hesapları: her müşteri yalnız kendi monitör ve sunucularını görür.',
+    nobet: 'Nöbet çizelgesi',
+    nobetDesc: 'Kim nöbetçi, ne zamana kadar: dönüşümlü çizelge, devralma ve onaylanmayan olayda sıradakine geçme.',
     topoloji: 'Canlı topoloji',
     topolojiDesc: 'Sunucular, kontrol noktaları, kanallar ve monitörler arasındaki ilişkiler tek ekranda, canlı.',
     betikler: 'Betikler',

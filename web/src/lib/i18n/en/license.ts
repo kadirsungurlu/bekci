@@ -134,6 +134,8 @@ export default {
     raporlarDesc: 'Scheduled SLA and PDF reports.',
     musteriler: 'Customers',
     musterilerDesc: 'Customer accounts: each customer sees only their own monitors and servers.',
+    nobet: 'On-call schedule',
+    nobetDesc: 'Who is on call and until when: rotating schedules, overrides and escalation to the next person when an incident is not acknowledged.',
     topoloji: 'Live topology',
     topolojiDesc: 'Servers, check locations, channels and monitors with their relations on one live screen.',
     betikler: 'Scripts',
