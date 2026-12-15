@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { overviewExtras } from '../lib/overviewExt';
   import EmptyState from '../components/EmptyState.svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { api, errorMessage, isServerIncident, type Incident, type Maintenance, type MonitorView } from '../lib/api';
@@ -482,6 +483,10 @@
     <a class="btn primary" href="#/monitors/new"><Icon name="plus" size={16} /> {t('monitors.list.new')}</a>
   {/if}
 </div>
+
+{#each overviewExtras as Ek, i (i)}
+  <Ek />
+{/each}
 
 {#if !live.loaded}
   {#if live.loadError}

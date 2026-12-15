@@ -168,6 +168,15 @@ export default {
       delete: 'Rapor zamanlaması silindi',
       send: 'Rapor elle gönderildi',
     },
+    oncall_schedule: {
+      create: 'Nöbet çizelgesi eklendi',
+      update: 'Nöbet çizelgesi değiştirildi',
+      delete: 'Nöbet çizelgesi silindi',
+    },
+    oncall_override: {
+      create: 'Nöbet devralındı',
+      delete: 'Nöbet devralması kaldırıldı',
+    },
     backup: {
       export: 'Yedek indirildi',
       import: 'İçe aktarma / geri yükleme yapıldı',
@@ -190,5 +199,6 @@ export default {
     server: 'Sunucu',
     backup: 'Yedek',
     report_schedule: 'Rapor zamanlaması',
+    oncall_schedule: 'Nöbet çizelgesi',
   },
 };

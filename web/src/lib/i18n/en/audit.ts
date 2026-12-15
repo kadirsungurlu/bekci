@@ -170,6 +170,15 @@ export default {
       delete: 'Report schedule deleted',
       send: 'Report sent manually',
     },
+    oncall_schedule: {
+      create: 'On-call schedule added',
+      update: 'On-call schedule changed',
+      delete: 'On-call schedule deleted',
+    },
+    oncall_override: {
+      create: 'On-call shift taken over',
+      delete: 'On-call override removed',
+    },
     backup: {
       export: 'Backup downloaded',
       import: 'Import / restore performed',
@@ -192,5 +201,6 @@ export default {
     server: 'Server',
     backup: 'Backup',
     report_schedule: 'Report schedule',
+    oncall_schedule: 'On-call schedule',
   },
 } satisfies Shape<typeof tr>;
