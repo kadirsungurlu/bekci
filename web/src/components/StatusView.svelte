@@ -47,6 +47,7 @@
   import type { Snippet } from 'svelte';
   import Icon, { type IconName } from './Icon.svelte';
   import MdText from './MdText.svelte';
+  import Sparkline from './Sparkline.svelte';
   import { barCount, columnWidth, gridColumnCount } from '../lib/statusgrid';
   import { tIn, type Locale, type TKey, type TParams } from '../lib/i18n';
 
@@ -461,6 +462,24 @@
   </span>
 {/snippet}
 
+{#snippet latency(m: PublicMonitor)}
+  <!-- Son 24 sa saatlik ortalama yanıt süresi (ÜRÜN-20); ölçümsüz monitörde boş yer. -->
+  {#if m.latency}
+    <span class="lat" title={t('pub.latencyTip', { avg: m.latency.avg_ms, max: m.latency.max_ms })}>
+      <Sparkline values={m.latency.points} w={64} h={20} min={0} label={t('pub.latencyTip', { avg: m.latency.avg_ms, max: m.latency.max_ms })} />
+      <span class="lat-n"><b>{m.latency.avg_ms}</b> ms</span>
+    </span>
+  {:else}
+    <span class="lat"></span>
+  {/if}
+{/snippet}
+
+{#snippet latencyInline(m: PublicMonitor)}
+  {#if m.latency}
+    <span class="lat-i" title={t('pub.latencyTip', { avg: m.latency.avg_ms, max: m.latency.max_ms })}>{m.latency.avg_ms} ms</span>
+  {/if}
+{/snippet}
+
 {#snippet barMonitor(m: PublicMonitor, key: string)}
   {@const st = MON[m.status] ?? MON.pending}
   {@const bars = shown(m.bars, m.status === 'paused')}
@@ -471,6 +490,7 @@
         {#if m.target}<span class="m-target" title={m.target}>{targetLabel(m.target)}</span>{/if}
       </div>
       <div class="m-right">
+        {#if page.show_latency}{@render latency(m)}{/if}
         {#if showUptime && multiWins.length}
           <span class="m-ups">
             {#each multiWins as w (w)}
@@ -515,6 +535,7 @@
       <span class="m-t">{m.name}</span>
       {#if m.slow}{@render slowBadge()}{/if}
       {#if m.target}<span class="m-target" title={m.target}>{targetLabel(m.target)}</span>{/if}
+      {#if page.show_latency && m.latency}{@render latencyInline(m)}{/if}
     </span>
     {#if showUptime && multiWins.length}
       <span class="c-ups">
@@ -540,6 +561,7 @@
     <div class="r-name">
       <span class="m-tt"><span class="m-t">{m.name}</span>{#if m.slow}{@render slowBadge()}{/if}</span>
       {#if m.target}<span class="m-target" title={m.target}>{targetLabel(m.target)}</span>{/if}
+      {#if page.show_latency && m.latency}{@render latencyInline(m)}{/if}
     </div>
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
     <div
@@ -1186,6 +1208,30 @@
   }
   .pub-light .slow {
     color: var(--pending-text);
+  }
+  .lat {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 116px;
+    justify-content: flex-end;
+  }
+  .lat-n {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .lat-n b {
+    font-weight: 650;
+    color: var(--text);
+  }
+  .lat-i {
+    margin-left: 8px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .m-right {
     display: flex;

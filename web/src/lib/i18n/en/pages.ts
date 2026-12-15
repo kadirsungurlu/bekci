@@ -127,6 +127,8 @@ export default {
     showTargets: 'Show target addresses',
     showTargetsHelp:
       'When off, monitor addresses are hidden. When on, websites show their domain (e.g. example.com) and other monitors show the host address.',
+    showLatency: 'Show response time chart',
+    showLatencyHelp: 'Shows each monitor\'s hourly average response time over the last 24 hours as a small line. Contains no address; hidden for monitors without measurements (push, group).',
     showIncidents: 'Show incidents from the last 14 days',
     showIncidentsHelp: 'When off, past outages aren’t listed; visitors only see the current status and the bars.',
     incidentDays: 'Incident window',

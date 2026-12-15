@@ -1178,6 +1178,8 @@ export interface StatusPage {
   show_incidents?: boolean;
   /** Gruplar ziyaretçi tarafından açılıp kapanabilir mi (eski sunucuda gelmez: hayır). */
   collapsible?: boolean;
+  /** Monitör satırlarında son 24 sa yanıt süresi grafiği (eski sunucuda gelmez: kapalı). */
+  show_latency?: boolean;
   /** Herkese açık sayfanın dili (eski sunucuda gelmez: tr). */
   lang?: Locale;
   /** Yerleşim, genişlik ve bölüm sırası (eski sunucuda gelmez: varsayılan). */
@@ -1226,6 +1228,7 @@ export interface PageInput {
   sections: PageSection[];
   custom_domain: string;
   show_targets: boolean;
+  show_latency?: boolean;
   bar_range: BarRange;
   show_incidents: boolean;
   collapsible: boolean;
@@ -1362,6 +1365,16 @@ export interface PublicMonitor {
   uptimes?: Record<string, number | null>;
   /** Çalışıyor ama yanıt süresi eşiği aşıyor (açık yavaş yanıt olayı); yalnızca true gelir. */
   slow?: boolean;
+  /** Son 24 sa saatlik ortalama yanıt süresi (sayfada show_latency açık ve ölçüm varsa). */
+  latency?: PublicLatency;
+}
+
+export interface PublicLatency {
+  /** points[i] = start + i saat ortalaması (ms); -1 ölçüm yok. */
+  start: number;
+  points: number[];
+  avg_ms: number;
+  max_ms: number;
 }
 
 /** Durum sayfasındaki uptime pencereleri (sabit sıra). */
@@ -1429,6 +1442,8 @@ export interface PublicPage {
   show_incidents?: boolean;
   /** true ise gruplar açılıp kapanabilir. */
   collapsible?: boolean;
+  /** Monitör satırlarında yanıt süresi grafiği (ÜRÜN-20). */
+  show_latency?: boolean;
   /** Sayfanın dili; sayfa bu dilde gösterilir (eski sunucuda gelmez: tr). */
   lang?: Locale;
   /** Sayfa şifreli (ziyaretçi açmış): RSS bağlantısı gösterilmez. Eski sunucuda gelmez. */
@@ -2539,6 +2554,7 @@ export const api = {
     monitor_ids: number[];
     bar_range: BarRange;
     show_targets: boolean;
+    show_latency?: boolean;
     incident_days?: number;
     uptime_windows?: UptimeWindow[];
   }) => post<PagePreviewData>("/api/status-pages/preview-data", body),

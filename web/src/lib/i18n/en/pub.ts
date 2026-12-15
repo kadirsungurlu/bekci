@@ -42,6 +42,7 @@ export default {
   statusLight: 'Status: {status}',
   slow: 'Slow',
   slowTip: 'Response time is high',
+  latencyTip: 'Response time, last 24 hours: average {avg} ms, highest hourly average {max} ms',
   groupDown: 'Outage in {count} service|Outage in {count} services',
   groupUp: 'Operational',
   noChecksYet: 'No checks yet',

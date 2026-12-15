@@ -125,6 +125,8 @@ export default {
     showTargets: 'Hedef adresleri göster',
     showTargetsHelp:
       'Kapalıyken monitörlerin adresleri gizlenir. Açıksa web sitelerinde alan adı (ör. ornek.com), diğerlerinde sunucu adresi gösterilir.',
+    showLatency: 'Yanıt süresi grafiğini göster',
+    showLatencyHelp: 'Her monitörün son 24 saatteki saatlik ortalama yanıt süresi küçük bir çizgiyle gösterilir. Adres bilgisi içermez; ölçümü olmayan monitörlerde (push, grup) görünmez.',
     showIncidents: 'Son 14 günün olaylarını göster',
     showIncidentsHelp: 'Kapalıyken sayfada geçmiş kesintiler listelenmez; ziyaretçi yalnızca anlık durumu ve çubukları görür.',
     incidentDays: 'Olay penceresi',

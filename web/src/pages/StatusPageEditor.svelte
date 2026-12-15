@@ -70,6 +70,7 @@
   let customCss = $state('');
   let customDomain = $state('');
   let showTargets = $state(false);
+  let showLatency = $state(false);
   let collapsible = $state(false);
   let barRange = $state<BarRange>('recent');
   // Olay penceresi (gün) ve monitör satırlarındaki uptime pencereleri (boş: tek pencere).
@@ -118,6 +119,7 @@
     customCss = p.custom_css ?? '';
     customDomain = p.custom_domain;
     showTargets = p.show_targets;
+    showLatency = p.show_latency ?? false;
     layout = normalizeLayout(p.layout, p.show_incidents ?? true);
     collapsible = p.collapsible ?? false;
     barRange = p.bar_range ?? 'recent';
@@ -164,6 +166,7 @@
     customCss: customCss.trim(),
     customDomain: customDomain.trim().toLowerCase(),
     showTargets,
+    showLatency,
     layout: [layout.style, layout.width, layout.show_uptime, layout.columns ?? 0, layout.blocks.map((b) => (b.visible ? b.id : `-${b.id}`))],
     collapsible,
     barRange,
@@ -450,6 +453,7 @@
         })),
       custom_domain: customDomain.trim().toLowerCase(),
       show_targets: showTargets,
+      show_latency: showLatency,
       show_incidents: showIncidents,
       layout: {
         style: layout.style,
@@ -569,6 +573,7 @@
     },
     barRange,
     showTargets,
+    showLatency,
     collapsible,
     lang: pageLang,
     logo: page?.has_logo ? `/api/status-pages/${page.id}/logo?v=${page.updated_at}` : '',
@@ -1007,6 +1012,13 @@
         <span>
           {t('pages.editor.showTargets')}
           <small>{t('pages.editor.showTargetsHelp')}</small>
+        </span>
+      </label>
+      <label class="check">
+        <input type="checkbox" bind:checked={showLatency} />
+        <span>
+          {t('pages.editor.showLatency')}
+          <small>{t('pages.editor.showLatencyHelp')}</small>
         </span>
       </label>
       <label class="check">

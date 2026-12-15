@@ -13,6 +13,7 @@
     layout: PageLayout;
     barRange: BarRange;
     showTargets: boolean;
+    showLatency?: boolean;
     collapsible: boolean;
     lang: Locale;
     logo: string;
@@ -76,6 +77,7 @@
       monitor_ids: ids,
       bar_range: draft.barRange,
       show_targets: draft.showTargets,
+      show_latency: !!draft.showLatency,
       incident_days: draft.incidentDays ?? 14,
       uptime_windows: draft.uptimeWindows ?? [],
     }),
@@ -167,6 +169,7 @@
         : [],
       show_incidents: showIncidents,
       collapsible: draft.collapsible,
+      show_latency: !!draft.showLatency,
       lang: draft.lang,
       layout: draft.layout,
       incident_days: draft.incidentDays ?? 14,

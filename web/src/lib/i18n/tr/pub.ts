@@ -41,6 +41,7 @@ export default {
   /** Çalışan ama yanıt süresi eşiği aşan monitörün küçük sarı rozeti ve ipucu. */
   slow: 'Yavaş',
   slowTip: 'Yanıt süresi yüksek',
+  latencyTip: 'Son 24 saat yanıt süresi: ortalama {avg} ms, en yüksek saatlik ortalama {max} ms',
   groupDown: '{count} serviste kesinti',
   groupUp: 'Çalışıyor',
   noChecksYet: 'Henüz kontrol yok',
