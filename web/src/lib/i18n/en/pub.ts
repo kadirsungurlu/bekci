@@ -101,6 +101,8 @@ export default {
   postmortem: 'Postmortem',
   rss: 'RSS',
   rssTitle: 'Follow incidents and announcements via RSS',
+  ics: 'Add to calendar',
+  icsTitle: 'Subscribe to planned maintenance in your calendar app',
   subscribe: {
     button: 'Subscribe',
     title: 'Subscribe to updates',

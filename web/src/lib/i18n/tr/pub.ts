@@ -102,6 +102,8 @@ export default {
   postmortem: 'Olay sonrası raporu',
   rss: 'RSS',
   rssTitle: 'Olayları ve duyuruları RSS ile izle',
+  ics: 'Takvime ekle',
+  icsTitle: 'Planlı bakımları takvim uygulamanıza abone olarak ekleyin',
   subscribe: {
     button: 'Abone ol',
     title: 'Güncellemelere abone olun',

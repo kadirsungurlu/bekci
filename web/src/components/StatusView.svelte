@@ -59,6 +59,7 @@
     foldKey = null,
     embedded = false,
     feedUrl = '',
+    icsUrl = '',
     live = false,
     actions,
   }: {
@@ -74,6 +75,7 @@
     embedded?: boolean;
     /** RSS akışının adresi (boş: bağlantı gösterilmez; önizleme ve şifreli sayfa). */
     feedUrl?: string;
+    icsUrl?: string;
     /** Canlı akış bağlı: değişiklikler anında gelir ("Canlı" göstergesi). */
     live?: boolean;
     /** Üst çubuğun sağındaki ek düğmeler (genel sayfada "Abone ol"). */
@@ -332,6 +334,7 @@
   }
   const upWinShown = $derived(partialDays ? t('pub.upWinDays', { count }) : upWin);
   const showUptime = $derived(layout.show_uptime);
+  const showIcs = $derived(!!icsUrl && layout.blocks.some((b) => b.id === 'maintenance' && b.visible));
   // Birden fazla uptime penceresi seçiliyse (24 sa + 30 g + 90 g gibi) her
   // monitörde pencere başına yüzde gösterilir; tek pencerede eski görünüm.
   const multiWins = $derived((page.uptime_windows ?? []).length > 0 ? (page.uptime_windows ?? []) : []);
@@ -409,12 +412,19 @@
   </main>
 
   <!-- Güncelleme zamanı üst çubukta; alt bilgi sayfanın kendi metni ve (varsa) RSS bağlantısı. -->
-  {#if page.footer || feedUrl}
+  {#if page.footer || feedUrl || showIcs}
     <footer class="foot">
       <div class="wrap foot-in">
         {#if page.footer}<p class="foot-t">{page.footer}</p>{/if}
-        {#if feedUrl}
-          <a class="foot-rss" href={feedUrl} title={t('pub.rssTitle')}><Icon name="rss" size={13} /> {t('pub.rss')}</a>
+        {#if feedUrl || showIcs}
+          <div class="foot-links">
+            {#if feedUrl}
+              <a class="foot-rss" href={feedUrl} title={t('pub.rssTitle')}><Icon name="rss" size={13} /> {t('pub.rss')}</a>
+            {/if}
+            {#if showIcs}
+              <a class="foot-rss" href={icsUrl} title={t('pub.icsTitle')}><Icon name="calendar" size={13} /> {t('pub.ics')}</a>
+            {/if}
+          </div>
         {/if}
       </div>
     </footer>
@@ -1935,11 +1945,18 @@
     white-space: pre-line;
     overflow-wrap: anywhere;
   }
+  .foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 18px;
+    margin-top: 10px;
+  }
   .foot-rss {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    margin-top: 10px;
+    min-height: 44px;
     font-size: 0.85rem;
     color: var(--muted);
   }

@@ -165,6 +165,12 @@
   // RSS akışı: gerçek sayfada (önizlemede değil); şifreli sayfanın akışı
   // okuyuculara açık olmadığından bağlantı gösterilmez.
   const feedUrl = $derived(!isPreview && page && !page.has_password ? `/api/public/pages/${page.slug}/feed.xml` : '');
+  // Planlı bakım takvimi: webcal ile takvim uygulaması abone olur (yenilenir).
+  const icsUrl = $derived(
+    !isPreview && page && !page.has_password
+      ? `webcal://${location.host}/durum/${page.slug}/bakim.ics`
+      : '',
+  );
   $effect(() => {
     if (!feedUrl) return;
     const link = document.createElement('link');
@@ -310,7 +316,7 @@
       <div class="center"><span class="spinner"></span></div>
     {/if}
   {:else}
-    <StatusView {page} {logo} {light} lang={pageLang} foldKey="durum-kapali:{previewId ?? slug}" {feedUrl} {live}>
+    <StatusView {page} {logo} {light} lang={pageLang} foldKey="durum-kapali:{previewId ?? slug}" {feedUrl} {icsUrl} {live}>
       {#snippet actions()}
         {#if !isPreview && page?.subscribe}
           <SubscribePanel slug={page.slug} lang={pageLang} />
