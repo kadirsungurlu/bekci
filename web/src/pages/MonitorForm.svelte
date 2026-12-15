@@ -146,6 +146,8 @@
   // Yavaş yanıt eşiği (ms; 0 = kapalı) ve ortalama penceresi (kontrol sayısı).
   let slowMs = $state<number | null>(0);
   let slowChecks = $state<number | null>(3);
+  let slowFactor = $state<number | null>(0);
+  let slowMinMs = $state<number | null>(0);
   let upsideDown = $state(false);
 
   // Bildirimler
@@ -332,6 +334,8 @@
     resendEvery = m.resend_every;
     slowMs = m.slow_ms ?? 0;
     slowChecks = m.slow_checks || 3;
+    slowFactor = m.slow_factor ?? 0;
+    slowMinMs = m.slow_min_ms ?? 0;
     domainExpiry = m.domain_expiry ?? true;
     upsideDown = m.upside_down;
     notifIds = [...m.notification_ids];
@@ -617,7 +621,9 @@
             : null,
       () => (!inRange(resendEvery, 0, 10000) ? { msg: t('monitors.form.v.resendRange'), advanced: true, field: 're' } : null),
       () => (!inRange(slowMs ?? 0, 0, 600000) ? { msg: t('monitors.form.v.slowMsRange'), advanced: true, field: 'sm' } : null),
-      () => ((slowMs ?? 0) > 0 && !inRange(slowChecks ?? 0, 1, 100) ? { msg: t('monitors.form.v.slowChecksRange'), advanced: true, field: 'sc' } : null),
+      () => (((slowMs ?? 0) > 0 || (slowFactor ?? 0) > 0) && !inRange(slowChecks ?? 0, 1, 100) ? { msg: t('monitors.form.v.slowChecksRange'), advanced: true, field: 'sc' } : null),
+      () => ((slowFactor ?? 0) !== 0 && !inRange(slowFactor ?? 0, 1.2, 20) ? { msg: t('monitors.form.v.slowFactorRange'), advanced: true, field: 'sf' } : null),
+      () => (!inRange(slowMinMs ?? 0, 0, 600000) ? { msg: t('monitors.form.v.slowMinMsRange'), advanced: true, field: 'smm' } : null),
       () =>
         description.trim().length > 500 ? { msg: t('monitors.form.v.descTooLong'), advanced: true, field: 'desc' } : null,
     ];
@@ -815,6 +821,8 @@
       upside_down: hasUpsideDown(type) ? upsideDown : false,
       slow_ms: slowMs ?? 0,
       slow_checks: slowChecks ?? 3,
+      slow_factor: slowFactor ?? 0,
+      slow_min_ms: (slowFactor ?? 0) > 0 ? (slowMinMs ?? 0) : 0,
       domain_expiry: hasDomainExpiry(type) ? domainExpiry : true,
       config: buildConfig(),
       server_id: serverId,
@@ -1647,11 +1655,25 @@
                 <input id="sm" class="input" type="number" min="0" max="600000" step="100" bind:value={slowMs} placeholder="0" />
                 <span class="help">{t('monitors.form.slowMsHelp')}</span>
               </div>
-              {#if (slowMs ?? 0) > 0}
+              {#if (slowMs ?? 0) > 0 || (slowFactor ?? 0) > 0}
                 <div class="field">
                   <label for="sc">{t('monitors.form.slowChecks')}</label>
                   <input id="sc" class="input" type="number" min="1" max="100" bind:value={slowChecks} />
                   <span class="help">{t('monitors.form.slowChecksHelp')}</span>
+                </div>
+              {/if}
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="sf">{t('monitors.form.slowFactor')}</label>
+                <input id="sf" class="input" type="number" min="0" max="20" step="0.5" bind:value={slowFactor} placeholder="0" />
+                <span class="help">{t('monitors.form.slowFactorHelp')}</span>
+              </div>
+              {#if (slowFactor ?? 0) > 0}
+                <div class="field">
+                  <label for="smm">{t('monitors.form.slowMinMs')}</label>
+                  <input id="smm" class="input" type="number" min="0" max="600000" step="50" bind:value={slowMinMs} placeholder="0" />
+                  <span class="help">{t('monitors.form.slowMinMsHelp')}</span>
                 </div>
               {/if}
             </div>

@@ -239,6 +239,8 @@ export interface MonitorView {
   /** Yavaş yanıt eşiği (ms; 0 = kapalı) ve ortalama penceresi (kontrol sayısı). Eski sunucuda yok. */
   slow_ms?: number;
   slow_checks?: number;
+  slow_factor?: number;
+  slow_min_ms?: number;
   /** Şu an yavaş (son kontrollerin ortalaması eşiği aşıyor). */
   slow?: boolean;
   status: number;
@@ -611,6 +613,8 @@ export interface MonitorInput {
   /** Yavaş yanıt eşiği (ms; 0 = kapalı) ve penceresi (kontrol sayısı; 0 = varsayılan 3). */
   slow_ms?: number;
   slow_checks?: number;
+  slow_factor?: number;
+  slow_min_ms?: number;
   /** Alan adı bitiş uyarısı (gönderilmezse açık). */
   domain_expiry?: boolean;
 }

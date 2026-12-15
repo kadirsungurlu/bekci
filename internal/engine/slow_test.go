@@ -135,3 +135,72 @@ func TestSlowResponseOutageAndRestore(t *testing.T) {
 		t.Error("eşik kaldırılınca olay kapanmalı")
 	}
 }
+
+// Sapma eşiği (ÜRÜN-23): taban (son 7 gün aynı saat p95) x katsayı aşılınca
+// yavaş yanıt olayı; taban yokken yalnız sapma eşikli monitörde olay açılmaz.
+func TestSlowBaselineAnomaly(t *testing.T) {
+	f := newFixture(t)
+	if f.st.DBMode() == store.DBModeTimescale {
+		t.Skip("sürekli özet yenilemesi store testinde (TestSlowBaseline)")
+	}
+	ctx := context.Background()
+	m := f.monitor(t, func(m *store.Monitor) { m.SlowFactor, m.SlowMinMs, m.SlowChecks = 3, 100, 3 })
+	r := f.runnerFor(t, m.ID)
+	step := func(ms int64) {
+		f.clock = f.clock.Add(time.Minute)
+		r.process(upMs(ms))
+	}
+	step(500)
+	step(500)
+	step(500)
+	if len(f.n.kinds()) != 0 {
+		t.Fatalf("taban yokken olay açılmamalı: %v", f.n.kinds())
+	}
+	// Taban: önceki 3 günün aynı saati 40 ms (p95 30-50); saat değişince okunur.
+	next := f.clock.Truncate(time.Hour).Add(time.Hour)
+	for d := 1; d <= 3; d++ {
+		for i := range 10 {
+			at := next.AddDate(0, 0, -d).Add(time.Duration(i) * time.Minute).Unix()
+			if err := f.st.RecordBeat(ctx, store.BeatUpdate{Beat: store.Beat{MonitorID: m.ID, Time: at, Status: store.StatusUp, PingMs: 40}}); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	f.clock = next
+	r.slowPings = r.slowPings[:0] // tabansız dönemin penceresi
+	step(120)
+	step(120)
+	step(120) // eşik = max(100, ~45 x 3) ~ 135: aşılmadı
+	if len(f.n.kinds()) != 0 {
+		t.Fatalf("eşik altında olay açılmamalı: %v", f.n.kinds())
+	}
+	step(400)
+	step(400)
+	step(400)
+	if got := f.n.kinds(); len(got) != 1 || got[0] != notify.KindSlow {
+		t.Fatalf("yavaş bildirimi bekleniyordu: %v", got)
+	}
+	incs, _ := f.st.ListIncidents(ctx, store.IncidentFilter{Kind: store.KindGroupDegraded})
+	if len(incs) != 1 {
+		t.Fatalf("degraded olayı: %+v", incs)
+	}
+	d := store.ParseDegradedIncidentData(incs[0].Data)
+	if d.BaselineMs < 30 || d.BaselineMs > 50 || d.Factor != 3 || int64(d.ThresholdMs) != d.BaselineMs*3 {
+		t.Errorf("olay verisi: %+v (neden %q)", d, incs[0].Cause)
+	}
+	if ev := f.n.events[0]; int64(ev.Threshold) != d.BaselineMs*3 {
+		t.Errorf("bildirim eşiği: %v", ev.Threshold)
+	}
+	step(60)
+	step(60)
+	step(60)
+	if got := f.n.kinds(); len(got) != 2 || got[1] != notify.KindSlowResolved {
+		t.Fatalf("düzelme bekleniyordu: %v", got)
+	}
+	// Sabit eşik daha küçükse o geçerli (taban verisi yazılmaz).
+	m2 := f.monitor(t, func(m *store.Monitor) { m.SlowFactor, m.SlowMs, m.SlowChecks = 10, 100, 3 })
+	r2 := f.runnerFor(t, m2.ID)
+	if th, base := r2.slowThreshold(ctx, f.clock); th != 100 || base != 0 {
+		t.Errorf("sabit eşik bekleniyordu: %d %d", th, base)
+	}
+}

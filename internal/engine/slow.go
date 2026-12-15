@@ -35,7 +35,7 @@ func (r *runner) restoreSlow(ctx context.Context) {
 
 // slowStep bir sonuçtan sonra yavaş yanıt durumunu günceller.
 func (r *runner) slowStep(ctx context.Context, now time.Time, status int, inMaint bool, res check.Result) {
-	if r.m.SlowMs <= 0 {
+	if r.m.SlowMs <= 0 && r.m.SlowFactor <= 0 {
 		// Eşik yok (ya da kaldırıldı): açık olay varsa kapatılır.
 		if r.m.Slow || r.slowID != 0 {
 			r.endSlow(ctx, now, i18n.T(i18n.TR, "incident.degraded.disabled"), 0, false)
@@ -70,7 +70,13 @@ func (r *runner) slowStep(ctx context.Context, now time.Time, status int, inMain
 		sum += p
 	}
 	avg := sum / int64(len(r.slowPings))
-	threshold := int64(r.m.SlowMs)
+	threshold, base := r.slowThreshold(ctx, now)
+	if threshold <= 0 {
+		// Yalnız sapma eşiği var ve taban henüz yok (yeni monitör): olay
+		// açılmaz; açık olay varsa sürer.
+		return
+	}
+	r.slowCur, r.slowBase = threshold, base
 	switch {
 	case !r.m.Slow && avg > threshold:
 		r.beginSlow(ctx, now, avg, n)
@@ -84,7 +90,11 @@ func (r *runner) slowStep(ctx context.Context, now time.Time, status int, inMain
 }
 
 func (r *runner) beginSlow(ctx context.Context, now time.Time, avg int64, n int) {
-	d := store.DegradedIncidentData{ThresholdMs: r.m.SlowMs, Checks: n, AvgMs: avg, PeakMs: avg, LastMs: avg}
+	d := store.DegradedIncidentData{ThresholdMs: int(r.slowCur), Checks: n, AvgMs: avg, PeakMs: avg, LastMs: avg,
+		BaselineMs: r.slowBase}
+	if r.slowBase > 0 {
+		d.Factor = r.m.SlowFactor
+	}
 	id, err := r.e.store.StartDegradedIncident(ctx, r.m.ID, now.Unix(), d)
 	if err != nil {
 		r.e.log.Error("yavaş yanıt olayı açılamadı", "monitor", r.m.Name, "hata", err)
@@ -94,7 +104,7 @@ func (r *runner) beginSlow(ctx context.Context, now time.Time, avg int64, n int)
 		return
 	}
 	r.m.Slow, r.slowID = true, id
-	r.e.log.Warn("monitör yavaş yanıt veriyor", "monitor", r.m.Name, "ortalama_ms", avg, "esik_ms", r.m.SlowMs)
+	r.e.log.Warn("monitör yavaş yanıt veriyor", "monitor", r.m.Name, "ortalama_ms", avg, "esik_ms", r.slowCur, "taban_ms", r.slowBase)
 	r.notifySlow(notify.KindSlow, now, id, avg, n, 0)
 }
 
@@ -131,11 +141,44 @@ func (r *runner) notifySlow(kind string, now time.Time, incidentID int64, avg in
 	ev := notify.Event{
 		Kind: kind, MonitorID: r.m.ID, MonitorName: r.m.Name, MonitorType: r.m.Type,
 		Target: r.checker.Target(r.m.Config), Time: now, Downtime: downtime,
-		Value: float64(avg), Threshold: float64(r.m.SlowMs), Checks: n,
+		Value: float64(avg), Threshold: float64(r.slowCur), Checks: n,
 		URL: r.e.MonitorURL(r.m.ID), IncidentID: incidentID,
 	}
 	if incidentID != 0 {
 		ev.IncidentURL = r.e.IncidentURL(incidentID)
 	}
 	r.e.notifier.Notify(ev)
+}
+
+// slowBaselineTTL taban p95 bu süre önbellekte tutulur (saat değişince de yenilenir).
+const slowBaselineTTL = 10 * time.Minute
+
+// slowThreshold etkin eşik: sabit eşik (SlowMs) ve sapma eşiğinin (taban p95 x
+// SlowFactor, en az SlowMinMs) küçüğü. Taban bilinmiyorsa yalnız sabit eşik;
+// ikisi de yoksa 0. base kullanılan taban p95 (sapma eşiği etkin değilse 0).
+func (r *runner) slowThreshold(ctx context.Context, now time.Time) (threshold, base int64) {
+	threshold = int64(r.m.SlowMs)
+	if r.m.SlowFactor <= 0 {
+		return threshold, 0
+	}
+	hour := now.Unix() / 3600
+	if hour != r.slowBaseHour || now.Sub(r.slowBaseAt) > slowBaselineTTL {
+		b, err := r.e.store.SlowBaseline(ctx, r.m.ID, now.Unix())
+		if err != nil {
+			r.e.log.Error("yanıt süresi tabanı okunamadı", "monitor", r.m.Name, "hata", err)
+			b = r.slowBaseVal
+		}
+		r.slowBaseVal, r.slowBaseHour, r.slowBaseAt = b, hour, now
+	}
+	if r.slowBaseVal <= 0 {
+		return threshold, 0
+	}
+	dyn := int64(float64(r.slowBaseVal) * r.m.SlowFactor)
+	if dyn < int64(r.m.SlowMinMs) {
+		dyn = int64(r.m.SlowMinMs)
+	}
+	if threshold > 0 && threshold <= dyn {
+		return threshold, 0
+	}
+	return dyn, r.slowBaseVal
 }

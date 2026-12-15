@@ -78,10 +78,10 @@ func (s *Store) CloneMonitor(ctx context.Context, srcID int64, name string, acti
 		id, err = insertID(ctx, tx, `
 			INSERT INTO monitors (name, type, description, active, interval_sec, retry_interval_sec,
 				max_retries, timeout_sec, resend_every, upside_down, config, push_token, status,
-				created_at, updated_at, slow_ms, slow_checks)
+				created_at, updated_at, slow_ms, slow_checks, slow_factor, slow_min_ms)
 			SELECT CAST(? AS TEXT), type, description, CAST(? AS BIGINT), interval_sec, retry_interval_sec,
 				max_retries, timeout_sec, resend_every, upside_down, config, CAST(? AS TEXT),
-				CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS BIGINT), slow_ms, slow_checks
+				CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS BIGINT), slow_ms, slow_checks, slow_factor, slow_min_ms
 			FROM monitors WHERE id = ?`,
 			name, boolInt(active), nullStr(pushToken), StatusPending, now, now, srcID)
 		if errors.Is(err, sql.ErrNoRows) {

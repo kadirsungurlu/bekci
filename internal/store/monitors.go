@@ -44,6 +44,11 @@ type Monitor struct {
 	SlowMs     int  `json:"slow_ms"`
 	SlowChecks int  `json:"slow_checks"`
 	Slow       bool `json:"slow"`
+	// Sapma eşiği (migration 69, ÜRÜN-23): SlowFactor > 0 ise eşik ayrıca
+	// son 7 günün aynı saatindeki p95 x SlowFactor (en az SlowMinMs); taban
+	// yoksa yalnız SlowMs geçerli. Etkin eşik iki eşiğin küçüğüdür.
+	SlowFactor float64 `json:"slow_factor"`
+	SlowMinMs  int     `json:"slow_min_ms"`
 
 	Status        int    `json:"status"`
 	LastCheckAt   int64  `json:"last_check_at"`
@@ -69,7 +74,7 @@ type Monitor struct {
 const monitorCols = `id, name, type, description, active, interval_sec, retry_interval_sec,
 	max_retries, timeout_sec, resend_every, upside_down, config, push_token, status,
 	last_check_at, last_change_at, last_ping_ms, last_message, cert_expires_at, cert_issuer,
-	created_at, updated_at, slow_ms, slow_checks, slow,
+	created_at, updated_at, slow_ms, slow_checks, slow, slow_factor, slow_min_ms,
 	domain_expiry, domain_name, domain_expires_at, domain_registrar, domain_status, domain_checked_at, server_id, depends_on`
 
 func init() {
@@ -103,7 +108,7 @@ func scanMonitor(sc scanner) (Monitor, error) {
 	err := sc.Scan(&m.ID, &m.Name, &m.Type, &m.Description, &m.Active, &m.Interval,
 		&m.RetryInterval, &m.MaxRetries, &m.Timeout, &m.ResendEvery, &m.UpsideDown, &cfg,
 		&pushToken, &m.Status, &lastCheck, &lastChange, &lastPing, &m.LastMessage,
-		&certExpires, &m.CertIssuer, &m.CreatedAt, &m.UpdatedAt, &m.SlowMs, &m.SlowChecks, &m.Slow,
+		&certExpires, &m.CertIssuer, &m.CreatedAt, &m.UpdatedAt, &m.SlowMs, &m.SlowChecks, &m.Slow, &m.SlowFactor, &m.SlowMinMs,
 		&m.DomainExpiry, &m.DomainName, &domainExpires, &m.DomainRegistrar, &m.DomainStatus, &m.DomainCheckedAt, &serverID, &dependsOn)
 	if err != nil {
 		return m, err
@@ -175,11 +180,11 @@ func (s *Store) CreateMonitor(ctx context.Context, m *Monitor, notificationIDs [
 		m.ID, err = insertID(ctx, tx, `
 			INSERT INTO monitors (name, type, description, active, interval_sec, retry_interval_sec,
 				max_retries, timeout_sec, resend_every, upside_down, config, push_token, status,
-				created_at, updated_at, slow_ms, slow_checks, domain_expiry, server_id, depends_on)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				created_at, updated_at, slow_ms, slow_checks, domain_expiry, server_id, depends_on, slow_factor, slow_min_ms)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			m.Name, m.Type, m.Description, boolInt(m.Active), m.Interval, m.RetryInterval,
 			m.MaxRetries, m.Timeout, m.ResendEvery, boolInt(m.UpsideDown), string(m.Config),
-			nullStr(m.PushToken), m.Status, m.CreatedAt, m.UpdatedAt, m.SlowMs, slowChecksOr(m.SlowChecks), boolInt(m.DomainExpiry), nullInt(m.ServerID), nullInt(m.DependsOn))
+			nullStr(m.PushToken), m.Status, m.CreatedAt, m.UpdatedAt, m.SlowMs, slowChecksOr(m.SlowChecks), boolInt(m.DomainExpiry), nullInt(m.ServerID), nullInt(m.DependsOn), m.SlowFactor, m.SlowMinMs)
 		if err != nil {
 			return err
 		}
@@ -197,11 +202,11 @@ func (s *Store) UpdateMonitor(ctx context.Context, m *Monitor, notificationIDs [
 			UPDATE monitors SET name = ?, type = ?, description = ?, interval_sec = ?,
 				retry_interval_sec = ?, max_retries = ?, timeout_sec = ?, resend_every = ?,
 				upside_down = ?, config = ?, push_token = ?, updated_at = ?, slow_ms = ?, slow_checks = ?,
-				domain_expiry = ?, server_id = ?, depends_on = ?
+				domain_expiry = ?, server_id = ?, depends_on = ?, slow_factor = ?, slow_min_ms = ?
 			WHERE id = ?`,
 			m.Name, m.Type, m.Description, m.Interval, m.RetryInterval, m.MaxRetries,
 			m.Timeout, m.ResendEvery, boolInt(m.UpsideDown), string(m.Config),
-			nullStr(m.PushToken), m.UpdatedAt, m.SlowMs, slowChecksOr(m.SlowChecks), boolInt(m.DomainExpiry), nullInt(m.ServerID), nullInt(m.DependsOn), m.ID)
+			nullStr(m.PushToken), m.UpdatedAt, m.SlowMs, slowChecksOr(m.SlowChecks), boolInt(m.DomainExpiry), nullInt(m.ServerID), nullInt(m.DependsOn), m.SlowFactor, m.SlowMinMs, m.ID)
 		if err != nil {
 			return err
 		}

@@ -45,6 +45,8 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 
 > [!TIP] Yavaş yanıt uyarısı
 > Site açık ama yavaşsa haberiniz olsun diye **Gelişmiş ayarlar → Yanıt süresi eşiği (ms)** alanını doldurun (ör. 2000). Son N başarılı kontrolün (**Ortalama penceresi**, varsayılan 3) ortalama yanıt süresi eşiği aşınca monitöre **Yavaş** rozeti gelir, bağlı kanallara “yavaş yanıt veriyor” bildirimi gider ve **Olaylar** sayfasında “Yavaş yanıt” türünde bir olay açılır; ortalama eşiğin %90 altına inince ile kapanır. Durum “Çalışıyor” kalır, uptime etkilenmez; monitör çalışmaz olursa yavaş yanıt olayı sessizce kapanıp normal kesinti olayı açılır.
+>
+> Sabit bir sayı seçmek zorsa **Olağandan yavaşlama (kat)** alanını kullanın (ör. 3): yanıt süresi, son 7 günün aynı saatindeki olağan değerinin (p95) bu katını aşınca aynı yavaş yanıt olayı açılır. **En az (ms)** çok hızlı hizmetlerde küçük dalgalanmaların alarm üretmesini önler. Taban saatlik özetten hesaplanır, ilk birkaç gün veri birikene kadar bu eşik devreye girmez; sabit eşikle birlikte kullanılırsa küçük olan geçerlidir. Olay nedeninde olağan değer ve katsayı yazar.
 
 ### Monitör tipleri {#monitor-tipleri}
 

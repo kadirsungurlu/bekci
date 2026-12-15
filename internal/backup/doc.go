@@ -130,6 +130,8 @@ type Monitor struct {
 	PushToken     string          `json:"push_token,omitempty"`
 	SlowMs        int             `json:"slow_ms,omitempty"`       // yavaş yanıt eşiği (ms; 0 = kapalı)
 	SlowChecks    int             `json:"slow_checks,omitempty"`   // ortalama penceresi (kontrol sayısı)
+	SlowFactor    float64         `json:"slow_factor,omitempty"`   // sapma katsayısı (taban p95 x; 0 = kapalı)
+	SlowMinMs     int             `json:"slow_min_ms,omitempty"`   // sapma için en az süre (ms)
 	DomainExpiry  *bool           `json:"domain_expiry,omitempty"` // alan adı bitiş uyarısı (yoksa açık)
 	Notifications []string        `json:"notifications"`           // bildirim kanalı adları
 	Tags          []MonitorTag    `json:"tags"`

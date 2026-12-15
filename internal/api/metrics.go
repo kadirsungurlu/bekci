@@ -137,7 +137,7 @@ func (s *Server) metrics(w http.ResponseWriter, r *http.Request) {
 	}
 	family("uptime_monitor_slow", "gauge", "Yanıt süresi eşiği aşılmış mı (1 = yavaş; yalnızca eşik tanımlı monitörler)")
 	for _, m := range visible {
-		if m.SlowMs > 0 {
+		if m.SlowMs > 0 || m.SlowFactor > 0 {
 			fmt.Fprintf(&b, "uptime_monitor_slow{%s} %d\n", labels(m), boolMetric(m.Slow))
 		}
 	}

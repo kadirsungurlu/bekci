@@ -160,7 +160,7 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 			ID: m.ID, Name: m.Name, Type: m.Type, Description: m.Description, Active: m.Active,
 			Interval: m.Interval, RetryInterval: m.RetryInterval, MaxRetries: m.MaxRetries, Timeout: m.Timeout,
 			ResendEvery: m.ResendEvery, UpsideDown: m.UpsideDown, Config: m.Config, PushToken: m.PushToken,
-			SlowMs: m.SlowMs, SlowChecks: m.SlowChecks,
+			SlowMs: m.SlowMs, SlowChecks: m.SlowChecks, SlowFactor: m.SlowFactor, SlowMinMs: m.SlowMinMs,
 			Notifications: []string{}, Tags: []backup.MonitorTag{}, Server: serverName[m.ServerID],
 		}
 		if !m.DomainExpiry {
@@ -621,7 +621,7 @@ func (s *Server) planImport(ctx context.Context, conv *backup.Result, replace bo
 			Name: bm.Name, Type: bm.Type, Description: bm.Description, Interval: bm.Interval,
 			RetryInterval: bm.RetryInterval, MaxRetries: bm.MaxRetries, Timeout: bm.Timeout,
 			ResendEvery: bm.ResendEvery, UpsideDown: bm.UpsideDown, Config: bm.Config,
-			SlowMs: bm.SlowMs, SlowChecks: bm.SlowChecks, DomainExpiry: bm.DomainExpiry,
+			SlowMs: bm.SlowMs, SlowChecks: bm.SlowChecks, SlowFactor: bm.SlowFactor, SlowMinMs: bm.SlowMinMs, DomainExpiry: bm.DomainExpiry,
 		}
 		if in.Type != check.TypePush && in.Type != check.TypeGroup && in.Timeout > 0 {
 			// Eski sürümler zaman aşımının aralığı aşmasına izin veriyordu;

@@ -27,7 +27,7 @@ func mobileMonitorBase(m store.Monitor) map[string]any {
 		"name": m.Name, "type": m.Type, "description": m.Description, "interval": m.Interval,
 		"retry_interval": m.RetryInterval, "max_retries": m.MaxRetries, "timeout": m.Timeout,
 		"resend_every": m.ResendEvery, "upside_down": m.UpsideDown, "config": cfg,
-		"slow_ms": m.SlowMs, "slow_checks": m.SlowChecks, "domain_expiry": m.DomainExpiry,
+		"slow_ms": m.SlowMs, "slow_checks": m.SlowChecks, "slow_factor": m.SlowFactor, "slow_min_ms": m.SlowMinMs, "domain_expiry": m.DomainExpiry,
 	}
 }
 

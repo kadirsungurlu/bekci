@@ -408,6 +408,10 @@ type monitorInput struct {
 	// 0 = varsayılan 3). Eski arayüz göndermezse kapalı kalır / varsayılan.
 	SlowMs     int `json:"slow_ms"`
 	SlowChecks int `json:"slow_checks"`
+	// Sapma eşiği (ÜRÜN-23): taban p95 x SlowFactor (0 = kapalı, 1.2-20),
+	// en az SlowMinMs (0-600000).
+	SlowFactor float64 `json:"slow_factor"`
+	SlowMinMs  int     `json:"slow_min_ms"`
 	// DomainExpiry alan adı bitiş uyarısı (RDAP); gönderilmezse açık.
 	DomainExpiry *bool `json:"domain_expiry"`
 	// ServerID çalıştığı sunucu; 0 bağı kaldırır, alan yoksa değişmez.
@@ -486,6 +490,10 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		return store.Monitor{}, errors.New("Yanıt süresi eşiği 0-600000 ms arasında olmalı")
 	case !between(in.SlowChecks, 0, 100):
 		return store.Monitor{}, errors.New("Yanıt süresi penceresi 1-100 kontrol olmalı")
+	case in.SlowFactor != 0 && (in.SlowFactor < 1.2 || in.SlowFactor > 20):
+		return store.Monitor{}, errors.New("Sapma katsayısı 1.2-20 arasında olmalı")
+	case !between(in.SlowMinMs, 0, 600000):
+		return store.Monitor{}, errors.New("Sapma için en az süre 0-600000 ms arasında olmalı")
 	}
 	if in.SlowChecks == 0 {
 		in.SlowChecks = store.DefaultSlowChecks
@@ -498,7 +506,7 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		Name: in.Name, Type: in.Type, Description: in.Description, Active: true,
 		Interval: in.Interval, RetryInterval: in.RetryInterval, MaxRetries: in.MaxRetries,
 		Timeout: in.Timeout, ResendEvery: in.ResendEvery, UpsideDown: in.UpsideDown, Config: cfg,
-		SlowMs: in.SlowMs, SlowChecks: in.SlowChecks,
+		SlowMs: in.SlowMs, SlowChecks: in.SlowChecks, SlowFactor: in.SlowFactor, SlowMinMs: in.SlowMinMs,
 		DomainExpiry: in.DomainExpiry == nil || *in.DomainExpiry,
 	}, nil
 }
@@ -696,7 +704,7 @@ func monitorChanges(old, m store.Monitor, oldIDs, newIDs []int64) string {
 	add(old.Timeout != m.Timeout, "zaman aşımı")
 	add(old.ResendEvery != m.ResendEvery, "hatırlatma sıklığı")
 	add(old.UpsideDown != m.UpsideDown, "ters mod")
-	add(old.SlowMs != m.SlowMs || old.SlowChecks != m.SlowChecks, "yanıt süresi eşiği")
+	add(old.SlowMs != m.SlowMs || old.SlowChecks != m.SlowChecks || old.SlowFactor != m.SlowFactor || old.SlowMinMs != m.SlowMinMs, "yanıt süresi eşiği")
 	add(old.DomainExpiry != m.DomainExpiry, "alan adı uyarısı")
 	add(!bytes.Equal(old.Config, m.Config), "ayarlar")
 	add(!sameIDs(oldIDs, newIDs), "bildirim kanalları")

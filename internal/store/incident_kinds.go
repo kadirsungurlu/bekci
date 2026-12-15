@@ -258,10 +258,16 @@ type DegradedIncidentData struct {
 	AvgMs       int64 `json:"avg_ms"`  // başlangıçtaki ortalama
 	PeakMs      int64 `json:"peak_ms"` // olay boyunca en yüksek ortalama
 	LastMs      int64 `json:"last_ms"` // son (kapanışta: kapanış) ortalaması
+	// Sapma eşiğiyle açıldıysa (ÜRÜN-23): taban p95 (son 7 gün aynı saat) ve katsayı.
+	BaselineMs int64   `json:"baseline_ms,omitempty"`
+	Factor     float64 `json:"factor,omitempty"`
 }
 
 // DegradedIncidentCause yavaş yanıt olayının neden metni (dilde).
 func DegradedIncidentCause(lang string, d DegradedIncidentData) string {
+	if d.BaselineMs > 0 {
+		return i18n.T(lang, "incident.degraded.cause_baseline", d.AvgMs, d.Checks, d.ThresholdMs, d.BaselineMs, d.Factor)
+	}
 	return i18n.T(lang, "incident.degraded.cause", d.AvgMs, d.Checks, d.ThresholdMs)
 }
 

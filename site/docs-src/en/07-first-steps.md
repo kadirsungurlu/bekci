@@ -48,6 +48,8 @@ Click **Create account** and you're taken straight into the panel. This screen a
 
 > [!TIP] Slow response alert
 > To hear about a site that is up but slow, fill in **Advanced settings → Response-time threshold (ms)** (e.g. 2000). When the average response time of the last N successful checks (**Averaging window**, default 3) exceeds the threshold, the monitor gets a **Slow** badge, a “responding slowly” notification goes to its channels and an incident of type “Slow response” opens on the **Incidents** page; it closes with once the average drops below 90% of the threshold. The status stays “Up” and uptime is not affected; if the monitor goes down, the slow-response incident closes quietly and a normal outage incident opens.
+>
+> If a fixed number is hard to pick, use **Slower than usual (x)** (e.g. 3): the same slow response incident opens when response time exceeds this multiple of its usual value (p95) for the same hour over the last 7 days. **At least (ms)** keeps small swings on very fast services from alerting. The baseline comes from the hourly summary, so this threshold only takes effect after a few days of data; used together with the fixed threshold, the lower one applies. The incident cause shows the usual value and the factor.
 
 ### Monitor types {#monitor-types}
 

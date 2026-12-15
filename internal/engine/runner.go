@@ -67,6 +67,10 @@ type runner struct {
 	// SlowChecks) ve açık yavaş yanıt olayı.
 	slowPings []int64
 	slowID    int64
+	// Sapma eşiği (ÜRÜN-23): önbellekteki taban p95 ve son etkin eşik.
+	slowBaseVal, slowBaseHour int64
+	slowBaseAt                time.Time
+	slowCur, slowBase         int64
 }
 
 // pendingResolve kapatılamamış olayın kimliği ve çözülme anı.

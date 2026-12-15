@@ -252,6 +252,8 @@ components:
         push_token: { type: string, description: Yalnızca push tipinde (editör+) }
         slow_ms: { type: integer }
         slow_checks: { type: integer }
+        slow_factor: { type: number, description: "Sapma katsayısı: son 7 gün aynı saat p95 x katsayı aşılınca yavaş yanıt (0 = kapalı)" }
+        slow_min_ms: { type: integer, description: "Sapma eşiği en az bu kadar ms" }
         slow: { type: boolean }
         status: { type: integer, description: "0 çalışmıyor, 1 çalışıyor, 2 bekliyor, 3 bakımda" }
         last_check_at: { type: integer, format: int64 }
@@ -299,6 +301,8 @@ components:
         notification_ids: { type: [array, "null"], items: { type: integer, format: int64 }, description: null = varsayılan kanallar }
         slow_ms: { type: integer }
         slow_checks: { type: integer }
+        slow_factor: { type: number, description: "0 ya da 1.2-20" }
+        slow_min_ms: { type: integer, description: "0-600000" }
         domain_expiry: { type: boolean }
       required: [name, type, interval, config]
     MonitorTag:
