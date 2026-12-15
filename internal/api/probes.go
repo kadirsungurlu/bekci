@@ -1323,10 +1323,14 @@ func (s *Server) probeJobs(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	jobs := make([]probeJob, len(list))
-	for i, m := range list {
-		jobs[i] = probeJob{ID: m.ID, Name: m.Name, Type: m.Type, Interval: m.Interval,
-			RetryInterval: m.RetryInterval, Timeout: m.Timeout, Config: m.Config, PhaseMs: schedule.PhaseMs(m.ID), MaxRetries: m.MaxRetries}
+	jobs := make([]probeJob, 0, len(list))
+	for _, m := range list {
+		// Ajanın bilmediği tür gönderilmez (D10, ÜRÜN-15c).
+		if !agentKnowsType(p.Version, m.Type) {
+			continue
+		}
+		jobs = append(jobs, probeJob{ID: m.ID, Name: m.Name, Type: m.Type, Interval: m.Interval,
+			RetryInterval: m.RetryInterval, Timeout: m.Timeout, Config: m.Config, PhaseMs: schedule.PhaseMs(m.ID), MaxRetries: m.MaxRetries})
 	}
 	s.probePolls.set(p.ID, version, s.now())
 	out := map[string]any{

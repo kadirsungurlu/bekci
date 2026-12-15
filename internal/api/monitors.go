@@ -37,6 +37,9 @@ var monitorSecrets = map[string][]string{
 }
 
 func maskMonitorConfig(typ string, cfg json.RawMessage) json.RawMessage {
+	if typ == typeHTTPSteps {
+		return maskSteps(cfg)
+	}
 	keys := monitorSecrets[typ]
 	if len(keys) == 0 {
 		return cfg
@@ -78,6 +81,9 @@ var monitorSecretBound = map[string][]string{
 }
 
 func mergeMonitorSecrets(typ string, newCfg, oldCfg json.RawMessage) (json.RawMessage, error) {
+	if typ == typeHTTPSteps {
+		return restoreSteps(newCfg, oldCfg)
+	}
 	keys := monitorSecrets[typ]
 	if len(keys) == 0 {
 		return newCfg, nil
@@ -434,6 +440,9 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		if in.Type == "rbl" {
 			in.Interval = check.RBLMinInterval
 		}
+		if in.Type == typeHTTPSteps {
+			in.Interval = stepsMinInterval
+		}
 	}
 	if in.RetryInterval == 0 {
 		in.RetryInterval = in.Interval
@@ -457,6 +466,8 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		return store.Monitor{}, errors.New("Zaman aşımı 1-300 saniye olmalı")
 	case in.Type == "rbl" && (in.Interval < check.RBLMinInterval || in.RetryInterval < check.RBLMinInterval):
 		return store.Monitor{}, errors.New("RBL izleyicisinde kontrol aralığı en az 1 saat olmalı")
+	case in.Type == typeHTTPSteps && (in.Interval < stepsMinInterval || in.RetryInterval < stepsMinInterval):
+		return store.Monitor{}, fmt.Errorf("Çok adımlı HTTP izleyicisinde kontrol aralığı en az %d saniye olmalı", stepsMinInterval)
 	case strict && usesTimeout && in.Timeout > in.Interval:
 		// Kontroller sırayla yapılır; tekrar deneme aralığından uzun zaman
 		// aşımı çakışma yaratmaz, yalnızca kontrol aralığını aşan reddedilir.
