@@ -49,12 +49,12 @@ Click **Create account** and you're taken straight into the panel. This screen a
 
 ### Monitor types {#monitor-types}
 
-The **Monitor type** picker offers 23 types in four groups:
+The **Monitor type** picker offers 25 types in four groups:
 
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S) | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, Ping, DNS, TLS certificate, SMTP, RBL blacklist, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, SNMP | Servers, ports, domains, mail servers, time servers, file transfer, message queues and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, RBL blacklist, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, SIP (OPTIONS), SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Group | Container health; cron jobs sending regular signals; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -102,6 +102,18 @@ Sends an SNTP request to the NTP server (UDP 123) and measures the clock offset 
 **FTP / FTPS** connects to the FTP server and signs in. **Security** can be **None (plain FTP)**, **Explicit TLS (AUTH TLS)** or **Implicit TLS (FTPS)**; implicit TLS usually runs on port 990. With an empty username, anonymous login is tried. If **Path to check** is set, it is checked on the control connection only (MLST, then SIZE, then CWD); no data connection is opened, so passive mode and extra firewall ports are not needed.
 
 Passwords and private keys are kept hidden in the form after saving.
+
+#### UDP port {#udp}
+
+Sends a single UDP packet to the target. UDP is connectionless, so a port is only confirmed by a reply. If **Payload** is empty an empty packet is sent; many services only answer a request in their own protocol, so enter that request if needed, and turn on **Payload is hex** for binary data (e.g. `0d 0a`). If **Expected text** is set, the reply must contain it.
+
+With **Wait for a reply** on (the default), the monitor goes down if no reply arrives in time. For services that never reply, such as syslog, turn it off: silence then counts as up, and the monitor goes down only when the target returns a "port unreachable" (ICMP) notice. If a firewall filters ICMP, a closed port also looks up; in this mode read the result as "open or filtered".
+
+#### SIP (OPTIONS) {#sip}
+
+Sends a SIP `OPTIONS` request to a PBX or SIP provider. **Transport** can be UDP, TCP or TLS; if the port is empty, 5060 is used for UDP/TCP and 5061 for TLS. For a self-signed certificate turn on **Skip certificate verification**.
+
+Any SIP response shows the server is up; 5xx and 6xx responses count as down. Most PBXs answer an unauthenticated `OPTIONS` with 401 or 403; since that still shows the server responds, it counts as up by default. With **Accept only 2xx responses** on, those responses count as down too. The response code and time are written to the message.
 
 #### RabbitMQ {#rabbitmq}
 

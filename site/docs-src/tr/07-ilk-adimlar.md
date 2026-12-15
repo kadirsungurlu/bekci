@@ -46,12 +46,12 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 
 ### Monitör tipleri {#monitor-tipleri}
 
-**Monitör tipi** seçicisinde 23 tip dört grupta toplanır:
+**Monitör tipi** seçicisinde 25 tip dört grupta toplanır:
 
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S) | Web siteleri ve API'ler; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, Ping, DNS, TLS sertifikası, SMTP, RBL kara liste, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, dosya aktarımı, mesaj kuyrukları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, RBL kara liste, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, SIP (OPTIONS), SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -99,6 +99,18 @@ NTP sunucusuna (UDP 123) SNTP isteği gönderir, yanıttaki saatin farkını ve 
 **FTP / FTPS** FTP sunucusuna bağlanıp giriş yapar. **Güvenlik** alanı **Yok (düz FTP)**, **Açık TLS (AUTH TLS)** ya da **Örtük TLS (FTPS)** olabilir; örtük TLS genelde 990 portundadır. Kullanıcı adı boşsa anonim giriş denenir. **Denetlenecek yol** doluysa varlığına yalnız denetim kanalında (MLST, yoksa SIZE, yoksa CWD) bakılır; veri bağlantısı açılmaz, bu yüzden pasif kipe ve güvenlik duvarında ek porta gerek yoktur.
 
 Parola ve özel anahtar kaydedildikten sonra formda gizli tutulur.
+
+#### UDP port {#udp}
+
+Hedefe tek bir UDP paketi gönderir. UDP bağlantısız olduğundan port ancak bir yanıtla doğrulanır. **Gönderilecek veri** boşsa boş bir paket gider; birçok hizmet yalnız kendi protokolündeki isteğe yanıt verdiği için gerekirse o isteği yazın, ikili veri için **Veri onaltılık** seçeneğini açın (ör. `0d 0a`). **Beklenen metin** doluysa yanıtta bu metin geçmelidir.
+
+**Yanıt bekle** açıkken (varsayılan) süre içinde yanıt gelmezse monitör çalışmıyor olur. Syslog gibi hiç yanıt vermeyen hizmetlerde bu seçeneği kapatın: o zaman sessizlik çalışıyor sayılır ve yalnız hedeften "port erişilemez" (ICMP) bildirimi gelirse monitör çalışmıyor olur. Güvenlik duvarı ICMP'yi süzüyorsa kapalı port da çalışıyor görünür; bu kipte sonuç "açık ya da süzülmüş" olarak okunmalıdır.
+
+#### SIP (OPTIONS) {#sip}
+
+Santral ya da SIP sağlayıcısına SIP `OPTIONS` isteği gönderir. **Taşıma** UDP, TCP ya da TLS olabilir; port boşsa UDP/TCP için 5060, TLS için 5061 kullanılır. Kendinden imzalı sertifikada **Sertifika doğrulamasını atla** seçeneğini açın.
+
+Her SIP yanıtı sunucunun ayakta olduğunu gösterir; 5xx ve 6xx yanıtlar çalışmıyor sayılır. Çoğu santral kimliksiz `OPTIONS` isteğine 401 ya da 403 döner; bu da sunucunun yanıt verdiğini gösterdiği için varsayılan olarak çalışıyor sayılır. **Yalnız 2xx yanıt kabul et** açıksa bu yanıtlar da çalışmıyor sayılır. Yanıt kodu ve süresi iletiye yazılır.
 
 #### RabbitMQ {#rabbitmq}
 
