@@ -33,6 +33,25 @@ Yöntem: Bekci kodundan özellik envanteri (internal/check kayıtları, notify/k
 | 16 | Anlık dış konumdan deneme (Globalping benzeri) | Uptime Kuma 2.1, Better Stack | yok (yalnız kendi ajanlarımız) | P1 | Dış hizmete bağımlılık; karar gerekir |
 | 17 | Microsoft SNDS bağlantısı (RBL ile) | HetrixTools | yok | P1 | 4'ten sonra |
 
+## 2. tur (2026-12-15, ÜRÜN-1)
+1. turdaki 2-17 bitti (16 karar bekliyor). Envanter yeniden tarandı (gelistirme 706e68f: internal/check 30+ tür, notify/kanal, store/pages.go alanları,
+api push ucu). Rakip bilgisi 1. turdaki kaynaklar + Healthchecks.io / Statuspage / Instatus belgeleri (üretici iddiası, bağımsız doğrulama yok).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 18 | Push başla/bitti sinyali, çalışma süresi, çıkış kodu | Healthchecks.io (/start, /fail, /{exit}), Better Stack heartbeat | yalnız ?status=down&msg&ping (api push işleyicisi) | P0 |
+| 19 | Gelen uyarı: Alertmanager / Grafana webhook -> olay | Better Stack, PagerDuty | elle olay API'si var, hazır biçim yok | P0 (tasarım + 2 parça) |
+| 20 | Durum sayfasında yanıt süresi grafiği | Better Stack, Uptime Kuma, Instatus | yok (PublicStatus/StatusView'da ping yok) | P0 |
+| 21 | Durum sayfası gömülü rozet/widget (script + iframe) | Better Stack, Instatus, Statuspage | yalnız monitör rozeti (api/badges.go) | P0 |
+| 22 | Planlı bakımın ICS takvim beslemesi (genel sayfa) | Statuspage, Instatus | yok (bakım yalnız sayfada) | P0 |
+| 23 | Yanıt süresi sapması (taban p95'e göre yavaşlama) uyarısı | Checkly (degraded), Better Stack | yalnız sabit max_ms / SlowMs | P1 |
+| 24 | Telegram/Slack'ten etkileşimli onay (Onayla/Ertele düğmesi) | Better Stack, PagerDuty, Opsgenie | onay yalnız panel/mobil | P1 (Telegram önce) |
+| 25 | TLS sağlığı: en düşük TLS sürümü, eksik ara sertifika, OCSP iptal | HetrixTools, UptimeRobot SSL | tlscert yalnız bitiş/ad | P1 |
+| 26 | Sayfa içeriği değişti uyarısı (gövde özeti) | UptimeRobot, HetrixTools | yok | P1 |
+| 27 | Durum sayfası webhook/Slack aboneliği | Statuspage, Instatus | yalnız e-posta + RSS | P1 |
+| 28 | CSV ile toplu monitör ekle/dışa aktar | UptimeRobot | JSON yedek + Kuma/UR içe aktarma | P1 |
+| 29 | DNS: DNSSEC doğrulama + tüm NS'lerde tutarlılık | Better Stack (DNS), MXToolbox | dns tek çözümleyici + expected | P1 |
+
 Bilinçli olarak dışarıda: gerçek tarayıcı (Playwright) denetimi (Bekci'den migration 9 ile kaldırıldı), log yönetimi (ürün kapsamı dışı).
 
 ## Kaynaklar
