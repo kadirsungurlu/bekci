@@ -46,6 +46,7 @@
   import { nowSec } from '../lib/format';
   import type { Snippet } from 'svelte';
   import Icon, { type IconName } from './Icon.svelte';
+  import MdText from './MdText.svelte';
   import { barCount, columnWidth, gridColumnCount } from '../lib/statusgrid';
   import { tIn, type Locale, type TKey, type TParams } from '../lib/i18n';
 
@@ -709,7 +710,7 @@
               {#if inc.postmortem}
                 <details class="i-pm">
                   <summary><Icon name="chevron-right" size={14} /> {t('pub.postmortem')}</summary>
-                  <p class="pm-body">{inc.postmortem}</p>
+                  <div class="pm-body"><MdText text={inc.postmortem} /></div>
                 </details>
               {/if}
               <div class="i-w">
@@ -1800,8 +1801,6 @@
   }
   .i-pm .pm-body {
     margin: 4px 0 0;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
     font-size: 0.9rem;
   }
   .i-upd {

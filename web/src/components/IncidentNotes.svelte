@@ -8,6 +8,7 @@
   import { fmtDateSec } from '../lib/format';
   import { t } from '../lib/i18n';
   import Icon from './Icon.svelte';
+  import MdText from './MdText.svelte';
 
   let { incidentId }: { incidentId: number } = $props();
 
@@ -127,7 +128,7 @@
         </div>
       </form>
     {:else if pm.body}
-      <p class="pm-body">{pm.body}</p>
+      <div class="pm-body"><MdText text={pm.body} /></div>
       {#if pm.updated_at && pm.updated_by}
         <div class="muted small">{t('incidents.postmortem.updated', { date: fmtDateSec(pm.updated_at), user: pm.updated_by })}</div>
       {/if}
@@ -225,8 +226,6 @@
   }
   .pm-body {
     margin: 0 0 8px;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
   }
   .list {
     list-style: none;
