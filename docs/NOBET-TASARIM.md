@@ -88,6 +88,7 @@ Bu fonksiyon tablolu testle kapanır: DST (Europe/Istanbul sabit, Europe/Berlin 
 - ÜRÜN-11d Pro: şema (1003+) + store CRUD + `/api/pro/nobet/cizelgeler` uçları + kapı `nobet` + işlem kaydı + test.
 - ÜRÜN-11e Pro: `oncall` kanal türü (RegisterKind) + kişisel adımları kalıcı kuyruğa koyma + düzelme eşleşmesi + test.
 - ÜRÜN-11f Pro: nöbet yükseltmesi (ack_timeout, then, repeat) + `oncall_pages` + olay geçmişi kaydı + test.
+  UYGULAMA (2026-12-15): kanal ayarı then/ack_timeout_min (vars. 15, 1-240)/repeat (0-3); oncall_steps'te `escalate` işareti (Step = tur) vadesinde olay açık+onaysızsa hedef adımları kuyruğa + olay geçmişi `oncall_escalated` (data from/to/min/round/channel). next = bu olayda aranmamış ilk sonraki nöbetçi (Who ileri devirler), kalmadıysa boşluk yedeği. Pro ic/internal/api/pro_nobet_yukselt.go, test TestProNobetYukseltme.
 - ÜRÜN-11g Pro: arayüz liste + düzenleyici + 14 gün şeridi + devralma.
 - ÜRÜN-11h Pro: devralma kısayolu, `GET /simdi`, genel bakış göstergesi, olay ayrıntısında "Arananlar".
 - ÜRÜN-11i Pro: ICS aboneliği; ÜRÜN-11j iOS: nöbetçi satırı + devral + time-sensitive.

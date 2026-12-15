@@ -778,6 +778,7 @@ export type IncidentEventKind =
   | "mesh_fallback"
   | "location"
   | "dependency"
+  | "oncall_escalated"
   | "reminder"
   | "maint_start"
   | "maint_end"

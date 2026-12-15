@@ -359,6 +359,8 @@ export default {
     locDownMsg: 'Down: {msg}',
     locUnknown: 'Check location unreachable',
     depSuppressed: 'Parent monitor {name} is down; notification not sent',
+    oncallEscalated: '{from} did not acknowledge within {min} min; paged {to}',
+    oncallEscalatedGap: 'Not acknowledged within {min} min; paged {to}',
     depHeld: 'Parent monitor {name} is retrying; notification held',
     depReleased: 'Parent monitor {name} is up; held notification sent',
     reminder: 'Reminder notification triggered',

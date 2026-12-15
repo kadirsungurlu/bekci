@@ -324,6 +324,19 @@
         );
         break;
       }
+      case 'oncall_escalated': {
+        // Pro nöbet yükseltmesi: nöbetçi süresinde onaylamadı, sıradaki arandı.
+        const from = str(d.from);
+        r.icon = 'bell-ring';
+        r.tone = 'down';
+        r.title = t(from ? 'incidents.ev.oncallEscalated' : 'incidents.ev.oncallEscalatedGap', {
+          from,
+          to: str(d.to),
+          min: num(d.min),
+        });
+        r.sub = str(d.channel);
+        break;
+      }
       case 'reminder':
         r.icon = 'bell-ring';
         r.tone = 'pending';

@@ -360,6 +360,8 @@ export default {
     locDownMsg: 'Çalışmıyor: {msg}',
     locUnknown: 'Kontrol noktasına ulaşılamıyor',
     depSuppressed: 'Üst monitör {name} çalışmıyor; bildirim gönderilmedi',
+    oncallEscalated: '{from} {min} dk içinde onaylamadı; {to} arandı',
+    oncallEscalatedGap: '{min} dk içinde onaylanmadı; {to} arandı',
     depHeld: 'Üst monitör {name} tekrar deneniyor; bildirim bekletildi',
     depReleased: 'Üst monitör {name} çalışıyor; bekletilen bildirim gönderildi',
     reminder: 'Hatırlatma bildirimi tetiklendi',
