@@ -166,6 +166,8 @@ kafka-acls.sh --bootstrap-server kafka1:9092 --add \
   --allow-principal User:bekci --operation Describe --topic events
 ```
 
+**Write a test message** (when a topic is set) writes a small message with the value `bekci deneme <time>` to partition 0 of the topic on every check (acks=1, sent to the partition leader): it shows the write path works, not only reads. Grant the user `--operation Write` on that topic and use a dedicated check topic (e.g. short `retention.ms`) so your consumers are not surprised. If the write fails (not authorized, not enough replicas, leader unreachable) the monitor goes down and the reason is shown in the message.
+
 If the broker does not support the chosen mechanism, the message lists the supported ones; a wrong username or password is reported separately.
 
 ### Monitor dependency {#dependency}

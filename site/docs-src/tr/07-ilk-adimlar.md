@@ -163,6 +163,8 @@ kafka-acls.sh --bootstrap-server kafka1:9092 --add \
   --allow-principal User:bekci --operation Describe --topic olaylar
 ```
 
+**Deneme iletisi yaz** (konu doluyken) her denetimde konunun 0. bölümüne `bekci deneme <zaman>` değerli küçük bir ileti yazar (acks=1, bölüm liderine bağlanılır): okumanın yanında yazma yolunun da çalıştığını gösterir. Kullanıcıya bu konu için `--operation Write` yetkisi verin ve iletiler tüketicilerinizi şaşırtmasın diye ayrı bir denetim konusu kullanın (ör. `retention.ms` kısa). Yazma başarısızsa (yetki yok, yeterli eşleme yok, lidere erişilemiyor) monitör çalışmıyor olur ve neden iletide görünür.
+
 Broker seçilen yöntemi desteklemiyorsa ileti desteklenen yöntemleri listeler; kullanıcı adı ya da parola yanlışsa bunu ayrıca belirtir.
 
 ### Monitör bağımlılığı {#bagimlilik}

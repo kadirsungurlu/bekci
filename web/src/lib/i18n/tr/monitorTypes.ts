@@ -245,6 +245,8 @@ export default {
       tls: 'TLS kullan',
       sasl: 'Kimlik doğrulama',
       saslNone: 'Yok',
+      produce: 'Deneme iletisi yaz',
+      produceHelp: 'Her denetimde konunun 0. bölümüne küçük bir ileti yazılır (acks=1); kullanıcının Write yetkisi olmalı. Ayrı bir denetim konusu önerilir.',
     },
     rabbitmq: {
       url: 'Yönetim adresi',

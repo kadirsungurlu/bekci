@@ -34,6 +34,7 @@ type KafkaConfig struct {
 	SASL      string `json:"sasl"` // "", "plain", "scram-sha-256", "scram-sha-512"
 	Username  string `json:"username"`
 	Password  string `json:"password"`
+	Produce   bool   `json:"produce"` // konunun 0. bölümüne deneme iletisi yaz (acks=1)
 }
 
 type kafkaChecker struct{}
@@ -94,6 +95,9 @@ func (kafkaChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if !c.TLS {
 		c.IgnoreTLS = false
 	}
+	if c.Produce && c.Topic == "" {
+		return nil, invalid("Deneme iletisi için konu gerekli")
+	}
 	return encode(c), nil
 }
 
@@ -121,18 +125,10 @@ func (kafkaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	start := time.Now()
 	var conn net.Conn
 	var err error
+	used := ""
 	for _, b := range list {
-		conn, err = netguard.DialContext(ctx, "tcp", b)
-		if err == nil {
-			if c.TLS {
-				host, _, _ := net.SplitHostPort(b)
-				tc := tls.Client(conn, &tls.Config{ServerName: host, InsecureSkipVerify: c.IgnoreTLS})
-				if err = tc.HandshakeContext(ctx); err != nil {
-					conn.Close()
-					continue
-				}
-				conn = tc
-			}
+		if conn, err = kafkaDial(ctx, b, c); err == nil {
+			used = b
 			break
 		}
 		if ctx.Err() != nil {
@@ -143,30 +139,15 @@ func (kafkaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return down(describeErr(ctx, err))
 	}
 	defer conn.Close()
-	if dl, ok := ctx.Deadline(); ok {
-		conn.SetDeadline(dl)
-	}
 	ping := time.Since(start).Milliseconds()
 	k := &kafkaConn{c: conn, r: bufio.NewReader(conn)}
 	fail := func(err error) Result {
-		var ke kafkaErr
-		if errors.As(err, &ke) {
-			return Result{Up: false, PingMs: ping, Message: ke.msg}
-		}
-		if errors.Is(err, errKafkaProto) {
-			return Result{Up: false, PingMs: ping, Message: "Yanıt Kafka protokolüne uymuyor"}
-		}
-		return Result{Up: false, PingMs: ping, Message: describeErr(ctx, err)}
+		return Result{Up: false, PingMs: ping, Message: kafkaMsg(ctx, err)}
 	}
 
-	vers, err := k.apiVersions()
+	vers, err := k.setup(c)
 	if err != nil {
 		return fail(err)
-	}
-	if c.SASL != "" {
-		if err := k.sasl(vers, c.SASL, c.Username, c.Password); err != nil {
-			return fail(err)
-		}
 	}
 	md, err := k.metadata(vers, c.Topic)
 	if err != nil {
@@ -187,10 +168,89 @@ func (kafkaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if md.noLeader > 0 {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("%d/%d bölümün lideri yok (%s)", md.noLeader, md.partitions, c.Topic)}
 	}
+	msg := fmt.Sprintf("%d bölüm, hepsinin lideri var (%d broker)", md.partitions, md.brokers)
 	if md.underRepl > 0 {
-		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("%d bölüm, %d bölümde eksik eşleme (%d broker)", md.partitions, md.underRepl, md.brokers)}
+		msg = fmt.Sprintf("%d bölüm, %d bölümde eksik eşleme (%d broker)", md.partitions, md.underRepl, md.brokers)
 	}
-	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("%d bölüm, hepsinin lideri var (%d broker)", md.partitions, md.brokers)}
+	if !c.Produce {
+		return Result{Up: true, PingMs: ping, Message: msg}
+	}
+	ms, err := kafkaProduceLeader(ctx, c, k, vers, used, md)
+	if err != nil {
+		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Deneme iletisi yazılamadı: %s", kafkaMsg(ctx, err))}
+	}
+	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("%s; deneme iletisi yazıldı (bölüm 0, %d ms)", msg, ms)}
+}
+
+// kafkaDial broker'a bağlanır (TLS seçiliyse el sıkışır), süre sınırını koyar.
+func kafkaDial(ctx context.Context, addr string, c KafkaConfig) (net.Conn, error) {
+	conn, err := netguard.DialContext(ctx, "tcp", addr)
+	if err != nil {
+		return nil, err
+	}
+	if c.TLS {
+		host, _, _ := net.SplitHostPort(addr)
+		tc := tls.Client(conn, &tls.Config{ServerName: host, InsecureSkipVerify: c.IgnoreTLS})
+		if err := tc.HandshakeContext(ctx); err != nil {
+			conn.Close()
+			return nil, err
+		}
+		conn = tc
+	}
+	if dl, ok := ctx.Deadline(); ok {
+		conn.SetDeadline(dl)
+	}
+	return conn, nil
+}
+
+// setup ApiVersions + isteğe bağlı SASL.
+func (k *kafkaConn) setup(c KafkaConfig) (kafkaVersions, error) {
+	vers, err := k.apiVersions()
+	if err != nil {
+		return nil, err
+	}
+	if c.SASL != "" {
+		if err := k.sasl(vers, c.SASL, c.Username, c.Password); err != nil {
+			return nil, err
+		}
+	}
+	return vers, nil
+}
+
+func kafkaMsg(ctx context.Context, err error) string {
+	var ke kafkaErr
+	if errors.As(err, &ke) {
+		return ke.msg
+	}
+	if errors.Is(err, errKafkaProto) {
+		return "Yanıt Kafka protokolüne uymuyor"
+	}
+	return describeErr(ctx, err)
+}
+
+// kafkaProduceLeader 0. bölümün liderine (bağlı broker'ın adresiyse aynı
+// bağlantıdan, değilse yeni bağlantı + SASL ile) deneme iletisi yazar.
+func kafkaProduceLeader(ctx context.Context, c KafkaConfig, k *kafkaConn, vers kafkaVersions, used string, md kafkaMeta) (int64, error) {
+	addr, ok := md.addrs[md.leader0]
+	if !ok {
+		return 0, kafkaErr{"Bölüm 0'ın lideri bulunamadı"}
+	}
+	start := time.Now()
+	if addr != used {
+		conn, err := kafkaDial(ctx, addr, c)
+		if err != nil {
+			return 0, kafkaErr{fmt.Sprintf("Bölüm 0 liderine (%s) bağlanılamadı: %s", addr, describeErr(ctx, err))}
+		}
+		defer conn.Close()
+		k = &kafkaConn{c: conn, r: bufio.NewReader(conn)}
+		if vers, err = k.setup(c); err != nil {
+			return 0, err
+		}
+	}
+	if err := k.produce(vers, c.Topic, time.Now()); err != nil {
+		return 0, err
+	}
+	return time.Since(start).Milliseconds(), nil
 }
 
 // ---- tel protokolü (yalnız esnek olmayan sürümler) ----
@@ -385,6 +445,8 @@ func (k *kafkaConn) saslAuth(av int16, payload []byte) ([]byte, error) {
 var errKafkaAuth = kafkaErr{"Kimlik doğrulama başarısız (kullanıcı adı ya da parola)"}
 
 type kafkaMeta struct {
+	addrs                map[int32]string // node id -> host:port
+	leader0              int32            // konunun 0. bölümünün lideri
 	brokers, controller  int
 	topicFound           bool
 	topicErr             int16
@@ -419,11 +481,15 @@ func (k *kafkaConn) metadata(v kafkaVersions, topic string) (kafkaMeta, error) {
 		r.i32() // throttle
 	}
 	md.brokers = r.arr()
+	md.addrs, md.leader0 = map[int32]string{}, -1
 	for i := 0; i < md.brokers && !r.bad; i++ {
-		r.i32()
-		r.str()
-		r.i32()
-		r.str() // rack (nullable)
+		id := r.i32()
+		host := r.str()
+		port := r.i32()
+		if ver >= 1 {
+			r.str() // rack (nullable)
+		}
+		md.addrs[id] = net.JoinHostPort(host, strconv.Itoa(int(port)))
 	}
 	if ver >= 2 {
 		r.str() // cluster_id
@@ -439,8 +505,11 @@ func (k *kafkaConn) metadata(v kafkaVersions, topic string) (kafkaMeta, error) {
 		}
 		for j, pn := 0, r.arr(); j < pn && !r.bad; j++ {
 			perr := r.i16()
-			r.i32() // partition index
+			idx := r.i32()
 			leader := r.i32()
+			if mine && idx == 0 {
+				md.leader0 = leader
+			}
 			if ver >= 7 {
 				r.i32() // leader epoch
 			}

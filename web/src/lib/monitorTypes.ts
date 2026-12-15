@@ -1126,6 +1126,17 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
           { v: 'scram-sha-512', l: 'SCRAM-SHA-512' },
         ],
       },
+      {
+        key: 'produce',
+        get label() {
+          return t('monitorTypes.f.kafka.produce');
+        },
+        get help() {
+          return t('monitorTypes.f.kafka.produceHelp');
+        },
+        kind: 'bool',
+        showIf: (v) => !!String(v.topic ?? '').trim(),
+      },
       username({ required: true, showIf: (v) => !!v.sasl }),
       { ...password(), showIf: (v) => !!v.sasl },
     ],

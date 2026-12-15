@@ -9,8 +9,10 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
+	"hash/crc32"
 	"io"
 	"net"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -28,6 +30,10 @@ type sahteKafka struct {
 	leaders []int32
 	isr     int // her bölümde ISR sayısı (kopya 2)
 	gotVer  int16
+	prodVer int16 // >0 ise Produce destekli (en yüksek sürüm)
+	prodErr int16
+	port    int32 // Metadata'da broker 1'in ilan ettiği port (0 = 9092)
+	gotRec  string
 }
 
 func (s *sahteKafka) serve(t *testing.T) string {
@@ -72,8 +78,12 @@ func (s *sahteKafka) handle(c net.Conn) {
 		switch key {
 		case 18:
 			w.i16(0)
-			w.i32(3)
-			for _, k := range [][3]int16{{3, 0, s.metaVer}, {17, 0, 1}, {36, 0, 2}} {
+			apis := [][3]int16{{3, 0, s.metaVer}, {17, 0, 1}, {36, 0, 2}}
+			if s.prodVer > 0 {
+				apis = append(apis, [3]int16{0, 0, s.prodVer})
+			}
+			w.i32(int32(len(apis)))
+			for _, k := range apis {
 				w.i16(k[0])
 				w.i16(k[1])
 				w.i16(k[2])
@@ -136,8 +146,13 @@ func (s *sahteKafka) handle(c net.Conn) {
 			w.i32(2)
 			for id := int32(1); id <= 2; id++ {
 				w.i32(id)
-				w.str("b")
-				w.i32(9092)
+				if id == 1 && s.port > 0 {
+					w.str("127.0.0.1")
+					w.i32(s.port)
+				} else {
+					w.str("b")
+					w.i32(9092)
+				}
 				w.i16(-1)
 			}
 			if ver >= 2 {
@@ -179,6 +194,39 @@ func (s *sahteKafka) handle(c net.Conn) {
 					w.i32(0)
 				}
 			}
+		case 0:
+			if !authed {
+				return
+			}
+			r.str() // transactional id
+			r.i16()
+			r.i32()
+			r.arr()
+			r.str()
+			r.arr()
+			r.i32()
+			batch := r.take(int(r.i32()))
+			code := s.prodErr
+			if len(batch) < 61 || batch[16] != 2 || binary.BigEndian.Uint32(batch[17:]) != crc32.Checksum(batch[21:], crc32c) {
+				code = 87 // CORRUPT_MESSAGE yerine geçen kod
+			} else {
+				s.gotRec = string(batch[61:])
+			}
+			w.i32(1)
+			w.str("olaylar")
+			w.i32(1)
+			w.i32(0)
+			w.i16(code)
+			w.b = binary.BigEndian.AppendUint64(w.b, 0)
+			w.b = binary.BigEndian.AppendUint64(w.b, 0)
+			if ver >= 5 {
+				w.b = binary.BigEndian.AppendUint64(w.b, 0)
+			}
+			if ver >= 8 {
+				w.i32(0)
+				w.i16(-1)
+			}
+			w.i32(0) // throttle
 		default:
 			return
 		}
@@ -349,5 +397,45 @@ func TestScramRFC7677(t *testing.T) {
 	}
 	if err := scramLogin(func([]byte) ([]byte, error) { return []byte("r=baska,s=AA==,i=4096"), nil }, "scram-sha-256", "u", "p", "rOpr"); err == nil {
 		t.Fatal("yabancı nonce kabul edildi")
+	}
+}
+
+func TestKafkaProduce(t *testing.T) {
+	for _, pv := range []int16{3, 5, 8, 9} {
+		s := &sahteKafka{metaVer: 8, leaders: []int32{1, 2}, isr: 2, prodVer: pv, sasl: true}
+		addr := s.serve(t)
+		_, p, _ := net.SplitHostPort(addr)
+		n, _ := strconv.Atoi(p)
+		s.port = int32(n)
+		// önyükleme adresi "localhost" ile, lider 127.0.0.1: ayrı bağlantı + SASL
+		r := kafkaRun(t, map[string]any{"brokers": "localhost:" + p, "topic": "olaylar", "produce": true, "sasl": "plain", "username": "mon", "password": "gizli"})
+		if !r.Up || !strings.HasPrefix(r.Message, "2 bölüm, hepsinin lideri var (2 broker); deneme iletisi yazıldı (bölüm 0, ") {
+			t.Fatalf("v%d: %+v", pv, r)
+		}
+		if !strings.Contains(s.gotRec, "bekci deneme ") {
+			t.Fatalf("kayıt: %q", s.gotRec)
+		}
+		assertEnglish(t, r.Message)
+	}
+	for code, want := range map[int16]string{29: "Deneme iletisi yazılamadı: Konuya yazma yetkisi yok: olaylar", 19: "Deneme iletisi yazılamadı: Yeterli eşleme yok (NOT_ENOUGH_REPLICAS)", 42: "Deneme iletisi yazılamadı: Produce hata kodu 42"} {
+		s := &sahteKafka{metaVer: 5, leaders: []int32{1}, isr: 2, prodVer: 7, prodErr: code}
+		addr := s.serve(t)
+		_, p, _ := net.SplitHostPort(addr)
+		n, _ := strconv.Atoi(p)
+		s.port = int32(n)
+		r := kafkaRun(t, map[string]any{"brokers": addr, "topic": "olaylar", "produce": true})
+		if r.Up || r.Message != want {
+			t.Errorf("kod %d: %+v", code, r)
+		}
+		assertEnglish(t, r.Message)
+	}
+	// lider bulunamıyor (bölüm 0 lideri broker 2 = "b", erişilemez)
+	s := &sahteKafka{metaVer: 5, leaders: []int32{2}, isr: 2, prodVer: 7}
+	r := kafkaRun(t, map[string]any{"brokers": s.serve(t), "topic": "olaylar", "produce": true})
+	if r.Up || !strings.HasPrefix(r.Message, "Deneme iletisi yazılamadı: Bölüm 0 liderine (b:9092) bağlanılamadı") {
+		t.Errorf("lider erişilemez: %+v", r)
+	}
+	if _, err := (kafkaChecker{}).Normalize([]byte(`{"brokers":"a:1","produce":true}`)); err == nil {
+		t.Error("konusuz produce kabul edildi")
 	}
 }

@@ -242,6 +242,8 @@ export default {
       tls: 'Use TLS',
       sasl: 'Authentication',
       saslNone: 'None',
+      produce: 'Write a test message',
+      produceHelp: 'Each check writes a small message to partition 0 of the topic (acks=1); the user needs Write permission. A dedicated check topic is recommended.',
     },
     rabbitmq: {
       url: 'Management URL',
