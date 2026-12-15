@@ -20,7 +20,7 @@ import (
 // Kafka izleyicisi: dış kütüphane olmadan Kafka tel protokolüyle
 //  1. önyükleme listesindeki ilk erişilen broker'a bağlanır (isteğe bağlı TLS),
 //  2. ApiVersions ile desteklenen sürümleri öğrenir,
-//  3. isteğe bağlı SASL/PLAIN kimlik doğrulaması yapar,
+//  3. isteğe bağlı SASL/PLAIN ya da SCRAM-SHA-256/512 kimlik doğrulaması yapar,
 //  4. Metadata ile kümedeki broker sayısını ve denetleyiciyi alır; konu
 //     verilirse konunun varlığına ve liderli bölümlerine bakar.
 // Lidersiz bölüm çalışmıyor sayılır; eksik eşlemeli (ISR < kopya) bölüm
@@ -31,7 +31,7 @@ type KafkaConfig struct {
 	Topic     string `json:"topic"`   // boşsa yalnız küme
 	TLS       bool   `json:"tls"`
 	IgnoreTLS bool   `json:"ignore_tls"`
-	SASL      string `json:"sasl"` // "" ya da "plain"
+	SASL      string `json:"sasl"` // "", "plain", "scram-sha-256", "scram-sha-512"
 	Username  string `json:"username"`
 	Password  string `json:"password"`
 }
@@ -83,7 +83,7 @@ func (kafkaChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	switch c.SASL {
 	case "", "none":
 		c.SASL, c.Username, c.Password = "", "", ""
-	case "plain":
+	case "plain", "scram-sha-256", "scram-sha-512":
 		c.Username = strings.TrimSpace(c.Username)
 		if c.Username == "" {
 			return nil, invalid("Kullanıcı adı gerekli")
@@ -163,8 +163,8 @@ func (kafkaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if err != nil {
 		return fail(err)
 	}
-	if c.SASL == "plain" {
-		if err := k.saslPlain(vers, c.Username, c.Password); err != nil {
+	if c.SASL != "" {
+		if err := k.sasl(vers, c.SASL, c.Username, c.Password); err != nil {
 			return fail(err)
 		}
 	}
@@ -324,14 +324,17 @@ func (k *kafkaConn) apiVersions() (kafkaVersions, error) {
 	return v, nil
 }
 
-func (k *kafkaConn) saslPlain(v kafkaVersions, user, pass string) error {
+// sasl SaslHandshake ile yöntemi seçer, ardından SaslAuthenticate adımlarını
+// yürütür (PLAIN tek adım, SCRAM iki adım + sunucu imzası denetimi).
+func (k *kafkaConn) sasl(v kafkaVersions, mech, user, pass string) error {
 	hv := v.pick(17, 1, 1)
 	av := v.pick(36, 0, 1)
 	if hv < 0 || av < 0 {
 		return kafkaErr{"Broker SASL kimlik doğrulamasını desteklemiyor"}
 	}
+	name := strings.ToUpper(mech)
 	w := kafkaBuf{}
-	w.str("PLAIN")
+	w.str(name)
 	r, err := k.roundTrip(17, hv, w.b)
 	if err != nil {
 		return err
@@ -345,23 +348,41 @@ func (k *kafkaConn) saslPlain(v kafkaVersions, user, pass string) error {
 		return errKafkaProto
 	}
 	if code != 0 {
-		return kafkaErr{fmt.Sprintf("Broker PLAIN yöntemini kabul etmiyor (desteklenen: %s)", strings.Join(mechs, ", "))}
+		return kafkaErr{fmt.Sprintf("Broker %s yöntemini kabul etmiyor (desteklenen: %s)", name, strings.Join(mechs, ", "))}
 	}
-	w = kafkaBuf{}
-	w.bytes([]byte("\x00" + user + "\x00" + pass))
-	r, err = k.roundTrip(36, av, w.b)
-	if err != nil {
+	step := func(p []byte) ([]byte, error) { return k.saslAuth(av, p) }
+	if mech == "plain" {
+		_, err := step([]byte("\x00" + user + "\x00" + pass))
 		return err
 	}
-	code = r.i16()
+	return scramLogin(step, mech, user, pass, "")
+}
+
+// saslAuth tek SaslAuthenticate isteği; sunucunun auth_bytes yanıtını döndürür.
+func (k *kafkaConn) saslAuth(av int16, payload []byte) ([]byte, error) {
+	w := kafkaBuf{}
+	w.bytes(payload)
+	r, err := k.roundTrip(36, av, w.b)
+	if err != nil {
+		return nil, err
+	}
+	code := r.i16()
+	r.str() // error_message
+	n := r.i32()
+	var out []byte
+	if n > 0 {
+		out = r.take(int(n))
+	}
 	if r.bad {
-		return errKafkaProto
+		return nil, errKafkaProto
 	}
 	if code != 0 {
-		return kafkaErr{"Kimlik doğrulama başarısız (kullanıcı adı ya da parola)"}
+		return nil, errKafkaAuth
 	}
-	return nil
+	return out, nil
 }
+
+var errKafkaAuth = kafkaErr{"Kimlik doğrulama başarısız (kullanıcı adı ya da parola)"}
 
 type kafkaMeta struct {
 	brokers, controller  int
