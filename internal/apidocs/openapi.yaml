@@ -941,6 +941,8 @@ paths:
     parameters: [{ $ref: "#/components/parameters/id" }]
     get: { tags: [monitors], summary: "Gelen uyarı belirteci durumu (editör+; düz belirteç dönmez)", responses: { "200": { description: "{exists, created_at, last_used_at}" }, "400": { description: incoming türü değil } } }
     post: { tags: [monitors], summary: "Gelen uyarı belirteci oluştur/yenile (editör+; eskisi hemen geçersiz, düz belirteç yalnız bu yanıtta)", responses: { "200": { description: "{exists, created_at, token}" }, "400": { description: incoming türü değil } } }
+  /api/monitors/{id}/incoming-alerts:
+    get: { tags: [monitors], summary: "Gelen uyarı monitörünün açık uyarıları (ilk görülme sırasıyla, en çok 1000)", parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { description: "[{fingerprint, title, severity, first_seen, last_seen, incident_id}]" }, "400": { description: incoming türü değil } } }
   /api/monitors/{id}/series:
     get:
       tags: [monitors]

@@ -15,6 +15,7 @@ func init() {
 	RegisterRoutes(func(s *Server, mux *http.ServeMux) {
 		mux.Handle("GET /api/monitors/{id}/incoming-token", s.editor(s.incomingTokenState))
 		mux.Handle("POST /api/monitors/{id}/incoming-token", s.editor(s.rotateIncomingToken))
+		mux.Handle("GET /api/monitors/{id}/incoming-alerts", s.auth(s.openIncomingAlerts))
 	})
 }
 
@@ -67,4 +68,19 @@ func (s *Server) rotateIncomingToken(w http.ResponseWriter, r *http.Request) {
 	}
 	s.audit(r, store.User{}, "monitor.incoming_token", "monitor", m.ID, m.Name, "")
 	writeJSON(w, http.StatusOK, incomingTokenView{Exists: true, CreatedAt: now, Token: tok})
+}
+
+// openIncomingAlerts: GET /api/monitors/{id}/incoming-alerts (ÜRÜN-19d-2).
+// Monitörü gören herkes açık uyarıları görür (en çok 1000, D9 kotası).
+func (s *Server) openIncomingAlerts(w http.ResponseWriter, r *http.Request) {
+	m, ok := s.incomingMonitor(w, r)
+	if !ok {
+		return
+	}
+	list, err := s.store.OpenIncomingAlerts(r.Context(), m.ID)
+	if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, list)
 }

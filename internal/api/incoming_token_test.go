@@ -5,6 +5,9 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/kadirsungurlu/bekci/internal/store"
 )
 
 func TestIncomingTokenEndpoint(t *testing.T) {
@@ -55,4 +58,18 @@ func TestIncomingTokenEndpoint(t *testing.T) {
 	}
 	e.mustDo("POST", fmt.Sprintf("/api/monitors/%d/incoming-token", httpMon.ID), nil, nil, 400)
 	e.mustDo("GET", "/api/monitors/99999/incoming-token", nil, nil, 404)
+
+	// Açık uyarılar (ÜRÜN-19d-2): f1 açık, başlığı olaydan gelir.
+	var open []store.IncomingAlert
+	for i := 0; i < 50; i++ {
+		e.mustDo("GET", fmt.Sprintf("/api/monitors/%d/incoming-alerts", mon.ID), nil, &open, 200)
+		if len(open) == 1 {
+			break
+		}
+		time.Sleep(40 * time.Millisecond)
+	}
+	if len(open) != 1 || open[0].Fingerprint != "f1" || open[0].Title != "Yuk yüksek" || open[0].Severity != "warning" || open[0].IncidentID == 0 {
+		t.Fatalf("açık uyarılar: %+v", open)
+	}
+	e.mustDo("GET", fmt.Sprintf("/api/monitors/%d/incoming-alerts", httpMon.ID), nil, nil, 400)
 }

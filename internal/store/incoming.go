@@ -145,6 +145,8 @@ type IncomingAlert struct {
 	Severity    string `json:"severity"`
 	FirstSeen   int64  `json:"first_seen"`
 	LastSeen    int64  `json:"last_seen"`
+	// Title yalnız OpenIncomingAlerts'te dolar (bağlı olayın başlığı).
+	Title string `json:"title,omitempty"`
 }
 
 const incomingCols = "monitor_id, fingerprint, incident_id, status, severity, first_seen, last_seen"
@@ -185,20 +187,24 @@ func UpsertIncomingAlertTx(ctx context.Context, tx *Tx, a IncomingAlert, resetFi
 	return err
 }
 
-// OpenIncomingAlerts monitörün açık (firing) uyarıları, ilk görülme sırasıyla.
+// OpenIncomingAlerts monitörün açık (firing) uyarıları, ilk görülme sırasıyla;
+// bağlı olay varsa başlığı Title'a gelir.
 func (s *Store) OpenIncomingAlerts(ctx context.Context, monitorID int64) ([]IncomingAlert, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT "+incomingCols+` FROM incoming_alerts
-		WHERE monitor_id = ? AND status = ? ORDER BY first_seen, fingerprint`, monitorID, IncomingFiring)
+	rows, err := s.db.QueryContext(ctx, `SELECT a.monitor_id, a.fingerprint, a.incident_id, a.status, a.severity,
+		a.first_seen, a.last_seen, COALESCE(i.cause, '') FROM incoming_alerts a LEFT JOIN incidents i ON i.id = a.incident_id
+		WHERE a.monitor_id = ? AND a.status = ? ORDER BY a.first_seen, a.fingerprint`, monitorID, IncomingFiring)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	out := []IncomingAlert{}
 	for rows.Next() {
-		a, err := scanIncomingAlert(rows)
-		if err != nil {
+		var a IncomingAlert
+		var inc sql.NullInt64
+		if err := rows.Scan(&a.MonitorID, &a.Fingerprint, &inc, &a.Status, &a.Severity, &a.FirstSeen, &a.LastSeen, &a.Title); err != nil {
 			return nil, err
 		}
+		a.IncidentID = inc.Int64
 		out = append(out, a)
 	}
 	return out, rows.Err()
