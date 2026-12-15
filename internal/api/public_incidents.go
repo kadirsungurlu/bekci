@@ -34,6 +34,7 @@ type publicIncident struct {
 	StartedAt  int64          `json:"started_at"`
 	ResolvedAt int64          `json:"resolved_at"`
 	Updates    []publicUpdate `json:"updates,omitempty"`
+	Postmortem string         `json:"postmortem,omitempty"` // yayınlanmış olay sonrası metni (Markdown)
 }
 
 // publicMaintenance sayfadaki monitörleri etkileyen süren / yaklaşan bakım.
@@ -75,6 +76,10 @@ func (s *Server) publicIncidents(ctx context.Context, p store.StatusPage, names 
 	if err != nil {
 		return nil, err
 	}
+	postmortems, err := s.store.PublishedPostmortems(ctx, all)
+	if err != nil {
+		return nil, err
+	}
 	affected, err := s.store.IncidentMonitorsFor(ctx, all)
 	if err != nil {
 		return nil, err
@@ -93,11 +98,12 @@ func (s *Server) publicIncidents(ctx context.Context, p store.StatusPage, names 
 			continue
 		}
 		out = append(out, publicIncident{ID: in.ID, Kind: store.IncidentMonitor, Monitor: name, StartedAt: in.StartedAt, ResolvedAt: in.ResolvedAt,
-			State: in.State, Updates: toUpdates(in.ID)})
+			State: in.State, Updates: toUpdates(in.ID), Postmortem: postmortems[in.ID]})
 	}
 	for _, in := range manual {
 		pi := publicIncident{ID: in.ID, Kind: store.IncidentManual, Title: in.Title, Severity: in.Severity, State: in.State,
-			StartedAt: in.StartedAt, ResolvedAt: in.ResolvedAt, Updates: toUpdates(in.ID), Monitors: []string{}}
+			StartedAt: in.StartedAt, ResolvedAt: in.ResolvedAt, Updates: toUpdates(in.ID), Monitors: []string{},
+			Postmortem: postmortems[in.ID]}
 		for _, mid := range affected[in.ID] {
 			if name, ok := names[mid]; ok {
 				pi.Monitors = append(pi.Monitors, name)
