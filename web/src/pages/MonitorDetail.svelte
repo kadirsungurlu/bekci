@@ -47,6 +47,7 @@
   import Icon from '../components/Icon.svelte';
   import CopyButton from '../components/CopyButton.svelte';
   import IncomingConnection from '../components/IncomingConnection.svelte';
+  import IncomingAlerts from '../components/IncomingAlerts.svelte';
 
   let { id }: { id: number } = $props();
 
@@ -81,6 +82,7 @@
     monitor?.type === 'group' ? GROUP_MODES.find((g) => g.v === monitor.config?.mode)?.l ?? GROUP_MODES[0].l : '',
   );
   const now = $derived(clock.now);
+  let incomingOpen = $state(0);
   const isHttps = $derived(monitor?.type === 'http' && /^https:/i.test(monitor.target));
   // Sertifika bilgisi HTTPS dışında da gelebilir (TLS sertifikası, gRPC/SMTP/WebSocket TLS, tarayıcı).
   const showCert = $derived(
@@ -417,6 +419,15 @@
       <div class="value"><span class="pill {kind}">{STATUS_LABELS[kind]}</span></div>
       <div class="sub">{statusSub}</div>
     </div>
+    {#if monitor.type === 'incoming'}
+      <div class="card stat">
+        <div class="label">{t('monitors.incoming.openCount')}</div>
+        <div class="value" class:c-down={incomingOpen > 0}>{incomingOpen}</div>
+        <div class="sub">
+          {monitor.last_check_at ? t('monitors.incoming.openCountSub', { t: fmtRelative(monitor.last_check_at, now) }) : t('monitors.incoming.openCountNever')}
+        </div>
+      </div>
+    {:else}
     <div class="card stat">
       <div class="label">{t('monitors.detail.lastCheck')}</div>
       <div class="value">{monitor.last_check_at ? fmtRelative(monitor.last_check_at, now) : '—'}</div>
@@ -427,7 +438,10 @@
         {t('monitors.detail.every', { interval: fmtInterval(monitor.interval) })}
       </div>
     </div>
-    {#if monitor.type === 'group'}
+    {/if}
+    {#if monitor.type === 'incoming'}
+      <!-- gelen uyarıda yanıt süresi yok -->
+    {:else if monitor.type === 'group'}
       <div class="card stat">
         <div class="label">{t('monitors.detail.children')}</div>
         <div class="value">{groupTargetText}</div>
@@ -526,6 +540,7 @@
   {/if}
 
   {#if monitor.type === 'incoming'}
+    <IncomingAlerts monitorId={monitor.id} stamp={(monitor.last_check_at ?? 0) + (monitor.last_change_at ?? 0)} bind:count={incomingOpen} />
     <IncomingConnection monitorId={monitor.id} />
   {/if}
 
@@ -586,6 +601,7 @@
   </div>
   {/if}
 
+  {#if monitor.type !== 'incoming'}
   <div class="card block checks">
     <button type="button" class="bb-toggle" aria-expanded={beatsOpen} onclick={toggleBeats}>
       <span class="bb-t"><Icon name="list" size={17} /> {t('monitors.detail.lastChecks')}</span>
@@ -625,6 +641,8 @@
       {/if}
     {/if}
   </div>
+
+  {/if}
 
   {#if monitor.type === 'group' && children.length}
     <div class="card block">

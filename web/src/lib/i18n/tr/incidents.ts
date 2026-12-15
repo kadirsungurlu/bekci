@@ -164,6 +164,17 @@ export default {
   localName: 'Ana sunucu',
   andOthers: '{names} ve {n} diğer',
   detail: {
+    inc: {
+      title: 'Uyarı ayrıntıları',
+      source: 'Kaynakta aç',
+      dashboard: 'Pano',
+      panel: 'Panel',
+      silence: 'Sessize al',
+      annotations: 'Açıklamalar',
+      labels: 'Etiketler',
+      noLabels: 'Etiket yok.',
+      truncated: 'Bazı etiket ya da açıklamalar sınır nedeniyle kırpıldı.',
+    },
     notFound: 'Olay bulunamadı',
     notFoundText: 'Bu olay silinmiş olabilir ya da görüntüleme yetkiniz yok.',
     backToList: 'Olaylara dön',

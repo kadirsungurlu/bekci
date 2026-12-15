@@ -170,7 +170,7 @@ struct MonitorEditView: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
-                Text(L(data?.type == "http_steps" ? "form.webOnlySteps" : "form.panelOnly"))
+                Text(L(data?.type == "http_steps" ? "form.webOnlySteps" : data?.type == "incoming" ? "form.webOnlyIncoming" : "form.panelOnly"))
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }

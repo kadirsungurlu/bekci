@@ -8754,6 +8754,22 @@
         }
       }
     },
+    "form.webOnlyIncoming": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incoming alert settings and the token are managed only in the web panel. The app keeps them when saving."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelen uyarı ayarları ve belirteç yalnız web panelinde yönetilir. Uygulama kaydederken onları korur."
+          }
+        }
+      }
+    },
     "form.webOnlySteps": {
       "localizations": {
         "en": {

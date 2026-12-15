@@ -139,6 +139,35 @@
   const probe = $derived(isProbeIncident(inc?.kind));
   const mesh = $derived(inc?.kind === 'mesh');
   const offline = $derived(inc?.kind === 'server_offline' || probe);
+  // Gelen uyarı olayı (ÜRÜN-19d-2): etiketler, açıklamalar, kaynak bağlantıları.
+  type IncomingData = {
+    source?: string;
+    severity?: string;
+    fingerprint?: string;
+    labels?: Record<string, string>;
+    annotations?: Record<string, string>;
+    generator_url?: string;
+    dashboard_url?: string;
+    panel_url?: string;
+    silence_url?: string;
+    truncated?: boolean;
+  };
+  const idata = $derived<IncomingData | null>(inc?.kind === 'incoming' ? ((inc?.data ?? null) as IncomingData | null) : null);
+  const ilinks = $derived(
+    idata
+      ? (
+          [
+            ['generator_url', 'incidents.detail.inc.source'],
+            ['dashboard_url', 'incidents.detail.inc.dashboard'],
+            ['panel_url', 'incidents.detail.inc.panel'],
+            ['silence_url', 'incidents.detail.inc.silence'],
+          ] as const
+        )
+          .map(([k, l]) => ({ href: idata[k] ?? '', label: l }))
+          .filter((x) => /^https?:\/\//i.test(x.href))
+      : [],
+  );
+  const sortedKV = (m?: Record<string, string>) => Object.entries(m ?? {}).sort(([a], [b]) => a.localeCompare(b));
   const sdata = $derived<ServerIncidentData | null>(server && inc?.kind !== 'mesh' ? ((inc?.data ?? null) as ServerIncidentData | null) : null);
   const smetric = $derived((sdata?.metric ?? '') as ServerMetric);
   const affected = $derived.by<string[]>(() => {
@@ -813,6 +842,44 @@
           </div>
         {/if}
 
+        {#if idata}
+          <div class="card" data-testid="incoming-card">
+            <div class="card-head">
+              <h2 class="card-title">{t('incidents.detail.inc.title')}</h2>
+              <span class="muted small">{idata.source === 'grafana' ? 'Grafana' : 'Alertmanager'}{idata.severity ? ` · ${idata.severity}` : ''}</span>
+            </div>
+            {#if ilinks.length}
+              <div class="inc-links">
+                {#each ilinks as l (l.href)}
+                  <a class="btn sm" href={l.href} target="_blank" rel="noopener noreferrer"><Icon name="link" size={14} /> {t(l.label)}</a>
+                {/each}
+              </div>
+            {/if}
+            {#if sortedKV(idata.annotations).length}
+              <div class="inc-sub">{t('incidents.detail.inc.annotations')}</div>
+              <dl class="facts inc-ann">
+                {#each sortedKV(idata.annotations) as [k, v] (k)}
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                {/each}
+              </dl>
+            {/if}
+            <div class="inc-sub">{t('incidents.detail.inc.labels')}</div>
+            {#if sortedKV(idata.labels).length}
+              <div class="inc-labels">
+                {#each sortedKV(idata.labels) as [k, v] (k)}
+                  <code class="inc-l"><span class="muted">{k}=</span>{v}</code>
+                {/each}
+              </div>
+            {:else}
+              <p class="muted small">{t('incidents.detail.inc.noLabels')}</p>
+            {/if}
+            {#if idata.truncated}
+              <p class="help">{t('incidents.detail.inc.truncated')}</p>
+            {/if}
+          </div>
+        {/if}
+
         {#if meshLostName}
           <div class="alert warning mesh" role="note" data-testid="mesh-lost">
             <Icon name="wifi-off" size={14} />
@@ -1254,6 +1321,35 @@
     word-break: break-word;
   }
 
+  .inc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .inc-sub {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    margin: 12px 0 6px;
+  }
+  .inc-ann dd {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .inc-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .inc-l {
+    background: var(--input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px 8px;
+    font-size: 0.82rem;
+    word-break: break-all;
+  }
   .card-head {
     display: flex;
     align-items: center;

@@ -161,6 +161,17 @@ export default {
   localName: 'Main server',
   andOthers: '{names} and {n} more',
   detail: {
+    inc: {
+      title: 'Alert details',
+      source: 'Open in source',
+      dashboard: 'Dashboard',
+      panel: 'Panel',
+      silence: 'Silence',
+      annotations: 'Annotations',
+      labels: 'Labels',
+      noLabels: 'No labels.',
+      truncated: 'Some labels or annotations were truncated due to limits.',
+    },
     notFound: 'Incident not found',
     notFoundText: 'This incident may have been deleted, or you may not have permission to view it.',
     backToList: 'Back to incidents',

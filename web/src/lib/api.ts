@@ -48,6 +48,17 @@ export interface IncomingTokenState {
   token?: string;
 }
 
+export interface IncomingAlert {
+  monitor_id: number;
+  fingerprint: string;
+  incident_id?: number;
+  status: string;
+  severity: string;
+  first_seen: number;
+  last_seen: number;
+  title?: string;
+}
+
 export type Role = "admin" | "editor" | "viewer";
 
 export interface User {
@@ -666,6 +677,7 @@ export type IncidentKind =
   | "server_alert"
   | "probe_offline"
   | "mesh"
+  | "incoming"
   | "degraded"
   | "manual";
 /** Olay listesi süzgeci (sunucu: sunucu ve kontrol noktası türleri birlikte). */
@@ -2350,6 +2362,7 @@ export const api = {
   /** Gelen uyarı belirteci: durum (düz belirteç dönmez) ve oluştur/yenile (yalnız bu yanıtta görünür). */
   incomingToken: (id: number) => get<IncomingTokenState>(`/api/monitors/${id}/incoming-token`),
   rotateIncomingToken: (id: number) => post<IncomingTokenState>(`/api/monitors/${id}/incoming-token`),
+  incomingAlerts: (id: number) => get<IncomingAlert[]>(`/api/monitors/${id}/incoming-alerts`),
   setMonitorNotifications: (id: number, ids: number[]) =>
     put<MonitorView>(`/api/monitors/${id}/notifications`, {
       notification_ids: ids,
