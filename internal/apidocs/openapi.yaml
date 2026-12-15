@@ -427,6 +427,7 @@ components:
         footer: { type: string }
         sections: { type: array, items: { $ref: "#/components/schemas/PageSection" } }
         custom_domain: { type: string }
+        custom_css: { type: string, maxLength: 20480, description: "Herkese açık sayfaya eklenen CSS (sayfa kökü .sv). @import, dış url() ve HTML reddedilir (400); \"\" kaldırır; yok = değişmez" }
         has_password: { type: boolean }
         password: { type: string, writeOnly: true, description: "Yazmada: yeni şifre; \"\" kaldırır; yok = değişmez" }
         show_targets: { type: boolean }
@@ -846,6 +847,15 @@ paths:
       summary: Kurtarma kodlarını yenile (şifre + kod)
       requestBody: { content: { application/json: { schema: { type: object, properties: { password: { type: string }, code: { type: string } } } } } }
       responses: { "200": { description: "{recovery_codes[]}" } }
+  /api/auth/contacts:
+    get: { tags: [auth], summary: "Bildirim yollarım: sıralı adımlar ({method, delay_min}[]; method ios | webpush | email | channel:<id>)", responses: { "200": { description: Adımlar } } }
+    put:
+      tags: [auth]
+      summary: Bildirim yollarını kaydet (en çok 5 adım, gecikme 0-60 dk ve azalmaz, aynı yöntem iki kez yok)
+      requestBody: { content: { application/json: { schema: { type: array, maxItems: 5, items: { type: object, properties: { method: { type: string }, delay_min: { type: integer, minimum: 0, maximum: 60 } }, required: [method] } } } } }
+      responses: { "200": { description: Kaydedilen adımlar }, "400": { $ref: "#/components/responses/Error" } }
+  /api/auth/contacts/test:
+    post: { tags: [auth], summary: "Kayıtlı her adıma gecikmesiz deneme bildirimi (kanal kurallarından geçmez; dakikada test sınırı 429)", responses: { "200": { description: "Adım başına sonuç: {method, ok, error}[]" }, "429": { $ref: "#/components/responses/Error" } } }
   /api/auth/oidc/start:
     get:
       tags: [auth]
@@ -1023,6 +1033,25 @@ paths:
       requestBody: { content: { application/json: { schema: { type: object, properties: { note: { type: string, maxLength: 500 } } } } } }
       responses: { "200": { description: Olay, content: { application/json: { schema: { $ref: "#/components/schemas/Incident" } } } }, "409": { $ref: "#/components/responses/Error" } }
     delete: { tags: [incidents], summary: Onayı geri al, responses: { "200": { description: Olay } } }
+  /api/incidents/{id}/notes:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    get: { tags: [incidents], summary: "İç notlar (editör+; durum sayfasına, bildirime ve RSS'e çıkmaz): {id, incident_id, time, body, username}[]", responses: { "200": { description: Notlar } } }
+    post:
+      tags: [incidents]
+      summary: İç not ekle (editör+)
+      requestBody: { content: { application/json: { schema: { type: object, properties: { body: { type: string, minLength: 1, maxLength: 5000 } }, required: [body] } } } }
+      responses: { "200": { description: Not }, "400": { $ref: "#/components/responses/Error" } }
+  /api/incidents/{id}/notes/{nid}:
+    parameters: [{ $ref: "#/components/parameters/id" }, { name: nid, in: path, required: true, schema: { type: integer, format: int64 } }]
+    delete: { tags: [incidents], summary: İç notu sil (yazan ya da yönetici), responses: { "200": { $ref: "#/components/responses/OK" }, "403": { $ref: "#/components/responses/Error" } } }
+  /api/incidents/{id}/postmortem:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    get: { tags: [incidents], summary: "Olay sonrası metni {body, published, updated_at, updated_by} (izleyici yalnız yayınlananı görür)", responses: { "200": { description: Metin } } }
+    put:
+      tags: [incidents]
+      summary: Olay sonrası metnini kaydet (Markdown; boş metin kaydı siler; published ise durum sayfasında görünür; editör+)
+      requestBody: { content: { application/json: { schema: { type: object, properties: { body: { type: string, maxLength: 20000 }, published: { type: boolean } } } } } }
+      responses: { "200": { description: Metin }, "400": { $ref: "#/components/responses/Error" } }
   /api/incidents/{id}/snooze:
     parameters: [{ $ref: "#/components/parameters/id" }]
     post:
@@ -1504,6 +1533,8 @@ paths:
     delete: { tags: [users], summary: Kullanıcıyı sil (yönetici), responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/users/{id}/password:
     post: { tags: [users], summary: Geçici şifre ver (oturumları ve mobil cihazları kapatır; yönetici), parameters: [{ $ref: "#/components/parameters/id" }], requestBody: { content: { application/json: { schema: { type: object, properties: { password: { type: string }, revoke_keys: { type: boolean, default: true, description: "Kullanıcının API anahtarlarını da iptal et; false ise anahtarlar şifre değişene kadar 403 password_change_required" } } } } } }, responses: { "200": { $ref: "#/components/responses/OK" } } }
+  /api/users/{id}/contacts:
+    get: { tags: [users], summary: Kullanıcının bildirim yolları (yönetici; salt okunur), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { description: "{method, delay_min}[]" } } }
   /api/users/{id}/2fa/reset:
     post: { tags: [users], summary: Kullanıcının 2FA'sını sıfırla (yönetici), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { $ref: "#/components/responses/OK" } } }
   /api/api-keys:
