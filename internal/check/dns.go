@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -19,7 +20,19 @@ type DNSConfig struct {
 	Port       int    `json:"port"`        // DNS sunucu portu
 	RecordType string `json:"record_type"` // A, AAAA, CNAME, MX, NS, TXT, SOA, SRV, CAA, PTR
 	Expected   string `json:"expected"`    // boş değilse cevaplardan biri bunu içermeli
+	// DNSSEC: sorgu DO + AD ile gider; doğrulayan çözümleyici yanıtı AD
+	// olarak işaretlemezse down (ÜRÜN-29). Doğrulamayı çözümleyici yapar.
+	DNSSEC bool `json:"dnssec,omitempty"`
+	// AllNS: alanın yetkili ad sunucularının hepsine doğrudan sorulur;
+	// biri yanıt vermez ya da yanıt kümeleri farklıysa down (ÜRÜN-29).
+	AllNS bool `json:"all_ns,omitempty"`
 }
+
+// dnsNSPort yetkili ad sunucularının portu (testte değişir).
+var dnsNSPort = 53
+
+// dnsMaxNS en çok sorulacak yetkili sunucu sayısı.
+const dnsMaxNS = 8
 
 var dnsTypes = map[string]uint16{
 	"A": dns.TypeA, "AAAA": dns.TypeAAAA, "CNAME": dns.TypeCNAME, "MX": dns.TypeMX,
@@ -76,6 +89,10 @@ func (dnsChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 	msg := new(dns.Msg)
 	msg.SetQuestion(dns.Fqdn(c.Host), qtype)
 	msg.RecursionDesired = true
+	if c.DNSSEC {
+		msg.SetEdns0(4096, true)
+		msg.AuthenticatedData = true
+	}
 	addr := net.JoinHostPort(c.Server, strconv.Itoa(c.Port))
 	// Tanı: sorgu ve yanıt; sunucu yanıt vermezse sunucuya tek paketlik ping.
 	dg := newDiag("dns", raw, addr).network(c.Server, c.Port, false)
@@ -104,6 +121,9 @@ func (dnsChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 	}
 	dd.Rcode = dns.RcodeToString[in.Rcode]
 	for _, rr := range in.Answer {
+		if rr.Header().Rrtype == dns.TypeRRSIG {
+			continue
+		}
 		if len(dd.Answers) < diagMaxAnswers {
 			dd.Answers = append(dd.Answers, dns.TypeToString[rr.Header().Rrtype]+" "+rrValue(rr))
 		}
@@ -113,13 +133,12 @@ func (dnsChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 		return down("DNS yanıtı: " + dns.RcodeToString[in.Rcode])
 	}
 
-	var values []string
-	for _, rr := range in.Answer {
-		if rr.Header().Rrtype != qtype {
-			continue // ör. A sorgusunda gelen CNAME zinciri
-		}
-		values = append(values, rrValue(rr))
+	if c.DNSSEC && !in.AuthenticatedData {
+		dg.failClass(PhaseResponse, ClassMismatch)
+		return down("DNSSEC doğrulanmadı: sunucu yanıtı doğrulanmış (AD) olarak işaretlemedi")
 	}
+
+	values := answerValues(in, qtype)
 	if len(values) == 0 {
 		dg.failClass(PhaseResponse, ClassNoRecord)
 		return down(fmt.Sprintf("%s kaydı bulunamadı", c.RecordType))
@@ -138,11 +157,143 @@ func (dnsChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 			return down(fmt.Sprintf("Beklenen değer yok (%s); gelen: %s", c.Expected, joined))
 		}
 	}
+	if c.AllNS {
+		if msg := dnsCompareNS(ctx, c, qtype, addr, timeout); msg != "" {
+			dg.failClass(PhaseResponse, ClassMismatch)
+			return down(msg)
+		}
+	}
 	ms := rtt.Milliseconds()
 	if ms < 1 {
 		ms = 1
 	}
 	return Result{Up: true, PingMs: ms, Message: joined}
+}
+
+func answerValues(in *dns.Msg, qtype uint16) []string {
+	var values []string
+	for _, rr := range in.Answer {
+		if rr.Header().Rrtype != qtype {
+			continue // ör. A sorgusunda gelen CNAME zinciri
+		}
+		values = append(values, rrValue(rr))
+	}
+	return values
+}
+
+// dnsExchange tek sorgu; kesik yanıtta TCP ile yineler.
+func dnsExchange(ctx context.Context, msg *dns.Msg, addr string, timeout time.Duration) (*dns.Msg, error) {
+	d := netguard.Dialer(net.Dialer{Timeout: timeout})
+	in, _, err := (&dns.Client{Net: "udp", Timeout: timeout, Dialer: d}).ExchangeContext(ctx, msg, addr)
+	if err == nil && in.Truncated {
+		in, _, err = (&dns.Client{Net: "tcp", Timeout: timeout, Dialer: d}).ExchangeContext(ctx, msg, addr)
+	}
+	return in, err
+}
+
+// dnsZoneNS adın bağlı olduğu bölgenin NS kayıtlarını çözümleyiciden bulur:
+// adın kendisinden başlayıp etiket atarak ilk NS yanıtına kadar çıkar.
+func dnsZoneNS(ctx context.Context, host, resolver string, timeout time.Duration) (string, []string, error) {
+	name := dns.Fqdn(host)
+	for {
+		m := new(dns.Msg)
+		m.SetQuestion(name, dns.TypeNS)
+		m.RecursionDesired = true
+		in, err := dnsExchange(ctx, m, resolver, timeout)
+		if err != nil {
+			return "", nil, err
+		}
+		var ns []string
+		for _, rr := range in.Answer {
+			if r, ok := rr.(*dns.NS); ok && strings.EqualFold(r.Hdr.Name, name) {
+				ns = append(ns, r.Ns)
+			}
+		}
+		if len(ns) > 0 {
+			sort.Strings(ns)
+			if len(ns) > dnsMaxNS {
+				ns = ns[:dnsMaxNS]
+			}
+			return name, ns, nil
+		}
+		i := strings.IndexByte(name, '.')
+		if i < 0 || i == len(name)-1 {
+			return "", nil, fmt.Errorf("NS kaydı bulunamadı")
+		}
+		name = name[i+1:]
+		if name == "." || name == "" {
+			return "", nil, fmt.Errorf("NS kaydı bulunamadı")
+		}
+	}
+}
+
+// dnsNSAddr ad sunucusunun adresini çözümleyiciden bulur (önce A, yoksa AAAA).
+func dnsNSAddr(ctx context.Context, ns, resolver string, timeout time.Duration) (string, error) {
+	for _, qt := range []uint16{dns.TypeA, dns.TypeAAAA} {
+		m := new(dns.Msg)
+		m.SetQuestion(ns, qt)
+		m.RecursionDesired = true
+		in, err := dnsExchange(ctx, m, resolver, timeout)
+		if err != nil {
+			return "", err
+		}
+		for _, rr := range in.Answer {
+			switch r := rr.(type) {
+			case *dns.A:
+				return r.A.String(), nil
+			case *dns.AAAA:
+				return r.AAAA.String(), nil
+			}
+		}
+	}
+	return "", fmt.Errorf("adres bulunamadı")
+}
+
+// dnsCompareNS yetkili sunucuların hepsine sorar; sorun yoksa "" döner.
+func dnsCompareNS(ctx context.Context, c DNSConfig, qtype uint16, resolver string, timeout time.Duration) string {
+	_, servers, err := dnsZoneNS(ctx, c.Host, resolver, timeout)
+	if err != nil {
+		return "Yetkili sunucular bulunamadı: " + describeErr(ctx, err)
+	}
+	type nsAns struct{ name, set string }
+	var answers []nsAns
+	for _, ns := range servers {
+		nsName := strings.TrimSuffix(ns, ".")
+		ip, err := dnsNSAddr(ctx, ns, resolver, timeout)
+		if err != nil {
+			return fmt.Sprintf("Yetkili sunucu %s: %s", nsName, describeErr(ctx, err))
+		}
+		m := new(dns.Msg)
+		m.SetQuestion(dns.Fqdn(c.Host), qtype)
+		m.RecursionDesired = false
+		in, err := dnsExchange(ctx, m, net.JoinHostPort(ip, strconv.Itoa(dnsNSPort)), timeout)
+		if err != nil {
+			return fmt.Sprintf("Yetkili sunucu %s: %s", nsName, describeErr(ctx, err))
+		}
+		if in.Rcode != dns.RcodeSuccess {
+			return fmt.Sprintf("Yetkili sunucu %s: %s", nsName, dns.RcodeToString[in.Rcode])
+		}
+		vals := answerValues(in, qtype)
+		for i := range vals {
+			vals[i] = strings.ToLower(vals[i])
+		}
+		sort.Strings(vals)
+		answers = append(answers, nsAns{nsName, strings.Join(vals, ", ")})
+	}
+	for _, a := range answers[1:] {
+		if a.set != answers[0].set {
+			parts := make([]string, 0, len(answers))
+			for _, b := range answers {
+				set := b.set
+				if set == "" {
+					set = "-"
+				}
+				parts = append(parts, b.name+" = "+set)
+			}
+			return fmt.Sprintf("Yetkili sunucular farklı yanıt veriyor: %s", truncate(strings.Join(parts, " | "), 400))
+		}
+	}
+	return ""
 }
 
 func rrValue(rr dns.RR) string {

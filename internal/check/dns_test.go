@@ -1,0 +1,109 @@
+package check
+
+import (
+	"context"
+	"encoding/json"
+	"net"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/miekg/dns"
+)
+
+// dnsTestServer verilen işleyiciyle UDP DNS sunucusu açar.
+func dnsTestServer(t *testing.T, addr string, h dns.HandlerFunc) string {
+	t.Helper()
+	pc, err := net.ListenPacket("udp", addr)
+	if err != nil {
+		t.Skipf("dinlenemedi %s: %v", addr, err)
+	}
+	srv := &dns.Server{PacketConn: pc, Handler: h}
+	go srv.ActivateAndServe()
+	t.Cleanup(func() { srv.Shutdown() })
+	return pc.LocalAddr().String()
+}
+
+func dnsAnswer(w dns.ResponseWriter, r *dns.Msg, ad bool, rrs ...string) {
+	m := new(dns.Msg)
+	m.SetReply(r)
+	m.AuthenticatedData = ad
+	for _, s := range rrs {
+		rr, _ := dns.NewRR(s)
+		m.Answer = append(m.Answer, rr)
+	}
+	w.WriteMsg(m)
+}
+
+func TestDNSSECAndAllNS(t *testing.T) {
+	// Yetkili sunucular: 127.0.0.2 ve 127.0.0.3 aynı portta.
+	auth2 := "1.2.3.4"
+	auth3 := "1.2.3.4"
+	authH := func(val *string) dns.HandlerFunc {
+		return func(w dns.ResponseWriter, r *dns.Msg) {
+			if r.RecursionDesired {
+				t.Errorf("yetkili sunucuya RD ile soruldu")
+			}
+			dnsAnswer(w, r, false, "www.example.test. 60 IN A "+*val)
+		}
+	}
+	a2 := dnsTestServer(t, "127.0.0.2:0", authH(&auth2))
+	_, port, _ := net.SplitHostPort(a2)
+	dnsTestServer(t, "127.0.0.3:"+port, authH(&auth3))
+	old := dnsNSPort
+	dnsNSPort, _ = strconv.Atoi(port)
+	t.Cleanup(func() { dnsNSPort = old })
+
+	ad := true
+	res := dnsTestServer(t, "127.0.0.1:0", func(w dns.ResponseWriter, r *dns.Msg) {
+		q := r.Question[0]
+		switch {
+		case q.Qtype == dns.TypeNS && q.Name == "example.test.":
+			dnsAnswer(w, r, false, "example.test. 60 IN NS ns2.example.test.", "example.test. 60 IN NS ns1.example.test.")
+		case q.Qtype == dns.TypeNS:
+			dnsAnswer(w, r, false)
+		case q.Name == "ns1.example.test." && q.Qtype == dns.TypeA:
+			dnsAnswer(w, r, false, "ns1.example.test. 60 IN A 127.0.0.2")
+		case q.Name == "ns2.example.test." && q.Qtype == dns.TypeA:
+			dnsAnswer(w, r, false, "ns2.example.test. 60 IN A 127.0.0.3")
+		case q.Name == "www.example.test.":
+			opt := r.IsEdns0()
+			dnsAnswer(w, r, ad && opt != nil && opt.Do(), "www.example.test. 60 IN A 1.2.3.4")
+		default:
+			dnsAnswer(w, r, false)
+		}
+	})
+	host, rport, _ := net.SplitHostPort(res)
+	run := func(c DNSConfig) Result {
+		c.Host, c.Server, c.RecordType = "www.example.test", host, "A"
+		c.Port, _ = strconv.Atoi(rport)
+		raw, _ := json.Marshal(c)
+		norm, err := dnsChecker{}.Normalize(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		return dnsChecker{}.Check(ctx, norm)
+	}
+
+	if r := run(DNSConfig{DNSSEC: true}); !r.Up {
+		t.Fatalf("dnssec AD var, up beklenirdi: %s", r.Message)
+	}
+	ad = false
+	if r := run(DNSConfig{DNSSEC: true}); r.Up || !strings.Contains(r.Message, "DNSSEC") {
+		t.Fatalf("AD yok, down beklenirdi: %+v", r)
+	}
+	if r := run(DNSConfig{}); !r.Up {
+		t.Fatalf("dnssec kapalı, up beklenirdi: %s", r.Message)
+	}
+	if r := run(DNSConfig{AllNS: true}); !r.Up {
+		t.Fatalf("aynı yanıt, up beklenirdi: %s", r.Message)
+	}
+	auth3 = "5.6.7.8"
+	r := run(DNSConfig{AllNS: true})
+	if r.Up || !strings.Contains(r.Message, "farklı") || !strings.Contains(r.Message, "ns2.example.test = 5.6.7.8") {
+		t.Fatalf("farklı yanıt, down beklenirdi: %+v", r)
+	}
+}
