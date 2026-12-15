@@ -1,0 +1,227 @@
+package store
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/base64"
+	"encoding/hex"
+	"errors"
+	"strings"
+)
+
+// Gelen uyarı (ÜRÜN-19, docs/GELEN-UYARI-TASARIM.md bölüm 3).
+//
+//   - 66 incoming_tokens: incoming türündeki monitörün belirteci; DB'de yalnız
+//     SHA-256 özeti. Monitör başına tek belirteç (yenileme eskisini geçersiz kılar).
+//   - 67 incoming_alerts: monitör + parmak izi başına son durum. Açık kayıt
+//     olaya bağlıdır; çözülenler CleanupIncomingAlertsBefore ile silinir.
+func init() {
+	RegisterMigration(66, `
+CREATE TABLE incoming_tokens (
+	monitor_id   INTEGER PRIMARY KEY REFERENCES monitors(id) ON DELETE CASCADE,
+	token_hash   TEXT    NOT NULL UNIQUE,
+	created_at   INTEGER NOT NULL,
+	last_used_at INTEGER
+);
+`)
+	RegisterMigration(67, `
+CREATE TABLE incoming_alerts (
+	monitor_id  INTEGER NOT NULL REFERENCES monitors(id) ON DELETE CASCADE,
+	fingerprint TEXT    NOT NULL,
+	incident_id INTEGER REFERENCES incidents(id) ON DELETE SET NULL,
+	status      TEXT    NOT NULL,
+	severity    TEXT    NOT NULL DEFAULT '',
+	first_seen  INTEGER NOT NULL,
+	last_seen   INTEGER NOT NULL,
+	PRIMARY KEY (monitor_id, fingerprint)
+);
+CREATE INDEX incoming_alerts_status ON incoming_alerts(monitor_id, status);
+`)
+}
+
+// IncomingTokenPrefix gelen uyarı belirtecinin öneki.
+const IncomingTokenPrefix = "bki_"
+
+// Gelen uyarı durumları.
+const (
+	IncomingFiring   = "firing"
+	IncomingResolved = "resolved"
+)
+
+// incomingTouchEvery son kullanım zamanı en sık bu kadar saniyede bir yazılır.
+const incomingTouchEvery = 60
+
+// IncomingTokenHash belirtecin DB'de saklanan özeti.
+func IncomingTokenHash(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])
+}
+
+func newIncomingToken() string {
+	var b [24]byte // 192 bit
+	if _, err := rand.Read(b[:]); err != nil {
+		panic(err) // crypto/rand hata vermez (Go 1.24+)
+	}
+	return IncomingTokenPrefix + base64.RawURLEncoding.EncodeToString(b[:])
+}
+
+// RotateIncomingToken monitöre yeni belirteç üretir, özetini yazar ve düz
+// metni döner (bir kez gösterilir). Var olan belirteç geçersiz olur.
+func (s *Store) RotateIncomingToken(ctx context.Context, monitorID, now int64) (string, error) {
+	tok := newIncomingToken()
+	err := s.tx(ctx, func(tx *Tx) error {
+		var one int
+		err := tx.QueryRowContext(ctx, "SELECT 1 FROM monitors WHERE id = ?", monitorID).Scan(&one)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `INSERT INTO incoming_tokens (monitor_id, token_hash, created_at) VALUES (?, ?, ?)
+			ON CONFLICT (monitor_id) DO UPDATE SET token_hash = excluded.token_hash, created_at = excluded.created_at, last_used_at = NULL`,
+			monitorID, IncomingTokenHash(tok), now)
+		return err
+	})
+	if err != nil {
+		return "", err
+	}
+	return tok, nil
+}
+
+// IncomingTokenInfo belirtecin bilgisi (düz metin yok).
+type IncomingTokenInfo struct {
+	CreatedAt  int64 `json:"created_at"`
+	LastUsedAt int64 `json:"last_used_at,omitempty"`
+}
+
+// IncomingToken monitörün belirteç bilgisi; yoksa ErrNotFound.
+func (s *Store) IncomingToken(ctx context.Context, monitorID int64) (IncomingTokenInfo, error) {
+	var in IncomingTokenInfo
+	var last sql.NullInt64
+	err := s.db.QueryRowContext(ctx, "SELECT created_at, last_used_at FROM incoming_tokens WHERE monitor_id = ?", monitorID).
+		Scan(&in.CreatedAt, &last)
+	if errors.Is(err, sql.ErrNoRows) {
+		return in, ErrNotFound
+	}
+	in.LastUsedAt = last.Int64
+	return in, err
+}
+
+// ResolveIncomingToken belirteci monitör kimliğine çözer ve son kullanım
+// zamanını (en sık dakikada bir) yazar. Biçimsiz ya da bilinmeyen belirteç
+// ErrNotFound (var/yok ayırt edilmez). Monitörün türü denetlenmez: çağıran
+// monitörü yükleyip incoming olduğunu doğrular.
+func (s *Store) ResolveIncomingToken(ctx context.Context, token string, now int64) (int64, error) {
+	if !strings.HasPrefix(token, IncomingTokenPrefix) || len(token) > 128 {
+		return 0, ErrNotFound
+	}
+	var id int64
+	var last sql.NullInt64
+	err := s.db.QueryRowContext(ctx, "SELECT monitor_id, last_used_at FROM incoming_tokens WHERE token_hash = ?",
+		IncomingTokenHash(token)).Scan(&id, &last)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, ErrNotFound
+	}
+	if err != nil {
+		return 0, err
+	}
+	if !last.Valid || now-last.Int64 >= incomingTouchEvery {
+		// Hata önemsiz: istek yine işlenir.
+		s.db.ExecContext(ctx, "UPDATE incoming_tokens SET last_used_at = ? WHERE monitor_id = ?", now, id)
+	}
+	return id, nil
+}
+
+// IncomingAlert monitör + parmak izi başına son durum.
+type IncomingAlert struct {
+	MonitorID   int64  `json:"monitor_id"`
+	Fingerprint string `json:"fingerprint"`
+	IncidentID  int64  `json:"incident_id,omitempty"`
+	Status      string `json:"status"`
+	Severity    string `json:"severity"`
+	FirstSeen   int64  `json:"first_seen"`
+	LastSeen    int64  `json:"last_seen"`
+}
+
+const incomingCols = "monitor_id, fingerprint, incident_id, status, severity, first_seen, last_seen"
+
+func scanIncomingAlert(r rowScanner) (IncomingAlert, error) {
+	var a IncomingAlert
+	var inc sql.NullInt64
+	err := r.Scan(&a.MonitorID, &a.Fingerprint, &inc, &a.Status, &a.Severity, &a.FirstSeen, &a.LastSeen)
+	a.IncidentID = inc.Int64
+	return a, err
+}
+
+// IncomingAlertTx işlem içinde tek kaydı okur; yoksa ErrNotFound.
+func IncomingAlertTx(ctx context.Context, tx *Tx, monitorID int64, fp string) (IncomingAlert, error) {
+	a, err := scanIncomingAlert(tx.QueryRowContext(ctx,
+		"SELECT "+incomingCols+" FROM incoming_alerts WHERE monitor_id = ? AND fingerprint = ?", monitorID, fp))
+	if errors.Is(err, sql.ErrNoRows) {
+		return a, ErrNotFound
+	}
+	return a, err
+}
+
+// UpsertIncomingAlertTx kaydı yazar ya da günceller. Var olan kayıtta
+// first_seen korunur (yeniden firing olan çözülmüş kayıt için çağıran
+// FirstSeen'i yeni değerle verir ve resetFirst true geçer).
+func UpsertIncomingAlertTx(ctx context.Context, tx *Tx, a IncomingAlert, resetFirst bool) error {
+	if a.Status != IncomingFiring && a.Status != IncomingResolved {
+		return errors.New("incoming: geçersiz durum " + a.Status)
+	}
+	first := "incoming_alerts.first_seen"
+	if resetFirst {
+		first = "excluded.first_seen"
+	}
+	_, err := tx.ExecContext(ctx, `INSERT INTO incoming_alerts (`+incomingCols+`) VALUES (?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT (monitor_id, fingerprint) DO UPDATE SET incident_id = excluded.incident_id, status = excluded.status,
+		severity = excluded.severity, first_seen = `+first+`, last_seen = excluded.last_seen`,
+		a.MonitorID, a.Fingerprint, nullInt(a.IncidentID), a.Status, a.Severity, a.FirstSeen, a.LastSeen)
+	return err
+}
+
+// OpenIncomingAlerts monitörün açık (firing) uyarıları, ilk görülme sırasıyla.
+func (s *Store) OpenIncomingAlerts(ctx context.Context, monitorID int64) ([]IncomingAlert, error) {
+	rows, err := s.db.QueryContext(ctx, "SELECT "+incomingCols+` FROM incoming_alerts
+		WHERE monitor_id = ? AND status = ? ORDER BY first_seen, fingerprint`, monitorID, IncomingFiring)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []IncomingAlert{}
+	for rows.Next() {
+		a, err := scanIncomingAlert(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, a)
+	}
+	return out, rows.Err()
+}
+
+// CountOpenIncomingAlertsTx açık uyarı sayısı (D9 kota denetimi).
+func CountOpenIncomingAlertsTx(ctx context.Context, tx *Tx, monitorID int64) (int, error) {
+	var n int
+	err := tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM incoming_alerts WHERE monitor_id = ? AND status = ?",
+		monitorID, IncomingFiring).Scan(&n)
+	return n, err
+}
+
+// IncomingTx s.tx'i dışa açar: engine uyarı kaydı + olay yazımını tek işlemde yapar.
+func (s *Store) IncomingTx(ctx context.Context, fn func(*Tx) error) error { return s.tx(ctx, fn) }
+
+// IncomingKeepDays çözülmüş gelen uyarı kayıtlarının saklama süresi.
+const IncomingKeepDays = 30
+
+// DeleteResolvedIncomingAlertsBefore t'den önce son görülmüş çözülmüş kayıtları siler.
+func (s *Store) DeleteResolvedIncomingAlertsBefore(ctx context.Context, t int64) (int64, error) {
+	res, err := s.db.ExecContext(ctx, "DELETE FROM incoming_alerts WHERE status = ? AND last_seen < ?", IncomingResolved, t)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}

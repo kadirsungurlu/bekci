@@ -181,6 +181,17 @@ var checkEN = map[string]string{
 	"En uzun çalışma süresi 0-86400 saniye arasında olmalı":             "Maximum run time must be between 0 and 86400 seconds",
 
 	// ---------------------------------------------------------------------
+	// Gelen uyarı (incoming)
+	// ---------------------------------------------------------------------
+	"Şiddet adı en çok 64 karakter olabilir":                "Severity name can be at most 64 characters",
+	"En çok %d şiddet seçilebilir":                          "At most %d severities can be selected",
+	"Otomatik kapanma 0 (kapalı) ya da %d-%d dakika olmalı": "Auto resolve must be 0 (off) or %d-%d minutes",
+	"Geçersiz IP ya da ağ: %s":                              "Invalid IP or network: %s",
+	"En çok %d IP ya da ağ girilebilir":                     "At most %d IPs or networks can be entered",
+	"Sunucu etiketi en çok 128 karakter olabilir":           "Server label can be at most 128 characters",
+	"Gelen uyarı bekleniyor":                                "Waiting for incoming alerts",
+
+	// ---------------------------------------------------------------------
 	// Redis
 	// ---------------------------------------------------------------------
 	"Anahtar bulunamadı: %s":               "Key not found: %s",

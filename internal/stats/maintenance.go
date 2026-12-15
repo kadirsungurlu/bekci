@@ -90,6 +90,9 @@ func (m *Maintenance) Tick(ctx context.Context) {
 			m.log.Info("eski olaylar silindi", "adet", n)
 		}
 	}
+	if _, err := m.store.DeleteResolvedIncomingAlertsBefore(ctx, now.AddDate(0, 0, -store.IncomingKeepDays).Unix()); err != nil {
+		m.log.Error("eski gelen uyarı kayıtları silinemedi", "hata", err)
+	}
 	if err := m.store.DeleteExpiredSessions(ctx); err != nil {
 		m.log.Error("süresi dolan oturumlar silinemedi", "hata", err)
 	}
