@@ -53,7 +53,7 @@
           <tr>
             <th>{t('monitors.incoming.colTitle')}</th>
             <th>{t('monitors.incoming.colSeverity')}</th>
-            <th>{t('monitors.incoming.colStarted')}</th>
+            <th class="st">{t('monitors.incoming.colStarted')}</th>
             <th>{t('monitors.incoming.colSeen')}</th>
           </tr>
         </thead>
@@ -68,7 +68,7 @@
                 {/if}
               </td>
               <td><span class="pill {sevClass(a.severity)}">{a.severity}</span></td>
-              <td class="nowrap" title={fmtDate(a.first_seen)}>{fmtRelative(a.first_seen, clock.now)}</td>
+              <td class="nowrap st" title={fmtDate(a.first_seen)}>{fmtRelative(a.first_seen, clock.now)}</td>
               <td class="nowrap" title={fmtDate(a.last_seen)}>{fmtRelative(a.last_seen, clock.now)}</td>
             </tr>
           {/each}
@@ -94,6 +94,14 @@
   }
   .nowrap {
     white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .st {
+      display: none;
+    }
+    .ttl {
+      min-width: 0;
+    }
   }
   .foot {
     display: flex;
