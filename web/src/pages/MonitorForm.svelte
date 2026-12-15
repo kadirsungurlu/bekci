@@ -42,6 +42,7 @@
   import HttpStepsEditor from '../components/HttpStepsEditor.svelte';
   import StepResults from '../components/StepResults.svelte';
   import { stepsError, stepsFromConfig, stepsToConfig, type StepsModel } from '../lib/httpSteps';
+  import IncomingRoutesEditor, { routesError, routesFromConfig, routesToConfig, type RouteRow } from '../components/IncomingRoutesEditor.svelte';
   import MonitorPicker from '../components/MonitorPicker.svelte';
   import TagChip from '../components/TagChip.svelte';
   import TagDialog from '../components/TagDialog.svelte';
@@ -202,6 +203,7 @@
   type HdrAssert = { name: string; op: 'exists' | 'equals' | 'contains' | 'regex'; value: string };
   let hdrAsserts = $state<HdrAssert[]>([]);
   let stepsModel = $state<StepsModel>(stepsFromConfig({}));
+  let incRoutes = $state<RouteRow[]>([]);
   let maxMs = $state<number | null>(0);
   const HDR_OPS = ['exists', 'equals', 'contains', 'regex'] as const;
 
@@ -401,6 +403,9 @@
       case 'http_steps':
         stepsModel = stepsFromConfig(c);
         break;
+      case 'incoming':
+        incRoutes = routesFromConfig(c);
+        break;
       case 'group':
         groupIds = Array.isArray(c.monitor_ids) ? (c.monitor_ids as number[]).slice() : [];
         groupMode = c.mode === 'all_down' || c.mode === 'percent_down' ? c.mode : 'any_down';
@@ -426,6 +431,7 @@
         if (interval < 60) intervalPreset = '60';
         stepsModel = stepsFromConfig(nt === origType ? origConfig : {});
       }
+      if (nt === 'incoming') incRoutes = routesFromConfig(nt === origType ? origConfig : {});
       const f = typeDef(nt)?.fields;
       if (f) {
         if (nt === origType) extra = fieldValues(f, origConfig);
@@ -685,6 +691,13 @@
         if (isEdit && groupIds.includes(id!)) return { msg: t('monitors.form.v.groupSelf') };
         if (groupMode === 'percent_down' && !inRange(groupPercent, 0, 99)) return { msg: t('monitors.form.v.groupPercent'), field: 'grp-pct' };
         break;
+      case 'incoming': {
+        const re = routesError(incRoutes);
+        if (re) return { msg: re, advanced: true };
+        const fe = fieldError(genericFields, extra);
+        if (fe) return { ...fe, field: `${fe.advanced ? 'mta' : 'mt'}-${fe.key}` };
+        break;
+      }
       default:
         if (genericFields.length) {
           const fe = fieldError(genericFields, extra);
@@ -758,13 +771,12 @@
         // Liste alanları virgül/satır ayrımlı metin olarak düzenlenir (kayıtta dizi döner, String() virgülle birleştirir).
         const c = fieldConfig(genericFields, extra) as Record<string, unknown>;
         const list = (v: unknown) => String(v ?? '').split(/[\s,]+/).filter(Boolean);
-        // Eşleme kuralları (routes) formda düzenlenmez (API ile); kayıtta korunur.
-        const routes = origType === 'incoming' ? origConfig.routes : undefined;
+        const routes = routesToConfig(incRoutes);
         return {
           ...c,
           down_severities: list(c.down_severities),
           allow_ips: list(c.allow_ips),
-          ...(Array.isArray(routes) && routes.length ? { routes } : {}),
+          ...(routes.length ? { routes } : {}),
         };
       }
       default:
@@ -1649,6 +1661,12 @@
             <div class="divider"></div>
             <h3>{t('monitors.form.typeSettings', { type: def?.label ?? '' })}</h3>
             <ConfigFields fields={genericFields} bind:values={extra} idPrefix="mta" part="advanced" onsuggest={suggestName} />
+          {/if}
+
+          {#if type === 'incoming'}
+            <div class="divider"></div>
+            <h3>{t('monitors.routes.title')}</h3>
+            <IncomingRoutesEditor bind:routes={incRoutes} {channels} />
           {/if}
 
           {#if type === 'http'}
