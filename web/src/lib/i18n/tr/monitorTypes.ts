@@ -65,6 +65,10 @@ export default {
       desc: 'Kafka kümesine bağlanıp broker ve konu bölümlerine bakar',
       about: 'Önyükleme listesindeki ilk erişilen broker\'a Kafka protokolüyle bağlanır ve küme bilgisini alır. Konu verilirse konunun var olduğuna ve her bölümün bir lideri olduğuna bakar; lidersiz bölüm çalışmıyor sayılır, eksik eşleme (ISR) yalnız iletide görünür. TLS, SASL/PLAIN ve SCRAM-SHA-256/512 desteklenir.',
     },
+    http_steps: {
+      label: 'HTTP (çok adımlı)',
+      desc: 'Giriş, belirteç alma gibi sıralı istekleri tek denetimde çalıştırır',
+    },
     rabbitmq: {
       label: 'RabbitMQ',
       desc: 'RabbitMQ yönetim API\'sinden alarm ve kuyruk durumuna bakar',

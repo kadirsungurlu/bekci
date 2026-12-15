@@ -100,7 +100,7 @@ func restoreSteps(newCfg, oldCfg json.RawMessage) (json.RawMessage, error) {
 		}
 	}
 	for _, k := range stepsBound {
-		if !jsonEqual(nm[k], om[k]) {
+		if !jsonEqual(stepsBoundVal(k, nm[k]), stepsBoundVal(k, om[k])) {
 			return nil, notify.ErrSecretBound
 		}
 	}
@@ -157,6 +157,23 @@ func stepHost(raw string) string {
 		return raw
 	}
 	return strings.ToLower(u.Scheme + "://" + u.Host)
+}
+
+// stepsBoundVal eksik alanı varsayılanıyla karşılaştırır: kayıtta omitempty ile
+// düşen ignore_tls/ip_family, formdan false/"" olarak gelir; fark sayılmamalı.
+func stepsBoundVal(k string, v any) any {
+	if v != nil {
+		return v
+	}
+	switch k {
+	case "ignore_tls":
+		return false
+	case "ip_family":
+		return ""
+	case "max_redirects":
+		return float64(10)
+	}
+	return nil
 }
 
 func jsonEqual(a, b any) bool {

@@ -52,6 +52,9 @@ func TestRestoreSteps(t *testing.T) {
 		{"yeni sır eklendi, eskisi maskeli", edit(func(m map[string]any) {
 			m["secrets"].(map[string]any)["yeni"] = "x"
 		}), nil, []string{"gizli1", `"yeni":"x"`}},
+		{"form varsayılanları açık yazıldı", edit(func(m map[string]any) {
+			m["ignore_tls"], m["ip_family"], m["max_redirects"] = false, "", 10
+		}), nil, []string{"gizli1"}},
 		{"ana makine değişti", edit(func(m map[string]any) { step(m, 1)["url"] = "https://kotu.example/me" }), notify.ErrSecretRebind, nil},
 		{"adım silindi", edit(func(m map[string]any) { m["steps"] = m["steps"].([]any)[:1] }), notify.ErrSecretRebind, nil},
 		{"adım eklendi", edit(func(m map[string]any) {

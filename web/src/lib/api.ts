@@ -24,6 +24,7 @@ export type MonitorType =
   | "sftp"
   | "ftp"
   | "rabbitmq"
+  | "http_steps"
   | "kafka"
   | "websocket"
   | "grpc"

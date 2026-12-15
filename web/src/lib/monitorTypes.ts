@@ -254,6 +254,21 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     category: 'web',
     keywords: 'web site api url https keyword json',
   },
+  {
+    key: 'http_steps',
+    get label() {
+      return t('monitorTypes.types.http_steps.label');
+    },
+    badge: 'HTTP+',
+    get desc() {
+      return t('monitorTypes.types.http_steps.desc');
+    },
+    icon: 'list',
+    category: 'web',
+    keywords: 'api akış flow login giriş token adım step multi transaction senaryo scenario',
+    timeout: true,
+    remote: true,
+  },
 
   // Ağ ve protokoller
   {

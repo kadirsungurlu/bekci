@@ -38,6 +38,8 @@
     typeDef,
   } from '../lib/monitorTypes';
   import Icon from '../components/Icon.svelte';
+  import HttpStepsEditor from '../components/HttpStepsEditor.svelte';
+  import { stepsError, stepsFromConfig, stepsToConfig, type StepsModel } from '../lib/httpSteps';
   import MonitorPicker from '../components/MonitorPicker.svelte';
   import TagChip from '../components/TagChip.svelte';
   import TagDialog from '../components/TagDialog.svelte';
@@ -196,6 +198,7 @@
   // ÜRÜN-5: yanıt başlığı doğrulamaları + yanıt süresi sınırı (http).
   type HdrAssert = { name: string; op: 'exists' | 'equals' | 'contains' | 'regex'; value: string };
   let hdrAsserts = $state<HdrAssert[]>([]);
+  let stepsModel = $state<StepsModel>(stepsFromConfig({}));
   let maxMs = $state<number | null>(0);
   const HDR_OPS = ['exists', 'equals', 'contains', 'regex'] as const;
 
@@ -204,7 +207,7 @@
   let port = $state<number | null>(null);
   let pingCount = $state<number | null>(3);
   // IP sürümü zorlama (ÜRÜN-10): '' = otomatik, '4' | '6'.
-  const IP_FAMILY_TYPES = ['http', 'tcp', 'ping', 'tlscert'];
+  const IP_FAMILY_TYPES = ['http', 'http_steps', 'tcp', 'ping', 'tlscert'];
   let ipFamily = $state<'' | '4' | '6'>('');
   let dnsServer = $state('1.1.1.1');
   let dnsPort = $state<number | null>(53);
@@ -388,6 +391,9 @@
         recordType = str(c, 'record_type', 'A') || 'A';
         dnsExpected = str(c, 'expected');
         break;
+      case 'http_steps':
+        stepsModel = stepsFromConfig(c);
+        break;
       case 'group':
         groupIds = Array.isArray(c.monitor_ids) ? (c.monitor_ids as number[]).slice() : [];
         groupMode = c.mode === 'all_down' || c.mode === 'percent_down' ? c.mode : 'any_down';
@@ -408,6 +414,11 @@
       type = nt;
       // RBL listeleri sık sorguyu engeller; sunucu en az 1 saat ister.
       if (nt === 'rbl' && interval < 3600) intervalPreset = '3600';
+      // Her turda N istek: sunucu en az 60 sn ister.
+      if (nt === 'http_steps') {
+        if (interval < 60) intervalPreset = '60';
+        stepsModel = stepsFromConfig(nt === origType ? origConfig : {});
+      }
       const f = typeDef(nt)?.fields;
       if (f) {
         if (nt === origType) extra = fieldValues(f, origConfig);
@@ -655,6 +666,12 @@
         if (!host.trim()) return { msg: t('monitors.form.v.domainRequired'), field: 'host' };
         if (!inRange(dnsPort, 1, 65535)) return { msg: t('monitors.form.v.dnsPortRange'), field: 'dport' };
         break;
+      case 'http_steps': {
+        if (interval < 60) return { msg: t('monitors.steps.v.interval'), field: intervalPreset === 'custom' ? 'cint' : 'int' };
+        const se = stepsError(stepsModel);
+        if (se) return se;
+        break;
+      }
       case 'group':
         if (groupIds.length === 0) return { msg: t('monitors.form.v.groupEmpty') };
         if (isEdit && groupIds.includes(id!)) return { msg: t('monitors.form.v.groupSelf') };
@@ -717,6 +734,8 @@
           record_type: recordType,
           expected: dnsExpected.trim(),
         };
+      case 'http_steps':
+        return stepsToConfig(stepsModel);
       case 'group':
         return groupMode === 'percent_down'
           ? { monitor_ids: groupIds, mode: groupMode, percent: groupPercent ?? 50 }
@@ -736,6 +755,9 @@
     moreErrors = more;
     if (advanced) showAdvanced = true;
     await tick();
+    // Adım düzenleyicisinde hatalı alan kapalı bir bölümde olabilir.
+    const det = field ? document.getElementById(field)?.closest('details') : null;
+    if (det && !det.open) det.open = true;
     markInvalid(field, 'mf-error');
     errorEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -1180,6 +1202,8 @@
             <span class="help">{t('monitorTypes.groupModes.percentHelp')}</span>
           </div>
         {/if}
+      {:else if type === 'http_steps'}
+        <HttpStepsEditor bind:model={stepsModel} />
       {:else if genericFields.length}
         {#if def?.about}<p class="about text-2 small">{def.about}</p>{/if}
         {#if def?.note}<div class="alert warning">{def.note}</div>{/if}
