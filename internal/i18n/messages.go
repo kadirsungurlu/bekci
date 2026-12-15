@@ -264,6 +264,15 @@ var messages = map[string]Msg{
 	"dur.hour": {"%d sa", "%dh"},
 	"dur.day":  {"%d gün", "%dd"},
 
+	// Durum sayfası gömülü özeti (widget.js, rozet.svg)
+	"widget.up":          {"Tüm sistemler çalışıyor", "All systems operational"},
+	"widget.partial":     {"Kısmi kesinti", "Partial outage"},
+	"widget.down":        {"Büyük kesinti", "Major outage"},
+	"widget.maintenance": {"Planlı bakım sürüyor", "Scheduled maintenance in progress"},
+	"widget.unknown":     {"Durum bilinmiyor", "Status unknown"},
+	"widget.label":       {"%s durumu", "%s status"},
+	"widget.more":        {"(+%d olay)", "(+%d more)"},
+
 	// Rozetler (SVG)
 	"badge.status":       {"durum", "status"},
 	"badge.paused":       {"durduruldu", "paused"},
