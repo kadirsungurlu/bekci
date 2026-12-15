@@ -267,6 +267,73 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     category: 'network',
   },
   {
+    key: 'udp',
+    get label() {
+      return t('monitorTypes.types.udp.label');
+    },
+    badge: 'UDP',
+    get desc() {
+      return t('monitorTypes.types.udp.desc');
+    },
+    get about() {
+      return t('monitorTypes.types.udp.about');
+    },
+    icon: 'plug',
+    category: 'network',
+    keywords: 'udp port datagram syslog dns radius',
+    fields: [
+      host(),
+      port(53, { required: true }),
+      {
+        key: 'send',
+        get label() {
+          return t('monitorTypes.f.udp.send');
+        },
+        kind: 'text',
+        optional: true,
+        mono: true,
+        get help() {
+          return t('monitorTypes.f.udp.sendHelp');
+        },
+      },
+      {
+        key: 'send_hex',
+        get label() {
+          return t('monitorTypes.f.udp.sendHex');
+        },
+        kind: 'bool',
+        advanced: true,
+        get help() {
+          return t('monitorTypes.f.udp.sendHexHelp');
+        },
+      },
+      {
+        key: 'expect',
+        get label() {
+          return t('monitorTypes.f.udp.expect');
+        },
+        kind: 'text',
+        optional: true,
+        get help() {
+          return t('monitorTypes.f.udp.expectHelp');
+        },
+      },
+      {
+        key: 'expect_reply',
+        get label() {
+          return t('monitorTypes.f.udp.expectReply');
+        },
+        kind: 'bool',
+        def: 'true',
+        advanced: true,
+        showIf: (v) => !v.expect?.trim(),
+        get help() {
+          return t('monitorTypes.f.udp.expectReplyHelp');
+        },
+      },
+    ],
+  },
+  {
     key: 'ping',
     label: 'Ping',
     badge: 'PING',
@@ -491,6 +558,81 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         },
       },
       port(123, { advanced: true }),
+    ],
+  },
+  {
+    key: 'sip',
+    get label() {
+      return t('monitorTypes.types.sip.label');
+    },
+    badge: 'SIP',
+    get desc() {
+      return t('monitorTypes.types.sip.desc');
+    },
+    get about() {
+      return t('monitorTypes.types.sip.about');
+    },
+    icon: 'radio',
+    category: 'network',
+    keywords: 'sip voip santral pbx asterisk freeswitch options telefon phone',
+    fields: [
+      {
+        key: 'host',
+        get label() {
+          return t('monitorTypes.f.sip.host');
+        },
+        kind: 'text',
+        get placeholder() {
+          return t('monitorTypes.ph.sipHost');
+        },
+        required: true,
+        suggestName: true,
+      },
+      {
+        key: 'transport',
+        get label() {
+          return t('monitorTypes.f.sip.transport');
+        },
+        kind: 'select',
+        def: 'udp',
+        options: [
+          { v: 'udp', l: 'UDP' },
+          { v: 'tcp', l: 'TCP' },
+          { v: 'tls', l: 'TLS' },
+        ],
+      },
+      {
+        key: 'only_2xx',
+        get label() {
+          return t('monitorTypes.f.sip.only2xx');
+        },
+        kind: 'bool',
+        get help() {
+          return t('monitorTypes.f.sip.only2xxHelp');
+        },
+      },
+      ignoreTls({ showIf: (v) => v.transport === 'tls' }),
+      {
+        key: 'port',
+        get label() {
+          return t('monitorTypes.f.port');
+        },
+        kind: 'number',
+        min: 1,
+        max: 65535,
+        pattern: PORT_RE,
+        optional: true,
+        get patternMsg() {
+          return t('monitorTypes.f.portRange');
+        },
+        advanced: true,
+        get placeholder() {
+          return '5060';
+        },
+        get help() {
+          return t('monitorTypes.f.sip.portHelp');
+        },
+      },
     ],
   },
   {

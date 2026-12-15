@@ -42,6 +42,16 @@ export default {
       desc: 'NTP sunucusunun yanıt verdiğine ve saatinin doğru olduğuna bakar',
       about: 'Sunucuya SNTP isteği gönderir; yanıttaki saatin bu makineye göre farkını ve stratum değerini ölçer. Fark sınırı aşarsa, sunucu eşitlenmemişse ya da isteği reddederse çalışmıyor sayılır.',
     },
+    udp: {
+      label: 'UDP port',
+      desc: 'UDP portuna veri gönderip yanıtına bakar',
+      about: 'Hedefe tek bir UDP paketi gönderir. UDP bağlantısız olduğundan port ancak bir yanıtla doğrulanır; beklenen metin verilirse yanıtta aranır. Yanıt vermeyen hizmetlerde (syslog gibi) yanıt beklemeyi kapatın: o zaman yalnız "port erişilemez" bildirimi gelirse çalışmıyor sayılır.',
+    },
+    sip: {
+      label: 'SIP (OPTIONS)',
+      desc: 'SIP sunucusuna OPTIONS isteği gönderip yanıtına bakar',
+      about: 'Santral ya da SIP sağlayıcısına OPTIONS isteği gönderir (UDP, TCP ya da TLS). Her SIP yanıtı sunucunun ayakta olduğunu gösterir; 5xx ve 6xx yanıtlar çalışmıyor sayılır. Yalnız 2xx seçilirse 401, 403, 404 gibi yanıtlar da çalışmıyor sayılır.',
+    },
     websocket: {
       desc: 'WebSocket sunucusuna bağlanıp yanıtı kontrol eder',
       about: 'WebSocket sunucusuna bağlanır, isteğe bağlı mesaj gönderip yanıtı kontrol eder.',
@@ -96,6 +106,7 @@ export default {
   ph: {
     dbHost: 'db.ornek.com',
     ntpHost: 'pool.ntp.org',
+    sipHost: 'sip.ornek.com',
     fileHost: 'dosya.ornek.com',
     anonymous: 'anonymous',
     mailHost: 'mail.ornek.com',
@@ -173,6 +184,23 @@ export default {
       maxStratum: 'Stratum sınırı',
       maxStratumHelp: 'Doluysa stratum bu değerden büyükken çalışmıyor sayılır (0 = denetlenmez).',
       maxStratumMsg: 'Stratum sınırı 0-15 arasında olmalı.',
+    },
+    udp: {
+      send: 'Gönderilecek veri',
+      sendHelp: 'Boşsa boş bir paket gönderilir. Birçok hizmet yalnız kendi protokolündeki isteğe yanıt verir.',
+      sendHex: 'Veri onaltılık',
+      sendHexHelp: 'Açıksa veri onaltılık bayt olarak okunur (ör. 0d 0a).',
+      expect: 'Beklenen metin',
+      expectHelp: 'Doluysa yanıtta bu metin geçmelidir.',
+      expectReply: 'Yanıt bekle',
+      expectReplyHelp: 'Kapalıyken yanıt gelmemesi çalışıyor sayılır; yalnız "port erişilemez" bildirimi çalışmıyor demektir.',
+    },
+    sip: {
+      host: 'SIP sunucusu',
+      transport: 'Taşıma',
+      only2xx: 'Yalnız 2xx yanıt kabul et',
+      only2xxHelp: 'Kapalıyken 401, 403, 404 gibi yanıtlar da sunucunun ayakta olduğunu gösterir.',
+      portHelp: 'UDP/TCP için 5060, TLS için 5061.',
     },
     ws: {
       url: 'Adres',

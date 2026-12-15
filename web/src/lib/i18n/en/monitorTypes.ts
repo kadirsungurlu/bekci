@@ -43,6 +43,16 @@ export default {
       desc: 'Checks that an NTP server answers and its clock is correct',
       about: 'Sends an SNTP request and measures the clock offset against this machine and the stratum. The monitor is down if the offset exceeds the limit, the server is unsynchronized or it refuses the request.',
     },
+    udp: {
+      label: 'UDP port',
+      desc: 'Sends data to a UDP port and checks the reply',
+      about: 'Sends a single UDP packet to the target. UDP is connectionless, so a port is only confirmed by a reply; if expected text is set it is searched in the reply. For services that never reply (such as syslog) turn off waiting for a reply: the monitor is then down only when a "port unreachable" notice comes back.',
+    },
+    sip: {
+      label: 'SIP (OPTIONS)',
+      desc: 'Sends a SIP OPTIONS request and checks the response',
+      about: 'Sends an OPTIONS request to a PBX or SIP provider (UDP, TCP or TLS). Any SIP response shows the server is up; 5xx and 6xx responses count as down. With only 2xx, responses such as 401, 403 and 404 also count as down.',
+    },
     websocket: {
       desc: 'Connects to a WebSocket server and checks the response',
       about: 'Connects to a WebSocket server, optionally sends a message and checks the response.',
@@ -93,6 +103,7 @@ export default {
   ph: {
     dbHost: 'db.example.com',
     ntpHost: 'pool.ntp.org',
+    sipHost: 'sip.example.com',
     fileHost: 'files.example.com',
     anonymous: 'anonymous',
     mailHost: 'mail.example.com',
@@ -170,6 +181,23 @@ export default {
       maxStratum: 'Stratum limit',
       maxStratumHelp: 'If set, the monitor is down when the stratum is higher than this (0 = not checked).',
       maxStratumMsg: 'Stratum limit must be between 0 and 15.',
+    },
+    udp: {
+      send: 'Payload',
+      sendHelp: 'If empty an empty packet is sent. Many services only reply to a request in their own protocol.',
+      sendHex: 'Payload is hex',
+      sendHexHelp: 'If on, the payload is read as hexadecimal bytes (e.g. 0d 0a).',
+      expect: 'Expected text',
+      expectHelp: 'If set, the reply must contain this text.',
+      expectReply: 'Wait for a reply',
+      expectReplyHelp: 'When off, no reply counts as up; only a "port unreachable" notice means down.',
+    },
+    sip: {
+      host: 'SIP server',
+      transport: 'Transport',
+      only2xx: 'Accept only 2xx responses',
+      only2xxHelp: 'When off, responses such as 401, 403 and 404 also show the server is up.',
+      portHelp: '5060 for UDP/TCP, 5061 for TLS.',
     },
     ws: {
       url: 'URL',

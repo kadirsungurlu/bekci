@@ -19,6 +19,8 @@ export type MonitorType =
   | "smtp"
   | "rbl"
   | "ntp"
+  | "udp"
+  | "sip"
   | "sftp"
   | "ftp"
   | "rabbitmq"
