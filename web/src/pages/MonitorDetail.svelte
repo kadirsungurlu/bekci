@@ -314,6 +314,8 @@
 
   const selRange = $derived(RANGES.find((r) => r.key === range)!);
   const curlUp = $derived(pushUrl ? `curl -fsS -m 10 --retry 3 "${pushUrl}"` : '');
+  // Push çalışma süresi: 10 sn üstü "1 dk 5 sn" gibi, altı ms.
+  const fmtRun = (ms: number | null | undefined) => (ms != null && ms >= 10000 ? fmtInterval(Math.round(ms / 1000)) : fmtMs(ms));
   const curlRun = $derived(pushUrl ? `curl -fsS -m 10 "${pushUrl}/start"\n./job.sh; curl -fsS -m 10 "${pushUrl}/$?"` : '');
   const curlDown = $derived(pushUrl ? `curl -fsS -m 10 "${pushUrl}?status=down&msg=${t('monitors.detail.pushFailMsg')}"` : '');
   // Grup hedefi ("3 monitör") geçerli dilde.
@@ -433,10 +435,10 @@
     {:else}
       <div class="card stat">
         <div class="label">{monitor.type === 'push' ? t('monitors.detail.avgRuntime') : t('monitors.detail.avgResponse')}</div>
-        <div class="value">{fmtMs(detail?.avg_ping_24h)}</div>
+        <div class="value">{monitor.type === 'push' ? fmtRun(detail?.avg_ping_24h) : fmtMs(detail?.avg_ping_24h)}</div>
         <div class="sub">
           {t(monitor.type === 'push' ? 'monitors.detail.lastRuntime' : 'monitors.detail.lastMeasure', {
-            v: monitor.last_check_at && kind === 'up' && (monitor.type !== 'push' || monitor.last_ping_ms > 0) ? fmtMs(monitor.last_ping_ms) : '—',
+            v: monitor.last_check_at && kind === 'up' && (monitor.type !== 'push' || monitor.last_ping_ms > 0) ? (monitor.type === 'push' ? fmtRun(monitor.last_ping_ms) : fmtMs(monitor.last_ping_ms)) : '—',
           })}
         </div>
       </div>
