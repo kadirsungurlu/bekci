@@ -423,6 +423,10 @@ export default {
     dnsServer: 'DNS sunucusu',
     dnsExpectedPh: 'Ör. 93.184.216.34',
     dnsExpectedHelp: 'Doluysa cevaplardan en az biri bu metni içermeli; aksi halde çalışmıyor sayılır.',
+    dnssec: 'DNSSEC doğrulaması',
+    dnssecHelp: 'Sunucu yanıtı DNSSEC ile doğrulanmış (AD) olarak işaretlemezse çalışmıyor sayılır. Doğrulayan bir çözümleyici gerekir (ör. 1.1.1.1, 8.8.8.8).',
+    dnsAllNS: 'Tüm yetkili sunuculara sor',
+    dnsAllNSHelp: 'Alanın yetkili ad sunucularının (en çok 8) hepsine doğrudan sorulur; biri yanıt vermezse ya da yanıtlar farklıysa çalışmıyor sayılır.',
     pushInfo:
       'Kaydettikten sonra bu monitöre özel bir {push} oluşturulur. Zamanlanmış işiniz her çalıştığında bu adrese istek gönderir; belirlediğiniz süre içinde istek gelmezse size haber veririz.',
     pushUrl: 'push adresi',

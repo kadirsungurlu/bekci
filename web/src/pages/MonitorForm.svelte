@@ -218,6 +218,8 @@
   let dnsPort = $state<number | null>(53);
   let recordType = $state('A');
   let dnsExpected = $state('');
+  let dnsSec = $state(false);
+  let dnsAllNS = $state(false);
 
   // Grup
   let groupIds = $state<number[]>([]);
@@ -399,6 +401,8 @@
         dnsPort = num(c, 'port', 53);
         recordType = str(c, 'record_type', 'A') || 'A';
         dnsExpected = str(c, 'expected');
+        dnsSec = c.dnssec === true;
+        dnsAllNS = c.all_ns === true;
         break;
       case 'http_steps':
         stepsModel = stepsFromConfig(c);
@@ -754,6 +758,8 @@
           port: dnsPort ?? 53,
           record_type: recordType,
           expected: dnsExpected.trim(),
+          dnssec: dnsSec,
+          all_ns: dnsAllNS,
         };
       case 'http_steps':
         return stepsToConfig(stepsModel);
@@ -1220,6 +1226,14 @@
           <input id="dexp" class="input" bind:value={dnsExpected} placeholder={t('monitors.form.dnsExpectedPh')} />
           <span class="help">{t('monitors.form.dnsExpectedHelp')}</span>
         </div>
+        <label class="check">
+          <input type="checkbox" bind:checked={dnsSec} />
+          <span>{t('monitors.form.dnssec')}<small>{t('monitors.form.dnssecHelp')}</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" bind:checked={dnsAllNS} />
+          <span>{t('monitors.form.dnsAllNS')}<small>{t('monitors.form.dnsAllNSHelp')}</small></span>
+        </label>
       {:else if type === 'push'}
         {#if isEdit && pushUrl}
           <div class="field">
