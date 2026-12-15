@@ -60,6 +60,7 @@ alttaki otomatik bölüm `sh scripts/harita.sh` ile yenilenir (elle düzenleme).
 | Kimlik, oturum, 2FA, OIDC | api/auth.go, sessions.go, twofactor.go, oidc.go; store/users.go, sessions.go |
 | Şifre sıfırlama, sistem e-postası | api/password_reset.go; api/dis_adres.go (e-posta bağlantılarının kök adresi: mailBase = BASE_URL, yoksa yönetici oturumunda görülen adresler learnOrigin, settings `dis_adresler` en çok 5; externalURL yalnız isteği yapana dönen adreslerde; test dis_adres_test.go); notify/email.go, email_html.go |
 | İzleyiciler | api/monitors.go (aralık sınırı store.MinIntervalSec=5); store/monitors.go, beats.go + beats_batch.go (grup commit, BEAT_BATCH_MS); check/*; engine/runner.go |
+| Olay iç notu, olay sonrası (ÜRÜN-9) | store/incident_notes.go (migration 64: incident_notes, incident_postmortems published; PublishedPostmortems); api/incident_notes.go (GET/POST/DELETE /api/incidents/{id}/notes editör+, silme yazan ya da yönetici; GET/PUT .../postmortem, izleyici yalnız yayınlananı görür; boş metin siler); genel sayfa api/public_incidents.go postmortem alanı; web components/IncidentNotes (IncidentDetail), MdText (HTML üretmeyen küçük Markdown), StatusView .i-pm; test api/incident_notes_test.go |
 | Olaylar | engine/incidents.go; api/incidents*.go, misc.go listIncidents (offset + X-Total-Count); store/incident*.go; web pages/Incidents, components/Pager (ortak sayfa gezgini) |
 | Bildirim kanalları | api/notifications.go; notify/*; store/notifications.go, notification_rules.go |
 | Durum sayfaları (yönetim) | api/pages.go; store/pages*.go; web pages/StatusPages, StatusPageEditor, PagePreviewPanel |
@@ -109,6 +110,7 @@ backup.go: GET /api/export | POST /api/export | POST /api/import | POST /api/imp
 badges.go: GET /api/badge/{id}/{kind}
 checks.go: POST /api/probe/checks | GET /api/servers/{id}/checks | GET /api/servers/{id}/checks/{name}/series | PUT /api/servers/{id}/checks/{name} | GET /api/check-kinds
 domains.go: GET /api/tls/ask | GET /api/status-pages/{id}/domain
+incident_notes.go: GET /api/incidents/{id}/notes | POST /api/incidents/{id}/notes | DELETE /api/incidents/{id}/notes/{nid} | GET /api/incidents/{id}/postmortem | PUT /api/incidents/{id}/postmortem
 incidents.go: GET /api/incidents/{id} | GET /api/servers/{id}/incidents
 incidents_ack.go: POST /api/incidents/{id}/ack | DELETE /api/incidents/{id}/ack | POST /api/incidents/{id}/snooze | DELETE /api/incidents/{id}/snooze
 incidents_manual.go: POST /api/incidents | PUT /api/incidents/{id} | DELETE /api/incidents/{id} | POST /api/incidents/{id}/updates | DELETE /api/incidents/{id}/updates/{uid}
@@ -127,8 +129,9 @@ openapi.go: GET /api/openapi.json
 pages.go: GET /api/status-pages | POST /api/status-pages | GET /api/status-pages/{id} | PUT /api/status-pages/{id} | DELETE /api/status-pages/{id} | GET /api/status-pages/{id}/preview | POST /api/status-pages/preview-data | GET /api/status-pages/{id}/logo | PUT /api/status-pages/{id}/logo | DELETE /api/status-pages/{id}/logo | GET /api/status-pages/{id}/announcements | POST /api/status-pages/{id}/announcements | PUT /api/announcements/{id} | DELETE /api/announcements/{id} | GET /api/public/resolve | GET /api/public/pages/{slug} | POST /api/public/pages/{slug}/unlock | GET /api/public/pages/{slug}/logo | GET /api/public/pages/{slug}/events
 password_reset.go: POST /api/auth/email | POST /api/auth/forgot | POST /api/auth/reset
 probes.go: GET /api/probes | POST /api/probes | PUT /api/probes/{id} | DELETE /api/probes/{id} | POST /api/probes/{id}/token | GET /api/monitors/{id}/locations | PUT /api/monitors/{id}/locations | GET /api/probe/jobs | GET /api/probe/binary | POST /api/probe/results
-probes_mesh.go: POST /api/probe/mesh | GET /api/probe/mesh/peers
+probes_mesh.go: POST /api/probe/mesh | GET /api/probe/mesh/peers | GET /api/probe/mesh/channels | POST /api/probe/mesh/outbox
 public_feed.go: GET /api/public/pages/{slug}/feed.xml | GET /durum/{slug}/feed.xml
+push_cron.go: GET /api/monitors/push-cron-preview
 quick.go: POST /api/monitors/{id}/clone | POST /api/monitors/{id}/reset-stats | POST /api/monitors/{id}/push-token | PUT /api/monitors/{id}/notifications | POST /api/monitors/bulk | POST /api/status-pages/{id}/monitors
 security.go: GET /api/servers/{id}/security | POST /api/probe/security
 security_summary.go: GET /api/security/summary
@@ -151,7 +154,8 @@ pages_period.go 25: incident_manual.go 26: servers_ext.go 27: beats_recent.go 28
 auth_ext.go 32: webpush.go 33: auth_ext.go 34: sessions.go 35: probes_update.go 36: subscribers.go 37: subscribers.go 38: updates.go 39: 
 incident_kinds.go 40: mesh.go 41: probes_oob.go 42: channel_sends.go 43: timescale.go 44: server_metrics.go 45: inventory.go 46: 
 server_events.go 47: apikeys.go 50: topology.go 51: security.go 52: security_auth.go 53: security.go 54: checks.go 55: checks.go 56: 
-sys_alerts.go 57: mobile.go 58: mobile.go 59: mobile_activity.go 60: oidc_mobile.go 61: notifications.go
+sys_alerts.go 57: mobile.go 58: mobile.go 59: mobile_activity.go 60: oidc_mobile.go 61: notifications.go 62: depends.go 63: pages_css.go 
+64: incident_notes.go
 ```
 
 ### Arayüz sayfaları / bileşenler / i18n ad alanları
@@ -160,10 +164,10 @@ pages: Announcements Auth ForcePassword IncidentDetail Incidents MaintenanceForm
 pages/settings: Account ApiKeys Audit Backup General License Login Probes Tags TwoFactor UserForm Users
 components: AgentAutoUpdate AgentVersion AlertRulesEditor BadgeBuilder BulkEditModal CheckAddModal CheckEditModal ConfigFields 
 ConfirmDialog ConnectionDetails ContainerTable CopyButton DateTimeField DomainStatus EmptyState FilePick Icon ImportResult IncidentAck 
-IncidentEditModal IncidentTable IncidentUpdates LangSwitch LicenseBanner LineChart MeshDiagram MeshMatrix MobileDevices Modal MonitorMenu 
-MonitorPicker MonitorRow NotificationForm OobFields PagePreviewPanel PageSubscribers PageThumb Pager PingChart PushDevices QuickMaintModal 
-QuickNotifyModal QuickPageModal QuickTagsModal RecoveryCodes RowMenu ServerChecks ServerInventory ServerPicker ServerSecurity 
-ServerSettingsModal ServerSetupModal ServerTimeline Sessions Sparkline StateMark StatusIcon StatusView SubscribePanel TagChip TagDialog 
-TagRulePicker ThemeToggle Toasts Tooltip TypeBadge UpdateBanner UplinkBadge UptimeBars UsageBar
+IncidentEditModal IncidentNotes IncidentTable IncidentUpdates LangSwitch LicenseBanner LineChart MdText MeshDiagram MeshMatrix 
+MobileDevices Modal MonitorMenu MonitorPicker MonitorRow NotificationForm OobFields PagePreviewPanel PageSubscribers PageThumb Pager 
+PingChart PushDevices QuickMaintModal QuickNotifyModal QuickPageModal QuickTagsModal RecoveryCodes RowMenu ServerChecks ServerInventory 
+ServerPicker ServerSecurity ServerSettingsModal ServerSetupModal ServerTimeline Sessions Sparkline StateMark StatusIcon StatusView 
+SubscribePanel TagChip TagDialog TagRulePicker ThemeToggle Toasts Tooltip TypeBadge UpdateBanner UplinkBadge UptimeBars UsageBar
 i18n: account ale.ts apiKeys audit auth backup common incide.ts license maintenance monitorTypes monitors nav notifications notifyTypes overview pages probes pub roles servers settings status tags topology users
 ```
