@@ -2,6 +2,7 @@ package notify
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/kadirsungurlu/bekci/internal/notify/kanal"
 	"github.com/kadirsungurlu/bekci/internal/store"
@@ -59,4 +60,27 @@ func (d *Dispatcher) withExtra(ctx context.Context, channels []store.Notificatio
 		}
 	}
 	return channels
+}
+
+// Router bir kanal türünün gönderimini sağlayıcı yerine üstlenir (Pro: nöbet
+// kanalı `oncall`, o anın nöbetçisinin kişisel adımlarını kendi kalıcı kuyruğuna
+// koyar). Kural hattı (süzgeç, eşleştirme, gecikme) uygulanır; kanalın sessiz
+// saatleri yönlendirilen türde YOK SAYILIR (nöbetin amacı bu). nil dönerse
+// teslimat yazılır, düzelme bildirimi de aynı kanala (yönlendiriciye) gelir.
+type Router func(ctx context.Context, ch store.Notification, ev Event) error
+
+var routers = map[string]Router{}
+
+// RegisterRouter kanal türü yönlendiricisi kaydeder (init içinde; açık derlemede çağrılmaz).
+func RegisterRouter(typ string, fn Router) {
+	if _, dup := routers[typ]; dup {
+		panic("notify.RegisterRouter: " + typ + " iki kez kaydedildi")
+	}
+	routers[typ] = fn
+}
+
+// SendDirect kural hattından geçmeden tek gönderim (yönlendiricinin kişisel
+// adımları için; yeniden deneme yok, sonucu çağıran yazar).
+func (d *Dispatcher) SendDirect(typ string, cfg json.RawMessage, ev Event) error {
+	return d.send(typ, cfg, ev)
 }

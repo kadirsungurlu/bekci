@@ -362,8 +362,9 @@ func (d *Dispatcher) deliver(ch store.Notification, ev Event, queueID int64) {
 		d.defer_(ctx, ch, ev, store.QueueDelay, now.Add(time.Duration(ch.DelayMin)*time.Minute), 0)
 		return
 	}
-	// 4. Sessiz saatler.
-	if ch.Quiet != nil {
+	// 4. Sessiz saatler (yönlendirilen türde yok sayılır).
+	router := routers[ch.Type]
+	if ch.Quiet != nil && router == nil {
 		if active, end := ch.Quiet.Active(now); active {
 			switch {
 			case ch.Quiet.Mode == store.QuietCritical && (IsCritical(ev.Kind) || IsCritical(ProblemOf(ev.Kind)) && ev.Kind != KindReminder):
@@ -381,7 +382,13 @@ func (d *Dispatcher) deliver(ch store.Notification, ev Event, queueID int64) {
 	if queueID != 0 && !ev.Escalated {
 		ev.Delayed = true
 	}
-	attempts, err := d.sendRetry(ch.Type, ch.Config, ev)
+	var attempts int
+	var err error
+	if router != nil {
+		attempts, err = 1, router(ctx, ch, ev)
+	} else {
+		attempts, err = d.sendRetry(ch.Type, ch.Config, ev)
+	}
 	d.noteSend(ch.ID, d.now(), err)
 	if ev.IncidentID != 0 {
 		// sendRetry bekleme süreleri ctx'in süresini aşabilir; kayıt yeni bağlamla yazılır,

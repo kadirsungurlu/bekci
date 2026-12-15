@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strings"
@@ -171,7 +172,14 @@ func (s *Server) testMyContacts(w http.ResponseWriter, r *http.Request) {
 
 // sendContactTest tek adıma deneme bildirimi.
 func (s *Server) sendContactTest(ctx context.Context, u store.User, c store.UserContact, lang string) error {
-	ev := notify.Event{Kind: notify.KindTest, MonitorName: "Test", Time: s.now(), Lang: lang}
+	return s.SendContact(ctx, u, c, notify.Event{Kind: notify.KindTest, MonitorName: "Test", Time: s.now(), Lang: lang})
+}
+
+// SendContact kullanıcının tek iletişim adımına olayı gönderir (kural hattı
+// yok; Pro nöbet kanalı da bunu kullanır). Deneme olayında e-posta sabit
+// deneme metnidir, diğerlerinde e-posta kanalının olay metni.
+func (s *Server) SendContact(ctx context.Context, u store.User, c store.UserContact, ev notify.Event) error {
+	lang := ev.Lang
 	switch {
 	case c.Method == store.ContactIOS:
 		return (&iosSender{s}).SendIOS(ctx, []string{u.Username}, ev)
@@ -195,6 +203,16 @@ func (s *Server) sendContactTest(ctx context.Context, u store.User, c store.User
 		if !ok {
 			return fmt.Errorf("Sistem e-postası ayarlı değil (Ayarlar > Genel)")
 		}
+		if ev.Kind != notify.KindTest {
+			cfg, err := mailTo(ch.Config, u.Email)
+			if err == nil {
+				err = s.notifier.SendDirect("email", cfg, ev)
+			}
+			if err != nil {
+				return fmt.Errorf("%s", notify.SanitizeSendError("email", ch.Config, err))
+			}
+			return nil
+		}
 		subject, text := contactTestMail(lang)
 		if err := s.mailer(ctx, ch.Config, u.Email, subject, text, ""); err != nil {
 			return fmt.Errorf("%s", notify.SanitizeSendError("email", ch.Config, err))
@@ -208,8 +226,17 @@ func (s *Server) sendContactTest(ctx context.Context, u store.User, c store.User
 		if !ch.Active {
 			return fmt.Errorf("Kanal kapalı")
 		}
+		if ev.Kind != notify.KindTest && ch.Lang != "" {
+			ev.Lang = ch.Lang
+		}
 		done := make(chan error, 1)
-		go func() { done <- s.notifier.TestLang(ch.Type, ch.Config, lang) }()
+		go func() {
+			if ev.Kind == notify.KindTest {
+				done <- s.notifier.TestLang(ch.Type, ch.Config, lang)
+				return
+			}
+			done <- s.notifier.SendDirect(ch.Type, ch.Config, ev)
+		}()
 		select {
 		case err := <-done:
 			if err != nil {
@@ -229,4 +256,14 @@ func contactTestMail(lang string) (subject, text string) {
 		return "Bekci: test notification", "This is a test of your personal notification route. If you received it, the e-mail step works."
 	}
 	return "Bekci: deneme bildirimi", "Bu, kişisel bildirim yolunuzun denemesidir. Bu e-postayı aldıysanız e-posta adımı çalışıyor."
+}
+
+// mailTo sistem e-posta kanalı ayarında alıcıyı değiştirir.
+func mailTo(cfg json.RawMessage, to string) (json.RawMessage, error) {
+	var m map[string]any
+	if err := json.Unmarshal(cfg, &m); err != nil {
+		return nil, err
+	}
+	m["to"] = to
+	return json.Marshal(m)
 }
