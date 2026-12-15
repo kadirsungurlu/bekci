@@ -49,12 +49,12 @@ Click **Create account** and you're taken straight into the panel. This screen a
 
 ### Monitor types {#monitor-types}
 
-The **Monitor type** picker offers 22 types in four groups:
+The **Monitor type** picker offers 23 types in four groups:
 
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S) | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, Ping, DNS, TLS certificate, SMTP, RBL blacklist, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, SNMP | Servers, ports, domains, mail servers, time servers, file transfer and network devices |
+| Network and protocols | TCP Port, Ping, DNS, TLS certificate, SMTP, RBL blacklist, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, SNMP | Servers, ports, domains, mail servers, time servers, file transfer, message queues and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Group | Container health; cron jobs sending regular signals; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -102,6 +102,22 @@ Sends an SNTP request to the NTP server (UDP 123) and measures the clock offset 
 **FTP / FTPS** connects to the FTP server and signs in. **Security** can be **None (plain FTP)**, **Explicit TLS (AUTH TLS)** or **Implicit TLS (FTPS)**; implicit TLS usually runs on port 990. With an empty username, anonymous login is tried. If **Path to check** is set, it is checked on the control connection only (MLST, then SIZE, then CWD); no data connection is opened, so passive mode and extra firewall ports are not needed.
 
 Passwords and private keys are kept hidden in the form after saving.
+
+#### RabbitMQ {#rabbitmq}
+
+Uses the HTTP API of the RabbitMQ management plugin; no AMQP connection is opened. **Management URL** is the plugin address (e.g. `http://mq.example.com:15672`, HTTPS works too). Each check first looks at the cluster's memory and disk alarms; if any alarm is active, the monitor goes down. The version and total message count are then written to the message.
+
+If **Queue** is set, that queue is checked as well (**Virtual host (vhost)** defaults to `/`): the monitor goes down if the queue is missing or not running, if **Max messages** is exceeded, or if the consumer count drops below **Min consumers**. 0 disables either limit.
+
+Do not use an administrator account; a read-only user is enough:
+
+```bash
+rabbitmqctl add_user bekci 'a-strong-password'
+rabbitmqctl set_user_tags bekci monitoring
+rabbitmqctl set_permissions -p / bekci '' '' ''
+```
+
+The `monitoring` tag opens the alarm and overview endpoints; empty permissions prevent publishing to or consuming from queues. A wrong username or password is reported separately in the message.
 
 ### Monitor dependency {#dependency}
 

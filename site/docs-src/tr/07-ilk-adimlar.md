@@ -46,12 +46,12 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 
 ### Monitör tipleri {#monitor-tipleri}
 
-**Monitör tipi** seçicisinde 22 tip dört grupta toplanır:
+**Monitör tipi** seçicisinde 23 tip dört grupta toplanır:
 
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S) | Web siteleri ve API'ler; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, Ping, DNS, TLS sertifikası, SMTP, RBL kara liste, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, dosya aktarımı ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, Ping, DNS, TLS sertifikası, SMTP, RBL kara liste, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, dosya aktarımı, mesaj kuyrukları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -99,6 +99,22 @@ NTP sunucusuna (UDP 123) SNTP isteği gönderir, yanıttaki saatin farkını ve 
 **FTP / FTPS** FTP sunucusuna bağlanıp giriş yapar. **Güvenlik** alanı **Yok (düz FTP)**, **Açık TLS (AUTH TLS)** ya da **Örtük TLS (FTPS)** olabilir; örtük TLS genelde 990 portundadır. Kullanıcı adı boşsa anonim giriş denenir. **Denetlenecek yol** doluysa varlığına yalnız denetim kanalında (MLST, yoksa SIZE, yoksa CWD) bakılır; veri bağlantısı açılmaz, bu yüzden pasif kipe ve güvenlik duvarında ek porta gerek yoktur.
 
 Parola ve özel anahtar kaydedildikten sonra formda gizli tutulur.
+
+#### RabbitMQ {#rabbitmq}
+
+RabbitMQ'nun yönetim eklentisinin HTTP API'sini kullanır; AMQP bağlantısı açılmaz. **Yönetim adresi** eklentinin adresidir (ör. `http://mq.ornek.com:15672`, HTTPS de olur). Her kontrolde önce kümenin bellek ve disk alarmlarına bakılır; alarm varsa monitör çalışmıyor olur. Ardından sürüm ve toplam mesaj sayısı iletiye yazılır.
+
+**Kuyruk** doluysa o kuyruk da denetlenir (**Sanal sunucu (vhost)** boşsa `/`): kuyruk yoksa ya da çalışır durumda değilse, **En çok mesaj** aşılırsa ya da tüketici sayısı **En az tüketici** değerinin altına düşerse monitör çalışmıyor olur. İki sınırdaki 0 denetlemez.
+
+Yönetici hesabı kullanmayın; yalnızca okuma yetkili bir kullanıcı yeterlidir:
+
+```bash
+rabbitmqctl add_user bekci 'guclu-bir-parola'
+rabbitmqctl set_user_tags bekci monitoring
+rabbitmqctl set_permissions -p / bekci '' '' ''
+```
+
+`monitoring` etiketi alarm ve genel bakış uçlarını açar; boş izinler kuyruğa mesaj yazmayı ve okumayı engeller. Kullanıcı adı ya da parola yanlışsa ileti bunu ayrıca belirtir.
 
 ### Monitör bağımlılığı {#bagimlilik}
 
