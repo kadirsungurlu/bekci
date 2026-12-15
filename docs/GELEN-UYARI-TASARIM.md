@@ -34,7 +34,7 @@ Bugün Bekci'de yalnız elle olay API'si var (kind manual, durum sayfası içind
   annotations, startsAt, endsAt, generatorURL, fingerprint}); Grafana birleşik uyarı (`orgId`, `state`, `title`, `message`,
   `alerts[]` aynı alanlar + `values`, `dashboardURL`, `panelURL`, `silenceURL`). Ayırt etme: `orgId` varsa grafana, değilse
   alertmanager; ikisi tek ayrıştırıcıdan geçer. `fingerprint` yoksa: etiketlerin ada göre sıralı `ad=değer\n` dizisinin
-  SHA-256'sının ilk 16 onaltılık hanesi. Eski Grafana (legacy, `evalMatches`) DESTEKLENMEZ: 400 + açık ileti.
+  SHA-256'sının ilk 16 onaltılık hanesi (19a: ad ve değer Go `strconv.Quote` ile tırnaklı, yeni satır çakışması olmasın). Eski Grafana (legacy, `evalMatches`) DESTEKLENMEZ: 400 + açık ileti.
 - D6 Olay metni: başlık = `annotations.summary` > `labels.alertname` > "Uyarı"; ileti = `annotations.description` (ilk 1000 rune);
   şiddet = `labels.severity` (küçük harf, yoksa `critical`). `data` = {source, fingerprint, severity, labels, annotations,
   generator_url, dashboard_url, silence_url, starts_at}. Dış adresler yalnız http/https ise saklanır ve yalnız

@@ -1,0 +1,27 @@
+{
+  "receiver": "bekci",
+  "status": "firing",
+  "orgId": 1,
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {"alertname": "DiskFull", "grafana_folder": "Sunucular", "severity": "warning"},
+      "annotations": {"description": "/var yüzde 91 dolu"},
+      "startsAt": "2026-12-15T11:00:00+03:00",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "generatorURL": "https://grafana.example.com/alerting/grafana/abc/view",
+      "fingerprint": "57c6d9296de2ad39",
+      "silenceURL": "https://grafana.example.com/alerting/silence/new?matcher=alertname%3DDiskFull",
+      "dashboardURL": "https://grafana.example.com/d/xyz",
+      "panelURL": "https://grafana.example.com/d/xyz?viewPanel=2",
+      "values": {"A": 91.2}
+    }
+  ],
+  "groupLabels": {"alertname": "DiskFull"},
+  "externalURL": "https://grafana.example.com/",
+  "version": "1",
+  "groupKey": "{}/{}:{alertname=\"DiskFull\"}",
+  "title": "[FIRING:1] DiskFull",
+  "state": "alerting",
+  "message": "**Firing**"
+}

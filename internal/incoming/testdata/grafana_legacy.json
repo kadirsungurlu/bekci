@@ -1,0 +1,12 @@
+{
+  "dashboardId": 1,
+  "evalMatches": [{"value": 1, "metric": "Count", "tags": {}}],
+  "message": "Notification Message",
+  "orgId": 1,
+  "panelId": 2,
+  "ruleId": 1,
+  "ruleName": "Panel Title alert",
+  "ruleUrl": "http://localhost:3000/d/hZ7BuVbWz/test-dashboard?fullscreen&edit&tab=alert&panelId=2&orgId=1",
+  "state": "alerting",
+  "title": "[Alerting] Panel Title alert"
+}
