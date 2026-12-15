@@ -317,3 +317,25 @@ func TestEndedEarly(t *testing.T) {
 		t.Errorf("erken bitirilen tek seferlik pencere bitmiş sayılmalı: %s", st)
 	}
 }
+
+// TestOccurrences: günlük tekrarlar aralıkta sıralı açılır, sınırda durur;
+// erken bitirilen tekrar bitirme anında kesilir; elle pencere boş.
+func TestOccurrences(t *testing.T) {
+	day := time.Date(2026, 12, 10, 0, 0, 0, 0, time.UTC)
+	m := store.Maintenance{Active: true, Strategy: store.MaintDaily, Timezone: "UTC", StartTime: "02:00", EndTime: "03:00"}
+	got := Occurrences(m, day, day.Add(72*time.Hour), 20)
+	if len(got) != 3 || got[0][0] != day.Add(2*time.Hour).Unix() || got[2][1] != day.Add(51*time.Hour).Unix() {
+		t.Fatalf("günlük: %v", got)
+	}
+	if n := len(Occurrences(m, day, day.Add(72*time.Hour), 2)); n != 2 {
+		t.Errorf("sınır: %d", n)
+	}
+	m.EndedAt = day.Add(2*time.Hour + 30*time.Minute).Unix()
+	got = Occurrences(m, day, day.Add(48*time.Hour), 20)
+	if len(got) != 2 || got[0][1] != m.EndedAt || got[1][1] != day.Add(27*time.Hour).Unix() {
+		t.Errorf("erken bitirme: %v", got)
+	}
+	if o := Occurrences(store.Maintenance{Active: true, Strategy: store.MaintManual}, day, day.Add(time.Hour), 5); o != nil {
+		t.Errorf("elle: %v", o)
+	}
+}

@@ -1321,6 +1321,8 @@ paths:
     get: { tags: [public], summary: "Canlı sinyal akışı (SSE): sayfa değişince `data: {\"type\":\"update\"}`; olay verisi içermez, istemci sayfayı yeniden alır. IP başına 8, toplam 100 akış.", security: [], parameters: [{ $ref: "#/components/parameters/slug" }], responses: { "200": { description: Akış, content: { text/event-stream: {} } }, "401": { $ref: "#/components/responses/Error" }, "429": { $ref: "#/components/responses/Error" } } }
   /api/public/pages/{slug}/feed.xml:
     get: { tags: [public], summary: RSS akışı (olaylar, duyurular, planlı bakım), security: [], parameters: [{ $ref: "#/components/parameters/slug" }], responses: { "200": { description: RSS 2.0, content: { application/rss+xml: {} } } } }
+  /api/public/pages/{slug}/bakim.ics:
+    get: { tags: [public], summary: "Planlı bakım takvimi (iCalendar; son 7 gün + 1 yıl, pencere başına en çok 20 tekrar; şifreli sayfada 404)", security: [], parameters: [{ $ref: "#/components/parameters/slug" }], responses: { "200": { description: RFC 5545, content: { text/calendar: {} } }, "404": { description: Bulunamadı } } }
   /api/badge/{id}/{kind}:
     get:
       tags: [public]
@@ -1762,5 +1764,7 @@ paths:
       summary: Sağlık kontrolü
       security: []
       responses: { "200": { description: ok }, "503": { description: Veritabanına erişilemiyor } }
+  /durum/{slug}/bakim.ics:
+    get: { tags: [public], summary: Planlı bakım takvimi (sayfa adresi altındaki eş yol), security: [], parameters: [{ $ref: "#/components/parameters/slug" }], responses: { "200": { description: RFC 5545 } } }
   /durum/{slug}/feed.xml:
     get: { tags: [public], summary: RSS akışı (sayfa adresi altındaki eş yol), security: [], parameters: [{ $ref: "#/components/parameters/slug" }], responses: { "200": { description: RSS 2.0 } } }

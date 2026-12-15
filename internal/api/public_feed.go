@@ -13,6 +13,7 @@ package api
 // verilir (RSS okuyucular için erişilebilir bir akış yoktur).
 
 import (
+	"context"
 	"encoding/xml"
 	"html"
 	"net/http"
@@ -172,22 +173,9 @@ func (s *Server) feedItems(r *http.Request, p store.StatusPage, lang, pageURL st
 			PubDate: rfc1123(at), Description: a.Body, Category: i18n.T(lang, "feed.category.announcement"), at: at,
 		})
 	}
-	// Sayfadaki görünen adlar (boşsa monitörün kendi adı).
-	names := map[int64]string{}
-	mons, err := s.store.MonitorsByIDs(ctx, p.MonitorIDs())
+	names, err := s.pageMonitorNames(ctx, p)
 	if err != nil {
 		return nil, err
-	}
-	for _, sec := range p.Sections {
-		for _, pm := range sec.Monitors {
-			name := pm.Name
-			if name == "" {
-				if m, ok := mons[pm.ID]; ok {
-					name = m.Name
-				}
-			}
-			names[pm.ID] = name
-		}
 	}
 	fmtAt := func(t int64) string { return i18n.DateTime(lang, time.Unix(t, 0).In(s.store.Location())) }
 	if p.ShowIncidents {
@@ -284,3 +272,24 @@ func (s *Server) feedItems(r *http.Request, p store.StatusPage, lang, pageURL st
 }
 
 func rfc1123(t int64) string { return time.Unix(t, 0).UTC().Format(time.RFC1123Z) }
+
+// pageMonitorNames sayfadaki monitörlerin görünen adları (boşsa monitörün kendi adı).
+func (s *Server) pageMonitorNames(ctx context.Context, p store.StatusPage) (map[int64]string, error) {
+	names := map[int64]string{}
+	mons, err := s.store.MonitorsByIDs(ctx, p.MonitorIDs())
+	if err != nil {
+		return nil, err
+	}
+	for _, sec := range p.Sections {
+		for _, pm := range sec.Monitors {
+			name := pm.Name
+			if name == "" {
+				if m, ok := mons[pm.ID]; ok {
+					name = m.Name
+				}
+			}
+			names[pm.ID] = name
+		}
+	}
+	return names, nil
+}

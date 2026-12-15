@@ -478,3 +478,30 @@ func Status(m store.Maintenance, t time.Time) (status string, nextStart, nextEnd
 	}
 	return status, nextStart, nextEnd
 }
+
+// Occurrences [from, to) aralığıyla kesişen tekrarlar (başlangıç, bitiş; unix
+// saniye), en çok max tane, başlangıca göre sıralı. "Şimdi bitir" ile erken
+// bitirilen tekrarın bitişi o andır. Elle pencere ve derlenemeyen kayıt boş döner.
+func Occurrences(m store.Maintenance, from, to time.Time, max int) [][2]int64 {
+	s, err := Compile(m)
+	if err != nil || s.manual || max <= 0 {
+		return nil
+	}
+	var out [][2]int64
+	t := from
+	for len(out) < max {
+		start, end, ok := s.Occurrence(t)
+		if !ok || !start.Before(to) || !end.After(t) {
+			break
+		}
+		if s.endedEarly(end, start) && s.endedAt.Before(end) {
+			if s.endedAt.After(start) {
+				out = append(out, [2]int64{start.Unix(), s.endedAt.Unix()})
+			}
+		} else {
+			out = append(out, [2]int64{start.Unix(), end.Unix()})
+		}
+		t = end
+	}
+	return out
+}
