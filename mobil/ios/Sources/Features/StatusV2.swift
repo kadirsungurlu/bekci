@@ -127,6 +127,7 @@ struct StatusV2: View {
                 VStack(alignment: .leading, spacing: 0) {
                     monitorsBlock.padding(.top, 8)
                     serversBlock.padding(.top, 26)
+                    OnCallLine()
                     updatedLine
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -138,6 +139,7 @@ struct StatusV2: View {
                 calmHead
                 monitorsBlock.padding(.top, 26)
                 serversBlock.padding(.top, 26)
+                OnCallLine()
                 updatedLine
             }
         }
@@ -263,6 +265,7 @@ struct StatusV2: View {
                     VStack(alignment: .leading, spacing: 0) {
                         if left { serversSection }
                         othersLine
+                        OnCallLine(top: 18)
                         maintenanceButton.padding(.top, 18)
                     }
                     .frame(width: 340, alignment: .leading)
@@ -272,6 +275,7 @@ struct StatusV2: View {
                 downSection
                 serversSection
                 othersLine
+                OnCallLine(top: 18)
             }
         }
     }
