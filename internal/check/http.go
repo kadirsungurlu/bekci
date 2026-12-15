@@ -170,39 +170,9 @@ func (httpChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if err := json.Unmarshal(raw, &c); err != nil {
 		return down("Ayar okunamadı: " + err.Error())
 	}
-	maxRedirects := 10
-	if c.MaxRedirects != nil {
-		maxRedirects = *c.MaxRedirects
-	}
-
-	var body io.Reader
-	if c.Body != "" {
-		body = strings.NewReader(c.Body)
-	}
-	req, err := http.NewRequestWithContext(ctx, c.Method, c.URL, body)
+	req, err := buildHTTPRequest(ctx, &c)
 	if err != nil {
 		return down("İstek oluşturulamadı: " + err.Error())
-	}
-	headers, _ := parseHeaders(c.Headers)
-	for _, h := range headers {
-		if strings.EqualFold(h[0], "Host") {
-			req.Host = h[1]
-			continue
-		}
-		req.Header.Add(h[0], h[1])
-	}
-	if req.Header.Get("User-Agent") == "" {
-		req.Header.Set("User-Agent", UserAgent())
-	}
-	if c.Body != "" && req.Header.Get("Content-Type") == "" {
-		if json.Valid([]byte(c.Body)) {
-			req.Header.Set("Content-Type", "application/json")
-		} else {
-			req.Header.Set("Content-Type", "text/plain; charset=utf-8")
-		}
-	}
-	if c.BasicUser != "" || c.BasicPass != "" {
-		req.SetBasicAuth(c.BasicUser, c.BasicPass)
 	}
 
 	// capture başarısız sonuca isteğin ve (varsa) yanıtın maskeli kopyasını
@@ -239,37 +209,11 @@ func (httpChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return res
 	}
 
-	tlsConfig, err := clientTLSConfig(c)
+	client, closeClient, err := newHTTPClient(&c)
 	if err != nil {
 		return capture(down(err.Error()), nil, nil, -1)
 	}
-	proxy, err := proxyFunc(c)
-	if err != nil {
-		return capture(down(err.Error()), nil, nil, -1)
-	}
-	// Her kontrol yeni bağlantıyla yapılır: ölçülen süre gerçek bir ziyaretçininkine
-	// benzer ve kopan bağlantılar bir sonraki kontrolü etkilemez.
-	transport := &http.Transport{
-		Proxy:                  proxy,
-		DialContext:            familyDial(netguard.Dialer(net.Dialer{KeepAlive: -1}).DialContext, c.IPFamily),
-		TLSClientConfig:        tlsConfig,
-		DisableKeepAlives:      true,
-		ForceAttemptHTTP2:      true,
-		MaxResponseHeaderBytes: 1 << 20,
-	}
-	defer transport.CloseIdleConnections()
-	client := &http.Client{
-		Transport: transport,
-		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			if maxRedirects == 0 {
-				return http.ErrUseLastResponse // yönlendirme takip edilmez, 3xx'in kendisi değerlendirilir
-			}
-			if len(via) > maxRedirects {
-				return errTooManyRedirects
-			}
-			return nil
-		},
-	}
+	defer closeClient()
 
 	// OAuth2 token'ı ölçülen süreye dahil değildir (çoğu zaman önbellekten gelir).
 	oauthCached := false
@@ -283,22 +227,123 @@ func (httpChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		oauthCached = cached
 	}
 
-	start := time.Now()
-	resp, err := client.Do(req)
+	resp, ping, err := doHTTP(client, req)
 	if errors.Is(err, errTooManyRedirects) {
-		return capture(down(fmt.Sprintf("Çok fazla yönlendirme (en fazla %d)", maxRedirects)), nil, nil, -1)
+		return capture(down(fmt.Sprintf("Çok fazla yönlendirme (en fazla %d)", httpMaxRedirects(&c))), nil, nil, -1)
 	}
 	if err != nil {
 		return capture(down(describeHTTPErr(ctx, c, err)), nil, nil, -1)
 	}
 	defer resp.Body.Close()
-	ping := msSince(start)
 	if resp.StatusCode == http.StatusUnauthorized && oauthCached {
 		// Token sunucu tarafında iptal edilmiş olabilir; sonraki kontrol yenisini alır.
 		forgetOAuthToken(c)
 	}
 
-	res := Result{PingMs: ping, Message: statusLine(resp.StatusCode)}
+	res, data, total, ok := assertResponse(ctx, resp, ping, &c)
+	if !ok {
+		return capture(res, resp, data, total)
+	}
+	return res
+}
+
+// httpMaxRedirects izlenecek en fazla yönlendirme sayısı (varsayılan 10).
+func httpMaxRedirects(c *HTTPConfig) int {
+	if c.MaxRedirects != nil {
+		return *c.MaxRedirects
+	}
+	return 10
+}
+
+// buildHTTPRequest tek isteği kurar: yöntem, adres, gövde, başlıklar (Host ayrı),
+// varsayılan User-Agent ve Content-Type, temel kimlik. http ve (ÜRÜN-15)
+// http_steps adımları ortak kullanır.
+func buildHTTPRequest(ctx context.Context, c *HTTPConfig) (*http.Request, error) {
+	var body io.Reader
+	if c.Body != "" {
+		body = strings.NewReader(c.Body)
+	}
+	req, err := http.NewRequestWithContext(ctx, c.Method, c.URL, body)
+	if err != nil {
+		return nil, err
+	}
+	headers, _ := parseHeaders(c.Headers)
+	for _, h := range headers {
+		if strings.EqualFold(h[0], "Host") {
+			req.Host = h[1]
+			continue
+		}
+		req.Header.Add(h[0], h[1])
+	}
+	if req.Header.Get("User-Agent") == "" {
+		req.Header.Set("User-Agent", UserAgent())
+	}
+	if c.Body != "" && req.Header.Get("Content-Type") == "" {
+		if json.Valid([]byte(c.Body)) {
+			req.Header.Set("Content-Type", "application/json")
+		} else {
+			req.Header.Set("Content-Type", "text/plain; charset=utf-8")
+		}
+	}
+	if c.BasicUser != "" || c.BasicPass != "" {
+		req.SetBasicAuth(c.BasicUser, c.BasicPass)
+	}
+	return req, nil
+}
+
+// newHTTPClient izleyici düzeyi ayarlardan (TLS, vekil, IP sürümü, yönlendirme)
+// istemci kurar; dönen işlev boşta kalan bağlantıları kapatır.
+func newHTTPClient(c *HTTPConfig) (*http.Client, func(), error) {
+	tlsConfig, err := clientTLSConfig(*c)
+	if err != nil {
+		return nil, nil, err
+	}
+	proxy, err := proxyFunc(*c)
+	if err != nil {
+		return nil, nil, err
+	}
+	maxRedirects := httpMaxRedirects(c)
+	// Her kontrol yeni bağlantıyla yapılır: ölçülen süre gerçek bir ziyaretçininkine
+	// benzer ve kopan bağlantılar bir sonraki kontrolü etkilemez.
+	transport := &http.Transport{
+		Proxy:                  proxy,
+		DialContext:            familyDial(netguard.Dialer(net.Dialer{KeepAlive: -1}).DialContext, c.IPFamily),
+		TLSClientConfig:        tlsConfig,
+		DisableKeepAlives:      true,
+		ForceAttemptHTTP2:      true,
+		MaxResponseHeaderBytes: 1 << 20,
+	}
+	client := &http.Client{
+		Transport: transport,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if maxRedirects == 0 {
+				return http.ErrUseLastResponse // yönlendirme takip edilmez, 3xx'in kendisi değerlendirilir
+			}
+			if len(via) > maxRedirects {
+				return errTooManyRedirects
+			}
+			return nil
+		},
+	}
+	return client, transport.CloseIdleConnections, nil
+}
+
+// doHTTP isteği gönderir ve yanıt başlıklarına kadar geçen süreyi (ms) ölçer.
+// Hata yoksa resp.Body çağıranın kapatmasındadır.
+func doHTTP(client *http.Client, req *http.Request) (*http.Response, int64, error) {
+	start := time.Now()
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, 0, err
+	}
+	return resp, msSince(start), nil
+}
+
+// assertResponse yanıtı doğrular: kabul edilen kodlar, başlık doğrulamaları,
+// süre sınırı, anahtar kelime ve JSON yolu. ok=false ise res.Message nedeni,
+// data/total olay ayrıntısına eklenecek gövde başıdır (yoksa nil, -1).
+func assertResponse(ctx context.Context, resp *http.Response, ping int64, c *HTTPConfig) (res Result, data []byte, total int64, ok bool) {
+	res = Result{PingMs: ping, Message: statusLine(resp.StatusCode)}
 	if resp.TLS != nil && len(resp.TLS.PeerCertificates) > 0 {
 		leaf := resp.TLS.PeerCertificates[0]
 		res.Cert = &CertInfo{NotAfter: leaf.NotAfter, Issuer: issuerName(leaf.Issuer.Organization, leaf.Issuer.CommonName), Subject: leaf.Subject.CommonName}
@@ -311,60 +356,60 @@ func (httpChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		if err == nil && len(data) <= DetailBodyMax {
 			total = int64(len(data))
 		}
-		return capture(res, resp, data, total)
+		return res, data, total, false
 	}
 
 	if msg := checkHeaderAsserts(resp.Header, c.HeaderAsserts); msg != "" {
 		res.Message = msg
-		return capture(res, resp, nil, -1)
+		return res, nil, -1, false
 	}
 	if c.MaxMs > 0 && ping > int64(c.MaxMs) {
 		res.Message = fmt.Sprintf("Yanıt süresi sınırı aşıldı: %d ms (en fazla %d ms)", ping, c.MaxMs)
-		return capture(res, resp, nil, -1)
+		return res, nil, -1, false
 	}
 
 	if c.Keyword == "" && c.JSONPath == "" {
 		io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
 		res.Up = true
-		return res
+		return res, nil, -1, true
 	}
 
-	data, err := io.ReadAll(io.LimitReader(resp.Body, maxBody))
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBody))
 	if err != nil {
 		res.Message = "Yanıt gövdesi okunamadı: " + describeErr(ctx, err)
-		return capture(res, resp, data, -1)
+		return res, body, -1, false
 	}
 	// Olay ayrıntısı için gövdenin başı (tamamı okundu; boyut kesin).
-	head, total := data, int64(-1)
-	if len(data) < maxBody {
-		total = int64(len(data))
+	head, size := body, int64(-1)
+	if len(body) < maxBody {
+		size = int64(len(body))
 	}
 	if len(head) > DetailBodyMax {
 		head = head[:DetailBodyMax+1]
 	}
 
 	if c.Keyword != "" {
-		found := containsKeyword(data, c.Keyword, c.KeywordCase)
+		found := containsKeyword(body, c.Keyword, c.KeywordCase)
 		if found == c.KeywordInvert {
 			if found {
 				res.Message = fmt.Sprintf("Kelime bulundu (olmaması gerekiyordu): %q", c.Keyword)
 			} else {
 				res.Message = fmt.Sprintf("Kelime bulunamadı: %q", c.Keyword)
 			}
-			return capture(res, resp, head, total)
+			return res, head, size, false
 		}
 	}
 
 	if c.JSONPath != "" {
-		ok, msg := evalJSON(data, c.JSONPath, c.JSONOp, c.JSONExpected)
+		ok, msg := evalJSON(body, c.JSONPath, c.JSONOp, c.JSONExpected)
 		if !ok {
 			res.Message = msg
-			return capture(res, resp, head, total)
+			return res, head, size, false
 		}
 	}
 
 	res.Up = true
-	return res
+	return res, nil, -1, true
 }
 
 func statusLine(code int) string {
