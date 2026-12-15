@@ -1333,12 +1333,30 @@ paths:
         - { name: status, in: query, schema: { type: string, enum: [up, down] } }
         - { name: msg, in: query, schema: { type: string, maxLength: 250 } }
         - { name: ping, in: query, schema: { type: integer } }
-      responses: { "200": { $ref: "#/components/responses/OK" }, "404": { $ref: "#/components/responses/Error" }, "409": { description: Monitör durdurulmuş }, "429": { $ref: "#/components/responses/Error" } }
+        - { name: exit, in: query, schema: { type: integer, minimum: 0, maximum: 255 }, description: "Çıkış kodu: 0 = up, değilse down ('çıkış kodu N')" }
+      responses: { "200": { $ref: "#/components/responses/OK" }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" }, "409": { description: Monitör durdurulmuş }, "429": { $ref: "#/components/responses/Error" } }
     post:
       tags: [public]
       summary: Push sinyali (POST)
       security: []
       parameters: [{ name: token, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { $ref: "#/components/responses/OK" } }
+  /api/push/{token}/{op}:
+    get:
+      tags: [public]
+      summary: "Push başla/bitti (Healthchecks.io uyumlu): op = start (iş başladı; sinyal sayılmaz, bitti sinyalinde çalışma süresi ping olur, config.max_runtime_sec aşılırsa DOWN), fail (hata) ya da 0-255 çıkış kodu (0 = up). Kök uçtaki ?exit=N de aynı anlamda."
+      security: []
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+        - { name: op, in: path, required: true, schema: { type: string }, description: "start | fail | 0-255" }
+        - { name: msg, in: query, schema: { type: string, maxLength: 250 } }
+        - { name: ping, in: query, schema: { type: integer } }
+      responses: { "200": { $ref: "#/components/responses/OK" }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" }, "409": { description: Monitör durdurulmuş }, "429": { $ref: "#/components/responses/Error" } }
+    post:
+      tags: [public]
+      summary: Push başla/bitti (POST)
+      security: []
+      parameters: [{ name: token, in: path, required: true, schema: { type: string } }, { name: op, in: path, required: true, schema: { type: string } }]
       responses: { "200": { $ref: "#/components/responses/OK" } }
   /api/servers:
     get: { tags: [servers], summary: Sunucu ajanları (son metriklerle), responses: { "200": { description: Liste, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Server" } } } } } } }

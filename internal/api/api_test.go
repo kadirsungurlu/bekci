@@ -298,6 +298,60 @@ func TestPushEndpoint(t *testing.T) {
 	}
 }
 
+func TestPushStartExit(t *testing.T) {
+	e := newEnv(t)
+	e.mustDo("POST", "/api/auth/setup", map[string]string{"username": "kadir", "password": "cok-gizli-sifre"}, nil, 200)
+	var mon monitorView
+	e.mustDo("POST", "/api/monitors", map[string]any{"name": "Gece yedeği", "type": "push", "interval": 50000, "config": map[string]any{"max_runtime_sec": 3600}}, &mon, 201)
+	base := e.srv.URL + "/api/push/" + mon.PushToken
+	get := func(path string) int {
+		resp, err := http.Get(base + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+	state := func() monitorView {
+		var d struct{ Monitor monitorView }
+		e.mustDo("GET", fmt.Sprintf("/api/monitors/%d", mon.ID), nil, &d, 200)
+		return d.Monitor
+	}
+	if c := get("/start"); c != 200 {
+		t.Fatalf("start: %d", c)
+	}
+	if c := get("?exit=0"); c != 200 {
+		t.Fatalf("exit=0: %d", c)
+	}
+	waitFor(t, "exit=0 UP + süre", func() bool {
+		m := state()
+		return m.Status == store.StatusUp && m.LastPingMs >= 0 && strings.HasPrefix(m.LastMessage, "Push alındı, çalışma süresi")
+	})
+	if c := get("/3?msg=disk+dolu"); c != 200 {
+		t.Fatalf("/3: %d", c)
+	}
+	waitFor(t, "çıkış kodu 3", func() bool { return state().LastMessage == "disk dolu (çıkış kodu 3)" })
+	if c := get("/0"); c != 200 {
+		t.Fatalf("/0: %d", c)
+	}
+	waitFor(t, "/0 UP", func() bool { return state().LastMessage == "Push alındı" })
+	if c := get("/fail"); c != 200 {
+		t.Fatalf("/fail: %d", c)
+	}
+	waitFor(t, "/fail", func() bool { return state().LastMessage == "Push: hata bildirildi" })
+	for _, p := range []string{"/256", "/abc", "?exit=-1"} {
+		if c := get(p); c != 400 {
+			t.Errorf("%s 400 olmalı: %d", p, c)
+		}
+	}
+	resp, _ := http.Get(e.srv.URL + "/api/push/yanlis/start")
+	if resp.StatusCode != 404 {
+		t.Errorf("bilinmeyen token start 404 olmalı: %d", resp.StatusCode)
+	}
+	// Ayar doğrulaması.
+	e.mustDo("POST", "/api/monitors", map[string]any{"name": "Bozuk", "type": "push", "interval": 60, "config": map[string]any{"max_runtime_sec": -5}}, nil, 400)
+}
+
 func TestSecurity(t *testing.T) {
 	e := newEnv(t)
 	e.mustDo("POST", "/api/auth/setup", map[string]string{"username": "kadir", "password": "cok-gizli-sifre"}, nil, 200)

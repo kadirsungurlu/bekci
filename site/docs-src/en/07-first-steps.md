@@ -66,6 +66,13 @@ curl -fsS "https://⟦bekci.example.com⟧/api/push/⟦TOKEN⟧?status=up&msg=ok
 
 Send `status=down` to report a failure. If your job is sometimes late (e.g. a 30-minute backup that occasionally takes 40), use the **Grace period (sec)** field in the form to allow extra time on top of the expected interval; the monitor only goes down once interval + grace period have passed. If the address leaked, the **Regenerate URL** button in the monitor form creates a new one; the old address stops working immediately.
 
+**Start / finish and exit code.** If your job calls `/api/push/⟦TOKEN⟧/start` when it begins, the run time is recorded as the response time (ms) on the finish signal and shows in the event history. You can send the script's exit code directly: `?exit=N` or `/api/push/⟦TOKEN⟧/N` (0 = up, 1-255 = down, "exit code N" is added to the message); `/fail` reports a failure. The paths are Healthchecks.io compatible. If `max_runtime_sec` is set in the monitor config and no finish signal arrives that long after `/start`, the monitor goes down with "job did not finish". The start time is kept in memory; if the panel restarts, that run's duration is not measured.
+
+```bash
+curl -fsS "https://⟦bekci.example.com⟧/api/push/⟦TOKEN⟧/start"
+./backup.sh; curl -fsS "https://⟦bekci.example.com⟧/api/push/⟦TOKEN⟧/$?"
+```
+
 **Jobs that run at set times (cron).** For jobs such as a backup that runs every night at 02:00, choose **Cron (at set times)** under **Schedule** and enter a **Cron expression** (five fields: minute hour day-of-month month day-of-week; e.g. `0 2 * * *`). If **Time zone** is empty, `Europe/Istanbul` is used. The form shows the next expected times. After each signal, once the next cron time plus the grace period has passed, the monitor reports “no signal”; if a run is missed it stays down until the next scheduled time.
 
 #### HTTP response headers and time limit {#http-headers}

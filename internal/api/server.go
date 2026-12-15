@@ -178,6 +178,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /healthz", s.healthz)
 	mux.HandleFunc("GET /api/push/{token}", s.push)
 	mux.HandleFunc("POST /api/push/{token}", s.push)
+	mux.HandleFunc("GET /api/push/{token}/{op}", s.push)
+	mux.HandleFunc("POST /api/push/{token}/{op}", s.push)
 
 	mux.HandleFunc("GET /api/auth/state", s.authState)
 	mux.HandleFunc("POST /api/auth/setup", s.setup)

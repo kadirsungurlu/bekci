@@ -372,7 +372,41 @@ func (s *Server) push(w http.ResponseWriter, r *http.Request) {
 	if p, err := strconv.ParseInt(q.Get("ping"), 10, 64); err == nil && p >= 0 {
 		ping = p
 	}
-	err := s.engine.Push(r.Context(), r.PathValue("token"), up, msg, ping)
+	// Healthchecks.io uyumlu yollar: /start (iş başladı), /fail (hata),
+	// /{0-255} (çıkış kodu). ?exit=N aynı anlamda.
+	exit := q.Get("exit")
+	token := r.PathValue("token")
+	var err error
+	switch op := r.PathValue("op"); {
+	case op == "start":
+		err = s.engine.PushStart(r.Context(), token)
+		s.pushReply(w, err)
+		return
+	case op == "fail":
+		up = false
+	case op != "":
+		exit = op
+	}
+	if exit != "" {
+		code, perr := strconv.Atoi(exit)
+		if perr != nil || code < 0 || code > 255 {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "çıkış kodu 0-255 olmalı"})
+			return
+		}
+		up = code == 0
+		if code != 0 {
+			if msg == "" {
+				msg = fmt.Sprintf("Çıkış kodu %d", code)
+			} else {
+				msg = fmt.Sprintf("%s (çıkış kodu %d)", msg, code)
+			}
+		}
+	}
+	err = s.engine.Push(r.Context(), token, up, msg, ping)
+	s.pushReply(w, err)
+}
+
+func (s *Server) pushReply(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, engine.ErrPushNotFound):
 		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "error": err.Error()})

@@ -2,6 +2,7 @@ package engine
 
 import (
 	"context"
+	"fmt"
 	"math"
 	"time"
 
@@ -23,6 +24,7 @@ type runner struct {
 	cancel  context.CancelFunc
 	done    chan struct{}
 	pushCh  chan check.Result
+	startCh chan struct{} // push /start geldi: çalışma süresi sınırı yeniden kurulur
 
 	retries   int // art arda başarısız deneme (PENDING'de)
 	confirmed int // son onaylanmış durum: StatusUp, StatusDown veya unknown
@@ -234,6 +236,35 @@ func (r *runner) loop(ctx context.Context) {
 	if r.locs != nil {
 		wake = r.locs.wake
 	}
+	// Push /start sonrası en uzun çalışma süresi (max_runtime_sec) zamanlayıcısı.
+	var runT *time.Timer
+	var runC <-chan time.Time
+	armRun := func() {
+		if runT != nil {
+			runT.Stop()
+			runT, runC = nil, nil
+		}
+		if r.m.Type != check.TypePush {
+			return
+		}
+		limit := r.unit(check.PushMaxRuntime(r.m.Config))
+		st := r.e.pushStarted(r.m.ID)
+		if limit <= 0 || st.IsZero() {
+			return
+		}
+		d := st.Add(limit).Sub(r.e.now())
+		if d < 0 {
+			d = 0
+		}
+		runT = time.NewTimer(d)
+		runC = runT.C
+	}
+	armRun()
+	defer func() {
+		if runT != nil {
+			runT.Stop()
+		}
+	}()
 
 	for {
 		select {
@@ -243,7 +274,21 @@ func (r *runner) loop(ctx context.Context) {
 			if r.locationWake() {
 				resetTimer(timer, r.nextDelay(false))
 			}
+		case <-r.startCh:
+			armRun()
+		case <-runC:
+			runT, runC = nil, nil
+			limit := r.unit(check.PushMaxRuntime(r.m.Config))
+			st := r.e.pushStarted(r.m.ID)
+			if st.IsZero() || limit <= 0 || r.e.now().Sub(st) < limit {
+				armRun() // bu arada yeni /start geldi
+				continue
+			}
+			r.e.takePushStart(r.m.ID)
+			r.process(check.Result{PingMs: -1, Message: fmt.Sprintf("İş bitmedi: başlangıçtan sonra %d sn içinde bitti sinyali gelmedi", check.PushMaxRuntime(r.m.Config))})
+			resetTimer(timer, r.nextDelay(true))
 		case res := <-r.pushCh:
+			armRun() // başlangıç kaydı Push'ta silindi: zamanlayıcı kapanır
 			r.process(res)
 			if r.m.Type == check.TypePush && !r.retrying() {
 				resetTimer(timer, r.pushSignalDelay())

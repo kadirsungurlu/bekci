@@ -40,9 +40,12 @@ type Engine struct {
 	log      *slog.Logger
 	cfg      Config
 	sem      chan struct{}
-	settings atomic.Pointer[store.AppSettings]
-	maint    atomic.Pointer[maintenance.Index] // aktif bakım pencereleri (ReloadMaintenance)
-	now      func() time.Time
+	// pushStarts push monitörlerinin /start zamanı (mu altında; bitti/hata
+	// sinyalinde silinir).
+	pushStarts map[int64]time.Time
+	settings   atomic.Pointer[store.AppSettings]
+	maint      atomic.Pointer[maintenance.Index] // aktif bakım pencereleri (ReloadMaintenance)
+	now        func() time.Time
 
 	mu      sync.Mutex
 	ctx     context.Context
@@ -263,33 +266,93 @@ var (
 	ErrPushPaused   = errors.New("monitör durdurulmuş")
 )
 
-// Push /api/push/{token} çağrısını ilgili runner'a iletir.
-func (e *Engine) Push(ctx context.Context, token string, up bool, msg string, pingMs int64) error {
+// pushRunner token'a ait push monitörünün çalışan runner'ı.
+func (e *Engine) pushRunner(ctx context.Context, token string) (*runner, error) {
 	m, err := e.store.MonitorByPushToken(ctx, token)
 	if errors.Is(err, store.ErrNotFound) || (err == nil && m.Type != check.TypePush) {
-		return ErrPushNotFound
+		return nil, ErrPushNotFound
 	}
 	if err != nil {
-		return err
+		return nil, err
 	}
 	e.mu.Lock()
 	r := e.runners[m.ID]
 	e.mu.Unlock()
 	if r == nil || !m.Active {
-		return ErrPushPaused
+		return nil, ErrPushPaused
+	}
+	// Runner bu arada durdurulduysa (düzenleme/durdurma) sinyal kaybolmasın
+	// ve istek kuyruk dolu diye asılı kalmasın: çağırana bildirilir.
+	select {
+	case <-r.done:
+		return nil, ErrPushPaused
+	default:
+	}
+	return r, nil
+}
+
+// PushStart /api/push/{token}/start: işin başladığını kaydeder (bellekte;
+// runner yeniden kurulsa da korunur). Başlangıç sinyali "sinyal geldi"
+// sayılmaz; sonraki bitti/hata sinyalinde çalışma süresi ölçülür, ayarda
+// max_runtime_sec varsa süre aşılınca monitör DOWN olur.
+func (e *Engine) PushStart(ctx context.Context, token string) error {
+	r, err := e.pushRunner(ctx, token)
+	if err != nil {
+		return err
+	}
+	e.mu.Lock()
+	if e.pushStarts == nil {
+		e.pushStarts = map[int64]time.Time{}
+	}
+	e.pushStarts[r.m.ID] = e.now()
+	e.mu.Unlock()
+	select {
+	case r.startCh <- struct{}{}:
+	default: // zaten bekleyen bir dürtme var
+	}
+	return nil
+}
+
+// pushStarted monitörün kayıtlı başlangıç zamanı (yoksa sıfır).
+func (e *Engine) pushStarted(id int64) time.Time {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.pushStarts[id]
+}
+
+// takePushStart başlangıç kaydını siler ve döndürür (yoksa sıfır).
+func (e *Engine) takePushStart(id int64) time.Time {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	t := e.pushStarts[id]
+	delete(e.pushStarts, id)
+	return t
+}
+
+// Push /api/push/{token} çağrısını ilgili runner'a iletir. Önce /start
+// geldiyse ve ping verilmediyse çalışma süresi ping (ms) olarak yazılır.
+func (e *Engine) Push(ctx context.Context, token string, up bool, msg string, pingMs int64) error {
+	r, err := e.pushRunner(ctx, token)
+	if err != nil {
+		return err
+	}
+	if st := e.takePushStart(r.m.ID); !st.IsZero() {
+		run := e.now().Sub(st)
+		if run < 0 {
+			run = 0
+		}
+		if pingMs < 0 {
+			pingMs = run.Milliseconds()
+		}
+		if msg == "" && up {
+			msg = fmt.Sprintf("Push alındı, çalışma süresi %d sn", int64(run.Round(time.Second)/time.Second))
+		}
 	}
 	if msg == "" {
 		msg = "Push alındı"
 		if !up {
 			msg = "Push: hata bildirildi"
 		}
-	}
-	// Runner bu arada durdurulduysa (düzenleme/durdurma) sinyal kaybolmasın
-	// ve istek kuyruk dolu diye asılı kalmasın: çağırana bildirilir.
-	select {
-	case <-r.done:
-		return ErrPushPaused
-	default:
 	}
 	select {
 	case r.pushCh <- check.Result{Up: up, PingMs: pingMs, Message: msg}:
@@ -338,10 +401,11 @@ func (e *Engine) start(m store.Monitor) error {
 	ctx = check.WithStatusSource(ctx, e.monitorStatuses) // grup monitörleri alt monitörleri okur
 	r := &runner{
 		e: e, m: m, checker: checker, cancel: cancel,
-		done:   make(chan struct{}),
-		pushCh: make(chan check.Result, 8),
-		locs:   locs,
-		plan:   schedule.Planner{PhaseMs: schedule.PhaseMs(m.ID)},
+		done:    make(chan struct{}),
+		pushCh:  make(chan check.Result, 8),
+		startCh: make(chan struct{}, 1),
+		locs:    locs,
+		plan:    schedule.Planner{PhaseMs: schedule.PhaseMs(m.ID)},
 	}
 	r.confirmed = r.initialConfirmed(ctx)
 	e.mu.Lock()

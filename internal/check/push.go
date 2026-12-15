@@ -27,6 +27,10 @@ type PushConfig struct {
 	GraceSec int    `json:"grace_sec,omitempty"`
 	Cron     string `json:"cron,omitempty"`
 	TZ       string `json:"tz,omitempty"`
+	// MaxRuntimeSec /start sinyalinden sonra iş bu kadar saniyede bitmezse
+	// (bitti/hata sinyali gelmezse) monitör "iş bitmedi" ile DOWN olur.
+	// 0: sınır yok.
+	MaxRuntimeSec int `json:"max_runtime_sec,omitempty"`
 }
 
 // PushGraceMax toleransın üst sınırı (saniye; 24 saat).
@@ -39,6 +43,9 @@ func (pushChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	}
 	if c.GraceSec < 0 || c.GraceSec > PushGraceMax {
 		return nil, invalid("Tolerans 0-86400 saniye arasında olmalı")
+	}
+	if c.MaxRuntimeSec < 0 || c.MaxRuntimeSec > PushGraceMax {
+		return nil, invalid("En uzun çalışma süresi 0-86400 saniye arasında olmalı")
 	}
 	c.Cron = strings.Join(strings.Fields(c.Cron), " ")
 	c.TZ = strings.TrimSpace(c.TZ)
@@ -63,6 +70,15 @@ func PushGrace(raw json.RawMessage) int {
 		return 0
 	}
 	return c.GraceSec
+}
+
+// PushMaxRuntime ayardaki en uzun çalışma süresi (saniye; yoksa 0).
+func PushMaxRuntime(raw json.RawMessage) int {
+	var c PushConfig
+	if len(raw) == 0 || json.Unmarshal(raw, &c) != nil || c.MaxRuntimeSec < 0 {
+		return 0
+	}
+	return c.MaxRuntimeSec
 }
 
 // PushSchedule cron modundaki zamanlama; aralık modunda ya da bozuk ayarda nil.

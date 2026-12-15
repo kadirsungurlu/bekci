@@ -63,6 +63,13 @@ curl -fsS "https://⟦bekci.ornek.com⟧/api/push/⟦TOKEN⟧?status=up&msg=tama
 
 Hata bildirmek için `status=down` gönderin. İşiniz bazen gecikiyorsa (ör. 30 dakikalık yedek bazen 40 dakika sürüyorsa) formdaki **Tolerans (sn)** alanıyla beklenen aralığın üstüne ek süre tanıyın; monitör ancak aralık + tolerans dolunca çalışmıyor sayılır. Adres sızdıysa monitör formundaki **Adresi yenile** düğmesi yeni bir adres üretir; eski adres hemen geçersiz olur.
 
+**Başladı / bitti ve çıkış kodu.** İş başlarken `/api/push/⟦TOKEN⟧/start` çağrılırsa, bitti sinyalinde çalışma süresi yanıt süresi (ms) olarak yazılır ve olay geçmişinde görünür. Betiğin çıkış kodunu doğrudan gönderebilirsiniz: `?exit=N` ya da `/api/push/⟦TOKEN⟧/N` (0 = çalışıyor, 1-255 = çalışmıyor, iletiye "çıkış kodu N" eklenir); `/fail` hata bildirir. Yollar Healthchecks.io ile uyumludur. Monitör ayarında `max_runtime_sec` doluysa `/start`tan sonra bu sürede bitti sinyali gelmezse monitör "iş bitmedi" ile çalışmıyor olur. Başlangıç zamanı bellekte tutulur; panel yeniden başlarsa o çalıştırmanın süresi ölçülmez.
+
+```bash
+curl -fsS "https://⟦bekci.ornek.com⟧/api/push/⟦TOKEN⟧/start"
+./yedek.sh; curl -fsS "https://⟦bekci.ornek.com⟧/api/push/⟦TOKEN⟧/$?"
+```
+
 **Belirli saatlerde çalışan işler (cron).** Her gece 02:00'de çalışan bir yedek gibi işlerde **Zamanlama** alanından **Cron (belirli saatlerde)** seçin ve **Cron ifadesi** yazın (beş alan: dakika saat ayın-günü ay haftanın-günü; ör. `0 2 * * *`). **Saat dilimi** boşsa `Europe/Istanbul` kullanılır. Form sonraki beklenen zamanları gösterir. Her sinyalden sonra sıradaki cron zamanı + tolerans geçince monitör “sinyal gelmedi” der; bir çalıştırma kaçarsa bir sonraki zamana kadar çalışmıyor kalır.
 
 #### HTTP yanıt başlıkları ve süre sınırı {#http-baslik}

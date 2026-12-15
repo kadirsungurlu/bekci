@@ -174,6 +174,11 @@ var checkEN = map[string]string{
 	"Belirtilen sürede push sinyali gelmedi": "No push signal received within the expected time",
 	"Push alındı":                            "Push received",
 	"Push: hata bildirildi":                  "Push: failure reported",
+	"Push alındı, çalışma süresi %d sn":      "Push received, run time %d s",
+	"Çıkış kodu %d":                          "Exit code %d",
+	"%s (çıkış kodu %d)":                     "%s (exit code %d)",
+	"İş bitmedi: başlangıçtan sonra %d sn içinde bitti sinyali gelmedi": "Job did not finish: no completion signal within %d s of start",
+	"En uzun çalışma süresi 0-86400 saniye arasında olmalı":             "Maximum run time must be between 0 and 86400 seconds",
 
 	// ---------------------------------------------------------------------
 	// Redis
