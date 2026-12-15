@@ -49,12 +49,12 @@ Click **Create account** and you're taken straight into the panel. This screen a
 
 ### Monitor types {#monitor-types}
 
-The **Monitor type** picker offers 18 types in four groups:
+The **Monitor type** picker offers 22 types in four groups:
 
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S) | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, Ping, DNS, TLS certificate, SMTP, WebSocket, gRPC, MQTT, SNMP | Servers, ports, domains, mail servers and network devices |
+| Network and protocols | TCP Port, Ping, DNS, TLS certificate, SMTP, RBL blacklist, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, SNMP | Servers, ports, domains, mail servers, time servers, file transfer and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Group | Container health; cron jobs sending regular signals; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -65,6 +65,43 @@ curl -fsS "https://⟦bekci.example.com⟧/api/push/⟦TOKEN⟧?status=up&msg=ok
 ```
 
 Send `status=down` to report a failure. If your job is sometimes late (e.g. a 30-minute backup that occasionally takes 40), use the **Grace period (sec)** field in the form to allow extra time on top of the expected interval; the monitor only goes down once interval + grace period have passed. If the address leaked, the **Regenerate URL** button in the monitor form creates a new one; the old address stops working immediately.
+
+**Jobs that run at set times (cron).** For jobs such as a backup that runs every night at 02:00, choose **Cron (at set times)** under **Schedule** and enter a **Cron expression** (five fields: minute hour day-of-month month day-of-week; e.g. `0 2 * * *`). If **Time zone** is empty, `Europe/Istanbul` is used. The form shows the next expected times. After each signal, once the next cron time plus the grace period has passed, the monitor reports “no signal”; if a run is missed it stays down until the next scheduled time.
+
+#### HTTP response headers and time limit {#http-headers}
+
+In an HTTP(S) monitor, **Advanced settings → Response headers and time** lets you define up to 10 header conditions: header name, condition (**Exists**, **Equals**, **Contains**, **Regex**) and expected value. Every condition must hold; if a header is missing or does not match, the monitor is down. Example: **Regex** `max-age=\d{7,}` on `Strict-Transport-Security` makes sure your HSTS lifetime has not been shortened.
+
+If **Response time limit (ms)** is set, a response slower than this marks the monitor **down** (0 = no limit). This is separate from the **Response-time threshold** (slow response), which only warns and keeps the status “Up”.
+
+> [!NOTE]
+> Both fields require up-to-date probe agents; an older agent ignores them.
+
+#### IP version {#ip-version}
+
+HTTP(S), TCP Port, Ping and TLS certificate monitors have an **IP version** field: **Automatic**, **IPv4** or **IPv6**. With IPv4 or IPv6 the name is resolved only to that version and the connection uses it. To watch both paths of a dual-stack server separately, add two monitors for the same target, one IPv4 and one IPv6; you then also hear about it when only the IPv6 path breaks.
+
+#### RBL blacklist {#rbl}
+
+Watches whether your mail server's IP address is listed on DNS blacklists (DNSBL). Enter an IP in **IP address or domain** to check that address, or a domain to check the IPv4 addresses of its A record and MX servers. If **Blacklists** is empty, 16 common lists are used (Spamhaus, SpamCop, Barracuda, UCEPROTECT 1, etc.); you can supply your own, one per line. If the address appears on any list, the monitor goes down and the message names the list.
+
+> [!WARNING]
+> Spamhaus does not answer queries from public resolvers such as 1.1.1.1 or 8.8.8.8; the result is then “could not be queried”, never a false clean. Leave **DNS resolver** empty (the server's own resolver) or enter your own. Because list operators block frequent queries, the check interval is at least 1 hour.
+
+#### NTP time server {#ntp}
+
+Sends an SNTP request to the NTP server (UDP 123) and measures the clock offset and stratum in the reply. **Clock offset limit (ms)** defaults to 500; above it the monitor is down. If **Stratum limit** is set (1-15), a higher stratum also marks it down; 0 does not check. A server that refuses the request (KoD) or whose own clock is not synchronised is down as well.
+
+> [!NOTE]
+> The offset is measured against the clock of the machine running the monitor. If the Bekci server or probe clock has drifted, even a good NTP server will look out of range; check synchronisation on that machine with `timedatectl` first.
+
+#### SFTP and FTP / FTPS {#sftp-ftp}
+
+**SFTP** connects over SSH, signs in with a password or a **Private key** (OpenSSH or PKCS#8, with **Key passphrase** if needed) and opens the SFTP subsystem. If **Path to check** is set, that file or directory must exist; handy for making sure the nightly backup file was created. If **Host key (SHA256)** is set, the server key must match this fingerprint; leave it empty and the first check's message shows the fingerprint for you to copy. If the key changes, the monitor goes down.
+
+**FTP / FTPS** connects to the FTP server and signs in. **Security** can be **None (plain FTP)**, **Explicit TLS (AUTH TLS)** or **Implicit TLS (FTPS)**; implicit TLS usually runs on port 990. With an empty username, anonymous login is tried. If **Path to check** is set, it is checked on the control connection only (MLST, then SIZE, then CWD); no data connection is opened, so passive mode and extra firewall ports are not needed.
+
+Passwords and private keys are kept hidden in the form after saving.
 
 ## 3. Add a notification channel {#notifications}
 

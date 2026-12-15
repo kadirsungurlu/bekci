@@ -46,12 +46,12 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 
 ### Monitör tipleri {#monitor-tipleri}
 
-**Monitör tipi** seçicisinde 18 tip dört grupta toplanır:
+**Monitör tipi** seçicisinde 22 tip dört grupta toplanır:
 
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S) | Web siteleri ve API'ler; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, Ping, DNS, TLS sertifikası, SMTP, WebSocket, gRPC, MQTT, SNMP | Sunucular, portlar, alan adları, posta sunucuları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, Ping, DNS, TLS sertifikası, SMTP, RBL kara liste, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, dosya aktarımı ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -62,6 +62,43 @@ curl -fsS "https://⟦bekci.ornek.com⟧/api/push/⟦TOKEN⟧?status=up&msg=tama
 ```
 
 Hata bildirmek için `status=down` gönderin. İşiniz bazen gecikiyorsa (ör. 30 dakikalık yedek bazen 40 dakika sürüyorsa) formdaki **Tolerans (sn)** alanıyla beklenen aralığın üstüne ek süre tanıyın; monitör ancak aralık + tolerans dolunca çalışmıyor sayılır. Adres sızdıysa monitör formundaki **Adresi yenile** düğmesi yeni bir adres üretir; eski adres hemen geçersiz olur.
+
+**Belirli saatlerde çalışan işler (cron).** Her gece 02:00'de çalışan bir yedek gibi işlerde **Zamanlama** alanından **Cron (belirli saatlerde)** seçin ve **Cron ifadesi** yazın (beş alan: dakika saat ayın-günü ay haftanın-günü; ör. `0 2 * * *`). **Saat dilimi** boşsa `Europe/Istanbul` kullanılır. Form sonraki beklenen zamanları gösterir. Her sinyalden sonra sıradaki cron zamanı + tolerans geçince monitör “sinyal gelmedi” der; bir çalıştırma kaçarsa bir sonraki zamana kadar çalışmıyor kalır.
+
+#### HTTP yanıt başlıkları ve süre sınırı {#http-baslik}
+
+HTTP(S) monitöründe **Gelişmiş ayarlar → Yanıt başlıkları ve süre** bölümünde en çok 10 başlık koşulu tanımlayabilirsiniz: başlık adı, koşul (**Var**, **Eşittir**, **İçerir**, **Düzenli ifade**) ve beklenen değer. Her koşul sağlanmalıdır; başlık yoksa ya da uymazsa monitör çalışmıyor sayılır. Örnek: `Strict-Transport-Security` için **Düzenli ifade** `max-age=\d{7,}` ile HSTS süresinin kısalmadığını izlersiniz.
+
+**Yanıt süresi sınırı (ms)** doluysa yanıt bu süreden geç geldiğinde monitör **çalışmıyor** olur (0 = sınır yok). Bu, durumu “Çalışıyor” bırakıp yalnız uyarı veren **Yanıt süresi eşiği**nden (yavaş yanıt) ayrıdır.
+
+> [!NOTE]
+> Bu iki alan kontrol noktası ajanlarının da güncel sürümde olmasını ister; eski sürümdeki ajan yeni alanları yok sayar.
+
+#### IP sürümü {#ip-surumu}
+
+HTTP(S), TCP Port, Ping ve TLS sertifikası monitörlerinde **IP sürümü** alanı **Otomatik**, **IPv4** ya da **IPv6** olabilir. IPv4 ya da IPv6 seçilirse ad yalnız o sürüme çözülür ve bağlantı onunla kurulur. Çift yığınlı bir sunucuda iki yolu ayrı izlemek için aynı hedefe biri IPv4, biri IPv6 iki monitör ekleyin; böylece yalnız IPv6 yolu bozulduğunda da haberiniz olur.
+
+#### RBL kara liste {#rbl}
+
+Posta sunucunuzun IP adresinin DNS kara listelerine (DNSBL) girip girmediğini izler. **IP adresi ya da alan adı** alanına IP yazarsanız o adres, alan adı yazarsanız alan adının A kaydı ve MX sunucularının IPv4 adresleri denetlenir. **Kara listeler** boşsa 16 yaygın liste kullanılır (Spamhaus, SpamCop, Barracuda, UCEPROTECT 1 vb.); kendi listenizi her satıra bir tane yazarak verebilirsiniz. Herhangi bir listede görünürse monitör çalışmıyor olur ve ileti hangi listede olduğunu söyler.
+
+> [!WARNING]
+> Spamhaus, 1.1.1.1 ya da 8.8.8.8 gibi açık çözücülerden gelen sorguları yanıtlamaz; bu durumda sonuç “sorgulanamadı” olur, yanlışlıkla temiz sayılmaz. **DNS çözücü** alanını boş bırakın (sunucunun kendi çözücüsü) ya da kendi çözücünüzü yazın. Liste işletmecileri sık sorguyu engellediği için kontrol aralığı en az 1 saattir.
+
+#### NTP saat sunucusu {#ntp}
+
+NTP sunucusuna (UDP 123) SNTP isteği gönderir, yanıttaki saatin farkını ve stratum değerini ölçer. **Saat farkı sınırı (ms)** varsayılan 500'dür; aşılırsa monitör çalışmıyor olur. **Stratum sınırı** doluysa (1-15) stratum bundan büyükken de çalışmıyor sayılır; 0 denetlemez. Sunucu isteği reddederse (KoD) ya da kendi saati eşitlenmemişse de çalışmıyor sayılır.
+
+> [!NOTE]
+> Fark, monitörü çalıştıran makinenin saatine göre ölçülür. Bekci'nin ya da kontrol noktasının kendi saati kaymışsa iyi bir NTP sunucusu da sınırı aşmış görünür; önce o makinede `timedatectl` ile eşitlemeyi denetleyin.
+
+#### SFTP ve FTP / FTPS {#sftp-ftp}
+
+**SFTP** sunucuya SSH ile bağlanır, parola ya da **Özel anahtar** (OpenSSH ya da PKCS#8, gerekirse **Anahtar parolası**) ile giriş yapıp SFTP alt sistemini açar. **Denetlenecek yol** doluysa o dosya ya da klasör var olmalıdır; gecelik yedek dosyasının oluştuğunu izlemek için kullanışlıdır. **Sunucu anahtarı (SHA256)** doluysa sunucunun anahtarı bu parmak izine eşit olmalıdır; boş bırakırsanız ilk kontrolün iletisinde parmak izi görünür, oradan kopyalayıp yapıştırın. Anahtar değişirse monitör çalışmıyor olur.
+
+**FTP / FTPS** FTP sunucusuna bağlanıp giriş yapar. **Güvenlik** alanı **Yok (düz FTP)**, **Açık TLS (AUTH TLS)** ya da **Örtük TLS (FTPS)** olabilir; örtük TLS genelde 990 portundadır. Kullanıcı adı boşsa anonim giriş denenir. **Denetlenecek yol** doluysa varlığına yalnız denetim kanalında (MLST, yoksa SIZE, yoksa CWD) bakılır; veri bağlantısı açılmaz, bu yüzden pasif kipe ve güvenlik duvarında ek porta gerek yoktur.
+
+Parola ve özel anahtar kaydedildikten sonra formda gizli tutulur.
 
 ## 3. Bildirim kanalı ekleyin {#bildirim}
 
