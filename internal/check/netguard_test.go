@@ -39,6 +39,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"ntp":       {"host": ip},
 		"sftp":      {"host": ip, "username": "a", "password": "p"},
 		"ftp":       {"host": ip},
+		"rabbitmq":  {"url": "http://" + ip + ":15672", "username": "u"},
 	}
 	for name, cfg := range cases {
 		t.Run(name, func(t *testing.T) {

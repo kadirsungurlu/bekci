@@ -30,6 +30,7 @@ var monitorSecrets = map[string][]string{
 	"snmp":      {"community", "auth_password", "priv_password"},
 	"sftp":      {"password", "private_key", "passphrase"},
 	"ftp":       {"password"},
+	"rabbitmq":  {"password"},
 	"grpc":      {"metadata"}, // genelde yetkilendirme başlığı taşır
 	"websocket": {"headers"},  // genelde yetkilendirme başlığı taşır
 }
@@ -71,6 +72,7 @@ var monitorSecretBound = map[string][]string{
 	"websocket": {"send", "keyword", "ignore_tls"},
 	"sftp":      {"username", "host_key"},
 	"ftp":       {"username", "security", "ignore_tls"},
+	"rabbitmq":  {"username", "vhost", "queue", "ignore_tls"},
 }
 
 func mergeMonitorSecrets(typ string, newCfg, oldCfg json.RawMessage) (json.RawMessage, error) {

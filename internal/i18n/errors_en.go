@@ -619,4 +619,9 @@ var errorsEN = map[string]string{
 	"Monitör kendisine bağlı olamaz":                                                                           "A monitor can't depend on itself",
 	"Seçilen üst monitör bulunamadı":                                                                           "The selected parent monitor was not found",
 	"Üst monitör seçimi döngü oluşturuyor":                                                                     "The parent monitor selection creates a loop",
+	"Yönetim adresi gerekli":                                                                                   "Management URL is required",
+	"Yönetim adresi http:// ya da https:// ile başlamalı":                                                      "Management URL must start with http:// or https://",
+	"Yönetim adresi sorgu, parça ya da kullanıcı bilgisi içermemeli":                                           "Management URL must not contain a query, fragment or user info",
+	"Mesaj ve tüketici sınırları negatif olamaz":                                                               "Message and consumer limits cannot be negative",
+	"Kuyruk ve sanal sunucu adı en çok 255 karakter olabilir":                                                  "Queue and virtual host names can be at most 255 characters",
 }

@@ -284,4 +284,16 @@ var checkEN = map[string]string{
 	"HOST_ROOT verilmemiş, diskler okunamıyor":                                                                               "HOST_ROOT is not set, disks cannot be read",
 	"cpu süreleri boş":      "cpu times are empty",
 	"Docker API yanıtı: %d": "Docker API response: %d",
+	// RabbitMQ
+	"RabbitMQ alarmı etkin: %s":                                   "RabbitMQ alarm in effect: %s",
+	"Beklenmeyen HTTP yanıtı: %d":                                 "Unexpected HTTP response: %d",
+	"RabbitMQ %s, alarm yok, toplam %d mesaj":                     "RabbitMQ %s, no alarms, %d messages in total",
+	"Kuyruk bulunamadı: %s":                                       "Queue not found: %s",
+	"Kuyruk durumu: %s":                                           "Queue state: %s",
+	"Kuyrukta %d mesaj, sınır %d (%d tüketici)":                   "Queue has %d messages, limit %d (%d consumers)",
+	"Kuyrukta %d tüketici, en az %d gerekli (%d mesaj)":           "Queue has %d consumers, at least %d required (%d messages)",
+	"Kuyrukta %d mesaj, %d tüketici":                              "Queue has %d messages, %d consumers",
+	"Yanıt RabbitMQ yönetim API'si gibi görünmüyor":               "Response does not look like the RabbitMQ management API",
+	"Kimlik doğrulama başarısız (kullanıcı adı ya da parola)":     "Authentication failed (username or password)",
+	"Kullanıcının yetkisi yok (en az monitoring etiketi gerekli)": "User is not authorized (at least the monitoring tag is required)",
 }
