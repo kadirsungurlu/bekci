@@ -335,6 +335,16 @@ export default {
     errPage: 'Bir durum sayfası seçin.',
     added: '“{name}”, “{page}” sayfasına eklendi',
   },
+  embed: {
+    title: "Sitene ekle",
+    help: "Sayfanın genel durumunu başka bir sitede gösterin. Kod yalnız sayfa adresini içerir; kendi sitenizin içerik güvenlik ilkesinde (CSP) bu panelin adresine script-src (rozet için img-src) izni yeterlidir.",
+    unavailable: "Gömülü özet ve rozet yalnız yayında olan ve şifresiz sayfalarda çalışır; bu sayfa için şu an 404 döner.",
+    previewAlt: "Durum rozeti önizlemesi",
+    widget: "Durum kutusu (betik)",
+    widgetHelp: "Betiğin bulunduğu yere yerleşir. data-target=\"#kimlik\" ile başka bir öğeye, data-theme=\"light\" ya da \"dark\" ile sabit temaya alınır (varsayılan sistem teması).",
+    badgeHtml: "Rozet (HTML)",
+    altText: "Hizmet durumu",
+  },
   badge: {
     intro:
       'Rozet yalnızca monitör yayında ve şifresiz bir durum sayfasındaysa herkese açıktır; aksi halde yalnızca oturum açmış kullanıcılar ve API anahtarları görebilir. Rozetler 60 saniye önbelleğe alınır. Monitörün adı rozette gösterilmez.',

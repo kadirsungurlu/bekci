@@ -582,6 +582,10 @@
   });
 
   const publicUrl = $derived(page ? `${location.origin}/durum/${page.slug}` : '');
+  const embedWidget = $derived(`<script src="${publicUrl}/widget.js" async></scr` + `ipt>`);
+  const embedBadge = $derived(`${publicUrl}/rozet.svg`);
+  const embedHtml = $derived(`<a href="${publicUrl}"><img src="${embedBadge}" alt="${t('pages.embed.altText')}"></a>`);
+  const embedMd = $derived(`[![${t('pages.embed.altText')}](${embedBadge})](${publicUrl})`);
   const host = location.host;
 
 </script>
@@ -1119,6 +1123,33 @@
       </div>
     </section>
 
+    {#if page}
+      <section class="card stack" aria-labelledby="sp-embed-h">
+        <div>
+          <h2 class="card-title" id="sp-embed-h">{t('pages.embed.title')}</h2>
+          <p class="help">{t('pages.embed.help')}</p>
+        </div>
+        {#if !page.published || page.has_password}
+          <p class="help warn">{t('pages.embed.unavailable')}</p>
+        {:else}
+          <img class="embed-prev" src={embedBadge} alt={t('pages.embed.previewAlt')} />
+        {/if}
+        <div class="field">
+          <span class="label">{t('pages.embed.widget')}</span>
+          <div class="copybox"><code>{embedWidget}</code><CopyButton text={embedWidget} /></div>
+          <span class="help">{t('pages.embed.widgetHelp')}</span>
+        </div>
+        <div class="field">
+          <span class="label">{t('pages.embed.badgeHtml')}</span>
+          <div class="copybox"><code>{embedHtml}</code><CopyButton text={embedHtml} /></div>
+        </div>
+        <div class="field">
+          <span class="label">Markdown</span>
+          <div class="copybox"><code>{embedMd}</code><CopyButton text={embedMd} /></div>
+        </div>
+      </section>
+    {/if}
+
     {#if error}
       <div class="alert error" role="alert" id="sp-error" bind:this={errorEl}>{error}</div>
     {/if}
@@ -1435,6 +1466,13 @@
   }
   .sp {
     margin-bottom: 12px;
+  }
+  .embed-prev {
+    align-self: flex-start;
+    height: 20px;
+  }
+  .help.warn {
+    color: var(--warn, var(--muted));
   }
   textarea.code {
     font-family: var(--mono, ui-monospace, monospace);

@@ -337,6 +337,16 @@ export default {
     errPage: 'Select a status page.',
     added: '“{name}” added to “{page}”',
   },
+  embed: {
+    title: "Add to your site",
+    help: "Show the page's overall status on another site. The code only contains the page address; your site's content security policy (CSP) only needs script-src (img-src for the badge) for this panel's address.",
+    unavailable: "The embedded summary and badge only work for published pages without a password; this page currently returns 404.",
+    previewAlt: "Status badge preview",
+    widget: "Status box (script)",
+    widgetHelp: "It is placed where the script tag is. Use data-target=\"#id\" to render into another element and data-theme=\"light\" or \"dark\" for a fixed theme (default follows the system).",
+    badgeHtml: "Badge (HTML)",
+    altText: "Service status",
+  },
   badge: {
     intro:
       'The badge is public only if the monitor is on a published status page without a password; otherwise only signed-in users and API keys can see it. Badges are cached for 60 seconds. The monitor name isn’t shown on the badge.',
