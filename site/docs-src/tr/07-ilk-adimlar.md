@@ -46,12 +46,12 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 
 ### Monitör tipleri {#monitor-tipleri}
 
-**Monitör tipi** seçicisinde 25 tip dört grupta toplanır:
+**Monitör tipi** seçicisinde 26 tip dört grupta toplanır:
 
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S) | Web siteleri ve API'ler; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, RBL kara liste, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, SIP (OPTIONS), SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, RBL kara liste, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -127,6 +127,24 @@ rabbitmqctl set_permissions -p / bekci '' '' ''
 ```
 
 `monitoring` etiketi alarm ve genel bakış uçlarını açar; boş izinler kuyruğa mesaj yazmayı ve okumayı engeller. Kullanıcı adı ya da parola yanlışsa ileti bunu ayrıca belirtir.
+
+#### Kafka {#kafka}
+
+Dış kütüphane kullanmadan Kafka tel protokolüyle **Broker adresleri** listesindeki ilk erişilen broker'a bağlanır (virgülle ayrılmış `host:port`, en çok 10; port yazılmazsa 9092) ve küme bilgisini alır. İletide broker sayısı ve denetleyici görünür. Kafka 2.x/3.x/4.x (KRaft dahil) ve Redpanda ile uyumludur.
+
+**Konu (topic)** doluysa konunun var olduğuna ve her bölümün bir lideri olduğuna bakılır: konu yoksa ya da lidersiz bölüm varsa monitör çalışmıyor olur. Eşlemesi eksik (ISR kopya sayısının altında) bölümler yalnız iletide belirtilir, monitörü düşürmez.
+
+**TLS kullan** SSL dinleyicisine bağlanır. **Kimlik doğrulama** için SASL/PLAIN, SCRAM-SHA-256 ve SCRAM-SHA-512 seçilebilir; PLAIN parolayı açık gönderdiği için TLS ile birlikte kullanın. SCRAM'da broker'ın imzası da doğrulanır. Yalnız küme bilgisini okuyabilen bir kullanıcı yeterlidir:
+
+```bash
+kafka-configs.sh --bootstrap-server kafka1:9092 --alter \
+  --add-config 'SCRAM-SHA-512=[password=guclu-bir-parola]' \
+  --entity-type users --entity-name bekci
+kafka-acls.sh --bootstrap-server kafka1:9092 --add \
+  --allow-principal User:bekci --operation Describe --topic olaylar
+```
+
+Broker seçilen yöntemi desteklemiyorsa ileti desteklenen yöntemleri listeler; kullanıcı adı ya da parola yanlışsa bunu ayrıca belirtir.
 
 ### Monitör bağımlılığı {#bagimlilik}
 

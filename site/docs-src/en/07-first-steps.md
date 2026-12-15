@@ -49,12 +49,12 @@ Click **Create account** and you're taken straight into the panel. This screen a
 
 ### Monitor types {#monitor-types}
 
-The **Monitor type** picker offers 25 types in four groups:
+The **Monitor type** picker offers 26 types in four groups:
 
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S) | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, RBL blacklist, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, SIP (OPTIONS), SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, RBL blacklist, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Group | Container health; cron jobs sending regular signals; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -130,6 +130,24 @@ rabbitmqctl set_permissions -p / bekci '' '' ''
 ```
 
 The `monitoring` tag opens the alarm and overview endpoints; empty permissions prevent publishing to or consuming from queues. A wrong username or password is reported separately in the message.
+
+#### Kafka {#kafka}
+
+Connects with the Kafka wire protocol, without an external library, to the first reachable broker in **Broker addresses** (comma separated `host:port`, at most 10; port 9092 if omitted) and reads the cluster metadata. The message shows the broker count and the controller. Works with Kafka 2.x/3.x/4.x (including KRaft) and Redpanda.
+
+If **Topic** is set, it checks that the topic exists and every partition has a leader: a missing topic or a partition without a leader marks the monitor down. Under-replicated partitions (ISR below the replica count) only show in the message and do not mark the monitor down.
+
+**Use TLS** connects to an SSL listener. For **Authentication** you can choose SASL/PLAIN, SCRAM-SHA-256 or SCRAM-SHA-512; PLAIN sends the password in clear text, so use it together with TLS. With SCRAM the broker's signature is verified as well. A user that can only read cluster metadata is enough:
+
+```bash
+kafka-configs.sh --bootstrap-server kafka1:9092 --alter \
+  --add-config 'SCRAM-SHA-512=[password=a-strong-password]' \
+  --entity-type users --entity-name bekci
+kafka-acls.sh --bootstrap-server kafka1:9092 --add \
+  --allow-principal User:bekci --operation Describe --topic events
+```
+
+If the broker does not support the chosen mechanism, the message lists the supported ones; a wrong username or password is reported separately.
 
 ### Monitor dependency {#dependency}
 
