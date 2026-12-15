@@ -994,6 +994,75 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: 'kafka',
+    label: 'Kafka',
+    badge: 'KAFKA',
+    get desc() {
+      return t('monitorTypes.types.kafka.desc');
+    },
+    get about() {
+      return t('monitorTypes.types.kafka.about');
+    },
+    icon: 'layers',
+    category: 'network',
+    keywords: 'kafka redpanda broker topic konu partition bolum stream',
+    fields: [
+      {
+        key: 'brokers',
+        get label() {
+          return t('monitorTypes.f.kafka.brokers');
+        },
+        kind: 'text',
+        placeholder: 'kafka1.example.com:9092, kafka2.example.com:9092',
+        required: true,
+        mono: true,
+        suggestName: true,
+        get help() {
+          return t('monitorTypes.f.kafka.brokersHelp');
+        },
+      },
+      {
+        key: 'topic',
+        get label() {
+          return t('monitorTypes.f.kafka.topic');
+        },
+        kind: 'text',
+        optional: true,
+        mono: true,
+        get help() {
+          return t('monitorTypes.f.kafka.topicHelp');
+        },
+      },
+      {
+        key: 'tls',
+        get label() {
+          return t('monitorTypes.f.kafka.tls');
+        },
+        kind: 'bool',
+      },
+      ignoreTls({ showIf: (v) => !!v.tls && String(v.tls) !== 'false' }),
+      {
+        key: 'sasl',
+        get label() {
+          return t('monitorTypes.f.kafka.sasl');
+        },
+        kind: 'select',
+        def: '',
+        options: [
+          {
+            v: '',
+            get l() {
+              return t('monitorTypes.f.kafka.saslNone');
+            },
+          },
+          { v: 'plain', l: 'SASL/PLAIN' },
+        ],
+      },
+      username({ required: true, showIf: (v) => v.sasl === 'plain' }),
+      { ...password(), showIf: (v) => v.sasl === 'plain' },
+    ],
+  },
+  {
     key: 'mqtt',
     label: 'MQTT',
     badge: 'MQTT',

@@ -302,4 +302,18 @@ var checkEN = map[string]string{
 	"Yanıt RabbitMQ yönetim API'si gibi görünmüyor":               "Response does not look like the RabbitMQ management API",
 	"Kimlik doğrulama başarısız (kullanıcı adı ya da parola)":     "Authentication failed (username or password)",
 	"Kullanıcının yetkisi yok (en az monitoring etiketi gerekli)": "User is not authorized (at least the monitoring tag is required)",
+	// Kafka
+	"En az bir broker adresi gerekli":                        "At least one broker address is required",
+	"Yanıt Kafka protokolüne uymuyor":                        "The response does not match the Kafka protocol",
+	"Kafka kümesi: %d broker, denetleyici %d":                "Kafka cluster: %d brokers, controller %d",
+	"Konu bulunamadı: %s":                                    "Topic not found: %s",
+	"Konuya erişim yetkisi yok: %s":                          "Not authorized to access topic: %s",
+	"Konu hatası: %s (kod %d)":                               "Topic error: %s (code %d)",
+	"%d/%d bölümün lideri yok (%s)":                          "%d/%d partitions have no leader (%s)",
+	"%d bölüm, %d bölümde eksik eşleme (%d broker)":          "%d partitions, %d under-replicated (%d brokers)",
+	"%d bölüm, hepsinin lideri var (%d broker)":              "%d partitions, all have a leader (%d brokers)",
+	"ApiVersions hata kodu %d":                               "ApiVersions error code %d",
+	"Broker SASL kimlik doğrulamasını desteklemiyor":         "The broker does not support SASL authentication",
+	"Broker PLAIN yöntemini kabul etmiyor (desteklenen: %s)": "The broker does not accept the PLAIN mechanism (supported: %s)",
+	"Broker'ın Metadata sürümü desteklenmiyor":               "The broker's Metadata version is not supported",
 }

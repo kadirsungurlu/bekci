@@ -61,6 +61,10 @@ export default {
       desc: 'grpc.health.v1 ile gRPC servisinin durumunu sorar',
       about: 'grpc.health.v1 servisi üzerinden gRPC sunucusunun durumunu kontrol eder.',
     },
+    kafka: {
+      desc: 'Kafka kümesine bağlanıp broker ve konu bölümlerine bakar',
+      about: 'Önyükleme listesindeki ilk erişilen broker\'a Kafka protokolüyle bağlanır ve küme bilgisini alır. Konu verilirse konunun var olduğuna ve her bölümün bir lideri olduğuna bakar; lidersiz bölüm çalışmıyor sayılır, eksik eşleme (ISR) yalnız iletide görünür. TLS ve SASL/PLAIN desteklenir.',
+    },
     rabbitmq: {
       label: 'RabbitMQ',
       desc: 'RabbitMQ yönetim API\'sinden alarm ve kuyruk durumuna bakar',
@@ -215,6 +219,15 @@ export default {
       service: 'Servis adı',
       serviceHelp: 'Boşsa sunucunun genel durumu sorulur.',
       metadata: 'Metadata başlıkları',
+    },
+    kafka: {
+      brokers: 'Broker adresleri',
+      brokersHelp: 'host:port, virgülle ayrılmış (en çok 10). Port yazılmazsa 9092.',
+      topic: 'Konu (topic)',
+      topicHelp: 'Boşsa yalnız kümeye bağlanılır.',
+      tls: 'TLS kullan',
+      sasl: 'Kimlik doğrulama',
+      saslNone: 'Yok',
     },
     rabbitmq: {
       url: 'Yönetim adresi',

@@ -62,6 +62,10 @@ export default {
       desc: 'Asks a gRPC service for its status via grpc.health.v1',
       about: 'Checks the status of a gRPC server through the grpc.health.v1 service.',
     },
+    kafka: {
+      desc: 'Connects to a Kafka cluster and checks brokers and topic partitions',
+      about: 'Connects with the Kafka protocol to the first reachable broker in the bootstrap list and reads the cluster metadata. If a topic is given, it checks that the topic exists and every partition has a leader; a partition without a leader marks the monitor down, under-replication (ISR) only shows in the message. TLS and SASL/PLAIN are supported.',
+    },
     rabbitmq: {
       label: 'RabbitMQ',
       desc: 'Checks alarms and queue state through the RabbitMQ management API',
@@ -212,6 +216,15 @@ export default {
       service: 'Service name',
       serviceHelp: 'If empty, the server’s overall health is queried.',
       metadata: 'Metadata headers',
+    },
+    kafka: {
+      brokers: 'Broker addresses',
+      brokersHelp: 'host:port, comma separated (at most 10). Port 9092 if omitted.',
+      topic: 'Topic',
+      topicHelp: 'If empty, only the cluster connection is checked.',
+      tls: 'Use TLS',
+      sasl: 'Authentication',
+      saslNone: 'None',
     },
     rabbitmq: {
       url: 'Management URL',

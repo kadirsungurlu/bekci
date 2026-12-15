@@ -627,4 +627,9 @@ var errorsEN = map[string]string{
 	"Yönetim adresi sorgu, parça ya da kullanıcı bilgisi içermemeli":                                           "Management URL must not contain a query, fragment or user info",
 	"Mesaj ve tüketici sınırları negatif olamaz":                                                               "Message and consumer limits cannot be negative",
 	"Kuyruk ve sanal sunucu adı en çok 255 karakter olabilir":                                                  "Queue and virtual host names can be at most 255 characters",
+	"En az bir broker adresi gerekli":                                                                          "At least one broker address is required",
+	"En çok 10 broker adresi verilebilir":                                                                      "At most 10 broker addresses can be given",
+	"Broker adresi host:port biçiminde olmalı: %s":                                                             "Broker address must be in host:port form: %s",
+	"Konu adı en çok 249 karakter olabilir":                                                                    "Topic name can be at most 249 characters",
+	"Desteklenmeyen SASL yöntemi: %s":                                                                          "Unsupported SASL mechanism: %s",
 }
