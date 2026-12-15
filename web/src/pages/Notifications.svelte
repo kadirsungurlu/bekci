@@ -5,6 +5,7 @@
   import { toast } from '../lib/ui.svelte';
   import { collator } from '../lib/format';
   import { NOTIFY_LABELS, NOTIFY_STYLE } from '../lib/notifyTypes';
+  import '../lib/notifyExt';
   import { t } from '../lib/i18n';
   import NotificationForm from '../components/NotificationForm.svelte';
   import Icon from '../components/Icon.svelte';

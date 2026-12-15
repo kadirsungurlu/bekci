@@ -22,6 +22,7 @@
     webhookExample,
     type Field,
   } from '../lib/notifyTypes';
+  import '../lib/notifyExt';
   import { LOCALES, t, tParts, type Locale } from '../lib/i18n';
   import Modal from './Modal.svelte';
   import Icon from './Icon.svelte';
@@ -66,7 +67,7 @@
   let isDefault = $state(orig?.is_default ?? true);
   let fallback = $state(orig?.fallback ?? false);
   // webpush ve ios panelin kendi anahtarlarıyla gönderilir; ajan bunları kullanamaz.
-  const fallbackOk = $derived(type !== 'webpush' && type !== 'ios');
+  const fallbackOk = $derived(type !== 'webpush' && type !== 'ios' && !NOTIFY_SCHEMAS[type]?.noFallback);
   let active = $state(orig?.active ?? true);
   let applyExisting = $state(false);
   // Etiket kuralları: bu etiketi taşıyan monitörlere açık bağlantıya ek olarak gönderir.
@@ -138,6 +139,13 @@
   let testResult = $state<{ ok: boolean; msg: string } | null>(null);
 
   const schema = $derived(NOTIFY_SCHEMAS[type]);
+  const shown = (f: Field) => !f.show || f.show(values);
+  // Ek türler (Pro) lisansla görünür; kayıtlı kanalın kendi türü hep seçilebilir kalır.
+  const pickable = (nt: NotificationType) => nt === orig?.type || (NOTIFY_SCHEMAS[nt]?.available?.() ?? true);
+  $effect(() => {
+    const l = schema.load;
+    if (l) untrack(() => void l());
+  });
 
   function changeType(nt: NotificationType) {
     type = nt;
@@ -157,7 +165,7 @@
   function buildConfig(): Record<string, unknown> {
     const cfg: Record<string, unknown> = {};
     for (const f of schema.fields) {
-      const raw = values[f.key] ?? '';
+      const raw = shown(f) ? (values[f.key] ?? '') : f.def !== undefined ? String(f.def) : '';
       if (f.kind === 'bool') {
         cfg[f.key] = raw === 'true';
       } else if (f.numeric) {
@@ -185,6 +193,7 @@
   function validate(): string {
     if (!name.trim()) return t('notifications.form.nameRequired');
     for (const f of schema.fields) {
+      if (!shown(f)) continue;
       const v = (values[f.key] ?? '').trim();
       if (f.required && !v) return t('notifyTypes.errors.required', { field: f.label });
       if (v && f.kind === 'url' && !/^https?:\/\/\S+$/i.test(v)) return t('notifyTypes.errors.url', { field: f.label });
@@ -342,7 +351,7 @@
         <select id="nt" class="input" value={type} onchange={(e) => changeType(e.currentTarget.value as NotificationType)}>
           {#each NOTIFY_GROUPS as g (g.id)}
             <optgroup label={t(`notifyTypes.groups.${g.id}`)}>
-              {#each g.types as nt (nt)}<option value={nt}>{NOTIFY_LABELS[nt]}</option>{/each}
+              {#each g.types.filter(pickable) as nt (nt)}<option value={nt}>{NOTIFY_LABELS[nt]}</option>{/each}
             </optgroup>
           {/each}
         </select>
@@ -356,7 +365,7 @@
     {#if schema.help}<div class="alert info small">{schema.help}</div>{/if}
 
     <div class="grid-2">
-      {#each schema.fields as f (type + f.key)}
+      {#each schema.fields.filter(shown) as f (type + f.key)}
         {#if f.kind === 'bool'}
           <label class="check wide">
             <input
@@ -571,11 +580,13 @@
     {#if orig}
       <button type="button" class="btn danger" onclick={remove}><Icon name="trash" size={15} /> {t('common.delete')}</button>
     {/if}
+    {#if !schema.noTest}
     <button type="button" class="btn" onclick={test} disabled={testing}>
       {#if testing}<span class="spinner"></span>{:else}<Icon name="send" size={15} />{/if}
       {t('notifications.form.test')}
     </button>
-    {#if orig}
+    {/if}
+    {#if orig && !schema.noTest}
       <button type="button" class="btn" onclick={samples} disabled={sampling} title={t('notifications.form.samplesHelp')}>
         {#if sampling}<span class="spinner"></span>{:else}<Icon name="bell" size={15} />{/if}
         {t('notifications.form.samples')}

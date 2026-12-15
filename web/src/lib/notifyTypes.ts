@@ -108,11 +108,21 @@ export interface Field {
   /** Doluysa uyması gereken biçim ve uymazsa gösterilecek mesaj. */
   pattern?: RegExp;
   patternMsg?: string;
+  /** Verilirse alan yalnız true dönünce gösterilir ve gönderilir (gizliyken varsayılan gider). */
+  show?: (values: Record<string, string>) => boolean;
 }
 
 export interface NotifySchema {
   fields: Field[];
   help?: string;
+  /** Form bu türle açılınca bir kez çağrılır (ör. seçeneklerin sunucudan yüklenmesi). */
+  load?: () => Promise<void> | void;
+  /** Deneme ve örnek gönderimi yok (ör. kişiye yönlenen nöbet kanalı). */
+  noTest?: boolean;
+  /** Ajan yedek kanalı olamaz (panelin kendi gönderim yolu). */
+  noFallback?: boolean;
+  /** Tür seçicide gösterilsin mi (ör. lisans). Kayıtlı kanal düzenlenirken hep gösterilir. */
+  available?: () => boolean;
 }
 
 export const NOTIFY_SCHEMAS: Record<NotificationType, NotifySchema> = {
@@ -1255,3 +1265,19 @@ export const webhookExample = (d = t('notifyTypes.exampleDomain')) => `{
   "locations": [{ "name": "Frankfurt", "message": "Timeout" }],
   "server": { "id": 3, "name": "web-1", "metric": "cpu", "value": 94, "threshold": 90, "minutes": 10 }
 }`;
+
+/**
+ * Genişletme noktası: derlemeye eklenen modül (Pro: src/pro/ek/<ad>/kanal.svelte.ts, lib/notifyExt.ts yükler)
+ * sunucuda kayıtlı yeni bir kanal türünü forma ve listeye ekler.
+ */
+export function registerNotifyType(
+  type: string,
+  def: { label: () => string; style: { color: string; icon: IconName }; group: NotifyGroupId; schema: NotifySchema },
+): void {
+  const nt = type as NotificationType;
+  Object.defineProperty(NOTIFY_LABELS, nt, { get: def.label, enumerable: true, configurable: true });
+  NOTIFY_STYLE[nt] = def.style;
+  NOTIFY_SCHEMAS[nt] = def.schema;
+  const g = NOTIFY_GROUPS.find((x) => x.id === def.group);
+  if (g && !g.types.includes(nt)) g.types.push(nt);
+}
