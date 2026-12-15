@@ -54,6 +54,7 @@ Bu fonksiyon tablolu testle kapanır: DST (Europe/Istanbul sabit, Europe/Berlin 
 - Açık depoda (ücretsiz, kişisel ayar): `user_contacts` (id, user_id, ord, method, target, delay_min) — Pro yoksa yalnız "Hesap > Bildirim yollarım"
   olarak görünür ve kullanılmaz; ayrı migration (son+1, şu an 65).
 - `oncall_pages` (incident_id, schedule_id, user_id, step, sent_at, acked_at) — kimin hangi adımda arandığı; olay ayrıntısı ve rapor buradan.
+  UYGULAMA (11e, 2026-12-15): `notification_queue` yerine Pro `oncall_steps` (migration 1005; incident_id, notification_id, schedule_id, user_id, step, method, event, state pending|sent|failed|skipped, due_at, done_at, payload) = kişisel adım kuyruğu + arama geçmişi (oncall_pages yerine). Açık depoda kanca `notify.RegisterRouter` (kanal türü gönderimi üstlenir, sessiz saat atlanır) + `api.SendContact`. Kişisel adımı olmayana iOS + e-posta; olaysız bildirimde yalnız gecikmesiz adımlar.
 
 ## 6. API (Pro, kapı `nobet`, GET de 402 değil: nöbetçiyi görmek ücretsiz gösterge için açık olabilir -> açık soru 1)
 - `GET/POST /api/pro/nobet/cizelgeler`, `GET/PUT/DELETE /api/pro/nobet/cizelgeler/{id}` (yönetici)
