@@ -925,6 +925,12 @@ paths:
     post: { tags: [monitors], summary: Durdur (editör+), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/monitors/{id}/resume:
     post: { tags: [monitors], summary: Başlat (editör+), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" } } }
+  /api/monitors/try:
+    post:
+      tags: [monitors]
+      summary: "Kaydetmeden bir kez dene (editör+; kullanıcı başına dakikada 10, push/grup hariç)"
+      description: "Gövde POST /api/monitors ile aynı (ad isteğe bağlı) + isteğe bağlı id: kayıtlı monitör düzenleniyorsa maskeli gizli alanlar kayıttan tamamlanır. Sonuç saklanmaz, bildirim gitmez."
+      responses: { "200": { description: "{up, pending, ping_ms, message, detail (http_steps: detail.steps[] {name, code, ms, ok, vars[]})}" }, "400": { $ref: "#/components/responses/Error" }, "429": { description: Hız sınırı } }
   /api/monitors/{id}/clone:
     post: { tags: [monitors], summary: Kopyala (editör+), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "201": { description: Yeni monitör } } }
   /api/monitors/{id}/reset-stats:

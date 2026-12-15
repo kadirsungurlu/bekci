@@ -54,6 +54,7 @@ type Server struct {
 	probeAuthRL *probeAuthLimiter
 	badges      *badgeState    // rozet önbelleği ve IP hız sınırı (badges.go)
 	notifyRL    *notifyLimiter // bildirim test/örnek hız sınırı (notifications.go)
+	tryRL       *ipLimiter     // POST /api/monitors/try kullanıcı başına (monitor_try.go)
 	pushRL      *ipLimiter     // push sinyali için IP başına hız sınırı (ratelimit.go)
 	servers     *servers.Service
 	// ek Pro eklentilerinin sunucu başına durumu (eklenti.go; anahtar eklenti adı)
@@ -114,6 +115,7 @@ func New(st *store.Store, e *engine.Engine, hub *engine.Hub, n *notify.Dispatche
 		limiter: newLoginLimiter(), now: time.Now, pages: newPagesState(), live: newPublicLive(), probeRL: newProbeLimiter(), upd: &updateState{},
 		badges:            newBadgeState(),
 		notifyRL:          newNotifyLimiter(),
+		tryRL:             newIPLimiter(tryPerUser),
 		pushRL:            newIPLimiter(pushPerMinute),
 		mobileInfoLimiter: newIPLimiter(mobileInfoPerMin),
 		mobilePushTestLim: newIPLimiter(5),
