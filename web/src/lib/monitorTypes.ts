@@ -282,7 +282,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     category: 'network',
     keywords: 'udp port datagram syslog dns radius',
     fields: [
-      host(),
+      host(() => t('monitorTypes.ph.udpHost')),
       port(53, { required: true }),
       {
         key: 'send',

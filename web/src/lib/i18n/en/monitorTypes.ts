@@ -103,6 +103,7 @@ export default {
   ph: {
     dbHost: 'db.example.com',
     ntpHost: 'pool.ntp.org',
+    udpHost: 'host.example.com',
     sipHost: 'sip.example.com',
     fileHost: 'files.example.com',
     anonymous: 'anonymous',

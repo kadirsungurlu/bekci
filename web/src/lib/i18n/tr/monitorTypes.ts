@@ -106,6 +106,7 @@ export default {
   ph: {
     dbHost: 'db.ornek.com',
     ntpHost: 'pool.ntp.org',
+    udpHost: 'sunucu.ornek.com',
     sipHost: 'sip.ornek.com',
     fileHost: 'dosya.ornek.com',
     anonymous: 'anonymous',
