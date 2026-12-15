@@ -49,11 +49,11 @@ Click **Create account** and you're taken straight into the panel. This screen a
 
 ### Monitor types {#monitor-types}
 
-The **Monitor type** picker offers 26 types in four groups:
+The **Monitor type** picker offers 27 types in four groups:
 
 | Group | Types | What for |
 |---|---|---|
-| Web | HTTP(S) | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
+| Web | HTTP(S), HTTP (multi-step) | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, RBL blacklist, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Group | Container health; cron jobs sending regular signals; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
@@ -76,6 +76,21 @@ If **Response time limit (ms)** is set, a response slower than this marks the mo
 
 > [!NOTE]
 > Both fields require up-to-date probe agents; an older agent ignores them.
+
+#### HTTP (multi-step) {#http-steps}
+
+Checks API flows that log in, get a token and then call a protected endpoint with it, as one monitor. Pick **HTTP (multi-step)** as **Monitor type** and add up to 10 steps. Steps run in order over the same connection and cookies and stop at the first failure. Each step has its own method, URL, headers, body and **Validation** section (accepted codes, text to find, JSON query, response header conditions, time limit).
+
+**Extract variables** takes a value from a step response: **JSON path** (`data.token`), **Header** (`Location`) or **Regular expression** (first capture group). The step fails if no value is found. Later steps use it as `{{token}}` in the URL, headers and body; values are escaped in URLs, write `{{raw:token}}` for the raw value. Put passwords and API keys under **Secrets** and use them as `{{secret.name}}`. Example:
+
+| Step | Request | Variable |
+|---|---|---|
+| login | `POST https://api.example.com/login`, body `{"user":"monitor","pass":"{{secret.password}}"}` | `token` = JSON path `data.token` |
+| profile | `GET https://api.example.com/me`, header `Authorization: Bearer {{token}}` | |
+
+On success the message shows the step count and total time; on failure, the failing step (e.g. `Step 2/2 'profile': 401 Unauthorized`). The **Steps** card in the incident detail shows each step's code and time. Before saving, **Try now** runs the flow once; the result is not stored and no notification is sent.
+
+Secrets, extracted variables and step headers/bodies are hidden in records, messages and incident details. If you change the host in a step URL, the step names or their order on a saved monitor, you are asked to enter the secrets again (secrets are never moved to another server). The minimum check interval is 60 s; the timeout covers the whole flow. This type needs up-to-date check point agents; older agents get no jobs. Steps are edited only in the web panel, not in the mobile app.
 
 #### IP version {#ip-version}
 

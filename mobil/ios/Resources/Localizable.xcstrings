@@ -8754,6 +8754,22 @@
         }
       }
     },
+    "form.webOnlySteps": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multi-step HTTP steps are edited only in the web panel. The app keeps them when saving."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çok adımlı HTTP adımları yalnız web panelinde düzenlenir. Uygulama kaydederken onları korur."
+          }
+        }
+      }
+    },
     "form.panelOnly": {
       "localizations": {
         "en": {

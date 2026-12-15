@@ -46,11 +46,11 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 
 ### Monitör tipleri {#monitor-tipleri}
 
-**Monitör tipi** seçicisinde 26 tip dört grupta toplanır:
+**Monitör tipi** seçicisinde 27 tip dört grupta toplanır:
 
 | Grup | Tipler | Ne için |
 |---|---|---|
-| Web | HTTP(S) | Web siteleri ve API'ler; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
+| Web | HTTP(S), HTTP (çok adımlı) | Web siteleri ve API'ler; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, RBL kara liste, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
@@ -73,6 +73,21 @@ HTTP(S) monitöründe **Gelişmiş ayarlar → Yanıt başlıkları ve süre** b
 
 > [!NOTE]
 > Bu iki alan kontrol noktası ajanlarının da güncel sürümde olmasını ister; eski sürümdeki ajan yeni alanları yok sayar.
+
+#### HTTP (çok adımlı) {#http-adimli}
+
+Giriş yapıp belirteç alan, sonra bu belirteçle korumalı bir uca giden API akışlarını tek monitörde denetler. **Monitör tipi** olarak **HTTP (çok adımlı)** seçin ve en çok 10 adım ekleyin. Adımlar sırayla, aynı bağlantı ve çerezlerle çalışır; ilk başarısız adımda durulur. Her adımın kendi yöntemi, adresi, başlıkları, gövdesi ve **Doğrulama** bölümü (kabul edilen kodlar, aranacak metin, JSON sorgusu, yanıt başlığı koşulları, süre sınırı) vardır.
+
+**Değişken çek** bölümüyle bir adımın yanıtından değer alırsınız: **JSON yolu** (`data.token`), **Başlık** (`Location`) ya da **Düzenli ifade** (ilk yakalama grubu). Değer bulunamazsa adım başarısız sayılır. Sonraki adımlarda adres, başlık ve gövde içinde `{{token}}` diye kullanılır; adreslerde değer kaçışlanır, ham değer için `{{raw:token}}` yazın. Parola ve API anahtarlarını **Gizli değerler** bölümüne ekleyip `{{secret.ad}}` ile kullanın. Örnek:
+
+| Adım | İstek | Değişken |
+|---|---|---|
+| giriş | `POST https://api.ornek.com/login`, gövde `{"user":"izleme","pass":"{{secret.parola}}"}` | `token` = JSON yolu `data.token` |
+| profil | `GET https://api.ornek.com/me`, başlık `Authorization: Bearer {{token}}` | |
+
+İleti başarılıda adım sayısı ve toplam süreyi, başarısızda düşen adımı gösterir (ör. `Adım 2/2 'profil': 401 Unauthorized`). Olay ayrıntısındaki **Adımlar** kartında her adımın kodu ve süresi görünür. Kaydetmeden önce **Şimdi dene** düğmesi akışı bir kez çalıştırır; sonuç saklanmaz, bildirim gitmez.
+
+Gizli değerler, çekilen değişkenler ve adım başlık/gövdeleri kayıtta, iletilerde ve olay ayrıntısında gizlenir. Kayıtlı bir monitörde bir adımın adresindeki ana makineyi, adım adlarını ya da sırasını değiştirirseniz gizli değerleri yeniden girmeniz istenir (sırlar başka sunucuya taşınmaz). En küçük kontrol aralığı 60 sn'dir; zaman aşımı tüm akış için geçerlidir. Bu tip kontrol noktası ajanlarının da güncel sürümde olmasını ister; eski ajana iş gönderilmez. Mobil uygulamada adımlar düzenlenmez, yalnız web panelinde.
 
 #### IP sürümü {#ip-surumu}
 
