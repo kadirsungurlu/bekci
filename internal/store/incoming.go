@@ -196,6 +196,23 @@ func (s *Store) OpenIncomingAlerts(ctx context.Context, monitorID int64) ([]Inco
 	if err != nil {
 		return nil, err
 	}
+	return scanIncomingTitled(rows)
+}
+
+// StaleIncomingAlertsTx D7 otomatik kapanma: before'dan beri yeniden firing
+// gelmemiş açık uyarılar (kota olayı hariç), başlıklarıyla.
+func StaleIncomingAlertsTx(ctx context.Context, tx *Tx, monitorID, before int64) ([]IncomingAlert, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT a.monitor_id, a.fingerprint, a.incident_id, a.status, a.severity,
+		a.first_seen, a.last_seen, COALESCE(i.cause, '') FROM incoming_alerts a LEFT JOIN incidents i ON i.id = a.incident_id
+		WHERE a.monitor_id = ? AND a.status = ? AND a.last_seen < ? AND a.fingerprint <> ? ORDER BY a.first_seen, a.fingerprint`,
+		monitorID, IncomingFiring, before, IncomingQuotaFP)
+	if err != nil {
+		return nil, err
+	}
+	return scanIncomingTitled(rows)
+}
+
+func scanIncomingTitled(rows *sql.Rows) ([]IncomingAlert, error) {
 	defer rows.Close()
 	out := []IncomingAlert{}
 	for rows.Next() {

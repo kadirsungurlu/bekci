@@ -98,7 +98,7 @@ Aynı monitöre eşzamanlı iki istek sıraya girer; çift olay olamaz (PK ayrı
   runner olayını atlama), notify türleri incoming/incoming_resolved + ProblemOf/IsProblemStart/IsCritical + i18n; api testi:
   firing -> olay + bildirim, tekrar -> bildirim yok, resolved -> kapanır, duraklatılmış, yanlış belirteç 404, 413, ack.
 - 19d arayüz (bölüm 5) + 1920/390.
-- 19e routes + server_label + auto_resolve döngüsü (D7, D12) + test.
+- 19e routes + server_label + auto_resolve döngüsü (D7, D12) + test. (Parça 1 auto_resolve yapıldı: engine/incoming.go incomingAutoResolve, runner dakikada bir tarar; routes 19e-2, server_label 19e-3.)
 - 19f belge: site 07 TR+EN `#gelen-uyari` (Alertmanager YAML, Grafana adımları, sınırlar), openapi, 13-entegrasyonlar bağlantısı.
 
 VM KABUL: gerçek Alertmanager 0.28 + Prometheus (send_resolved, repeat_interval, Bearer) ve Grafana 11/12 kişi noktası ile uçtan uca.

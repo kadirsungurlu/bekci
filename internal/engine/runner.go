@@ -232,7 +232,7 @@ func (r *runner) loop(ctx context.Context) {
 		first = r.pushSignalDelay()
 	}
 	if r.m.Type == check.TypeIncoming {
-		first = incomingIdle // denetim yok: yalnız gelen istekler
+		first = r.incomingDelay() // denetim yok: gelen istekler + otomatik kapanma taraması
 	}
 	timer := time.NewTimer(first)
 	defer timer.Stop()
@@ -304,7 +304,8 @@ func (r *runner) loop(ctx context.Context) {
 			}
 		case <-timer.C:
 			if r.m.Type == check.TypeIncoming {
-				timer.Reset(incomingIdle)
+				r.incomingAutoResolve()
+				timer.Reset(r.incomingDelay())
 				continue
 			}
 			if r.locs != nil {

@@ -186,6 +186,12 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 		r.e.log.Error("gelen uyarı işlenemedi", "monitor", r.m.Name, "hata", err)
 		return IncomingResult{}, err
 	}
+	r.incomingFinish(ctx, now, cfg, sevs, evs)
+	return res, nil
+}
+
+// incomingFinish işlem sonrası: kalp atışı, SSE ve bildirimler.
+func (r *runner) incomingFinish(ctx context.Context, now time.Time, cfg check.IncomingConfig, sevs []string, evs []notify.Event) {
 	inMaint := r.e.InMaintenance(r.m.ID, now)
 	r.incomingBeat(ctx, now, cfg, sevs, inMaint)
 	for _, ev := range evs {
@@ -194,7 +200,101 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 			r.e.notifier.Notify(ev)
 		}
 	}
-	return res, nil
+}
+
+// IncomingAutoResolveMsg D7 zaman aşımıyla kapanma kaydı.
+const IncomingAutoResolveMsg = "Kaynak bildirmedi, zaman aşımıyla kapandı"
+
+// incomingSweep otomatik kapanma taraması aralığı (birim cinsinden; üretimde 1 dk).
+const incomingSweep = 60
+
+// incomingDelay incoming runner'ının sıradaki uyanması: auto_resolve_min
+// açıksa dakikada bir tarama, değilse yalnız gelen istekler.
+func (r *runner) incomingDelay() time.Duration {
+	if check.IncomingConfigOf(r.m.Config).AutoResolveMin > 0 {
+		return r.unit(incomingSweep)
+	}
+	return incomingIdle
+}
+
+// incomingAutoResolve D7: auto_resolve_min boyunca yeniden firing gelmeyen
+// açık uyarıların olaylarını kapatır; düzelme bildirimi gider (bildirimi
+// bastırılmış uyarınınki gitmez). Kota olayı kendi kuralıyla kapanır.
+func (r *runner) incomingAutoResolve() {
+	cfg := check.IncomingConfigOf(r.m.Config)
+	if cfg.AutoResolveMin <= 0 {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	now := r.e.now()
+	before := now.Add(-time.Duration(cfg.AutoResolveMin) * time.Minute).Unix()
+	var evs []notify.Event
+	var sevs []string
+	n := 0
+	err := r.e.store.IncomingTx(ctx, func(tx *store.Tx) error {
+		evs, n = nil, 0
+		stale, err := store.StaleIncomingAlertsTx(ctx, tx, r.m.ID, before)
+		if err != nil || len(stale) == 0 {
+			return err
+		}
+		for _, prev := range stale {
+			muted, err := store.IncidentHasEventTx(ctx, tx, prev.IncidentID, store.EventDependency)
+			if err != nil {
+				return err
+			}
+			started, closed, err := store.ResolveIncomingIncidentTx(ctx, tx, prev.IncidentID, now.Unix(), IncomingAutoResolveMsg)
+			if err != nil {
+				return err
+			}
+			title := titleOr(prev)
+			prev.Status = store.IncomingResolved
+			if err := store.UpsertIncomingAlertTx(ctx, tx, prev, false); err != nil {
+				return err
+			}
+			n++
+			if closed && !muted {
+				a := &incoming.Alert{Fingerprint: prev.Fingerprint, Severity: prev.Severity, Title: title, Message: IncomingAutoResolveMsg}
+				evs = append(evs, r.incomingEvent(notify.KindIncomingResolved, now, prev.IncidentID, a, cfg, now.Sub(time.Unix(started, 0))))
+			}
+		}
+		open, err := store.CountOpenIncomingAlertsTx(ctx, tx, r.m.ID)
+		if err != nil {
+			return err
+		}
+		quota, err := store.IncomingAlertTx(ctx, tx, r.m.ID, store.IncomingQuotaFP)
+		if err != nil && !errors.Is(err, store.ErrNotFound) {
+			return err
+		}
+		quotaOpen := err == nil && quota.Status == store.IncomingFiring
+		if quotaOpen {
+			open--
+		}
+		ev, err := r.incomingQuota(ctx, tx, now, cfg, quota, quotaOpen, open, 0)
+		if err != nil {
+			return err
+		}
+		if ev != nil {
+			evs = append(evs, *ev)
+		}
+		sevs, err = store.OpenIncomingSeveritiesTx(ctx, tx, r.m.ID)
+		return err
+	})
+	if err != nil {
+		r.e.log.Error("gelen uyarı otomatik kapanma yapılamadı", "monitor", r.m.Name, "hata", err)
+		return
+	}
+	if n == 0 {
+		return
+	}
+	r.incomingFinish(ctx, now, cfg, sevs, evs)
+}
+
+func titleOr(a store.IncomingAlert) string {
+	if a.Title != "" {
+		return a.Title
+	}
+	return "Uyarı"
 }
 
 // incomingQuotaSeverity kota olayının şiddeti: varsayılan down_severities
