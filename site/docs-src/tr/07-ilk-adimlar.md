@@ -46,14 +46,14 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 
 ### Monitör tipleri {#monitor-tipleri}
 
-**Monitör tipi** seçicisinde 28 tip dört grupta toplanır:
+**Monitör tipi** seçicisinde 29 tip dört grupta toplanır:
 
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı) | Web siteleri ve API'ler; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, RBL kara liste, Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Push, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Push** monitörü ters yönde çalışır: Bekci bir yeri kontrol etmez, sizin cron işinizin ya da betiğinizin belirli aralıklarla kendisine haber vermesini bekler. Monitörü kaydettikten sonra size özel bir adres verilir; işiniz her çalıştığında bu adresi çağırır, çağrı gelmezse monitör **çalışmıyor** olur:
 
@@ -173,6 +173,46 @@ kafka-acls.sh --bootstrap-server kafka1:9092 --add \
 **Deneme iletisi yaz** (konu doluyken) her denetimde konunun 0. bölümüne `bekci deneme <zaman>` değerli küçük bir ileti yazar (acks=1, bölüm liderine bağlanılır): okumanın yanında yazma yolunun da çalıştığını gösterir. Kullanıcıya bu konu için `--operation Write` yetkisi verin ve iletiler tüketicilerinizi şaşırtmasın diye ayrı bir denetim konusu kullanın (ör. `retention.ms` kısa). Yazma başarısızsa (yetki yok, yeterli eşleme yok, lidere erişilemiyor) monitör çalışmıyor olur ve neden iletide görünür.
 
 Broker seçilen yöntemi desteklemiyorsa ileti desteklenen yöntemleri listeler; kullanıcı adı ya da parola yanlışsa bunu ayrıca belirtir.
+
+#### Gelen uyarı (Alertmanager / Grafana) {#gelen-uyari}
+
+Prometheus Alertmanager ya da Grafana'da zaten kurduğunuz uyarıları Bekci'ye webhook ile gönderip tek yerde olay, bildirim, onay ve nöbet akışından geçirmek içindir. Bu tipte Bekci bir şeyi denetlemez, kontrol aralığı yoktur. **Monitör tipi** olarak **Gelen uyarı** seçip kaydedin; ayrıntı sayfasındaki **Bağlantı bilgileri** kartında **Belirteç oluştur** düğmesine basın. Belirteç (`bki_` ile başlar) yalnız bir kez gösterilir; kaybederseniz **Belirteci yenile** ile yenisini alırsınız ve eskisi hemen geçersiz olur. Belirteci yalnız düzenleyici ve yöneticiler oluşturabilir.
+
+Alertmanager için `alertmanager.yml` içine bir alıcı ekleyin (kart aynı örneği adres ve belirteçle doldurulmuş verir):
+
+```yaml
+receivers:
+  - name: bekci
+    webhook_configs:
+      - url: https://⟦bekci.ornek.com⟧/api/incoming
+        send_resolved: true
+        http_config:
+          authorization:
+            type: Bearer
+            credentials: ⟦BELIRTEC⟧
+```
+
+Grafana'da **Uyarılar > Kişi noktaları** altında Webhook türünde yeni kişi noktası açın, URL'ye `https://⟦bekci.ornek.com⟧/api/incoming` yazın, isteğe bağlı ayarlarda **Authorization** başlığı türünü Bearer, kimlik bilgisini belirteç yapın ve bildirim ilkesine bağlayın. Başlık eklenemeyen araçlarda belirteç adrese de yazılabilir (`/api/incoming/⟦BELIRTEC⟧`), ama adres günlüklere düşebileceği için başlık önerilir. Elle deneme:
+
+```bash
+curl -fsS -X POST https://⟦bekci.ornek.com⟧/api/incoming \
+  -H "Authorization: Bearer ⟦BELIRTEC⟧" -H "Content-Type: application/json" \
+  -d '{"version":"4","status":"firing","alerts":[{"status":"firing","labels":{"alertname":"DiskDolu","severity":"critical","instance":"db1:9100"},"annotations":{"summary":"db1 diski %95"}}]}'
+```
+
+Nasıl çalışır:
+
+- Her uyarı (parmak izi) **ayrı bir olay** açar; aynı uyarı yeniden `firing` gelirse yeni olay ve bildirim olmaz. `resolved` gelince olay kapanır ve düzelme bildirimi gider. Çözülmüş bir uyarı yeniden tetiklenirse yeni olay açılır.
+- Olay başlığı `summary` açıklaması, yoksa `alertname`; ileti `description`. Şiddet `severity` etiketinden okunur (yoksa `critical`). Olay ayrıntısındaki **Uyarı ayrıntıları** kartında etiketler, açıklamalar ve kaynak, pano, sessize alma bağlantıları görünür; Bekci bu adreslere istek atmaz.
+- **Çalışmıyor sayılan şiddetler** (varsayılan `critical, error, page`) içinde açık uyarı varsa monitör çalışmıyor görünür; yalnız diğer şiddetler açıksa monitör çalışır ama iletide açık uyarı sayısı yazar. Ayrıntı sayfasında **Açık uyarılar** tablosu yer alır.
+- **Otomatik kapanma (dk)**: 0 kapalıdır; 30-10080 arası bir değerde bu süre boyunca yeniden `firing` gelmeyen olay "kaynak bildirmedi" kaydıyla kapanır. Değer Alertmanager `repeat_interval` ayarından büyük olmalı, yoksa süren uyarılar kapanıp yeniden açılır.
+- **İzinli IP / ağlar** doluysa (en çok 20 adres ya da CIDR) başka adresten gelen istek 404 alır.
+- **Eşleme kuralları** (en çok 20) sırayla denenir, etiketleri uyan ilk kural uygulanır: **Uyarıyı yok say** (olay açılmaz), **Şiddeti değiştir** ya da **Bildirim kanalları** (monitörün kanalları yerine yalnız seçilenler). Değer `~` ile başlarsa düzenli ifadedir ve değerin tamamına uymalıdır (ör. `~db-.*`).
+- Bildirim kuralları (gecikme, sessiz saat, yükseltme), onay, susturma, bakım ve monitör bağımlılığı diğer olaylardaki gibi uygulanır. Hatırlatma gönderilmez; tekrar için Alertmanager `repeat_interval` zaten çalışır.
+- Sınırlar: istek gövdesi en çok 1 MiB, istekte en çok 500 uyarı, IP başına dakikada 120, monitör başına dakikada 600 istek. Bir monitörde aynı anda en çok 1000 açık uyarı tutulur; fazlası tek bir "kota doldu" olayında toplanır, uyarı sessizce kaybolmaz. Duraklatılmış monitör istekleri kabul eder ama olay açmaz.
+- Yanıtlar: başarıda 200 ve açılan/kapanan/güncellenen sayıları; biçim hatası 400 (Alertmanager yeniden denemez), veritabanı sorunu 503 (yeniden dener), yanlış belirteç 404. Eski Grafana uyarı biçimi (`evalMatches`) desteklenmez, birleşik uyarıları (Grafana 9 ve sonrası) kullanın.
+
+Mobil uygulamada bu tip düzenlenmez; olaylar uygulamada da görünür ve onaylanabilir.
 
 ### Monitör bağımlılığı {#bagimlilik}
 

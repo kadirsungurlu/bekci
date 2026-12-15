@@ -86,6 +86,10 @@ def bekci():
 > [!TIP]
 > İmza anahtarı diğer gizli alanlar gibi saklanır: kaydettikten sonra arayüzde maskeli görünür, yalnızca değiştirmek için yeniden yazılır. Kanalın **Örnek bildirim gönder** düğmesi imzalı istek de gönderir; alıcınızı onunla deneyin.
 
+## Alertmanager ve Grafana uyarıları {#gelen-uyari}
+
+Prometheus Alertmanager ya da Grafana uyarılarını Bekci'ye webhook ile gönderebilirsiniz: her uyarı ayrı bir olay açar, `resolved` gelince kapanır ve Bekci'nin bildirim kanalları, onay, susturma ve nöbet akışı bu olaylarda da çalışır. Kurulum (belirteç, `alertmanager.yml` alıcısı, Grafana kişi noktası) ve eşleme kuralları için [Gelen uyarı monitörü](/docs/ilk-adimlar/#gelen-uyari) bölümüne bakın. Uç: `POST https://⟦bekci.ornek.com⟧/api/incoming` (`Authorization: Bearer ⟦BELIRTEC⟧`).
+
 ## Olayları CSV olarak dışa aktarma {#csv}
 
 **Olaylar** sayfasındaki **CSV indir** düğmesi, seçili süzgeçteki olayları (en fazla 10.000 satır, en yeniden eskiye) indirir. Aynı dosya API'den de alınabilir; oturum çerezi ya da API anahtarı yeter ve kullanıcı yalnızca görmeye yetkili olduğu olayları alır:

@@ -49,14 +49,14 @@ Click **Create account** and you're taken straight into the panel. This screen a
 
 ### Monitor types {#monitor-types}
 
-The **Monitor type** picker offers 28 types in four groups:
+The **Monitor type** picker offers 29 types in four groups:
 
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step) | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, RBL blacklist, Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
-| System and signals | Docker container, Push, Group | Container health; cron jobs sending regular signals; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Push, Incoming alert, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 The **Push** monitor works the other way round: Bekci doesn't check anything, it waits for your cron job or script to report in at regular intervals. After you save the monitor you get a unique address; your job calls it every time it runs, and if the call doesn't arrive the monitor goes **down**:
 
@@ -176,6 +176,46 @@ kafka-acls.sh --bootstrap-server kafka1:9092 --add \
 **Write a test message** (when a topic is set) writes a small message with the value `bekci deneme <time>` to partition 0 of the topic on every check (acks=1, sent to the partition leader): it shows the write path works, not only reads. Grant the user `--operation Write` on that topic and use a dedicated check topic (e.g. short `retention.ms`) so your consumers are not surprised. If the write fails (not authorized, not enough replicas, leader unreachable) the monitor goes down and the reason is shown in the message.
 
 If the broker does not support the chosen mechanism, the message lists the supported ones; a wrong username or password is reported separately.
+
+#### Incoming alert (Alertmanager / Grafana) {#incoming-alert}
+
+Sends the alerts you already defined in Prometheus Alertmanager or Grafana to Bekci by webhook, so they go through the same incidents, notifications, acknowledgement and on-call flow. Bekci checks nothing for this type and there is no check interval. Pick **Incoming alert** as the **Monitor type** and save; then press **Create token** on the **Connection details** card of the detail page. The token (starts with `bki_`) is shown only once; if you lose it, **Rotate token** issues a new one and the old one stops working immediately. Only editors and admins can create tokens.
+
+For Alertmanager, add a receiver to `alertmanager.yml` (the card shows the same snippet with the address and token filled in):
+
+```yaml
+receivers:
+  - name: bekci
+    webhook_configs:
+      - url: https://⟦bekci.example.com⟧/api/incoming
+        send_resolved: true
+        http_config:
+          authorization:
+            type: Bearer
+            credentials: ⟦TOKEN⟧
+```
+
+In Grafana, add a contact point of type Webhook under **Alerting > Contact points**, set the URL to `https://⟦bekci.example.com⟧/api/incoming`, set the **Authorization** header scheme to Bearer with the token as the credential in the optional settings, and attach it to a notification policy. For tools that cannot send headers the token can go in the path (`/api/incoming/⟦TOKEN⟧`), but the header is recommended because URLs can end up in logs. Manual test:
+
+```bash
+curl -fsS -X POST https://⟦bekci.example.com⟧/api/incoming \
+  -H "Authorization: Bearer ⟦TOKEN⟧" -H "Content-Type: application/json" \
+  -d '{"version":"4","status":"firing","alerts":[{"status":"firing","labels":{"alertname":"DiskFull","severity":"critical","instance":"db1:9100"},"annotations":{"summary":"db1 disk at 95%"}}]}'
+```
+
+How it works:
+
+- Each alert (fingerprint) opens **its own incident**; the same alert firing again creates no new incident or notification. When `resolved` arrives the incident closes and a recovery notification is sent. A resolved alert that fires again opens a new incident.
+- The incident title is the `summary` annotation, otherwise `alertname`; the message is `description`. Severity comes from the `severity` label (default `critical`). The **Alert details** card on the incident shows labels, annotations and the source, dashboard and silence links; Bekci never requests those URLs.
+- If an open alert has a severity in **Severities counted as down** (default `critical, error, page`) the monitor is down; if only other severities are open the monitor stays up and the message shows the number of open alerts. The detail page lists **Open alerts**.
+- **Auto resolve (min)**: 0 is off; with a value of 30-10080, an incident that gets no new `firing` for that long closes with a "source stopped reporting" entry. Keep it larger than Alertmanager's `repeat_interval`, otherwise ongoing alerts close and reopen.
+- If **Allowed IPs / networks** is set (up to 20 addresses or CIDRs), requests from other addresses get 404.
+- **Routing rules** (up to 20) are tried in order and the first rule whose labels match applies: **Ignore the alert** (no incident), **Override severity**, or **Notification channels** (only these instead of the monitor's channels). A value starting with `~` is a regular expression that must match the whole value (e.g. `~db-.*`).
+- Notification rules (delay, quiet hours, escalation), acknowledgement, snooze, maintenance and monitor dependency apply as for other incidents. No reminders are sent; Alertmanager's `repeat_interval` already repeats.
+- Limits: request body up to 1 MiB, up to 500 alerts per request, 120 requests per minute per IP and 600 per minute per monitor. A monitor keeps at most 1000 open alerts at once; the excess is collected in a single "quota reached" incident, nothing is dropped silently. A paused monitor accepts requests but opens no incidents.
+- Responses: 200 with opened/resolved/updated counts on success; 400 for malformed payloads (Alertmanager does not retry), 503 for database problems (it retries), 404 for a wrong token. The legacy Grafana alert format (`evalMatches`) is not supported; use unified alerting (Grafana 9 and later).
+
+This type is not editable in the mobile app; its incidents still show there and can be acknowledged.
 
 ### Monitor dependency {#dependency}
 

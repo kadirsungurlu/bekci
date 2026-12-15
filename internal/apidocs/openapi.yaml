@@ -239,7 +239,7 @@ components:
         name: { type: string }
         type:
           type: string
-          enum: [http, http_steps, tcp, udp, ping, dns, tlscert, smtp, sip, rbl, ntp, sftp, ftp, rabbitmq, kafka, snds, websocket, grpc, mqtt, snmp, mysql, postgres, mssql, redis, mongodb, docker, push, group]
+          enum: [http, http_steps, tcp, udp, ping, dns, tlscert, smtp, sip, rbl, ntp, sftp, ftp, rabbitmq, kafka, snds, websocket, grpc, mqtt, snmp, mysql, postgres, mssql, redis, mongodb, docker, push, incoming, group]
         description: { type: string }
         active: { type: boolean }
         interval: { type: integer, description: Kontrol aralığı (sn) }
@@ -248,7 +248,7 @@ components:
         timeout: { type: integer }
         resend_every: { type: integer, description: "Hatırlatma: her N başarısız kontrolde (0 kapalı)" }
         upside_down: { type: boolean }
-        config: { type: object, additionalProperties: true, description: "Tipe özgü ayarlar (gizli alanlar maskeli). http_steps: {steps[] (en çok 10; name, method, url, headers, body, accepted_codes, keyword, json_path/json_op/json_expected, header_asserts, max_ms, extract[] {var, from: json|header|regex, path}), secrets {ad: değer} (en çok 10), ignore_tls, ip_family, max_redirects, cert_expiry}; url/headers/body içinde {{değişken}}, {{secret.ad}}, {{raw:ad}}. Maskeli kayıtta adım adları/sırası ve URL ana makineleri değişirse 400; en küçük aralık 60 sn" }
+        config: { type: object, additionalProperties: true, description: "Tipe özgü ayarlar (gizli alanlar maskeli). http_steps: {steps[] (en çok 10; name, method, url, headers, body, accepted_codes, keyword, json_path/json_op/json_expected, header_asserts, max_ms, extract[] {var, from: json|header|regex, path}), secrets {ad: değer} (en çok 10), ignore_tls, ip_family, max_redirects, cert_expiry}; url/headers/body içinde {{değişken}}, {{secret.ad}}, {{raw:ad}}. Maskeli kayıtta adım adları/sırası ve URL ana makineleri değişirse 400; en küçük aralık 60 sn. incoming: {down_severities[] (varsayılan critical, error, page), auto_resolve_min (0 ya da 30-10080), allow_ips[] (en çok 20 IP/CIDR), routes[] (en çok 20; match {etiket: değer ya da ~regex}, severity, channels[], drop)}; belirteç /api/monitors/{id}/incoming-token ile, uyarılar POST /api/incoming" }
         push_token: { type: string, description: Yalnızca push tipinde (editör+) }
         slow_ms: { type: integer }
         slow_checks: { type: integer }

@@ -86,6 +86,10 @@ def bekci():
 > [!TIP]
 > The signing secret is stored like the other secret fields: after saving it is shown masked and only re-entered to change it. The channel's **Send sample notifications** button sends signed requests too; use it to test your receiver.
 
+## Alertmanager and Grafana alerts {#incoming-alert}
+
+You can send Prometheus Alertmanager or Grafana alerts to Bekci by webhook: each alert opens its own incident that closes when `resolved` arrives, and Bekci's notification channels, acknowledgement, snooze and on-call flow apply to those incidents too. For setup (token, `alertmanager.yml` receiver, Grafana contact point) and routing rules see [Incoming alert monitor](/en/docs/first-steps/#incoming-alert). Endpoint: `POST https://⟦bekci.example.com⟧/api/incoming` (`Authorization: Bearer ⟦TOKEN⟧`).
+
 ## Exporting incidents as CSV {#csv}
 
 The **Download CSV** button on the **Incidents** page downloads the incidents of the selected filter (up to 10,000 rows, newest first). The same file is available from the API; a session cookie or an API key is enough, and a user only receives the incidents they are allowed to see:
