@@ -201,6 +201,9 @@ type pageInput struct {
 	// Subscriptions: ziyaretçiler e-postayla abone olabilsin mi (sistem
 	// e-postası gerekir); yok = değişmez.
 	Subscriptions *bool `json:"subscriptions"`
+	// CustomCSS: herkese açık sayfaya eklenecek CSS (en çok 20 KB; @import,
+	// dış url() ve HTML yasak); yok = değişmez, "" = kaldır.
+	CustomCSS *string `json:"custom_css"`
 }
 
 // layoutInput dizilim girdisinin gevşek biçimi: bilinmeyen alanlar yok sayılır.
@@ -329,6 +332,13 @@ func (s *Server) normalizePage(ctx context.Context, in *pageInput, old *store.St
 	p.Footer = strings.TrimSpace(in.Footer)
 	if runes(p.Footer) > 500 {
 		return p, badInput("Alt bilgi en fazla 500 karakter olabilir")
+	}
+	if in.CustomCSS != nil {
+		css, err := cleanCustomCSS(*in.CustomCSS)
+		if err != nil {
+			return p, err
+		}
+		p.CustomCSS = css
 	}
 
 	if len(in.Sections) > maxPageSections {

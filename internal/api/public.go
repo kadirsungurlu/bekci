@@ -90,6 +90,7 @@ type publicPageView struct {
 	Title         string               `json:"title"`
 	Description   string               `json:"description"`
 	Footer        string               `json:"footer"`
+	CustomCSS     string               `json:"custom_css,omitempty"`
 	HasLogo       bool                 `json:"has_logo"`
 	LogoURL       *string              `json:"logo_url"`
 	UpdatedAt     int64                `json:"updated_at"`
@@ -348,7 +349,7 @@ func (s *Server) buildPublicPage(ctx context.Context, p store.StatusPage) ([]byt
 	}
 	layout := store.NormalizeLayout(p.Layout, p.ShowIncidents)
 	view := publicPageView{
-		Slug: p.Slug, Title: p.Title, Description: p.Description, Footer: p.Footer,
+		Slug: p.Slug, Title: p.Title, Description: p.Description, Footer: p.Footer, CustomCSS: p.CustomCSS,
 		HasLogo: p.HasLogo, LogoURL: logoURL(p), UpdatedAt: now, Range: data.barRange, UptimeWindow: data.window,
 		Sections: []publicSection{}, Announcements: []publicAnnouncement{}, Incidents: []publicIncident{}, Maintenance: []publicMaintenance{},
 		Layout: layout, IncidentDays: p.IncidentDays, UptimeWindows: store.NormalizeUptimeWindows(p.UptimeWindows),
