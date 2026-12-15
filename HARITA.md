@@ -60,6 +60,7 @@ alttaki otomatik bölüm `sh scripts/harita.sh` ile yenilenir (elle düzenleme).
 | Kimlik, oturum, 2FA, OIDC | api/auth.go, sessions.go, twofactor.go, oidc.go; store/users.go, sessions.go |
 | Şifre sıfırlama, sistem e-postası | api/password_reset.go; api/dis_adres.go (e-posta bağlantılarının kök adresi: mailBase = BASE_URL, yoksa yönetici oturumunda görülen adresler learnOrigin, settings `dis_adresler` en çok 5; externalURL yalnız isteği yapana dönen adreslerde; test dis_adres_test.go); notify/email.go, email_html.go |
 | İzleyiciler | api/monitors.go (aralık sınırı store.MinIntervalSec=5); store/monitors.go, beats.go + beats_batch.go (grup commit, BEAT_BATCH_MS); check/*; engine/runner.go |
+| Kişisel iletişim yolları (ÜRÜN-11a) | store/user_contacts.go (migration 65 user_contacts: ord, method ios/webpush/email/channel, target kanal id, delay_min; dışa method "channel:<id>"); api/user_contacts.go (GET/PUT /api/auth/contacts kendi adımları, en çok 5, gecikme 0-60 azalmaz, aynı yöntem bir kez, e-posta için hesapta adres, kanal var olmalı; yönetici GET /api/users/{id}/contacts; işlem kaydı user.contacts_update); test api/user_contacts_test.go. Pro nöbet kanalı (ÜRÜN-11e) kullanır; tasarım docs/NOBET-TASARIM.md |
 | Olay iç notu, olay sonrası (ÜRÜN-9) | store/incident_notes.go (migration 64: incident_notes, incident_postmortems published; PublishedPostmortems); api/incident_notes.go (GET/POST/DELETE /api/incidents/{id}/notes editör+, silme yazan ya da yönetici; GET/PUT .../postmortem, izleyici yalnız yayınlananı görür; boş metin siler); genel sayfa api/public_incidents.go postmortem alanı; web components/IncidentNotes (IncidentDetail), MdText (HTML üretmeyen küçük Markdown), StatusView .i-pm; test api/incident_notes_test.go |
 | Olaylar | engine/incidents.go; api/incidents*.go, misc.go listIncidents (offset + X-Total-Count); store/incident*.go; web pages/Incidents, components/Pager (ortak sayfa gezgini) |
 | Bildirim kanalları | api/notifications.go; notify/*; store/notifications.go, notification_rules.go |
@@ -142,6 +143,7 @@ subscribers.go: GET /api/status-pages/{id}/subscribers | GET /api/status-pages/{
 tags.go: GET /api/tags | POST /api/tags | PUT /api/tags/{id} | DELETE /api/tags/{id} | PUT /api/monitors/{id}/tags
 twofactor.go: GET /api/auth/2fa | POST /api/auth/2fa/setup | POST /api/auth/2fa/enable | POST /api/auth/2fa/disable | POST /api/auth/2fa/recovery-codes | POST /api/auth/login/2fa | POST /api/users/{id}/2fa/reset
 updatecheck.go: GET /api/update | POST /api/update/check | POST /api/update/dismiss
+user_contacts.go: GET /api/auth/contacts | PUT /api/auth/contacts | GET /api/users/{id}/contacts
 webpush.go: GET /api/webpush/vapid | GET /api/webpush/subscriptions | POST /api/webpush/subscriptions | DELETE /api/webpush/subscriptions/{id} | POST /api/webpush/test
 ```
 
@@ -155,7 +157,7 @@ auth_ext.go 32: webpush.go 33: auth_ext.go 34: sessions.go 35: probes_update.go 
 incident_kinds.go 40: mesh.go 41: probes_oob.go 42: channel_sends.go 43: timescale.go 44: server_metrics.go 45: inventory.go 46: 
 server_events.go 47: apikeys.go 50: topology.go 51: security.go 52: security_auth.go 53: security.go 54: checks.go 55: checks.go 56: 
 sys_alerts.go 57: mobile.go 58: mobile.go 59: mobile_activity.go 60: oidc_mobile.go 61: notifications.go 62: depends.go 63: pages_css.go 
-64: incident_notes.go
+64: incident_notes.go 65: user_contacts.go
 ```
 
 ### Arayüz sayfaları / bileşenler / i18n ad alanları

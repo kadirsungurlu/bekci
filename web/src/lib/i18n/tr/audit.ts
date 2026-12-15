@@ -50,6 +50,7 @@ export default {
       push_unsubscribe: 'Tarayıcı bildirimi cihazı kaldırıldı',
       password_reset_self: 'Şifresini bağlantıyla sıfırladı',
       oidc_provision: 'SSO ile hesap açıldı',
+      contacts_update: 'Bildirim yollarını değiştirdi',
       oidc_link: 'Hesap SSO kimliğine bağlandı',
       oidc_link_denied: 'Yönetici hesabına SSO e-posta bağlaması reddedildi',
       oidc_role: 'Rol SSO eşlemesiyle değişti',
