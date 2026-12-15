@@ -1358,6 +1358,21 @@ paths:
       security: []
       parameters: [{ name: token, in: path, required: true, schema: { type: string } }, { name: op, in: path, required: true, schema: { type: string } }]
       responses: { "200": { $ref: "#/components/responses/OK" } }
+  /api/incoming/{token}:
+    post:
+      tags: [public]
+      summary: "Gelen uyarı (Alertmanager v4 / Grafana webhook): parmak izi başına olay açılır/kapanır. Gövde en çok 1 MiB, 500 uyarı; IP başına 120/dk, monitör başına 600/dk. Duraklatılmış monitörde 200 + paused."
+      security: []
+      parameters: [{ name: token, in: path, required: true, schema: { type: string }, description: "bki_ ile başlayan gelen uyarı belirteci" }]
+      requestBody: { content: { application/json: { schema: { type: object } } } }
+      responses: { "200": { description: "{ok, opened, resolved, updated, ignored} ya da {ok, ignored, paused}" }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" }, "413": { $ref: "#/components/responses/Error" }, "429": { $ref: "#/components/responses/Error" }, "503": { $ref: "#/components/responses/Error" } }
+  /api/incoming:
+    post:
+      tags: [public]
+      summary: "Gelen uyarı, belirteç Authorization: Bearer başlığında (adreste belirteç istemeyen gönderenler için); davranış /api/incoming/{token} ile aynı"
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object } } } }
+      responses: { "200": { description: "{ok, opened, resolved, updated, ignored}" }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" }, "413": { $ref: "#/components/responses/Error" }, "429": { $ref: "#/components/responses/Error" }, "503": { $ref: "#/components/responses/Error" } }
   /api/servers:
     get: { tags: [servers], summary: Sunucu ajanları (son metriklerle), responses: { "200": { description: Liste, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Server" } } } } } } }
     post: { tags: [servers], summary: Sunucu ekle (yönetici); kurulum komutu ve token döner, requestBody: { content: { application/json: { schema: { type: object, properties: { name: { type: string } } } } } }, responses: { "201": { description: Sunucu + token } } }

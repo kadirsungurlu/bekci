@@ -173,6 +173,8 @@ var checkEN = map[string]string{
 	"Bağlantı kuruldu":                       "Connection established",
 	"Belirtilen sürede push sinyali gelmedi": "No push signal received within the expected time",
 	"Push alındı":                            "Push received",
+	"Açık uyarı yok":                         "No open alerts",
+	"%d uyarı açık (%s)":                     "%d alerts open (%s)",
 	"Push: hata bildirildi":                  "Push: failure reported",
 	"Push alındı, çalışma süresi %d sn":      "Push received, run time %d s",
 	"Çıkış kodu %d":                          "Exit code %d",

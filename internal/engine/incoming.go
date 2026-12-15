@@ -202,7 +202,7 @@ func incomingStatus(cfg check.IncomingConfig, sevs []string) (int, string) {
 func (r *runner) incomingBeat(ctx context.Context, now time.Time, cfg check.IncomingConfig, sevs []string, inMaint bool) {
 	status, msg := incomingStatus(cfg, sevs)
 	if inMaint {
-		status, msg = store.StatusMaintenance, "Bakımda ("+msg+")"
+		status, msg = store.StatusMaintenance, fmt.Sprintf("Bakımda (%s)", msg)
 	}
 	var lastChange int64
 	if status != store.StatusMaintenance && status != r.confirmed {
