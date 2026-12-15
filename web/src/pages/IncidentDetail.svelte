@@ -29,6 +29,7 @@
   import ConnectionDetails from '../components/ConnectionDetails.svelte';
   import IncidentUpdates from '../components/IncidentUpdates.svelte';
   import IncidentNotes from '../components/IncidentNotes.svelte';
+  import { incidentExtras } from '../lib/incidentExt';
   import IncidentEditModal from '../components/IncidentEditModal.svelte';
   import IncidentAck from '../components/IncidentAck.svelte';
   import MeshDiagram from '../components/MeshDiagram.svelte';
@@ -742,6 +743,9 @@
 
         <IncidentUpdates incidentId={inc.id} updates={data.updates ?? []} {manual} {ongoing} onchanged={load} />
         <IncidentNotes incidentId={inc.id} />
+        {#each incidentExtras as Ek, i (i)}
+          <Ek incidentId={inc.id} />
+        {/each}
         {#if session.canEdit && manual}
           {#key editKey}
             {#if editKey > 0}
