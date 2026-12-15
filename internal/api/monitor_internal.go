@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -35,16 +36,19 @@ var contentFields = map[string]struct {
 
 var errInternalContent = errors.New("İç ağ adresine giden izleyicide anahtar kelime ve JSON denetimini yalnız yönetici ekleyebilir")
 
-// contentProbe tür için hedef ana makinesini ve hedef adresle içerik
+// contentProbe tür için hedef ana makinelerini ve hedef adreslerle içerik
 // alanlarının birleşik değerini döner; içerik denetimi yoksa ok=false.
-func contentProbe(typ string, cfg json.RawMessage) (host string, content string, ok bool) {
+func contentProbe(typ string, cfg json.RawMessage) (hosts []string, content string, ok bool) {
+	if typ == "http_steps" {
+		return stepsContentProbe(cfg)
+	}
 	spec, found := contentFields[typ]
 	if !found {
-		return "", "", false
+		return nil, "", false
 	}
 	var m map[string]any
 	if json.Unmarshal(cfg, &m) != nil {
-		return "", "", false
+		return nil, "", false
 	}
 	var parts []string
 	for _, f := range spec.fields {
@@ -53,13 +57,65 @@ func contentProbe(typ string, cfg json.RawMessage) (host string, content string,
 		}
 	}
 	if len(parts) == 0 {
-		return "", "", false
+		return nil, "", false
 	}
 	raw, _ := m[spec.target].(string)
-	if u, err := url.Parse(strings.TrimSpace(raw)); err == nil {
-		host = u.Hostname()
+	return []string{urlHost(raw)}, strings.TrimSpace(raw) + "\x00" + strings.Join(parts, "\x00"), true
+}
+
+// urlHost adresin ana makinesi; ayrıştırılamayan ya da yer tutuculu adres
+// boş döner (internalTarget boşu iç sayar).
+func urlHost(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if strings.Contains(raw, "{{") {
+		return ""
 	}
-	return host, strings.TrimSpace(raw) + "\x00" + strings.Join(parts, "\x00"), true
+	if u, err := url.Parse(raw); err == nil {
+		return u.Hostname()
+	}
+	return ""
+}
+
+// stepsContentProbe (ÜRÜN-15g) http_steps için: herhangi bir adımda yanıt
+// içeriğine bakan alan (anahtar kelime, JSON yolu, başlık doğrulaması,
+// değişken çekme) varsa tüm adımların ana makineleri döner. Bir adımdan
+// çekilen değer sonraki adımın adresine ya da gövdesine konup dışarı
+// taşınabildiğinden iç adresli herhangi bir adım tüm izleyiciyi kapsar.
+func stepsContentProbe(cfg json.RawMessage) (hosts []string, content string, ok bool) {
+	var c struct {
+		Steps []struct {
+			URL           string          `json:"url"`
+			Keyword       string          `json:"keyword"`
+			KeywordInvert bool            `json:"keyword_invert"`
+			KeywordCase   bool            `json:"keyword_case"`
+			JSONPath      string          `json:"json_path"`
+			JSONOp        string          `json:"json_op"`
+			JSONExpected  string          `json:"json_expected"`
+			HeaderAsserts json.RawMessage `json:"header_asserts"`
+			Extract       json.RawMessage `json:"extract"`
+		} `json:"steps"`
+	}
+	if json.Unmarshal(cfg, &c) != nil {
+		return nil, "", false
+	}
+	has := false
+	for _, st := range c.Steps {
+		if strings.TrimSpace(st.Keyword) != "" || strings.TrimSpace(st.JSONPath) != "" ||
+			nonEmptyList(st.HeaderAsserts) || nonEmptyList(st.Extract) {
+			has = true
+		}
+		hosts = append(hosts, urlHost(st.URL))
+	}
+	if !has {
+		return nil, "", false
+	}
+	b, _ := json.Marshal(c.Steps)
+	return hosts, string(b), true
+}
+
+func nonEmptyList(raw json.RawMessage) bool {
+	var l []json.RawMessage
+	return json.Unmarshal(raw, &l) == nil && len(l) > 0
 }
 
 // internalTarget host'un iç ağ adresine çözülüp çözülmediğini söyler.
@@ -93,16 +149,23 @@ func (s *Server) checkInternalContent(w http.ResponseWriter, r *http.Request, m 
 	if userFrom(r).Role == store.RoleAdmin {
 		return true
 	}
-	host, content, ok := contentProbe(m.Type, m.Config)
+	hosts, content, ok := contentProbe(m.Type, m.Config)
 	if !ok {
 		return true
 	}
 	if old != nil && old.Type == m.Type {
-		if oh, oc, ook := contentProbe(old.Type, old.Config); ook && oh == host && oc == content {
+		if oh, oc, ook := contentProbe(old.Type, old.Config); ook && slices.Equal(oh, hosts) && oc == content {
 			return true
 		}
 	}
-	if !internalTarget(r.Context(), host) {
+	internal := false
+	for _, h := range hosts {
+		if internalTarget(r.Context(), h) {
+			internal = true
+			break
+		}
+	}
+	if !internal {
 		return true
 	}
 	writeError(w, http.StatusForbidden, errInternalContent.Error())
