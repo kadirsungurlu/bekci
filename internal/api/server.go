@@ -51,12 +51,14 @@ type Server struct {
 	// (0: probeReconnectWait; testler kısaltır)
 	probeReconnect time.Duration
 	// probeAuthRL başarısız ajan kimlik doğrulaması için IP başına ön sınır (probe_guard.go)
-	probeAuthRL *probeAuthLimiter
-	badges      *badgeState    // rozet önbelleği ve IP hız sınırı (badges.go)
-	notifyRL    *notifyLimiter // bildirim test/örnek hız sınırı (notifications.go)
-	tryRL       *ipLimiter     // POST /api/monitors/try kullanıcı başına (monitor_try.go)
-	pushRL      *ipLimiter     // push sinyali için IP başına hız sınırı (ratelimit.go)
-	servers     *servers.Service
+	probeAuthRL   *probeAuthLimiter
+	badges        *badgeState    // rozet önbelleği ve IP hız sınırı (badges.go)
+	notifyRL      *notifyLimiter // bildirim test/örnek hız sınırı (notifications.go)
+	tryRL         *ipLimiter     // POST /api/monitors/try kullanıcı başına (monitor_try.go)
+	pushRL        *ipLimiter     // push sinyali için IP başına hız sınırı (ratelimit.go)
+	incomingRL    *ipLimiter     // gelen uyarı, IP başına (incoming.go)
+	incomingMonRL *ipLimiter     // gelen uyarı, monitör başına
+	servers       *servers.Service
 	// ek Pro eklentilerinin sunucu başına durumu (eklenti.go; anahtar eklenti adı)
 	ek sync.Map
 	// sseRecheck canlı akışta keepalive ve erişimin yeniden doğrulanma aralığı
@@ -117,6 +119,8 @@ func New(st *store.Store, e *engine.Engine, hub *engine.Hub, n *notify.Dispatche
 		notifyRL:          newNotifyLimiter(),
 		tryRL:             newIPLimiter(tryPerUser),
 		pushRL:            newIPLimiter(pushPerMinute),
+		incomingRL:        newIPLimiter(incomingPerMinIP),
+		incomingMonRL:     newIPLimiter(incomingPerMinMonitor),
 		mobileInfoLimiter: newIPLimiter(mobileInfoPerMin),
 		mobilePushTestLim: newIPLimiter(5),
 		probeAuthRL:       newProbeAuthLimiter(),
@@ -267,6 +271,7 @@ func securityHeaders(next http.Handler) http.Handler {
 func csrf(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/api/") && !strings.HasPrefix(r.URL.Path, "/api/push/") &&
+			r.URL.Path != "/api/incoming" && !strings.HasPrefix(r.URL.Path, "/api/incoming/") &&
 			r.Method != http.MethodGet && r.Method != http.MethodHead && r.Header.Get("X-Uptime") != "1" &&
 			!isAPIKeyRequest(r) && !isMobileLoginRequest(r) && !isProbeRequest(r) && !isUnsubscribeRequest(r) {
 			writeError(w, http.StatusForbidden, "Geçersiz istek")
@@ -305,6 +310,9 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 func maskLogPath(p string) string {
 	if strings.HasPrefix(p, "/api/push/") {
 		return "/api/push/***"
+	}
+	if strings.HasPrefix(p, "/api/incoming/") {
+		return "/api/incoming/***"
 	}
 	return p
 }

@@ -78,6 +78,13 @@ func (e Event) mailStatus() (string, mailTone) {
 		key, tone = "alert", toneWarn
 	case KindUplinkRestored:
 		key, tone = "resolved", toneUp
+	case KindIncoming:
+		key, tone = "alert", toneDown
+		if e.IsWarning() {
+			key, tone = "warning", toneWarn
+		}
+	case KindIncomingResolved:
+		key, tone = "resolved", toneUp
 	case KindAcked:
 		key, tone = "acked", toneInfo
 	}

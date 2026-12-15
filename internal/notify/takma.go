@@ -21,6 +21,7 @@ type (
 	ValidationError = kanal.ValidationError
 	WebPushSender   = kanal.WebPushSender
 	WebhookAck      = kanal.WebhookAck
+	WebhookAlert    = kanal.WebhookAlert
 	WebhookIncident = kanal.WebhookIncident
 	WebhookMonitor  = kanal.WebhookMonitor
 	WebhookPayload  = kanal.WebhookPayload
@@ -33,6 +34,8 @@ const (
 	KindCert               = kanal.KindCert
 	KindDomain             = kanal.KindDomain
 	KindDown               = kanal.KindDown
+	KindIncoming           = kanal.KindIncoming
+	KindIncomingResolved   = kanal.KindIncomingResolved
 	KindLocationDown       = kanal.KindLocationDown
 	KindLocationUp         = kanal.KindLocationUp
 	KindMesh               = kanal.KindMesh

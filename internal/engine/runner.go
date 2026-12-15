@@ -24,7 +24,8 @@ type runner struct {
 	cancel  context.CancelFunc
 	done    chan struct{}
 	pushCh  chan check.Result
-	startCh chan struct{} // push /start geldi: çalışma süresi sınırı yeniden kurulur
+	startCh chan struct{}    // push /start geldi: çalışma süresi sınırı yeniden kurulur
+	incCh   chan incomingReq // gelen uyarı isteği (incoming.go)
 
 	retries   int // art arda başarısız deneme (PENDING'de)
 	confirmed int // son onaylanmış durum: StatusUp, StatusDown veya unknown
@@ -230,6 +231,9 @@ func (r *runner) loop(ctx context.Context) {
 		// DOWN olmasın.
 		first = r.pushSignalDelay()
 	}
+	if r.m.Type == check.TypeIncoming {
+		first = incomingIdle // denetim yok: yalnız gelen istekler
+	}
 	timer := time.NewTimer(first)
 	defer timer.Stop()
 	var wake <-chan struct{} // tek konumlu monitörde nil: hiç tetiklenmez
@@ -287,6 +291,9 @@ func (r *runner) loop(ctx context.Context) {
 			r.e.takePushStart(r.m.ID)
 			r.process(check.Result{PingMs: -1, Message: fmt.Sprintf("İş bitmedi: başlangıçtan sonra %d sn içinde bitti sinyali gelmedi", check.PushMaxRuntime(r.m.Config))})
 			resetTimer(timer, r.nextDelay(true))
+		case req := <-r.incCh:
+			res, err := r.handleIncoming(req.p)
+			req.reply <- incomingReply{res: res, err: err}
 		case res := <-r.pushCh:
 			armRun() // başlangıç kaydı Push'ta silindi: zamanlayıcı kapanır
 			r.process(res)
@@ -296,6 +303,10 @@ func (r *runner) loop(ctx context.Context) {
 				resetTimer(timer, r.nextDelay(true))
 			}
 		case <-timer.C:
+			if r.m.Type == check.TypeIncoming {
+				timer.Reset(incomingIdle)
+				continue
+			}
 			if r.locs != nil {
 				if !r.locationTick(ctx) {
 					return

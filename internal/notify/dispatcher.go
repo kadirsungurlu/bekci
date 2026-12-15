@@ -367,7 +367,8 @@ func (d *Dispatcher) deliver(ch store.Notification, ev Event, queueID int64) {
 	if ch.Quiet != nil && router == nil {
 		if active, end := ch.Quiet.Active(now); active {
 			switch {
-			case ch.Quiet.Mode == store.QuietCritical && (IsCritical(ev.Kind) || IsCritical(ProblemOf(ev.Kind)) && ev.Kind != KindReminder):
+			case ch.Quiet.Mode == store.QuietCritical && (IsCritical(ev.Kind) || IsCritical(ProblemOf(ev.Kind)) && ev.Kind != KindReminder) &&
+				!quietWarning(ev):
 				// kritik ve onların düzelme bildirimi sessiz saatte de geçer.
 			case ev.Kind == KindReminder:
 				skip(SkipQuiet)
@@ -781,4 +782,10 @@ func (d *Dispatcher) meshChannels(ctx context.Context, probes []int64) ([]store.
 		}
 	}
 	return out, nil
+}
+
+// quietWarning uyarı seviyesindeki gelen uyarı (şiddet down_severities dışında):
+// kritik türde olsa da "yalnızca kritik" sessiz saatinde ertelenir (D4).
+func quietWarning(ev Event) bool {
+	return (ev.Kind == KindIncoming || ev.Kind == KindIncomingResolved) && ev.IsWarning()
 }

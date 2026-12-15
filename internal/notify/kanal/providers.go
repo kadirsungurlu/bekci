@@ -327,6 +327,8 @@ type WebhookPayload struct {
 	Ack *WebhookAck `json:"ack,omitempty"`
 	// Slow yalnızca slow / slow_resolved olaylarında: pencere ortalaması ve eşik.
 	Slow *WebhookSlow `json:"slow,omitempty"`
+	// Alert yalnızca incoming / incoming_resolved olaylarında.
+	Alert *WebhookAlert `json:"alert,omitempty"`
 }
 
 type WebhookSlow struct {
@@ -358,6 +360,14 @@ type WebhookServer struct {
 	Level     string `json:"level,omitempty"`
 	Container string `json:"container,omitempty"`
 	BootTime  int64  `json:"boot_time,omitempty"`
+}
+
+// WebhookAlert gelen uyarı (incoming / incoming_resolved) ayrıntısı.
+type WebhookAlert struct {
+	Fingerprint string `json:"fingerprint"`
+	Title       string `json:"title"`
+	Severity    string `json:"severity,omitempty"`
+	Level       string `json:"level,omitempty"`
 }
 
 type WebhookMonitor struct {
@@ -393,6 +403,9 @@ func (webhook) Send(ctx context.Context, raw json.RawMessage, ev Event) error {
 	}
 	if ev.Kind == KindAcked {
 		p.Ack = &WebhookAck{By: ev.AckedBy, Note: ev.AckNote}
+	}
+	if ev.Kind == KindIncoming || ev.Kind == KindIncomingResolved {
+		p.Alert = &WebhookAlert{Fingerprint: ev.AlertFP, Title: ev.AlertTitle, Severity: ev.Severity, Level: ev.Level}
 	}
 	if ev.Kind == KindSlow || ev.Kind == KindSlowResolved {
 		p.Slow = &WebhookSlow{AvgMs: int(ev.Value), ThresholdMs: int(ev.Threshold), Checks: ev.Checks}

@@ -70,6 +70,12 @@ const (
 	// kanallarına gider ama yalnızca bu türü AÇIKÇA seçen kanallara
 	// (OptInEvents): süzgeçsiz eski kanallar onay mesajı almaz.
 	KindAcked = "acked"
+
+	// KindIncoming / KindIncomingResolved gelen uyarı (ÜRÜN-19, Alertmanager/
+	// Grafana webhook): parmak izi başına olay. Şiddet down_severities dışındaysa
+	// Level = warning (sessiz saatlerin "yalnızca kritik" kipinde geçmez).
+	KindIncoming         = "incoming"
+	KindIncomingResolved = "incoming_resolved"
 )
 
 // Uyarı seviyeleri (sunucu kuralları; boş = kritik).
@@ -131,6 +137,11 @@ type Event struct {
 	// bildiriminde yeni açılış zamanı.
 	Level      string
 	PeakLevel  string
+	// AlertTitle / AlertFP / Severity gelen uyarının başlığı, parmak izi ve
+	// kaynaktaki şiddeti (yalnız incoming türlerinde).
+	AlertTitle string
+	AlertFP    string
+	Severity   string
 	Downgraded bool
 	BootTime   time.Time
 
@@ -182,6 +193,7 @@ var Kinds = []string{
 	KindDown, KindUp, KindReminder, KindCert, KindLocationDown, KindLocationUp,
 	KindSlow, KindSlowResolved, KindServerAlert, KindServerResolved, KindProbeOffline, KindProbeOnline,
 	KindServerReboot, KindDomain, KindAcked, KindMesh, KindMeshResolved, KindUplinkFailover, KindUplinkRestored,
+	KindIncoming, KindIncomingResolved,
 }
 
 // DefaultKinds süzgeçsiz (events boş) kanalın aldığı türler: Kinds eksi
@@ -222,6 +234,8 @@ func ProblemOf(kind string) string {
 		return KindLocationDown
 	case KindSlowResolved:
 		return KindSlow
+	case KindIncomingResolved:
+		return KindIncoming
 	}
 	return ""
 }
@@ -230,12 +244,12 @@ func ProblemOf(kind string) string {
 // kuralı ve sessiz saat ertelemesi bunlara uygulanır; hatırlatma değildir).
 func IsProblemStart(kind string) bool {
 	return kind == KindDown || kind == KindServerAlert || kind == KindProbeOffline || kind == KindLocationDown || kind == KindSlow ||
-		kind == KindMesh
+		kind == KindMesh || kind == KindIncoming
 }
 
 // IsCritical sessiz saatlerin "yalnızca kritik" kipinde geçen kritik türler.
 func IsCritical(kind string) bool {
-	return kind == KindDown || kind == KindServerAlert || kind == KindProbeOffline || kind == KindMesh
+	return kind == KindDown || kind == KindServerAlert || kind == KindProbeOffline || kind == KindMesh || kind == KindIncoming
 }
 
 // MetricName sunucu metriğinin bildirimlerdeki adı ("Yük" / "Load").
@@ -362,6 +376,10 @@ func (e Event) Title() string {
 		return i18n.T(l, "notify.slow.title", e.MonitorName)
 	case KindSlowResolved:
 		return i18n.T(l, "notify.slow_resolved.title", e.MonitorName)
+	case KindIncoming:
+		return i18n.T(l, "notify.incoming.title", e.MonitorName, e.AlertTitle)
+	case KindIncomingResolved:
+		return i18n.T(l, "notify.incoming_resolved.title", e.MonitorName, e.AlertTitle)
 	case KindProbeOffline:
 		return i18n.T(l, "notify.probe.offline", e.MonitorName)
 	case KindProbeOnline:
@@ -543,6 +561,12 @@ func (e Event) Rows() []Row {
 		// Yavaşlık kesinti değildir: etiket "Süre".
 		add("duration", i18n.Duration(l, e.Downtime))
 		add("avg_response", i18n.T(l, "notify.slow.window", int(e.Value), e.Checks))
+	case KindIncoming:
+		add("severity", e.Severity)
+		add("description", e.Message)
+	case KindIncomingResolved:
+		add("severity", e.Severity)
+		add("downtime", i18n.Duration(l, e.Downtime))
 	case KindAcked:
 		add("acked_by", e.AckedBy)
 		add("note", e.AckNote)
@@ -599,14 +623,14 @@ func (e Event) DetailURL() string {
 func (e Event) IsProblem() bool {
 	return e.Kind == KindDown || e.Kind == KindReminder || e.Kind == KindCert || e.Kind == KindServerAlert || e.Kind == KindLocationDown ||
 		e.Kind == KindProbeOffline || e.Kind == KindSlow || e.Kind == KindServerReboot || e.Kind == KindDomain || e.Kind == KindMesh ||
-		e.Kind == KindUplinkFailover
+		e.Kind == KindUplinkFailover || e.Kind == KindIncoming
 }
 
 // IsRecovery sorunun bittiğini bildiren olay mı (monitör tekrar çalışıyor,
 // sunucu uyarısı bitti). Olay kapatan servisler (PagerDuty, Opsgenie) için.
 func (e Event) IsRecovery() bool {
 	return e.Kind == KindUp || e.Kind == KindServerResolved || e.Kind == KindLocationUp || e.Kind == KindProbeOnline || e.Kind == KindSlowResolved ||
-		e.Kind == KindMeshResolved || e.Kind == KindUplinkRestored
+		e.Kind == KindMeshResolved || e.Kind == KindUplinkRestored || e.Kind == KindIncomingResolved
 }
 
 // AlertKey olayın dış servislerdeki kimliği: aynı sorunun başlangıç ve bitiş
@@ -644,6 +668,8 @@ func (e Event) AlertKey() string {
 		return fmt.Sprintf("%smonitor-%d-locations", prefix, e.MonitorID)
 	case e.Kind == KindSlow || e.Kind == KindSlowResolved:
 		return fmt.Sprintf("%smonitor-%d-slow", prefix, e.MonitorID)
+	case e.Kind == KindIncoming || e.Kind == KindIncomingResolved:
+		return fmt.Sprintf("%smonitor-%d-incoming-%s", prefix, e.MonitorID, e.AlertFP)
 	}
 	return fmt.Sprintf("%smonitor-%d", prefix, e.MonitorID)
 }

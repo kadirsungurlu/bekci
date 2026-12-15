@@ -107,7 +107,7 @@ const (
 )
 
 // IncidentKinds tüm olay türleri (sabit sırayla; /metrics sayaçları için).
-var IncidentKinds = []string{IncidentMonitor, IncidentDegraded, IncidentPartial, IncidentServerOffline, IncidentServerAlert, IncidentProbeOffline, IncidentManual, IncidentMesh}
+var IncidentKinds = []string{IncidentMonitor, IncidentDegraded, IncidentPartial, IncidentServerOffline, IncidentServerAlert, IncidentProbeOffline, IncidentManual, IncidentMesh, IncidentIncoming}
 
 // İşlem geçmişinin olay türlerine özgü kayıtları.
 const (
@@ -179,7 +179,7 @@ const (
 func kindsOf(group string) []string {
 	switch group {
 	case KindGroupMonitor:
-		return []string{IncidentMonitor}
+		return []string{IncidentMonitor, IncidentIncoming}
 	case KindGroupPartial:
 		return []string{IncidentPartial}
 	case KindGroupDegraded:

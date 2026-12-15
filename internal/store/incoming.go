@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"errors"
+	"strconv"
 	"strings"
 )
 
@@ -224,4 +225,64 @@ func (s *Store) DeleteResolvedIncomingAlertsBefore(ctx context.Context, t int64)
 		return 0, err
 	}
 	return res.RowsAffected()
+}
+
+// IncidentIncoming gelen uyarı olayı (D2): parmak izi başına bir olay,
+// monitor_id entegrasyon monitörü; data = incoming.Alert.Data JSON'u.
+const IncidentIncoming = "incoming"
+
+// OpenIncomingIncidentTx gelen uyarı olayı açar ve başlangıç kaydını yazar.
+func OpenIncomingIncidentTx(ctx context.Context, tx *Tx, monitorID, t int64, cause, data string) (int64, error) {
+	id, err := insertID(ctx, tx, "INSERT INTO incidents (kind, monitor_id, started_at, cause, data) VALUES (?, ?, ?, ?, ?)",
+		IncidentIncoming, monitorID, t, cause, data)
+	if err != nil {
+		return 0, err
+	}
+	_, err = tx.ExecContext(ctx,
+		"INSERT INTO incident_events (incident_id, time, kind, location, message, data) VALUES (?, ?, ?, '', ?, ?)",
+		id, t, EventDown, cause, data)
+	return id, err
+}
+
+// ResolveIncomingIncidentTx açık gelen uyarı olayını t anında kapatır ve
+// çözülme kaydını yazar. Olay açık değilse (silinmiş/kapanmış) closed false.
+// msg çözülme kaydının iletisi (boş olabilir).
+func ResolveIncomingIncidentTx(ctx context.Context, tx *Tx, id, t int64, msg string) (started int64, closed bool, err error) {
+	err = tx.QueryRowContext(ctx, "SELECT started_at FROM incidents WHERE id = ? AND kind = ? AND resolved_at IS NULL",
+		id, IncidentIncoming).Scan(&started)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, false, nil
+	}
+	if err != nil {
+		return 0, false, err
+	}
+	if t < started {
+		t = started
+	}
+	if _, err = tx.ExecContext(ctx, "UPDATE incidents SET resolved_at = ? WHERE id = ?", t, id); err != nil {
+		return 0, false, err
+	}
+	_, err = tx.ExecContext(ctx,
+		"INSERT INTO incident_events (incident_id, time, kind, location, message, data) VALUES (?, ?, ?, '', ?, ?)",
+		id, t, EventUp, msg, `{"downtime":`+strconv.FormatInt(t-started, 10)+`}`)
+	return started, err == nil, err
+}
+
+// OpenIncomingSeveritiesTx açık uyarıların şiddetleri (monitör durumu, D3).
+func OpenIncomingSeveritiesTx(ctx context.Context, tx *Tx, monitorID int64) ([]string, error) {
+	rows, err := tx.QueryContext(ctx, "SELECT severity FROM incoming_alerts WHERE monitor_id = ? AND status = ?",
+		monitorID, IncomingFiring)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var s string
+		if err := rows.Scan(&s); err != nil {
+			return nil, err
+		}
+		out = append(out, s)
+	}
+	return out, rows.Err()
 }

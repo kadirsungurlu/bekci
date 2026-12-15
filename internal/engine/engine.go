@@ -404,6 +404,7 @@ func (e *Engine) start(m store.Monitor) error {
 		done:    make(chan struct{}),
 		pushCh:  make(chan check.Result, 8),
 		startCh: make(chan struct{}, 1),
+		incCh:   make(chan incomingReq),
 		locs:    locs,
 		plan:    schedule.Planner{PhaseMs: schedule.PhaseMs(m.ID)},
 	}
