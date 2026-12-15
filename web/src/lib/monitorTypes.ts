@@ -761,6 +761,97 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: 'rabbitmq',
+    get label() {
+      return t('monitorTypes.types.rabbitmq.label');
+    },
+    badge: 'AMQP',
+    get desc() {
+      return t('monitorTypes.types.rabbitmq.desc');
+    },
+    get about() {
+      return t('monitorTypes.types.rabbitmq.about');
+    },
+    icon: 'layers',
+    category: 'network',
+    keywords: 'rabbitmq amqp kuyruk queue mesaj message broker',
+    fields: [
+      {
+        key: 'url',
+        get label() {
+          return t('monitorTypes.f.rabbitmq.url');
+        },
+        kind: 'text',
+        placeholder: 'http://mq.example.com:15672',
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s?#@]+$/i,
+        get patternMsg() {
+          return t('monitorTypes.f.rabbitmq.urlMsg');
+        },
+        get help() {
+          return t('monitorTypes.f.rabbitmq.urlHelp');
+        },
+      },
+      username({ required: true }),
+      password(),
+      {
+        key: 'queue',
+        get label() {
+          return t('monitorTypes.f.rabbitmq.queue');
+        },
+        kind: 'text',
+        optional: true,
+        mono: true,
+        get help() {
+          return t('monitorTypes.f.rabbitmq.queueHelp');
+        },
+      },
+      {
+        key: 'max_messages',
+        get label() {
+          return t('monitorTypes.f.rabbitmq.maxMessages');
+        },
+        kind: 'number',
+        def: 0,
+        min: 0,
+        pattern: /^\d{1,12}$/,
+        showIf: (v) => !!v.queue,
+        get help() {
+          return t('monitorTypes.f.rabbitmq.maxMessagesHelp');
+        },
+      },
+      {
+        key: 'min_consumers',
+        get label() {
+          return t('monitorTypes.f.rabbitmq.minConsumers');
+        },
+        kind: 'number',
+        def: 0,
+        min: 0,
+        pattern: /^\d{1,6}$/,
+        showIf: (v) => !!v.queue,
+        get help() {
+          return t('monitorTypes.f.rabbitmq.minConsumersHelp');
+        },
+      },
+      {
+        key: 'vhost',
+        get label() {
+          return t('monitorTypes.f.rabbitmq.vhost');
+        },
+        kind: 'text',
+        def: '/',
+        mono: true,
+        advanced: true,
+        showIf: (v) => !!v.queue,
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? '')) }),
+    ],
+  },
+  {
     key: 'mqtt',
     label: 'MQTT',
     badge: 'MQTT',

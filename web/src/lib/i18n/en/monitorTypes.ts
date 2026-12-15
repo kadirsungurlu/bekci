@@ -52,6 +52,11 @@ export default {
       desc: 'Asks a gRPC service for its status via grpc.health.v1',
       about: 'Checks the status of a gRPC server through the grpc.health.v1 service.',
     },
+    rabbitmq: {
+      label: 'RabbitMQ',
+      desc: 'Checks alarms and queue state through the RabbitMQ management API',
+      about: 'Connects to the HTTP API of the management plugin: a memory or disk alarm in the cluster marks the monitor down. If a queue is given, it is also down when the message count exceeds the limit or the consumer count drops below the minimum. A user with the monitoring tag is enough.',
+    },
     mqtt: {
       desc: 'Connects to a broker, optionally waits for a message on a topic',
       about: 'Connects to an MQTT broker; optionally subscribes to a topic and waits for a message.',
@@ -178,6 +183,18 @@ export default {
       service: 'Service name',
       serviceHelp: 'If empty, the server’s overall health is queried.',
       metadata: 'Metadata headers',
+    },
+    rabbitmq: {
+      url: 'Management URL',
+      urlMsg: 'URL must start with http:// or https://.',
+      urlHelp: 'Address of the management plugin, usually port 15672.',
+      queue: 'Queue',
+      queueHelp: 'If empty, only cluster alarms are checked.',
+      maxMessages: 'Max messages',
+      maxMessagesHelp: 'Down when more messages than this pile up in the queue (0 = no limit).',
+      minConsumers: 'Min consumers',
+      minConsumersHelp: 'Down when the consumer count drops below this (0 = not checked).',
+      vhost: 'Virtual host (vhost)',
     },
     mqtt: {
       broker: 'Broker URL',

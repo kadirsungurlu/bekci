@@ -51,6 +51,11 @@ export default {
       desc: 'grpc.health.v1 ile gRPC servisinin durumunu sorar',
       about: 'grpc.health.v1 servisi üzerinden gRPC sunucusunun durumunu kontrol eder.',
     },
+    rabbitmq: {
+      label: 'RabbitMQ',
+      desc: 'RabbitMQ yönetim API\'sinden alarm ve kuyruk durumuna bakar',
+      about: 'Yönetim eklentisinin HTTP API\'sine bağlanır: kümede bellek ya da disk alarmı varsa çalışmıyor sayılır. Kuyruk adı verilirse kuyruktaki mesaj sayısı sınırı aşarsa ya da tüketici sayısı en azın altına düşerse de çalışmıyor sayılır. En az monitoring etiketli bir kullanıcı yeterlidir.',
+    },
     mqtt: {
       desc: 'Broker’a bağlanır, isteğe bağlı konudan mesaj bekler',
       about: 'MQTT broker’ına bağlanır; isteğe bağlı bir konuya abone olup mesaj bekler.',
@@ -181,6 +186,18 @@ export default {
       service: 'Servis adı',
       serviceHelp: 'Boşsa sunucunun genel durumu sorulur.',
       metadata: 'Metadata başlıkları',
+    },
+    rabbitmq: {
+      url: 'Yönetim adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı.',
+      urlHelp: 'Yönetim eklentisinin adresi, genelde 15672 portu.',
+      queue: 'Kuyruk',
+      queueHelp: 'Boşsa yalnız küme alarmlarına bakılır.',
+      maxMessages: 'En çok mesaj',
+      maxMessagesHelp: 'Kuyrukta bundan fazla mesaj birikirse çalışmıyor sayılır (0 = sınır yok).',
+      minConsumers: 'En az tüketici',
+      minConsumersHelp: 'Tüketici sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetlenmez).',
+      vhost: 'Sanal sunucu (vhost)',
     },
     mqtt: {
       broker: 'Broker adresi',
