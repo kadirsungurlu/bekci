@@ -62,6 +62,9 @@ type Detail struct {
 	BodyTruncated   bool     `json:"body_truncated,omitempty"` // gövde kırpıldı
 	BodyBinary      bool     `json:"body_binary,omitempty"`    // ikili içerik: gövde gösterilmez
 	Error           string   `json:"error,omitempty"`          // yanıt alınamadıysa neden
+
+	// Steps çok adımlı denetimde (http_steps) adım özeti; son satır düşen adım.
+	Steps []StepDetail `json:"steps,omitempty"`
 }
 
 // Sanitize uzak kontrol noktasından gelen (güvenilmeyen) ayrıntıyı sınırlar:
@@ -92,6 +95,22 @@ func (d *Detail) Sanitize() {
 		d.BodyTruncated = true
 	}
 	d.Body = body
+	if len(d.Steps) > stepsMax {
+		d.Steps = d.Steps[:stepsMax]
+	}
+	for i := range d.Steps {
+		st := &d.Steps[i]
+		st.Name = cleanLine(st.Name, stepNameMax*4)
+		if st.Code < 0 || st.Code > 999 {
+			st.Code = 0
+		}
+		if len(st.Vars) > stepExtractMax {
+			st.Vars = st.Vars[:stepExtractMax]
+		}
+		for j := range st.Vars {
+			st.Vars[j].Name = cleanLine(st.Vars[j].Name, 32)
+		}
+	}
 }
 
 func cleanHeaders(hs []Header) []Header {
@@ -136,6 +155,11 @@ func MaskDetail(typ string, cfg json.RawMessage, d *Detail) {
 	}
 	if typ == "http" {
 		maskHTTPDetail(d, HTTPConfigOf(cfg))
+	}
+	if typ == "http_steps" {
+		var c HTTPStepsConfig
+		json.Unmarshal(cfg, &c)
+		maskStepsDetail(d, &c, nil)
 	}
 	if d.Diag != nil {
 		maskDiag(d.Diag, diagSecrets(cfg))

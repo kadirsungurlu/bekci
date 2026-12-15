@@ -319,4 +319,14 @@ var checkEN = map[string]string{
 	"SCRAM anahtarı türetilemedi":                         "Could not derive the SCRAM key",
 	"Broker SCRAM imzası doğrulanamadı":                   "The broker's SCRAM signature could not be verified",
 	"Broker'ın Metadata sürümü desteklenmiyor":            "The broker's Metadata version is not supported",
+	// Çok adımlı HTTP (http_steps)
+	"En az bir adım gerekli":                            "At least one step is required",
+	"Adım %d/%d '%s': %s":                               "Step %d/%d '%s': %s",
+	"%d adım, %d ms":                                    "%d steps, %d ms",
+	"Geçersiz yer tutucu: %s":                           "Invalid placeholder: %s",
+	"Değişken tanımlı değil: %s":                        "Variable is not defined: %s",
+	"Başlıkta kullanılan değer satır sonu içeriyor: %s": "A value used in a header contains a line break: %s",
+	"Geçerli bir http:// veya https:// adresi değil":    "Not a valid http:// or https:// URL",
+	"'%s' değişkeni bulunamadı (%s)":                    "Variable '%s' not found (%s)",
+	"'%s' değişkeninin değeri çok uzun":                 "The value of variable '%s' is too long",
 }
