@@ -103,6 +103,10 @@ Sends an SNTP request to the NTP server (UDP 123) and measures the clock offset 
 
 Passwords and private keys are kept hidden in the form after saving.
 
+### Monitor dependency {#dependency}
+
+To avoid a separate notification for every site behind a router or uplink that goes down, pick a **Parent monitor** in the **Dependency** card of the monitor form (e.g. the router's ping monitor for the sites behind it). While the parent is down, the child's incident is still opened and listed, but its notification is not sent; the reason is written to the incident history. While the parent is in an unconfirmed failure (pending), the child's notification is held. If the parent recovers but the child is still down, the child's notification is sent at that moment; a recovery is not sent for an incident whose problem notification never went out. A monitor cannot depend on itself or form a loop.
+
 ## 3. Add a notification channel {#notifications}
 
 Add at least one channel so you hear about it when a monitor goes down. There are 24 channels, including WhatsApp, Telegram, email, Slack, Discord, Microsoft Teams, ntfy, PagerDuty and webhooks.
@@ -137,6 +141,16 @@ You no longer need to pause a monitor to stop reminders during an outage. **Ackn
 
 If a channel should also receive acknowledgements (e.g. so your on-call tool knows someone is looking), select the **Incident acknowledged** event in the channel rules; this event goes only to channels that select it explicitly, never to unfiltered channels. Webhooks receive it as `event: "acked"` with an `ack: { by, note }` object.
 
+### Internal incident notes and postmortem {#incident-notes}
+
+The **Internal notes** card on the incident page is for your team ("what was tried, who is on it, next step"). Only editors and admins see and write notes; they never appear on status pages, in notifications or in the RSS feed. A note is at most 5000 characters; its author or an admin can delete it.
+
+Write the root cause, impact and follow-ups in the **Postmortem** card. Simple Markdown is supported (`#`, `##`, `###` headings, `-`/`*`/`1.` list items, paragraphs; HTML and links are not rendered), up to 20000 characters. A saved text is a draft; with **Publish on status pages** checked it appears as a collapsible **Postmortem** section under the incident on the status pages that show it. Viewer accounts only see a published text. Saving an empty text deletes it. Note and postmortem changes are written to the audit log.
+
+### My notification steps {#notification-steps}
+
+**Settings → My account → My notification steps** sets the ways to reach you, tried in order: iOS app, browser notification, email (your account needs an address) or a notification channel. Up to 5 steps; each step's delay is 0-60 minutes and cannot be smaller than the previous step's; the same method cannot be used twice (e.g. the iOS app immediately, email 5 minutes later). The on-call schedule (Pro) uses this order: an incident reaches you through these steps, and once the incident is acknowledged the remaining steps are not sent. **Send me a test** sends a test notification to every saved step without delay and shows the result per step (channel rules do not apply; tests are rate limited per minute). Admins can view users' steps but not change them.
+
 > [!CHECK]
 > The test notification reached your channel and the channel shows up in the **Notifications** list. You can also change a monitor's channels on the monitor's edit page.
 
@@ -162,6 +176,8 @@ To publish the page on a separate domain such as `status.example.com`, use the p
 **Planned maintenance block:** active maintenance windows affecting the page's monitors (or all monitors) — ongoing ones and those starting within 7 days — appear in the page's **Planned maintenance** section and in the RSS feed. Its position and visibility are set in **Layout → Sections**; the section is not drawn when there is no window.
 
 **Announcements:** add planned-maintenance or information notes from the **Announcements** card below the page editor. When adding one, **Also add to other pages** drops a copy of the same announcement onto the selected pages or all pages at once; copies are edited separately per page afterwards.
+
+**Custom CSS:** use the **Custom CSS** field in the page editor's **Appearance** card to change how the public page looks (colors, font size, spacing). The page's root element is `.sv`; scope your rules under it (e.g. `.sv { --accent: #0a7f5a }`). Up to 20 KB; `@import`, `url(https://…)` pointing to outside addresses and HTML are rejected (only `data:` and the page's own addresses), and the page's security policy blocks outside resources anyway. The preview in the editor applies the CSS to the page area only. Clearing the field and saving removes the custom CSS.
 
 ### Tag-based rules {#tag-rules}
 

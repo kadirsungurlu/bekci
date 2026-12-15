@@ -100,6 +100,10 @@ NTP sunucusuna (UDP 123) SNTP isteği gönderir, yanıttaki saatin farkını ve 
 
 Parola ve özel anahtar kaydedildikten sonra formda gizli tutulur.
 
+### Monitör bağımlılığı {#bagimlilik}
+
+Bir yönlendirici ya da ana bağlantı düşünce arkasındaki her site için ayrı bildirim almamak için monitör formundaki **Bağımlılık** kartında **Üst monitör** seçin (ör. siteler için yönlendiricinin ping monitörü). Üst monitör çalışmıyorken alt monitörün olayı yine açılır ve olay listesinde görünür, ama bildirimi gönderilmez; olay geçmişine bastırma nedeni yazılır. Üst monitör henüz doğrulanmamış bir hata içindeyse (bekliyor) alt monitörün bildirimi bekletilir. Üst düzelir ama alt hâlâ çalışmıyorsa alt monitörün bildirimi o anda gider; bildirimi gitmemiş bir olayın düzelme bildirimi de gönderilmez. Bir monitör kendisine ya da döngü oluşturacak şekilde bağlanamaz.
+
 ## 3. Bildirim kanalı ekleyin {#bildirim}
 
 Bir monitör çalışmadığında haberiniz olsun diye en az bir kanal ekleyin. WhatsApp, Telegram, e-posta, Slack, Discord, Microsoft Teams, ntfy, PagerDuty, webhook ve diğerleri dahil 24 kanal vardır.
@@ -134,6 +138,16 @@ Kesinti sürerken hatırlatmaları kesmek için monitörü durdurmanız gerekmez
 
 Bir kanalın onayları da almasını istiyorsanız (ör. nöbet aracına "biri baktı" bilgisi gitsin) kanal kurallarında **Olay onayı** türünü seçin; bu tür yalnızca açıkça seçilen kanallara gider, süzgeçsiz kanallar almaz. Webhook'ta `event: "acked"` ve `ack: { by, note }` alanlarıyla gelir.
 
+### Olay iç notları ve olay sonrası {#olay-notlari}
+
+Olay sayfasındaki **İç notlar** kartı ekip içi kayıt içindir ("ne denendi, kim bakıyor, sonraki adım"). Notları yalnızca editör ve yöneticiler görür ve yazar; durum sayfasına, bildirimlere ve RSS akışına çıkmaz. Not en çok 5000 karakterdir; yazan kişi ya da bir yönetici silebilir.
+
+**Olay sonrası** kartına kök neden, etki ve önlemleri yazın. Basit Markdown desteklenir (`#`, `##`, `###` başlıklar, `-`/`*`/`1.` maddeler, paragraflar; HTML ve bağlantı işlenmez), en çok 20000 karakter. Kaydedilen metin taslaktır; **Durum sayfasında yayınla** işaretlenirse olayın göründüğü durum sayfalarında olayın altında açılır bir **Olay sonrası raporu** bölümü olarak görünür. İzleyici hesapları yalnızca yayınlanmış metni görür. Metni boşaltıp kaydederseniz kayıt silinir. Not ve olay sonrası değişiklikleri işlem kaydına yazılır.
+
+### Bildirim yollarım {#bildirim-yollarim}
+
+**Ayarlar → Hesabım → Bildirim yollarım** size ulaşmak için sırayla denenecek yolları belirler: iOS uygulaması, tarayıcı bildirimi, e-posta (hesabınızda adres olmalı) ya da bir bildirim kanalı. En çok 5 adım eklenir, her adımın gecikmesi 0-60 dakikadır ve önceki adımdan küçük olamaz; aynı yöntem iki kez seçilemez (ör. önce iOS uygulaması hemen, 5 dakika sonra e-posta). Bu sırayı nöbet çizelgesi (Pro) kullanır: olay sizi bu adımlarla arar, olay onaylanınca sonraki adımlar gönderilmez. **Kendime deneme gönder** kayıtlı adımların her birine gecikmesiz bir deneme bildirimi gönderir ve adım başına sonucu gösterir (kanal kurallarından geçmez, dakikada test sınırı vardır). Yöneticiler kullanıcıların yollarını görebilir ama değiştiremez.
+
 > [!CHECK]
 > Test bildirimi kanalınıza ulaştı ve kanal **Bildirimler** listesinde görünüyor. Bir monitörün kanallarını monitörün düzenleme sayfasından da değiştirebilirsiniz.
 
@@ -159,6 +173,8 @@ Sayfayı `durum.ornek.com` gibi ayrı bir alan adından yayınlamak için sayfan
 **Planlı bakım bloğu:** Sayfadaki monitörleri etkileyen (ya da tüm monitörleri kapsayan) etkin bakım pencereleri — süren ve 7 gün içinde başlayacak olanlar — sayfanın **Planlı bakım** bölümünde ve RSS akışında görünür. Bölümün yeri ve görünürlüğü **Dizilim → Bölümler** listesinden ayarlanır; pencere yoksa bölüm çizilmez.
 
 **Duyurular:** Sayfa düzenleyicisinin altındaki **Duyurular** kartından planlı bakım ya da bilgi notu ekleyin. Duyuru eklerken **Diğer sayfalara da ekle** ile aynı duyurunun kopyasını seçtiğiniz sayfalara ya da tüm sayfalara tek seferde bırakabilirsiniz; kopyalar sonradan her sayfada ayrı düzenlenir.
+
+**Özel CSS:** Sayfa düzenleyicisinin **Görünüm** kartındaki **Özel CSS** alanıyla herkese açık sayfanın görünümünü değiştirebilirsiniz (renk, yazı tipi boyutu, boşluk). Sayfanın kök öğesi `.sv`'dir; kurallarınızı bunun altına yazın (ör. `.sv { --accent: #0a7f5a }`). En çok 20 KB; `@import`, dış adresli `url(https://…)` ve HTML kaydedilmez (yalnızca `data:` ve sayfanın kendi adresleri), sayfa güvenlik politikası da dış kaynağı zaten engeller. Düzenleyicideki önizleme CSS'i yalnızca sayfa alanına uygular. Alanı boşaltıp kaydederseniz özel CSS kaldırılır.
 
 ### Etiket tabanlı kurallar {#etiket-kurallari}
 
