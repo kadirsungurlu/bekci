@@ -48,6 +48,9 @@ type HTTPConfig struct {
 	HeaderAsserts []HeaderAssert `json:"header_asserts,omitempty"`
 	MaxMs         int            `json:"max_ms,omitempty"`
 
+	// IPFamily "" (auto) | "4" | "6": hedefe (vekil varsa vekile) bağlantı sürümü.
+	IPFamily string `json:"ip_family,omitempty"`
+
 	// Gelişmiş: proxy, istemci sertifikası (mTLS), OAuth2 (bkz. http_extras.go).
 	// Boşken kayıtlı ayara yazılmaz; eski kayıtlar olduğu gibi geçerli kalır.
 	ProxyURL  string `json:"proxy_url,omitempty"` // http://, https://, socks5://, socks5h:// (kimlik bilgisi ayrı alanlarda)
@@ -135,6 +138,9 @@ func (httpChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 		return nil, invalid("HEAD isteği gövde döndürmez; kelime/JSON kontrolü için GET kullanın")
 	}
 	if err := normalizeHTTPExtras(&c); err != nil {
+		return nil, err
+	}
+	if c.IPFamily, err = normIPFamily(c.IPFamily); err != nil {
 		return nil, err
 	}
 	return encode(c), nil
@@ -245,7 +251,7 @@ func (httpChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	// benzer ve kopan bağlantılar bir sonraki kontrolü etkilemez.
 	transport := &http.Transport{
 		Proxy:                  proxy,
-		DialContext:            netguard.Dialer(net.Dialer{KeepAlive: -1}).DialContext,
+		DialContext:            familyDial(netguard.Dialer(net.Dialer{KeepAlive: -1}).DialContext, c.IPFamily),
 		TLSClientConfig:        tlsConfig,
 		DisableKeepAlives:      true,
 		ForceAttemptHTTP2:      true,

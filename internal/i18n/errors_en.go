@@ -183,6 +183,7 @@ var errorsEN = map[string]string{
 	"Satır sonu karakteri kullanılamaz":                                   "Line break characters are not allowed",
 	"Sunucu adresi gerekli":                                               "Server address is required",
 	"Sunucu adresi (host:port) gerekli":                                   "Server address (host:port) is required",
+	"IP sürümü auto, 4 ya da 6 olmalı":                                    "IP version must be auto, 4 or 6",
 	"Port 1-65535 arasında olmalı":                                        "Port must be between 1 and 65535",
 	"Geçerli bir host:port girin":                                         "Enter a valid host:port",
 	"Geçerli bir http:// veya https:// adresi girin":                      "Enter a valid http:// or https:// URL",

@@ -16,6 +16,8 @@ import (
 type PingConfig struct {
 	Host  string `json:"host"`
 	Count int    `json:"count"`
+	// IPFamily "" (auto) | "4" | "6": ad çözümü ve ICMP sürümü.
+	IPFamily string `json:"ip_family,omitempty"`
 }
 
 type pingChecker struct{}
@@ -37,6 +39,10 @@ func (pingChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if c.Count < 1 || c.Count > 10 {
 		return nil, invalid("Paket sayısı 1-10 arasında olmalı")
 	}
+	var err error
+	if c.IPFamily, err = normIPFamily(c.IPFamily); err != nil {
+		return nil, err
+	}
 	return encode(c), nil
 }
 
@@ -54,8 +60,9 @@ func (pingChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 	// Tanı: ping istatistikleri zaten elde; ek ağ işi yapılmaz.
 	dg := newDiag("ping", raw, c.Host)
 	defer dg.attach(ctx, &res)
-	p, err := probing.NewPinger(c.Host)
-	if err != nil {
+	p := probing.New(c.Host)
+	p.SetNetwork(netFamily("ip", c.IPFamily))
+	if err := p.Resolve(); err != nil {
 		dg.fail(ctx, PhaseDNS, err)
 		return down(describeErr(ctx, err))
 	}

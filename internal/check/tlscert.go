@@ -17,8 +17,9 @@ import (
 type TLSCertConfig struct {
 	Host       string `json:"host"`
 	Port       int    `json:"port"`
-	IgnoreTLS  bool   `json:"ignore_tls"`  // sertifika doğrulaması yapılmadan da bağlanılsın mı
-	ServerName string `json:"server_name"` // SNI; boşsa Host kullanılır
+	IgnoreTLS  bool   `json:"ignore_tls"`          // sertifika doğrulaması yapılmadan da bağlanılsın mı
+	ServerName string `json:"server_name"`         // SNI; boşsa Host kullanılır
+	IPFamily   string `json:"ip_family,omitempty"` // "" (auto) | "4" | "6"
 }
 
 type tlsCertChecker struct{}
@@ -38,6 +39,10 @@ func (tlsCertChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 		return nil, invalid("Port 1-65535 arasında olmalı")
 	}
 	c.ServerName = strings.TrimSpace(c.ServerName)
+	var err error
+	if c.IPFamily, err = normIPFamily(c.IPFamily); err != nil {
+		return nil, err
+	}
 	return encode(c), nil
 }
 
@@ -66,7 +71,7 @@ func (tlsCertChecker) Check(ctx context.Context, raw json.RawMessage) (res Resul
 	tlsCfg := &tls.Config{InsecureSkipVerify: c.IgnoreTLS, ServerName: serverName}
 
 	start := time.Now()
-	cert, err := dialTLSCert(ctx, "tcp", addr, tlsCfg)
+	cert, err := dialTLSCert(ctx, netFamily("tcp", c.IPFamily), addr, tlsCfg)
 	if err != nil {
 		dg.failTLSDial(ctx, err)
 		return down(describeErr(ctx, err))

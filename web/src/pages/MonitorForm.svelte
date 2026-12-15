@@ -203,6 +203,9 @@
   let host = $state('');
   let port = $state<number | null>(null);
   let pingCount = $state<number | null>(3);
+  // IP sürümü zorlama (ÜRÜN-10): '' = otomatik, '4' | '6'.
+  const IP_FAMILY_TYPES = ['http', 'tcp', 'ping', 'tlscert'];
+  let ipFamily = $state<'' | '4' | '6'>('');
   let dnsServer = $state('1.1.1.1');
   let dnsPort = $state<number | null>(53);
   let recordType = $state('A');
@@ -339,6 +342,7 @@
     origType = m.type;
     origConfig = c;
     pushGrace = num(c, 'grace_sec', 0);
+    ipFamily = c.ip_family === '4' || c.ip_family === '6' ? c.ip_family : '';
     pushCron = str(c, 'cron');
     pushTz = str(c, 'tz', 'Europe/Istanbul') || 'Europe/Istanbul';
     pushMode = pushCron ? 'cron' : 'interval';
@@ -666,6 +670,12 @@
   }
 
   function buildConfig(): Record<string, unknown> {
+    const cfg = buildTypeConfig();
+    if (ipFamily && IP_FAMILY_TYPES.includes(type)) cfg.ip_family = ipFamily;
+    return cfg;
+  }
+
+  function buildTypeConfig(): Record<string, unknown> {
     switch (type) {
       case 'http': {
         const x = fieldConfig(HTTP_EXTRA_FIELDS, httpExtra) as Record<string, string>;
@@ -1174,6 +1184,18 @@
         {#if def?.about}<p class="about text-2 small">{def.about}</p>{/if}
         {#if def?.note}<div class="alert warning">{def.note}</div>{/if}
         <ConfigFields fields={genericFields} bind:values={extra} idPrefix="mt" part="basic" onsuggest={suggestName} />
+      {/if}
+
+      {#if IP_FAMILY_TYPES.includes(type)}
+        <div class="field ipfam">
+          <label for="ipfam">{t('monitors.form.ipFamily')}</label>
+          <select id="ipfam" class="input" bind:value={ipFamily}>
+            <option value="">{t('monitors.form.ipAuto')}</option>
+            <option value="4">IPv4</option>
+            <option value="6">IPv6</option>
+          </select>
+          <span class="help">{t('monitors.form.ipFamilyHelp')}</span>
+        </div>
       {/if}
 
       {#if rebindMsg}
@@ -2063,6 +2085,9 @@
     grid-template-columns: minmax(0, 1fr) 140px;
     gap: 16px;
   }
+  .ipfam select {
+    max-width: 220px;
+  }
   .grid-int {
     display: grid;
     grid-template-columns: 220px 160px;
@@ -2180,6 +2205,9 @@
       padding: 9px 12px;
     }
     .grid-host,
+    .ipfam select {
+      max-width: none;
+    }
     .grid-int,
     .channels,
     .locs {
