@@ -1098,6 +1098,8 @@ export interface StatusPage {
   title: string;
   description: string;
   footer: string;
+  /** Herkese açık sayfaya eklenen CSS (ÜRÜN-8). */
+  custom_css?: string;
   sections: PageSection[];
   custom_domain: string;
   has_password: boolean;
@@ -1150,6 +1152,8 @@ export interface PageInput {
   title: string;
   description: string;
   footer: string;
+  /** Herkese açık sayfaya eklenen CSS (ÜRÜN-8). */
+  custom_css?: string;
   sections: PageSection[];
   custom_domain: string;
   show_targets: boolean;
@@ -1338,6 +1342,7 @@ export interface PublicPage {
   title: string;
   description: string;
   footer: string;
+  custom_css?: string;
   has_logo: boolean;
   logo_url: string | null;
   updated_at: number;

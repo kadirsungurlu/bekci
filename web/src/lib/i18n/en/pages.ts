@@ -79,6 +79,8 @@ export default {
     descPlaceholder: 'Shown below the title',
     footer: 'Footer',
     footerPlaceholder: 'e.g. For issues, contact support@example.com',
+    customCss: 'Custom CSS',
+    customCssHelp: 'Added to the public page; the page root is .sv. Up to 20 KB; @import and external addresses (url(https://...)) are not allowed. In the preview it applies only to the page area.',
     groups: 'Groups and monitors',
     groupsHelp: 'Monitors appear on the page in this order. If you leave the display name empty, the monitor’s own name is used. Bind a group to a tag and every monitor carrying that tag joins the group automatically.',
     tagBind: 'Bind to tag',

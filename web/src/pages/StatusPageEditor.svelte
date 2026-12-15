@@ -67,6 +67,7 @@
   let slugTouched = $state(isEdit);
   let description = $state('');
   let footer = $state('');
+  let customCss = $state('');
   let customDomain = $state('');
   let showTargets = $state(false);
   let collapsible = $state(false);
@@ -114,6 +115,7 @@
     slug = p.slug;
     description = p.description;
     footer = p.footer;
+    customCss = p.custom_css ?? '';
     customDomain = p.custom_domain;
     showTargets = p.show_targets;
     layout = normalizeLayout(p.layout, p.show_incidents ?? true);
@@ -159,6 +161,7 @@
     slug: slug.trim().toLowerCase(),
     description: description.trim(),
     footer: footer.trim(),
+    customCss: customCss.trim(),
     customDomain: customDomain.trim().toLowerCase(),
     showTargets,
     layout: [layout.style, layout.width, layout.show_uptime, layout.columns ?? 0, layout.blocks.map((b) => (b.visible ? b.id : `-${b.id}`))],
@@ -437,6 +440,7 @@
       title: title.trim(),
       description: description.trim(),
       footer: footer.trim(),
+      custom_css: customCss.trim(),
       sections: sections
         .filter((s) => s.title.trim() || s.monitors.length || s.tagId)
         .map((s) => ({
@@ -554,6 +558,7 @@
     title,
     description,
     footer,
+    customCss,
     sections: sections.map((s) => ({ title: s.title, monitors: [...s.monitors, ...autoOf(s)].map((m) => ({ id: m.id, name: m.name })) })),
     layout: {
       style: layout.style,
@@ -1011,6 +1016,11 @@
           <small>{t('pages.editor.collapsibleHelp')}</small>
         </span>
       </label>
+      <div class="field">
+        <label for="sp-css">{t('pages.editor.customCss')} <span class="muted">{t('pages.editor.optional')}</span></label>
+        <textarea id="sp-css" class="input code" rows="6" maxlength="20480" spellcheck="false" autocomplete="off" bind:value={customCss} placeholder={'.sv header.top { background: #0b3d2e; }'}></textarea>
+        <span class="help">{t('pages.editor.customCssHelp')}</span>
+      </div>
     </section>
 
     <section class="card stack">
@@ -1413,6 +1423,11 @@
   }
   .sp {
     margin-bottom: 12px;
+  }
+  textarea.code {
+    font-family: var(--mono, ui-monospace, monospace);
+    font-size: 0.85rem;
+    resize: vertical;
   }
   textarea.plain {
     font-family: var(--font);

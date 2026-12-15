@@ -78,6 +78,19 @@
     actions?: Snippet;
   } = $props();
 
+  // Özel CSS (ÜRÜN-8): sunucu süzgecinden geçmiş metin textContent ile eklenir
+  // (HTML ayrıştırılmaz). Önizlemede düzenleyiciyi bozmasın diye @scope
+  // ile yalnız önizleme alanına bağlanır.
+  $effect(() => {
+    const css = page.custom_css?.trim();
+    if (!css) return;
+    const el = document.createElement('style');
+    el.dataset.bekciCustom = '';
+    el.textContent = embedded ? `@scope (:has(> .sv.embedded)) {\n${css}\n}` : css;
+    document.head.appendChild(el);
+    return () => el.remove();
+  });
+
   const t = (key: TKey, params?: TParams) => tIn(lang, key, params);
 
   // Canlı akış bağlanınca/kesilince ekran okuyucuya bir kez duyurulur (saat her

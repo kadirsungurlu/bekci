@@ -78,6 +78,8 @@ export default {
     descPlaceholder: 'Başlığın altında görünür',
     footer: 'Alt bilgi',
     footerPlaceholder: 'Ör. Sorunlar için destek@ornek.com',
+    customCss: 'Özel CSS',
+    customCssHelp: 'Herkese açık sayfaya eklenir; sayfa kökü .sv. En çok 20 KB; @import ve dış adresler (url(https://...)) kullanılamaz. Önizlemede yalnız sayfa alanına uygulanır.',
     groups: 'Gruplar ve monitörler',
     groupsHelp: 'Monitörler sayfada bu sırayla görünür. Görünen adı boş bırakırsanız monitörün kendi adı kullanılır. Bir grubu etikete bağlarsanız o etiketi taşıyan monitörler gruba kendiliğinden eklenir.',
     tagBind: 'Etikete bağla',

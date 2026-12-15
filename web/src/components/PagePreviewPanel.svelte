@@ -8,6 +8,7 @@
     title: string;
     description: string;
     footer: string;
+    customCss?: string;
     sections: { title: string; monitors: { id: number; name: string }[] }[];
     layout: PageLayout;
     barRange: BarRange;
@@ -149,6 +150,7 @@
       title: draft.title.trim() || t('pages.livePreview.untitled'),
       description: draft.description.trim(),
       footer: draft.footer.trim(),
+      custom_css: draft.customCss?.trim() ?? '',
       has_logo: !!draft.logo,
       logo_url: draft.logo || null,
       updated_at: data?.updated_at ?? Math.floor(Date.now() / 1000),
