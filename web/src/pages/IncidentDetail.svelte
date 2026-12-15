@@ -27,6 +27,7 @@
   import Icon, { type IconName } from '../components/Icon.svelte';
   import CopyButton from '../components/CopyButton.svelte';
   import ConnectionDetails from '../components/ConnectionDetails.svelte';
+  import StepResults from '../components/StepResults.svelte';
   import IncidentUpdates from '../components/IncidentUpdates.svelte';
   import IncidentNotes from '../components/IncidentNotes.svelte';
   import { incidentExtras } from '../lib/incidentExt';
@@ -884,6 +885,14 @@
                   </button>
                 {/each}
               </div>
+            </div>
+          {/if}
+          {#if detail?.steps?.length}
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">{t('monitors.steps.res.title')}</h2>
+              </div>
+              <StepResults steps={detail.steps} />
             </div>
           {/if}
           {#if detail && isDiag}

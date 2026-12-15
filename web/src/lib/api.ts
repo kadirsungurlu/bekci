@@ -879,6 +879,26 @@ export interface CheckDetail {
   body_truncated?: boolean;
   body_binary?: boolean;
   error?: string;
+  /** Çok adımlı HTTP (http_steps): adım özeti, son satır düşen adım. */
+  steps?: StepDetail[];
+}
+
+export interface StepDetail {
+  name: string;
+  code?: number;
+  ms: number;
+  ok: boolean;
+  /** Çekilen değişkenler: değer gelmez, yalnız uzunluk. */
+  vars?: { name: string; len: number }[];
+}
+
+/** POST /api/monitors/try yanıtı (kaydetmeden deneme). */
+export interface TryResult {
+  up: boolean;
+  pending?: boolean;
+  ping_ms: number;
+  message: string;
+  detail?: CheckDetail;
 }
 
 export interface IncidentCapture {
@@ -2306,6 +2326,7 @@ export const api = {
     ),
   updateMonitor: (id: number, m: MonitorInput) =>
     put<MonitorView>(`/api/monitors/${id}`, m),
+  tryMonitor: (m: Partial<MonitorInput> & { id?: number }) => post<TryResult>('/api/monitors/try', m),
   deleteMonitor: (id: number) => del<{ ok: boolean }>(`/api/monitors/${id}`),
   pauseMonitor: (id: number) => post<MonitorView>(`/api/monitors/${id}/pause`),
   resumeMonitor: (id: number) =>

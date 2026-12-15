@@ -15,6 +15,7 @@
     type NotificationChannel,
     type Probe,
     type Tag,
+    type TryResult,
   } from '../lib/api';
   import { live } from '../lib/live.svelte';
   import { navigate, router } from '../lib/router.svelte';
@@ -39,6 +40,7 @@
   } from '../lib/monitorTypes';
   import Icon from '../components/Icon.svelte';
   import HttpStepsEditor from '../components/HttpStepsEditor.svelte';
+  import StepResults from '../components/StepResults.svelte';
   import { stepsError, stepsFromConfig, stepsToConfig, type StepsModel } from '../lib/httpSteps';
   import MonitorPicker from '../components/MonitorPicker.svelte';
   import TagChip from '../components/TagChip.svelte';
@@ -762,23 +764,8 @@
     errorEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  async function submit(e: SubmitEvent) {
-    e.preventDefault();
-    error = '';
-    moreErrors = [];
-    markInvalid(null, 'mf-error');
-    const errs = validateAll();
-    if (errs.length) {
-      const v = errs[0];
-      showError(
-        v.msg,
-        errs.some((x) => x.advanced),
-        v.field,
-        errs.slice(1).map((x) => x.msg),
-      );
-      return;
-    }
-    const input: MonitorInput = {
+  function buildInput(): MonitorInput {
+    return {
       name: name.trim(),
       type,
       description: description.trim(),
@@ -797,6 +784,47 @@
       // Kanal listesi alınamadıysa null: yeni monitörde varsayılanlar, düzenlemede mevcut bağlantılar korunur.
       notification_ids: channelsOk ? notifIds.filter((nid) => channels.some((c) => c.id === nid)) : null,
     };
+  }
+
+  // "Şimdi dene" (ÜRÜN-15e): formdaki çok adımlı denetimi kaydetmeden çalıştırır.
+  let trying = $state(false);
+  let tryRes = $state<TryResult | null>(null);
+  let tryErr = $state('');
+  async function tryNow() {
+    tryErr = '';
+    tryRes = null;
+    const se = stepsError(stepsModel);
+    if (se) {
+      tryErr = se.msg;
+      return;
+    }
+    trying = true;
+    try {
+      tryRes = await api.tryMonitor({ ...buildInput(), id: isEdit ? id! : undefined });
+    } catch (err) {
+      tryErr = errorMessage(err);
+    } finally {
+      trying = false;
+    }
+  }
+
+  async function submit(e: SubmitEvent) {
+    e.preventDefault();
+    error = '';
+    moreErrors = [];
+    markInvalid(null, 'mf-error');
+    const errs = validateAll();
+    if (errs.length) {
+      const v = errs[0];
+      showError(
+        v.msg,
+        errs.some((x) => x.advanced),
+        v.field,
+        errs.slice(1).map((x) => x.msg),
+      );
+      return;
+    }
+    const input = buildInput();
     saving = true;
     let res: MonitorView;
     try {
@@ -1204,6 +1232,25 @@
         {/if}
       {:else if type === 'http_steps'}
         <HttpStepsEditor bind:model={stepsModel} />
+        <div class="try-row">
+          <button type="button" class="btn" onclick={tryNow} disabled={trying}>
+            <Icon name={trying ? 'refresh' : 'play'} size={15} />
+            {trying ? t('monitors.steps.trying') : t('monitors.steps.try')}
+          </button>
+          <span class="help">{t('monitors.steps.tryHelp')}</span>
+        </div>
+        {#if tryErr}<div class="alert error" role="alert">{tryErr}</div>{/if}
+        {#if tryRes}
+          <div class="try-res" aria-live="polite">
+            <div class="try-sum" class:ok={tryRes.up}>
+              <Icon name={tryRes.up ? 'check' : 'x'} size={15} />
+              <span>{tryRes.message || (tryRes.up ? t('monitors.steps.res.ok') : t('monitors.steps.res.fail'))}</span>
+            </div>
+            {#if tryRes.detail?.steps?.length}
+              <StepResults steps={tryRes.detail.steps} total={stepsModel.steps.length} />
+            {/if}
+          </div>
+        {/if}
       {:else if genericFields.length}
         {#if def?.about}<p class="about text-2 small">{def.about}</p>{/if}
         {#if def?.note}<div class="alert warning">{def.note}</div>{/if}
@@ -2274,5 +2321,32 @@
     padding: 8px 10px;
     border: 1px dashed var(--border-strong);
     border-radius: var(--radius-sm);
+  }
+  .try-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 14px;
+  }
+  .try-res {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .try-sum {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--down-text-2, var(--down));
+    word-break: break-word;
+  }
+  .try-sum.ok {
+    color: var(--up);
+  }
+  .try-sum :global(svg) {
+    flex: none;
+    margin-top: 2px;
   }
 </style>
