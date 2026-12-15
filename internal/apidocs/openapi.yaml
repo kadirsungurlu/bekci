@@ -937,6 +937,10 @@ paths:
     post: { tags: [monitors], summary: İstatistikleri sıfırla (editör+), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/monitors/{id}/push-token:
     post: { tags: [monitors], summary: Push adresini yenile (editör+), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { description: "{push_token}" } } }
+  /api/monitors/{id}/incoming-token:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    get: { tags: [monitors], summary: "Gelen uyarı belirteci durumu (editör+; düz belirteç dönmez)", responses: { "200": { description: "{exists, created_at, last_used_at}" }, "400": { description: incoming türü değil } } }
+    post: { tags: [monitors], summary: "Gelen uyarı belirteci oluştur/yenile (editör+; eskisi hemen geçersiz, düz belirteç yalnız bu yanıtta)", responses: { "200": { description: "{exists, created_at, token}" }, "400": { description: incoming türü değil } } }
   /api/monitors/{id}/series:
     get:
       tags: [monitors]
