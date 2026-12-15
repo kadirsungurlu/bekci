@@ -1647,6 +1647,81 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     remote: false,
   },
   {
+    key: 'incoming',
+    get label() {
+      return t('monitorTypes.types.incoming.label');
+    },
+    badge: 'ALERT',
+    get desc() {
+      return t('monitorTypes.types.incoming.desc');
+    },
+    get about() {
+      return t('monitorTypes.types.incoming.about');
+    },
+    icon: 'inbox',
+    category: 'system',
+    keywords: 'alertmanager grafana prometheus webhook gelen uyarı incoming alert',
+    timeout: false,
+    upsideDown: false,
+    remote: false,
+    fields: [
+      {
+        key: 'down_severities',
+        get label() {
+          return t('monitorTypes.f.incoming.severities');
+        },
+        kind: 'text',
+        def: 'critical, error, page',
+        mono: true,
+        wide: true,
+        get help() {
+          return t('monitorTypes.f.incoming.severitiesHelp');
+        },
+      },
+      {
+        key: 'auto_resolve_min',
+        get label() {
+          return t('monitorTypes.f.incoming.autoResolve');
+        },
+        kind: 'number',
+        def: 0,
+        min: 0,
+        max: 10080,
+        get help() {
+          return t('monitorTypes.f.incoming.autoResolveHelp');
+        },
+      },
+      {
+        key: 'allow_ips',
+        get label() {
+          return t('monitorTypes.f.incoming.allowIps');
+        },
+        kind: 'textarea',
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: '10.0.0.0/8',
+        get help() {
+          return t('monitorTypes.f.incoming.allowIpsHelp');
+        },
+      },
+      {
+        key: 'server_label',
+        get label() {
+          return t('monitorTypes.f.incoming.serverLabel');
+        },
+        kind: 'text',
+        def: 'instance',
+        optional: true,
+        advanced: true,
+        mono: true,
+        get help() {
+          return t('monitorTypes.f.incoming.serverLabelHelp');
+        },
+      },
+    ],
+  },
+  {
     key: 'group',
     get label() {
       return t('monitorTypes.types.group.label');

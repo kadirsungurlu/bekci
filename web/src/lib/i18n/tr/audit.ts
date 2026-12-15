@@ -67,6 +67,7 @@ export default {
       notifications: 'Monitör bildirim kanalları değiştirildi',
       tags: 'Monitör etiketleri değiştirildi',
       locations: 'Monitör konumları değiştirildi',
+      incoming_token: 'Gelen uyarı belirteci yenilendi',
       push_token: 'Push adresi yenilendi',
     },
     notification: {

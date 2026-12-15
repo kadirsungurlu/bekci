@@ -75,6 +75,11 @@ export default {
       label: 'HTTP (multi-step)',
       desc: 'Runs a sequence of requests such as login and token fetch as one check',
     },
+    incoming: {
+      label: 'Incoming alert',
+      desc: 'Receives Alertmanager and Grafana alerts via webhook and opens incidents',
+      about: 'Bekci does not check anything itself: Alertmanager or Grafana sends alerts to this monitor\'s URL. Each alert opens its own incident and closes when resolved arrives. The monitor shows as down while an alert with one of the selected severities is open. After saving, the detail page shows the connection details and the token.',
+    },
     rabbitmq: {
       label: 'RabbitMQ',
       desc: 'Checks alarms and queue state through the RabbitMQ management API',
@@ -244,6 +249,16 @@ export default {
       saslNone: 'None',
       produce: 'Write a test message',
       produceHelp: 'Each check writes a small message to partition 0 of the topic (acks=1); the user needs Write permission. A dedicated check topic is recommended.',
+    },
+    incoming: {
+      severities: 'Severities counted as down',
+      severitiesHelp: 'An open alert whose severity label is one of these marks the monitor down; others only open an incident. Comma separated.',
+      autoResolve: 'Auto resolve (min)',
+      autoResolveHelp: 'The incident closes if no new firing arrives for this many minutes. 0 = off, or 30-10080; should be larger than the Alertmanager repeat_interval.',
+      allowIps: 'Allowed IPs / networks',
+      allowIpsHelp: 'If set, requests are accepted only from these addresses (up to 20, one per line or comma separated).',
+      serverLabel: 'Server label',
+      serverLabelHelp: 'If the host part of this label matches a server agent, the incident is linked to that server. Empty = off.',
     },
     rabbitmq: {
       url: 'Management URL',

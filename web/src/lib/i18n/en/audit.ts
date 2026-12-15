@@ -69,6 +69,7 @@ export default {
       notifications: 'Monitor notification channels changed',
       tags: 'Monitor tags changed',
       locations: 'Monitor locations changed',
+      incoming_token: 'Incoming alert token regenerated',
       push_token: 'Push URL regenerated',
     },
     notification: {

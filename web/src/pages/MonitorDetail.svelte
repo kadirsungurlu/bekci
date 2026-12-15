@@ -46,6 +46,7 @@
   import TagChip from '../components/TagChip.svelte';
   import Icon from '../components/Icon.svelte';
   import CopyButton from '../components/CopyButton.svelte';
+  import IncomingConnection from '../components/IncomingConnection.svelte';
 
   let { id }: { id: number } = $props();
 
@@ -522,6 +523,10 @@
             >{:else if p.slot === 'ping'}<code>ping=</code>{:else}{p.text}{/if}{/each}
       </p>
     </div>
+  {/if}
+
+  {#if monitor.type === 'incoming'}
+    <IncomingConnection monitorId={monitor.id} />
   {/if}
 
   {#if locations && locations.locations.length > 0}

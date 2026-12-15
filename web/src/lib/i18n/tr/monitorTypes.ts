@@ -74,6 +74,11 @@ export default {
       label: 'HTTP (çok adımlı)',
       desc: 'Giriş, belirteç alma gibi sıralı istekleri tek denetimde çalıştırır',
     },
+    incoming: {
+      label: 'Gelen uyarı',
+      desc: 'Alertmanager ve Grafana uyarılarını webhook ile alıp olay açar',
+      about: 'Bekci bir şeyi denetlemez: Alertmanager ya da Grafana uyarıyı bu monitörün adresine gönderir. Her uyarı ayrı bir olay açar, resolved gelince kapanır. Seçilen şiddetlerden açık uyarı varsa monitör çalışmıyor görünür. Kaydettikten sonra ayrıntı sayfasında bağlantı bilgileri ve belirteç yer alır.',
+    },
     rabbitmq: {
       label: 'RabbitMQ',
       desc: 'RabbitMQ yönetim API\'sinden alarm ve kuyruk durumuna bakar',
@@ -247,6 +252,16 @@ export default {
       saslNone: 'Yok',
       produce: 'Deneme iletisi yaz',
       produceHelp: 'Her denetimde konunun 0. bölümüne küçük bir ileti yazılır (acks=1); kullanıcının Write yetkisi olmalı. Ayrı bir denetim konusu önerilir.',
+    },
+    incoming: {
+      severities: 'Çalışmıyor sayılan şiddetler',
+      severitiesHelp: 'severity etiketi bunlardan biri olan açık uyarı monitörü çalışmıyor yapar; diğerleri yalnız olay açar. Virgülle ayırın.',
+      autoResolve: 'Otomatik kapanma (dk)',
+      autoResolveHelp: 'Bu kadar dakika yeniden firing gelmezse olay kapanır. 0 = kapalı, ya da 30-10080; Alertmanager repeat_interval değerinden büyük olmalı.',
+      allowIps: 'İzinli IP / ağlar',
+      allowIpsHelp: 'Doluysa yalnız bu adreslerden gelen istekler kabul edilir (en çok 20, satır ya da virgülle).',
+      serverLabel: 'Sunucu etiketi',
+      serverLabelHelp: 'Bu etiketin ana makine kısmı bir sunucu ajanıyla eşleşirse olay o sunucuya bağlanır. Boş = kapalı.',
     },
     rabbitmq: {
       url: 'Yönetim adresi',

@@ -38,7 +38,15 @@ export type MonitorType =
   | "mongodb"
   | "docker"
   | "push"
+  | "incoming"
   | "group";
+
+export interface IncomingTokenState {
+  exists: boolean;
+  created_at?: number;
+  last_used_at?: number;
+  token?: string;
+}
 
 export type Role = "admin" | "editor" | "viewer";
 
@@ -2339,6 +2347,9 @@ export const api = {
   /** Push monitörünün adresini (token) yeniler; eski adres hemen geçersiz olur. */
   regeneratePushToken: (id: number) =>
     post<MonitorView>(`/api/monitors/${id}/push-token`),
+  /** Gelen uyarı belirteci: durum (düz belirteç dönmez) ve oluştur/yenile (yalnız bu yanıtta görünür). */
+  incomingToken: (id: number) => get<IncomingTokenState>(`/api/monitors/${id}/incoming-token`),
+  rotateIncomingToken: (id: number) => post<IncomingTokenState>(`/api/monitors/${id}/incoming-token`),
   setMonitorNotifications: (id: number, ids: number[]) =>
     put<MonitorView>(`/api/monitors/${id}/notifications`, {
       notification_ids: ids,

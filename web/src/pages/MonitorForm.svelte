@@ -754,6 +754,12 @@
           ...(pushMaxRuntime ? { max_runtime_sec: pushMaxRuntime } : {}),
           ...(pushMode === 'cron' ? { cron: pushCron.trim(), tz: pushTz.trim() || 'Europe/Istanbul' } : {}),
         };
+      case 'incoming': {
+        // Liste alanları virgül/satır ayrımlı metin olarak düzenlenir (kayıtta dizi döner, String() virgülle birleştirir).
+        const c = fieldConfig(genericFields, extra) as Record<string, unknown>;
+        const list = (v: unknown) => String(v ?? '').split(/[\s,]+/).filter(Boolean);
+        return { ...c, down_severities: list(c.down_severities), allow_ips: list(c.allow_ips) };
+      }
       default:
         return genericFields.length ? fieldConfig(genericFields, extra) : {};
     }
@@ -1324,7 +1330,7 @@
             </ul>
           </div>
         {/if}
-      {:else}
+      {:else if type !== 'incoming'}
       <div class="grid-int">
         <div class="field">
           <label for="int">{type === 'push' ? t('monitors.form.intervalPush') : t('monitors.form.interval')}</label>
