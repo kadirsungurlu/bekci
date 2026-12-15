@@ -28,6 +28,7 @@
   import CopyButton from '../components/CopyButton.svelte';
   import ConnectionDetails from '../components/ConnectionDetails.svelte';
   import IncidentUpdates from '../components/IncidentUpdates.svelte';
+  import IncidentNotes from '../components/IncidentNotes.svelte';
   import IncidentEditModal from '../components/IncidentEditModal.svelte';
   import IncidentAck from '../components/IncidentAck.svelte';
   import MeshDiagram from '../components/MeshDiagram.svelte';
@@ -727,6 +728,7 @@
         {/if}
 
         <IncidentUpdates incidentId={inc.id} updates={data.updates ?? []} {manual} {ongoing} onchanged={load} />
+        <IncidentNotes incidentId={inc.id} />
         {#if session.canEdit && manual}
           {#key editKey}
             {#if editKey > 0}

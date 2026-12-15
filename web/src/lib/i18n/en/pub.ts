@@ -97,6 +97,7 @@ export default {
   startedAt: 'Started: {time}',
   duration: 'Duration: {d}',
   resolvedAt: 'Resolved: {time}',
+  postmortem: 'Postmortem',
   rss: 'RSS',
   rssTitle: 'Follow incidents and announcements via RSS',
   subscribe: {

@@ -98,6 +98,7 @@ export default {
   startedAt: 'Başlangıç: {time}',
   duration: 'Süre: {d}',
   resolvedAt: 'Çözüldü: {time}',
+  postmortem: 'Olay sonrası raporu',
   rss: 'RSS',
   rssTitle: 'Olayları ve duyuruları RSS ile izle',
   subscribe: {

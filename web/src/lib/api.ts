@@ -702,6 +702,22 @@ export interface Incident {
 }
 
 /** İnsan eliyle yazılan olay güncellemesi. */
+export interface IncidentNote {
+  id: number;
+  incident_id: number;
+  time: number;
+  body: string;
+  user_id?: number;
+  username?: string;
+}
+
+export interface Postmortem {
+  body: string;
+  published: boolean;
+  updated_at?: number;
+  updated_by?: string;
+}
+
 export interface IncidentUpdate {
   id: number;
   incident_id: number;
@@ -1313,6 +1329,7 @@ export interface PublicIncident {
   started_at: number;
   resolved_at: number;
   updates?: { time: number; state: IncidentState; body: string }[];
+  postmortem?: string;
 }
 
 /** Herkese açık sayfadaki planlı bakım. */
@@ -2359,6 +2376,12 @@ export const api = {
     post<IncidentUpdate>(`/api/incidents/${id}/updates`, u),
   deleteIncidentUpdate: (id: number, uid: number) =>
     del<{ ok: boolean }>(`/api/incidents/${id}/updates/${uid}`),
+  // İç notlar (editör+) ve olay sonrası metni (ÜRÜN-9).
+  incidentNotes: (id: number) => get<IncidentNote[]>(`/api/incidents/${id}/notes`),
+  addIncidentNote: (id: number, body: string) => post<IncidentNote>(`/api/incidents/${id}/notes`, { body }),
+  deleteIncidentNote: (id: number, nid: number) => del<{ ok: boolean }>(`/api/incidents/${id}/notes/${nid}`),
+  postmortem: (id: number) => get<Postmortem>(`/api/incidents/${id}/postmortem`),
+  savePostmortem: (id: number, p: { body: string; published: boolean }) => put<Postmortem>(`/api/incidents/${id}/postmortem`, p),
   // Onay ve susturma (editör+); yanıt güncel olay satırı.
   ackIncident: (id: number, note: string) =>
     post<Incident>(`/api/incidents/${id}/ack`, { note }),

@@ -706,6 +706,12 @@
                   {/each}
                 </ol>
               {/if}
+              {#if inc.postmortem}
+                <details class="i-pm">
+                  <summary><Icon name="chevron-right" size={14} /> {t('pub.postmortem')}</summary>
+                  <p class="pm-body">{inc.postmortem}</p>
+                </details>
+              {/if}
               <div class="i-w">
                 <span>{t('pub.startedAt', { time: fmtDate(inc.started_at) })}</span>
                 {#if ongoing}
@@ -1768,6 +1774,35 @@
     font-size: 0.86rem;
     color: var(--text-2);
     overflow-wrap: anywhere;
+  }
+  .i-pm {
+    margin: 8px 0 2px;
+  }
+  .i-pm summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-2);
+    min-height: 32px;
+  }
+  .i-pm summary::-webkit-details-marker {
+    display: none;
+  }
+  .i-pm summary :global(svg) {
+    transition: transform 0.15s;
+  }
+  .i-pm[open] summary :global(svg) {
+    transform: rotate(90deg);
+  }
+  .i-pm .pm-body {
+    margin: 4px 0 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
   }
   .i-upd {
     list-style: none;
