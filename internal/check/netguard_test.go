@@ -37,13 +37,16 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"mqtt":      {"broker_url": "ws://" + ip + ":80/mqtt"},
 		"ping":      {"host": ip},
 		"ntp":       {"host": ip},
+		"udp":       {"host": ip, "port": 53},
+		"sip":       {"host": ip},
+		"sip-tcp":   {"host": ip, "transport": "tcp"},
 		"sftp":      {"host": ip, "username": "a", "password": "p"},
 		"ftp":       {"host": ip},
 		"rabbitmq":  {"url": "http://" + ip + ":15672", "username": "u"},
 	}
 	for name, cfg := range cases {
 		t.Run(name, func(t *testing.T) {
-			c, ok := Get(name)
+			c, ok := Get(strings.TrimSuffix(name, "-tcp"))
 			if !ok {
 				t.Fatalf("no checker %s", name)
 			}
