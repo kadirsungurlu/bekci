@@ -49,6 +49,7 @@ Bu fonksiyon tablolu testle kapanır: DST (Europe/Istanbul sabit, Europe/Berlin 
 ## 5. Şema (Pro migration'ları, `pro_migrations` n>=1000)
 - `oncall_schedules` (id, name, tz, rotation `daily|weekly|custom`, handoff_time, handoff_weekday, shift_hours, start_date, gap_fallback, created_at)
 - `oncall_layers` (id, schedule_id, ord, restrict JSON (gün + saat pencereleri; boş = hep)), `oncall_members` (layer_id, ord, user_id)
+  UYGULAMA (11d, 2026-12-15): ayrı tablolar yerine `oncall_schedules.layers` JSON (oncall.Layer listesi; en çok 3x50, tek okumada Who). Migration 1004 (1003 müşteri kanalı).
 - `oncall_overrides` (id, schedule_id, user_id, start_at, end_at, created_by, created_at)
 - Açık depoda (ücretsiz, kişisel ayar): `user_contacts` (id, user_id, ord, method, target, delay_min) — Pro yoksa yalnız "Hesap > Bildirim yollarım"
   olarak görünür ve kullanılmaz; ayrı migration (son+1, şu an 65).
