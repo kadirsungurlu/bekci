@@ -101,6 +101,12 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 				res.Ignored++
 				continue
 			}
+			// D12: ilk eşleşen kural; yok sayma yalnız yeni firing'e
+			// (açık uyarının düzelmesi her zaman işlenir).
+			route := cfg.Route(a.Labels)
+			if route != nil && route.Severity != "" {
+				a.Severity = route.Severity
+			}
 			prev, err := store.IncomingAlertTx(ctx, tx, r.m.ID, a.Fingerprint)
 			exists := err == nil
 			if err != nil && !errors.Is(err, store.ErrNotFound) {
@@ -118,6 +124,10 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 						return err
 					}
 					res.Updated++
+					continue
+				}
+				if route != nil && route.Drop {
+					res.Ignored++
 					continue
 				}
 				if open >= IncomingMaxOpen {
@@ -144,7 +154,7 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 					}
 					continue
 				}
-				evs = append(evs, r.incomingEvent(notify.KindIncoming, now, id, a, cfg, 0))
+				evs = append(evs, routed(r.incomingEvent(notify.KindIncoming, now, id, a, cfg, 0), route))
 				continue
 			}
 			// resolved
@@ -168,8 +178,8 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 			open--
 			res.Resolved++
 			if closed && !muted { // bildirimi gitmemiş uyarının düzelmesi de gitmez
-				evs = append(evs, r.incomingEvent(notify.KindIncomingResolved, now, prev.IncidentID, a, cfg,
-					time.Unix(at.Unix(), 0).Sub(time.Unix(started, 0))))
+				evs = append(evs, routed(r.incomingEvent(notify.KindIncomingResolved, now, prev.IncidentID, a, cfg,
+					time.Unix(at.Unix(), 0).Sub(time.Unix(started, 0))), route))
 			}
 		}
 		ev, err := r.incomingQuota(ctx, tx, now, cfg, quota, quotaOpen, open, dropped)
@@ -255,7 +265,13 @@ func (r *runner) incomingAutoResolve() {
 			n++
 			if closed && !muted {
 				a := &incoming.Alert{Fingerprint: prev.Fingerprint, Severity: prev.Severity, Title: title, Message: IncomingAutoResolveMsg}
-				evs = append(evs, r.incomingEvent(notify.KindIncomingResolved, now, prev.IncidentID, a, cfg, now.Sub(time.Unix(started, 0))))
+				ev := r.incomingEvent(notify.KindIncomingResolved, now, prev.IncidentID, a, cfg, now.Sub(time.Unix(started, 0)))
+				if len(cfg.Routes) > 0 {
+					// Etiketler saklanmadığı için kural bilinmez: düzelme yalnız
+					// sorun bildirimini almış kanallara gider (dispatcher withDelivered).
+					ev.Channels = []int64{}
+				}
+				evs = append(evs, ev)
 			}
 		}
 		open, err := store.CountOpenIncomingAlertsTx(ctx, tx, r.m.ID)
@@ -395,6 +411,14 @@ func (r *runner) incomingEvent(kind string, now time.Time, incidentID int64, a *
 	}
 	if !cfg.IsDown(a.Severity) {
 		ev.Level = notify.LevelWarning
+	}
+	return ev
+}
+
+// routed eşleme kuralı kanal belirtiyorsa bildirim yalnız onlara gider.
+func routed(ev notify.Event, route *check.IncomingRoute) notify.Event {
+	if route != nil && len(route.Channels) > 0 {
+		ev.Channels = append([]int64(nil), route.Channels...)
 	}
 	return ev
 }

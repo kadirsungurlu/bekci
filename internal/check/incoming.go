@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"net/netip"
+	"regexp"
+	"sort"
 	"strings"
 )
 
@@ -18,7 +20,20 @@ const (
 	IncomingAutoResolveMax = 10080
 	IncomingMaxAllowIPs    = 20
 	IncomingMaxSeverities  = 20
+	IncomingMaxRoutes      = 20
+	IncomingMaxRouteMatch  = 20
+	IncomingMaxRouteChans  = 20
 )
+
+// IncomingRoute gelen uyarı eşleme kuralı (D12): ilk eşleşen kural uygulanır.
+// Match boşsa her uyarıya uyar. Değer "~" ile başlıyorsa düzenli ifade
+// (tam eşleşme, Alertmanager match_re gibi).
+type IncomingRoute struct {
+	Match    map[string]string `json:"match,omitempty"`
+	Severity string            `json:"severity,omitempty"` // ezilecek şiddet (boş = kaynaktaki)
+	Channels []int64           `json:"channels,omitempty"` // monitörün kanallarının YERİNE
+	Drop     bool              `json:"drop,omitempty"`     // uyarıyı yok say
+}
 
 // IncomingDefaultSeverities monitörü DOWN yapan varsayılan şiddetler.
 var IncomingDefaultSeverities = []string{"critical", "error", "page"}
@@ -33,6 +48,41 @@ type IncomingConfig struct {
 	AllowIPs []string `json:"allow_ips,omitempty"`
 	// ServerLabel olayı sunucuya bağlamak için okunan etiket; nil = "instance", "" = kapalı.
 	ServerLabel *string `json:"server_label"`
+	// Routes eşleme kuralları (en çok 20, sırayla).
+	Routes []IncomingRoute `json:"routes,omitempty"`
+}
+
+// routeRe "~desen" değerinin derlenmiş hâli (tam eşleşme).
+func routeRe(v string) (*regexp.Regexp, error) {
+	return regexp.Compile("^(?:" + v[1:] + ")$")
+}
+
+// Matches kural etiketlere uyuyor mu. Olmayan etiket boş değer sayılır.
+func (r IncomingRoute) Matches(labels map[string]string) bool {
+	for k, want := range r.Match {
+		got := labels[k]
+		if strings.HasPrefix(want, "~") {
+			re, err := routeRe(want)
+			if err != nil || !re.MatchString(got) {
+				return false
+			}
+			continue
+		}
+		if got != want {
+			return false
+		}
+	}
+	return true
+}
+
+// Route etiketlere uyan ilk kural; yoksa nil.
+func (c IncomingConfig) Route(labels map[string]string) *IncomingRoute {
+	for i := range c.Routes {
+		if c.Routes[i].Matches(labels) {
+			return &c.Routes[i]
+		}
+	}
+	return nil
 }
 
 type incomingChecker struct{}
@@ -140,7 +190,78 @@ func (incomingChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 		}
 		c.ServerLabel = &l
 	}
+	routes, err := normalizeIncomingRoutes(c.Routes)
+	if err != nil {
+		return nil, err
+	}
+	c.Routes = routes
 	return encode(c), nil
+}
+
+func normalizeIncomingRoutes(in []IncomingRoute) ([]IncomingRoute, error) {
+	if len(in) > IncomingMaxRoutes {
+		return nil, invalid("En çok %d eşleme kuralı girilebilir", IncomingMaxRoutes)
+	}
+	out := make([]IncomingRoute, 0, len(in))
+	for i, r := range in {
+		n := i + 1
+		m := map[string]string{}
+		keys := make([]string, 0, len(r.Match))
+		for k := range r.Match {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			v := strings.TrimSpace(r.Match[k])
+			k = strings.TrimSpace(k)
+			if k == "" {
+				return nil, invalid("Kural %d: etiket adı boş olamaz", n)
+			}
+			if len(k) > 128 || len(v) > 512 {
+				return nil, invalid("Kural %d: etiket adı en çok 128, değer en çok 512 karakter olabilir", n)
+			}
+			if strings.HasPrefix(v, "~") {
+				if _, err := routeRe(v); err != nil {
+					return nil, invalid("Kural %d: geçersiz düzenli ifade (%s)", n, k)
+				}
+			}
+			m[k] = v
+		}
+		if len(m) > IncomingMaxRouteMatch {
+			return nil, invalid("Kural %d: en çok %d etiket koşulu olabilir", n, IncomingMaxRouteMatch)
+		}
+		if len(m) == 0 {
+			m = nil
+		}
+		sev := strings.ToLower(strings.TrimSpace(r.Severity))
+		if len(sev) > 64 {
+			return nil, invalid("Kural %d: şiddet adı en çok 64 karakter olabilir", n)
+		}
+		var chans []int64
+		seen := map[int64]bool{}
+		for _, id := range r.Channels {
+			if id <= 0 {
+				return nil, invalid("Kural %d: geçersiz kanal", n)
+			}
+			if !seen[id] {
+				seen[id] = true
+				chans = append(chans, id)
+			}
+		}
+		if len(chans) > IncomingMaxRouteChans {
+			return nil, invalid("Kural %d: en çok %d kanal seçilebilir", n, IncomingMaxRouteChans)
+		}
+		if r.Drop {
+			sev, chans = "", nil // yok sayılan uyarıda diğer alanların anlamı yok
+		} else if sev == "" && len(chans) == 0 {
+			return nil, invalid("Kural %d: şiddet, kanal ya da yok say seçilmeli", n)
+		}
+		out = append(out, IncomingRoute{Match: m, Severity: sev, Channels: chans, Drop: r.Drop})
+	}
+	if len(out) == 0 {
+		return nil, nil
+	}
+	return out, nil
 }
 
 // Check çağrılmamalıdır: durum gelen isteklerle belirlenir (motor bu türü

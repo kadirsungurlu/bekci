@@ -2,6 +2,7 @@ package check
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -45,5 +46,42 @@ func TestIncomingNormalize(t *testing.T) {
 	}
 	if c.Target(nil) == "" {
 		t.Error("hedef boş")
+	}
+}
+
+func TestIncomingRoutesNormalize(t *testing.T) {
+	c := incomingChecker{}
+	out, err := c.Normalize(json.RawMessage(`{"routes":[
+		{"match":{" team ":" db "},"severity":" Info ","channels":[3,3,4]},
+		{"match":{"alertname":"~Disk.*"},"drop":true,"severity":"x","channels":[1]},
+		{"severity":"warning"}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := IncomingConfigOf(out)
+	if len(got.Routes) != 3 || got.Routes[0].Match["team"] != "db" || got.Routes[0].Severity != "info" || len(got.Routes[0].Channels) != 2 {
+		t.Fatalf("kurallar: %s", out)
+	}
+	if r := got.Routes[1]; !r.Drop || r.Severity != "" || r.Channels != nil {
+		t.Fatalf("drop kuralı sadeleşmeli: %+v", r)
+	}
+	for labels, want := range map[string]int{"db": 0, "": 2} {
+		r := got.Route(map[string]string{"team": labels, "alertname": "X"})
+		if r != &got.Routes[want] {
+			t.Errorf("team=%q -> %+v", labels, r)
+		}
+	}
+	if r := got.Route(map[string]string{"alertname": "DiskFull"}); r == nil || !r.Drop {
+		t.Error("regex kuralı eşleşmedi")
+	}
+	if r := got.Route(map[string]string{"alertname": "XDiskFull"}); r == nil || r.Drop {
+		t.Error("regex tam eşleşmeli (^...$)")
+	}
+	many := `{"routes":[` + strings.Repeat(`{"drop":true},`, 20) + `{"drop":true}]}`
+	for _, bad := range []string{many, `{"routes":[{"match":{"a":"~("},"drop":true}]}`, `{"routes":[{"match":{"":"x"},"drop":true}]}`,
+		`{"routes":[{"match":{"a":"b"}}]}`, `{"routes":[{"channels":[0]}]}`} {
+		if _, err := c.Normalize(json.RawMessage(bad)); err == nil {
+			t.Errorf("kabul edilmemeliydi: %s", bad)
+		}
 	}
 }

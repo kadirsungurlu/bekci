@@ -91,3 +91,72 @@ func TestIncomingAutoResolve(t *testing.T) {
 		t.Fatal("auto_resolve kapalıyken boşta beklemeli")
 	}
 }
+
+// D12: ilk eşleşen kural; drop yeni uyarıyı yok sayar, severity ezer,
+// channels bildirimi monitörün kanalları yerine o kanallara yönlendirir.
+func TestIncomingRoutes(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	m := f.monitor(t, func(m *store.Monitor) {
+		m.Name, m.Type = "Prometheus", check.TypeIncoming
+		ck, _ := check.Get(check.TypeIncoming)
+		raw, err := ck.Normalize(json.RawMessage(`{"down_severities":["critical"],"auto_resolve_min":30,"routes":[
+			{"match":{"alertname":"Adrop"},"drop":true},
+			{"match":{"alertname":"~A(x|y).*","severity":"critical"},"severity":"Warning","channels":[7,7]}]}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		m.Config = raw
+	})
+	r := f.runnerFor(t, m.ID)
+	res, err := r.handleIncoming(incPayload(t, "drop", "x1", "z"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Opened != 2 || res.Ignored != 1 {
+		t.Fatalf("sonuç %+v", res)
+	}
+	open, _ := f.st.OpenIncomingAlerts(ctx, m.ID)
+	sev := map[string]string{}
+	for _, a := range open {
+		sev[a.Fingerprint] = a.Severity
+	}
+	if len(sev) != 2 || sev["x1"] != "warning" || sev["z"] != "critical" {
+		t.Fatalf("açık uyarılar %v", sev)
+	}
+	f.n.mu.Lock()
+	evs := append([]notify.Event(nil), f.n.events...)
+	f.n.mu.Unlock()
+	if len(evs) != 2 {
+		t.Fatalf("bildirim %d", len(evs))
+	}
+	for _, ev := range evs {
+		switch ev.AlertFP {
+		case "x1":
+			if !slices.Equal(ev.Channels, []int64{7}) || ev.Level != notify.LevelWarning || ev.Severity != "warning" {
+				t.Fatalf("x1 olayı %+v", ev)
+			}
+		case "z":
+			if ev.Channels != nil || ev.Level != notify.LevelCritical {
+				t.Fatalf("z olayı varsayılan kanallara gitmeli: %+v", ev)
+			}
+		}
+	}
+	if r.m.Status != store.StatusDown {
+		t.Fatalf("z critical: DOWN olmalı %d", r.m.Status)
+	}
+	// Zaman aşımıyla kapanan düzelme: etiket bilinmediği için yalnız sorunu almış kanallar.
+	f.clock = f.clock.Add(31 * time.Minute)
+	r.incomingAutoResolve()
+	f.n.mu.Lock()
+	evs = append([]notify.Event(nil), f.n.events[2:]...)
+	f.n.mu.Unlock()
+	if len(evs) != 2 {
+		t.Fatalf("düzelme bildirimi %d", len(evs))
+	}
+	for _, ev := range evs {
+		if ev.Kind != notify.KindIncomingResolved || ev.Channels == nil || len(ev.Channels) != 0 {
+			t.Fatalf("düzelme %+v", ev)
+		}
+	}
+}

@@ -192,6 +192,22 @@ var checkEN = map[string]string{
 	"En çok %d IP ya da ağ girilebilir":                     "At most %d IPs or networks can be entered",
 	"Sunucu etiketi en çok 128 karakter olabilir":           "Server label can be at most 128 characters",
 	"Gelen uyarı bekleniyor":                                "Waiting for incoming alerts",
+	"Kaynak bildirmedi, zaman aşımıyla kapandı":             "Source stopped reporting, closed by timeout",
+	"Uyarı":              "Alert",
+	"Uyarı kotası doldu": "Alert quota reached",
+	"Aynı anda en çok %d açık uyarı tutulur; yeni uyarılar kaydedilmiyor": "At most %d open alerts are kept at once; new alerts are not recorded",
+	"%d uyarı kota nedeniyle kaydedilmedi":                                "%d alerts were not recorded due to the quota",
+	"Açık uyarı sayısı sınırın altına indi":                               "Open alert count dropped below the limit",
+	"Açıklama değişti":                                                    "Description changed",
+	"En çok %d eşleme kuralı girilebilir":                                 "At most %d routing rules can be entered",
+	"Kural %d: etiket adı boş olamaz":                                     "Rule %d: label name cannot be empty",
+	"Kural %d: etiket adı en çok 128, değer en çok 512 karakter olabilir": "Rule %d: label name can be at most 128 and value at most 512 characters",
+	"Kural %d: geçersiz düzenli ifade (%s)":                               "Rule %d: invalid regular expression (%s)",
+	"Kural %d: en çok %d etiket koşulu olabilir":                          "Rule %d: at most %d label conditions allowed",
+	"Kural %d: şiddet adı en çok 64 karakter olabilir":                    "Rule %d: severity name can be at most 64 characters",
+	"Kural %d: geçersiz kanal":                                            "Rule %d: invalid channel",
+	"Kural %d: en çok %d kanal seçilebilir":                               "Rule %d: at most %d channels can be selected",
+	"Kural %d: şiddet, kanal ya da yok say seçilmeli":                     "Rule %d: choose a severity, channels or ignore",
 
 	// ---------------------------------------------------------------------
 	// Redis

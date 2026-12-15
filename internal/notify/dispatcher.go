@@ -150,6 +150,8 @@ func (d *Dispatcher) Notify(ev Event) {
 			channels, err = d.store.FallbackNotifications(ctx)
 		} else if ev.Kind == KindMesh || ev.Kind == KindMeshResolved {
 			channels, err = d.meshChannels(ctx, ev.MeshProbes)
+		} else if ev.Channels != nil {
+			channels, err = d.store.NotificationsByIDs(ctx, ev.Channels)
 		} else if ev.ProbeID != 0 {
 			channels, err = d.store.NotificationsForProbe(ctx, ev.ProbeID)
 		} else {

@@ -135,13 +135,17 @@ type Event struct {
 	// PeakLevel düzelme bildiriminde olay boyunca ulaşılan en yüksek seviye;
 	// Downgraded kritikten uyarıya iniş bildirimi. BootTime yeniden başlatma
 	// bildiriminde yeni açılış zamanı.
-	Level      string
-	PeakLevel  string
+	Level     string
+	PeakLevel string
 	// AlertTitle / AlertFP / Severity gelen uyarının başlığı, parmak izi ve
 	// kaynaktaki şiddeti (yalnız incoming türlerinde).
 	AlertTitle string
 	AlertFP    string
 	Severity   string
+	// Channels nil değilse olay monitörün kanalları yerine yalnız bu
+	// kanallara gider (gelen uyarı eşleme kuralı, D12; boş = yalnız
+	// sorun bildirimini almış kanallar).
+	Channels   []int64
 	Downgraded bool
 	BootTime   time.Time
 

@@ -758,7 +758,14 @@
         // Liste alanları virgül/satır ayrımlı metin olarak düzenlenir (kayıtta dizi döner, String() virgülle birleştirir).
         const c = fieldConfig(genericFields, extra) as Record<string, unknown>;
         const list = (v: unknown) => String(v ?? '').split(/[\s,]+/).filter(Boolean);
-        return { ...c, down_severities: list(c.down_severities), allow_ips: list(c.allow_ips) };
+        // Eşleme kuralları (routes) formda düzenlenmez (API ile); kayıtta korunur.
+        const routes = origType === 'incoming' ? origConfig.routes : undefined;
+        return {
+          ...c,
+          down_severities: list(c.down_severities),
+          allow_ips: list(c.allow_ips),
+          ...(Array.isArray(routes) && routes.length ? { routes } : {}),
+        };
       }
       default:
         return genericFields.length ? fieldConfig(genericFields, extra) : {};
