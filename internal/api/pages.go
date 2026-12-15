@@ -201,6 +201,8 @@ type pageInput struct {
 	// Subscriptions: ziyaretçiler e-postayla abone olabilsin mi (sistem
 	// e-postası gerekir); yok = değişmez.
 	Subscriptions *bool `json:"subscriptions"`
+	// ShowLatency: monitör satırlarında son 24 sa yanıt süresi grafiği.
+	ShowLatency *bool `json:"show_latency"`
 	// CustomCSS: herkese açık sayfaya eklenecek CSS (en çok 20 KB; @import,
 	// dış url() ve HTML yasak); yok = değişmez, "" = kaldır.
 	CustomCSS *string `json:"custom_css"`
@@ -436,6 +438,9 @@ func (s *Server) normalizePage(ctx context.Context, in *pageInput, old *store.St
 		if base := s.baseHost(); (base != "" && p.CustomDomain == base) || p.CustomDomain == reqHost {
 			return p, badInput("Özel alan adı uygulamanın kendi adresi olamaz")
 		}
+	}
+	if in.ShowLatency != nil {
+		p.ShowLatency = *in.ShowLatency
 	}
 	if in.ShowTargets != nil {
 		p.ShowTargets = *in.ShowTargets
@@ -876,6 +881,7 @@ type previewDataInput struct {
 	MonitorIDs  []int64 `json:"monitor_ids"`
 	BarRange    string  `json:"bar_range"` // bilinmeyen: recent
 	ShowTargets bool    `json:"show_targets"`
+	ShowLatency bool    `json:"show_latency"`
 	// IncidentDays olay penceresi (geçersiz: 14); UptimeWindows ek uptime pencereleri.
 	IncidentDays  int      `json:"incident_days"`
 	UptimeWindows []string `json:"uptime_windows"`
@@ -940,6 +946,14 @@ func (s *Server) previewData(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		s.dbError(w, err)
 		return
+	}
+	if in.ShowLatency {
+		lat, err := s.publicLatencies(ctx, ids, now)
+		if err != nil {
+			s.dbError(w, err)
+			return
+		}
+		data.setLatency(lat)
 	}
 	view.Range, view.UptimeWindow, view.UpdatedAt, view.Monitors = data.barRange, data.window, now, data.pub
 	incs, err := s.store.IncidentsFor(ctx, ids, now-incidentWindow(store.StatusPage{IncidentDays: in.IncidentDays}), publicIncidentLimit)

@@ -69,6 +69,9 @@ type publicMonitor struct {
 	// eşik, ortalama ve olay kimliği gibi iç ayrıntılar verilmez. Genel durum,
 	// grup durumu ve uptime yüzdeleri yavaşlıktan etkilenmez.
 	Slow bool `json:"slow,omitempty"`
+	// Latency son 24 sa saatlik ortalama yanıt süresi (sayfada show_latency
+	// açıksa ve ölçüm varsa; public_latency.go).
+	Latency *publicLatency `json:"latency,omitempty"`
 }
 
 type publicSection struct {
@@ -122,6 +125,8 @@ type publicPageView struct {
 	// Subscribe ziyaretçi e-postayla abone olabilir (sayfada açık ve sistem
 	// e-postası ayarlı; subscribers.go).
 	Subscribe bool `json:"subscribe"`
+	// ShowLatency monitör satırlarında yanıt süresi grafiği (ÜRÜN-20).
+	ShowLatency bool `json:"show_latency,omitempty"`
 }
 
 func logoURL(p store.StatusPage) *string {
@@ -347,8 +352,15 @@ func (s *Server) buildPublicPage(ctx context.Context, p store.StatusPage) ([]byt
 	if err != nil {
 		return nil, err
 	}
+	if p.ShowLatency {
+		lat, err := s.publicLatencies(ctx, ids, now)
+		if err != nil {
+			return nil, err
+		}
+		data.setLatency(lat)
+	}
 	layout := store.NormalizeLayout(p.Layout, p.ShowIncidents)
-	view := publicPageView{
+	view := publicPageView{ShowLatency: p.ShowLatency,
 		Slug: p.Slug, Title: p.Title, Description: p.Description, Footer: p.Footer, CustomCSS: p.CustomCSS,
 		HasLogo: p.HasLogo, LogoURL: logoURL(p), UpdatedAt: now, Range: data.barRange, UptimeWindow: data.window,
 		Sections: []publicSection{}, Announcements: []publicAnnouncement{}, Incidents: []publicIncident{}, Maintenance: []publicMaintenance{},

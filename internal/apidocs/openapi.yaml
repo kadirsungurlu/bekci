@@ -431,6 +431,7 @@ components:
         has_password: { type: boolean }
         password: { type: string, writeOnly: true, description: "Yazmada: yeni şifre; \"\" kaldırır; yok = değişmez" }
         show_targets: { type: boolean }
+        show_latency: { type: boolean, description: "Herkese açık sayfada monitör başına son 24 sa saatlik ortalama yanıt süresi (latency alanı)" }
         bar_range: { type: string, enum: [recent, 24h, 90d] }
         show_incidents: { type: boolean }
         collapsible: { type: boolean }
