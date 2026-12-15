@@ -251,3 +251,24 @@ func TestMobileManageToggle(t *testing.T) {
 		t.Fatalf("işlem kaydı on=%v off=%v tag=%v", on, off, tag)
 	}
 }
+
+// RegisterMobileRoute ile açılan eklenti ucu müdahale düzeyinde açık, benzer
+// ama kayıtsız uç kapalı kalır.
+func TestMobileExtRoute(t *testing.T) {
+	old := mobileExtRes
+	t.Cleanup(func() { mobileExtRes = old })
+	if got := mobileScopeCode(false, "GET", "/api/pro/ornek/simdi"); got != "mobile_scope" {
+		t.Fatalf("kayıtsız: %q", got)
+	}
+	RegisterMobileRoute(`^(GET|POST) /api/pro/ornek/[0-9]+/simdi$`)
+	for _, c := range [][2]string{{"GET", "/api/pro/ornek/2/simdi"}, {"HEAD", "/api/pro/ornek/2/simdi"}, {"POST", "/api/pro/ornek/2/simdi"}} {
+		if got := mobileScopeCode(false, c[0], c[1]); got != "" {
+			t.Errorf("%s %s: %q", c[0], c[1], got)
+		}
+	}
+	for _, c := range [][2]string{{"DELETE", "/api/pro/ornek/2/simdi"}, {"GET", "/api/pro/ornek/x/simdi"}, {"GET", "/api/pro/ornek/2/simdi/x"}} {
+		if got := mobileScopeCode(false, c[0], c[1]); got != "mobile_scope" {
+			t.Errorf("%s %s kapalı kalmalı: %q", c[0], c[1], got)
+		}
+	}
+}

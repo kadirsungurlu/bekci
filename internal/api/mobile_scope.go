@@ -35,6 +35,16 @@ var (
 		`^POST /api/mobile/devices/current/(manage|key)$`)
 )
 
+// mobileExtRes eklentilerin (Pro) müdahale düzeyinde mobil belirtece açtığı
+// uçlar: desen "YÖNTEM /yol" biçiminde, ^...$ ile. Yalnız init'te eklenir.
+var mobileExtRes []*regexp.Regexp
+
+// RegisterMobileRoute müdahale düzeyindeki mobil belirtece bir uç açar (ör. Pro
+// nöbet: `^GET /api/pro/nobet/simdi$`). Rol sarmalayıcıları yine geçerlidir.
+func RegisterMobileRoute(pattern string) {
+	mobileExtRes = append(mobileExtRes, regexp.MustCompile(pattern))
+}
+
 // Mobil erişim düzeyleri (MOBIL-TASARIM-2 4.1).
 const (
 	mobileWatch   = "watch"   // yalnız izle: belirteç rolü viewer
@@ -87,7 +97,16 @@ func mobileScopeAllows(method, path string) bool {
 			return true
 		}
 	}
-	return mobileWriteRe.MatchString(method + " " + path)
+	if method == http.MethodHead {
+		method = http.MethodGet
+	}
+	key := method + " " + path
+	for _, re := range mobileExtRes {
+		if re.MatchString(key) {
+			return true
+		}
+	}
+	return mobileWriteRe.MatchString(key)
 }
 
 // mobileManageAllows yönetim düzeyinin ek uçları.

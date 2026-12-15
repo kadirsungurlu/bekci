@@ -50,6 +50,7 @@ targets:
       path: Resources/Bekci.entitlements
       properties:
         aps-environment: development
+        com.apple.developer.usernotifications.time-sensitive: true
         keychain-access-groups: ["$(AppIdentifierPrefix)app.kadir.bekci.shared"]
     dependencies:
       - target: BekciWidget
