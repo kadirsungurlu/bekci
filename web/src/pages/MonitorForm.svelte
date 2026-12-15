@@ -415,7 +415,7 @@
       const prevHost = ['tcp', 'ping', 'dns'].includes(type) ? host.trim() : '';
       type = nt;
       // RBL listeleri sık sorguyu engeller; sunucu en az 1 saat ister.
-      if (nt === 'rbl' && interval < 3600) intervalPreset = '3600';
+      if ((nt === 'rbl' || nt === 'snds') && interval < 3600) intervalPreset = '3600';
       // Her turda N istek: sunucu en az 60 sn ister.
       if (nt === 'http_steps') {
         if (interval < 60) intervalPreset = '60';

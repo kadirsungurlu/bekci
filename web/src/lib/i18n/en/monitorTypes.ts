@@ -23,6 +23,11 @@ export default {
       desc: 'Verifies the mail server’s banner and EHLO flow',
       about: 'Connects to the mail server and verifies the banner and EHLO/STARTTLS flow.',
     },
+    snds: {
+      label: 'Microsoft SNDS',
+      desc: 'Watches Outlook.com blocks and sending IP reputation',
+      about: 'Reads IP block status and the last day’s filter result with a Microsoft SNDS automated access key. Down when Outlook.com blocks an IP range or the filter result is red; yellow is shown in the message. Data refreshes daily, so the interval is at least 1 hour.',
+    },
     rbl: {
       label: 'RBL blacklist',
       desc: 'Checks whether an IP or mail domain is on DNS blacklists',
@@ -155,6 +160,14 @@ export default {
       secTls: 'TLS (implicit)',
       banner: 'Expected banner text',
       bannerHelp: 'If set, the server’s greeting must contain this text.',
+    },
+    snds: {
+      key: 'Access key',
+      keyHelp: 'From the Automated Data Access page at sendersupport.olc.protection.outlook.com/snds. Your IP ranges must already be linked to the SNDS account.',
+      ips: 'Only these IPs',
+      ipsHelp: 'One IPv4 address or range per line (203.0.113.0/24). If empty, all IPs on the key. The message shows [complaint rate / trap hits].',
+      yellowDown: 'Treat yellow as down',
+      yellowDownHelp: 'When off, yellow (moderate spam) only appears in the message.',
     },
     rbl: {
       host: 'IP address or domain',

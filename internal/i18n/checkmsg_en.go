@@ -290,6 +290,16 @@ var checkEN = map[string]string{
 	"HOST_ROOT verilmemiş, diskler okunamıyor":                                                                               "HOST_ROOT is not set, disks cannot be read",
 	"cpu süreleri boş":      "cpu times are empty",
 	"Docker API yanıtı: %d": "Docker API response: %d",
+	// Microsoft SNDS
+	"SNDS engel: %s; kırmızı: %s; sarı: %s":                                     "SNDS block: %s; red: %s; yellow: %s",
+	"Engel yok; son günde trafik verisi yok":                                    "No block; no traffic data for the last day",
+	"Engel yok; son gün %d IP: %d yeşil, sarı: %s":                              "No block; last day %d IPs: %d green, yellow: %s",
+	"SNDS'ye bağlanılamadı: %v":                                                 "Could not connect to SNDS: %v",
+	"SNDS yanıtı okunamadı: %v":                                                 "Could not read SNDS response: %v",
+	"SNDS anahtarı reddetti (HTTP %d)":                                          "SNDS rejected the key (HTTP %d)",
+	"SNDS HTTP %d döndü":                                                        "SNDS returned HTTP %d",
+	"SNDS yanıtı CSV değil (anahtar geçersiz ya da erişim kapatılmış olabilir)": "SNDS response is not CSV (the key may be invalid or access revoked)",
+	"SNDS CSV ayrıştırılamadı: %v":                                              "Could not parse SNDS CSV: %v",
 	// RabbitMQ
 	"RabbitMQ alarmı etkin: %s":                                   "RabbitMQ alarm in effect: %s",
 	"Beklenmeyen HTTP yanıtı: %d":                                 "Unexpected HTTP response: %d",

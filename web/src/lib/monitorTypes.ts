@@ -510,6 +510,57 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: 'snds',
+    get label() {
+      return t('monitorTypes.types.snds.label');
+    },
+    badge: 'SNDS',
+    get desc() {
+      return t('monitorTypes.types.snds.desc');
+    },
+    get about() {
+      return t('monitorTypes.types.snds.about');
+    },
+    icon: 'mail',
+    category: 'network',
+    keywords: 'snds microsoft outlook hotmail itibar reputation spam engel block',
+    fields: [
+      {
+        key: 'key',
+        get label() {
+          return t('monitorTypes.f.snds.key');
+        },
+        kind: 'secret',
+        get help() {
+          return t('monitorTypes.f.snds.keyHelp');
+        },
+      },
+      {
+        key: 'ips',
+        get label() {
+          return t('monitorTypes.f.snds.ips');
+        },
+        kind: 'textarea',
+        optional: true,
+        mono: true,
+        placeholder: '203.0.113.10',
+        get help() {
+          return t('monitorTypes.f.snds.ipsHelp');
+        },
+      },
+      {
+        key: 'yellow_down',
+        get label() {
+          return t('monitorTypes.f.snds.yellowDown');
+        },
+        kind: 'bool',
+        get help() {
+          return t('monitorTypes.f.snds.yellowDownHelp');
+        },
+      },
+    ],
+  },
+  {
     key: 'ntp',
     get label() {
       return t('monitorTypes.types.ntp.label');

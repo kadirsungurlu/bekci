@@ -32,6 +32,7 @@ var monitorSecrets = map[string][]string{
 	"ftp":       {"password"},
 	"rabbitmq":  {"password"},
 	"kafka":     {"password"},
+	"snds":      {"key"},
 	"grpc":      {"metadata"}, // genelde yetkilendirme başlığı taşır
 	"websocket": {"headers"},  // genelde yetkilendirme başlığı taşır
 }
@@ -440,6 +441,9 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		if in.Type == "rbl" {
 			in.Interval = check.RBLMinInterval
 		}
+		if in.Type == "snds" {
+			in.Interval = check.SNDSMinInterval
+		}
 		if in.Type == typeHTTPSteps {
 			in.Interval = stepsMinInterval
 		}
@@ -466,6 +470,8 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		return store.Monitor{}, errors.New("Zaman aşımı 1-300 saniye olmalı")
 	case in.Type == "rbl" && (in.Interval < check.RBLMinInterval || in.RetryInterval < check.RBLMinInterval):
 		return store.Monitor{}, errors.New("RBL izleyicisinde kontrol aralığı en az 1 saat olmalı")
+	case in.Type == "snds" && (in.Interval < check.SNDSMinInterval || in.RetryInterval < check.SNDSMinInterval):
+		return store.Monitor{}, errors.New("SNDS izleyicisinde kontrol aralığı en az 1 saat olmalı")
 	case in.Type == typeHTTPSteps && (in.Interval < stepsMinInterval || in.RetryInterval < stepsMinInterval):
 		return store.Monitor{}, fmt.Errorf("Çok adımlı HTTP izleyicisinde kontrol aralığı en az %d saniye olmalı", stepsMinInterval)
 	case strict && usesTimeout && in.Timeout > in.Interval:

@@ -46,12 +46,12 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 
 ### Monitör tipleri {#monitor-tipleri}
 
-**Monitör tipi** seçicisinde 27 tip dört grupta toplanır:
+**Monitör tipi** seçicisinde 28 tip dört grupta toplanır:
 
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı) | Web siteleri ve API'ler; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, RBL kara liste, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, RBL kara liste, Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -99,6 +99,10 @@ Posta sunucunuzun IP adresinin DNS kara listelerine (DNSBL) girip girmediğini i
 
 > [!WARNING]
 > Spamhaus, 1.1.1.1 ya da 8.8.8.8 gibi açık çözücülerden gelen sorguları yanıtlamaz; bu durumda sonuç “sorgulanamadı” olur, yanlışlıkla temiz sayılmaz. **DNS çözücü** alanını boş bırakın (sunucunun kendi çözücüsü) ya da kendi çözücünüzü yazın. Liste işletmecileri sık sorguyu engellediği için kontrol aralığı en az 1 saattir.
+
+#### Microsoft SNDS {#snds}
+
+Outlook.com/Hotmail'in posta sunucularınızı engelleyip engellemediğini ve gönderen IP itibarını Microsoft SNDS (Smart Network Data Services) üzerinden izler. Önce IP aralıklarınızı SNDS hesabınıza bağlayın, sonra SNDS'de **Automated Data Access** sayfasından erişim anahtarını alıp **Erişim anahtarı** alanına yazın (anahtar gizli saklanır). Bekci her turda iki şeye bakar: Microsoft'un engellediği IP aralıkları ve son günün süzgeç sonucu (yeşil, sarı, kırmızı). Engellenen bir aralık ya da kırmızı sonuç varsa monitör çalışmıyor olur; sarı sonuç iletide görünür, **Sarı sonuçta çalışmıyor say** açıksa o da çalışmıyor sayılır. **Yalnız bu IP'ler** alanına adres ya da aralık (203.0.113.0/24) yazarsanız yalnız onlar değerlendirilir. İletide IP'nin yanında `[şikayet oranı / tuzak isabeti]` yazar. SNDS verileri günde bir yenilendiği için kontrol aralığı en az 1 saattir.
 
 #### NTP saat sunucusu {#ntp}
 

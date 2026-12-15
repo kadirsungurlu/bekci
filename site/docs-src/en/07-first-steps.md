@@ -49,12 +49,12 @@ Click **Create account** and you're taken straight into the panel. This screen a
 
 ### Monitor types {#monitor-types}
 
-The **Monitor type** picker offers 27 types in four groups:
+The **Monitor type** picker offers 28 types in four groups:
 
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step) | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, RBL blacklist, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, RBL blacklist, Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Group | Container health; cron jobs sending regular signals; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -102,6 +102,10 @@ Watches whether your mail server's IP address is listed on DNS blacklists (DNSBL
 
 > [!WARNING]
 > Spamhaus does not answer queries from public resolvers such as 1.1.1.1 or 8.8.8.8; the result is then “could not be queried”, never a false clean. Leave **DNS resolver** empty (the server's own resolver) or enter your own. Because list operators block frequent queries, the check interval is at least 1 hour.
+
+#### Microsoft SNDS {#snds}
+
+Watches whether Outlook.com/Hotmail blocks your mail servers, and your sending IP reputation, through Microsoft SNDS (Smart Network Data Services). First link your IP ranges to your SNDS account, then copy the key from the **Automated Data Access** page in SNDS into **Access key** (the key is stored as a secret). On every run Bekci looks at two things: the IP ranges Microsoft blocks and the last day's filter result (green, yellow, red). A blocked range or a red result puts the monitor down; yellow appears in the message, and also counts as down when **Treat yellow as down** is on. If you enter addresses or ranges (203.0.113.0/24) in **Only these IPs**, only those are evaluated. The message shows `[complaint rate / trap hits]` next to each IP. SNDS data refreshes once a day, so the check interval is at least 1 hour.
 
 #### NTP time server {#ntp}
 

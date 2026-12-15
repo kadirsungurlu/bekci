@@ -22,6 +22,11 @@ export default {
       desc: 'Posta sunucusunun banner ve EHLO akışını doğrular',
       about: 'Posta sunucusuna bağlanır, banner ve EHLO/STARTTLS akışını doğrular.',
     },
+    snds: {
+      label: 'Microsoft SNDS',
+      desc: 'Outlook.com engelini ve gönderen IP itibarını izler',
+      about: 'Microsoft SNDS otomatik erişim anahtarıyla IP engel durumunu ve son günün süzgeç sonucunu okur. Outlook.com bir IP aralığını engellerse ya da süzgeç sonucu kırmızıysa çalışmıyor sayılır; sarı iletide gösterilir. Veriler günde bir yenilendiği için aralık en az 1 saattir.',
+    },
     rbl: {
       label: 'RBL kara liste',
       desc: 'IP ya da posta alan adının DNS kara listelerinde olup olmadığına bakar',
@@ -158,6 +163,14 @@ export default {
       secTls: 'TLS (doğrudan)',
       banner: 'Beklenen banner metni',
       bannerHelp: 'Doluysa sunucunun karşılama mesajı bu metni içermeli.',
+    },
+    snds: {
+      key: 'Erişim anahtarı',
+      keyHelp: 'sendersupport.olc.protection.outlook.com/snds adresinde Automated Data Access sayfasından alınır. IP aralıklarınız SNDS hesabına önceden bağlanmış olmalı.',
+      ips: 'Yalnız bu IP\'ler',
+      ipsHelp: 'Satır başına IPv4 adresi ya da aralığı (203.0.113.0/24). Boşsa anahtardaki tüm IP\'ler. İletide [şikayet oranı / tuzak isabeti] gösterilir.',
+      yellowDown: 'Sarı sonuçta çalışmıyor say',
+      yellowDownHelp: 'Kapalıyken sarı (orta düzey spam) yalnız iletide görünür.',
     },
     rbl: {
       host: 'IP adresi ya da alan adı',
