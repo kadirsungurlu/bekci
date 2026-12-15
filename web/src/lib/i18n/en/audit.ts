@@ -37,6 +37,8 @@ export default {
     },
     user: {
       setup: 'Initial setup',
+      telegram_link: 'Telegram account linked',
+      telegram_unlink: 'Telegram link removed',
       create: 'User added',
       update: 'User updated',
       delete: 'User deleted',

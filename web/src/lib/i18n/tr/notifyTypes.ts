@@ -56,6 +56,10 @@ export default {
         label: 'Konu kimliği (thread ID)',
         help: 'Konulara ayrılmış gruplarda mesajın gideceği konu.',
       },
+      interactive: {
+        label: 'Onayla / 1 sa ertele düğmeleri',
+        help: 'Sorun bildirimlerine düğme ekler. Düğmeye basan kişi Telegram hesabını Hesap sayfasından bağlamış bir editör ya da yönetici olmalı. Panel botun güncellemelerini kendisi yoklar: botta webhook kurulu olmamalı ve bot başka bir yerde yoklanmamalı.',
+      },
     },
   },
   email: {

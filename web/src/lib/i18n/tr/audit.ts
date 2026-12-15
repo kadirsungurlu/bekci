@@ -35,6 +35,8 @@ export default {
     },
     user: {
       setup: 'İlk kurulum',
+      telegram_link: 'Telegram hesabı bağlandı',
+      telegram_unlink: 'Telegram bağlantısı kaldırıldı',
       create: 'Kullanıcı eklendi',
       update: 'Kullanıcı güncellendi',
       delete: 'Kullanıcı silindi',

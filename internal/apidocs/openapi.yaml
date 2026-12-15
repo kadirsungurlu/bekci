@@ -823,6 +823,20 @@ paths:
       summary: Tek oturumu kapat
       parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
       responses: { "200": { $ref: "#/components/responses/OK" }, "404": { $ref: "#/components/responses/Error" } }
+  /api/auth/telegram:
+    get:
+      tags: [auth]
+      summary: Bağlı Telegram hesabı (bildirimdeki Onayla / 1 sa ertele düğmeleri için)
+      responses: { "200": { description: "{linked, link: {tg_user_id, tg_username, created_at}}" } }
+    delete:
+      tags: [auth]
+      summary: Telegram bağlantısını kaldır
+      responses: { "200": { description: "{linked: false}" } }
+  /api/auth/telegram/code:
+    post:
+      tags: [auth]
+      summary: Telegram bağlama kodu (10 dk; botta "/start <kod>"); yalnız oturumla
+      responses: { "200": { description: "{code, expires_at}" }, "403": { $ref: "#/components/responses/Error" } }
   /api/auth/2fa:
     get:
       tags: [auth]

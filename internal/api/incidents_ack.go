@@ -14,6 +14,7 @@ package api
 // kanallara bildirilir (webhook'ta ack alanı).
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -106,7 +107,7 @@ func (s *Server) ackIncident(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.audit(r, store.User{}, "incident.ack", "incident", inc.ID, incidentLabel(inc), in.Note)
-	s.notifyAcked(r, inc, u.Username, in.Note, now)
+	s.notifyAcked(r.Context(), inc, u.Username, in.Note, now)
 	s.respondIncident(w, r, inc.ID)
 }
 
@@ -163,14 +164,14 @@ func (s *Server) unsnoozeIncident(w http.ResponseWriter, r *http.Request) {
 
 // notifyAcked onayı olayın kanallarına "acked" olayı olarak bildirir (yalnızca
 // bu türü açıkça seçen kanallar alır). Manuel olayın kanalı yoktur.
-func (s *Server) notifyAcked(r *http.Request, inc store.Incident, by, note string, now time.Time) {
+func (s *Server) notifyAcked(ctx context.Context, inc store.Incident, by, note string, now time.Time) {
 	if s.notifier == nil || inc.Kind == store.IncidentManual {
 		return
 	}
 	ev := notify.Event{Kind: notify.KindAcked, Time: now, IncidentID: inc.ID, IncidentURL: s.engine.IncidentURL(inc.ID),
 		AckedBy: by, AckNote: note, Downtime: now.Sub(time.Unix(inc.StartedAt, 0)), Message: inc.Cause}
 	if store.IsServerIncident(inc.Kind) {
-		p, err := s.store.GetProbe(r.Context(), inc.ServerID)
+		p, err := s.store.GetProbe(ctx, inc.ServerID)
 		if err != nil {
 			return
 		}
@@ -181,7 +182,7 @@ func (s *Server) notifyAcked(r *http.Request, inc store.Incident, by, note strin
 		}
 		ev.URL = s.servers.URL(p.ID)
 	} else {
-		m, err := s.store.GetMonitor(r.Context(), inc.MonitorID)
+		m, err := s.store.GetMonitor(ctx, inc.MonitorID)
 		if err != nil {
 			return
 		}

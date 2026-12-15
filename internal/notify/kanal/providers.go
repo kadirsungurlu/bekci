@@ -88,6 +88,46 @@ type telegramConfig struct {
 	BotToken string `json:"bot_token"`
 	ChatID   string `json:"chat_id"`
 	ThreadID int64  `json:"thread_id"`
+	// Interactive sorun bildirimlerine Onayla / 1 sa ertele düğmeleri ekler
+	// (ÜRÜN-24); panel düğme tıklamalarını getUpdates ile yoklar.
+	Interactive bool `json:"interactive,omitempty"`
+}
+
+// TelegramAPI Bot API kök adresi (testte değişir).
+func TelegramAPI() string { return telegramAPI }
+
+// TelegramInteractive kanal yapılandırmasından bot belirteci ve düğme
+// açıklığını okur.
+func TelegramInteractive(raw json.RawMessage) (token string, on bool) {
+	var c telegramConfig
+	json.Unmarshal(raw, &c)
+	return c.BotToken, c.Interactive && c.BotToken != ""
+}
+
+// Düğme verisi: "bk:a:<olay>" onayla, "bk:s:<olay>" 1 sa ertele.
+const (
+	TelegramAckPrefix    = "bk:a:"
+	TelegramSnoozePrefix = "bk:s:"
+)
+
+// telegramButtonKinds düğme eklenen (açık olay bildiren) türler.
+var telegramButtonKinds = map[string]bool{KindDown: true, KindReminder: true, KindServerAlert: true,
+	KindSlow: true, KindProbeOffline: true, KindIncoming: true, KindLocationDown: true}
+
+// telegramKeyboard açık olay bildirimi için satır içi düğmeler; yoksa nil.
+func telegramKeyboard(c telegramConfig, ev Event) map[string]any {
+	if !c.Interactive || ev.IncidentID <= 0 || !telegramButtonKinds[ev.Kind] {
+		return nil
+	}
+	ack, snz := "Onayla", "1 sa ertele"
+	if ev.Lang == "en" {
+		ack, snz = "Acknowledge", "Snooze 1h"
+	}
+	id := strconv.FormatInt(ev.IncidentID, 10)
+	return map[string]any{"inline_keyboard": [][]map[string]string{{
+		{"text": ack, "callback_data": TelegramAckPrefix + id},
+		{"text": snz, "callback_data": TelegramSnoozePrefix + id},
+	}}}
 }
 
 type telegram struct{}
@@ -118,7 +158,11 @@ func (telegram) Send(ctx context.Context, raw json.RawMessage, ev Event) error {
 		// kısa altyazı + ardından tam metin. Fotoğraf gitmezse yalnız metin:
 		// metin her durumda gönderilir.
 		caption, full := telegramCaption(text)
-		if err := telegramPhoto(ctx, base, c, ev.Image, caption); err == nil {
+		kb := telegramKeyboard(c, ev)
+		if full != "" {
+			kb = nil // düğmeler ardından giden tam metinde
+		}
+		if err := telegramPhoto(ctx, base, c, ev.Image, caption, kb); err == nil {
 			if full == "" {
 				return nil
 			}
@@ -128,6 +172,9 @@ func (telegram) Send(ctx context.Context, raw json.RawMessage, ev Event) error {
 	payload := map[string]any{"chat_id": c.ChatID, "text": text, "disable_web_page_preview": true}
 	if c.ThreadID != 0 {
 		payload["message_thread_id"] = c.ThreadID
+	}
+	if kb := telegramKeyboard(c, ev); kb != nil {
+		payload["reply_markup"] = kb
 	}
 	return postJSON(ctx, base+"/sendMessage", payload, nil)
 }
@@ -165,7 +212,7 @@ func utf16Len(s string) int {
 }
 
 // telegramPhoto sendPhoto (multipart): şema PNG'si + altyazı.
-func telegramPhoto(ctx context.Context, base string, c telegramConfig, img []byte, caption string) error {
+func telegramPhoto(ctx context.Context, base string, c telegramConfig, img []byte, caption string, kb map[string]any) error {
 	var body bytes.Buffer
 	w := multipart.NewWriter(&body)
 	w.WriteField("chat_id", c.ChatID)
@@ -173,6 +220,10 @@ func telegramPhoto(ctx context.Context, base string, c telegramConfig, img []byt
 		w.WriteField("message_thread_id", strconv.FormatInt(c.ThreadID, 10))
 	}
 	w.WriteField("caption", caption)
+	if kb != nil {
+		b, _ := json.Marshal(kb)
+		w.WriteField("reply_markup", string(b))
+	}
 	h := textproto.MIMEHeader{}
 	h.Set("Content-Disposition", `form-data; name="photo"; filename="mesh.png"`)
 	h.Set("Content-Type", "image/png")

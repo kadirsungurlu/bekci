@@ -213,6 +213,17 @@ export const NOTIFY_SCHEMAS: Record<NotificationType, NotifySchema> = {
           return t('notifyTypes.telegram.fields.thread_id.help');
         },
       },
+      {
+        key: 'interactive',
+        get label() {
+          return t('notifyTypes.telegram.fields.interactive.label');
+        },
+        kind: 'bool',
+        get help() {
+          return t('notifyTypes.telegram.fields.interactive.help');
+        },
+        wide: true,
+      },
     ],
   },
   email: {

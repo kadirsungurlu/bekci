@@ -54,6 +54,10 @@ export default {
         label: 'Thread ID',
         help: 'The topic to post to in groups that use topics.',
       },
+      interactive: {
+        label: 'Acknowledge / Snooze 1h buttons',
+        help: 'Adds buttons to problem notifications. Whoever presses them must be an editor or admin who linked their Telegram account on the Account page. The panel polls the bot for updates itself: the bot must not have a webhook and must not be polled elsewhere.',
+      },
     },
   },
   email: {
