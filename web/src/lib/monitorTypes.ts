@@ -1013,7 +1013,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
           return t('monitorTypes.f.kafka.brokers');
         },
         kind: 'text',
-        placeholder: 'kafka1.example.com:9092, kafka2.example.com:9092',
+        placeholder: 'kafka1:9092, kafka2:9092',
         required: true,
         mono: true,
         suggestName: true,
