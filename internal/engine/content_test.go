@@ -32,10 +32,16 @@ func TestContentChange(t *testing.T) {
 	if ev.ContentOld != "eski" || ev.ContentNew != "yeni" || ev.Title() != "site: sayfa içeriği değişti" {
 		t.Errorf("olay: %+v", ev)
 	}
+	if c, _ := f.st.MonitorContent(context.Background(), m.ID); c == nil || c.PrevExcerpt != "eski" || c.Excerpt != "yeni" || c.ChangedAt != f.clock.Unix() {
+		t.Fatalf("26b önceki özet: %+v", c)
+	}
 	step("b", "yeni", "body") // aynı: tekrar yok
 	step("c", "x", "re:ab")   // kip değişti: sessiz taban
 	if len(f.n.kinds()) != 1 {
 		t.Fatalf("tekrar ya da kip değişiminde bildirim gitmemeli: %v", f.n.kinds())
+	}
+	if c, _ := f.st.MonitorContent(context.Background(), m.ID); c == nil || c.PrevExcerpt != "" || c.ChangedAt != 0 {
+		t.Fatalf("kip değişince taban sıfırlanmalı: %+v", c)
 	}
 	// Yeniden başlatma: taban veritabanından okunur, değişiklik kaçmaz.
 	r2 := f.runnerFor(t, m.ID)
@@ -47,7 +53,7 @@ func TestContentChange(t *testing.T) {
 		t.Fatalf("yeniden başlatma sonrası değişiklik: %v", got)
 	}
 	c, err := f.st.MonitorContent(context.Background(), m.ID)
-	if err != nil || c == nil || c.Hash != "d" || c.ChangedAt != f.clock.Unix() {
+	if err != nil || c == nil || c.Hash != "d" || c.ChangedAt != f.clock.Unix() || c.PrevExcerpt != "x" {
 		t.Fatalf("kayıt: %+v %v", c, err)
 	}
 }

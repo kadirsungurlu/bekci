@@ -32,9 +32,9 @@ func (r *runner) contentStep(ctx context.Context, now time.Time, c *check.Conten
 	changed := prev != nil && prev.Mode == c.Mode
 	if changed {
 		next.ChangedAt = now.Unix()
-	} else if prev != nil {
-		next.ChangedAt = prev.ChangedAt
+		next.PrevExcerpt = prev.Excerpt
 	}
+	// Kip değişince yeni taban: eski kipin değişiklik bilgisi taşınmaz.
 	if err := r.e.store.SaveMonitorContent(ctx, r.m.ID, next, now.Unix()); err != nil {
 		r.e.log.Error("içerik özeti yazılamadı", "monitor", r.m.Name, "hata", err)
 		return

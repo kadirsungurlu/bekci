@@ -352,10 +352,20 @@ func (s *Server) getMonitor(w http.ResponseWriter, r *http.Request) {
 	}
 	incidentStart, _ := s.store.OpenIncidentStart(r.Context(), id)
 	incidentID, _ := s.store.OpenIncidentID(r.Context(), id)
-	writeJSON(w, http.StatusOK, map[string]any{
+	out := map[string]any{
 		"monitor": views[0], "uptime": uptime, "avg_ping_24h": avg, "open_incident_since": incidentStart,
 		"open_incident_id": incidentID,
-	})
+	}
+	// ÜRÜN-26b: içerik izleme açıksa son özet ve son değişiklik.
+	if m.Type == "http" && contentChangeOn(m.Config) {
+		if c, err := s.store.MonitorContent(r.Context(), id); err == nil && c != nil {
+			out["content"] = map[string]any{
+				"mode": c.Mode, "excerpt": c.Excerpt, "prev_excerpt": c.PrevExcerpt,
+				"changed_at": c.ChangedAt, "baseline_at": c.UpdatedAt,
+			}
+		}
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 // closeMonitorIncidents monitörün açık olaylarını (normal ve kısmi kesinti)
@@ -915,4 +925,12 @@ func (s *Server) monitorIncidents(w http.ResponseWriter, r *http.Request) {
 	}
 	localizeIncidents(responseLang(w), list)
 	writeJSON(w, http.StatusOK, list)
+}
+
+// contentChangeOn http yapılandırmasında content_change açık mı (ÜRÜN-26b).
+func contentChangeOn(cfg json.RawMessage) bool {
+	var c struct {
+		ContentChange bool `json:"content_change"`
+	}
+	return json.Unmarshal(cfg, &c) == nil && c.ContentChange
 }
