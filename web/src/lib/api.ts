@@ -223,6 +223,8 @@ export interface MonitorView {
   server_id?: number;
   /** Üst monitör (bağımlılık); yoksa alan gelmez. */
   depends_on?: number;
+  /** Süreli duraklatmanın bitişi (unix sn); süresiz ya da çalışıyorsa alan gelmez. */
+  paused_until?: number;
   id: number;
   name: string;
   type: MonitorType;
@@ -2400,7 +2402,9 @@ export const api = {
     put<MonitorView>(`/api/monitors/${id}`, m),
   tryMonitor: (m: Partial<MonitorInput> & { id?: number }) => post<TryResult>('/api/monitors/try', m),
   deleteMonitor: (id: number) => del<{ ok: boolean }>(`/api/monitors/${id}`),
-  pauseMonitor: (id: number) => post<MonitorView>(`/api/monitors/${id}/pause`),
+  /** forMin verilirse o kadar dakika sonra kendiliğinden başlar. */
+  pauseMonitor: (id: number, forMin?: number) =>
+    post<MonitorView>(`/api/monitors/${id}/pause`, forMin ? { for_min: forMin } : undefined),
   resumeMonitor: (id: number) =>
     post<MonitorView>(`/api/monitors/${id}/resume`),
   // Listedeki hızlı işlemler

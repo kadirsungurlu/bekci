@@ -302,6 +302,11 @@
       case 'pause':
         togglePause(m);
         break;
+      case 'pause60':
+      case 'pause240':
+      case 'pause1440':
+        togglePause(m, Number(a.slice(5)));
+        break;
       case 'reset':
         resetStats(m);
         break;

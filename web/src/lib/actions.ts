@@ -6,9 +6,10 @@ import { confirmDialog, toast } from './ui.svelte';
 import { navigate } from './router.svelte';
 import { t } from './i18n';
 
-export async function togglePause(m: MonitorView): Promise<MonitorView | null> {
+/** Durdurur ya da başlatır; forMin verilirse süreli durdurur (çalışan monitörde). */
+export async function togglePause(m: MonitorView, forMin?: number): Promise<MonitorView | null> {
   try {
-    const res = m.active ? await api.pauseMonitor(m.id) : await api.resumeMonitor(m.id);
+    const res = m.active ? await api.pauseMonitor(m.id, forMin) : await api.resumeMonitor(m.id);
     live.upsert(res);
     toast.success(t(res.active ? 'monitors.actions.started' : 'monitors.actions.paused', { name: res.name }));
     return res;

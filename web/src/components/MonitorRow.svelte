@@ -63,7 +63,12 @@
   const sub = $derived.by((): { status: string; msg?: string } => {
     switch (kind) {
       case 'paused':
-        return { status: STATUS_LABELS.paused };
+        // Süreli durdurma: kalan süre dakikaya yuvarlanır.
+        return m.paused_until && m.paused_until > now
+          ? {
+              status: `${STATUS_LABELS.paused} · ${t('monitors.row.resumesIn', { d: fmtDuration(Math.ceil((m.paused_until - now) / 60) * 60) })}`,
+            }
+          : { status: STATUS_LABELS.paused };
       case 'maintenance':
         return { status: t('monitors.row.maint') };
       case 'pending':

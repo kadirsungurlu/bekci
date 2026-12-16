@@ -100,6 +100,7 @@ export default {
     allIncidents: 'All incidents',
   },
   row: {
+    resumesIn: 'resumes in {d}',
     maint: 'Maintenance · notifications muted',
     select: 'Select {name}',
     incidentTitle: 'Details of the ongoing incident',
@@ -119,6 +120,9 @@ export default {
     page: 'Add to status page…',
     clone: 'Clone',
     reset: 'Reset statistics',
+    pause1h: 'Pause for 1 hour',
+    pause4h: 'Pause for 4 hours',
+    pause1d: 'Pause for 1 day',
   },
   bulk: {
     titleTag: 'Add / remove tag',

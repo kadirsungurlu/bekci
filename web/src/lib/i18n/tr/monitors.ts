@@ -100,6 +100,7 @@ export default {
     allIncidents: 'Tüm olaylar',
   },
   row: {
+    resumesIn: '{d} sonra başlar',
     maint: 'Bakımda · bildirim gönderilmez',
     select: '{name} seç',
     incidentTitle: 'Süren olayın ayrıntıları',
@@ -119,6 +120,9 @@ export default {
     page: 'Durum sayfasına ekle…',
     clone: 'Kopyala',
     reset: 'İstatistikleri sıfırla',
+    pause1h: '1 saat durdur',
+    pause4h: '4 saat durdur',
+    pause1d: '1 gün durdur',
   },
   bulk: {
     titleTag: 'Etiket ekle / kaldır',

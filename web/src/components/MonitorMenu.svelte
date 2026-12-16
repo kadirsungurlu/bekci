@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  export type MenuAction = 'select' | 'notify' | 'maint' | 'tags' | 'page' | 'clone' | 'pause' | 'reset' | 'delete';
+  export type MenuAction = 'select' | 'notify' | 'maint' | 'tags' | 'page' | 'clone' | 'pause' | 'pause60' | 'pause240' | 'pause1440' | 'reset' | 'delete';
 </script>
 
 <script lang="ts">
@@ -57,6 +57,15 @@
         icon: m.active ? 'pause' : 'play',
         sep: true,
       },
+    );
+    // Süreli durdurma: süre dolunca kendiliğinden başlar (sunucu tarafı).
+    if (m.active)
+      list.push(
+        { key: 'pause60', label: t('monitors.menu.pause1h'), icon: 'clock' },
+        { key: 'pause240', label: t('monitors.menu.pause4h'), icon: 'clock' },
+        { key: 'pause1440', label: t('monitors.menu.pause1d'), icon: 'clock' },
+      );
+    list.push(
       { key: 'reset', label: t('monitors.menu.reset'), icon: 'rotate-ccw' },
       { key: 'delete', label: t('common.delete'), icon: 'trash', danger: true, sep: true },
     );
