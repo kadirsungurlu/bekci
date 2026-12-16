@@ -1,9 +1,13 @@
 package check
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
 	"strconv"
@@ -20,6 +24,26 @@ type TLSCertConfig struct {
 	IgnoreTLS  bool   `json:"ignore_tls"`          // sertifika doğrulaması yapılmadan da bağlanılsın mı
 	ServerName string `json:"server_name"`         // SNI; boşsa Host kullanılır
 	IPFamily   string `json:"ip_family,omitempty"` // "" (auto) | "4" | "6"
+	// MinTLS "" | "1.2" | "1.3": sunucu daha düşük sürümle el sıkışmayı
+	// kabul ediyorsa DOWN (ÜRÜN-25).
+	MinTLS string `json:"min_tls,omitempty"`
+}
+
+// tlsVersions min_tls değerinin tls sabiti ve görünen adı.
+var tlsVersions = map[string]uint16{"1.2": tls.VersionTLS12, "1.3": tls.VersionTLS13}
+
+func tlsVersionName(v uint16) string {
+	switch v {
+	case tls.VersionTLS10:
+		return "TLS 1.0"
+	case tls.VersionTLS11:
+		return "TLS 1.1"
+	case tls.VersionTLS12:
+		return "TLS 1.2"
+	case tls.VersionTLS13:
+		return "TLS 1.3"
+	}
+	return fmt.Sprintf("0x%04x", v)
 }
 
 type tlsCertChecker struct{}
@@ -39,6 +63,9 @@ func (tlsCertChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 		return nil, invalid("Port 1-65535 arasında olmalı")
 	}
 	c.ServerName = strings.TrimSpace(c.ServerName)
+	if _, ok := tlsVersions[c.MinTLS]; c.MinTLS != "" && !ok {
+		return nil, invalid("En düşük TLS sürümü 1.2 ya da 1.3 olmalı")
+	}
 	var err error
 	if c.IPFamily, err = normIPFamily(c.IPFamily); err != nil {
 		return nil, err
@@ -70,10 +97,14 @@ func (tlsCertChecker) Check(ctx context.Context, raw json.RawMessage) (res Resul
 	}
 	tlsCfg := &tls.Config{InsecureSkipVerify: c.IgnoreTLS, ServerName: serverName}
 
+	network := netFamily("tcp", c.IPFamily)
 	start := time.Now()
-	cert, err := dialTLSCert(ctx, netFamily("tcp", c.IPFamily), addr, tlsCfg)
+	cert, err := dialTLSCert(ctx, network, addr, tlsCfg)
 	if err != nil {
 		dg.failTLSDial(ctx, err)
+		if msg := missingIntermediate(ctx, network, addr, serverName, err); msg != "" {
+			return down(msg)
+		}
 		return down(describeErr(ctx, err))
 	}
 	ping := msSince(start)
@@ -81,7 +112,75 @@ func (tlsCertChecker) Check(ctx context.Context, raw json.RawMessage) (res Resul
 		dg.failClass(PhaseTLS, ClassTLS)
 		return down("Sunucu sertifika sunmadı")
 	}
+	if minV, ok := tlsVersions[c.MinTLS]; ok {
+		if v, ok := acceptsBelow(ctx, network, addr, serverName, minV); ok {
+			r := down(fmt.Sprintf("Sunucu %s kabul ediyor (en az %s isteniyor)", tlsVersionName(v), tlsVersionName(minV)))
+			r.Cert = cert
+			return r
+		}
+	}
 	return Result{Up: true, PingMs: ping, Message: "Sertifika geçerli, bitiş: " + cert.NotAfter.Format("02.01.2006"), Cert: cert}
+}
+
+// acceptsBelow sunucunun minV'den düşük bir sürümle el sıkışıp sıkışmadığını
+// dener (sertifika doğrulanmaz; yalnız sürüm sorulur). Kabul edilen sürümü döner.
+func acceptsBelow(ctx context.Context, network, addr, serverName string, minV uint16) (uint16, bool) {
+	cfg := &tls.Config{InsecureSkipVerify: true, ServerName: serverName,
+		MinVersion: tls.VersionTLS10, MaxVersion: minV - 1}
+	st, err := dialTLSState(ctx, network, addr, cfg)
+	if err != nil || st == nil || st.Version >= minV {
+		return 0, false
+	}
+	return st.Version, true
+}
+
+// missingIntermediate doğrulama "bilinmeyen yayımcı" ile düştüyse zinciri
+// doğrulamasız yeniden alır: uç sertifika kendinden imzalı değilse ve sunucu
+// yayımcısını göndermiyorsa ara sertifika eksiktir (tarayıcılar AIA ile
+// tamamlayabilir, çoğu istemci tamamlamaz). Teşhis yoksa "" döner.
+func missingIntermediate(ctx context.Context, network, addr, serverName string, err error) string {
+	var ua x509.UnknownAuthorityError
+	if !errors.As(err, &ua) || ctx.Err() != nil {
+		return ""
+	}
+	st, e := dialTLSState(ctx, network, addr, &tls.Config{InsecureSkipVerify: true, ServerName: serverName})
+	if e != nil || st == nil || len(st.PeerCertificates) == 0 {
+		return ""
+	}
+	return chainGap(st.PeerCertificates)
+}
+
+// chainGap gönderilen zincirde uç sertifikanın yayımcısı yoksa açıklama döner.
+func chainGap(chain []*x509.Certificate) string {
+	leaf := chain[0]
+	if bytes.Equal(leaf.RawIssuer, leaf.RawSubject) {
+		return "" // kendinden imzalı: eksik ara değil
+	}
+	for _, c := range chain[1:] {
+		if bytes.Equal(c.RawSubject, leaf.RawIssuer) {
+			return ""
+		}
+	}
+	if len(leaf.IssuingCertificateURL) > 0 {
+		return fmt.Sprintf("Ara sertifika eksik: sunucu yayımcı sertifikasını göndermiyor (AIA: %s)", leaf.IssuingCertificateURL[0])
+	}
+	return "Ara sertifika eksik: sunucu yayımcı sertifikasını göndermiyor"
+}
+
+// dialTLSState el sıkışıp bağlantı durumunu döner (bağlantı kapatılır).
+func dialTLSState(ctx context.Context, network, addr string, tlsCfg *tls.Config) (*tls.ConnectionState, error) {
+	d := &tls.Dialer{NetDialer: netguard.Dialer(net.Dialer{}), Config: tlsCfg}
+	conn, err := d.DialContext(ctx, network, addr)
+	if err != nil {
+		return nil, err
+	}
+	defer conn.Close()
+	tc, ok := conn.(*tls.Conn)
+	if !ok {
+		return nil, nil
+	}
+	st := tc.ConnectionState()
+	return &st, nil
 }
 
 // dialTLSCert host:port'a TLS ile bağlanır ve sunucunun sertifika bilgisini

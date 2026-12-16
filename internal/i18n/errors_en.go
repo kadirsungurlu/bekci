@@ -185,6 +185,7 @@ var errorsEN = map[string]string{
 	"Sunucu adresi (host:port) gerekli":                                   "Server address (host:port) is required",
 	"IP sürümü auto, 4 ya da 6 olmalı":                                    "IP version must be auto, 4 or 6",
 	"Port 1-65535 arasında olmalı":                                        "Port must be between 1 and 65535",
+	"En düşük TLS sürümü 1.2 ya da 1.3 olmalı":                            "Minimum TLS version must be 1.2 or 1.3",
 	"Geçerli bir host:port girin":                                         "Enter a valid host:port",
 	"Geçerli bir http:// veya https:// adresi girin":                      "Enter a valid http:// or https:// URL",
 	"Geçerli bir ws:// veya wss:// adresi girin":                          "Enter a valid ws:// or wss:// URL",

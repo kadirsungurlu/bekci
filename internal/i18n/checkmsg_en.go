@@ -167,13 +167,16 @@ var checkEN = map[string]string{
 	// ---------------------------------------------------------------------
 	// Ping, TCP, TLS sertifikası, WebSocket, Push
 	// ---------------------------------------------------------------------
-	"Ping gönderilemedi: %s":                 "Could not send ping: %s",
-	"Yanıt yok (%d paketin hiçbiri dönmedi)": "No reply (none of the %d packets came back)",
-	"%d/%d paket":                            "%d/%d packets",
-	"%d/%d paket, %%%.0f kayıp":              "%d/%d packets, %.0f%% loss",
-	"Port açık":                              "Port open",
-	"Sunucu sertifika sunmadı":               "Server presented no certificate",
-	"Sertifika geçerli, bitiş: %s":           "Certificate valid, expires: %s",
+	"Ping gönderilemedi: %s":                      "Could not send ping: %s",
+	"Yanıt yok (%d paketin hiçbiri dönmedi)":      "No reply (none of the %d packets came back)",
+	"%d/%d paket":                                 "%d/%d packets",
+	"%d/%d paket, %%%.0f kayıp":                   "%d/%d packets, %.0f%% loss",
+	"Port açık":                                   "Port open",
+	"Sunucu sertifika sunmadı":                    "Server presented no certificate",
+	"Sertifika geçerli, bitiş: %s":                "Certificate valid, expires: %s",
+	"Sunucu %s kabul ediyor (en az %s isteniyor)": "Server accepts %s (at least %s required)",
+	"Ara sertifika eksik: sunucu yayımcı sertifikasını göndermiyor (AIA: %s)": "Missing intermediate certificate: the server does not send its issuer (AIA: %s)",
+	"Ara sertifika eksik: sunucu yayımcı sertifikasını göndermiyor":           "Missing intermediate certificate: the server does not send its issuer",
 	"Mesaj gönderilemedi: %s":                "Could not send the message: %s",
 	"Yanıt okunamadı: %s":                    "Could not read the response: %s",
 	"Bağlantı kuruldu":                       "Connection established",
