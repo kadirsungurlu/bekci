@@ -9,6 +9,7 @@
   import { guardUnsaved } from '../../lib/forms';
   import ApiKeys from './ApiKeys.svelte';
   import PushDevices from '../../components/PushDevices.svelte';
+  import TelegramLink from '../../components/TelegramLink.svelte';
   import Sessions from '../../components/Sessions.svelte';
   import MobileDevices from '../../components/MobileDevices.svelte';
   import ContactSteps from '../../components/ContactSteps.svelte';
@@ -210,6 +211,7 @@
 
 <div class="push-wrap"><ContactSteps /></div>
 <div class="push-wrap"><PushDevices /></div>
+<div class="push-wrap"><TelegramLink /></div>
 <div class="push-wrap"><Sessions /></div>
 <div class="push-wrap"><MobileDevices /></div>
 

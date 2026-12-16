@@ -28,6 +28,18 @@ export default {
     removed: 'E-posta kaldırıldı',
     sso: 'SSO ile giriş yapan hesap',
   },
+  telegram: {
+    title: 'Telegram onayı',
+    intro: 'Telegram kanalında düğmeler açıksa sorun bildirimindeki Onayla ve 1 sa ertele düğmeleri, bağladığınız Telegram hesabıyla sizin adınıza çalışır (editör ve yönetici).',
+    link: 'Telegram hesabını bağla',
+    linkedId: 'Telegram kimliği {id}',
+    since: '{when} tarihinden beri bağlı',
+    unlink: 'Bağlantıyı kaldır',
+    step1: 'Bildirim gönderen bota Telegram özel sohbetinden yazın.',
+    step3: 'Bot bağlandığını yanıtlayınca Bağlantıyı denetle düğmesine basın.',
+    check: 'Bağlantıyı denetle',
+    expires: 'Kod 10 dakika geçerli, tek kullanımlık.',
+  },
   push: {
     title: 'Tarayıcı bildirimleri (Web Push)',
     intro:

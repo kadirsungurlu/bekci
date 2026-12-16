@@ -30,6 +30,18 @@ export default {
     removed: 'Email removed',
     sso: 'Account signs in with SSO',
   },
+  telegram: {
+    title: 'Telegram acknowledgement',
+    intro: 'When buttons are on for a Telegram channel, the Acknowledge and Snooze 1h buttons in problem notifications act as you through the Telegram account you link here (editors and admins).',
+    link: 'Link Telegram account',
+    linkedId: 'Telegram ID {id}',
+    since: 'Linked since {when}',
+    unlink: 'Remove link',
+    step1: 'Send this to the notifying bot in a private Telegram chat.',
+    step3: 'When the bot replies that it is linked, press Check link.',
+    check: 'Check link',
+    expires: 'The code is valid for 10 minutes and can be used once.',
+  },
   push: {
     title: 'Browser notifications (Web Push)',
     intro:

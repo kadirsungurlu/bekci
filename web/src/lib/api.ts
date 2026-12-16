@@ -2323,6 +2323,11 @@ export const api = {
     del<{ ok: boolean }>(`/api/webpush/subscriptions/${id}`),
   webpushTest: () =>
     post<{ sent: number; failed: number }>("/api/webpush/test", {}),
+  // Telegram hesabı bağlama (ÜRÜN-24: bildirimdeki Onayla / 1 sa ertele düğmeleri)
+  telegramLink: () =>
+    get<{ linked: boolean; link?: { tg_user_id: number; tg_username: string; created_at: number } }>("/api/auth/telegram"),
+  telegramLinkCode: () => post<{ code: string; expires_at: number }>("/api/auth/telegram/code", {}),
+  telegramUnlink: () => del<{ linked: boolean }>("/api/auth/telegram"),
   // Kişisel bildirim yolları (nöbet adımları; ÜRÜN-11)
   myContacts: () => get<UserContact[]>("/api/auth/contacts"),
   setMyContacts: (c: UserContact[]) => put<UserContact[]>("/api/auth/contacts", c),
