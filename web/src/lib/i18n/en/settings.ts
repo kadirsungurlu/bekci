@@ -70,7 +70,7 @@ export default {
     monthlyHelp:
       "On the first day of each month (after 08:00) admins get last month's summary by email: overall uptime, number and length of outages, and the monitors with the lowest uptime. It uses the system email channel chosen on the Login tab; recipients are admins with an email on their account.",
     monthlyTest: 'Send me a sample',
-    require2fa: 'Require two-step verification',
+    require2fa: 'Require two-factor authentication',
     require2faOff: 'Not required',
     require2faAdmins: 'Required for admins',
     require2faAll: 'Required for all users',

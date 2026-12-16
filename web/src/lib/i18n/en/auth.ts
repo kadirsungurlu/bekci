@@ -56,11 +56,11 @@ export default {
     unknown: 'SSO sign-in failed.',
   },
   force2fa: {
-    title: 'Turn on two-step verification',
+    title: 'Turn on two-factor authentication',
     intro:
-      'Two-step verification is required for your account{user} on this panel. Before continuing, turn it on with an authenticator app and keep your recovery codes.',
+      'Two-factor authentication is required for your account{user} on this panel. Before continuing, turn it on with an authenticator app and keep your recovery codes.',
     continue: 'Continue to the panel',
-    hint: 'The button becomes active once two-step verification is on.',
+    hint: 'The button becomes active once two-factor authentication is on.',
   },
   force: {
     title: 'Set a new password',
