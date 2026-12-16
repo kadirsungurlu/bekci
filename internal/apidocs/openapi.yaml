@@ -1123,6 +1123,21 @@ paths:
       requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/IncidentTemplateInput" } } } }
       responses: { "200": { description: Şablon }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" } }
     delete: { tags: [incidents], summary: Şablonu sil (editör+), responses: { "200": { $ref: "#/components/responses/OK" } } }
+  /api/monitor-templates:
+    get: { tags: [monitors], summary: "İzleyici şablonları (editör+): {id, name, settings, created_at, updated_at}[] ada göre sıralı", responses: { "200": { description: Şablonlar } } }
+    post:
+      tags: [monitors]
+      summary: "İzleyici şablonu ekle (editör+; en çok 100). settings: type, interval, retry_interval, max_retries, timeout, resend_every, notification_ids, tags [{tag_id, value}], locations {include_local, probe_ids, down_when, notify_partial}; olmayan alan formda değişmez"
+      requestBody: { content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string, minLength: 1, maxLength: 80 }, settings: { type: object } } } } } }
+      responses: { "201": { description: Şablon }, "400": { $ref: "#/components/responses/Error" } }
+  /api/monitor-templates/{id}:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    put:
+      tags: [monitors]
+      summary: İzleyici şablonunu değiştir (editör+)
+      requestBody: { content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string }, settings: { type: object } } } } } }
+      responses: { "200": { description: Şablon }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" } }
+    delete: { tags: [monitors], summary: İzleyici şablonunu sil (editör+), responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/incidents/{id}/ack:
     parameters: [{ $ref: "#/components/parameters/id" }]
     post:

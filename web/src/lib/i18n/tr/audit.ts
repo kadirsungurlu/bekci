@@ -148,6 +148,11 @@ export default {
       update: 'Olay şablonu değiştirildi',
       delete: 'Olay şablonu silindi',
     },
+    monitor_template: {
+      create: 'İzleyici şablonu eklendi',
+      update: 'İzleyici şablonu değiştirildi',
+      delete: 'İzleyici şablonu silindi',
+    },
     maintenance: {
       create: 'Bakım eklendi',
       update: 'Bakım güncellendi',
@@ -206,6 +211,7 @@ export default {
     announcement: 'Duyuru',
     incident: 'Olay',
     incident_template: 'Olay şablonu',
+    monitor_template: 'İzleyici şablonu',
     maintenance: 'Bakım',
     tag: 'Etiket',
     probe: 'Kontrol noktası',

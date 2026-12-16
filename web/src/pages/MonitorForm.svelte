@@ -44,6 +44,8 @@
   import { stepsError, stepsFromConfig, stepsToConfig, type StepsModel } from '../lib/httpSteps';
   import IncomingRoutesEditor, { routesError, routesFromConfig, routesToConfig, type RouteRow } from '../components/IncomingRoutesEditor.svelte';
   import MonitorPicker from '../components/MonitorPicker.svelte';
+  import MonitorTemplateBar from '../components/MonitorTemplateBar.svelte';
+  import type { MonitorTemplate, MonitorTemplateSettings } from '../lib/api';
   import TagChip from '../components/TagChip.svelte';
   import TagDialog from '../components/TagDialog.svelte';
   import ConfigFields, { fieldConfig, fieldDefaults, fieldError, fieldValues } from '../components/ConfigFields.svelte';
@@ -1088,6 +1090,59 @@
     locNotify = true;
   });
 
+  // İzleyici şablonları (ÜRÜN-70) ------------------------------------------------------
+  function templateSettings(): MonitorTemplateSettings {
+    const st: MonitorTemplateSettings = {
+      type,
+      interval,
+      max_retries: maxRetries ?? 0,
+      resend_every: resendEvery ?? 0,
+      notification_ids: [...notifIds],
+    };
+    if (retryInterval !== null) st.retry_interval = retryInterval;
+    if (hasTimeout(type) && timeout !== null) st.timeout = timeout;
+    if (tagsLoaded) st.tags = mtags.map((x) => ({ tag_id: x.id, value: x.value.trim() }));
+    if (probesLoaded && remoteOk && probes.length > 0)
+      st.locations = { include_local: locLocal, probe_ids: [...locProbeIds], down_when: locDownWhen, notify_partial: locNotify };
+    return st;
+  }
+
+  async function applyTemplate(tpl: MonitorTemplate) {
+    const st = tpl.settings;
+    if (!isEdit && st.type && typeDef(st.type as MonitorType)) {
+      if (st.type !== type) pickType(st.type as MonitorType);
+      pickerOpen = false;
+      await tick();
+    }
+    if (st.interval) {
+      if (PRESETS.includes(st.interval)) intervalPreset = String(st.interval);
+      else {
+        intervalPreset = 'custom';
+        customInterval = st.interval;
+      }
+    }
+    if (st.retry_interval !== undefined) retryInterval = st.retry_interval;
+    if (st.max_retries !== undefined) maxRetries = st.max_retries;
+    if (st.resend_every !== undefined) resendEvery = st.resend_every;
+    if (st.timeout !== undefined && hasTimeout(type)) {
+      timeoutAuto = false;
+      timeout = st.timeout;
+    }
+    if (st.notification_ids) {
+      const ids = st.notification_ids;
+      notifIds = channelsLoaded ? ids.filter((n) => channels.some((c) => c.id === n)) : [...ids];
+    }
+    if (st.tags && tagsLoaded) mtags = st.tags.filter((x) => tagById.has(x.tag_id)).map((x) => ({ id: x.tag_id, value: x.value }));
+    if (st.locations && remoteOk) {
+      locDefaulted = true;
+      locLocal = st.locations.include_local;
+      locProbeIds = (st.locations.probe_ids ?? []).filter((pid) => !probesLoaded || probes.some((pr) => pr.id === pid));
+      locDownWhen = st.locations.down_when || 'any';
+      locNotify = !!st.locations.notify_partial;
+    }
+    toast.success(t('monitors.templates.applied', { name: tpl.name }));
+  }
+
   const cancelHref = $derived(isEdit ? `#/monitors/${id}` : '#/');
 </script>
 
@@ -1111,6 +1166,9 @@
         {t('monitors.form.cloneNote')}
       </div>
     {/if}
+    <section class="card">
+      <MonitorTemplateBar current={templateSettings} suggestName={() => name} onpick={applyTemplate} />
+    </section>
     <section class="card">
       <div class="tp-head">
         <h2 class="card-title">{t('monitors.form.type')}</h2>

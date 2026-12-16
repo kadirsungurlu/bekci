@@ -422,6 +422,21 @@ export default {
       secretsMax: 'At most {n} secrets can be defined.',
     },
   },
+  /** Monitor templates (MonitorTemplateBar, ÜRÜN-70). */
+  templates: {
+    label: 'Template',
+    pick: 'Start from a template…',
+    none: 'No templates yet',
+    saveAs: 'Save as template',
+    name: 'Template name',
+    namePlaceholder: 'E.g. Website, 1 min, Slack',
+    saved: 'Template saved',
+    applied: 'Template “{name}” applied',
+    help: 'A template carries type, interval, timeout, retries, channels, tags and locations; the address and type settings are not included.',
+    errName: 'Template name is required.',
+    deleteTitle: 'Delete template',
+    deleteMsg: 'Template “{name}” will be deleted. Monitors created from it are not changed.',
+  },
   form: {
     server: 'Server',
     serverLabel: 'Runs on server',

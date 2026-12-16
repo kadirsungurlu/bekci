@@ -827,6 +827,26 @@ export interface IncidentTemplate extends IncidentTemplateInput {
   updated_at: number;
 }
 
+/** İzleyici şablonu ayarları (ÜRÜN-70); olmayan alan formda değişmez. */
+export interface MonitorTemplateSettings {
+  type?: string;
+  interval?: number;
+  retry_interval?: number;
+  max_retries?: number;
+  timeout?: number;
+  resend_every?: number;
+  notification_ids?: number[];
+  tags?: { tag_id: number; value: string }[];
+  locations?: LocationSetup;
+}
+export interface MonitorTemplate {
+  id: number;
+  name: string;
+  settings: MonitorTemplateSettings;
+  created_at: number;
+  updated_at: number;
+}
+
 export interface ManualIncidentInput {
   page_id: number;
   title: string;
@@ -2647,6 +2667,10 @@ export const api = {
   incidentTemplates: () => get<IncidentTemplate[]>("/api/incident-templates"),
   createIncidentTemplate: (t: IncidentTemplateInput) => post<IncidentTemplate>("/api/incident-templates", t),
   deleteIncidentTemplate: (id: number) => del<{ ok: boolean }>(`/api/incident-templates/${id}`),
+  // İzleyici şablonları (ÜRÜN-70, editör+).
+  monitorTemplates: () => get<MonitorTemplate[]>("/api/monitor-templates"),
+  createMonitorTemplate: (t: { name: string; settings: MonitorTemplateSettings }) => post<MonitorTemplate>("/api/monitor-templates", t),
+  deleteMonitorTemplate: (id: number) => del<{ ok: boolean }>(`/api/monitor-templates/${id}`),
   // İç notlar (editör+) ve olay sonrası metni (ÜRÜN-9).
   incidentNotes: (id: number) => get<IncidentNote[]>(`/api/incidents/${id}/notes`),
   addIncidentNote: (id: number, body: string) => post<IncidentNote>(`/api/incidents/${id}/notes`, { body }),

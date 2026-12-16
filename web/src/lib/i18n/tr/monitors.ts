@@ -422,6 +422,21 @@ export default {
       secretsMax: 'En çok {n} gizli değer tanımlanabilir.',
     },
   },
+  /** İzleyici şablonları (MonitorTemplateBar, ÜRÜN-70). */
+  templates: {
+    label: 'Şablon',
+    pick: 'Şablondan başla…',
+    none: 'Henüz şablon yok',
+    saveAs: 'Şablon olarak kaydet',
+    name: 'Şablon adı',
+    namePlaceholder: 'Ör. Web sitesi, 1 dk, Slack',
+    saved: 'Şablon kaydedildi',
+    applied: '“{name}” şablonu uygulandı',
+    help: 'Şablon tür, aralık, zaman aşımı, tekrar, kanallar, etiketler ve konumları taşır; adres ve tür ayarları taşınmaz.',
+    errName: 'Şablon adı gerekli.',
+    deleteTitle: 'Şablonu sil',
+    deleteMsg: '“{name}” şablonu silinecek. Şablondan oluşturulan izleyiciler değişmez.',
+  },
   form: {
     server: 'Sunucu',
     serverLabel: 'Çalıştığı sunucu',

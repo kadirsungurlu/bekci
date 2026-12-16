@@ -150,6 +150,11 @@ export default {
       update: 'Incident template changed',
       delete: 'Incident template deleted',
     },
+    monitor_template: {
+      create: 'Monitor template added',
+      update: 'Monitor template changed',
+      delete: 'Monitor template deleted',
+    },
     maintenance: {
       create: 'Maintenance added',
       update: 'Maintenance updated',
@@ -208,6 +213,7 @@ export default {
     announcement: 'Announcement',
     incident: 'Incident',
     incident_template: 'Incident template',
+    monitor_template: 'Monitor template',
     maintenance: 'Maintenance',
     tag: 'Tag',
     probe: 'Check location',
