@@ -67,6 +67,10 @@ export default {
       security: { label: 'Security', none: 'None (25)' },
       from: { label: 'From' },
       to: { label: 'To', help: 'Separate multiple addresses with commas.', placeholder: 'me@example.com, team@example.com' },
+      ack_links: {
+        label: 'Acknowledge link',
+        help: 'Adds an "Acknowledge / snooze" link to problem notifications: acknowledges the incident or snoozes it for 1 hour without signing in. The link is single-use, valid for 24 hours and recorded in the audit log with the channel name. Anyone who receives the email can use it; a public address (BASE_URL) is required.',
+      },
     },
   },
   discord: {

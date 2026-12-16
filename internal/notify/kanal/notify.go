@@ -191,6 +191,11 @@ type Event struct {
 	AckedBy string
 	AckNote string
 
+	// AckURL e-postadaki tek kullanımlık onay/ertele sayfası (ÜRÜN-67). Yalnız
+	// ack_links açık e-posta kanalına giden açık olay bildiriminde dispatcher
+	// doldurur; diğer kanallar görmez.
+	AckURL string `json:"-"`
+
 	// Kural hattı (dispatcher): Escalated eskalasyon bildirimi (olay kanala
 	// bağlı olmasa da N dakikadır sürdüğü için gidiyor); Delayed gecikme
 	// kuralıyla ya da sessiz saatlerin bitiminde gönderilen ertelenmiş

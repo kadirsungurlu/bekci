@@ -16,6 +16,7 @@ import (
 
 	"github.com/kadirsungurlu/bekci/internal/check"
 	"github.com/kadirsungurlu/bekci/internal/i18n"
+	"github.com/kadirsungurlu/bekci/internal/notify/kanal"
 	"github.com/kadirsungurlu/bekci/internal/store"
 )
 
@@ -412,6 +413,7 @@ func (d *Dispatcher) sendNow(ch store.Notification, ev Event, queueID int64, rou
 	if router != nil {
 		attempts, err = 1, router(ctx, ch, ev)
 	} else {
+		ev = d.withAckLink(ctx, ch, ev, now)
 		attempts, err = d.sendRetry(ch.Type, ch.Config, ev)
 	}
 	d.noteSend(ch.ID, d.now(), err)
@@ -814,4 +816,30 @@ func (d *Dispatcher) meshChannels(ctx context.Context, probes []int64) ([]store.
 // kritik türde olsa da "yalnızca kritik" sessiz saatinde ertelenir (D4).
 func quietWarning(ev Event) bool {
 	return (ev.Kind == KindIncoming || ev.Kind == KindIncomingResolved) && ev.IsWarning()
+}
+
+// AckLinkTTL e-postadaki onay bağlantısının geçerlilik süresi (ÜRÜN-67).
+const AckLinkTTL = 24 * time.Hour
+
+// withAckLink ack_links açık e-posta kanalına giden açık olay bildirimine tek
+// kullanımlık onay/ertele sayfası bağlantısı ekler. Genel adres (BASE_URL ya
+// da olay bağlantısının kökü) yoksa bağlantı eklenmez.
+func (d *Dispatcher) withAckLink(ctx context.Context, ch store.Notification, ev Event, now time.Time) Event {
+	if ch.Type != "email" || ev.IncidentID <= 0 || !kanal.AckLinkKinds(ev.Kind) || !kanal.EmailAckLinks(ch.Config) {
+		return ev
+	}
+	base := d.baseURL
+	if base == "" {
+		base, _, _ = strings.Cut(ev.IncidentURL, "/#/")
+	}
+	if base == "" {
+		return ev
+	}
+	tok, err := d.store.CreateAckLink(ctx, ev.IncidentID, ch.Name, now.Unix(), now.Add(AckLinkTTL).Unix())
+	if err != nil {
+		d.log.Warn("onay bağlantısı üretilemedi", "kanal", ch.Name, "olay", ev.IncidentID, "hata", err)
+		return ev
+	}
+	ev.AckURL = strings.TrimRight(base, "/") + "/onay/" + tok
+	return ev
 }

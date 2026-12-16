@@ -69,6 +69,10 @@ export default {
       security: { label: 'Güvenlik', none: 'Yok (25)' },
       from: { label: 'Gönderen' },
       to: { label: 'Alıcılar', help: 'Birden fazla adresi virgülle ayırın.', placeholder: 'ben@ornek.com, ekip@ornek.com' },
+      ack_links: {
+        label: 'Onay bağlantısı',
+        help: 'Sorun bildirimine "Onayla / ertele" bağlantısı ekler: giriş yapmadan olayı onaylar ya da 1 saat erteler. Bağlantı tek kullanımlık, 24 saat geçerli ve işlem kaydına kanal adıyla yazılır. E-postayı alan herkes kullanabilir; genel adres (BASE_URL) gerekir.',
+      },
     },
   },
   discord: {

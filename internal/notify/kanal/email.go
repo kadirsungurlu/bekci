@@ -15,6 +15,8 @@ import (
 	"net/smtp"
 	"sort"
 	"strconv"
+
+	"github.com/kadirsungurlu/bekci/internal/i18n"
 	"strings"
 	"time"
 )
@@ -29,7 +31,20 @@ type emailConfig struct {
 	Password string `json:"password"`
 	From     string `json:"from"`
 	To       string `json:"to"` // virgülle ayrılmış
+	// AckLinks açık olay bildirimine oturumsuz, tek kullanımlık Onayla / ertele
+	// bağlantısı ekler (ÜRÜN-67). Bağlantıyı alan herkes olayı onaylayabilir.
+	AckLinks bool `json:"ack_links,omitempty"`
 }
+
+// EmailAckLinks e-posta kanalında onay bağlantısının açık olduğunu söyler.
+func EmailAckLinks(raw json.RawMessage) bool {
+	var c emailConfig
+	json.Unmarshal(raw, &c)
+	return c.AckLinks
+}
+
+// AckLinkKinds onay bağlantısı eklenen (açık olay bildiren) türler.
+func AckLinkKinds(kind string) bool { return telegramButtonKinds[kind] }
 
 type email struct{}
 
@@ -194,7 +209,11 @@ func messageID(from string) string {
 }
 
 func buildMail(from, to string, ev Event) []byte {
-	return buildRawMailImage(from, to, ev.Title(), ev.Text(), ev.HTML(), nil, ev.Image)
+	text := ev.Text()
+	if ev.AckURL != "" {
+		text += "\n\n" + i18n.T(ev.Lang, "notify.mail.ack") + ": " + ev.AckURL
+	}
+	return buildRawMailImage(from, to, ev.Title(), text, ev.HTML(), nil, ev.Image)
 }
 
 // buildRawMail düz metin + (varsa) HTML gövdeli MIME iletisi.

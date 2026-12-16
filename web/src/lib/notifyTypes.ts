@@ -304,6 +304,17 @@ export const NOTIFY_SCHEMAS: Record<NotificationType, NotifySchema> = {
         required: true,
         wide: true,
       },
+      {
+        key: 'ack_links',
+        get label() {
+          return t('notifyTypes.email.fields.ack_links.label');
+        },
+        kind: 'bool',
+        get help() {
+          return t('notifyTypes.email.fields.ack_links.help');
+        },
+        wide: true,
+      },
     ],
   },
   discord: {

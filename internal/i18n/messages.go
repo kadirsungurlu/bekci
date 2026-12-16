@@ -92,6 +92,7 @@ var messages = map[string]Msg{
 	"notify.mail.status.resolved":     {"Düzeldi", "Resolved"},
 	"notify.mail.status.test":         {"Test", "Test"},
 	"notify.mail.open":                {"Ayrıntıları aç", "Open details"},
+	"notify.mail.ack":                 {"Onayla / ertele", "Acknowledge / snooze"},
 	"notify.mail.footer":              {"Bu e-posta %s tarafından gönderildi.", "This email was sent by %s."},
 	"notify.loc.no_data":              {"Kontrol noktasına ulaşılamıyor", "Check location unreachable"},
 	"notify.loc.ok":                   {"Başarılı", "Successful"},
