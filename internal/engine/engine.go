@@ -335,6 +335,12 @@ func (e *Engine) takePushStart(id int64) time.Time {
 // Push /api/push/{token} çağrısını ilgili runner'a iletir. Önce /start
 // geldiyse ve ping verilmediyse çalışma süresi ping (ms) olarak yazılır.
 func (e *Engine) Push(ctx context.Context, token string, up bool, msg string, pingMs int64) error {
+	return e.PushOutput(ctx, token, up, msg, pingMs, nil)
+}
+
+// PushOutput Push ile aynı; out doluysa (POST gövdesi, ÜRÜN-57) izleyicinin
+// son çıktısı olarak saklanır, down sinyalinde olay kaydına da girer.
+func (e *Engine) PushOutput(ctx context.Context, token string, up bool, msg string, pingMs int64, out *store.PushOutput) error {
 	r, err := e.pushRunner(ctx, token)
 	if err != nil {
 		return err
@@ -357,8 +363,18 @@ func (e *Engine) Push(ctx context.Context, token string, up bool, msg string, pi
 			msg = "Push: hata bildirildi"
 		}
 	}
+	res := check.Result{Up: up, PingMs: pingMs, Message: msg}
+	if out != nil {
+		out.Time, out.Up = e.now().Unix(), up
+		if err := e.store.SavePushOutput(ctx, r.m.ID, *out); err != nil {
+			e.log.Warn("push çıktısı yazılamadı", "monitör", r.m.ID, "hata", err)
+		}
+		if !up {
+			res.Detail = &check.Detail{Kind: check.TypePush, Body: out.Body, BodySize: out.Size, BodyTruncated: out.Truncated}
+		}
+	}
 	select {
-	case r.pushCh <- check.Result{Up: up, PingMs: pingMs, Message: msg}:
+	case r.pushCh <- res:
 		return nil
 	case <-r.done:
 		return ErrPushPaused

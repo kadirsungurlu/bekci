@@ -371,6 +371,12 @@ func (s *Server) getMonitor(w http.ResponseWriter, r *http.Request) {
 	} else if v != nil {
 		out["sla"] = v
 	}
+	// ÜRÜN-57: push izleyicide son gövdeli sinyalin çıktısı.
+	if m.Type == check.TypePush {
+		if o, err := s.store.GetPushOutput(r.Context(), id); err == nil && o != nil {
+			out["push_output"] = o
+		}
+	}
 	// ÜRÜN-26b: içerik izleme açıksa son özet ve son değişiklik.
 	if contentChangeOn(m.Type, m.Config) {
 		if c, err := s.store.MonitorContent(r.Context(), id); err == nil && c != nil {

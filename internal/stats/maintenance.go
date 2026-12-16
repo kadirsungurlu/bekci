@@ -81,6 +81,9 @@ func (m *Maintenance) Tick(ctx context.Context) {
 		if _, err := m.store.DeleteIncidentCapturesBefore(ctx, now.AddDate(0, 0, -d).Unix()); err != nil {
 			m.log.Error("eski olay istek/yanıt kayıtları silinemedi", "hata", err)
 		}
+		if _, err := m.store.DeletePushOutputsBefore(ctx, now.AddDate(0, 0, -d).Unix()); err != nil {
+			m.log.Error("eski push çıktıları silinemedi", "hata", err)
+		}
 	}
 	// Çözülmüş eski olaylar işlem geçmişleriyle birlikte silinir; süren olaya dokunulmaz.
 	if d := settings.IncidentKeep(); d > 0 {

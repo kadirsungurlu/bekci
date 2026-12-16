@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"slices"
 	"strconv"
@@ -415,8 +416,42 @@ func (s *Server) pushSignal(w http.ResponseWriter, r *http.Request, token, op st
 			}
 		}
 	}
-	err = s.engine.Push(r.Context(), token, up, msg, ping)
+	err = s.engine.PushOutput(r.Context(), token, up, msg, ping, readPushBody(r))
 	s.pushReply(w, err)
+}
+
+// readPushBody POST gövdesinin ilk store.PushOutputMax baytı (ÜRÜN-57): cron
+// çıktısı gibi metin. Geçersiz UTF-8 ve denetim karakterleri temizlenir
+// (satır sonu ve sekme kalır); boş gövdede nil.
+func readPushBody(r *http.Request) *store.PushOutput {
+	if r.Method != http.MethodPost || r.Body == nil {
+		return nil
+	}
+	b, _ := io.ReadAll(io.LimitReader(r.Body, store.PushOutputMax+1))
+	size := int64(len(b))
+	if size == 0 {
+		return nil
+	}
+	trunc := size > store.PushOutputMax
+	if trunc {
+		b = b[:store.PushOutputMax]
+	}
+	body := strings.Map(func(c rune) rune {
+		if c == '\n' || c == '\t' {
+			return c
+		}
+		if c == '\r' || c < 0x20 || c == 0x7f {
+			return -1
+		}
+		return c
+	}, strings.ToValidUTF8(string(b), "\uFFFD"))
+	if strings.TrimSpace(body) == "" {
+		return nil
+	}
+	if r.ContentLength > size {
+		size = r.ContentLength
+	}
+	return &store.PushOutput{Body: body, Size: size, Truncated: trunc}
 }
 
 func (s *Server) pushReply(w http.ResponseWriter, err error) {
