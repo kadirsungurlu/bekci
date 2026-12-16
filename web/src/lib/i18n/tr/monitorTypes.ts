@@ -163,6 +163,8 @@ export default {
       minTls: 'En düşük TLS sürümü',
       minTlsAny: 'Sınır yok',
       minTlsHelp: 'Sunucu daha eski bir sürümle bağlantı kabul ederse izleyici çalışmıyor sayılır.',
+      ocsp: 'İptal durumunu denetle (OCSP)',
+      ocspHelp: 'Sertifika yayımcısı tarafından iptal edildiyse izleyici çalışmıyor sayılır. Yanıtçıya ulaşılamazsa durum değişmez, iletide not düşülür.',
     },
     smtp: {
       portHelp: 'Genellikle 25 veya 587 (STARTTLS), 465 (TLS).',

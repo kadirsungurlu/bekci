@@ -413,6 +413,17 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
           return t('monitorTypes.f.tlscert.minTlsHelp');
         },
       },
+      {
+        key: 'ocsp',
+        get label() {
+          return t('monitorTypes.f.tlscert.ocsp');
+        },
+        kind: 'bool',
+        advanced: true,
+        get help() {
+          return t('monitorTypes.f.tlscert.ocspHelp');
+        },
+      },
     ],
   },
   {

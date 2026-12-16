@@ -27,6 +27,9 @@ type TLSCertConfig struct {
 	// MinTLS "" | "1.2" | "1.3": sunucu daha düşük sürümle el sıkışmayı
 	// kabul ediyorsa DOWN (ÜRÜN-25).
 	MinTLS string `json:"min_tls,omitempty"`
+	// OCSP iptal denetimi (ÜRÜN-25b): staple varsa o, yoksa sertifikadaki
+	// yanıtçıya sorulur; iptal edilmişse DOWN, sorulamazsa iletide not.
+	OCSP bool `json:"ocsp,omitempty"`
 }
 
 // tlsVersions min_tls değerinin tls sabiti ve görünen adı.
@@ -99,7 +102,11 @@ func (tlsCertChecker) Check(ctx context.Context, raw json.RawMessage) (res Resul
 
 	network := netFamily("tcp", c.IPFamily)
 	start := time.Now()
-	cert, err := dialTLSCert(ctx, network, addr, tlsCfg)
+	st, err := dialTLSState(ctx, network, addr, tlsCfg)
+	var cert *CertInfo
+	if st != nil {
+		cert = certInfoFromState(*st)
+	}
 	if err != nil {
 		dg.failTLSDial(ctx, err)
 		if msg := missingIntermediate(ctx, network, addr, serverName, err); msg != "" {
@@ -119,7 +126,20 @@ func (tlsCertChecker) Check(ctx context.Context, raw json.RawMessage) (res Resul
 			return r
 		}
 	}
-	return Result{Up: true, PingMs: ping, Message: "Sertifika geçerli, bitiş: " + cert.NotAfter.Format("02.01.2006"), Cert: cert}
+	bitis := cert.NotAfter.Format("02.01.2006")
+	if c.OCSP {
+		switch rev, note := ocspStatus(ctx, st); {
+		case rev != "":
+			r := down(rev)
+			r.Cert = cert
+			return r
+		case note != "":
+			return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Sertifika geçerli, bitiş: %s; OCSP denetlenemedi: %s", bitis, note), Cert: cert}
+		default:
+			return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Sertifika geçerli, bitiş: %s; OCSP: iptal yok", bitis), Cert: cert}
+		}
+	}
+	return Result{Up: true, PingMs: ping, Message: "Sertifika geçerli, bitiş: " + bitis, Cert: cert}
 }
 
 // acceptsBelow sunucunun minV'den düşük bir sürümle el sıkışıp sıkışmadığını

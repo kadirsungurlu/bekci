@@ -160,6 +160,8 @@ export default {
       minTls: 'Minimum TLS version',
       minTlsAny: 'No limit',
       minTlsHelp: 'The monitor goes down if the server also accepts an older version.',
+      ocsp: 'Check revocation (OCSP)',
+      ocspHelp: 'The monitor goes down if the issuer has revoked the certificate. If the responder cannot be reached the status stays the same and the message notes it.',
     },
     smtp: {
       portHelp: 'Usually 25 or 587 (STARTTLS), 465 (TLS).',
