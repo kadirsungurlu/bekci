@@ -24,6 +24,7 @@
   let updateCheck = $state(true);
   let mobileManage = $state(true);
   let monthly = $state(false);
+  let require2fa = $state<'' | 'admins' | 'all'>('');
   let monthlyBusy = $state(false);
   // Saklama (gün; 0 = süresiz).
   let incidentDays = $state<number | null>(365);
@@ -73,6 +74,7 @@
     updateCheck = s.update_check ?? true;
     mobileManage = s.mobile_manage ?? true;
     monthly = s.monthly_summary ?? false;
+    require2fa = s.require_2fa ?? '';
     incidentDays = s.retention_incident_days ?? 365;
     captureDays = s.retention_capture_days ?? 90;
     auditDays = s.retention_audit_days ?? 365;
@@ -97,6 +99,7 @@
       updateCheck,
       mobileManage,
       monthly,
+      require2fa,
       incidentDays,
       captureDays,
       auditDays,
@@ -178,6 +181,7 @@
         update_check: updateCheck,
         mobile_manage: mobileManage,
         monthly_summary: monthly,
+        require_2fa: require2fa,
         retention_incident_days: incidentDays!,
         retention_capture_days: captureDays!,
         retention_audit_days: auditDays!,
@@ -328,6 +332,15 @@
           {#if monthlyBusy}<span class="spinner"></span>{/if}
           {t('settings.general.monthlyTest')}
         </button>
+      </div>
+      <div class="field">
+        <label for="req2fa">{t('settings.general.require2fa')}</label>
+        <select id="req2fa" class="input" bind:value={require2fa} data-testid="require-2fa">
+          <option value="">{t('settings.general.require2faOff')}</option>
+          <option value="admins">{t('settings.general.require2faAdmins')}</option>
+          <option value="all">{t('settings.general.require2faAll')}</option>
+        </select>
+        <span class="help">{t('settings.general.require2faHelp')}</span>
       </div>
       {#if stError}<div class="alert error" role="alert">{stError}</div>{/if}
       <div class="actions">

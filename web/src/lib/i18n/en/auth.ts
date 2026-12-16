@@ -55,6 +55,13 @@ export default {
     provision: 'The account could not be created. Contact your administrator.',
     unknown: 'SSO sign-in failed.',
   },
+  force2fa: {
+    title: 'Turn on two-step verification',
+    intro:
+      'Two-step verification is required for your account{user} on this panel. Before continuing, turn it on with an authenticator app and keep your recovery codes.',
+    continue: 'Continue to the panel',
+    hint: 'The button becomes active once two-step verification is on.',
+  },
   force: {
     title: 'Set a new password',
     intro: 'You signed in with a temporary password{user}. Before continuing, set a new password that only you know.',

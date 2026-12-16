@@ -1,7 +1,7 @@
 <script lang="ts">
   import LangSwitch from './components/LangSwitch.svelte';
   import { onMount, untrack } from 'svelte';
-  import { api, errorMessage, onPasswordChangeRequired, onUnauthorized, type AuthState, type User } from './lib/api';
+  import { api, errorMessage, onPasswordChangeRequired, onTwoFactorRequired, onUnauthorized, type AuthState, type User } from './lib/api';
   import { live } from './lib/live.svelte';
   import { servers } from './lib/servers.svelte';
   import { publicSlugFromPath, router } from './lib/router.svelte';
@@ -22,6 +22,7 @@
   import Tooltip from './components/Tooltip.svelte';
   import Auth from './pages/Auth.svelte';
   import ForcePassword from './pages/ForcePassword.svelte';
+  import ForceTwoFactor from './pages/ForceTwoFactor.svelte';
   import PublicStatus from './pages/PublicStatus.svelte';
   import MonitorList from './pages/MonitorList.svelte';
   import MonitorDetail from './pages/MonitorDetail.svelte';
@@ -38,7 +39,7 @@
   import ServerList from './pages/ServerList.svelte';
   import ServerDetail from './pages/ServerDetail.svelte';
 
-  type Phase = 'loading' | 'public' | 'setup' | 'login' | 'password' | 'app' | 'error';
+  type Phase = 'loading' | 'public' | 'setup' | 'login' | 'password' | 'twofa' | 'app' | 'error';
 
   let phase = $state<Phase>('loading');
   $effect(() => {
@@ -101,6 +102,11 @@
       phase = 'password';
       return;
     }
+    if (u.two_factor_required) {
+      live.stop();
+      phase = 'twofa';
+      return;
+    }
     phase = 'app';
     live.start();
     // Giriş formundan gelindiyse konum adı henüz alınmadı (durum yanıtında yalnız oturumla gelir).
@@ -124,7 +130,7 @@
   }
 
   onUnauthorized(() => {
-    if (phase !== 'app' && phase !== 'password') return;
+    if (phase !== 'app' && phase !== 'password' && phase !== 'twofa') return;
     live.stop();
     session.set(null);
     setLocale(deviceLocale(), false);
@@ -137,6 +143,13 @@
     live.stop();
     if (session.user) session.set({ ...session.user, must_change_password: true });
     phase = 'password';
+  });
+
+  onTwoFactorRequired(() => {
+    if (phase !== 'app') return;
+    live.stop();
+    if (session.user) session.set({ ...session.user, two_factor_required: true });
+    phase = 'twofa';
   });
 
   onMount(init);
@@ -378,6 +391,8 @@
   {/key}
 {:else if phase === 'password'}
   <ForcePassword onDone={init} onLogout={logout} />
+{:else if phase === 'twofa'}
+  <ForceTwoFactor onDone={init} onLogout={logout} />
 {:else if route.name === 'page-preview' && session.canEdit}
   {#key route.id}<PublicStatus previewId={route.id} />{/key}
 {:else}

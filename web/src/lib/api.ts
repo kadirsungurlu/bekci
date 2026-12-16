@@ -75,6 +75,8 @@ export interface User {
   must_change_password: boolean;
   all_monitors: boolean;
   two_factor_enabled: boolean;
+  /** 2FA zorunlu ve hesapta kapalı (ÜRÜN-54): yalnız 2FA kurulum ekranı açılır. */
+  two_factor_required?: boolean;
   /** Sunucular ekranı açık mı (kısıtlı izleyicide kendisine sunucu atanmışsa). Eski sunucuda gelmez. */
   servers?: boolean;
   /** Arayüz dili tercihi; "" = tarayıcı dili. Eski sunucuda gelmez. */
@@ -1181,6 +1183,8 @@ export interface AppSettings {
   update_check?: boolean;
   mobile_manage?: boolean;
   monthly_summary?: boolean;
+  /** 2FA zorunluluğu: "" kapalı | admins | all (ÜRÜN-54). */
+  require_2fa?: '' | 'admins' | 'all';
   /** Mesh (kontrol noktaları arası ping) açık mı; yoksa/null açık. */
   mesh_enabled?: boolean | null;
   /** Mesh ping aralığı (sn, 1-60; 0 = varsayılan 5). */
@@ -2220,10 +2224,16 @@ export class ApiError extends Error {
 
 let unauthorizedHandler: (() => void) | null = null;
 let passwordChangeHandler: (() => void) | null = null;
+let twoFactorHandler: (() => void) | null = null;
 
 /** Oturum düştüğünde (401) çağrılacak fonksiyonu ayarlar. */
 export function onUnauthorized(fn: () => void) {
   unauthorizedHandler = fn;
+}
+
+/** Sunucu "önce 2FA'yı açın" dediğinde (403 two_factor_required) çağrılır. */
+export function onTwoFactorRequired(fn: () => void) {
+  twoFactorHandler = fn;
 }
 
 /** Sunucu "önce şifrenizi değiştirin" dediğinde (403 password_change_required) çağrılır. */
@@ -2321,6 +2331,7 @@ function failure(
   if (status === 401 && !noSession401(path)) unauthorizedHandler?.();
   if (status === 403 && code === "password_change_required")
     passwordChangeHandler?.();
+  if (status === 403 && code === "two_factor_required") twoFactorHandler?.();
   return new ApiError(status, msg, code, data);
 }
 

@@ -53,6 +53,13 @@ export default {
     provision: 'Hesap açılamadı. Yöneticinize başvurun.',
     unknown: 'SSO girişi başarısız oldu.',
   },
+  force2fa: {
+    title: 'İki adımlı doğrulamayı açın',
+    intro:
+      'Bu panelde hesabınız{user} için iki adımlı doğrulama zorunlu. Devam etmeden önce bir doğrulama uygulamasıyla açın ve kurtarma kodlarını saklayın.',
+    continue: 'Panele devam et',
+    hint: 'Düğme iki adımlı doğrulama açılınca etkinleşir.',
+  },
   force: {
     title: 'Yeni şifre belirleyin',
     intro:

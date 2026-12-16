@@ -67,6 +67,12 @@ export default {
     monthlyHelp:
       'Her ayın ilk günü (08:00 sonrası) yöneticilere geçen ayın özeti e-postayla gider: genel uptime, kesinti sayısı ve süresi, en düşük uptime\'lı izleyiciler. Giriş sekmesinde seçilen sistem e-postası kanalı kullanılır; alıcı, hesabında e-posta olan yöneticilerdir.',
     monthlyTest: 'Örneği bana gönder',
+    require2fa: 'İki adımlı doğrulama zorunluluğu',
+    require2faOff: 'Zorunlu değil',
+    require2faAdmins: 'Yöneticiler için zorunlu',
+    require2faAll: 'Tüm kullanıcılar için zorunlu',
+    require2faHelp:
+      "2FA'sı açık olmayan kullanıcı girişten sonra yalnız 2FA kurulum ekranını görür. SSO (OIDC) hesapları ve API anahtarları etkilenmez.",
     monthlySent: 'Geçen ayın özeti {to} adresine gönderildi',
     mobileManageHelp:
       'Açıkken kullanıcılar mobil uygulamada cihazlarına yönetim izni verebilir: izleyici, olay, bakım, etiket ve kullanıcı düzenleme gibi işler (panel rolleri yine geçerlidir). Kapalıyken bütün cihazlar en çok onaylama, erteleme ve bakım düzeyinde çalışır.',

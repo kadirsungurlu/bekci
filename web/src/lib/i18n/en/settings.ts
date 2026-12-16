@@ -70,6 +70,12 @@ export default {
     monthlyHelp:
       "On the first day of each month (after 08:00) admins get last month's summary by email: overall uptime, number and length of outages, and the monitors with the lowest uptime. It uses the system email channel chosen on the Login tab; recipients are admins with an email on their account.",
     monthlyTest: 'Send me a sample',
+    require2fa: 'Require two-step verification',
+    require2faOff: 'Not required',
+    require2faAdmins: 'Required for admins',
+    require2faAll: 'Required for all users',
+    require2faHelp:
+      'Users without it only see the 2FA setup screen after signing in. SSO (OIDC) accounts and API keys are not affected.',
     monthlySent: "Last month's summary was sent to {to}",
     mobileManageHelp:
       'When on, users can grant management access to their devices in the mobile app: editing monitors, incidents, maintenance, tags and users (panel roles still apply). When off, every device is limited to acknowledging, snoozing and maintenance.',

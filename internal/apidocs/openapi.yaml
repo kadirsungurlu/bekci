@@ -142,7 +142,7 @@ components:
       type: object
       properties:
         error: { type: string }
-        code: { type: string, description: "İsteğe bağlı makine kodu (ör. password_change_required, backup_password, reset_invalid)" }
+        code: { type: string, description: "İsteğe bağlı makine kodu (ör. password_change_required, two_factor_required, backup_password, reset_invalid)" }
         field: { type: string, description: "Alan hatasında hatalı alanın adı (ör. mesh_ping_sec, mesh_loss_threshold, panel_sec, mesh_addr)" }
       required: [error]
     OK:
@@ -170,6 +170,7 @@ components:
         all_monitors: { type: boolean }
         two_factor_enabled: { type: boolean }
         servers: { type: boolean, description: Sunucular ekranı açık mı }
+        two_factor_required: { type: boolean, description: "2FA zorunlu ve hesapta kapalı: arayüz yalnız 2FA kurulumunu açar" }
         lang: { type: string }
         email: { type: string }
         oidc: { type: boolean, description: Bir SSO sağlayıcısına bağlı }
@@ -625,6 +626,7 @@ components:
         retention_audit_days: { type: integer }
         system_mail_channel_id: { type: integer, format: int64, description: Şifre sıfırlama e-postası kanalı (0 kapalı) }
         agent_auto_update: { type: boolean, description: Ajanlar panelin imzalı sürümüne kendiliğinden güncellensin (varsayılan açık) }
+        require_2fa: { type: string, enum: ["", off, admins, all], description: "2FA zorunluluğu (off = boş). 2FA'sı kapalı tarayıcı oturumu yalnız /api/auth/2fa* ve preferences/password uçlarına erişir, diğerleri 403 two_factor_required; OIDC hesapları ve API anahtarları muaf" }
         mesh_enabled: { type: boolean, nullable: true, description: "Kontrol noktaları arası mesh ping (null/yok: açık)" }
         mesh_ping_sec: { type: integer, minimum: 1, maximum: 60, description: "Mesh ping aralığı (sn; 0 gönderilirse varsayılan 5)" }
         mesh_loss_threshold: { type: integer, minimum: 1, maximum: 10, description: "Kopukluk eşiği, ardışık kayıp (0: varsayılan 3); eşik x aralık en az 3 sn" }
