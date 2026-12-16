@@ -8,11 +8,18 @@
   import Icon from './Icon.svelte';
   import { tIn, type Locale, type TKey, type TParams } from '../lib/i18n';
 
-  let { slug, lang }: { slug: string; lang: Locale } = $props();
+  // groups: sayfanın adlı grupları (key = sunucudaki ad). İkiden azsa seçim gösterilmez;
+  // hiçbiri seçilmezse abone tüm sayfayı alır (ÜRÜN-53).
+  let { slug, lang, groups = [] }: { slug: string; lang: Locale; groups?: { key: string; label: string }[] } = $props();
   const t = (key: TKey, params?: TParams) => tIn(lang, key, params);
 
   let open = $state(false);
   let email = $state('');
+  let picked = $state<string[]>([]);
+  const choosable = $derived(groups.length >= 2 ? groups : []);
+  function toggle(k: string) {
+    picked = picked.includes(k) ? picked.filter((x) => x !== k) : [...picked, k];
+  }
   let sending = $state(false);
   let result = $state<{ kind: 'sent' | 'error'; text: string } | null>(null);
   let root = $state<HTMLDivElement>();
@@ -62,8 +69,9 @@
     sending = true;
     result = null;
     try {
-      await api.publicSubscribe(slug, v, lang);
+      await api.publicSubscribe(slug, v, lang, picked.length ? picked : undefined);
       email = '';
+      picked = [];
       result = { kind: 'sent', text: t('pub.subscribe.sent') };
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) result = { kind: 'error', text: t('pub.subscribe.errRate') };
@@ -104,6 +112,20 @@
         </button>
       </div>
       <p class="sub-text">{t('pub.subscribe.text')}</p>
+      {#if choosable.length}
+        <fieldset class="sub-groups" data-testid="sub-groups">
+          <legend>{t('pub.subscribe.groups')}</legend>
+          <div class="chips">
+            {#each choosable as g (g.key)}
+              <button type="button" class="chip" aria-pressed={picked.includes(g.key)} onclick={() => toggle(g.key)}>
+                {#if picked.includes(g.key)}<Icon name="check" size={13} />{/if}
+                <span>{g.label}</span>
+              </button>
+            {/each}
+          </div>
+          <p class="sub-hint">{picked.length ? t('pub.subscribe.groupsSome', { n: picked.length }) : t('pub.subscribe.groupsAll')}</p>
+        </fieldset>
+      {/if}
       <form class="sub-form" onsubmit={submit} novalidate>
         <label class="sr" for="sub-email">{t('pub.subscribe.email')}</label>
         <input
@@ -218,6 +240,60 @@
     font-size: 0.85rem;
     color: var(--text-2);
   }
+  .sub-groups {
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .sub-groups legend {
+    padding: 0;
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 132px;
+    overflow-y: auto;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    min-height: 30px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-elev);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .chip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .sub-hint {
+    margin: 6px 0 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
   .sub-form {
     display: flex;
     gap: 8px;
@@ -265,6 +341,9 @@
     /* Dokunmatik hedef en az 44 px (kapatma 40 px, köşe hizası negatif boşlukla). */
     .sub-btn {
       height: 44px;
+    }
+    .chip {
+      min-height: 40px;
     }
     .sub-x {
       width: 40px;

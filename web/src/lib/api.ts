@@ -1540,7 +1540,8 @@ export interface PublicPage {
   range?: BarRange;
   uptime_window?: "24h" | "90d";
   status: OverallStatus;
-  sections: { title: string; titles?: Partial<Record<Locale, string>>; monitors: PublicMonitor[] }[];
+  /** key: yerelleştirmeden önceki grup adı (abone grup seçimi bunu gönderir; istemcide doldurulur). */
+  sections: { title: string; key?: string; titles?: Partial<Record<Locale, string>>; monitors: PublicMonitor[] }[];
   announcements: PublicAnnouncement[];
   incidents: PublicIncident[];
   /** Sayfadaki monitörleri etkileyen süren ve 7 gün içindeki planlı bakımlar (eski sunucuda yok). */
@@ -2732,10 +2733,10 @@ export const api = {
       { password },
     ),
   /** Yanıt her durumda aynıdır (202); 429 çok deneme, 400 geçersiz e-posta. */
-  publicSubscribe: (slug: string, email: string, lang: Locale) =>
+  publicSubscribe: (slug: string, email: string, lang: Locale, sections?: string[]) =>
     post<{ ok: boolean }>(
       `/api/public/pages/${encodeURIComponent(slug)}/subscribe`,
-      { email, lang },
+      { email, lang, sections },
     ),
   publicConfirmSubscription: (token: string) =>
     post<{ ok: boolean; page?: string }>("/api/public/subscriptions/confirm", {

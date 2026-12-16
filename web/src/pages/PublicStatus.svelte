@@ -39,7 +39,7 @@
     const pick = wanted.find((l) => l === own || (isLocale(l) && (tr?.[l] || p.sections.some((s) => s.titles?.[l]) || p.announcements.some((a) => a.translations?.[l]))));
     if (!pick || pick === own || !isLocale(pick)) return p;
     const x = tr?.[pick] ?? {};
-    const sections = p.sections.map((s) => (s.titles?.[pick] ? { ...s, title: s.titles[pick]! } : s));
+    const sections = p.sections.map((s) => (s.titles?.[pick] ? { ...s, key: s.title, title: s.titles[pick]! } : s));
     const announcements = p.announcements.map((a) => {
       const at = a.translations?.[pick];
       return at ? { ...a, title: at.title || a.title, body: at.body || a.body } : a;
@@ -376,7 +376,11 @@
     <StatusView {page} {logo} {light} lang={pageLang} foldKey="durum-kapali:{previewId ?? slug}" {feedUrl} {icsUrl} {live} {langLinks}>
       {#snippet actions()}
         {#if !isPreview && page?.subscribe}
-          <SubscribePanel slug={page.slug} lang={pageLang} />
+          <SubscribePanel
+            slug={page.slug}
+            lang={pageLang}
+            groups={page.sections.map((s) => ({ key: (s.key ?? s.title).trim(), label: s.title })).filter((g) => g.key)}
+          />
         {/if}
       {/snippet}
     </StatusView>

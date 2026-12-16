@@ -1394,7 +1394,7 @@ paths:
       summary: "E-posta aboneliği iste (çift onay): her durumda 202, adresin kayıtlı olup olmadığı belli olmaz. Abonelik kapalıysa / sistem e-postası yoksa 404; şifreli sayfada çerez yoksa 401; IP başına 15 dakikada 5 istek (429)."
       security: []
       parameters: [{ $ref: "#/components/parameters/slug" }]
-      requestBody: { content: { application/json: { schema: { type: object, required: [email], properties: { email: { type: string }, lang: { type: string, enum: [tr, en] } } } } } }
+      requestBody: { content: { application/json: { schema: { type: object, required: [email], properties: { email: { type: string }, lang: { type: string, enum: [tr, en] }, sections: { type: array, maxItems: 50, items: { type: string }, description: "Abonenin seçtiği grup adları (ÜRÜN-53); boş = tüm sayfa. Bakım, duyuru ve elle olaylar her aboneye gider." } } } } } }
       responses: { "202": { $ref: "#/components/responses/OK" }, "400": { $ref: "#/components/responses/Error" }, "401": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" }, "429": { $ref: "#/components/responses/Error" } }
   /api/public/subscriptions/confirm:
     post:
