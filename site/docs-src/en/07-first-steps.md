@@ -53,12 +53,12 @@ Click **Create account** and you're taken straight into the panel. This screen a
 
 ### Monitor types {#monitor-types}
 
-The **Monitor type** picker offers 31 types in four groups:
+The **Monitor type** picker offers 32 types in four groups:
 
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step) | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, RBL blacklist, Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -179,6 +179,15 @@ Any SIP response shows the server is up; 5xx and 6xx responses count as down. Mo
 Sends an `Access-Request` over UDP to a RADIUS server (FreeRADIUS, Windows NPS, ISP AAA); an empty port means 1812. The **Shared secret** is required and must match the client (NAS) entry opened on the server for this location's IP address. The request carries `Message-Authenticator` (RFC 3579) and the response is verified with the secret; with a wrong secret most servers stay silent and the monitor goes down with "no response".
 
 By default **Response that counts as up** is any verified response: an Access-Reject also shows the server is up, so an empty username is sent as `bekci-probe`. To monitor the whole authentication path (for example the LDAP/AD backend), enter a real test account and choose **Access-Accept only**; the password is hidden with PAP and masked in storage. A lost UDP packet is resent every 2 s.
+
+#### Mail round-trip {#mail-round-trip}
+
+On every check a small test message is sent through the server in the **Sending (SMTP)** section from the **Sender address** to the **Recipient address** (subject `Bekci gidis-donus ...`, with an `Auto-Submitted: auto-generated` header). Bekci then logs in to the mailbox in the **Recipient mailbox (IMAP)** section, searches for the subject every 3 s and deletes the message once found. If the message does not arrive within the monitor's timeout the monitor is down; the response time is the delivery time (e.g. `Message arrived in 4.2 s`). Sending, queueing, spam filtering and delivery are covered by one check.
+
+- SMTP can use STARTTLS (587), TLS (465) or an unauthenticated plain connection (to the recipient's MX on 25); the SMTP password is never sent over an unencrypted connection.
+- The IMAP username and password are required; the IMAP login is tried before a message is sent, so a wrong password does not fill the mailbox. **Folder** defaults to `INBOX`.
+- Each run sends a message, so the shortest interval is 5 minutes; set the timeout to 60 s or more. Use a dedicated monitoring mailbox. Old test messages that arrived late are deleted automatically after a day.
+- Passwords are stored masked; if a server address, port, security mode or username changes, the passwords must be entered again.
 
 #### Game server {#game-server}
 

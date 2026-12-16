@@ -50,12 +50,12 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 
 ### Monitör tipleri {#monitor-tipleri}
 
-**Monitör tipi** seçicisinde 31 tip dört grupta toplanır:
+**Monitör tipi** seçicisinde 32 tip dört grupta toplanır:
 
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı) | Web siteleri ve API'ler; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, RBL kara liste, Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -176,6 +176,15 @@ Her SIP yanıtı sunucunun ayakta olduğunu gösterir; 5xx ve 6xx yanıtlar çal
 RADIUS sunucusuna (FreeRADIUS, Windows NPS, ISP AAA) UDP üzerinden `Access-Request` gönderir; port boşsa 1812 kullanılır. **Paylaşılan sır** zorunludur ve sunucuda bu kontrol noktasının IP adresi için açılmış istemci (NAS) kaydındaki sırla aynı olmalıdır. İstek `Message-Authenticator` taşır (RFC 3579), yanıt sırla doğrulanır; sır yanlışsa çoğu sunucu yanıt vermez ve monitör "yanıt gelmedi" ile çalışmıyor olur.
 
 **Çalışıyor sayılan yanıt** varsayılan olarak her doğrulanmış yanıttır: Access-Reject de sunucunun ayakta olduğunu gösterir, bu yüzden kullanıcı adı boşsa `bekci-probe` ile denenir. Kimlik doğrulamanın tamamını (ör. arkadaki LDAP/AD bağlantısını) izlemek için gerçek bir deneme hesabı girip **Yalnız Access-Accept** seçin; parola PAP ile gizlenerek gönderilir ve kayıtta maskelenir. UDP paketi kaybolursa istek 2 sn arayla yeniden gönderilir.
+
+#### E-posta gidiş-dönüş {#eposta-gidis-donus}
+
+Her denetimde **Gönderim (SMTP)** bölümündeki sunucu üzerinden **Gönderen adres**ten **Alıcı adres**e küçük bir deneme iletisi gönderilir (konu `Bekci gidis-donus ...`, `Auto-Submitted: auto-generated` başlıklı). Ardından **Alıcı posta kutusu (IMAP)** bölümündeki kutuya giriş yapılır, ileti konusundan 3 sn arayla aranır ve bulununca silinir. İleti monitörün zaman aşımı içinde kutuya ulaşmazsa monitör çalışmıyor olur; yanıt süresi iletinin ulaşma süresidir (ör. `İleti 4.2 sn'de ulaştı`). Böylece gönderim, kuyruk, istenmeyen posta süzgeci ve teslim tek denetimde sınanır.
+
+- SMTP için STARTTLS (587), TLS (465) ya da kimliksiz düz bağlantı (alıcının MX sunucusuna 25) seçilebilir; SMTP parolası şifresiz bağlantıda gönderilmez.
+- IMAP kullanıcı adı ve parolası zorunludur; IMAP girişi ileti gönderilmeden önce denenir, yanlış parolada kutuya ileti birikmez. **Klasör** boşsa `INBOX`.
+- Her tur bir ileti gönderdiği için en kısa aralık 5 dakikadır; zaman aşımını 60 sn ya da üstü yapın. Bu iş için ayrı bir izleme posta kutusu kullanın. Geç gelip kalan eski deneme iletileri bir gün sonra kendiliğinden silinir.
+- Parolalar maskeli saklanır; sunucu adresi, port, güvenlik ya da kullanıcı adı değişirse parolalar yeniden girilmelidir.
 
 #### Oyun sunucusu {#oyun-sunucusu}
 
