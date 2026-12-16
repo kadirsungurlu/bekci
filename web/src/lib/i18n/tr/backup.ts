@@ -56,6 +56,14 @@ export default {
     connectFailed: 'UptimeRobot’a bağlanılamadı: {error}',
     done: 'UptimeRobot monitörleri içe aktarıldı',
   },
+  csv: {
+    title: 'Toplu monitör (CSV)',
+    text: 'Monitörleri hesap tablosunda düzenlemek için CSV olarak indirin ya da CSV ile toplu ekleyin. Sütunlar: {cols}. Etiketler “ad” ya da “ad=değer” biçiminde, “;” ile ayrılır. İçe aktarmada http, tcp, ping, dns, tlscert ve push türleri eklenir (tcp için hedef ana-makine:port); aynı ad ve hedefli monitör atlanır, hatalı satırlar önizlemede listelenir. Ayırıcı virgül ya da noktalı virgül olabilir.',
+    download: 'CSV indir',
+    pick: 'CSV dosyası seç',
+    noFile: 'Önce bir CSV dosyası seçin.',
+    done: 'CSV monitörleri içe aktarıldı',
+  },
   kuma: {
     title: 'Uptime Kuma’dan içe aktar',
     text: 'Uptime Kuma’da {path} ile aldığınız JSON dosyasını (Kuma 1.x) veya veri klasöründeki {db} dosyasını yükleyin (en fazla 200 MB; kuma.db’yi Kuma durdurulmuşken kopyalayın). Monitörler, bildirim kanalları ve etiketler aktarılır; geçmiş, durum sayfaları ve bakım pencereleri aktarılmaz. Push adresleri korunur: cron işlerinde yalnızca sunucu adını değiştirin.',
@@ -92,6 +100,7 @@ export default {
       'uptime-kadir': 'Yedek dosyası',
       'uptime-kuma': 'Uptime Kuma',
       uptimerobot: 'UptimeRobot',
+      csv: 'CSV',
     },
     preview: 'Önizleme',
     nothingChanged: 'Henüz hiçbir şey değişmedi.',

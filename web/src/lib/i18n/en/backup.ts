@@ -58,6 +58,14 @@ export default {
     connectFailed: 'Couldn’t connect to UptimeRobot: {error}',
     done: 'UptimeRobot monitors imported',
   },
+  csv: {
+    title: 'Bulk monitors (CSV)',
+    text: 'Download monitors as CSV to edit them in a spreadsheet, or add many at once from a CSV. Columns: {cols}. Tags are “name” or “name=value”, separated by “;”. Import adds http, tcp, ping, dns, tlscert and push types (tcp target is host:port); a monitor with the same name and target is skipped, and invalid rows are listed in the preview. The separator can be a comma or a semicolon.',
+    download: 'Download CSV',
+    pick: 'Choose CSV file',
+    noFile: 'Choose a CSV file first.',
+    done: 'CSV monitors imported',
+  },
   kuma: {
     title: 'Import from Uptime Kuma',
     text: 'Upload the JSON file you exported in Uptime Kuma via {path} (Kuma 1.x), or the {db} file from its data folder (up to 200 MB; copy kuma.db while Kuma is stopped). Monitors, notification channels and tags are imported; history, status pages and maintenance windows aren’t. Push URLs are kept: just change the host name in your cron jobs.',
@@ -94,6 +102,7 @@ export default {
       'uptime-kadir': 'Backup file',
       'uptime-kuma': 'Uptime Kuma',
       uptimerobot: 'UptimeRobot',
+      csv: 'CSV',
     },
     preview: 'Preview',
     nothingChanged: 'Nothing has changed yet.',

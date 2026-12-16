@@ -13,7 +13,7 @@
   const MB = 1024 * 1024;
 
   // Aynı anda tek içe aktarma (sunucu da 409 ile reddeder).
-  let busy = $state<'' | 'restore' | 'kuma' | 'ur'>('');
+  let busy = $state<'' | 'restore' | 'kuma' | 'ur' | 'csv'>('');
 
   /** Yükleme ilerlemesi: yüzde; 100'e ulaşınca sunucunun işlemesi beklenir. */
   interface Progress {
@@ -113,6 +113,34 @@
     } finally {
       busy = '';
       rProg = null;
+    }
+  }
+
+  // CSV ile toplu monitör ---------------------------------------------------------------------
+  let cFile = $state<File | null>(null);
+  let cResult = $state.raw<ImportSummary | null>(null);
+  let cError = $state('');
+
+  $effect(() => {
+    void cFile;
+    cResult = null;
+    cError = '';
+  });
+
+  async function csvImport(dry: boolean) {
+    if (!cFile) return (cError = t('backup.csv.noFile'));
+    const big = tooBig(cFile, 2, t('backup.file'));
+    if (big) return (cError = big);
+    cError = '';
+    busy = 'csv';
+    try {
+      const res = await api.importCSV(cFile, dry);
+      cResult = res;
+      if (!dry) done(res, t('backup.csv.done'));
+    } catch (e) {
+      cError = errorMessage(e);
+    } finally {
+      busy = '';
     }
   }
 
@@ -294,6 +322,36 @@
         </button>
       </div>
       {#if rResult}<ImportResult result={rResult} />{/if}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head">
+      <span class="sic brand"><Icon name="table" size={18} /></span>
+      <div>
+        <h2 class="card-title">{t('backup.csv.title')}</h2>
+        <p class="text-2 small sub">
+          {#each tParts('backup.csv.text') as p, i (i)}
+            {#if p.slot === 'cols'}<code>name, type, target, interval, timeout, tags, active, description</code>{:else}{p.text}{/if}
+          {/each}
+        </p>
+      </div>
+    </div>
+    <div class="stack">
+      <FilePick bind:file={cFile} accept=".csv,text/csv" id="csv-file" label={t('backup.csv.pick')} disabled={busy !== ''} />
+      {#if cError}<div class="alert error" role="alert">{cError}</div>{/if}
+      <div class="acts">
+        <a class="btn" href="/api/export/monitors.csv" download><Icon name="download" size={15} /> {t('backup.csv.download')}</a>
+        <span class="grow"></span>
+        <button class="btn" onclick={() => csvImport(true)} disabled={busy !== '' || !cFile}>
+          {#if busy === 'csv' && !cResult}<span class="spinner"></span>{:else}<Icon name="eye" size={15} />{/if} {t('backup.preview')}
+        </button>
+        <button class="btn primary" onclick={() => csvImport(false)} disabled={busy !== '' || !cResult?.dry_run}>
+          {#if busy === 'csv' && cResult}<span class="spinner"></span>{/if} {t('backup.import')}
+        </button>
+      </div>
+      {#if cFile && !cResult}<p class="help nomargin">{t('backup.previewFirst')}</p>{/if}
+      {#if cResult}<ImportResult result={cResult} />{/if}
     </div>
   </section>
 
@@ -479,6 +537,9 @@
     gap: 10px;
     flex-wrap: wrap;
   }
+  .grow {
+    flex: 1;
+  }
   .nomargin {
     margin: 0;
   }
@@ -540,6 +601,9 @@
     }
     .acts > :global(*) {
       flex: 1;
+    }
+    .acts > .grow {
+      display: none;
     }
   }
 </style>

@@ -2852,6 +2852,16 @@ export const api = {
       file,
       onProgress,
     ),
+  importCSV: (
+    file: File,
+    dryRun: boolean,
+    onProgress?: (l: number, t: number) => void,
+  ) =>
+    upload<ImportSummary>(
+      `/api/import/csv${dryRun ? "?dry_run=1" : ""}`,
+      file,
+      onProgress,
+    ),
   importUptimeRobot: (apiKey: string, dryRun: boolean) =>
     post<ImportSummary>(
       `/api/import/uptimerobot${dryRun ? "?dry_run=1" : ""}`,
