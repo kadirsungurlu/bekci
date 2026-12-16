@@ -1218,6 +1218,8 @@ export interface PageSection {
   /** Etikete bağlı grup: etiketi (tag_value boş değilse o değerle) taşıyan monitörler kendiliğinden eklenir. */
   tag_id?: number;
   tag_value?: string;
+  /** Grup adının diğer dillerdeki karşılığı; boş = title. */
+  titles?: Partial<Record<Locale, string>>;
 }
 
 /** Bir dildeki durum sayfası metinleri; boş alan sayfanın kendi metnine düşer. */
@@ -1527,7 +1529,7 @@ export interface PublicPage {
   range?: BarRange;
   uptime_window?: "24h" | "90d";
   status: OverallStatus;
-  sections: { title: string; monitors: PublicMonitor[] }[];
+  sections: { title: string; titles?: Partial<Record<Locale, string>>; monitors: PublicMonitor[] }[];
   announcements: PublicAnnouncement[];
   incidents: PublicIncident[];
   /** Sayfadaki monitörleri etkileyen süren ve 7 gün içindeki planlı bakımlar (eski sunucuda yok). */

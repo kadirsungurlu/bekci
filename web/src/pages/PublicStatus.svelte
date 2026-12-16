@@ -34,18 +34,20 @@
   function localize(p: PublicPage): PublicPage {
     const own: Locale = isLocale(p.lang) ? p.lang : 'tr';
     const tr = p.translations;
-    if (isPreview || !tr) return p;
+    if (isPreview) return p;
     const wanted = [langParam, ...(navigator.languages ?? [navigator.language])].map((l) => (l || '').slice(0, 2).toLowerCase());
-    const pick = wanted.find((l) => l === own || (isLocale(l) && tr[l]));
+    const pick = wanted.find((l) => l === own || (isLocale(l) && (tr?.[l] || p.sections.some((s) => s.titles?.[l]))));
     if (!pick || pick === own || !isLocale(pick)) return p;
-    const x = tr[pick]!;
-    return { ...p, lang: pick, title: x.title || p.title, description: x.description || p.description, footer: x.footer || p.footer };
+    const x = tr?.[pick] ?? {};
+    const sections = p.sections.map((s) => (s.titles?.[pick] ? { ...s, title: s.titles[pick]! } : s));
+    return { ...p, lang: pick, sections, title: x.title || p.title, description: x.description || p.description, footer: x.footer || p.footer };
   }
   // Alt bilgideki dil bağlantıları: sayfanın kendi dili + çevirisi olanlar.
   let langLinks = $state.raw<{ code: Locale; href: string }[]>([]);
   function setLangLinks(p: PublicPage) {
     const own: Locale = isLocale(p.lang) ? p.lang : 'tr';
-    const codes = [own, ...Object.keys(p.translations ?? {}).filter((l): l is Locale => isLocale(l) && l !== own)];
+    const extra = new Set([...Object.keys(p.translations ?? {}), ...p.sections.flatMap((s) => Object.keys(s.titles ?? {}))]);
+    const codes = [own, ...[...extra].filter((l): l is Locale => isLocale(l) && l !== own)];
     langLinks = isPreview || codes.length < 2 ? [] : codes.map((code) => ({ code, href: `${location.pathname}?lang=${code}` }));
   }
 

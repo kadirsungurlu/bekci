@@ -54,8 +54,10 @@
     /** Etikete bağlı grup (0: değil); etiketi taşıyan monitörler kendiliğinden eklenir. */
     tagId: number;
     tagValue: string;
+    /** Grup adının diğer dillerdeki karşılığı (ÜRÜN-49b). */
+    titles: Partial<Record<Locale, string>>;
   }
-  const newSection = (title = ''): EdSection => ({ key: ++seq, title, monitors: [], tagId: 0, tagValue: '' });
+  const newSection = (title = ''): EdSection => ({ key: ++seq, title, monitors: [], tagId: 0, tagValue: '', titles: {} });
 
   let loading = $state(isEdit);
   let loadError = $state('');
@@ -155,6 +157,7 @@
       monitors: s.monitors.filter((m) => !m.auto).map((m) => ({ id: m.id, name: m.name })),
       tagId: s.tag_id ?? 0,
       tagValue: s.tag_value ?? '',
+      titles: { ...(s.titles ?? {}) },
     }));
     if (sections.length === 0) sections = [newSection()];
   }
@@ -196,7 +199,13 @@
     subscriptions,
     pwMode,
     password,
-    sections: sections.map((s) => [s.title.trim(), s.tagId, s.tagValue, s.monitors.map((m) => [m.id, m.name.trim()])]),
+    sections: sections.map((s) => [
+      s.title.trim(),
+      s.tagId,
+      s.tagValue,
+      s.monitors.map((m) => [m.id, m.name.trim()]),
+      otherLangs.map((l) => (s.titles[l] ?? '').trim()),
+    ]),
   });
   const resetBaseline = () => (baseline = snapshot(formState()));
   onMount(() => guardUnsaved(() => !saved && !!baseline && !loading && !loadError && snapshot(formState()) !== baseline));
@@ -469,6 +478,7 @@
           title: s.title.trim(),
           monitors: s.monitors.map((m) => ({ id: m.id, name: m.name.trim() })),
           ...(s.tagId ? { tag_id: s.tagId, tag_value: s.tagValue } : {}),
+          titles: Object.fromEntries(otherLangs.map((l) => [l, (s.titles[l] ?? '').trim()]).filter(([, v]) => v)),
         })),
       custom_domain: customDomain.trim().toLowerCase(),
       show_targets: showTargets,
@@ -692,7 +702,7 @@
 
     {#each otherLangs as l (l)}
       {@const tx = trans[l]}
-      <details class="card" open={!!(tx.title || tx.description || tx.footer)}>
+      <details class="card" open={!!(tx.title || tx.description || tx.footer || sections.some((s) => s.titles[l]))}>
         <summary>{t('pages.editor.transTitle', { lang: t(`common.languages.${l}`) })}</summary>
         <div class="stack trans-body">
         <p class="help nomargin">{t('pages.editor.transHelp')}</p>
@@ -708,6 +718,20 @@
           <label for="sp-tr-foot-{l}">{t('pages.editor.footer')} <span class="muted">{t('pages.editor.optional')}</span></label>
           <input id="sp-tr-foot-{l}" class="input" maxlength="500" lang={l} bind:value={tx.footer} placeholder={footer} />
         </div>
+        {#if sections.some((s) => s.title.trim())}
+          <div class="field">
+            <span class="label">{t('pages.editor.transGroups')} <span class="muted">{t('pages.editor.optional')}</span></span>
+            <div class="stack trans-groups">
+              {#each sections as s, si (s.key)}
+                {#if s.title.trim()}
+                  <input class="input" maxlength="100" lang={l} value={s.titles[l] ?? ''}
+                    oninput={(e) => (s.titles[l] = e.currentTarget.value)}
+                    placeholder={s.title} aria-label={t('pages.editor.transGroupAria', { name: s.title.trim(), n: si + 1 })} />
+                {/if}
+              {/each}
+            </div>
+          </div>
+        {/if}
         </div>
       </details>
     {/each}

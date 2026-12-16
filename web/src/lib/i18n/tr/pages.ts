@@ -79,6 +79,8 @@ export default {
     footer: 'Alt bilgi',
     footerPlaceholder: 'Ör. Sorunlar için destek@ornek.com',
     transTitle: '{lang} metinleri',
+    transGroups: 'Grup adları',
+    transGroupAria: '{name} grubunun bu dildeki adı',
     transHelp: 'Tarayıcısı bu dilde olan ziyaretçi sayfayı bu dilde ve bu metinlerle görür; alt bilgide dil bağlantısı çıkar. Boş alan sayfanın kendi metnini kullanır.',
     analytics: 'Ziyaretçi analitiği',
     analyticsOff: 'Kapalı',

@@ -80,6 +80,8 @@ export default {
     footer: 'Footer',
     footerPlaceholder: 'e.g. For issues, contact support@example.com',
     transTitle: '{lang} texts',
+    transGroups: 'Group names',
+    transGroupAria: 'Name of the {name} group in this language',
     transHelp: 'Visitors whose browser uses this language see the page in it, with these texts; a language link appears in the footer. Empty fields fall back to the page texts.',
     analytics: 'Visitor analytics',
     analyticsOff: 'Off',
