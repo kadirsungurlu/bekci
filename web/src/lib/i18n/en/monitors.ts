@@ -16,6 +16,13 @@ export default {
   noMatch: 'No matching monitors.',
   firstCheck: 'Waiting for first check',
   childrenHelp: 'Paused monitors and monitors under maintenance are not counted.',
+  out: {
+    title: 'Last output',
+    incident: 'Output of the signal that opened the incident',
+    up: 'Success',
+    down: 'Failure',
+    truncated: 'Showing the first 10 KB (total {size})',
+  },
   actions: {
     started: '“{name}” resumed',
     paused: '“{name}” paused',
@@ -292,6 +299,7 @@ export default {
     pushFail: 'To report a failure',
     pushRun: 'Start / finish (run time and exit code)',
     pushMaxRuntime: 'If no finish signal arrives within {d} of the start signal, the job is marked “did not finish”.',
+    pushOut: 'To send the output too (first 10 KB of the POST body is kept)',
     pushFailMsg: 'Backup%20failed',
     pushParams: 'Optional parameters: {status}, {msg} (message), {ping} (duration in ms). GET or POST can be used.',
     locations: 'Locations',

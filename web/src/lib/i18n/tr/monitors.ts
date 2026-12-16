@@ -15,6 +15,13 @@ export default {
   firstCheck: 'İlk kontrol bekleniyor',
   childrenHelp: 'Durdurulmuş ve bakımdaki alt monitörler hesaba katılmaz.',
   /** lib/actions.ts: liste ve ayrıntının ortak işlemleri. */
+  out: {
+    title: 'Son çıktı',
+    incident: 'Olayı açan sinyalin çıktısı',
+    up: 'Başarılı',
+    down: 'Hata',
+    truncated: 'İlk 10 KB gösteriliyor (toplam {size})',
+  },
   actions: {
     started: '“{name}” başlatıldı',
     paused: '“{name}” durduruldu',
@@ -292,6 +299,7 @@ export default {
     pushFail: 'Hata bildirmek için',
     pushRun: 'Başladı / bitti (çalışma süresi ve çıkış kodu)',
     pushMaxRuntime: 'Başladı sinyalinden sonra {d} içinde bitti sinyali gelmezse “iş bitmedi” sayılır.',
+    pushOut: "Çıktıyı da göndermek için (POST gövdesinin ilk 10 KB'ı saklanır)",
     pushFailMsg: 'Yedekleme%20basarisiz',
     pushParams: 'İsteğe bağlı parametreler: {status}, {msg} (mesaj), {ping} (ms cinsinden süre). GET veya POST kullanılabilir.',
     locations: 'Konumlar',

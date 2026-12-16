@@ -49,6 +49,7 @@
   import IncomingConnection from '../components/IncomingConnection.svelte';
   import IncomingAlerts from '../components/IncomingAlerts.svelte';
   import SlaCard from '../components/SlaCard.svelte';
+  import PushOutputCard from '../components/PushOutputCard.svelte';
 
   let { id }: { id: number } = $props();
 
@@ -321,6 +322,9 @@
   // Push çalışma süresi: 10 sn üstü "1 dk 5 sn" gibi, altı ms.
   const fmtRun = (ms: number | null | undefined) => (ms != null && ms >= 10000 ? fmtInterval(Math.round(ms / 1000)) : fmtMs(ms));
   const curlRun = $derived(pushUrl ? `curl -fsS -m 10 "${pushUrl}/start"\n./job.sh; curl -fsS -m 10 "${pushUrl}/$?"` : '');
+  const curlOut = $derived(
+    pushUrl ? `out=$(./job.sh 2>&1); rc=$?\nprintf '%s' "$out" | tail -c 10000 | curl -fsS -m 10 --data-binary @- "${pushUrl}/$rc"` : '',
+  );
   const curlDown = $derived(pushUrl ? `curl -fsS -m 10 "${pushUrl}?status=down&msg=${t('monitors.detail.pushFailMsg')}"` : '');
   // Grup hedefi ("3 monitör") geçerli dilde.
   const groupTargetText = $derived(monitor?.type === 'group' ? groupTarget(monitor.config, monitor.target) : '');
@@ -506,6 +510,11 @@
     <SlaCard monitorId={monitor.id} sla={detail.sla} onsaved={(v) => detail && (detail = { ...detail, sla: v })} />
   {/if}
 
+  {#if monitor.type === 'push' && detail?.push_output}
+    {@const o = detail.push_output}
+    <PushOutputCard title={t('monitors.out.title')} body={o.body} time={o.time} up={o.up} size={o.size} truncated={o.truncated} />
+  {/if}
+
   {#if monitor.type === 'push' && pushUrl}
     <div class="card block">
       <h2 class="card-title">{t('monitors.detail.pushTitle')}</h2>
@@ -531,6 +540,11 @@
       {#if monitor.config?.max_runtime_sec}
         <p class="help">{t('monitors.detail.pushMaxRuntime', { d: fmtInterval(Number(monitor.config.max_runtime_sec)) })}</p>
       {/if}
+      <div class="label mt">{t('monitors.detail.pushOut')}</div>
+      <div class="copybox">
+        <code class="pre">{curlOut}</code>
+        <CopyButton text={curlOut} />
+      </div>
       <div class="label mt">{t('monitors.detail.pushFail')}</div>
       <div class="copybox">
         <code>{curlDown}</code>

@@ -27,6 +27,7 @@
   import Icon, { type IconName } from '../components/Icon.svelte';
   import CopyButton from '../components/CopyButton.svelte';
   import ConnectionDetails from '../components/ConnectionDetails.svelte';
+  import PushOutputCard from '../components/PushOutputCard.svelte';
   import StepResults from '../components/StepResults.svelte';
   import IncidentUpdates from '../components/IncidentUpdates.svelte';
   import IncidentNotes from '../components/IncidentNotes.svelte';
@@ -962,7 +963,15 @@
               <StepResults steps={detail.steps} />
             </div>
           {/if}
-          {#if detail && isDiag}
+          {#if detail?.kind === 'push' && detail.body}
+            <PushOutputCard
+              title={t('monitors.out.incident')}
+              body={detail.body}
+              time={capture?.time ?? 0}
+              size={detail.body_size ?? 0}
+              truncated={!!detail.body_truncated}
+            />
+          {:else if detail && isDiag}
             <ConnectionDetails
               {detail}
               type={data.monitor.type}

@@ -646,6 +646,16 @@ export interface MonitorDetail {
   content?: MonitorContent;
   /** SLA hedefi ve hata bütçesi (ÜRÜN-48; hedef yoksa alan gelmez). */
   sla?: MonitorSLA;
+  /** Push izleyicinin son gövdeli sinyali (ÜRÜN-57; yoksa alan gelmez). */
+  push_output?: PushOutput;
+}
+
+export interface PushOutput {
+  time: number;
+  up: boolean;
+  body: string;
+  size: number;
+  truncated: boolean;
 }
 
 export interface MonitorSLA {
