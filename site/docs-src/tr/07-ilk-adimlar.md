@@ -104,6 +104,10 @@ Gizli değerler, çekilen değişkenler ve adım başlık/gövdeleri kayıtta, i
 
 HTTP(S), TCP Port, Ping ve TLS sertifikası monitörlerinde **IP sürümü** alanı **Otomatik**, **IPv4** ya da **IPv6** olabilir. IPv4 ya da IPv6 seçilirse ad yalnız o sürüme çözülür ve bağlantı onunla kurulur. Çift yığınlı bir sunucuda iki yolu ayrı izlemek için aynı hedefe biri IPv4, biri IPv6 iki monitör ekleyin; böylece yalnız IPv6 yolu bozulduğunda da haberiniz olur.
 
+#### TLS sağlığı {#tls-sagligi}
+
+TLS sertifikası monitöründe **Gelişmiş** altındaki **En düşük TLS sürümü** TLS 1.2 ya da TLS 1.3 seçilirse Bekci her kontrolde ayrıca daha eski bir sürümle el sıkışmayı dener; sunucu kabul ederse monitör çalışmıyor sayılır ve ileti kabul edilen sürümü söyler (ör. "Sunucu TLS 1.1 kabul ediyor"). Sertifika doğrulanamadığında sunucu yayımcı (ara) sertifikasını göndermiyorsa ileti genel SSL hatası yerine **Ara sertifika eksik** der ve varsa sertifikadaki AIA adresini gösterir: tarayıcıların bir kısmı bu eksiği kendisi tamamlar, posta istemcileri ve çoğu uygulama tamamlamaz; sunucu yapılandırmasına tam zinciri (fullchain) ekleyin.
+
 #### RBL kara liste {#rbl}
 
 Posta sunucunuzun IP adresinin DNS kara listelerine (DNSBL) girip girmediğini izler. **IP adresi ya da alan adı** alanına IP yazarsanız o adres, alan adı yazarsanız alan adının A kaydı ve MX sunucularının IPv4 adresleri denetlenir. **Kara listeler** boşsa 16 yaygın liste kullanılır (Spamhaus, SpamCop, Barracuda, UCEPROTECT 1 vb.); kendi listenizi her satıra bir tane yazarak verebilirsiniz. Herhangi bir listede görünürse monitör çalışmıyor olur ve ileti hangi listede olduğunu söyler.

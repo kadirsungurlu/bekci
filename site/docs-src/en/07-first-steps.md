@@ -107,6 +107,10 @@ Secrets, extracted variables and step headers/bodies are hidden in records, mess
 
 HTTP(S), TCP Port, Ping and TLS certificate monitors have an **IP version** field: **Automatic**, **IPv4** or **IPv6**. With IPv4 or IPv6 the name is resolved only to that version and the connection uses it. To watch both paths of a dual-stack server separately, add two monitors for the same target, one IPv4 and one IPv6; you then also hear about it when only the IPv6 path breaks.
 
+#### TLS health {#tls-health}
+
+In a TLS certificate monitor, setting **Minimum TLS version** (under **Advanced**) to TLS 1.2 or TLS 1.3 makes Bekci also try a handshake with an older version on every check; if the server accepts it, the monitor goes down and the message names the accepted version (e.g. "Server accepts TLS 1.1"). When the certificate can't be verified because the server does not send its issuing (intermediate) certificate, the message says **Missing intermediate certificate** instead of a generic SSL error and shows the certificate's AIA address if present: some browsers fill this gap themselves, mail clients and most applications don't; configure the server with the full chain (fullchain).
+
 #### RBL blacklist {#rbl}
 
 Watches whether your mail server's IP address is listed on DNS blacklists (DNSBL). Enter an IP in **IP address or domain** to check that address, or a domain to check the IPv4 addresses of its A record and MX servers. If **Blacklists** is empty, 16 common lists are used (Spamhaus, SpamCop, Barracuda, UCEPROTECT 1, etc.); you can supply your own, one per line. If the address appears on any list, the monitor goes down and the message names the list.
