@@ -96,6 +96,7 @@ export default {
     settings: {
       update: 'Settings updated',
       oidc: 'SSO settings changed',
+      push_key: 'Push key changed',
     },
     license: {
       set: 'License key entered',

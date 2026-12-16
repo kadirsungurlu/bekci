@@ -1413,6 +1413,37 @@ paths:
       security: []
       parameters: [{ name: token, in: path, required: true, schema: { type: string } }, { name: op, in: path, required: true, schema: { type: string } }]
       responses: { "200": { $ref: "#/components/responses/OK" } }
+  /api/push/k/{key}/{slug}:
+    get:
+      tags: [public]
+      summary: "Push sinyali adla (Healthchecks.io ping key + slug): key = panel push anahtarı (Ayarlar, yönetici üretir), slug = push monitörünün adından (küçük harf, Türkçe harfler ASCII, harf/rakam dışı '-'). ?create=1 eşleşme yoksa aynı adla push monitörü açar (aralık 1 gün, tolerans 1 sa, varsayılan kanallar; toplam 1000 push monitörüne kadar). Yanlış anahtar 404, birden çok eşleşme 409."
+      security: []
+      parameters:
+        - { name: key, in: path, required: true, schema: { type: string } }
+        - { name: slug, in: path, required: true, schema: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", maxLength: 64 } }
+        - { name: create, in: query, schema: { type: string, enum: ["1"] } }
+        - { name: msg, in: query, schema: { type: string, maxLength: 250 } }
+        - { name: ping, in: query, schema: { type: integer } }
+      responses: { "200": { $ref: "#/components/responses/OK" }, "400": { $ref: "#/components/responses/Error" }, "403": { description: Otomatik oluşturma sınırı }, "404": { $ref: "#/components/responses/Error" }, "409": { description: Birden çok eşleşme ya da monitör durdurulmuş }, "429": { $ref: "#/components/responses/Error" } }
+    post:
+      tags: [public]
+      summary: Push sinyali adla (POST)
+      security: []
+      parameters: [{ name: key, in: path, required: true, schema: { type: string } }, { name: slug, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { $ref: "#/components/responses/OK" } }
+  /api/push/k/{key}/{slug}/{op}:
+    get:
+      tags: [public]
+      summary: "Adla push başla/bitti: op = start | fail | 0-255 (bkz. /api/push/{token}/{op}); ?create=1 geçerli."
+      security: []
+      parameters: [{ name: key, in: path, required: true, schema: { type: string } }, { name: slug, in: path, required: true, schema: { type: string } }, { name: op, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { $ref: "#/components/responses/OK" }, "404": { $ref: "#/components/responses/Error" } }
+    post:
+      tags: [public]
+      summary: Adla push başla/bitti (POST)
+      security: []
+      parameters: [{ name: key, in: path, required: true, schema: { type: string } }, { name: slug, in: path, required: true, schema: { type: string } }, { name: op, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { $ref: "#/components/responses/OK" } }
   /api/incoming/{token}:
     post:
       tags: [public]
@@ -1734,6 +1765,10 @@ paths:
   /api/settings:
     get: { tags: [settings], summary: Uygulama ayarları (yönetici), responses: { "200": { description: Ayarlar, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } } } }
     put: { tags: [settings], summary: Ayarları kaydet (GET yanıtı aynen gönderilebilir), requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }, responses: { "200": { description: Ayarlar }, "400": { $ref: "#/components/responses/Error" } } }
+  /api/settings/push-key:
+    get: { tags: [settings], summary: "Push anahtarı var mı (yönetici)", responses: { "200": { description: "{set}" } } }
+    post: { tags: [settings], summary: "Push anahtarını üret/yenile (yönetici); düz anahtar yalnız bu yanıtta, eskisi hemen geçersiz", responses: { "200": { description: "{set, key}" } } }
+    delete: { tags: [settings], summary: "Push anahtarını sil (adla push kapanır)", responses: { "200": { description: "{set}" } } }
   /api/settings/oidc:
     get: { tags: [settings], summary: SSO ayarları (yönetici), responses: { "200": { description: "{settings, redirect_uri}" } } }
     put: { tags: [settings], summary: SSO ayarlarını kaydet, requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/OIDCSettings" } } } }, responses: { "200": { description: "{settings, redirect_uri}" }, "400": { $ref: "#/components/responses/Error" } } }

@@ -357,11 +357,24 @@ func (s *Server) push(w http.ResponseWriter, r *http.Request) {
 	// IP başına cömert bir sınır: token 192 bit, tahmin edilemez; sınır
 	// yalnızca kaynak tüketimine (veritabanı sorgusu) karşıdır. Aynı
 	// sunucudaki onlarca cron işi rahatça sığar.
+	if !s.pushRateOK(w, r) {
+		return
+	}
+	s.pushSignal(w, r, r.PathValue("token"), r.PathValue("op"))
+}
+
+// pushRateOK push uçlarının IP başına sınırı; aşılırsa 429 yazar.
+func (s *Server) pushRateOK(w http.ResponseWriter, r *http.Request) bool {
 	if ok, retry := s.pushRL.allow(clientIP(r), s.now()); !ok {
 		w.Header().Set("Retry-After", strconv.Itoa(retry))
 		writeJSON(w, http.StatusTooManyRequests, map[string]any{"ok": false, "error": "çok fazla istek; biraz sonra tekrar deneyin"})
-		return
+		return false
 	}
+	return true
+}
+
+// pushSignal belirteci belli push sinyalini işler (op: "", start, fail, 0-255).
+func (s *Server) pushSignal(w http.ResponseWriter, r *http.Request, token, op string) {
 	q := r.URL.Query()
 	up := q.Get("status") != "down"
 	msg := strings.ToValidUTF8(q.Get("msg"), "�")
@@ -375,9 +388,8 @@ func (s *Server) push(w http.ResponseWriter, r *http.Request) {
 	// Healthchecks.io uyumlu yollar: /start (iş başladı), /fail (hata),
 	// /{0-255} (çıkış kodu). ?exit=N aynı anlamda.
 	exit := q.Get("exit")
-	token := r.PathValue("token")
 	var err error
-	switch op := r.PathValue("op"); {
+	switch {
 	case op == "start":
 		err = s.engine.PushStart(r.Context(), token)
 		s.pushReply(w, err)

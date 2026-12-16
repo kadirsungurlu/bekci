@@ -94,6 +94,7 @@ export default {
     settings: {
       update: 'Ayarlar güncellendi',
       oidc: 'SSO ayarları değişti',
+      push_key: 'Push anahtarı değişti',
     },
     license: {
       set: 'Lisans anahtarı girildi',
