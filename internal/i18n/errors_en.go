@@ -498,6 +498,10 @@ var errorsEN = map[string]string{
 	"Önem derecesi critical, error, warning veya info olmalı":                                    "Severity must be critical, error, warning or info",
 	"Alıcı, ülke koduyla 10-15 haneli numara (ör. 905xxxxxxxxx) veya grup JID'i (…@g.us) olmalı": "Recipient must be a 10-15 digit number with country code (e.g. 905xxxxxxxxx) or a group JID (…@g.us)",
 	"Webhook metodu POST veya PUT olmalı":                                                        "Webhook method must be POST or PUT",
+	"Gövde şablonu en fazla %d bayt olabilir":                                                    "Body template can be at most %d bytes",
+	"Bilinmeyen yer tutucu: %s":                                                                  "Unknown placeholder: %s",
+	"Gövde şablonu geçerli JSON üretmiyor":                                                       "Body template does not produce valid JSON",
+	"Geçersiz içerik türü":                                                                       "Invalid content type",
 
 	// Gönderim hataları (test bildirimi: "Gönderilemedi: …")
 	"HTTP %d (yetki hatası: anahtar/token doğru mu?)":                            "HTTP %d (authorization error: is the key/token correct?)",

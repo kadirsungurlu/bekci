@@ -297,6 +297,10 @@ type webhookConfig struct {
 	// Secret doluysa her istek X-Bekci-Signature başlığıyla imzalanır (bkz.
 	// WebhookSignature); alıcı isteğin gerçekten bu sunucudan geldiğini doğrular.
 	Secret string `json:"secret,omitempty"`
+	// BodyTemplate doluysa gövde bu şablondan üretilir (webhook_template.go);
+	// boşsa bugünkü JSON gövde. ContentType şablonun türü ve kaçış biçimi.
+	BodyTemplate string `json:"body_template,omitempty"`
+	ContentType  string `json:"content_type,omitempty"`
 }
 
 type webhook struct{}
@@ -343,6 +347,24 @@ func (webhook) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	c.Secret = strings.TrimSpace(c.Secret)
 	if len(c.Secret) > webhookSecretMax {
 		return nil, invalid("İmza anahtarı en fazla %d karakter olabilir", webhookSecretMax)
+	}
+	c.ContentType = strings.TrimSpace(c.ContentType)
+	if strings.TrimSpace(c.BodyTemplate) == "" {
+		c.BodyTemplate, c.ContentType = "", ""
+	} else {
+		if c.ContentType == "" {
+			c.ContentType = WebhookContentTypes[0]
+		}
+		ok := false
+		for _, t := range WebhookContentTypes {
+			ok = ok || t == c.ContentType
+		}
+		if !ok {
+			return nil, invalid("Geçersiz içerik türü")
+		}
+		if err := validateWebhookTemplate(c.BodyTemplate, c.ContentType); err != nil {
+			return nil, err
+		}
 	}
 	return encode(c), nil
 }
@@ -473,6 +495,10 @@ func (webhook) Send(ctx context.Context, raw json.RawMessage, ev Event) error {
 	}
 	b, _ := json.Marshal(p)
 	headers := map[string]string{"Content-Type": "application/json"}
+	if c.BodyTemplate != "" {
+		b = []byte(RenderWebhookTemplate(c.BodyTemplate, c.ContentType, ev))
+		headers["Content-Type"] = c.ContentType + "; charset=utf-8"
+	}
 	lines, _ := parseHeaderLines(c.Headers)
 	for _, h := range lines {
 		headers[h[0]] = h[1]
