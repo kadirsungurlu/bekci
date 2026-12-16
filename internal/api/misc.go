@@ -342,6 +342,7 @@ func settingsChanges(old, in store.AppSettings) string {
 	add(old.AgentAutoUpdateOn() != in.AgentAutoUpdateOn(), "ajan otomatik güncelleme")
 	add(old.UpdateCheckOn() != in.UpdateCheckOn(), "sürüm denetimi")
 	add(old.Require2FA != in.Require2FA, "2FA zorunluluğu: "+map[string]string{"": "kapalı", store.Require2FAAdmins: "yöneticiler", store.Require2FAAll: "herkes"}[in.Require2FA])
+	add(old.SessionIdleMin != in.SessionIdleMin, "Oturum boşta zaman aşımı: "+map[bool]string{true: "kapalı", false: strconv.Itoa(in.SessionIdleMin) + " dk"}[in.SessionIdleMin == 0])
 	om, nm := old.MeshTiming(), in.MeshTiming()
 	add(om.MeshEnabled != nm.MeshEnabled, map[bool]string{true: "mesh açıldı", false: "mesh kapatıldı"}[nm.MeshEnabled])
 	add(om.PingSec != nm.PingSec, "mesh ping aralığı")

@@ -63,6 +63,10 @@ type AppSettings struct {
 	// "admins" yöneticiler, "all" herkes. 2FA'sı kapalı kullanıcının oturumu
 	// yalnız 2FA kurulum uçlarına açılır; OIDC hesapları ve API anahtarları muaf.
 	Require2FA string `json:"require_2fa"`
+	// SessionIdleMin (ÜRÜN-61): tarayıcı oturumunun boşta kalma sınırı (dakika);
+	// 0 kapalı, aksi halde 15-10080. Son istekten bu kadar süre geçen oturum
+	// kapanır. API anahtarı ve mobil belirteç etkilenmez (çerez oturumu değil).
+	SessionIdleMin int `json:"session_idle_min"`
 
 	// Mesh (mesh.go): kontrol noktaları arası TCP ping ve panel haberleşmesi.
 	// MeshEnabled nil (eski kayıt) açık sayılır; sayılarda 0 = varsayılan
@@ -142,6 +146,9 @@ func (a *AppSettings) Validate() error {
 	case "", Require2FAAdmins, Require2FAAll:
 	default:
 		return errors.New("2FA zorunluluğu off, admins veya all olmalı")
+	}
+	if a.SessionIdleMin != 0 && (a.SessionIdleMin < 15 || a.SessionIdleMin > 10080) {
+		return errors.New("oturum boşta zaman aşımı 0 (kapalı) ya da 15-10080 dakika olmalı")
 	}
 	a.CheckUserAgent = strings.TrimSpace(a.CheckUserAgent)
 	if len(a.CheckUserAgent) > 300 {

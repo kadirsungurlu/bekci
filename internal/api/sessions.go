@@ -74,6 +74,29 @@ func (s *Server) touchSession(r *http.Request, hash string) {
 	}
 }
 
+// sessionIdleExpired (ÜRÜN-61) boşta zaman aşımı açıksa ve oturumun son
+// görülmesi sınırı aştıysa oturumu siler ve true döner. Son görülme en çok
+// sessionTouchEvery seyreklikte yazıldığından sınır bu kadar erken dolabilir
+// (en az 15 dk, sapma en çok 5 dk).
+func (s *Server) sessionIdleExpired(r *http.Request, hash string) bool {
+	idle := s.engine.Settings().SessionIdleMin
+	if idle <= 0 {
+		return false
+	}
+	last, err := s.store.SessionLastSeen(r.Context(), hash)
+	if err != nil {
+		return false
+	}
+	if s.now().Unix()-last <= int64(idle)*60 {
+		return false
+	}
+	if err := s.store.DeleteSession(r.Context(), hash); err != nil {
+		s.log.Debug("boşta oturum silinemedi", "hata", err)
+	}
+	s.sessTouch.forget(hash)
+	return true
+}
+
 // sessionInfo yeni oturumun cihaz bilgisi (User-Agent kısaltılır).
 func sessionInfo(r *http.Request, via string) store.SessionInfo {
 	ua := r.UserAgent()

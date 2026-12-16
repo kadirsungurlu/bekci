@@ -65,6 +65,14 @@ func (s *Store) CreateSessionWith(ctx context.Context, tokenHash string, userID 
 	return err
 }
 
+// SessionLastSeen oturumun son görülme zamanı (yoksa oluşturma zamanı).
+func (s *Store) SessionLastSeen(ctx context.Context, tokenHash string) (int64, error) {
+	var t int64
+	err := s.db.QueryRowContext(ctx,
+		"SELECT COALESCE(last_seen_at, created_at) FROM sessions WHERE token_hash = ?", tokenHash).Scan(&t)
+	return t, err
+}
+
 // TouchSession son görülme zamanını ve adresi yazar.
 func (s *Store) TouchSession(ctx context.Context, tokenHash string, now int64, ip string) error {
 	_, err := s.db.ExecContext(ctx, "UPDATE sessions SET last_seen_at = ?, ip = ? WHERE token_hash = ?", now, ip, tokenHash)

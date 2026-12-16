@@ -97,6 +97,9 @@ func (s *Server) currentUser(r *http.Request) (store.User, string, bool) {
 	if err != nil {
 		return store.User{}, "", false
 	}
+	if s.sessionIdleExpired(r, h) {
+		return store.User{}, "", false
+	}
 	return u, h, true
 }
 
@@ -316,6 +319,8 @@ func (s *Server) authState(w http.ResponseWriter, r *http.Request) {
 		resp["version"] = s.version // tam sürüm yalnız oturumla (kimliksizde ana.küçük)
 		// Ana sunucu konum adı (boş: varsayılan, arayüz dile göre yazar).
 		resp["local_location_name"] = s.engine.Settings().LocalLocationName
+		// Boşta zaman aşımı (dakika, 0 kapalı): arayüz etkinlik yoksa çıkış yapar.
+		resp["session_idle_min"] = s.engine.Settings().SessionIdleMin
 		setResponseLang(w, u.Lang)
 	}
 	writeJSON(w, http.StatusOK, resp)
