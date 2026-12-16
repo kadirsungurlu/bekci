@@ -279,7 +279,7 @@ func TestBackupPermissions(t *testing.T) {
 	editor, _ := admin.newUser("editor", store.RoleEditor, nil)
 	viewer, _ := admin.newUser("izleyici", store.RoleViewer, nil)
 	for _, c := range []struct{ method, path string }{
-		{"GET", "/api/export"}, {"POST", "/api/import"}, {"POST", "/api/import/uptime-kuma"}, {"POST", "/api/import/uptimerobot"},
+		{"GET", "/api/export"}, {"POST", "/api/import"}, {"POST", "/api/import/uptime-kuma"}, {"POST", "/api/import/uptimerobot"}, {"POST", "/api/import/healthchecks"},
 	} {
 		for who, e := range map[string]*env{"editör": editor, "izleyici": viewer} {
 			if code, _, _ := e.send(c.method, c.path, "application/json", strings.NewReader(`{}`)); code != 403 {
@@ -535,4 +535,45 @@ func TestImportUptimeRobot(t *testing.T) {
 	e.importDoc("/api/import/uptimerobot", map[string]string{"api_key": "a b"}, 400)
 	backup.UptimeRobotAPI = "http://127.0.0.1:1/v2"
 	e.importDoc("/api/import/uptimerobot", map[string]string{"api_key": "ur1234-salt-okunur"}, 422)
+}
+
+func TestImportHealthchecks(t *testing.T) {
+	hc := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v3/checks/" || r.Header.Get("X-Api-Key") != "hc-okuma" {
+			w.WriteHeader(401)
+			fmt.Fprint(w, `{"error":"wrong api key"}`)
+			return
+		}
+		fmt.Fprint(w, `{"checks":[
+			{"name":"Yedek","tags":"prod db","desc":"gece yedeği","grace":900,"status":"up","schedule":"0 2 * * *","tz":"Europe/Istanbul"},
+			{"name":"Kuyruk","tags":"prod","grace":120,"status":"paused","timeout":600},
+			{"name":"Garip","status":"new","schedule":"Mon 2..5 *-*-* 02:00","tz":"UTC"}]}`)
+	}))
+	defer hc.Close()
+	old := backup.HealthchecksAPI
+	backup.HealthchecksAPI = hc.URL
+	defer func() { backup.HealthchecksAPI = old }()
+
+	e := setupAdmin(t)
+	sum := e.importDoc("/api/import/healthchecks", map[string]string{"api_key": "hc-okuma"}, 200)
+	if sum.Source != "healthchecks" || sum.Created.Monitors != 2 || sum.Skipped.Monitors != 1 {
+		t.Fatalf("Healthchecks: %+v", sum)
+	}
+	mons := e.monitors()
+	y, k := mons["Yedek"], mons["Kuyruk"]
+	if y.Type != "push" || !y.Active || y.PushToken == "" || !strings.Contains(string(y.Config), `"cron":"0 2 * * *"`) ||
+		!strings.Contains(string(y.Config), `"grace_sec":900`) || y.Description != "gece yedeği" {
+		t.Errorf("Yedek: %+v %s", y, y.Config)
+	}
+	if k.Active || k.Interval != 600 || !strings.Contains(string(k.Config), `"grace_sec":120`) {
+		t.Errorf("Kuyruk: %+v %s", k, k.Config)
+	}
+	sum = e.importDoc("/api/import/healthchecks", map[string]string{"api_key": "hc-okuma", "base_url": hc.URL + "/"}, 200)
+	if sum.Created.Monitors != 0 || sum.Existing.Monitors != 2 {
+		t.Errorf("tekrar içe aktarma: %+v", sum)
+	}
+	e.importDoc("/api/import/healthchecks", map[string]string{"api_key": "yanlis"}, 400)
+	e.importDoc("/api/import/healthchecks", map[string]string{"api_key": ""}, 400)
+	e.importDoc("/api/import/healthchecks", map[string]string{"api_key": "hc-okuma", "base_url": "ftp://x"}, 400)
+	e.importDoc("/api/import/healthchecks", map[string]string{"api_key": "hc-okuma", "base_url": "http://127.0.0.1:1"}, 422)
 }

@@ -63,6 +63,7 @@ func init() {
 		mux.Handle("POST /api/import", s.admin(s.importBackup))
 		mux.Handle("POST /api/import/uptime-kuma", s.admin(s.importKuma))
 		mux.Handle("POST /api/import/uptimerobot", s.admin(s.importUptimeRobot))
+		mux.Handle("POST /api/import/healthchecks", s.admin(s.importHealthchecks))
 	})
 }
 
@@ -395,7 +396,7 @@ type importItem struct {
 }
 
 type importSummary struct {
-	Source          string        `json:"source"` // bekci | uptime-kuma | uptimerobot
+	Source          string        `json:"source"` // bekci | uptime-kuma | uptimerobot | healthchecks
 	Mode            string        `json:"mode"`   // merge | replace
 	DryRun          bool          `json:"dry_run"`
 	Created         importCounts  `json:"created"`

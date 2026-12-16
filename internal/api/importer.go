@@ -228,6 +228,40 @@ func (s *Server) importUptimeRobot(w http.ResponseWriter, r *http.Request) {
 	s.runImport(w, r, "uptimerobot", backup.FromUptimeRobot(list), false)
 }
 
+// importHealthchecks: POST /api/import/healthchecks[?dry_run=1], gövde
+// {"api_key": "...", "base_url": ""} (base_url boşsa healthchecks.io).
+func (s *Server) importHealthchecks(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		APIKey  string `json:"api_key"`
+		BaseURL string `json:"base_url"`
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+	key := strings.TrimSpace(in.APIKey)
+	if key == "" || len(key) > 200 || strings.ContainsAny(key, " \t\r\n") {
+		writeError(w, http.StatusBadRequest, "Geçerli bir Healthchecks API anahtarı girin")
+		return
+	}
+	base, err := backup.HealthchecksBase(in.BaseURL)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	list, err := backup.FetchHealthchecks(r.Context(), uptimeRobotClient, base, key)
+	var he *backup.ErrHealthchecks
+	switch {
+	case errors.As(err, &he):
+		writeError(w, http.StatusBadRequest, he.Error())
+		return
+	case err != nil:
+		s.log.Warn("Healthchecks'e bağlanılamadı", "hata", err)
+		writeError(w, http.StatusUnprocessableEntity, err.Error())
+		return
+	}
+	s.runImport(w, r, "healthchecks", backup.FromHealthchecks(list), false)
+}
+
 // runImport planı hazırlar; deneme değilse tek işlemde yazar, monitörleri başlatır.
 func (s *Server) runImport(w http.ResponseWriter, r *http.Request, source string, conv *backup.Result, replace bool) {
 	if !importMu.TryLock() {
