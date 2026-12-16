@@ -92,6 +92,28 @@ Rakip bilgisi 1.-3. tur kaynakları + Statuspage/Instatus belgeleri (üretici id
 | 51 | Oyun sunucusu sorgusu (Steam A2S / Minecraft) | Uptime Kuma (GameDig) | yok | P1 (niş) |
 | 52 | Durum sayfası SMS abonesi (NetGSM/Twilio) | Statuspage | yalnız e-posta, RSS, webhook/Slack | P1 |
 
+## 5. tur (2026-12-16, ÜRÜN-1)
+4. turdaki 41-51 bitti (35-37, 40, 52, 16 karar bekliyor). Envanter yeniden tarandı (gelistirme f4dda8d, grep): store/subscribers.go PageSubscriber
+bileşen alanı yok; AppSettings'te 2FA zorunluluğu, oturum süresi, IP izin listesi yok; api/audit CSV yok (olaylar CSV var, misc.go format=csv);
+store/maintenance.go yalnız monitor_ids/all_monitors (etiket yok); push ucu yalnız msg sorgusu (misc.go, 250 harf), gövde saklanmaz; monitors.description
+bildirim gövdesine girmez (notify/kanal); check/diag.go tek ping + DNS, traceroute yok; jira/github issue entegrasyonu yok.
+Rakip bilgisi 1.-4. tur kaynakları + Healthchecks.io/Statuspage belgeleri (üretici iddiası, bağımsız doğrulama yok).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 53 | Durum sayfası abonesinin bileşen seçimi (yalnız seçtiği gruplar) | Statuspage, Instatus | abone tüm sayfaya (PageSubscriber'da bileşen yok) | P0 |
+| 54 | 2FA zorunluluğu (yöneticiler / herkes; girişte kurulum dayatılır) | Better Stack, Statuspage (kurumsal) | yalnız isteğe bağlı TOTP | P0 |
+| 55 | İşlem kaydı CSV dışa aktarma (süzgeçle) | Better Stack | yalnız arayüzde liste (GET /api/audit) | P0 |
+| 56 | Bakımı etiketle seçme (etiketteki izleyiciler bakım anında) | Better Stack, Uptime Kuma (sayfaya göre) | yalnız tek tek izleyici ya da tümü | P0 |
+| 57 | Push gövdesini saklama (cron çıktısının ilk 10 KB'ı) | Healthchecks.io | yalnız ?msg (250 harf) | P0 |
+| 58 | İzleyici notu + runbook bağlantısı bildirimde | PagerDuty, Opsgenie | description var, bildirime girmez | P0 |
+| 59 | Hata anında traceroute (tanıya eklenir) | Better Stack | diag tek ping + DNS | P1 (yetki/süre tasarımı) |
+| 60 | Statuspage uyumlu genel JSON (summary.json) | Statuspage, Instatus | kendi genel JSON'u var, standart biçim yok | P1 |
+| 61 | Oturum boşta zaman aşımı ayarı | kurumsal panellerde yaygın | sabit oturum süresi | P1 |
+| 62 | Panel girişi IP izin listesi | kurumsal panellerde yaygın | yok (yalnız hız sınırı) | P1 (kilitlenme riski, tasarım) |
+| 63 | Abone CSV içe aktarma (onaysız ekleme kararı, KVKK) | Statuspage | yalnız dışa aktarma (subscribers.csv) | P1 (karar) |
+| 64 | Olaydan Jira / GitHub issue açma | Better Stack, PagerDuty | yok (webhook şablonuyla elle mümkün) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
