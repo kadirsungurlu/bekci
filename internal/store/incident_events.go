@@ -58,6 +58,7 @@ const (
 	EventPaused     = "paused"
 	EventUp         = "up"
 	EventLimit      = "limit"
+	EventTrace      = "trace" // ÜRÜN-59: panelden hedefe iz (data: trace.Result)
 )
 
 // IncidentEvent olayın işlem geçmişindeki tek kayıt.

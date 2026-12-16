@@ -794,3 +794,6 @@ func urlHostPort(raw string, defaults map[string]int) (string, int) {
 	}
 	return u.Hostname(), port
 }
+
+// ClassifyText hata metnini sınıflar (engine: HTTP hatasında iz kararı, ÜRÜN-59).
+func ClassifyText(s string) string { return classifyText(s) }

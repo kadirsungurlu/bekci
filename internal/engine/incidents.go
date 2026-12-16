@@ -107,6 +107,7 @@ func (r *runner) openIncident(ctx context.Context, now time.Time, res check.Resu
 	})
 	r.addEvents(ctx, id, evs...)
 	r.saveCapture(ctx, id, c)
+	r.startTrace(ctx, id, res)
 }
 
 // MonitorSnapshot olay başladığı andaki monitör (başlangıç kaydının
