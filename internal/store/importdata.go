@@ -269,7 +269,7 @@ func (s *Store) Import(ctx context.Context, d *ImportData) (ImportResult, error)
 						ms = append(ms, PageMonitor{ID: id, Name: pm.Name})
 					}
 				}
-				ns := PageSection{Title: sec.Title, Monitors: ms}
+				ns := PageSection{Title: sec.Title, Monitors: ms, Titles: sec.Titles}
 				if ref, ok := ip.SectionTags[si]; ok {
 					ns.TagID, ns.TagValue = resolve(ref.Tag, tagIDs), ref.Value
 				}

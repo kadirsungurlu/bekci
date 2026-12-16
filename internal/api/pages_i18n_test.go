@@ -67,12 +67,26 @@ func TestStatusPageExtrasBackup(t *testing.T) {
 	src := setupPages(t)
 	m := src.seedMonitor("A", "https://a.example.com")
 	src.mustDo("POST", "/api/status-pages", map[string]any{"slug": "genel", "title": "Durum", "lang": "tr",
-		"sections":   []map[string]any{{"monitors": []map[string]any{{"id": m.ID}}}},
+		"sections":   []map[string]any{{"title": "Web", "titles": map[string]any{"en": " Web EN ", "tr": "atılır"}, "monitors": []map[string]any{{"id": m.ID}}}},
 		"custom_css": ".x{color:red}", "show_latency": true,
 		"analytics":    map[string]any{"provider": "plausible", "site": "durum.example.com"},
 		"translations": map[string]any{"en": map[string]any{"title": "Status", "footer": "Foot"}}}, nil, 201)
+	src.mustDo("POST", "/api/status-pages", map[string]any{"slug": "kotu", "title": "K",
+		"sections": []map[string]any{{"titles": map[string]any{"de": "x"}}}}, nil, 400)
+	var pub struct {
+		Sections []struct {
+			Titles map[string]string `json:"titles"`
+		} `json:"sections"`
+	}
+	src.mustDo("GET", "/api/public/pages/genel", nil, &pub, 200)
+	if len(pub.Sections) != 1 || len(pub.Sections[0].Titles) != 1 || pub.Sections[0].Titles["en"] != "Web EN" {
+		t.Fatalf("genel yanıtta grup adı çevirisi: %+v", pub)
+	}
 	doc, _ := src.env.exportDoc()
 	bp := doc.StatusPages[0]
+	if bp.Sections[0].Titles["en"] != "Web EN" || len(bp.Sections[0].Titles) != 1 {
+		t.Fatalf("yedekte grup adı çevirisi: %+v", bp.Sections)
+	}
 	if bp.CustomCSS == "" || !bp.ShowLatency || bp.Analytics == nil || bp.Translations["en"].Title != "Status" {
 		t.Fatalf("yedekte alanlar yok: %+v", bp)
 	}
@@ -83,7 +97,7 @@ func TestStatusPageExtrasBackup(t *testing.T) {
 	dst.mustDo("GET", "/api/status-pages", nil, &pages, 200)
 	p := pages[0]
 	if p.CustomCSS != bp.CustomCSS || !p.ShowLatency || p.Analytics == nil || p.Analytics.Site != "durum.example.com" ||
-		p.Translations["en"] != (store.PageText{Title: "Status", Footer: "Foot"}) {
+		p.Translations["en"] != (store.PageText{Title: "Status", Footer: "Foot"}) || p.Sections[0].Titles["en"] != "Web EN" {
 		t.Fatalf("geri yüklenen sayfa: %+v", p)
 	}
 

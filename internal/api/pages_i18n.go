@@ -87,3 +87,40 @@ func planPageExtras(bp backup.Page, p *store.StatusPage, it *importItem) {
 		}
 	}
 }
+
+// cleanSectionTitles grup adının diğer dil karşılıklarını doğrular: yalnız
+// desteklenen diller, en çok 100 karakter, boşlar atılır (ÜRÜN-49b).
+func cleanSectionTitles(in map[string]string) (map[string]string, error) {
+	var out map[string]string
+	for lang, v := range in {
+		if !i18n.Valid(lang) {
+			return nil, badInput("Çeviri dili tr veya en olmalı")
+		}
+		v = strings.TrimSpace(v)
+		if runes(v) > 100 {
+			return nil, badInput("Grup adı en fazla 100 karakter olabilir")
+		}
+		if v != "" {
+			if out == nil {
+				out = map[string]string{}
+			}
+			out[lang] = v
+		}
+	}
+	return out, nil
+}
+
+// sectionTitlesFor sayfanın kendi dili dışındaki grup adı karşılıkları; yoksa nil.
+func sectionTitlesFor(m map[string]string, pageLang string) map[string]string {
+	var out map[string]string
+	for lang, v := range m {
+		if lang == i18n.Or(pageLang) || v == "" || !i18n.Valid(lang) {
+			continue
+		}
+		if out == nil {
+			out = map[string]string{}
+		}
+		out[lang] = v
+	}
+	return out
+}

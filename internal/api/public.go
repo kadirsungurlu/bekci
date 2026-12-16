@@ -75,8 +75,9 @@ type publicMonitor struct {
 }
 
 type publicSection struct {
-	Title    string          `json:"title"`
-	Monitors []publicMonitor `json:"monitors"`
+	Title    string            `json:"title"`
+	Titles   map[string]string `json:"titles,omitempty"`
+	Monitors []publicMonitor   `json:"monitors"`
 }
 
 type publicAnnouncement struct {
@@ -374,7 +375,7 @@ func (s *Server) buildPublicPage(ctx context.Context, p store.StatusPage) ([]byt
 	names := map[int64]string{}
 	var statuses []string
 	for _, sec := range p.Sections {
-		ps := publicSection{Title: sec.Title, Monitors: []publicMonitor{}}
+		ps := publicSection{Title: sec.Title, Titles: sectionTitlesFor(sec.Titles, p.Lang), Monitors: []publicMonitor{}}
 		for _, pm := range sec.Monitors {
 			pub, ok := data.pub[pm.ID]
 			if !ok {

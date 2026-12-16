@@ -281,7 +281,7 @@ func ExplicitSections(sections []PageSection) []PageSection {
 				mons = append(mons, m)
 			}
 		}
-		out[i] = PageSection{Title: sec.Title, Monitors: mons, TagID: sec.TagID, TagValue: sec.TagValue}
+		out[i] = PageSection{Title: sec.Title, Monitors: mons, TagID: sec.TagID, TagValue: sec.TagValue, Titles: sec.Titles}
 	}
 	return out
 }

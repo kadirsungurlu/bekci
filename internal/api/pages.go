@@ -367,6 +367,11 @@ func (s *Server) normalizePage(ctx context.Context, in *pageInput, old *store.St
 		if runes(sec.Title) > 100 {
 			return p, badInput("Grup adı en fazla 100 karakter olabilir")
 		}
+		titles, err := cleanSectionTitles(sec.Titles)
+		if err != nil {
+			return p, err
+		}
+		sec.Titles = titles
 		// Etikete bağlı grup: etiket var olmalı; etiketle gelen (auto)
 		// monitörler saklanmaz, okunurken yeniden hesaplanır.
 		if sec.TagID < 0 {
@@ -594,7 +599,7 @@ func (s *Server) pageViewsWith(ctx context.Context, pages []store.StatusPage) ([
 					mons = append(mons, m)
 				}
 			}
-			sections[j] = store.PageSection{Title: sec.Title, Monitors: mons, TagID: sec.TagID, TagValue: sec.TagValue}
+			sections[j] = store.PageSection{Title: sec.Title, Monitors: mons, TagID: sec.TagID, TagValue: sec.TagValue, Titles: sec.Titles}
 		}
 		pages[i].Sections = sections
 	}

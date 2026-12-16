@@ -206,7 +206,7 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 		}
 		bp.Layout = &bl
 		for _, sec := range p.Sections {
-			bs := backup.PageSection{Title: sec.Title, Monitors: []backup.PageMonitor{}}
+			bs := backup.PageSection{Title: sec.Title, Monitors: []backup.PageMonitor{}, Titles: sectionTitlesFor(sec.Titles, p.Lang)}
 			if sec.TagID > 0 {
 				if name, ok := tagName[sec.TagID]; ok {
 					bs.Tag = &backup.TagRule{Name: name, Value: sec.TagValue}
@@ -997,6 +997,11 @@ func planPage(bp backup.Page, known map[int64]bool, slugs, domains, selfHosts ma
 			break
 		}
 		ps := store.PageSection{Title: strings.TrimSpace(sec.Title), Monitors: []store.PageMonitor{}}
+		if t, err := cleanSectionTitles(sec.Titles); err == nil {
+			ps.Titles = t
+		} else {
+			it.Messages = append(it.Messages, "Grup adının diğer dil karşılıkları geçersiz; kaldırıldı")
+		}
 		if sec.Tag != nil && tagRef != nil {
 			if ref, err := tagRef(sec.Tag.Name, sec.Tag.Value); err == nil {
 				sectionTags[len(p.Sections)] = ref

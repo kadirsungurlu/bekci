@@ -25,6 +25,9 @@ type PageSection struct {
 	Monitors []PageMonitor `json:"monitors"`
 	TagID    int64         `json:"tag_id,omitempty"`
 	TagValue string        `json:"tag_value,omitempty"`
+	// Titles grup adının diğer dillerdeki karşılığı (ÜRÜN-49b); anahtar dil
+	// kodu, boş = Title kullanılır. sections JSON içinde durur (migration yok).
+	Titles map[string]string `json:"titles,omitempty"`
 }
 
 type StatusPage struct {

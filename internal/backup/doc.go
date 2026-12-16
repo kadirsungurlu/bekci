@@ -154,6 +154,8 @@ type PageSection struct {
 	// Tag etikete bağlı grup: etiketi taşıyan monitörler okunurken eklenir
 	// (Monitors yalnızca açıkça eklenenleri taşır).
 	Tag *TagRule `json:"tag,omitempty"`
+	// Titles grup adının diğer dillerdeki karşılığı (ÜRÜN-49b).
+	Titles map[string]string `json:"titles,omitempty"`
 }
 
 type Announcement struct {
