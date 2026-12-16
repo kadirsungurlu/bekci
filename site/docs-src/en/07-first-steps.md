@@ -88,6 +88,15 @@ If **Response time limit (ms)** is set, a response slower than this marks the mo
 > [!NOTE]
 > Both fields require up-to-date probe agents; an older agent ignores them.
 
+#### Page content changed {#content-change}
+
+On an HTTP(S) monitor, enabling **Notify when page content changes** under **Content check** makes Bekci store a digest (SHA-256) of every successful response body; when it differs from the previous check, the monitor's channels get one **Page content changed** notification with a short excerpt of the previous and the new content. The monitor status and uptime are not affected; channels can filter the event as **Page content changed**.
+
+If you fill in **Part to watch** with a regular expression, the first match (or its first group) is compared instead of the whole body; e.g. `<h1>(.*?)</h1>` watches only the heading. Without a match nothing is compared for that check. The first check and a changed expression take a new baseline without notifying; during maintenance the baseline is updated but no notification is sent.
+
+> [!WARNING]
+> On dynamic pages with clocks, session tokens, ads or random ids the whole body changes on every check and every check notifies. Select only the part you want to watch with an expression on such pages.
+
 #### HTTP (multi-step) {#http-steps}
 
 Checks API flows that log in, get a token and then call a protected endpoint with it, as one monitor. Pick **HTTP (multi-step)** as **Monitor type** and add up to 10 steps. Steps run in order over the same connection and cookies and stop at the first failure. Each step has its own method, URL, headers, body and **Validation** section (accepted codes, text to find, JSON query, response header conditions, time limit).

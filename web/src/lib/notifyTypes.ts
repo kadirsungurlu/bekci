@@ -1240,7 +1240,7 @@ export const EMAIL_PORTS: Record<string, number> = { starttls: 587, tls: 465, no
  * toplar (kesinti ile düzelme çifti aynı grupta değildir: "düzelme istemeyen kanal"
  * kurulabilsin). Etiket: t(`notifications.rules.events.${id}`).
  */
-export type NotifyEventGroupId = 'down' | 'up' | 'reminder' | 'cert' | 'domain' | 'slow' | 'location' | 'server' | 'probe' | 'acked';
+export type NotifyEventGroupId = 'down' | 'up' | 'reminder' | 'cert' | 'domain' | 'slow' | 'content' | 'location' | 'server' | 'probe' | 'acked';
 export const NOTIFY_EVENT_GROUPS: { id: NotifyEventGroupId; kinds: NotifyKind[]; optIn?: boolean }[] = [
   { id: 'down', kinds: ['down'] },
   { id: 'up', kinds: ['up'] },
@@ -1248,6 +1248,7 @@ export const NOTIFY_EVENT_GROUPS: { id: NotifyEventGroupId; kinds: NotifyKind[];
   { id: 'cert', kinds: ['cert'] },
   { id: 'domain', kinds: ['domain'] },
   { id: 'slow', kinds: ['slow', 'slow_resolved'] },
+  { id: 'content', kinds: ['content_change'] },
   { id: 'location', kinds: ['location_down', 'location_up'] },
   { id: 'server', kinds: ['server_alert', 'server_resolved', 'server_reboot'] },
   { id: 'probe', kinds: ['probe_offline', 'probe_online', 'mesh', 'mesh_resolved', 'probe_uplink_failover', 'probe_uplink_restored'] },

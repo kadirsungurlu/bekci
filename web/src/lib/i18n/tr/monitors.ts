@@ -542,6 +542,10 @@ export default {
     invert: 'Tersine çevir',
     invertHelp: 'Kelime sayfada VARSA çalışmıyor say (ör. “Hata”, “Bakımdayız”).',
     caseSensitive: 'Büyük/küçük harfe duyarlı',
+    contentChange: 'Sayfa içeriği değişince bildir',
+    contentChangeHelp: 'Başarılı yanıtın gövdesi önceki kontrolden farklıysa bir kez bildirim gider; monitör durumu değişmez. Saat, oturum ya da reklam içeren dinamik sayfalarda aşağıdaki ifadeyle yalnız izlenecek kısmı seçin.',
+    contentRegex: 'İzlenecek kısım (düzenli ifade, isteğe bağlı)',
+    contentRegexHelp: 'Boşsa tüm gövde karşılaştırılır. Verilirse ilk eşleşme (grup varsa ilk grup) karşılaştırılır; eşleşme yoksa karşılaştırma yapılmaz. İfade değişince yeni taban alınır.',
     jsonHelp:
       'Yol örnekleri: {a}, {b}, {c}, {d} (dizi uzunluğu). Koşul sağlanmazsa monitör çalışmıyor sayılır.',
     connAuth: 'Bağlantı ve kimlik doğrulama',

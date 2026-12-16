@@ -198,6 +198,9 @@
   let keyword = $state('');
   let keywordInvert = $state(false);
   let keywordCase = $state(false);
+  // ÜRÜN-26: sayfa içeriği değişince bildir (gövde ya da ifadenin ilk grubu).
+  let contentChange = $state(false);
+  let contentRegex = $state('');
   let jsonPath = $state('');
   let jsonOp = $state('==');
   let jsonExpected = $state('');
@@ -380,6 +383,8 @@
         keyword = str(c, 'keyword');
         keywordInvert = bool(c, 'keyword_invert', false);
         keywordCase = bool(c, 'keyword_case', false);
+        contentChange = bool(c, 'content_change', false);
+        contentRegex = str(c, 'content_regex');
         jsonPath = str(c, 'json_path');
         jsonOp = str(c, 'json_op', '==') || '==';
         jsonExpected = str(c, 'json_expected');
@@ -746,6 +751,8 @@
           json_path: contentMode === 'json' ? jsonPath.trim() : '',
           json_op: contentMode === 'json' ? jsonOp : '',
           json_expected: contentMode === 'json' && jsonOp !== 'exists' ? jsonExpected : '',
+          content_change: contentChange,
+          content_regex: contentChange ? contentRegex.trim() : '',
           header_asserts: hdrAsserts
             .filter((a) => a.name.trim() || a.value.trim())
             .map((a) => ({ name: a.name.trim(), op: a.op, value: a.op === 'exists' ? '' : a.value })),
@@ -1824,6 +1831,17 @@
                       >data.status</code
                     >{:else if p.slot === 'c'}<code>items.0.name</code>{:else if p.slot === 'd'}<code>items.#</code>{:else}{p.text}{/if}{/each}
               </span>
+            {/if}
+            <label class="check">
+              <input type="checkbox" bind:checked={contentChange} />
+              <span>{t('monitors.form.contentChange')}<small>{t('monitors.form.contentChangeHelp')}</small></span>
+            </label>
+            {#if contentChange}
+              <div class="field">
+                <label for="cre">{t('monitors.form.contentRegex')}</label>
+                <input id="cre" class="input mono" autocapitalize="none" spellcheck="false" maxlength="500" bind:value={contentRegex} placeholder={'<h1>(.*?)</h1>'} />
+                <span class="help">{t('monitors.form.contentRegexHelp')}</span>
+              </div>
             {/if}
 
             <div class="divider"></div>

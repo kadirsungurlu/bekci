@@ -1039,6 +1039,7 @@ export type NotifyKind =
   | "location_up"
   | "slow"
   | "slow_resolved"
+  | "content_change"
   | "server_alert"
   | "server_resolved"
   | "probe_offline"

@@ -85,6 +85,15 @@ HTTP(S) monitöründe **Gelişmiş ayarlar → Yanıt başlıkları ve süre** b
 > [!NOTE]
 > Bu iki alan kontrol noktası ajanlarının da güncel sürümde olmasını ister; eski sürümdeki ajan yeni alanları yok sayar.
 
+#### Sayfa içeriği değişti {#icerik-degisti}
+
+HTTP(S) monitöründe **İçerik kontrolü** altındaki **Sayfa içeriği değişince bildir** açılırsa Bekci her başarılı yanıtın gövdesinin özetini (SHA-256) saklar; özet önceki kontrolden farklıysa monitörün kanallarına bir kez **Sayfa içeriği değişti** bildirimi gider. Bildirimde önceki ve yeni içeriğin kısa bir parçası yer alır. Monitör durumu ve çalışma oranı etkilenmez; kanal süzgecinde tür **Sayfa içeriği değişti** olarak seçilebilir.
+
+**İzlenecek kısım** alanına düzenli ifade yazarsanız tüm gövde yerine ilk eşleşme (ifadede grup varsa ilk grup) karşılaştırılır; ör. `<h1>(.*?)</h1>` yalnız başlığı izler. Eşleşme yoksa o kontrolde karşılaştırma yapılmaz. İlk kontrol ve ifade değişikliği yeni taban alır, bildirim göndermez; bakım sırasında taban güncellenir ama bildirim gitmez.
+
+> [!WARNING]
+> Saat, oturum belirteci, reklam ya da rastgele kimlik içeren dinamik sayfalarda tüm gövde her kontrolde değişir ve her seferinde bildirim gider. Bu sayfalarda yalnız izlemek istediğiniz kısmı ifadeyle seçin.
+
 #### HTTP (çok adımlı) {#http-adimli}
 
 Giriş yapıp belirteç alan, sonra bu belirteçle korumalı bir uca giden API akışlarını tek monitörde denetler. **Monitör tipi** olarak **HTTP (çok adımlı)** seçin ve en çok 10 adım ekleyin. Adımlar sırayla, aynı bağlantı ve çerezlerle çalışır; ilk başarısız adımda durulur. Her adımın kendi yöntemi, adresi, başlıkları, gövdesi ve **Doğrulama** bölümü (kabul edilen kodlar, aranacak metin, JSON sorgusu, yanıt başlığı koşulları, süre sınırı) vardır.
