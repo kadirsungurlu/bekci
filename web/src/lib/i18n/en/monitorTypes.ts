@@ -250,9 +250,9 @@ export default {
       secret: 'Shared secret',
       secretHelp: 'The secret set in the server\'s client (NAS) entry for this location\'s IP address.',
       expect: 'Response that counts as up',
-      expectAny: 'Any verified response (Accept or Reject)',
+      expectAny: 'Any verified response',
       expectAccept: 'Access-Accept only',
-      expectHelp: 'With Access-Accept only, the username and password must belong to a real test account.',
+      expectHelp: 'An Access-Reject also shows the server is up. With Access-Accept only, the username and password must belong to a real test account.',
       nasId: 'NAS identifier',
     },
     sip: {

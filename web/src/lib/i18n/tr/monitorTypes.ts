@@ -253,9 +253,9 @@ export default {
       secret: 'Paylaşılan sır',
       secretHelp: 'Sunucudaki istemci (NAS) kaydında bu kontrol noktasının IP adresi için tanımlı sır.',
       expect: 'Çalışıyor sayılan yanıt',
-      expectAny: 'Her doğrulanmış yanıt (Accept ya da Reject)',
+      expectAny: 'Her doğrulanmış yanıt',
       expectAccept: 'Yalnız Access-Accept',
-      expectHelp: 'Yalnız Access-Accept seçilirse kullanıcı adı ve parola gerçek bir deneme hesabının olmalıdır.',
+      expectHelp: 'Access-Reject de sunucunun ayakta olduğunu gösterir. Yalnız Access-Accept seçilirse kullanıcı adı ve parola gerçek bir deneme hesabının olmalıdır.',
       nasId: 'NAS kimliği',
     },
     sip: {
