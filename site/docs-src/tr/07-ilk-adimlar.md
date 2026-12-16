@@ -359,6 +359,8 @@ Sayfayı `durum.ornek.com` gibi ayrı bir alan adından yayınlamak için sayfan
 
 **Özel CSS:** Sayfa düzenleyicisinin **Görünüm** kartındaki **Özel CSS** alanıyla herkese açık sayfanın görünümünü değiştirebilirsiniz (renk, yazı tipi boyutu, boşluk). Sayfanın kök öğesi `.sv`'dir; kurallarınızı bunun altına yazın (ör. `.sv { --accent: #0a7f5a }`). En çok 20 KB; `@import`, dış adresli `url(https://…)` ve HTML kaydedilmez (yalnızca `data:` ve sayfanın kendi adresleri), sayfa güvenlik politikası da dış kaynağı zaten engeller. Düzenleyicideki önizleme CSS'i yalnızca sayfa alanına uygular. Alanı boşaltıp kaydederseniz özel CSS kaldırılır.
 
+**Ziyaretçi analitiği:** **Görünüm** kartındaki **Ziyaretçi analitiği** alanından Plausible, Umami ya da Google Analytics 4 seçip site alan adını, web sitesi kimliğini ya da `G-` ile başlayan ölçüm kimliğini girin. Plausible ve Umami'yi kendiniz barındırıyorsanız **Kendi sunucunuz** alanına kökünü yazın (ör. `https://istatistik.ornek.com`, yolsuz); boşsa sağlayıcının bulutu kullanılır. Betik yalnızca herkese açık sayfada (ve özel alan adında) yüklenir; sayfanın güvenlik politikası yalnızca o sayfa için ve yalnızca seçilen sağlayıcının adreslerine açılır. Yönetim paneli ve düzenleyici önizlemesi etkilenmez. Serbest betik eklenemez. Ziyaretçileri bilgilendirmek (çerez/gizlilik metni) sayfa sahibine düşer; Plausible ve Umami çerez kullanmaz.
+
 ### Etiket tabanlı kurallar {#etiket-kurallari}
 
 Yüzlerce monitörde "müşteri = X" olanlar aynı kanala gitsin, aynı durum sayfasında görünsün ve o müşterinin hesabına düşsün istiyorsanız monitörleri **etiketleyin** (Ayarlar → Etiketler; monitör formunda etiket ve isteğe bağlı değer) ve etiketi kural olarak kullanın. Üç yerde çalışır:

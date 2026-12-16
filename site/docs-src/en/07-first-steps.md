@@ -362,6 +362,8 @@ To publish the page on a separate domain such as `status.example.com`, use the p
 
 **Custom CSS:** use the **Custom CSS** field in the page editor's **Appearance** card to change how the public page looks (colors, font size, spacing). The page's root element is `.sv`; scope your rules under it (e.g. `.sv { --accent: #0a7f5a }`). Up to 20 KB; `@import`, `url(https://…)` pointing to outside addresses and HTML are rejected (only `data:` and the page's own addresses), and the page's security policy blocks outside resources anyway. The preview in the editor applies the CSS to the page area only. Clearing the field and saving removes the custom CSS.
 
+**Visitor analytics:** in the **Appearance** card, pick Plausible, Umami or Google Analytics 4 under **Visitor analytics** and enter the site domain, the website ID or the measurement ID starting with `G-`. If you self-host Plausible or Umami, put its root address in **Your own server** (e.g. `https://stats.example.com`, no path); empty uses the provider's cloud. The script loads only on the public page (and its custom domain); the page's security policy is opened only for that page and only to the chosen provider's addresses. The admin panel and the editor preview are not affected. Arbitrary scripts cannot be added. Informing visitors (cookie/privacy notice) is up to the page owner; Plausible and Umami do not use cookies.
+
 ### Tag-based rules {#tag-rules}
 
 With hundreds of monitors you want everything tagged "customer = X" to notify the same channel, appear on the same status page and show up in that customer's account. **Tag** the monitors (Settings → Tags; tag plus optional value in the monitor form) and use the tag as a rule. It works in three places:
