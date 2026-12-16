@@ -83,6 +83,9 @@ var auditTable = &table{src: auditEN}
 
 // auditEN işlem kaydı ayrıntılarının İngilizce karşılıkları (biçim: Error ile aynı).
 var auditEN = map[string]string{
+	// Süreli duraklatma (ÜRÜN-31).
+	"süre: %d dk":             "duration: %d min",
+	"süreli duraklatma bitti": "timed pause ended",
 	// Yedek (dışa/içe aktarma).
 	"%d monitör":                           "%d monitors",
 	"%d bildirim":                          "%d notifications",

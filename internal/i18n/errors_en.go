@@ -678,4 +678,5 @@ var errorsEN = map[string]string{
 	"Geçersiz düzenli ifade: %s":                                              "Invalid regular expression: %s",
 	"Geçersiz çekme kaynağı: %s (json, header, regex)":                        "Invalid extraction source: %s (json, header, regex)",
 	"Toplam en fazla %d değişken çekilebilir":                                 "At most %d variables can be extracted in total",
+	"Süre 0 ile %d dakika arasında olmalı":                                    "Duration must be between 0 and %d minutes",
 }

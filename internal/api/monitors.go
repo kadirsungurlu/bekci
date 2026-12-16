@@ -767,11 +767,24 @@ func (s *Server) pauseMonitor(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	forMin, ok := pauseForMin(w, r)
+	if !ok {
+		return
+	}
 	defer s.engine.JobsChanged() // durdurma yazıldıktan sonra: kontrol noktaları işi hemen bıraksın
 	s.engine.Remove(id)
 	if err := s.store.SetMonitorActive(r.Context(), id, false); err != nil {
 		s.dbError(w, err)
 		return
+	}
+	detail := ""
+	if forMin > 0 {
+		until := time.Now().Add(time.Duration(forMin) * time.Minute).Unix()
+		if err := s.store.SetMonitorPausedUntil(r.Context(), id, until); err != nil {
+			s.dbError(w, err)
+			return
+		}
+		detail = fmt.Sprintf("süre: %d dk", forMin)
 	}
 	// Durdurulan monitörün açık kesintisi kapanır; tekrar başlatıldığında
 	// geçen süre kesinti sayılmaz.
@@ -780,7 +793,7 @@ func (s *Server) pauseMonitor(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
-	s.audit(r, store.User{}, "monitor.pause", "monitor", id, "", "")
+	s.audit(r, store.User{}, "monitor.pause", "monitor", id, "", detail)
 	s.respondMonitor(w, r, id, http.StatusOK)
 }
 

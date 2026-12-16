@@ -941,7 +941,13 @@ paths:
       summary: Monitörü sil (editör+)
       responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { $ref: "#/components/responses/OK" } }
   /api/monitors/{id}/pause:
-    post: { tags: [monitors], summary: Durdur (editör+), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" } } }
+    post:
+      tags: [monitors]
+      summary: Durdur (editör+)
+      description: "Gövde isteğe bağlı: {for_min: N} N dakika sonra kendiliğinden başlar (en çok 43200 = 30 gün; yanıtta paused_until). Gövde yok ya da 0: süresiz."
+      parameters: [{ $ref: "#/components/parameters/id" }]
+      requestBody: { required: false, content: { application/json: { schema: { type: object, properties: { for_min: { type: integer, minimum: 0, maximum: 43200 } } } } } }
+      responses: { "200": { $ref: "#/components/responses/OK" }, "400": { $ref: "#/components/responses/Error" } }
   /api/monitors/{id}/resume:
     post: { tags: [monitors], summary: Başlat (editör+), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/monitors/try:

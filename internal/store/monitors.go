@@ -37,6 +37,9 @@ type Monitor struct {
 	// DependsOn üst monitör (migration 62; 0 = yok): üst monitör çalışmıyorken
 	// bu monitörün olayı açılır ama bildirimi gönderilmez (engine/depends.go).
 	DependsOn int64 `json:"depends_on,omitempty"`
+	// PausedUntil süreli duraklatmanın bitişi (migration 75, unix sn; 0 = süresiz
+	// ya da çalışıyor). Süre dolunca api/pause_until.go monitörü yeniden başlatır.
+	PausedUntil int64 `json:"paused_until,omitempty"`
 
 	// Yavaş yanıt uyarısı (migration 22): son SlowChecks kontrolün ortalama
 	// yanıt süresi SlowMs'yi aşarsa "yavaş" (degraded olayı + uyarı bildirimi);
@@ -75,7 +78,7 @@ const monitorCols = `id, name, type, description, active, interval_sec, retry_in
 	max_retries, timeout_sec, resend_every, upside_down, config, push_token, status,
 	last_check_at, last_change_at, last_ping_ms, last_message, cert_expires_at, cert_issuer,
 	created_at, updated_at, slow_ms, slow_checks, slow, slow_factor, slow_min_ms,
-	domain_expiry, domain_name, domain_expires_at, domain_registrar, domain_status, domain_checked_at, server_id, depends_on`
+	domain_expiry, domain_name, domain_expires_at, domain_registrar, domain_status, domain_checked_at, server_id, depends_on, paused_until`
 
 func init() {
 	// 22: yavaş yanıt uyarısı (monitör başına eşik ve pencere; varsayılan kapalı).
@@ -103,18 +106,19 @@ func scanMonitor(sc scanner) (Monitor, error) {
 		cfg                                          string
 		pushToken                                    sql.NullString
 		lastCheck, lastChange, lastPing, certExpires sql.NullInt64
-		domainExpires, serverID, dependsOn           sql.NullInt64
+		domainExpires, serverID, dependsOn, pausedU  sql.NullInt64
 	)
 	err := sc.Scan(&m.ID, &m.Name, &m.Type, &m.Description, &m.Active, &m.Interval,
 		&m.RetryInterval, &m.MaxRetries, &m.Timeout, &m.ResendEvery, &m.UpsideDown, &cfg,
 		&pushToken, &m.Status, &lastCheck, &lastChange, &lastPing, &m.LastMessage,
 		&certExpires, &m.CertIssuer, &m.CreatedAt, &m.UpdatedAt, &m.SlowMs, &m.SlowChecks, &m.Slow, &m.SlowFactor, &m.SlowMinMs,
-		&m.DomainExpiry, &m.DomainName, &domainExpires, &m.DomainRegistrar, &m.DomainStatus, &m.DomainCheckedAt, &serverID, &dependsOn)
+		&m.DomainExpiry, &m.DomainName, &domainExpires, &m.DomainRegistrar, &m.DomainStatus, &m.DomainCheckedAt, &serverID, &dependsOn, &pausedU)
 	if err != nil {
 		return m, err
 	}
 	m.ServerID = serverID.Int64
 	m.DependsOn = dependsOn.Int64
+	m.PausedUntil = pausedU.Int64
 	m.DomainExpiresAt = domainExpires.Int64
 	m.Config = json.RawMessage(cfg)
 	m.PushToken = pushToken.String
@@ -232,7 +236,7 @@ func (s *Store) SetMonitorActive(ctx context.Context, id int64, active bool) err
 	// bilgisi de silinir: son kontrol zamanı olmayan monitörde (ör. durdurulan)
 	// eski kontrolün sertifikası kalmasın; ilk kontrol yeniden yazar.
 	res, err := s.db.ExecContext(ctx,
-		"UPDATE monitors SET active = ?, status = ?, last_change_at = NULL, last_check_at = NULL, last_message = '', last_ping_ms = NULL, cert_expires_at = NULL, cert_issuer = '', updated_at = ? WHERE id = ?",
+		"UPDATE monitors SET active = ?, paused_until = NULL, status = ?, last_change_at = NULL, last_check_at = NULL, last_message = '', last_ping_ms = NULL, cert_expires_at = NULL, cert_issuer = '', updated_at = ? WHERE id = ?",
 		boolInt(active), StatusPending, time.Now().Unix(), id)
 	if err != nil {
 		return err
