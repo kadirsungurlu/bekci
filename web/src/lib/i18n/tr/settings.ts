@@ -84,6 +84,21 @@ export default {
       'Metrikler {url} adresindedir ve bir API anahtarı (izleyici yetkisi yeterli) gerektirir. Anahtarı {link} bölümünden oluşturun.',
     promLink: 'Hesabım › API anahtarları',
     promAlt: '{a} yerine {b} da kullanılabilir.',
+    pushKey: {
+      title: 'Push anahtarı (adla sinyal)',
+      intro:
+        'Cron işleri push sinyalini monitör adıyla gönderebilir; ?create=1 eklenirse monitör yoksa aynı adla oluşturulur (aralık 1 gün, tolerans 1 saat). Ad adreste küçük harf ve tireyle yazılır: "Gece Yedeği" -> gece-yedegi.',
+      none: 'Anahtar yok; adla sinyal kapalı.',
+      active: 'Anahtar tanımlı. Düz hali yalnız üretildiğinde bir kez gösterilir.',
+      create: 'Anahtar oluştur',
+      rotate: 'Yenile',
+      rotateMsg: 'Eski anahtarı kullanan tüm işler 404 almaya başlar. Devam edilsin mi?',
+      remove: 'Sil',
+      removeMsg: 'Adla push kapanır; belirteçli push adresleri çalışmaya devam eder.',
+      created: 'Push anahtarı oluşturuldu; şimdi kopyalayın.',
+      removed: 'Push anahtarı silindi',
+      keyPh: '<anahtar>',
+    },
     about: 'Hakkında',
   },
   /** Ayarlar › Giriş ve SSO (Login.svelte). */

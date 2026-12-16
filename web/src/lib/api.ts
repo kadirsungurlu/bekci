@@ -2417,6 +2417,9 @@ export const api = {
   regeneratePushToken: (id: number) =>
     post<MonitorView>(`/api/monitors/${id}/push-token`),
   /** Gelen uyarı belirteci: durum (düz belirteç dönmez) ve oluştur/yenile (yalnız bu yanıtta görünür). */
+  pushKey: () => get<{ set: boolean }>('/api/settings/push-key'),
+  rotatePushKey: () => post<{ set: boolean; key: string }>('/api/settings/push-key'),
+  deletePushKey: () => del<{ set: boolean }>('/api/settings/push-key'),
   incomingToken: (id: number) => get<IncomingTokenState>(`/api/monitors/${id}/incoming-token`),
   rotateIncomingToken: (id: number) => post<IncomingTokenState>(`/api/monitors/${id}/incoming-token`),
   incomingAlerts: (id: number) => get<IncomingAlert[]>(`/api/monitors/${id}/incoming-alerts`),

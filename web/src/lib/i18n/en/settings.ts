@@ -85,6 +85,21 @@ export default {
     promText: 'Metrics are available at {url} and require an API key (viewer access is enough). Create one under {link}.',
     promLink: 'My account › API keys',
     promAlt: 'Instead of {a}, you can also use {b}.',
+    pushKey: {
+      title: 'Push key (signal by name)',
+      intro:
+        'Cron jobs can send push signals by monitor name; with ?create=1 a missing monitor is created with that name (interval 1 day, grace 1 hour). In the URL the name is lowercase with dashes: "Nightly Backup" -> nightly-backup.',
+      none: 'No key; signals by name are off.',
+      active: 'A key is set. The plain key is shown only once, when generated.',
+      create: 'Create key',
+      rotate: 'Regenerate',
+      rotateMsg: 'Every job using the old key will start getting 404. Continue?',
+      remove: 'Delete',
+      removeMsg: 'Signals by name stop; token push URLs keep working.',
+      created: 'Push key created; copy it now.',
+      removed: 'Push key deleted',
+      keyPh: '<key>',
+    },
     about: 'About',
   },
   login: {

@@ -5,6 +5,7 @@
   import { toast } from '../../lib/ui.svelte';
   import { guardUnsaved, snapshot } from '../../lib/forms';
   import CopyButton from '../../components/CopyButton.svelte';
+  import PushKeyCard from '../../components/PushKeyCard.svelte';
   import { LOCALES, i18n, t, tParts, type Locale } from '../../lib/i18n';
 
   let loaded = $state(false);
@@ -331,6 +332,7 @@
         </p>
       </div>
     </div>
+    <PushKeyCard />
     <div class="card">
       <h2 class="card-title">{t('settings.general.about')}</h2>
       <dl>
