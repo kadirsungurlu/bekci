@@ -214,6 +214,7 @@ export default {
   },
   detail: {
     content: 'Sayfa içeriği',
+    contentDns: 'DNS kaydı',
     contentModeBody: 'Tüm gövde',
     contentModeRe: 'İfade eşleşmesi',
     contentChanged: 'Son değişiklik {when}',
@@ -443,6 +444,8 @@ export default {
     dnssecHelp: 'Sunucu yanıtı DNSSEC ile doğrulanmış (AD) olarak işaretlemezse çalışmıyor sayılır. Doğrulayan bir çözümleyici gerekir (ör. 1.1.1.1, 8.8.8.8).',
     dnsAllNS: 'Tüm yetkili sunuculara sor',
     dnsAllNSHelp: 'Alanın yetkili ad sunucularının (en çok 8) hepsine doğrudan sorulur; biri yanıt vermezse ya da yanıtlar farklıysa çalışmıyor sayılır.',
+    dnsChange: 'Kayıt değişince bildir',
+    dnsChangeHelp: 'Yanıttaki kayıt kümesi önceki kontrolden farklıysa (sıra önemsiz) eski ve yeni değerle bir kez bildirim gider; monitör durumu değişmez. Değişmemesi gereken kayıtlar için: MX, NS, SPF, alan adı A kaydı.',
     pushInfo:
       'Kaydettikten sonra bu monitöre özel bir {push} oluşturulur. Zamanlanmış işiniz her çalıştığında bu adrese istek gönderir; belirlediğiniz süre içinde istek gelmezse size haber veririz.',
     pushUrl: 'push adresi',

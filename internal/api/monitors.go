@@ -361,7 +361,7 @@ func (s *Server) getMonitor(w http.ResponseWriter, r *http.Request) {
 		"open_incident_id": incidentID,
 	}
 	// ÜRÜN-26b: içerik izleme açıksa son özet ve son değişiklik.
-	if m.Type == "http" && contentChangeOn(m.Config) {
+	if contentChangeOn(m.Type, m.Config) {
 		if c, err := s.store.MonitorContent(r.Context(), id); err == nil && c != nil {
 			out["content"] = map[string]any{
 				"mode": c.Mode, "excerpt": c.Excerpt, "prev_excerpt": c.PrevExcerpt,
@@ -944,10 +944,21 @@ func (s *Server) monitorIncidents(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, list)
 }
 
-// contentChangeOn http yapılandırmasında content_change açık mı (ÜRÜN-26b).
-func contentChangeOn(cfg json.RawMessage) bool {
+// contentChangeOn içerik/kayıt değişikliği izleme açık mı: http content_change
+// (ÜRÜN-26b) ya da dns change_alert (ÜRÜN-42).
+func contentChangeOn(typ string, cfg json.RawMessage) bool {
 	var c struct {
 		ContentChange bool `json:"content_change"`
+		ChangeAlert   bool `json:"change_alert"`
 	}
-	return json.Unmarshal(cfg, &c) == nil && c.ContentChange
+	if json.Unmarshal(cfg, &c) != nil {
+		return false
+	}
+	switch typ {
+	case "http":
+		return c.ContentChange
+	case "dns":
+		return c.ChangeAlert
+	}
+	return false
 }

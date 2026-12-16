@@ -214,6 +214,7 @@ export default {
   },
   detail: {
     content: 'Page content',
+    contentDns: 'DNS record',
     contentModeBody: 'Whole body',
     contentModeRe: 'Expression match',
     contentChanged: 'Last changed {when}',
@@ -443,6 +444,8 @@ export default {
     dnssecHelp: 'Down if the server does not mark the answer as DNSSEC-authenticated (AD). Requires a validating resolver (e.g. 1.1.1.1, 8.8.8.8).',
     dnsAllNS: 'Query all authoritative servers',
     dnsAllNSHelp: "Every authoritative name server of the domain (up to 8) is queried directly; down if one does not answer or the answers differ.",
+    dnsChange: 'Notify when the record changes',
+    dnsChangeHelp: 'Sends one notification with the old and new values when the answer set differs from the previous check (order ignored); the monitor status does not change. For records that should not change: MX, NS, SPF, apex A record.',
     pushInfo:
       'After saving, a unique {push} is created for this monitor. Your scheduled job sends a request to it every time it runs; if no request arrives within the interval you set, we’ll let you know.',
     pushUrl: 'push URL',

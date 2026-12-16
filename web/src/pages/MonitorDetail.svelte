@@ -548,10 +548,15 @@
     {@const c = detail.content}
     <div class="card block">
       <div class="loc-head">
-        <h2 class="card-title">{t('monitors.detail.content')}</h2>
-        <span class="muted small" title={c.mode.startsWith('re:') ? c.mode.slice(3) : undefined}
-          >{c.mode.startsWith('re:') ? t('monitors.detail.contentModeRe') : t('monitors.detail.contentModeBody')}</span
-        >
+        {#if c.mode.startsWith('dns:')}
+          <h2 class="card-title">{t('monitors.detail.contentDns')}</h2>
+          <span class="muted small">{c.mode.slice(4)}</span>
+        {:else}
+          <h2 class="card-title">{t('monitors.detail.content')}</h2>
+          <span class="muted small" title={c.mode.startsWith('re:') ? c.mode.slice(3) : undefined}
+            >{c.mode.startsWith('re:') ? t('monitors.detail.contentModeRe') : t('monitors.detail.contentModeBody')}</span
+          >
+        {/if}
       </div>
       <p class="text-2 small intro">
         {#if c.changed_at}

@@ -66,7 +66,7 @@ export default {
       cert: 'SSL certificate',
       domain: 'Domain expiry (last 7 days: critical)',
       slow: 'Slow response (started / back to normal)',
-      content: 'Page content changed',
+      content: 'Page content or DNS record changed',
       location: 'Partial reachability outage (started / ended)',
       server: 'Server alerts (started / ended)',
       probe: 'Check location (offline / online / line switch)',

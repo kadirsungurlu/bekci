@@ -2,6 +2,8 @@ package check
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"github.com/kadirsungurlu/bekci/internal/netguard"
@@ -26,6 +28,9 @@ type DNSConfig struct {
 	// AllNS: alanın yetkili ad sunucularının hepsine doğrudan sorulur;
 	// biri yanıt vermez ya da yanıt kümeleri farklıysa down (ÜRÜN-29).
 	AllNS bool `json:"all_ns,omitempty"`
+	// ChangeAlert: yanıt kümesi (sıralı değerler) önceki kontrolden farklıysa
+	// bir kez content_change bildirimi; durum etkilenmez (ÜRÜN-42).
+	ChangeAlert bool `json:"change_alert,omitempty"`
 }
 
 // dnsNSPort yetkili ad sunucularının portu (testte değişir).
@@ -167,7 +172,25 @@ func (dnsChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 	if ms < 1 {
 		ms = 1
 	}
-	return Result{Up: true, PingMs: ms, Message: joined}
+	res = Result{Up: true, PingMs: ms, Message: joined}
+	if c.ChangeAlert {
+		res.Content = dnsContentSum(c, values)
+	}
+	return res
+}
+
+// dnsContentSum yanıt kümesinin sıra bağımsız özeti (ÜRÜN-42). Kip kayıt tipi
+// ve ada bağlıdır: ikisinden biri değişince taban sessizce yenilenir.
+func dnsContentSum(c DNSConfig, values []string) *ContentSum {
+	vs := append([]string(nil), values...)
+	sort.Strings(vs)
+	set := []byte(strings.Join(vs, "\n"))
+	h := sha256.Sum256(set)
+	return &ContentSum{
+		Hash:    hex.EncodeToString(h[:]),
+		Excerpt: contentExcerpt([]byte(strings.Join(vs, ", "))),
+		Mode:    "dns:" + c.RecordType + " " + strings.ToLower(c.Host),
+	}
 }
 
 func answerValues(in *dns.Msg, qtype uint16) []string {

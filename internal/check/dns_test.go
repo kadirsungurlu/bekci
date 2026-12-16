@@ -6,6 +6,7 @@ import (
 	"net"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -105,5 +106,44 @@ func TestDNSSECAndAllNS(t *testing.T) {
 	r := run(DNSConfig{AllNS: true})
 	if r.Up || !strings.Contains(r.Message, "farklı") || !strings.Contains(r.Message, "ns2.example.test = 5.6.7.8") {
 		t.Fatalf("farklı yanıt, down beklenirdi: %+v", r)
+	}
+}
+
+// ÜRÜN-42: change_alert yanıt kümesinin sıra bağımsız özetini üretir.
+func TestDNSChangeAlert(t *testing.T) {
+	var mu sync.Mutex
+	vals := []string{"1.2.3.4", "5.6.7.8"}
+	set := func(v ...string) { mu.Lock(); vals = v; mu.Unlock() }
+	srv := dnsTestServer(t, "127.0.0.1:0", func(w dns.ResponseWriter, r *dns.Msg) {
+		mu.Lock()
+		defer mu.Unlock()
+		rrs := make([]string, 0, len(vals))
+		for _, v := range vals {
+			rrs = append(rrs, "www.example.test. 60 IN A "+v)
+		}
+		dnsAnswer(w, r, false, rrs...)
+	})
+	host, port, _ := net.SplitHostPort(srv)
+	p, _ := strconv.Atoi(port)
+	run := func(alert bool) Result {
+		cfg, _ := json.Marshal(DNSConfig{Host: "www.example.test", Server: host, Port: p, RecordType: "A", ChangeAlert: alert})
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		return dnsChecker{}.Check(ctx, cfg)
+	}
+	if r := run(false); !r.Up || r.Content != nil {
+		t.Fatalf("kapalıyken özet olmamalı: %+v", r)
+	}
+	a := run(true)
+	if !a.Up || a.Content == nil || a.Content.Mode != "dns:A www.example.test" || a.Content.Excerpt != "1.2.3.4, 5.6.7.8" {
+		t.Fatalf("özet: %+v", a.Content)
+	}
+	set("5.6.7.8", "1.2.3.4") // sıra değişimi değişiklik değildir
+	if b := run(true); b.Content.Hash != a.Content.Hash {
+		t.Fatalf("sıra değişince özet değişmemeli")
+	}
+	set("1.2.3.4", "9.9.9.9")
+	if c := run(true); c.Content.Hash == a.Content.Hash || c.Content.Excerpt != "1.2.3.4, 9.9.9.9" {
+		t.Fatalf("değer değişince özet değişmeli: %+v", c.Content)
 	}
 }

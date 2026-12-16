@@ -374,6 +374,9 @@ func (e Event) Title() string {
 		}
 		return i18n.TN(l, "notify.domain.expiring", e.DomainDays, e.MonitorName, e.Domain, e.DomainDays)
 	case KindContentChange:
+		if e.MonitorType == "dns" {
+			return i18n.T(l, "notify.content_change.dns_title", e.MonitorName)
+		}
 		return i18n.T(l, "notify.content_change.title", e.MonitorName)
 	case KindTest:
 		return i18n.T(l, "notify.test.title")

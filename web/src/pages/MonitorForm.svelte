@@ -227,6 +227,7 @@
   let dnsExpected = $state('');
   let dnsSec = $state(false);
   let dnsAllNS = $state(false);
+  let dnsChange = $state(false);
 
   // Grup
   let groupIds = $state<number[]>([]);
@@ -416,6 +417,7 @@
         dnsExpected = str(c, 'expected');
         dnsSec = c.dnssec === true;
         dnsAllNS = c.all_ns === true;
+        dnsChange = c.change_alert === true;
         break;
       case 'http_steps':
         stepsModel = stepsFromConfig(c);
@@ -779,6 +781,7 @@
           expected: dnsExpected.trim(),
           dnssec: dnsSec,
           all_ns: dnsAllNS,
+          change_alert: dnsChange,
         };
       case 'http_steps':
         return stepsToConfig(stepsModel);
@@ -1266,6 +1269,10 @@
         <label class="check">
           <input type="checkbox" bind:checked={dnsAllNS} />
           <span>{t('monitors.form.dnsAllNS')}<small>{t('monitors.form.dnsAllNSHelp')}</small></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" bind:checked={dnsChange} />
+          <span>{t('monitors.form.dnsChange')}<small>{t('monitors.form.dnsChangeHelp')}</small></span>
         </label>
       {:else if type === 'push'}
         {#if isEdit && pushUrl}
