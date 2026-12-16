@@ -241,6 +241,8 @@ var errorsEN = map[string]string{
 	"Kullanıcı adı ve NAS kimliği en çok 253 karakter olabilir":                         "Username and NAS identifier can be at most 253 characters",
 	"Parola en çok 128 karakter olabilir":                                               "Password can be at most 128 characters",
 	"Beklenen yanıt any ya da accept olmalı":                                            "Expected response must be any or accept",
+	"Protokol minecraft ya da a2s olmalı":                                               "Protocol must be minecraft or a2s",
+	"En az oyuncu 0-100000 arasında olmalı":                                             "Minimum players must be between 0 and 100000",
 	"IP adresi ya da alan adı gerekli":                                                  "IP address or domain name is required",
 	"Geçersiz IP adresi ya da alan adı: %s":                                             "Invalid IP address or domain name: %s",
 	"En çok %d liste girilebilir":                                                       "At most %d lists can be entered",
