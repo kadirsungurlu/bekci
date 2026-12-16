@@ -379,7 +379,7 @@
       <div class="field">
         <label for="allow-nets">{t('settings.general.allowNets')}</label>
         <textarea id="allow-nets" class="input mono" rows="3" bind:value={allowNets} placeholder="203.0.113.0/24&#10;198.51.100.7" spellcheck="false" data-testid="login-allow-nets"></textarea>
-        <span class="help">{t('settings.general.allowNetsHelp')}{#if clientIp} {t('settings.general.allowNetsYou', { ip: clientIp })}{/if}</span>
+        <span class="help">{t('settings.general.allowNetsHelp')}{#if clientIp}{' '}{t('settings.general.allowNetsYou', { ip: clientIp })}{/if}</span>
       </div>
       {#if stError}<div class="alert error" role="alert">{stError}</div>{/if}
       <div class="actions">
