@@ -1926,5 +1926,9 @@ paths:
       responses: { "200": { description: ok }, "503": { description: Veritabanına erişilemiyor } }
   /durum/{slug}/bakim.ics:
     get: { tags: [public], summary: Planlı bakım takvimi (sayfa adresi altındaki eş yol), security: [], parameters: [{ $ref: "#/components/parameters/slug" }], responses: { "200": { description: RFC 5545 } } }
+  /durum/{slug}/api/v2/summary.json:
+    get: { tags: [public], summary: "Atlassian Statuspage uyumlu özet (page, status, components = izleyiciler + başlıklı gruplar, açık incidents, scheduled_maintenances; yalnız yayında + şifresiz, CORS açık)", security: [], parameters: [{ $ref: "#/components/parameters/slug" }], responses: { "200": { description: Statuspage v2 summary JSON }, "404": { description: Bulunamadı } } }
+  /durum/{slug}/api/v2/status.json:
+    get: { tags: [public], summary: "Atlassian Statuspage uyumlu genel durum (page + status.indicator none|minor|major|maintenance)", security: [], parameters: [{ $ref: "#/components/parameters/slug" }], responses: { "200": { description: Statuspage v2 status JSON }, "404": { description: Bulunamadı } } }
   /durum/{slug}/feed.xml:
     get: { tags: [public], summary: RSS akışı (sayfa adresi altındaki eş yol), security: [], parameters: [{ $ref: "#/components/parameters/slug" }], responses: { "200": { description: RSS 2.0 } } }

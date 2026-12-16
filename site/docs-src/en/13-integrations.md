@@ -208,6 +208,17 @@ The feed contains the incidents within the page's incident window (last 14 days 
 > [!NOTE]
 > The feed of a password-protected page is only served to a browser that has entered the password; there is no token for RSS readers. That is why the RSS link is not shown on protected pages.
 
+## Statuspage-compatible JSON {#statuspage}
+
+Every published status page without a password can also be read in Atlassian Statuspage's public API format. Status aggregators, chat integrations and browser extensions that read Statuspage can follow a Bekci page without extra setup:
+
+```plaintext
+https://⟦bekci.example.com⟧/durum/⟦slug⟧/api/v2/summary.json
+https://⟦bekci.example.com⟧/durum/⟦slug⟧/api/v2/status.json
+```
+
+`summary.json` returns the page, the overall status (`none`, `minor`, `major`, `maintenance`), components, unresolved incidents and ongoing/upcoming maintenance; `status.json` is only the page and the overall status. Each monitor on the page is a component (with its display name); a titled group is a group component carrying the worst status of its members. Monitor status maps to `operational` (`degraded_performance` when slow), pending to `degraded_performance`, down to `major_outage`, in maintenance or paused to `under_maintenance`. A manual incident's severity becomes `impact`; monitor incidents count as `major`. IDs are derived from the position on the page; monitor targets and error details are never included. Responses are cached for 60 seconds and CORS is open.
+
 ## Status page webhook and Slack notifications {#page-webhook}
 
 In the status page editor, the **Webhook and Slack notifications** section adds addresses to the page (editor or admin). Outages and resolutions of the monitors shown on the page, manually opened incidents, maintenance and announcements are sent to these addresses at the same time as the email subscriber digest (60 second batching window, at most 6 requests per address per hour); email subscriptions do not need to be on, the page only has to be published.

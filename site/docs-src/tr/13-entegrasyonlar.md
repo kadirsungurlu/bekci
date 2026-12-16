@@ -208,6 +208,17 @@ Akışta sayfanın olay penceresindeki (varsayılan son 14 gün; düzenleyicide 
 > [!NOTE]
 > Şifre korumalı sayfaların akışı yalnızca şifreyi girmiş tarayıcıya verilir; RSS okuyucularının kullanabileceği bir token yoktur. Bu yüzden şifreli sayfada RSS bağlantısı gösterilmez.
 
+## Statuspage uyumlu JSON {#statuspage}
+
+Yayındaki ve şifresiz her durum sayfası, Atlassian Statuspage'in genel API biçiminde de okunabilir. Statuspage okuyan durum toplayıcıları, sohbet eklentileri ve tarayıcı uzantıları Bekci sayfasını ek ayar olmadan izler:
+
+```plaintext
+https://⟦bekci.ornek.com⟧/durum/⟦kisa-ad⟧/api/v2/summary.json
+https://⟦bekci.ornek.com⟧/durum/⟦kisa-ad⟧/api/v2/status.json
+```
+
+`summary.json` sayfayı, genel durumu (`none`, `minor`, `major`, `maintenance`), bileşenleri, çözülmemiş olayları ve süren/yaklaşan bakımları verir; `status.json` yalnızca sayfa ve genel durumdur. Sayfadaki her izleyici bir bileşendir (görünen adıyla), başlıklı grup ise üyelerinin en kötü durumunu taşıyan grup bileşenidir. İzleyici durumu `operational` (yavaşsa `degraded_performance`), bekleyen `degraded_performance`, kesinti `major_outage`, bakımda ya da duraklatılmış `under_maintenance` olur. Elle açılan olayın önemi `impact` alanına geçer, izleyici olayı `major` sayılır. Kimlikler sayfadaki sıradan türer, izleyici adresi ve hata ayrıntısı yanıta girmez. Yanıt 60 saniye önbelleklenir ve CORS açıktır.
+
 ## Durum sayfası webhook ve Slack bildirimi {#sayfa-webhook}
 
 Durum sayfası düzenleyicisindeki **Webhook ve Slack bildirimi** bölümünden sayfaya adres eklenir (editör ya da yönetici). Sayfada gösterilen monitörlerin kesinti ve çözümü, elle açılan olaylar, bakım ve duyurular e-posta abonelerine giden özetle aynı anda (60 saniyelik birleştirme penceresi, adres başına saatte en çok 6 istek) bu adreslere de gönderilir; e-posta aboneliğinin açık olması gerekmez, sayfanın yayında olması yeterlidir.
