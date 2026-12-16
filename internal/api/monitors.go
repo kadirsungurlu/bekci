@@ -364,6 +364,13 @@ func (s *Server) getMonitor(w http.ResponseWriter, r *http.Request) {
 		"monitor": views[0], "uptime": uptime, "avg_ping_24h": avg, "open_incident_since": incidentStart,
 		"open_incident_id": incidentID,
 	}
+	// ÜRÜN-48: SLA hedefi varsa hata bütçesi.
+	if v, err := s.monitorSLA(r, id); err != nil {
+		s.dbError(w, err)
+		return
+	} else if v != nil {
+		out["sla"] = v
+	}
 	// ÜRÜN-26b: içerik izleme açıksa son özet ve son değişiklik.
 	if contentChangeOn(m.Type, m.Config) {
 		if c, err := s.store.MonitorContent(r.Context(), id); err == nil && c != nil {
