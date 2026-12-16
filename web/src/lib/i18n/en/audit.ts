@@ -142,6 +142,11 @@ export default {
       snooze: 'Incident snoozed',
       unsnooze: 'Snooze ended',
     },
+    incident_template: {
+      create: 'Incident template added',
+      update: 'Incident template changed',
+      delete: 'Incident template deleted',
+    },
     maintenance: {
       create: 'Maintenance added',
       update: 'Maintenance updated',
@@ -199,6 +204,7 @@ export default {
     status_page: 'Status page',
     announcement: 'Announcement',
     incident: 'Incident',
+    incident_template: 'Incident template',
     maintenance: 'Maintenance',
     tag: 'Tag',
     probe: 'Check location',

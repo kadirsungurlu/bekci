@@ -140,6 +140,11 @@ export default {
       snooze: 'Olay susturuldu',
       unsnooze: 'Olay susturması kaldırıldı',
     },
+    incident_template: {
+      create: 'Olay şablonu eklendi',
+      update: 'Olay şablonu değiştirildi',
+      delete: 'Olay şablonu silindi',
+    },
     maintenance: {
       create: 'Bakım eklendi',
       update: 'Bakım güncellendi',
@@ -197,6 +202,7 @@ export default {
     status_page: 'Durum sayfası',
     announcement: 'Duyuru',
     incident: 'Olay',
+    incident_template: 'Olay şablonu',
     maintenance: 'Bakım',
     tag: 'Etiket',
     probe: 'Kontrol noktası',

@@ -15,6 +15,7 @@
   import { t } from '../lib/i18n';
   import Modal from './Modal.svelte';
   import MonitorPicker from './MonitorPicker.svelte';
+  import IncidentTemplateBar from './IncidentTemplateBar.svelte';
 
   let {
     open = $bindable(false),
@@ -89,6 +90,17 @@
         </select>
         <span class="help">{t('incidents.manual.pageHelp')}</span>
       </div>
+    {/if}
+    {#if !orig}
+      <IncidentTemplateBar
+        id="inc-tpl"
+        current={() => ({ title, state: phase, body })}
+        onpick={(tpl) => {
+          if (tpl.title) title = tpl.title;
+          phase = tpl.state;
+          body = tpl.body;
+        }}
+      />
     {/if}
     <div class="field">
       <label for="inc-title">{t('incidents.manual.title')}</label>

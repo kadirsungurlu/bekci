@@ -113,6 +113,20 @@ export default {
     saved: 'Postmortem saved',
     clearHint: 'Saving an empty text deletes the postmortem.',
   },
+  /** Incident update templates (IncidentTemplateBar). */
+  templates: {
+    label: 'Template',
+    pick: 'Fill from template…',
+    none: 'No templates yet',
+    saveAs: 'Save as template',
+    name: 'Template name',
+    namePlaceholder: 'e.g. Scheduled maintenance started',
+    saved: 'Template saved',
+    errEmpty: 'Write a title or description first.',
+    errName: 'Template name is required.',
+    deleteTitle: 'Delete template',
+    deleteMsg: 'The “{name}” template will be deleted. Updates already posted stay unchanged.',
+  },
   updates: {
     title: 'Updates',
     add: 'Post update',

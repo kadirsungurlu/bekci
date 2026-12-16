@@ -776,6 +776,19 @@ export interface IncidentUpdate {
   username?: string;
 }
 
+/** Olay güncellemesi şablonu (ÜRÜN-43). Başlık güncelleme formunda kullanılmaz. */
+export interface IncidentTemplateInput {
+  name: string;
+  title: string;
+  state: IncidentState;
+  body: string;
+}
+export interface IncidentTemplate extends IncidentTemplateInput {
+  id: number;
+  created_at: number;
+  updated_at: number;
+}
+
 export interface ManualIncidentInput {
   page_id: number;
   title: string;
@@ -2499,6 +2512,10 @@ export const api = {
     post<IncidentUpdate>(`/api/incidents/${id}/updates`, u),
   deleteIncidentUpdate: (id: number, uid: number) =>
     del<{ ok: boolean }>(`/api/incidents/${id}/updates/${uid}`),
+  // Olay güncellemesi şablonları (ÜRÜN-43, editör+).
+  incidentTemplates: () => get<IncidentTemplate[]>("/api/incident-templates"),
+  createIncidentTemplate: (t: IncidentTemplateInput) => post<IncidentTemplate>("/api/incident-templates", t),
+  deleteIncidentTemplate: (id: number) => del<{ ok: boolean }>(`/api/incident-templates/${id}`),
   // İç notlar (editör+) ve olay sonrası metni (ÜRÜN-9).
   incidentNotes: (id: number) => get<IncidentNote[]>(`/api/incidents/${id}/notes`),
   addIncidentNote: (id: number, body: string) => post<IncidentNote>(`/api/incidents/${id}/notes`, { body }),

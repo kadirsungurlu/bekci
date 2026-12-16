@@ -8,6 +8,7 @@
   import { fmtDateSec } from '../lib/format';
   import { t } from '../lib/i18n';
   import Icon from './Icon.svelte';
+  import IncidentTemplateBar from './IncidentTemplateBar.svelte';
 
   let {
     incidentId,
@@ -83,6 +84,15 @@
 
   {#if formOpen}
     <form class="stack form" onsubmit={add} novalidate>
+      <IncidentTemplateBar
+        id="up-tpl"
+        current={() => ({ title: '', state: phase, body })}
+        onpick={(tpl) => {
+          // Açık otomatik olaya "çözüldü" yazılamaz: aşama değişmez.
+          if (!(tpl.state === 'resolved' && !manual && ongoing)) phase = tpl.state;
+          body = tpl.body;
+        }}
+      />
       <div class="field">
         <span class="label" id="up-st">{t('incidents.manual.state')}</span>
         <div class="seg" role="radiogroup" aria-labelledby="up-st">

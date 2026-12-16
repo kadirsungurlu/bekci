@@ -113,6 +113,20 @@ export default {
     saved: 'Olay sonrası kaydedildi',
     clearHint: 'Metni boşaltıp kaydederseniz kayıt silinir.',
   },
+  /** Olay güncellemesi şablonları (IncidentTemplateBar). */
+  templates: {
+    label: 'Şablon',
+    pick: 'Şablondan doldur…',
+    none: 'Henüz şablon yok',
+    saveAs: 'Şablon olarak kaydet',
+    name: 'Şablon adı',
+    namePlaceholder: 'Ör. Planlı bakım başladı',
+    saved: 'Şablon kaydedildi',
+    errEmpty: 'Kaydetmek için önce başlık ya da açıklama yazın.',
+    errName: 'Şablon adı gerekli.',
+    deleteTitle: 'Şablonu sil',
+    deleteMsg: '“{name}” şablonu silinecek. Daha önce yazılan güncellemeler değişmez.',
+  },
   updates: {
     title: 'Güncellemeler',
     add: 'Güncelleme yaz',
