@@ -364,6 +364,25 @@ To publish the page on a separate domain such as `status.example.com`, use the p
 
 **Visitor analytics:** in the **Appearance** card, pick Plausible, Umami or Google Analytics 4 under **Visitor analytics** and enter the site domain, the website ID or the measurement ID starting with `G-`. If you self-host Plausible or Umami, put its root address in **Your own server** (e.g. `https://stats.example.com`, no path); empty uses the provider's cloud. The script loads only on the public page (and its custom domain); the page's security policy is opened only for that page and only to the chosen provider's addresses. The admin panel and the editor preview are not affected. Arbitrary scripts cannot be added. Informing visitors (cookie/privacy notice) is up to the page owner; Plausible and Umami do not use cookies.
 
+### Email subscriptions {#subscriptions}
+
+Visitors can use the **Subscribe** button on your page to get outages, resolutions, maintenance and announcements by email.
+
+**To turn it on:** first set up an SMTP email channel and select it under **Settings → Sign-in & SSO → System email** ([details](/en/docs/sign-in-and-sso/#forgot-password)); subscriber emails are sent through it. Then turn on **Allow subscribing to updates** in the page editor. Without a system email a warning appears under the switch and the page shows no button. The button only appears on a published page; on a password-protected page the visitor has to enter the password first.
+
+**Subscribing and confirmation:** the visitor enters an email address; if the page has several groups they can also pick only the groups they care about (none selected means the whole page). A confirmation link is sent to the address; it is valid for 24 hours and works once. Nothing is sent before confirmation; sign-ups not confirmed within 7 days are deleted automatically. At least 10 minutes pass between two confirmation emails to the same address. To prevent abuse, one IP address can send at most 5 subscribe requests per 15 minutes.
+
+**What is sent:** outages and recoveries of the page's monitors, manually opened incidents (opened and resolved), planned maintenance affecting the page, and announcements. Updates within a 60-second window are merged into one email (a short outage and its recovery land in the same email); a subscriber gets at most 6 emails per hour. Emails are written in the language the subscriber signed up in (Turkish or English).
+
+**Group selection:** a subscriber who picked groups only gets outages and recoveries of monitors in those groups. Maintenance, announcements and manual incidents go to every subscriber. If a selected group is later renamed or removed, the subscriber starts receiving notices for the whole page.
+
+**Preferences and unsubscribing:** every notice email has an **Unsubscribe** link at the bottom that ends the subscription immediately. If the page has groups to choose from, there is also a **Change which groups you get updates for** link; it opens the page's subscription panel where the subscriber changes the group selection. Emails carry the `List-Unsubscribe` and `List-Unsubscribe-Post` headers (one-click unsubscribe, RFC 8058), so the built-in "unsubscribe" button in Gmail and Outlook works directly. Links stay valid for 60 days after the email is sent; deleting a subscriber invalidates all of their old links.
+
+**Managing subscribers:** the **Subscribers** card in the page editor lists confirmed and pending addresses, the sign-up/confirmation date and the groups each subscriber picked. You can delete a subscriber there or export the list with **Download CSV** (editors and admins). Deleting the page also deletes its subscribers. For what goes into a backup, see [Updates and backups](/en/docs/updates-backups/).
+
+> [!NOTE]
+> Subscriber addresses are personal data. Informing visitors (privacy notice) is up to the page owner; Bekci always completes a subscription through a confirmation email (double opt-in) and there is no other way to add an address.
+
 ### Tag-based rules {#tag-rules}
 
 With hundreds of monitors you want everything tagged "customer = X" to notify the same channel, appear on the same status page and show up in that customer's account. **Tag** the monitors (Settings → Tags; tag plus optional value in the monitor form) and use the tag as a rule. It works in three places:

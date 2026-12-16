@@ -361,6 +361,25 @@ Sayfayı `durum.ornek.com` gibi ayrı bir alan adından yayınlamak için sayfan
 
 **Ziyaretçi analitiği:** **Görünüm** kartındaki **Ziyaretçi analitiği** alanından Plausible, Umami ya da Google Analytics 4 seçip site alan adını, web sitesi kimliğini ya da `G-` ile başlayan ölçüm kimliğini girin. Plausible ve Umami'yi kendiniz barındırıyorsanız **Kendi sunucunuz** alanına kökünü yazın (ör. `https://istatistik.ornek.com`, yolsuz); boşsa sağlayıcının bulutu kullanılır. Betik yalnızca herkese açık sayfada (ve özel alan adında) yüklenir; sayfanın güvenlik politikası yalnızca o sayfa için ve yalnızca seçilen sağlayıcının adreslerine açılır. Yönetim paneli ve düzenleyici önizlemesi etkilenmez. Serbest betik eklenemez. Ziyaretçileri bilgilendirmek (çerez/gizlilik metni) sayfa sahibine düşer; Plausible ve Umami çerez kullanmaz.
 
+### E-posta aboneliği {#abonelik}
+
+Ziyaretçiler sayfanızdaki **Abone ol** düğmesiyle kesinti, çözüm, bakım ve duyuruları e-postayla alabilir.
+
+**Açmak için:** önce bir SMTP e-posta kanalı kurup **Ayarlar → Giriş ve SSO → Sistem e-postası** altında seçin ([ayrıntı](/docs/giris-ve-sso/#sifremi-unuttum)); abone e-postaları bu kanalla gider. Sonra sayfa düzenleyicisinde **Güncellemelere abone olma** anahtarını açın. Sistem e-postası yoksa anahtarın altında uyarı görünür ve sayfada düğme çıkmaz. Düğme yalnızca yayındaki sayfada görünür; şifreli sayfada ziyaretçi önce şifreyi girmelidir.
+
+**Abone olma ve onay:** ziyaretçi e-posta adresini yazar; sayfada birden çok grup varsa yalnızca ilgilendiği grupları da seçebilir (hiçbiri seçilmezse tüm sayfa). Adrese onay bağlantısı gider; bağlantı 24 saat geçerlidir ve tek kullanımlıktır. Onaylanmadan hiçbir bildirim gönderilmez; 7 gün içinde onaylanmayan kayıtlar kendiliğinden silinir. Aynı adrese iki onay e-postası arasında en az 10 dakika beklenir. Kötüye kullanıma karşı bir IP adresi 15 dakikada en çok 5 abonelik isteği gönderebilir.
+
+**Ne gönderilir:** sayfadaki monitörlerin kesinti ve düzelmeleri, elle açılan olayların açılışı ve çözülmesi, sayfayı etkileyen planlı bakımlar ve duyurular. Güncellemeler 60 saniyelik pencerede tek e-postada birleşir (kısa süren kesinti ile düzelmesi aynı e-postaya düşer); bir aboneye saatte en çok 6 e-posta gider. E-posta, abonenin kayıt olduğu dilde (Türkçe ya da İngilizce) yazılır.
+
+**Grup seçimi:** grup seçen abone yalnızca o gruplardaki monitörlerin kesinti ve düzelmelerini alır. Bakımlar, duyurular ve elle açılan olaylar her aboneye gider. Seçilen grubun adı sonradan değiştirilir ya da grup silinirse abone tüm sayfanın bildirimini almaya başlar.
+
+**Tercihler ve çıkış:** her bildirim e-postasının altında **Abonelikten çık** bağlantısı vardır ve aboneliği hemen bitirir. Sayfada seçilebilir grup varsa yanında **Hangi grupların bildirimini alacağınızı değiştirin** bağlantısı da bulunur; sayfanın abonelik panelini açar ve abone grup seçimini buradan değiştirir. E-postalar `List-Unsubscribe` ve `List-Unsubscribe-Post` (tek tıkla çıkış, RFC 8058) başlıklarını taşır; Gmail ve Outlook'un kendi "abonelikten çık" düğmesi doğrudan çalışır. Bağlantılar e-postanın gönderilmesinden sonra 60 gün geçerlidir; abone silinirse eski bağlantıların hepsi geçersiz olur.
+
+**Aboneleri yönetme:** sayfa düzenleyicisindeki **Aboneler** kartı onaylı ve onay bekleyen adresleri, kayıt/onay tarihini ve abonenin seçtiği grupları gösterir. Buradan bir aboneyi silebilir ya da listeyi **CSV indir** ile dışa aktarabilirsiniz (editör ve yönetici). Sayfa silinince aboneleri de silinir. Yedekte ne taşındığı için [Güncelleme ve yedek](/docs/guncelleme-yedek/) sayfasına bakın.
+
+> [!NOTE]
+> Abone adresleri kişisel veridir. Ziyaretçiyi bilgilendirmek (aydınlatma metni) sayfa sahibine düşer; Bekci abone olmayı her zaman onay e-postasıyla tamamlar (çift onay), adres eklemenin başka yolu yoktur.
+
 ### Etiket tabanlı kurallar {#etiket-kurallari}
 
 Yüzlerce monitörde "müşteri = X" olanlar aynı kanala gitsin, aynı durum sayfasında görünsün ve o müşterinin hesabına düşsün istiyorsanız monitörleri **etiketleyin** (Ayarlar → Etiketler; monitör formunda etiket ve isteğe bağlı değer) ve etiketi kural olarak kullanın. Üç yerde çalışır:
