@@ -108,6 +108,16 @@
       phase = 'twofa';
       return;
     }
+    // "Yalnız panel kullanıcıları" durum sayfasından girişe gelindiyse (ÜRÜN-69)
+    // girişten sonra o sayfaya dönülür; yalnız /durum/ yolları kabul edilir.
+    const back = sessionStorage.getItem('bekci.sonra');
+    if (back) {
+      sessionStorage.removeItem('bekci.sonra');
+      if (/^\/durum\/[a-z0-9-]+$/i.test(back)) {
+        location.replace(back);
+        return;
+      }
+    }
     phase = 'app';
     live.start();
     // Giriş formundan gelindiyse konum adı henüz alınmadı (durum yanıtında yalnız oturumla gelir).

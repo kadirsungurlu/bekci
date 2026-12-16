@@ -1284,6 +1284,8 @@ export interface StatusPage {
   collapsible?: boolean;
   /** Monitör satırlarında son 24 sa yanıt süresi grafiği (eski sunucuda gelmez: kapalı). */
   show_latency?: boolean;
+  /** Yalnız oturumlu panel kullanıcıları görür (ÜRÜN-69; eski sunucuda gelmez: hayır). */
+  members_only?: boolean;
   /** Ziyaretçi analitiği (ÜRÜN-44; eski sunucuda gelmez: kapalı). */
   analytics?: PageAnalytics | null;
   /** Diğer dillerde başlık/açıklama/alt bilgi (ÜRÜN-49; eski sunucuda gelmez). */
@@ -1339,6 +1341,8 @@ export interface PageInput {
   custom_domain: string;
   show_targets: boolean;
   show_latency?: boolean;
+  /** Gönderilmezse değişmez (ÜRÜN-69). */
+  members_only?: boolean;
   /** Yok = değişmez; provider "" kapatır. */
   analytics?: PageAnalytics;
   /** Yok = değişmez; {} hepsini kaldırır (ÜRÜN-49). */
@@ -1618,6 +1622,10 @@ export interface PublicPage {
 /** Şifreli sayfanın 401 yanıtı. */
 export interface PublicLocked {
   password_required: true;
+  /** Şifreyle açılabilir (eski sunucuda gelmez: evet). */
+  has_password?: boolean;
+  /** Panel hesabıyla giriş yapan görür (ÜRÜN-69). */
+  members_only?: boolean;
   title: string;
   has_logo: boolean;
   logo_url: string | null;

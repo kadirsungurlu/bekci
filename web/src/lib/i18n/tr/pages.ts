@@ -163,6 +163,8 @@ export default {
     removePasswordNote: 'Kaydettiğinizde şifre kaldırılacak ve sayfa herkese açık olacak.',
     newPassword: 'Yeni şifre',
     emptyPublic: 'Boş bırakırsanız sayfa herkese açıktır',
+    membersOnly: 'Yalnız panel kullanıcıları',
+    membersOnlyHelp: 'Sayfayı yalnız panele giriş yapmış kullanıcılar görür; şifre de koyarsanız şifreyi bilen ziyaretçi de açabilir. Özel alan adında çalışmaz; gömme bileşen, rozet, takvim ve RSS kapanır.',
     passwordHelp: 'Boş bırakırsanız sayfa herkese açıktır. En az 4 karakter, en fazla 72 bayt.',
     keepPassword: 'Mevcut şifreyi koru',
     customDomain: 'Özel alan adı',

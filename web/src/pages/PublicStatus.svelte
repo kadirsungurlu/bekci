@@ -292,6 +292,12 @@
   let unlockError = $state('');
   let unlocking = $state(false);
 
+  // Yalnız panel kullanıcıları (ÜRÜN-69): girişten sonra bu sayfaya dönülür (App.svelte).
+  function signIn() {
+    sessionStorage.setItem('bekci.sonra', location.pathname);
+    location.href = '/';
+  }
+
   async function unlock(e: SubmitEvent) {
     e.preventDefault();
     unlockError = '';
@@ -355,16 +361,22 @@
       <form class="panel lock" onsubmit={unlock} novalidate>
         {#if logo}<img class="lock-logo" src={logo} alt={locked.title} />{/if}
         <h1>{locked.title}</h1>
-        <p class="lock-sub"><Icon name="lock" size={15} /> {t('pub.locked')}</p>
-        <div class="field">
-          <label for="pub-pw">{t('pub.password')}</label>
-          <input id="pub-pw" class="input" type="password" autocomplete="current-password" bind:value={password} />
-        </div>
-        {#if unlockError}<div class="alert error" role="alert">{unlockError}</div>{/if}
-        <button class="btn primary big" type="submit" disabled={unlocking}>
-          {#if unlocking}<span class="spinner"></span>{/if}
-          {t('pub.unlock')}
-        </button>
+        <p class="lock-sub"><Icon name="lock" size={15} /> {t(locked.members_only ? 'pub.membersOnly' : 'pub.locked')}</p>
+        {#if locked.members_only}
+          <button class="btn primary big" type="button" onclick={signIn} data-testid="pub-signin">{t('pub.signIn')}</button>
+          {#if locked.has_password}<p class="lock-or muted">{t('pub.orPassword')}</p>{/if}
+        {/if}
+        {#if locked.has_password !== false}
+          <div class="field">
+            <label for="pub-pw">{t('pub.password')}</label>
+            <input id="pub-pw" class="input" type="password" autocomplete="current-password" bind:value={password} />
+          </div>
+          {#if unlockError}<div class="alert error" role="alert">{unlockError}</div>{/if}
+          <button class="btn {locked.members_only ? '' : 'primary'} big" type="submit" disabled={unlocking}>
+            {#if unlocking}<span class="spinner"></span>{/if}
+            {t('pub.unlock')}
+          </button>
+        {/if}
       </form>
     </div>
   {:else if !page}
@@ -513,6 +525,11 @@
   .lock h1 {
     text-align: center;
     margin: 0;
+  }
+  .lock-or {
+    margin: 0;
+    text-align: center;
+    font-size: 0.85rem;
   }
   .lock-logo {
     max-height: 48px;

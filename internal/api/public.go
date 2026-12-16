@@ -413,7 +413,7 @@ func (s *Server) buildPublicPage(ctx context.Context, p store.StatusPage) ([]byt
 		}
 		view.Maintenance = mw
 	}
-	view.ShowIncidents, view.Collapsible, view.Lang, view.HasPassword = p.ShowIncidents, p.Collapsible, i18n.Or(p.Lang), p.HasPassword
+	view.ShowIncidents, view.Collapsible, view.Lang, view.HasPassword = p.ShowIncidents, p.Collapsible, i18n.Or(p.Lang), p.Private()
 	_, view.Subscribe = s.subscribable(ctx, p)
 	if !p.ShowIncidents {
 		return json.Marshal(view)
@@ -532,6 +532,31 @@ func (s *Server) unlockToken(ctx context.Context, p store.StatusPage, exp int64)
 	return e + "." + base64.RawURLEncoding.EncodeToString(mac.Sum(nil)), nil
 }
 
+// pageMember istekte geçerli bir panel oturumu var mı (ÜRÜN-69 "yalnız panel
+// kullanıcıları"). Yalnız tarayıcı oturum çerezi sayılır (API anahtarı değil);
+// giriş IP izin listesi, şifre değiştirme ve 2FA zorunluluğu da uygulanır.
+// Çerez panelin alan adına bağlı olduğundan özel alan adında çalışmaz.
+func (s *Server) pageMember(r *http.Request) bool {
+	u, _, ok := s.currentUser(r)
+	if !ok || u.MustChangePassword || s.need2FA(u) || !s.loginIPAllowed(r) {
+		return false
+	}
+	return true
+}
+
+// pageAccess ziyaretçi sayfayı görebilir mi: herkese açık sayfa, ya da
+// (yalnız panel kullanıcıları açıksa) oturumlu kullanıcı, ya da (şifreliyse)
+// sayfayı şifreyle açmış tarayıcı. İkisi birlikte açıksa biri yeter.
+func (s *Server) pageAccess(r *http.Request, p store.StatusPage) bool {
+	if !p.Private() {
+		return true
+	}
+	if p.MembersOnly && s.pageMember(r) {
+		return true
+	}
+	return p.HasPassword && s.unlocked(r, p)
+}
+
 func (s *Server) unlocked(r *http.Request, p store.StatusPage) bool {
 	now := s.now().Unix()
 	for _, c := range r.CookiesNamed(pageCookie) {
@@ -576,17 +601,22 @@ func (s *Server) publicPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	setResponseLang(w, e.page.Lang)
-	if e.page.HasPassword && !s.unlocked(r, e.page) {
+	if !s.pageAccess(r, e.page) {
+		msg := "Bu sayfa şifre korumalı"
+		if !e.page.HasPassword {
+			msg = "Bu sayfa yalnız panel kullanıcılarına açık"
+		}
 		writeJSON(w, http.StatusUnauthorized, map[string]any{
-			"error": "Bu sayfa şifre korumalı", "password_required": true,
-			"title": e.page.Title, "has_logo": e.page.HasLogo, "logo_url": logoURL(e.page),
+			"error": msg, "password_required": true, "has_password": e.page.HasPassword,
+			"members_only": e.page.MembersOnly,
+			"title":        e.page.Title, "has_logo": e.page.HasLogo, "logo_url": logoURL(e.page),
 			"lang": i18n.Or(e.page.Lang),
 		})
 		return
 	}
 	h := w.Header()
 	h.Set("Content-Type", "application/json; charset=utf-8")
-	if e.page.HasPassword {
+	if e.page.Private() {
 		h.Set("Cache-Control", "private, no-store")
 	} else {
 		h.Set("Cache-Control", "public, max-age=30")

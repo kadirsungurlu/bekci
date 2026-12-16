@@ -475,6 +475,7 @@ components:
         uptime_windows: { type: array, items: { type: string, enum: [24h, 7d, 30d, 90d] } }
         subscriptions: { type: boolean, description: "Ziyaretçiler e-postayla abone olabilir (sistem e-postası gerekir; yokken true -> 400)" }
         maint_remind_hours: { type: integer, minimum: 0, maximum: 168, description: "Abonelere (e-posta + webhook) planlı bakımdan kaç saat önce hatırlatılır (0 = yok, yeni sayfada 24); başladı/bitti iletisi her zaman gider (ÜRÜN-68)" }
+        members_only: { type: boolean, description: "Sayfayı yalnız oturumlu panel kullanıcıları görür; şifre de varsa şifreyi bilen de açar. Açıkken /api/public/pages/{slug} ziyaretçiye 401 (members_only, has_password) verir; widget, rozet, takvim, Statuspage JSON ve RSS kapalı; özel alan adında çalışmaz (ÜRÜN-69)" }
         published: { type: boolean }
         has_logo: { type: boolean }
         created_at: { type: integer, format: int64 }

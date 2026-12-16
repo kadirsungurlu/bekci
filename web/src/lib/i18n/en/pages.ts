@@ -165,6 +165,8 @@ export default {
     removePasswordNote: 'When you save, the password will be removed and the page will be public.',
     newPassword: 'New password',
     emptyPublic: 'Leave empty to make the page public',
+    membersOnly: 'Panel users only',
+    membersOnlyHelp: 'Only users signed in to the panel can see the page; if you also set a password, visitors who know it can open it too. Does not work on a custom domain; the embed widget, badge, calendar and RSS are turned off.',
     passwordHelp: 'Leave empty to make the page public. At least 4 characters, at most 72 bytes.',
     keepPassword: 'Keep current password',
     customDomain: 'Custom domain',

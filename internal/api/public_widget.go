@@ -51,7 +51,7 @@ func (s *Server) widgetPage(w http.ResponseWriter, r *http.Request) (*widgetStat
 		s.dbError(w, err)
 		return nil, false
 	}
-	if e == nil || e.page.HasPassword {
+	if e == nil || e.page.Private() {
 		http.Error(w, "Durum sayfası bulunamadı", http.StatusNotFound)
 		return nil, false
 	}

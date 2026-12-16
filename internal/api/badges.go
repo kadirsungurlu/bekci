@@ -106,7 +106,7 @@ func (s *Server) publicBadgeMonitors(r *http.Request) (map[int64]bool, error) {
 	}
 	m := map[int64]bool{}
 	for _, p := range pages {
-		if !p.Published || p.HasPassword {
+		if !p.Published || p.Private() {
 			continue
 		}
 		for _, mid := range p.MonitorIDs() {

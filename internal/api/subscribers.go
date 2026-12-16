@@ -205,7 +205,7 @@ func (s *Server) publicSubscribe(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "Durum sayfası bulunamadı")
 		return
 	}
-	if p.HasPassword && !s.unlocked(r, p) {
+	if !s.pageAccess(r, p) {
 		writeError(w, http.StatusUnauthorized, "Bu sayfa şifre korumalı")
 		return
 	}

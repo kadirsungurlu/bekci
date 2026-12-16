@@ -163,7 +163,7 @@ func (s *Server) publicStatuspage(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
-	if e == nil || e.page.HasPassword {
+	if e == nil || e.page.Private() {
 		http.Error(w, "Durum sayfası bulunamadı", http.StatusNotFound)
 		return
 	}

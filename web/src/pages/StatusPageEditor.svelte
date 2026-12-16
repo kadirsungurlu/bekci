@@ -80,6 +80,7 @@
   let customDomain = $state('');
   let showTargets = $state(false);
   let showLatency = $state(false);
+  let membersOnly = $state(false);
   let anProvider = $state<AnalyticsProvider | ''>('');
   let anSite = $state('');
   let anHost = $state('');
@@ -138,6 +139,7 @@
     customDomain = p.custom_domain;
     showTargets = p.show_targets;
     showLatency = p.show_latency ?? false;
+    membersOnly = p.members_only ?? false;
     anProvider = p.analytics?.provider ?? '';
     anSite = p.analytics?.site ?? '';
     anHost = p.analytics?.host ?? '';
@@ -191,6 +193,7 @@
     customDomain: customDomain.trim().toLowerCase(),
     showTargets,
     showLatency,
+    membersOnly,
     layout: [layout.style, layout.width, layout.show_uptime, layout.columns ?? 0, layout.blocks.map((b) => (b.visible ? b.id : `-${b.id}`))],
     collapsible,
     barRange,
@@ -486,6 +489,7 @@
       custom_domain: customDomain.trim().toLowerCase(),
       show_targets: showTargets,
       show_latency: showLatency,
+      members_only: membersOnly,
       translations: Object.fromEntries(
         otherLangs.map((l) => [l, { title: trans[l].title.trim(), description: trans[l].description.trim(), footer: trans[l].footer.trim() }]),
       ),
@@ -1174,6 +1178,14 @@
         </select>
         <span class="help">{t('pages.subs.maintRemindHelp')}</span>
       </div>
+
+      <label class="check">
+        <input type="checkbox" bind:checked={membersOnly} data-testid="members-only" />
+        <span>
+          {t('pages.editor.membersOnly')}
+          <small>{t('pages.editor.membersOnlyHelp')}</small>
+        </span>
+      </label>
 
       <div class="field">
         <span class="label" id="pw-l">{t('pages.editor.password')}</span>

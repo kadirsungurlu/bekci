@@ -38,7 +38,7 @@ func (s *Server) publicICS(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
-	if e == nil || e.page.HasPassword || !e.page.Layout.Visible(store.BlockMaintenance) {
+	if e == nil || e.page.Private() || !e.page.Layout.Visible(store.BlockMaintenance) {
 		http.Error(w, "Takvim bulunamadı", http.StatusNotFound)
 		return
 	}

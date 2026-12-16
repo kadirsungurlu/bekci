@@ -227,7 +227,7 @@ func (s *Server) publicEvents(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "Durum sayfası bulunamadı")
 		return
 	}
-	if e.page.HasPassword && !s.unlocked(r, e.page) {
+	if !s.pageAccess(r, e.page) {
 		writeError(w, http.StatusUnauthorized, "Bu sayfa şifre korumalı")
 		return
 	}
@@ -271,7 +271,7 @@ func (s *Server) publicEvents(w http.ResponseWriter, r *http.Request) {
 		case <-ping.C:
 			// Sayfa yayından kalktıysa veya şifrelendiyse akış kapanır.
 			cur, err := s.publicEntry(r.Context(), slug)
-			if err != nil || cur == nil || (cur.page.HasPassword && !s.unlocked(r, cur.page)) {
+			if err != nil || cur == nil || !s.pageAccess(r, cur.page) {
 				return
 			}
 			if !write(": ping\n\n") {

@@ -401,10 +401,11 @@ var errorsEN = map[string]string{
 	"Bitiş zamanı başlangıçtan sonra olmalı":                                                            "End time must be after the start time",
 	"Durum sayfası bulunamadı":                                                                          "Status page not found",
 	"Bu sayfa şifre korumalı":                                                                           "This page is password protected",
-	"Logo bulunamadı":                                                                                   "Logo not found",
-	"Geçersiz stil; flat, flat-square veya for-the-badge olmalı":                                        "Invalid style; must be flat, flat-square or for-the-badge",
-	"Geçersiz renk (%s): #rgb, #rrggbb veya bir renk adı olmalı":                                        "Invalid color (%s): must be #rgb, #rrggbb or a color name",
-	"Geçersiz süre; 24h, 7d, 30d veya 90d olmalı":                                                       "Invalid period; must be 24h, 7d, 30d or 90d",
+	"Bu sayfa yalnız panel kullanıcılarına açık":                                                        "This page is only open to panel users",
+	"Logo bulunamadı": "Logo not found",
+	"Geçersiz stil; flat, flat-square veya for-the-badge olmalı": "Invalid style; must be flat, flat-square or for-the-badge",
+	"Geçersiz renk (%s): #rgb, #rrggbb veya bir renk adı olmalı": "Invalid color (%s): must be #rgb, #rrggbb or a color name",
+	"Geçersiz süre; 24h, 7d, 30d veya 90d olmalı":                "Invalid period; must be 24h, 7d, 30d or 90d",
 
 	// ---------------------------------------------------------------------
 	// Bakım pencereleri

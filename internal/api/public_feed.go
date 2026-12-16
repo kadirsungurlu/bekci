@@ -107,7 +107,7 @@ func (s *Server) publicFeed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p := e.page
-	if p.HasPassword && !s.unlocked(r, p) {
+	if !s.pageAccess(r, p) {
 		http.Error(w, "Bu sayfa şifre korumalı; akış yalnızca sayfayı açan tarayıcıya verilir", http.StatusUnauthorized)
 		return
 	}
@@ -146,7 +146,7 @@ func (s *Server) publicFeed(w http.ResponseWriter, r *http.Request) {
 	}
 	h := w.Header()
 	h.Set("Content-Type", "application/rss+xml; charset=utf-8")
-	if p.HasPassword {
+	if p.Private() {
 		h.Set("Cache-Control", "private, no-store")
 	} else {
 		h.Set("Cache-Control", "public, max-age=60")

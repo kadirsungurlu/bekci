@@ -205,6 +205,8 @@ type pageInput struct {
 	MaintRemindHours *int `json:"maint_remind_hours"`
 	// ShowLatency: monitör satırlarında son 24 sa yanıt süresi grafiği.
 	ShowLatency *bool `json:"show_latency"`
+	// MembersOnly: sayfayı yalnız oturumlu panel kullanıcıları görsün (ÜRÜN-69); yok = değişmez.
+	MembersOnly *bool `json:"members_only"`
 	// CustomCSS: herkese açık sayfaya eklenecek CSS (en çok 20 KB; @import,
 	// dış url() ve HTML yasak); yok = değişmez, "" = kaldır.
 	CustomCSS *string `json:"custom_css"`
@@ -527,6 +529,9 @@ func (s *Server) normalizePage(ctx context.Context, in *pageInput, old *store.St
 	} else if old == nil {
 		p.MaintRemindHours = 24
 	}
+	if in.MembersOnly != nil {
+		p.MembersOnly = *in.MembersOnly
+	}
 	if in.Password != nil {
 		if *in.Password == "" {
 			p.PasswordHash = ""
@@ -805,6 +810,9 @@ func pageDetail(p store.StatusPage) string {
 	}
 	if p.HasPassword {
 		parts = append(parts, "şifreli")
+	}
+	if p.MembersOnly {
+		parts = append(parts, "yalnız panel kullanıcıları")
 	}
 	return strings.Join(parts, ", ")
 }
