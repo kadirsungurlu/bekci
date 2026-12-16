@@ -400,6 +400,10 @@ export default {
   subs: {
     toggle: 'Güncellemelere abone olma',
     toggleHelp: 'Ziyaretçiler sayfadaki "Abone ol" düğmesiyle kesinti, çözüm ve bakım bildirimlerini e-postayla alır.',
+    maintRemind: 'Bakım hatırlatması',
+    maintRemindOff: 'Hatırlatma yok',
+    maintRemindHours: '{n} saat önce',
+    maintRemindHelp: 'Planlı bakım başlamadan bu kadar önce abonelere hatırlatma gider; bakım başlayınca ve bitince de ileti gönderilir. Tekrarlı bakımda her tekrar için.',
     unavailable: 'Sistem e-postası yapılandırılmamış: Ayarlar > Giriş ve SSO',
     title: 'Aboneler',
     summary: '{count} onaylı · {pending} onay bekliyor',

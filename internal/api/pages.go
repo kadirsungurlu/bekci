@@ -201,6 +201,8 @@ type pageInput struct {
 	// Subscriptions: ziyaretçiler e-postayla abone olabilsin mi (sistem
 	// e-postası gerekir); yok = değişmez.
 	Subscriptions *bool `json:"subscriptions"`
+	// MaintRemindHours abonelere bakımdan kaç saat önce hatırlatılır (0 = yok; ÜRÜN-68).
+	MaintRemindHours *int `json:"maint_remind_hours"`
 	// ShowLatency: monitör satırlarında son 24 sa yanıt süresi grafiği.
 	ShowLatency *bool `json:"show_latency"`
 	// CustomCSS: herkese açık sayfaya eklenecek CSS (en çok 20 KB; @import,
@@ -516,6 +518,14 @@ func (s *Server) normalizePage(ctx context.Context, in *pageInput, old *store.St
 			}
 		}
 		p.Subscriptions = *in.Subscriptions
+	}
+	if in.MaintRemindHours != nil {
+		if *in.MaintRemindHours < 0 || *in.MaintRemindHours > store.MaxMaintRemindHours {
+			return p, badInput(fmt.Sprintf("Bakım hatırlatması 0 ile %d saat arasında olmalı", store.MaxMaintRemindHours))
+		}
+		p.MaintRemindHours = *in.MaintRemindHours
+	} else if old == nil {
+		p.MaintRemindHours = 24
 	}
 	if in.Password != nil {
 		if *in.Password == "" {

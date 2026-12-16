@@ -254,7 +254,7 @@ func containsID(ids []int64, id int64) bool {
 }
 
 // subEnds kind bir başlangıcı kapatıyor mu (dalgalanma eşleşmesi).
-func subEnds(kind string) bool { return kind == "up" || kind == "resolved" }
+func subEnds(kind string) bool { return kind == "up" || kind == "resolved" || kind == "maint_end" }
 
 // collapseFlaps aynı anahtarlı başlangıç + çözüm çiftlerini atar.
 func collapseFlaps(items []subItem) []subItem {
@@ -356,7 +356,7 @@ func subUpdateMail(p store.StatusPage, sub store.PageSubscriber, items []subItem
 		switch it.kind {
 		case "down", "incident":
 			anyDown = true
-		case "maintenance":
+		case "maintenance", "maint_remind", "maint_start":
 			anyMaint = true
 		}
 		if !subEnds(it.kind) {

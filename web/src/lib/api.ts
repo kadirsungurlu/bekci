@@ -1298,6 +1298,8 @@ export interface StatusPage {
   uptime_windows?: UptimeWindow[];
   /** Ziyaretçiler e-postayla güncellemelere abone olabilir mi (eski sunucuda gelmez: hayır). */
   subscriptions?: boolean;
+  /** Abonelere bakımdan kaç saat önce hatırlatılır (0 = yok; ÜRÜN-68). */
+  maint_remind_hours?: number;
   published: boolean;
   has_logo: boolean;
   created_at: number;
@@ -1356,6 +1358,7 @@ export interface PageInput {
   uptime_windows?: UptimeWindow[];
   /** E-posta aboneliği (gönderilmezse değişmez). */
   subscriptions?: boolean;
+  maint_remind_hours?: number;
 }
 
 /** Durum sayfası webhook / Slack abonesi (ÜRÜN-27). secret yalnız ekleme yanıtında. */

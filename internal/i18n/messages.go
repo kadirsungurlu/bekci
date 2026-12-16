@@ -44,6 +44,9 @@ var messages = map[string]Msg{
 	"mail.sub.kind.incident":     {"Olay: %s", "Incident: %s"},
 	"mail.sub.kind.resolved":     {"Çözüldü: %s", "Resolved: %s"},
 	"mail.sub.kind.maintenance":  {"Planlı bakım: %s", "Scheduled maintenance: %s"},
+	"mail.sub.kind.maint_remind": {"Yaklaşan planlı bakım: %s", "Upcoming scheduled maintenance: %s"},
+	"mail.sub.kind.maint_start":  {"Planlı bakım başladı: %s", "Scheduled maintenance started: %s"},
+	"mail.sub.kind.maint_end":    {"Planlı bakım tamamlandı: %s", "Scheduled maintenance completed: %s"},
 	"mail.sub.kind.announcement": {"Duyuru: %s", "Announcement: %s"},
 	// Şifre sıfırlama e-postası (%s: kullanıcı adı; %d: dakika)
 	"mail.reset.subject": {"Şifre sıfırlama bağlantınız", "Your password reset link"},

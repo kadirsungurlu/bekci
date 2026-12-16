@@ -68,10 +68,13 @@ type StatusPage struct {
 	// Translations sayfanın kendi dili dışındaki dillerde başlık/açıklama/alt
 	// bilgi (migration 80; ÜRÜN-49); anahtar dil kodu (tr | en).
 	Translations map[string]PageText `json:"translations"`
-	HasLogo      bool                `json:"has_logo"`
-	CreatedAt    int64               `json:"created_at"`
-	UpdatedAt    int64               `json:"updated_at"`
-	PasswordHash string              `json:"-"`
+	// MaintRemindHours abonelere bakım başlamadan kaç saat önce hatırlatılır
+	// (0 = yok, en çok MaxMaintRemindHours; migration 87, ÜRÜN-68).
+	MaintRemindHours int    `json:"maint_remind_hours"`
+	HasLogo          bool   `json:"has_logo"`
+	CreatedAt        int64  `json:"created_at"`
+	UpdatedAt        int64  `json:"updated_at"`
+	PasswordHash     string `json:"-"`
 }
 
 // MonitorIDs sayfadaki tüm monitörlerin kimlikleri.
@@ -87,7 +90,7 @@ func (p StatusPage) MonitorIDs() []int64 {
 
 const pageCols = `id, slug, title, description, footer, sections, custom_domain, password_hash,
 	show_targets, published, CASE WHEN logo IS NULL THEN 0 ELSE 1 END, created_at, updated_at, bar_range,
-	show_incidents, collapsible, lang, layout, incident_days, uptime_windows, subscriptions, custom_css, show_latency, analytics, translations`
+	show_incidents, collapsible, lang, layout, incident_days, uptime_windows, subscriptions, custom_css, show_latency, analytics, translations, maint_remind_hours`
 
 func scanPage(sc scanner) (StatusPage, error) {
 	var (
@@ -102,7 +105,7 @@ func scanPage(sc scanner) (StatusPage, error) {
 	)
 	err := sc.Scan(&p.ID, &p.Slug, &p.Title, &p.Description, &p.Footer, &sections, &domain, &pw,
 		&p.ShowTargets, &p.Published, &p.HasLogo, &p.CreatedAt, &p.UpdatedAt, &p.BarRange, &p.ShowIncidents, &p.Collapsible, &p.Lang, &layout,
-		&p.IncidentDays, &windows, &p.Subscriptions, &p.CustomCSS, &p.ShowLatency, &analytic, &trans)
+		&p.IncidentDays, &windows, &p.Subscriptions, &p.CustomCSS, &p.ShowLatency, &analytic, &trans, &p.MaintRemindHours)
 	if err != nil {
 		return p, err
 	}
@@ -196,12 +199,12 @@ func (s *Store) CreatePage(ctx context.Context, p *StatusPage) error {
 	return s.db.QueryRowContext(ctx, `
 		INSERT INTO status_pages (slug, title, description, footer, sections, custom_domain,
 			password_hash, show_targets, published, created_at, updated_at, bar_range, show_incidents, collapsible, lang, layout,
-			incident_days, uptime_windows, subscriptions, custom_css, show_latency, analytics, translations)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+			incident_days, uptime_windows, subscriptions, custom_css, show_latency, analytics, translations, maint_remind_hours)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
 		p.Slug, p.Title, p.Description, p.Footer, string(sections), nullStr(p.CustomDomain),
 		nullStr(p.PasswordHash), boolInt(p.ShowTargets), boolInt(p.Published), now, now, barRangeOr(p.BarRange),
 		boolInt(p.ShowIncidents), boolInt(p.Collapsible), pageLangOr(p.Lang), encodeLayout(p.Layout),
-		incidentDaysOr(p.IncidentDays), encodeWindows(p.UptimeWindows), boolInt(p.Subscriptions), p.CustomCSS, boolInt(p.ShowLatency), encodeAnalytics(p.Analytics), encodeTranslations(p.Translations)).Scan(&p.ID)
+		incidentDaysOr(p.IncidentDays), encodeWindows(p.UptimeWindows), boolInt(p.Subscriptions), p.CustomCSS, boolInt(p.ShowLatency), encodeAnalytics(p.Analytics), encodeTranslations(p.Translations), maintRemindOr(p.MaintRemindHours)).Scan(&p.ID)
 }
 
 // UpdatePage logo dışındaki alanları günceller (PasswordHash dahil; çağıran
@@ -214,12 +217,12 @@ func (s *Store) UpdatePage(ctx context.Context, p *StatusPage) error {
 		UPDATE status_pages SET slug = ?, title = ?, description = ?, footer = ?, sections = ?,
 			custom_domain = ?, password_hash = ?, show_targets = ?, published = ?, updated_at = ?,
 			bar_range = ?, show_incidents = ?, collapsible = ?, lang = ?, layout = ?, incident_days = ?, uptime_windows = ?,
-			subscriptions = ?, custom_css = ?, show_latency = ?, analytics = ?, translations = ?
+			subscriptions = ?, custom_css = ?, show_latency = ?, analytics = ?, translations = ?, maint_remind_hours = ?
 		WHERE id = ?`,
 		p.Slug, p.Title, p.Description, p.Footer, string(sections), nullStr(p.CustomDomain),
 		nullStr(p.PasswordHash), boolInt(p.ShowTargets), boolInt(p.Published), p.UpdatedAt,
 		barRangeOr(p.BarRange), boolInt(p.ShowIncidents), boolInt(p.Collapsible), pageLangOr(p.Lang), encodeLayout(p.Layout),
-		incidentDaysOr(p.IncidentDays), encodeWindows(p.UptimeWindows), boolInt(p.Subscriptions), p.CustomCSS, boolInt(p.ShowLatency), encodeAnalytics(p.Analytics), encodeTranslations(p.Translations), p.ID)
+		incidentDaysOr(p.IncidentDays), encodeWindows(p.UptimeWindows), boolInt(p.Subscriptions), p.CustomCSS, boolInt(p.ShowLatency), encodeAnalytics(p.Analytics), encodeTranslations(p.Translations), maintRemindOr(p.MaintRemindHours), p.ID)
 	if err != nil {
 		return err
 	}

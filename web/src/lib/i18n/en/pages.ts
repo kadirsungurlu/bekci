@@ -402,6 +402,10 @@ export default {
   subs: {
     toggle: 'Allow subscribing to updates',
     toggleHelp: 'Visitors use the "Subscribe" button on the page to get outage, resolution and maintenance notices by email.',
+    maintRemind: 'Maintenance reminder',
+    maintRemindOff: 'No reminder',
+    maintRemindHours: '{n} hours before',
+    maintRemindHelp: 'Subscribers get a reminder this long before scheduled maintenance starts, plus a notice when it starts and when it ends. For recurring maintenance, every occurrence.',
     unavailable: 'System email is not configured: Settings > Sign-in & SSO',
     title: 'Subscribers',
     summary: '{count} confirmed · {pending} pending',

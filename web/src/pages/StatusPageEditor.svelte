@@ -93,6 +93,7 @@
   let published = $state(true);
   // E-posta aboneliği; subsAvailable: sistem e-postası var mı (aboneler bölümü yükler).
   let subscriptions = $state(false);
+  let maintRemind = $state(24);
   let subsAvailable = $state(true);
   // Dizilim: yerleşim, genişlik, bölüm sırası/görünürlüğü. Olaylar bölümünün
   // görünürlüğü sunucuda show_incidents ile aynı alandır.
@@ -148,6 +149,7 @@
     pageLang = p.lang ?? 'tr';
     published = p.published;
     subscriptions = p.subscriptions ?? false;
+    maintRemind = p.maint_remind_hours ?? 24;
     pwMode = 'keep';
     password = '';
     // Etiketle gelen (auto) monitörler saklanmaz; canlı listeden yeniden hesaplanır.
@@ -197,6 +199,7 @@
     pageLang,
     published,
     subscriptions,
+    maintRemind,
     pwMode,
     password,
     sections: sections.map((s) => [
@@ -504,6 +507,7 @@
       lang: pageLang,
       published,
       subscriptions,
+      maint_remind_hours: maintRemind,
     };
     if (pwMode === 'set') body.password = password;
     else if (pwMode === 'remove') body.password = '';
@@ -1161,6 +1165,15 @@
         <PageSubscribers pageId={page.id} enabled={page.subscriptions ?? false} bind:available={subsAvailable} inline />
         <PageWebhooks pageId={page.id} />
       {/if}
+      <div class="field">
+        <label for="sp-maint-remind">{t('pages.subs.maintRemind')}</label>
+        <select id="sp-maint-remind" class="input" bind:value={maintRemind} data-testid="maint-remind">
+          {#each [0, 1, 6, 24, 48, 72, 168] as h (h)}
+            <option value={h}>{h === 0 ? t('pages.subs.maintRemindOff') : t('pages.subs.maintRemindHours', { n: h })}</option>
+          {/each}
+        </select>
+        <span class="help">{t('pages.subs.maintRemindHelp')}</span>
+      </div>
 
       <div class="field">
         <span class="label" id="pw-l">{t('pages.editor.password')}</span>
