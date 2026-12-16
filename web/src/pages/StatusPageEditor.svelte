@@ -1251,7 +1251,7 @@
           <h2 class="card-title" id="sp-embed-h">{t('pages.embed.title')}</h2>
           <p class="help">{t('pages.embed.help')}</p>
         </div>
-        {#if !page.published || page.has_password}
+        {#if !page.published || page.has_password || page.members_only}
           <p class="help warn">{t('pages.embed.unavailable')}</p>
         {:else}
           <img class="embed-prev" src={embedBadge} alt={t('pages.embed.previewAlt')} />
