@@ -54,6 +54,16 @@ func (s *Server) listAudit(w http.ResponseWriter, r *http.Request) {
 	f.Limit, _ = strconv.Atoi(q.Get("limit"))
 	f.From, _ = strconv.ParseInt(q.Get("from"), 10, 64)
 	f.To, _ = strconv.ParseInt(q.Get("to"), 10, 64)
+	if q.Get("format") == "csv" {
+		f.Before, f.Offset = 0, 0
+		list, err := s.allAudit(r.Context(), f)
+		if err != nil {
+			s.dbError(w, err)
+			return
+		}
+		s.writeAuditCSV(w, responseLang(w), list)
+		return
+	}
 	// Sayfa numaralı liste: offset + toplam (X-Total-Count). Sayfa boyu 1-100.
 	paged := q.Has("offset")
 	if paged {

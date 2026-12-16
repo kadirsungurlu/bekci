@@ -1829,8 +1829,9 @@ paths:
   /api/audit:
     get:
       tags: [settings]
-      summary: İşlem kaydı (yönetici)
+      summary: İşlem kaydı (yönetici; format=csv ile süzgece uyan en çok 50.000 kayıt CSV, sayfasız)
       parameters:
+        - { name: format, in: query, schema: { type: string, enum: [csv] } }
         - { name: user, in: query, schema: { type: string } }
         - { name: action, in: query, schema: { type: string }, description: "Tam kod (monitor.delete) ya da alan öneki (monitor.)" }
         - { name: from, in: query, schema: { type: integer } }

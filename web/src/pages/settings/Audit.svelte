@@ -52,6 +52,14 @@
     };
   }
 
+  // CSV: aynı süzgeçler, sayfasız (sunucuda en çok 50.000 satır).
+  const csvHref = $derived.by(() => {
+    const p = new URLSearchParams({ format: 'csv' });
+    const { offset: _o, limit: _l, ...rest } = query();
+    for (const [k, v] of Object.entries(rest)) if (v !== undefined && v !== '' && v !== 0) p.set(k, String(v));
+    return '/api/audit?' + p.toString();
+  });
+
   // İşlem kutusu: kayıtlarda geçen eylemler alanına göre gruplanır; her grubun
   // başında o alanın tüm eylemlerini seçen "Tümü" seçeneği vardır.
   const groups = $derived.by(() => {
@@ -168,6 +176,7 @@
       <button class="btn sm" class:active={showFilters || active} aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
         <Icon name="filter" size={14} /> {t('audit.filter.label')}{#if active}<span class="fdot" aria-hidden="true"></span>{/if}
       </button>
+      <a class="btn sm" href={csvHref} download title={t('audit.exportCsvTitle')}><Icon name="download" size={14} /> {t('audit.exportCsv')}</a>
       <button class="btn sm" onclick={refresh} disabled={loading}>{t('common.refresh')}</button>
     </div>
   </div>

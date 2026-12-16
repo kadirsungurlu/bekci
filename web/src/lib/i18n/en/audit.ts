@@ -5,6 +5,8 @@ export default {
   title: 'Audit log',
   loadFailed: "Couldn't load the audit log",
   empty: 'No entries yet.',
+  exportCsv: 'Download CSV',
+  exportCsvTitle: 'Downloads the entries matching the filters (up to 50,000) as a CSV file',
   filter: {
     label: 'Filters',
     search: 'Search',

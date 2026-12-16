@@ -3,6 +3,8 @@ export default {
   title: 'İşlem kaydı',
   loadFailed: 'İşlem kaydı yüklenemedi',
   empty: 'Henüz kayıt yok.',
+  exportCsv: 'CSV indir',
+  exportCsvTitle: 'Süzgece uyan kayıtları (en fazla 50.000) CSV dosyası olarak indirir',
   filter: {
     label: 'Süzgeçler',
     search: 'Ara',
