@@ -430,6 +430,7 @@ components:
         monitors: { type: array, items: { $ref: "#/components/schemas/PageMonitor" } }
         tag_id: { type: integer, format: int64, description: Etikete bağlı grup }
         tag_value: { type: string }
+        titles: { type: object, additionalProperties: { type: string }, description: "Grup adının diğer dillerdeki karşılığı (tr | en)" }
     StatusPage:
       type: object
       properties:

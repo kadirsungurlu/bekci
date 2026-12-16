@@ -386,7 +386,7 @@ Bekci's interface is available in English and Turkish. There are three separate 
 | Status page language | **Page language** in the status page editor | Visitors of that page (status texts, dates, durations) |
 | Notification language | **Settings → General → Notification language** | All notification messages sent to every channel |
 
-**Multilingual status page:** fill in the title, description and footer on the **Turkish texts** card in the editor (**English texts** if the page language is Turkish), and visitors whose browser uses that language see the page in it, with those texts; **Türkçe / English** links appear in the footer (`?lang=tr` also selects it). Fields you leave empty use the page's own text. Group and monitor names, announcements and incident updates are not translated.
+**Multilingual status page:** fill in the title, description and footer on the **Turkish texts** card in the editor (**English texts** if the page language is Turkish), and visitors whose browser uses that language see the page in it, with those texts; **Türkçe / English** links appear in the footer (`?lang=tr` also selects it). On the same card, under **Group names**, you can also give each group its name in that language. Fields you leave empty use the page's own text. These settings are carried in backups. Monitor names, announcements and incident updates are not translated.
 
 **Theme:** by default the panel follows your device's light/dark setting. **Settings → My account → Theme** pins the light or dark theme, and the sun/moon button in the sidebar (in the **More** menu on a phone) switches it instantly; the preference is stored with your account. Public status pages follow the visitor's device setting and are not affected by the panel theme.
 
