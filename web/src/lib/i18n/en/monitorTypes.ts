@@ -23,6 +23,11 @@ export default {
       desc: 'Verifies the mail server’s banner and EHLO flow',
       about: 'Connects to the mail server and verifies the banner and EHLO/STARTTLS flow.',
     },
+    ct: {
+      label: 'Certificate transparency',
+      desc: 'Tells you when a new TLS certificate is issued for your domain',
+      about: 'Reads the public certificate transparency (CT) logs through crt.sh. When a new certificate is issued for your domain (and optionally its subdomains) one notification is sent; if allowed issuers are listed, a valid certificate from any other issuer marks the monitor down. Only the domain name leaves the panel; if crt.sh is unreachable the check is skipped. The interval is at least 1 hour.',
+    },
     snds: {
       label: 'Microsoft SNDS',
       desc: 'Watches Outlook.com blocks and sending IP reputation',
@@ -198,6 +203,15 @@ export default {
       secTls: 'TLS (implicit)',
       banner: 'Expected banner text',
       bannerHelp: 'If set, the server’s greeting must contain this text.',
+    },
+    ct: {
+      domain: 'Domain',
+      domainHelp: 'Without http:// or a path, e.g. example.com.',
+      subs: 'Also watch subdomains',
+      change: 'Notify on a new certificate',
+      changeHelp: 'The first check only records a baseline; afterwards one notification is sent when the newest certificate changes. Status is not affected.',
+      issuers: 'Allowed issuers',
+      issuersHelp: 'One name per line (Let\'s Encrypt, DigiCert). Matching part of the issuer name is enough. Empty means issuers are not checked.',
     },
     snds: {
       key: 'Access key',

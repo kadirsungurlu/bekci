@@ -399,6 +399,15 @@ var checkEN = map[string]string{
 	"HOST_ROOT verilmemiş, diskler okunamıyor":                                                                               "HOST_ROOT is not set, disks cannot be read",
 	"cpu süreleri boş":      "cpu times are empty",
 	"Docker API yanıtı: %d": "Docker API response: %d",
+	// Sertifika şeffaflığı (CT)
+	"CT kaynağı okunamadı, denetim atlandı: %v":     "Could not read the CT source, check skipped: %v",
+	"Geçerli sertifika yok":                         "No valid certificates",
+	"%d geçerli sertifika; en yeni: %s":             "%d valid certificates; newest: %s",
+	"İzin verilmeyen sağlayıcıdan %d sertifika: %s": "%d certificates from a disallowed issuer: %s",
+	"crt.sh'ye bağlanılamadı: %v":                   "Could not connect to crt.sh: %v",
+	"crt.sh HTTP %d döndü":                          "crt.sh returned HTTP %d",
+	"crt.sh yanıtı okunamadı: %v":                   "Could not read crt.sh response: %v",
+	"crt.sh yanıtı JSON değil: %v":                  "crt.sh response is not JSON: %v",
 	// Microsoft SNDS
 	"SNDS engel: %s; kırmızı: %s; sarı: %s":                                     "SNDS block: %s; red: %s; yellow: %s",
 	"Engel yok; son günde trafik verisi yok":                                    "No block; no traffic data for the last day",

@@ -44,7 +44,7 @@ Click **Create account** and you're taken straight into the panel. This screen a
 > [!TIP] Domain expiry alert
 > For HTTP(S), DNS and TLS certificate monitors Bekci also watches the domain registration: it resolves the target's registrable name (e.g. `www.example.co.uk` → `example.co.uk`), queries it over RDAP once a day and shows the result in the **Domain** card on the detail page (days left, expiry date, registrar). When it reaches the thresholds in **Settings → General → Domain alert days** (default 30, 14, 7, 1) the attached channels are notified: 7 days or less is critical, more is a warning; once per threshold. Only the main server queries, and monitors sharing a domain are updated with a single lookup. For TLDs without RDAP (some country codes) the card says "RDAP lookup is not available" and nothing is sent; on a network error the previous information is kept and no false alert is produced. You can turn the alert off per monitor with the **Domain expiry alert** checkbox in the monitor form.
 
-> DNS monitors have three more options. **DNSSEC validation**: the query asks for DNSSEC and the monitor goes down if the server does not mark the answer as authenticated (AD). Validation is done by the DNS server, so pick a validating resolver (1.1.1.1, 8.8.8.8). **Query all authoritative servers**: every authoritative name server of the domain (up to 8) is queried directly; if one does not answer or the answers differ (e.g. an out-of-sync secondary), the monitor goes down and the message lists what each server returned. The name servers must be reachable on port 53. **Notify when the record changes**: if the answer set (order ignored) differs from the previous check, one notification goes out with the old and new values and the monitor status does not change. It catches unauthorized changes to records that should stay put, such as MX, NS, SPF or the apex A record; changing the name or record type silently takes the new value as the baseline. It is sent to channels with the "Page content or DNS record changed" event enabled.
+> DNS monitors have three more options. **DNSSEC validation**: the query asks for DNSSEC and the monitor goes down if the server does not mark the answer as authenticated (AD). Validation is done by the DNS server, so pick a validating resolver (1.1.1.1, 8.8.8.8). **Query all authoritative servers**: every authoritative name server of the domain (up to 8) is queried directly; if one does not answer or the answers differ (e.g. an out-of-sync secondary), the monitor goes down and the message lists what each server returned. The name servers must be reachable on port 53. **Notify when the record changes**: if the answer set (order ignored) differs from the previous check, one notification goes out with the old and new values and the monitor status does not change. It catches unauthorized changes to records that should stay put, such as MX, NS, SPF or the apex A record; changing the name or record type silently takes the new value as the baseline. It is sent to channels with the "Page content, DNS record or certificate changed" event enabled.
 
 > [!TIP] Slow response alert
 > To hear about a site that is up but slow, fill in **Advanced settings → Response-time threshold (ms)** (e.g. 2000). When the average response time of the last N successful checks (**Averaging window**, default 3) exceeds the threshold, the monitor gets a **Slow** badge, a “responding slowly” notification goes to its channels and an incident of type “Slow response” opens on the **Incidents** page; it closes with once the average drops below 90% of the threshold. The status stays “Up” and uptime is not affected; if the monitor goes down, the slow-response incident closes quietly and a normal outage incident opens.
@@ -53,11 +53,11 @@ Click **Create account** and you're taken straight into the panel. This screen a
 
 ### Monitor types {#monitor-types}
 
-The **Monitor type** picker offers 32 types in four groups:
+The **Monitor type** picker offers 33 types in four groups:
 
 | Group | Types | What for |
 |---|---|---|
-| Web | HTTP(S), HTTP (multi-step) | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
+| Web | HTTP(S), HTTP (multi-step), Certificate transparency | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
@@ -138,6 +138,15 @@ Watches whether your mail server's IP address is listed on DNS blacklists (DNSBL
 
 > [!WARNING]
 > Spamhaus does not answer queries from public resolvers such as 1.1.1.1 or 8.8.8.8; the result is then “could not be queried”, never a false clean. Leave **DNS resolver** empty (the server's own resolver) or enter your own. Because list operators block frequent queries, the check interval is at least 1 hour.
+
+#### Certificate transparency {#ct}
+
+Tells you when a new TLS certificate is issued for your domain. Every certificate is written to public certificate transparency (CT) logs before it is used; Bekci reads these logs through the crt.sh index. This way you notice certificates obtained outside your control (an old provider, a hijacked DNS account or another team). Enter `example.com` in **Domain**; with **Also watch subdomains** on, names such as `www.example.com` and `api.example.com` count too. Expired certificates are ignored.
+
+- **Notify on a new certificate**: the first check only records a baseline; afterwards one notification is sent when the newest certificate changes (name, issuer and date of the old and new certificate). The monitor status does not change. With auto-renewed certificates expect one notification per renewal. The notification goes out if the channel's "Page content, DNS record or certificate changed" event is enabled.
+- **Allowed issuers**: one name per line (`Let's Encrypt`, `DigiCert`); matching part of the issuer name is enough. When set, the monitor is down while a valid certificate from any other issuer exists, and the message lists those certificates.
+
+crt.sh is free and needs no key but is often slow; when it cannot be reached the monitor stays up, the message says "check skipped" and no comparison is made. Bekci only sends the domain name out. The check interval is at least 1 hour; a certificate written to the CT logs usually appears on crt.sh within minutes to a few hours.
 
 #### Microsoft SNDS {#snds}
 

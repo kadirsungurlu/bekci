@@ -41,7 +41,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 > [!TIP] Alan adı bitiş uyarısı
 > HTTP(S), DNS ve TLS sertifikası monitörlerinde Bekci alan adı kaydının bitişini de izler: hedefin kayıt adını (ör. `www.ornek.com.tr` → `ornek.com.tr`) günde bir kez RDAP ile sorgular ve sonucu ayrıntı sayfasındaki **Alan adı** kartında gösterir (kalan gün, bitiş, kayıt operatörü). **Ayarlar → Genel → Alan adı uyarı günleri** eşiklerine (varsayılan 30, 14, 7, 1) girince bağlı kanallara bildirim gider: 7 gün ve altı kritik, üstü uyarı; her eşik için bir kez. Sorgu yalnızca ana sunucudan yapılır, aynı alan adını paylaşan monitörler tek sorguyla güncellenir. RDAP sunmayan uzantılarda (bazı ülke kodları) kart “RDAP sorgusu yapılamıyor” der ve bildirim gitmez; ağ hatasında eski bilgi korunur, yanlış uyarı üretilmez. Uyarıyı monitör formundaki **Alan adı bitiş uyarısı** kutusuyla monitör başına kapatabilirsiniz.
 
-> DNS monitöründe üç seçenek daha var. **DNSSEC doğrulaması**: sorgu DNSSEC istenerek gider; sunucu yanıtı doğrulanmış (AD) olarak işaretlemezse monitör çalışmıyor olur. Doğrulamayı DNS sunucusu yapar, bu yüzden doğrulayan bir çözümleyici seçin (1.1.1.1, 8.8.8.8). **Tüm yetkili sunuculara sor**: alanın yetkili ad sunucularının (en çok 8) hepsine doğrudan sorulur; biri yanıt vermezse ya da yanıtlar farklıysa (ör. eşitlenmemiş ikincil sunucu) monitör çalışmıyor olur ve ileti hangi sunucunun ne döndüğünü yazar. Ad sunucularına 53. porttan ulaşılabilmelidir. **Kayıt değişince bildir**: yanıttaki kayıt kümesi (sıra önemsiz) önceki kontrolden farklıysa eski ve yeni değerle bir kez bildirim gider, monitör durumu değişmez. MX, NS, SPF ya da alan adının A kaydı gibi değişmemesi gereken kayıtlarda yetkisiz değişikliği yakalar; ad ya da kayıt tipi değiştirilince yeni değer sessizce taban olur. Bildirim, kanalın "Sayfa içeriği ya da DNS kaydı değişti" olayı açıksa gider.
+> DNS monitöründe üç seçenek daha var. **DNSSEC doğrulaması**: sorgu DNSSEC istenerek gider; sunucu yanıtı doğrulanmış (AD) olarak işaretlemezse monitör çalışmıyor olur. Doğrulamayı DNS sunucusu yapar, bu yüzden doğrulayan bir çözümleyici seçin (1.1.1.1, 8.8.8.8). **Tüm yetkili sunuculara sor**: alanın yetkili ad sunucularının (en çok 8) hepsine doğrudan sorulur; biri yanıt vermezse ya da yanıtlar farklıysa (ör. eşitlenmemiş ikincil sunucu) monitör çalışmıyor olur ve ileti hangi sunucunun ne döndüğünü yazar. Ad sunucularına 53. porttan ulaşılabilmelidir. **Kayıt değişince bildir**: yanıttaki kayıt kümesi (sıra önemsiz) önceki kontrolden farklıysa eski ve yeni değerle bir kez bildirim gider, monitör durumu değişmez. MX, NS, SPF ya da alan adının A kaydı gibi değişmemesi gereken kayıtlarda yetkisiz değişikliği yakalar; ad ya da kayıt tipi değiştirilince yeni değer sessizce taban olur. Bildirim, kanalın "Sayfa içeriği, DNS kaydı ya da sertifika değişti" olayı açıksa gider.
 
 > [!TIP] Yavaş yanıt uyarısı
 > Site açık ama yavaşsa haberiniz olsun diye **Gelişmiş ayarlar → Yanıt süresi eşiği (ms)** alanını doldurun (ör. 2000). Son N başarılı kontrolün (**Ortalama penceresi**, varsayılan 3) ortalama yanıt süresi eşiği aşınca monitöre **Yavaş** rozeti gelir, bağlı kanallara “yavaş yanıt veriyor” bildirimi gider ve **Olaylar** sayfasında “Yavaş yanıt” türünde bir olay açılır; ortalama eşiğin %90 altına inince ile kapanır. Durum “Çalışıyor” kalır, uptime etkilenmez; monitör çalışmaz olursa yavaş yanıt olayı sessizce kapanıp normal kesinti olayı açılır.
@@ -50,11 +50,11 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 
 ### Monitör tipleri {#monitor-tipleri}
 
-**Monitör tipi** seçicisinde 32 tip dört grupta toplanır:
+**Monitör tipi** seçicisinde 33 tip dört grupta toplanır:
 
 | Grup | Tipler | Ne için |
 |---|---|---|
-| Web | HTTP(S), HTTP (çok adımlı) | Web siteleri ve API'ler; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
+| Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı | Web siteleri ve API'ler; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
@@ -135,6 +135,15 @@ Posta sunucunuzun IP adresinin DNS kara listelerine (DNSBL) girip girmediğini i
 
 > [!WARNING]
 > Spamhaus, 1.1.1.1 ya da 8.8.8.8 gibi açık çözücülerden gelen sorguları yanıtlamaz; bu durumda sonuç “sorgulanamadı” olur, yanlışlıkla temiz sayılmaz. **DNS çözücü** alanını boş bırakın (sunucunun kendi çözücüsü) ya da kendi çözücünüzü yazın. Liste işletmecileri sık sorguyu engellediği için kontrol aralığı en az 1 saattir.
+
+#### Sertifika şeffaflığı {#ct}
+
+Alan adınıza yeni bir TLS sertifikası verildiğinde haber verir. Her sertifika yayınlanmadan önce herkese açık sertifika şeffaflığı (CT) günlüklerine yazılır; Bekci bu günlükleri crt.sh dizini üzerinden okur. Böylece sizin dışınızda (eski bir sağlayıcı, ele geçirilmiş bir DNS hesabı ya da başka bir ekip) alınan sertifikaları fark edersiniz. **Alan adı** alanına `ornek.com` yazın; **Alt alan adlarını da izle** açıkken `www.ornek.com`, `api.ornek.com` gibi adlar da sayılır. Süresi dolmuş sertifikalar dikkate alınmaz.
+
+- **Yeni sertifika çıkınca bildir**: ilk kontrol yalnız tabanı kaydeder; sonra en yeni sertifika değişince bir kez bildirim gider (eski ve yeni sertifikanın adı, sağlayıcısı ve tarihi), monitör durumu değişmez. Otomatik yenilenen sertifikalarda her yenilemede bir bildirim beklenir. Bildirim, kanalın "Sayfa içeriği, DNS kaydı ya da sertifika değişti" olayı açıksa gider.
+- **İzin verilen sağlayıcılar**: satır başına bir ad (`Let's Encrypt`, `DigiCert`); sağlayıcı adında geçmesi yeter. Doluysa listede olmayan bir sağlayıcının geçerli sertifikası bulunduğu sürece monitör çalışmıyor olur ve ileti o sertifikaları sayar.
+
+crt.sh ücretsiz ve anahtarsızdır ama sık sık yavaşlar; ulaşılamadığında monitör çalışıyor kalır, iletide "denetim atlandı" notu görünür ve karşılaştırma yapılmaz. Bekci dışarıya yalnız alan adını gönderir. Kontrol aralığı en az 1 saattir; CT günlüklerine yazılan sertifika crt.sh'de genelde birkaç dakika ile birkaç saat içinde görünür.
 
 #### Microsoft SNDS {#snds}
 

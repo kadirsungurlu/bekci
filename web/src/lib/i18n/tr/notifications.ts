@@ -66,7 +66,7 @@ export default {
       cert: 'SSL sertifikası',
       domain: 'Alan adı bitişi (son 7 gün: kritik)',
       slow: 'Yavaş yanıt (başladı / normale döndü)',
-      content: 'Sayfa içeriği ya da DNS kaydı değişti',
+      content: 'Sayfa içeriği, DNS kaydı ya da sertifika değişti',
       location: 'Kısmi erişim kesintisi (başladı / bitti)',
       server: 'Sunucu uyarıları (başladı / bitti)',
       probe: 'Kontrol noktası (çevrimdışı / çevrimiçi / hat geçişi)',

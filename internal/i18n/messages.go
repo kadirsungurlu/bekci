@@ -103,6 +103,7 @@ var messages = map[string]Msg{
 	"notify.field.content_new":        {"Yeni içerik", "New content"},
 	"notify.content_change.title":     {"%s: sayfa içeriği değişti", "%s: page content changed"},
 	"notify.content_change.dns_title": {"%s: DNS kaydı değişti", "%s: DNS record changed"},
+	"notify.content_change.ct_title":  {"%s: yeni sertifika verildi", "%s: new certificate issued"},
 	"notify.field.last_avg":           {"Son ortalama", "Last average"},
 	"notify.field.info":               {"Ayrıntı", "Info"},
 	"notify.field.time":               {"Zaman", "Time"},

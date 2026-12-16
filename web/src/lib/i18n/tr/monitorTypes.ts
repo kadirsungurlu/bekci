@@ -22,6 +22,11 @@ export default {
       desc: 'Posta sunucusunun banner ve EHLO akışını doğrular',
       about: 'Posta sunucusuna bağlanır, banner ve EHLO/STARTTLS akışını doğrular.',
     },
+    ct: {
+      label: 'Sertifika şeffaflığı',
+      desc: 'Alan adınıza yeni bir TLS sertifikası verilince haber verir',
+      about: 'Herkese açık sertifika şeffaflığı (CT) günlüklerini crt.sh üzerinden okur. Alan adınıza (isterseniz alt alan adlarına) yeni bir sertifika verildiğinde bir kez bildirim gönderir; izin verilen sağlayıcılar yazılırsa başka bir sağlayıcının geçerli sertifikası varken çalışmıyor sayılır. Dışarıya yalnız alan adı gönderilir; crt.sh ulaşılamazsa denetim atlanır. Aralık en az 1 saattir.',
+    },
     snds: {
       label: 'Microsoft SNDS',
       desc: 'Outlook.com engelini ve gönderen IP itibarını izler',
@@ -201,6 +206,15 @@ export default {
       secTls: 'TLS (doğrudan)',
       banner: 'Beklenen banner metni',
       bannerHelp: 'Doluysa sunucunun karşılama mesajı bu metni içermeli.',
+    },
+    ct: {
+      domain: 'Alan adı',
+      domainHelp: 'http:// ve yol olmadan, ör. ornek.com.',
+      subs: 'Alt alan adlarını da izle',
+      change: 'Yeni sertifika çıkınca bildir',
+      changeHelp: 'İlk kontrol yalnız tabanı kaydeder; sonra en yeni sertifika değişince bir kez bildirim gider, durum etkilenmez.',
+      issuers: 'İzin verilen sağlayıcılar',
+      issuersHelp: 'Satır başına bir ad (Let\'s Encrypt, DigiCert). Sağlayıcı adında geçmesi yeter. Boşsa sağlayıcıya bakılmaz.',
     },
     snds: {
       key: 'Erişim anahtarı',

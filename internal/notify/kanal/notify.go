@@ -385,6 +385,9 @@ func (e Event) Title() string {
 		if e.MonitorType == "dns" {
 			return i18n.T(l, "notify.content_change.dns_title", e.MonitorName)
 		}
+		if e.MonitorType == "ct" {
+			return i18n.T(l, "notify.content_change.ct_title", e.MonitorName)
+		}
 		return i18n.T(l, "notify.content_change.title", e.MonitorName)
 	case KindTest:
 		return i18n.T(l, "notify.test.title")

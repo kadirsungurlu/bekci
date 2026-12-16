@@ -473,6 +473,9 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		if in.Type == "snds" {
 			in.Interval = check.SNDSMinInterval
 		}
+		if in.Type == "ct" {
+			in.Interval = check.CTMinInterval
+		}
 		if in.Type == typeHTTPSteps {
 			in.Interval = stepsMinInterval
 		}
@@ -501,6 +504,8 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		return store.Monitor{}, errors.New("RBL izleyicisinde kontrol aralığı en az 1 saat olmalı")
 	case in.Type == "snds" && (in.Interval < check.SNDSMinInterval || in.RetryInterval < check.SNDSMinInterval):
 		return store.Monitor{}, errors.New("SNDS izleyicisinde kontrol aralığı en az 1 saat olmalı")
+	case in.Type == "ct" && (in.Interval < check.CTMinInterval || in.RetryInterval < check.CTMinInterval):
+		return store.Monitor{}, errors.New("Sertifika şeffaflığı izleyicisinde kontrol aralığı en az 1 saat olmalı")
 	case in.Type == "mailrt" && (in.Interval < check.MailRTMinInterval || in.RetryInterval < check.MailRTMinInterval):
 		return store.Monitor{}, errors.New("E-posta gidiş-dönüş izleyicisinde kontrol aralığı en az 5 dakika olmalı")
 	case in.Type == typeHTTPSteps && (in.Interval < stepsMinInterval || in.RetryInterval < stepsMinInterval):

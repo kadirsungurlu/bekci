@@ -605,6 +605,69 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "ct",
+    get label() {
+      return t("monitorTypes.types.ct.label");
+    },
+    badge: "CT",
+    get desc() {
+      return t("monitorTypes.types.ct.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.ct.about");
+    },
+    icon: "certificate",
+    category: "web",
+    keywords:
+      "ct certificate transparency sertifika şeffaflık crt.sh yeni sertifika phishing ssl tls issuer sağlayıcı",
+    fields: [
+      {
+        key: "domain",
+        get label() {
+          return t("monitorTypes.f.ct.domain");
+        },
+        kind: "text",
+        mono: true,
+        placeholder: "ornek.com",
+        suggestName: true,
+        get help() {
+          return t("monitorTypes.f.ct.domainHelp");
+        },
+      },
+      {
+        key: "include_subdomains",
+        get label() {
+          return t("monitorTypes.f.ct.subs");
+        },
+        kind: "bool",
+        def: "true",
+      },
+      {
+        key: "change_alert",
+        get label() {
+          return t("monitorTypes.f.ct.change");
+        },
+        kind: "bool",
+        def: "true",
+        get help() {
+          return t("monitorTypes.f.ct.changeHelp");
+        },
+      },
+      {
+        key: "allowed_issuers",
+        get label() {
+          return t("monitorTypes.f.ct.issuers");
+        },
+        kind: "textarea",
+        optional: true,
+        placeholder: "Let's Encrypt",
+        get help() {
+          return t("monitorTypes.f.ct.issuersHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "snds",
     get label() {
       return t("monitorTypes.types.snds.label");
