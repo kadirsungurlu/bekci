@@ -232,6 +232,15 @@
     note: string;
     /** Bağlı olay (kısmi ↔ tam kesinti). */
     href?: string;
+    /** İz kaydının atlamaları (ÜRÜN-59). */
+    hops?: TraceHop[];
+  }
+  interface TraceHop {
+    ttl: number;
+    ip?: string;
+    ms?: number;
+    reached?: boolean;
+    unreachable?: boolean;
   }
 
   // Kısmi olayın kapanış mesajı başlıkla aynıysa tekrar yazılmaz.
@@ -319,6 +328,22 @@
         r.title = t('incidents.ev.meshChanged');
         r.sub = ev.message;
         break;
+      case 'trace': {
+        // Panelden hedefe iz (ÜRÜN-59): ulaşıldı mı, yoksa son yanıt veren atlama.
+        const hops = (Array.isArray(d.hops) ? d.hops : []) as TraceHop[];
+        const target = `${str(d.ip)}:${num(d.port)}`;
+        const last = [...hops].reverse().find((h) => h.ip);
+        r.icon = 'network';
+        r.tone = d.reached ? 'muted' : 'pending';
+        r.title = d.reached
+          ? t('incidents.ev.traceReached', { target, n: hops.length })
+          : last
+            ? t('incidents.ev.traceStopped', { target, ip: last.ip ?? '' })
+            : t('incidents.ev.traceNone', { target });
+        r.note = locName(ev.location);
+        r.hops = hops;
+        break;
+      }
       case 'mesh_fallback':
         r.icon = 'bell';
         r.tone = 'pending';
@@ -926,6 +951,17 @@
                 <div class="eb">
                   <div class="et">{r.title}</div>
                   {#if r.sub}<div class="es">{r.sub}</div>{/if}
+                  {#if r.hops?.length}
+                    <ol class="hops" aria-label={t('incidents.ev.traceHops')}>
+                      {#each r.hops as h (h.ttl)}
+                        <li class:reached={h.reached} class:unr={h.unreachable}>
+                          <span class="hn">{h.ttl}</span>
+                          <span class="hi">{h.ip || '*'}</span>
+                          <span class="hm">{h.ip && h.ms != null ? `${h.ms.toFixed(1)} ms` : ''}</span>
+                        </li>
+                      {/each}
+                    </ol>
+                  {/if}
                   <div class="em">
                     <time datetime={new Date(r.ev.time * 1000).toISOString()} title={fmtDateSec(r.ev.time)}>
                       {fmtDay(r.ev.time) === fmtDay(inc.started_at) ? fmtTimeSec(r.ev.time) : fmtDateSec(r.ev.time)}
@@ -1531,6 +1567,39 @@
   }
   .ev.up .et {
     color: var(--up-text);
+  }
+  .hops {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    column-gap: 12px;
+    row-gap: 2px;
+    font-family: var(--mono, ui-monospace, monospace);
+    font-size: 0.8rem;
+    color: var(--text-2);
+    max-width: 420px;
+  }
+  .hops li {
+    display: contents;
+  }
+  .hops .hn {
+    text-align: right;
+    opacity: 0.7;
+  }
+  .hops .hi {
+    overflow-wrap: anywhere;
+  }
+  .hops .hm {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .hops li.reached .hi {
+    color: var(--up, inherit);
+  }
+  .hops li.unr .hi {
+    color: var(--down, inherit);
   }
   .es {
     margin-top: 2px;

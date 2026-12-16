@@ -101,7 +101,8 @@ func traceHTTPClass(s string) string {
 }
 
 // startTrace izi arka planda başlatır; sonuç olay geçmişine eklenir.
-func (r *runner) startTrace(ctx context.Context, id int64, res check.Result) {
+// process'in bağlamı dönüşte iptal olur: iz motorun bağlamıyla sürer.
+func (r *runner) startTrace(id int64, res check.Result) {
 	if id == 0 || r.locs != nil || traceOff() {
 		return
 	}
@@ -115,8 +116,17 @@ func (r *runner) startTrace(ctx context.Context, id int64, res check.Result) {
 		return // aynı anda çok iz: toplu kesintide atla
 	}
 	e, name, where := r.e, r.m.Name, r.e.LocalLocationName()
+	e.mu.Lock()
+	ectx := e.ctx
+	e.mu.Unlock()
+	if ectx == nil {
+		<-traceSem
+		return
+	}
 	go func() {
 		defer func() { <-traceSem }()
+		ctx, cancel := context.WithTimeout(ectx, trace.Total+10*time.Second)
+		defer cancel()
 		ip := host
 		if net.ParseIP(host) == nil {
 			lctx, cancel := context.WithTimeout(ctx, 3*time.Second)

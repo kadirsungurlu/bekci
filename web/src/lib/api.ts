@@ -875,6 +875,7 @@ export type IncidentEventKind =
   | "change"
   | "mesh_change"
   | "mesh_fallback"
+  | "trace"
   | "location"
   | "dependency"
   | "oncall_escalated"
