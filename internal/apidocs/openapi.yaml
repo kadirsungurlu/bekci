@@ -474,6 +474,7 @@ components:
         incident_days: { type: integer, enum: [7, 14, 30, 90] }
         uptime_windows: { type: array, items: { type: string, enum: [24h, 7d, 30d, 90d] } }
         subscriptions: { type: boolean, description: "Ziyaretçiler e-postayla abone olabilir (sistem e-postası gerekir; yokken true -> 400)" }
+        maint_remind_hours: { type: integer, minimum: 0, maximum: 168, description: "Abonelere (e-posta + webhook) planlı bakımdan kaç saat önce hatırlatılır (0 = yok, yeni sayfada 24); başladı/bitti iletisi her zaman gider (ÜRÜN-68)" }
         published: { type: boolean }
         has_logo: { type: boolean }
         created_at: { type: integer, format: int64 }
