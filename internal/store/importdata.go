@@ -298,9 +298,9 @@ func (s *Store) Import(ctx context.Context, d *ImportData) (ImportResult, error)
 			first(pageBySlug, p.Slug, id)
 			for _, a := range ip.Announcements {
 				if _, err := tx.ExecContext(ctx, `
-					INSERT INTO announcements (page_id, title, body, severity, starts_at, ends_at, created_at, updated_at)
-					VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-					id, a.Title, a.Body, a.Severity, a.StartsAt, nullInt(a.EndsAt), now, now); err != nil {
+					INSERT INTO announcements (page_id, title, body, severity, starts_at, ends_at, created_at, updated_at, translations)
+					VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+					id, a.Title, a.Body, a.Severity, a.StartsAt, nullInt(a.EndsAt), now, now, encodeAnnTranslations(a.Translations)); err != nil {
 					return err
 				}
 			}

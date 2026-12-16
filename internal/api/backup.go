@@ -234,6 +234,7 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 		for _, a := range anns {
 			bp.Announcements = append(bp.Announcements, backup.Announcement{
 				Title: a.Title, Body: a.Body, Severity: a.Severity, StartsAt: a.StartsAt, EndsAt: a.EndsAt,
+				Translations: a.Translations,
 			})
 		}
 		subs, err := s.store.ListPageSubscribers(ctx, p.ID)
@@ -1053,9 +1054,17 @@ func planPage(bp backup.Page, known map[int64]bool, slugs, domains, selfHosts ma
 			it.Messages = append(it.Messages, "Geçersiz bir duyuru atlandı")
 			continue
 		}
-		ip.Announcements = append(ip.Announcements, store.Announcement{
+		na := store.Announcement{
 			Title: a.Title, Body: a.Body, Severity: a.Severity, StartsAt: a.StartsAt, EndsAt: a.EndsAt,
-		})
+		}
+		if len(a.Translations) > 0 {
+			if tr, err := cleanAnnTranslations(a.Translations); err != nil {
+				it.Messages = append(it.Messages, "Bir duyurunun diğer dil metni geçersiz; kaldırıldı")
+			} else {
+				na.Translations = tr
+			}
+		}
+		ip.Announcements = append(ip.Announcements, na)
 	}
 	ip.Subscribers = planSubscribers(bp.Subscribers, &it)
 	slugs[p.Slug] = true

@@ -87,6 +87,8 @@ type publicAnnouncement struct {
 	Severity string `json:"severity"`
 	StartsAt int64  `json:"starts_at"`
 	EndsAt   int64  `json:"ends_at"`
+	// Translations sayfanın dili dışındaki başlık/metin (ÜRÜN-49c).
+	Translations map[string]store.AnnouncementText `json:"translations,omitempty"`
 }
 
 type publicPageView struct {
@@ -402,7 +404,7 @@ func (s *Server) buildPublicPage(ctx context.Context, p store.StatusPage) ([]byt
 		if err != nil {
 			return nil, err
 		}
-		view.Announcements = toPublicAnnouncements(anns)
+		view.Announcements = toPublicAnnouncements(anns, p.Lang)
 	}
 	if layout.Visible(store.BlockMaintenance) {
 		mw, err := s.publicMaintenance(ctx, p, names, s.now())
@@ -434,11 +436,12 @@ func incidentWindow(p store.StatusPage) int64 {
 	return publicIncidentWindow
 }
 
-func toPublicAnnouncements(anns []store.Announcement) []publicAnnouncement {
+func toPublicAnnouncements(anns []store.Announcement, pageLang string) []publicAnnouncement {
 	out := make([]publicAnnouncement, 0, len(anns))
 	for _, a := range anns {
 		out = append(out, publicAnnouncement{
 			ID: a.ID, Title: a.Title, Body: a.Body, Severity: a.Severity, StartsAt: a.StartsAt, EndsAt: a.EndsAt,
+			Translations: annTranslationsFor(a.Translations, pageLang),
 		})
 	}
 	return out

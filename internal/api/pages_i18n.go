@@ -124,3 +124,45 @@ func sectionTitlesFor(m map[string]string, pageLang string) map[string]string {
 	}
 	return out
 }
+
+// cleanAnnTranslations duyurunun diğer dil metnini doğrular (ÜRÜN-49c):
+// yalnız desteklenen diller, ana metinle aynı sınırlar, boşlar atılır.
+// Sayfanın dili burada bilinmez (duyuru birden çok sayfaya kopyalanabilir);
+// genel görünüm sayfanın kendi dilini ayıklar.
+func cleanAnnTranslations(in map[string]store.AnnouncementText) (map[string]store.AnnouncementText, error) {
+	var out map[string]store.AnnouncementText
+	for lang, t := range in {
+		if !i18n.Valid(lang) {
+			return nil, badInput("Çeviri dili tr veya en olmalı")
+		}
+		t = store.AnnouncementText{Title: strings.TrimSpace(t.Title), Body: strings.TrimSpace(t.Body)}
+		if runes(t.Title) > 200 {
+			return nil, badInput("Duyuru başlığı 1-200 karakter olmalı")
+		}
+		if runes(t.Body) > 5000 {
+			return nil, badInput("Duyuru metni en fazla 5000 karakter olabilir")
+		}
+		if !t.Empty() {
+			if out == nil {
+				out = map[string]store.AnnouncementText{}
+			}
+			out[lang] = t
+		}
+	}
+	return out, nil
+}
+
+// annTranslationsFor sayfanın kendi dili dışındaki duyuru metinleri; yoksa nil.
+func annTranslationsFor(m map[string]store.AnnouncementText, pageLang string) map[string]store.AnnouncementText {
+	var out map[string]store.AnnouncementText
+	for lang, t := range m {
+		if lang == i18n.Or(pageLang) || t.Empty() || !i18n.Valid(lang) {
+			continue
+		}
+		if out == nil {
+			out = map[string]store.AnnouncementText{}
+		}
+		out[lang] = t
+	}
+	return out
+}

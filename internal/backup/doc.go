@@ -164,6 +164,8 @@ type Announcement struct {
 	Severity string `json:"severity"`
 	StartsAt int64  `json:"starts_at"`
 	EndsAt   int64  `json:"ends_at,omitempty"`
+	// Translations diğer dillerdeki başlık/metin (ÜRÜN-49c; eski yedekte yok).
+	Translations map[string]store.AnnouncementText `json:"translations,omitempty"`
 }
 
 // PageLayout durum sayfası dizilimi: yerleşim (list | grid | compact | rows),

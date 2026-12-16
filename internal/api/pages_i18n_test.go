@@ -111,3 +111,52 @@ func TestStatusPageExtrasBackup(t *testing.T) {
 		t.Fatalf("geçersiz alanlar: %+v", pages)
 	}
 }
+
+// Duyuruların diğer dil metni: kayıt, genel yanıt (sayfanın dili ayıklanır),
+// yedekte taşınma (ÜRÜN-49c).
+func TestAnnouncementTranslations(t *testing.T) {
+	pe := setupPages(t)
+	var p pageResp
+	pe.mustDo("POST", "/api/status-pages", map[string]any{"slug": "genel", "title": "Durum", "lang": "tr"}, &p, 201)
+	annURL := fmt.Sprintf("/api/status-pages/%d/announcements", p.ID)
+	pe.mustDo("POST", annURL, map[string]any{"title": "Bakım", "translations": map[string]any{"de": map[string]any{"title": "x"}}}, nil, 400)
+	pe.mustDo("POST", annURL, map[string]any{"title": "Bakım", "translations": map[string]any{"en": map[string]any{"body": strings.Repeat("x", 5001)}}}, nil, 400)
+	var a store.Announcement
+	pe.mustDo("POST", annURL, map[string]any{"title": "Bakım", "body": "Gece",
+		"translations": map[string]any{"en": map[string]any{"title": " Maintenance ", "body": "Tonight"}, "tr": map[string]any{"title": "kendi dili"}}}, &a, 201)
+	// Gövdesiz güncelleme çeviriyi silmez.
+	pe.mustDo("PUT", fmt.Sprintf("/api/announcements/%d", a.ID), map[string]any{"title": "Bakım 2"}, nil, 200)
+
+	var pub struct {
+		Announcements []struct {
+			Title        string                            `json:"title"`
+			Translations map[string]store.AnnouncementText `json:"translations"`
+		} `json:"announcements"`
+	}
+	pe.mustDo("GET", "/api/public/pages/genel", nil, &pub, 200)
+	if len(pub.Announcements) != 1 || pub.Announcements[0].Title != "Bakım 2" || len(pub.Announcements[0].Translations) != 1 ||
+		pub.Announcements[0].Translations["en"] != (store.AnnouncementText{Title: "Maintenance", Body: "Tonight"}) {
+		t.Fatalf("genel yanıtta duyuru çevirisi: %+v", pub)
+	}
+
+	doc, _ := pe.env.exportDoc()
+	if doc.StatusPages[0].Announcements[0].Translations["en"].Title != "Maintenance" {
+		t.Fatalf("yedekte duyuru çevirisi yok: %+v", doc.StatusPages[0].Announcements)
+	}
+	dst := setupPages(t)
+	dst.env.importDoc("/api/import?mode=replace&confirm=yes", doc, 200)
+	var pages []store.StatusPage
+	dst.mustDo("GET", "/api/status-pages", nil, &pages, 200)
+	var anns []store.Announcement
+	dst.mustDo("GET", fmt.Sprintf("/api/status-pages/%d/announcements", pages[0].ID), nil, &anns, 200)
+	if len(anns) != 1 || anns[0].Translations["en"].Body != "Tonight" {
+		t.Fatalf("geri yüklenen duyuru: %+v", anns)
+	}
+
+	// {} hepsini kaldırır.
+	pe.mustDo("PUT", fmt.Sprintf("/api/announcements/%d", a.ID), map[string]any{"title": "Bakım", "translations": map[string]any{}}, nil, 200)
+	got, _ := pe.env.exportDoc()
+	if len(got.StatusPages[0].Announcements[0].Translations) != 0 {
+		t.Fatalf("kaldırılmalıydı: %+v", got.StatusPages[0].Announcements[0])
+	}
+}

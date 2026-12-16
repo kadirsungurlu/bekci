@@ -956,7 +956,8 @@ func (s *Server) previewData(w http.ResponseWriter, r *http.Request) {
 	now := s.now().Unix()
 	view := previewDataView{Incidents: []previewIncident{}, Announcements: []publicAnnouncement{}}
 	if in.PageID > 0 {
-		if _, err := s.store.GetPage(ctx, in.PageID); err != nil {
+		pg, err := s.store.GetPage(ctx, in.PageID)
+		if err != nil {
 			s.dbError(w, err)
 			return
 		}
@@ -965,7 +966,7 @@ func (s *Server) previewData(w http.ResponseWriter, r *http.Request) {
 			s.dbError(w, err)
 			return
 		}
-		view.Announcements = toPublicAnnouncements(anns)
+		view.Announcements = toPublicAnnouncements(anns, pg.Lang)
 	}
 	data, err := s.publicMonitorData(ctx, ids, in.BarRange, in.ShowTargets, now, in.UptimeWindows...)
 	if err != nil {
@@ -1087,6 +1088,8 @@ type announcementInput struct {
 	Severity string `json:"severity"`
 	StartsAt int64  `json:"starts_at"`
 	EndsAt   int64  `json:"ends_at"`
+	// Translations diğer dildeki başlık/metin (ÜRÜN-49c); nil = değişmez.
+	Translations map[string]store.AnnouncementText `json:"translations"`
 	// Yalnızca eklemede: duyurunun kopyası şu sayfalara da eklenir (PageIDs)
 	// ya da tüm sayfalara (AllPages). Kopyalar bağımsız kayıtlardır; sonradan
 	// her sayfada ayrı düzenlenir.
@@ -1120,6 +1123,13 @@ func (s *Server) normalizeAnnouncement(in announcementInput, a *store.Announceme
 	a.EndsAt = in.EndsAt
 	if a.EndsAt != 0 && a.EndsAt <= a.StartsAt {
 		return badInput("Bitiş zamanı başlangıçtan sonra olmalı")
+	}
+	if in.Translations != nil {
+		tr, err := cleanAnnTranslations(in.Translations)
+		if err != nil {
+			return err
+		}
+		a.Translations = tr
 	}
 	return nil
 }

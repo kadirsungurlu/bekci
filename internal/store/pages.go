@@ -280,15 +280,19 @@ type Announcement struct {
 	EndsAt    int64  `json:"ends_at"` // 0: süresiz
 	CreatedAt int64  `json:"created_at"`
 	UpdatedAt int64  `json:"updated_at"`
+	// Translations diğer dillerdeki başlık/metin (ÜRÜN-49c).
+	Translations map[string]AnnouncementText `json:"translations"`
 }
 
-const announcementCols = "id, page_id, title, body, severity, starts_at, ends_at, created_at, updated_at"
+const announcementCols = "id, page_id, title, body, severity, starts_at, ends_at, created_at, updated_at, translations"
 
 func scanAnnouncement(sc scanner) (Announcement, error) {
 	var a Announcement
 	var ends sql.NullInt64
-	err := sc.Scan(&a.ID, &a.PageID, &a.Title, &a.Body, &a.Severity, &a.StartsAt, &ends, &a.CreatedAt, &a.UpdatedAt)
+	var tr string
+	err := sc.Scan(&a.ID, &a.PageID, &a.Title, &a.Body, &a.Severity, &a.StartsAt, &ends, &a.CreatedAt, &a.UpdatedAt, &tr)
 	a.EndsAt = ends.Int64
+	a.Translations = decodeAnnTranslations(tr)
 	return a, err
 }
 
@@ -334,16 +338,16 @@ func (s *Store) CreateAnnouncement(ctx context.Context, a *Announcement) error {
 	now := time.Now().Unix()
 	a.CreatedAt, a.UpdatedAt = now, now
 	return s.db.QueryRowContext(ctx, `
-		INSERT INTO announcements (page_id, title, body, severity, starts_at, ends_at, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
-		a.PageID, a.Title, a.Body, a.Severity, a.StartsAt, nullInt(a.EndsAt), now, now).Scan(&a.ID)
+		INSERT INTO announcements (page_id, title, body, severity, starts_at, ends_at, created_at, updated_at, translations)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+		a.PageID, a.Title, a.Body, a.Severity, a.StartsAt, nullInt(a.EndsAt), now, now, encodeAnnTranslations(a.Translations)).Scan(&a.ID)
 }
 
 func (s *Store) UpdateAnnouncement(ctx context.Context, a *Announcement) error {
 	a.UpdatedAt = time.Now().Unix()
 	res, err := s.db.ExecContext(ctx, `
-		UPDATE announcements SET title = ?, body = ?, severity = ?, starts_at = ?, ends_at = ?, updated_at = ?
-		WHERE id = ?`, a.Title, a.Body, a.Severity, a.StartsAt, nullInt(a.EndsAt), a.UpdatedAt, a.ID)
+		UPDATE announcements SET title = ?, body = ?, severity = ?, starts_at = ?, ends_at = ?, updated_at = ?, translations = ?
+		WHERE id = ?`, a.Title, a.Body, a.Severity, a.StartsAt, nullInt(a.EndsAt), a.UpdatedAt, encodeAnnTranslations(a.Translations), a.ID)
 	if err != nil {
 		return err
 	}

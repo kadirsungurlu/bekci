@@ -108,10 +108,12 @@ agentupdate.go: POST /api/probes/{id}/update | POST /api/probes/update-all | POS
 apikeys.go: GET /api/api-keys | POST /api/api-keys | DELETE /api/api-keys/{id}
 apikeys_read.go: GET /api/certs | GET /api/server-events
 backup.go: GET /api/export | POST /api/export | POST /api/import | POST /api/import/uptime-kuma | POST /api/import/uptimerobot
+backup_csv.go: GET /api/export/monitors.csv | POST /api/import/csv
 badges.go: GET /api/badge/{id}/{kind}
 checks.go: POST /api/probe/checks | GET /api/servers/{id}/checks | GET /api/servers/{id}/checks/{name}/series | PUT /api/servers/{id}/checks/{name} | GET /api/check-kinds
 domains.go: GET /api/tls/ask | GET /api/status-pages/{id}/domain
 incident_notes.go: GET /api/incidents/{id}/notes | POST /api/incidents/{id}/notes | DELETE /api/incidents/{id}/notes/{nid} | GET /api/incidents/{id}/postmortem | PUT /api/incidents/{id}/postmortem
+incident_templates.go: GET /api/incident-templates | POST /api/incident-templates | PUT /api/incident-templates/{id} | DELETE /api/incident-templates/{id}
 incidents.go: GET /api/incidents/{id} | GET /api/servers/{id}/incidents
 incidents_ack.go: POST /api/incidents/{id}/ack | DELETE /api/incidents/{id}/ack | POST /api/incidents/{id}/snooze | DELETE /api/incidents/{id}/snooze
 incidents_manual.go: POST /api/incidents | PUT /api/incidents/{id} | DELETE /api/incidents/{id} | POST /api/incidents/{id}/updates | DELETE /api/incidents/{id}/updates/{uid}
@@ -125,7 +127,9 @@ metrics.go: GET /metrics
 mobile.go: GET /api/mobile/info | POST /api/mobile/login | POST /api/mobile/login/2fa | GET /api/mobile/devices | DELETE /api/mobile/devices/{id} | POST /api/mobile/devices/current/manage | POST /api/mobile/devices/current/key | PUT /api/mobile/devices/{id}/manage | GET /api/mobile/home | POST /api/mobile/maintenance | POST /api/mobile/push | DELETE /api/mobile/push | POST /api/mobile/push/test
 mobile_more.go: GET /api/mobile/more
 monitor_server.go: POST /api/monitors/server-suggestion
+monitor_sla.go: PUT /api/monitors/{id}/sla
 monitor_try.go: POST /api/monitors/try
+monthly_summary.go: POST /api/settings/monthly-summary/test
 notifications_active.go: PUT /api/notifications/{id}/active
 oidc.go: GET /api/settings/oidc | PUT /api/settings/oidc | POST /api/settings/oidc/test | GET /api/auth/oidc/start | GET /api/auth/oidc/callback
 oidc_mobile.go: GET /api/mobile/oidc/start | POST /api/mobile/oidc/exchange
@@ -139,6 +143,7 @@ public_feed.go: GET /api/public/pages/{slug}/feed.xml | GET /durum/{slug}/feed.x
 public_ics.go: GET /api/public/pages/{slug}/bakim.ics | GET /durum/{slug}/bakim.ics
 public_widget.go: GET /durum/{slug}/widget.js | GET /durum/{slug}/rozet.svg
 push_cron.go: GET /api/monitors/push-cron-preview
+push_slug.go: GET /api/push/k/{key}/{slug} | POST /api/push/k/{key}/{slug} | GET /api/push/k/{key}/{slug}/{op} | POST /api/push/k/{key}/{slug}/{op} | GET /api/settings/push-key | POST /api/settings/push-key | DELETE /api/settings/push-key
 quick.go: POST /api/monitors/{id}/clone | POST /api/monitors/{id}/reset-stats | POST /api/monitors/{id}/push-token | PUT /api/monitors/{id}/notifications | POST /api/monitors/bulk | POST /api/status-pages/{id}/monitors
 security.go: GET /api/servers/{id}/security | POST /api/probe/security
 security_summary.go: GET /api/security/summary
@@ -165,7 +170,8 @@ incident_kinds.go 40: mesh.go 41: probes_oob.go 42: channel_sends.go 43: timesca
 server_events.go 47: apikeys.go 50: topology.go 51: security.go 52: security_auth.go 53: security.go 54: checks.go 55: checks.go 56: 
 sys_alerts.go 57: mobile.go 58: mobile.go 59: mobile_activity.go 60: oidc_mobile.go 61: notifications.go 62: depends.go 63: pages_css.go 
 64: incident_notes.go 65: user_contacts.go 66: incoming.go 67: incoming.go 68: pages_latency.go 69: slow_baseline.go 70: telegram.go 71: 
-content.go 72: content.go 73: page_webhooks.go
+content.go 72: content.go 73: page_webhooks.go 74: incoming.go 75: pause_until.go 76: incident_templates.go 77: notifications.go 78: sla.go 
+79: pages_analytics.go 80: pages_i18n.go 81: announcements_i18n.go
 ```
 
 ### Arayüz sayfaları / bileşenler / i18n ad alanları
@@ -174,11 +180,12 @@ pages: Announcements Auth ForcePassword IncidentDetail Incidents MaintenanceForm
 pages/settings: Account ApiKeys Audit Backup General License Login Probes Tags TwoFactor UserForm Users
 components: AgentAutoUpdate AgentVersion AlertRulesEditor BadgeBuilder BulkEditModal CheckAddModal CheckEditModal ConfigFields 
 ConfirmDialog ConnectionDetails ContactSteps ContainerTable CopyButton DateTimeField DomainStatus EmptyState FilePick HttpStepsEditor Icon 
-ImportResult IncidentAck IncidentEditModal IncidentNotes IncidentTable IncidentUpdates IncomingAlerts IncomingConnection 
-IncomingRoutesEditor LangSwitch LicenseBanner LineChart MdText MeshDiagram MeshMatrix MobileDevices Modal MonitorMenu MonitorPicker 
-MonitorRow NotificationForm OobFields PagePreviewPanel PageSubscribers PageThumb PageWebhooks Pager PingChart PushDevices QuickMaintModal 
-QuickNotifyModal QuickPageModal QuickTagsModal RecoveryCodes RowMenu ServerChecks ServerInventory ServerPicker ServerSecurity 
-ServerSettingsModal ServerSetupModal ServerTimeline Sessions Sparkline StateMark StatusIcon StatusView StepResults SubscribePanel TagChip 
-TagDialog TagRulePicker TelegramLink ThemeToggle Toasts Tooltip TypeBadge UpdateBanner UplinkBadge UptimeBars UsageBar
+ImportResult IncidentAck IncidentEditModal IncidentNotes IncidentTable IncidentTemplateBar IncidentUpdates IncomingAlerts 
+IncomingConnection IncomingRoutesEditor LangSwitch LicenseBanner LineChart MdText MeshDiagram MeshMatrix MobileDevices Modal MonitorMenu 
+MonitorPicker MonitorRow NotificationForm OobFields PagePreviewPanel PageSubscribers PageThumb PageWebhooks Pager PingChart PushDevices 
+PushKeyCard QuickMaintModal QuickNotifyModal QuickPageModal QuickTagsModal RecoveryCodes RowMenu ServerChecks ServerInventory ServerPicker 
+ServerSecurity ServerSettingsModal ServerSetupModal ServerTimeline Sessions SlaCard Sparkline StateMark StatusIcon StatusView StepResults 
+SubscribePanel TagChip TagDialog TagRulePicker TelegramLink ThemeToggle Toasts Tooltip TypeBadge UpdateBanner UplinkBadge UptimeBars 
+UsageBar
 i18n: account ale.ts apiKeys audit auth backup common incide.ts license maintenance monitorTypes monitors nav notifications notifyTypes overview pages probes pub roles servers settings status tags topology users
 ```
