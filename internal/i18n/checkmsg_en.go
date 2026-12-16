@@ -89,8 +89,10 @@ var checkEN = map[string]string{
 	// ---------------------------------------------------------------------
 	// Docker
 	// ---------------------------------------------------------------------
-	"Endpoint geçersiz: %s": "Invalid endpoint: %s",
-	"soket yolu boş":        "socket path is empty",
+	"Endpoint geçersiz: %s":                        "Invalid endpoint: %s",
+	"İçerik ifadesi en fazla %d karakter olabilir": "Content expression can be at most %d characters",
+	"İçerik ifadesi geçersiz: %s":                  "Invalid content expression: %s",
+	"soket yolu boş":                               "socket path is empty",
 	"bilinmeyen endpoint biçimi (unix://, tcp:// veya http(s):// olmalı)": "unknown endpoint format (must be unix://, tcp:// or http(s)://)",
 	"Konteyner bulunamadı: %s":                  "Container not found: %s",
 	"Docker API hatası: HTTP %d":                "Docker API error: HTTP %d",

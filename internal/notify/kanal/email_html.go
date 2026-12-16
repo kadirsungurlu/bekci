@@ -46,6 +46,8 @@ func (e Event) mailStatus() (string, mailTone) {
 		key, tone = "reminder", toneDown
 	case KindCert:
 		key, tone = "cert", toneWarn
+	case KindContentChange:
+		key, tone = "content", toneWarn
 	case KindDomain:
 		key, tone = "domain", toneWarn
 		if e.DomainIsCritical() {

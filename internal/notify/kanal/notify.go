@@ -30,7 +30,9 @@ const (
 	KindReminder = "reminder"
 	KindCert     = "cert"
 	KindDomain   = "domain" // alan adı bitiş uyarısı (RDAP)
-	KindTest     = "test"
+	// Sayfa içeriği değişti (ÜRÜN-26): ContentOld/ContentNew kısa özetler.
+	KindContentChange = "content_change"
+	KindTest          = "test"
 
 	// Sunucu takibi: eşik uyarısı başladı / bitti (ProbeID dolu, MonitorID 0).
 	// Konum kesintisi (çok konumlu monitör çalışırken bir konum düştü / düzeldi);
@@ -104,7 +106,10 @@ type Event struct {
 	DomainExpires   time.Time
 	DomainRegistrar string
 	DomainCritical  int
-	URL             string // monitörün arayüzdeki adresi (varsa)
+	// content_change: eski ve yeni içeriğin kısa özeti.
+	ContentOld string
+	ContentNew string
+	URL        string // monitörün arayüzdeki adresi (varsa)
 
 	// IncidentID doluysa her kanalın gönderim sonucu olayın işlem geçmişine
 	// yazılır (docs/PLAN.md §13): monitör olayları (down/up/reminder) ve sunucu
@@ -197,7 +202,7 @@ var Kinds = []string{
 	KindDown, KindUp, KindReminder, KindCert, KindLocationDown, KindLocationUp,
 	KindSlow, KindSlowResolved, KindServerAlert, KindServerResolved, KindProbeOffline, KindProbeOnline,
 	KindServerReboot, KindDomain, KindAcked, KindMesh, KindMeshResolved, KindUplinkFailover, KindUplinkRestored,
-	KindIncoming, KindIncomingResolved,
+	KindIncoming, KindIncomingResolved, KindContentChange,
 }
 
 // DefaultKinds süzgeçsiz (events boş) kanalın aldığı türler: Kinds eksi
@@ -368,6 +373,8 @@ func (e Event) Title() string {
 			return i18n.TN(l, "notify.domain.critical", e.DomainDays, e.MonitorName, e.Domain, e.DomainDays)
 		}
 		return i18n.TN(l, "notify.domain.expiring", e.DomainDays, e.MonitorName, e.Domain, e.DomainDays)
+	case KindContentChange:
+		return i18n.T(l, "notify.content_change.title", e.MonitorName)
 	case KindTest:
 		return i18n.T(l, "notify.test.title")
 	case KindLocationDown:
@@ -513,6 +520,9 @@ func (e Event) Rows() []Row {
 	case KindCert:
 		add("expires", i18n.DateTimeMin(l, e.CertExpires.Local()))
 		add("issuer", e.CertIssuer)
+	case KindContentChange:
+		add("content_old", e.ContentOld)
+		add("content_new", e.ContentNew)
 	case KindDomain:
 		add("domain", e.Domain)
 		add("expires", i18n.DateTimeMin(l, e.DomainExpires.Local()))
@@ -627,7 +637,7 @@ func (e Event) DetailURL() string {
 func (e Event) IsProblem() bool {
 	return e.Kind == KindDown || e.Kind == KindReminder || e.Kind == KindCert || e.Kind == KindServerAlert || e.Kind == KindLocationDown ||
 		e.Kind == KindProbeOffline || e.Kind == KindSlow || e.Kind == KindServerReboot || e.Kind == KindDomain || e.Kind == KindMesh ||
-		e.Kind == KindUplinkFailover || e.Kind == KindIncoming
+		e.Kind == KindUplinkFailover || e.Kind == KindIncoming || e.Kind == KindContentChange
 }
 
 // IsRecovery sorunun bittiğini bildiren olay mı (monitör tekrar çalışıyor,
@@ -668,6 +678,8 @@ func (e Event) AlertKey() string {
 		return fmt.Sprintf("%smonitor-%d-cert", prefix, e.MonitorID)
 	case e.Kind == KindDomain:
 		return fmt.Sprintf("%smonitor-%d-domain", prefix, e.MonitorID)
+	case e.Kind == KindContentChange:
+		return fmt.Sprintf("%smonitor-%d-content-%d", prefix, e.MonitorID, e.Time.Unix())
 	case e.Kind == KindLocationDown || e.Kind == KindLocationUp:
 		return fmt.Sprintf("%smonitor-%d-locations", prefix, e.MonitorID)
 	case e.Kind == KindSlow || e.Kind == KindSlowResolved:

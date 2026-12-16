@@ -35,6 +35,8 @@ type Result struct {
 	// Detail başarısız kontrolün ayrıntısı: HTTP isteği/yanıtı ya da diğer
 	// tiplerde bağlantı tanısı (bkz. detail.go, diag.go).
 	Detail *Detail
+	// Content sayfa içeriği özeti (yalnız http + content_change, başarılı yanıtta).
+	Content *ContentSum
 }
 
 func down(msg string) Result { return Result{Up: false, PingMs: -1, Message: msg} }

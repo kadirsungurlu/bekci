@@ -32,6 +32,7 @@ type (
 const (
 	KindAcked              = kanal.KindAcked
 	KindCert               = kanal.KindCert
+	KindContentChange      = kanal.KindContentChange
 	KindDomain             = kanal.KindDomain
 	KindDown               = kanal.KindDown
 	KindIncoming           = kanal.KindIncoming
@@ -55,6 +56,8 @@ const (
 	LevelCritical          = kanal.LevelCritical
 	LevelWarning           = kanal.LevelWarning
 	Mask                   = kanal.Mask
+	TelegramAckPrefix      = kanal.TelegramAckPrefix
+	TelegramSnoozePrefix   = kanal.TelegramSnoozePrefix
 	WebhookSignatureHeader = kanal.WebhookSignatureHeader
 )
 
@@ -88,6 +91,8 @@ var (
 	SendMailHeaders      = kanal.SendMailHeaders
 	SetIOSSender         = kanal.SetIOSSender
 	SetWebPushSender     = kanal.SetWebPushSender
+	TelegramAPI          = kanal.TelegramAPI
+	TelegramInteractive  = kanal.TelegramInteractive
 	Types                = kanal.Types
 	ValidKind            = kanal.ValidKind
 	WebPushUsers         = kanal.WebPushUsers

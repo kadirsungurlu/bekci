@@ -200,6 +200,7 @@ var errorsEN = map[string]string{
 	"Başlık için beklenen değeri girin: %s":                               "Enter the expected value for header: %s",
 	"Geçersiz JSON karşılaştırması: %s":                                   "Invalid JSON comparison: %s",
 	"HEAD isteği gövde döndürmez; kelime/JSON kontrolü için GET kullanın": "HEAD requests return no body; use GET for keyword/JSON checks",
+	"HEAD isteği gövde döndürmez; içerik değişikliği için GET kullanın":   "HEAD requests return no body; use GET for content change checks",
 	"Başlık satırı %d geçersiz; biçim \"Ad: değer\" olmalı":               "Header line %d is invalid; the format must be \"Name: value\"",
 	"Geçersiz durum kodu: %q (örnek: 200, 200-299, 2xx)":                  "Invalid status code: %q (e.g. 200, 200-299, 2xx)",
 	"Proxy adresi http://, https://, socks5:// veya socks5h:// ile başlamalı (ör. socks5://10.0.0.5:1080)": "Proxy URL must start with http://, https://, socks5:// or socks5h:// (e.g. socks5://10.0.0.5:1080)",

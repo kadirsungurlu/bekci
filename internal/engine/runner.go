@@ -20,6 +20,7 @@ const unknown = -1
 type runner struct {
 	e       *Engine
 	m       store.Monitor
+	content *store.MonitorContent // son içerik özeti (ÜRÜN-26; nil = henüz okunmadı)
 	checker check.Checker
 	cancel  context.CancelFunc
 	done    chan struct{}
@@ -514,6 +515,10 @@ func (r *runner) process(res check.Result) {
 	// bakımda SSL uyarısı gönderilmez.
 	if res.Cert != nil && !inMaint {
 		r.handleCert(ctx, now, res.Cert)
+	}
+	// Sayfa içeriği değişti (ÜRÜN-26): yalnız başarılı http kontrolünde.
+	if res.Content != nil && status == store.StatusUp {
+		r.contentStep(ctx, now, res.Content, inMaint)
 	}
 
 	r.e.hub.Publish("beat", map[string]any{

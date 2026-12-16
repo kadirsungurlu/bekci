@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -38,6 +39,11 @@ type HTTPConfig struct {
 	Keyword       string `json:"keyword"`
 	KeywordInvert bool   `json:"keyword_invert"` // kelime VARSA hata
 	KeywordCase   bool   `json:"keyword_case"`   // büyük/küçük harf duyarlı
+
+	// Sayfa içeriği değişti (ÜRÜN-26, bkz. content.go): gövdenin ya da
+	// ContentRegex eşleşmesinin özeti değişince bir kez bildirim.
+	ContentChange bool   `json:"content_change,omitempty"`
+	ContentRegex  string `json:"content_regex,omitempty"`
 
 	JSONPath     string `json:"json_path"`
 	JSONOp       string `json:"json_op"`
@@ -133,6 +139,21 @@ func (httpChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	}
 	if c.MaxMs < 0 || c.MaxMs > 300000 {
 		return nil, invalid("Yanıt süresi sınırı 0-300000 ms arasında olmalı")
+	}
+	c.ContentRegex = strings.TrimSpace(c.ContentRegex)
+	if !c.ContentChange {
+		c.ContentRegex = ""
+	}
+	if len(c.ContentRegex) > ContentRegexMax {
+		return nil, invalid("İçerik ifadesi en fazla %d karakter olabilir", ContentRegexMax)
+	}
+	if c.ContentRegex != "" {
+		if _, err := regexp.Compile(c.ContentRegex); err != nil {
+			return nil, invalid("İçerik ifadesi geçersiz: %s", err)
+		}
+	}
+	if c.Method == "HEAD" && c.ContentChange {
+		return nil, invalid("HEAD isteği gövde döndürmez; içerik değişikliği için GET kullanın")
 	}
 	if c.Method == "HEAD" && (c.Keyword != "" || c.JSONPath != "") {
 		return nil, invalid("HEAD isteği gövde döndürmez; kelime/JSON kontrolü için GET kullanın")
@@ -368,7 +389,7 @@ func assertResponse(ctx context.Context, resp *http.Response, ping int64, c *HTT
 		return res, nil, -1, false
 	}
 
-	if c.Keyword == "" && c.JSONPath == "" {
+	if c.Keyword == "" && c.JSONPath == "" && !c.ContentChange {
 		io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
 		res.Up = true
 		return res, nil, -1, true
@@ -408,6 +429,9 @@ func assertResponse(ctx context.Context, resp *http.Response, ping int64, c *HTT
 		}
 	}
 
+	if c.ContentChange {
+		res.Content = contentSum(body, c.ContentRegex)
+	}
 	res.Up = true
 	return res, nil, -1, true
 }
