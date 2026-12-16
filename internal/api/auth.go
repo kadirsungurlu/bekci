@@ -202,6 +202,9 @@ func (s *Server) role(min string, h http.HandlerFunc) http.Handler {
 			return
 		}
 		setResponseLang(w, u.Lang)
+		if sess != "" && s.denyLoginIP(w, r) { // IP izin listesi (login_allow.go)
+			return
+		}
 		if u.MustChangePassword && !passwordChangeAllowed[r.URL.Path] {
 			writeJSON(w, http.StatusForbidden, map[string]string{
 				"error": "Devam etmeden önce şifrenizi değiştirmeniz gerekiyor", "code": "password_change_required",
@@ -314,7 +317,7 @@ func (s *Server) authState(w http.ResponseWriter, r *http.Request) {
 	_, mailOK := s.systemMailer(r.Context())
 	resp["password_reset"] = mailOK
 	resp["oidc"] = s.oidcPublic(r.Context())
-	if u, _, ok := s.currentUser(r); ok {
+	if u, _, ok := s.currentUser(r); ok && s.loginIPAllowed(r) {
 		resp["user"] = s.sessionView(u)
 		resp["version"] = s.version // tam sürüm yalnız oturumla (kimliksizde ana.küçük)
 		// Ana sunucu konum adı (boş: varsayılan, arayüz dile göre yazar).
@@ -402,6 +405,9 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
+	if s.denyLoginIP(w, r) {
+		return
+	}
 	var in credentials
 	if !readJSON(w, r, &in) {
 		return

@@ -31,6 +31,7 @@ type env struct {
 	t      *testing.T
 	srv    *httptest.Server
 	client *http.Client
+	fwd    string // boş değilse X-Forwarded-For (ÜRÜN-62 testleri)
 }
 
 // newEnv test sunucusu kurar; opts Handler() öncesi sunucuyu ayarlamak (ör.
@@ -77,6 +78,9 @@ func (e *env) do(method, path string, body any, out any) int {
 	req, _ := http.NewRequest(method, e.srv.URL+path, r)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Uptime", "1")
+	if e.fwd != "" {
+		req.Header.Set("X-Forwarded-For", e.fwd) // istemci adresi (yerel eşten güvenilir)
+	}
 	resp, err := e.client.Do(req)
 	if err != nil {
 		e.t.Fatal(err)

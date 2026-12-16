@@ -1202,6 +1202,10 @@ export interface AppSettings {
   /** 2FA zorunluluğu: "" kapalı | admins | all (ÜRÜN-54). */
   require_2fa?: '' | 'admins' | 'all';
   session_idle_min?: number;
+  /** Panel girişi IP izin listesi (CIDR; boş = her yer; ÜRÜN-62). */
+  login_allow_nets?: string[];
+  /** Yalnız GET: isteği yapan adres (bilgi). */
+  client_ip?: string;
   /** Mesh (kontrol noktaları arası ping) açık mı; yoksa/null açık. */
   mesh_enabled?: boolean | null;
   /** Mesh ping aralığı (sn, 1-60; 0 = varsayılan 5). */

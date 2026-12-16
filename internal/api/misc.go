@@ -266,7 +266,8 @@ func (s *Server) getSettings(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, struct {
 		store.AppSettings
 		DefaultUserAgent string `json:"default_user_agent"`
-	}{st, check.DefaultUserAgent()})
+		ClientIP         string `json:"client_ip"`
+	}{st, check.DefaultUserAgent(), clientIP(r)})
 }
 
 func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
@@ -282,6 +283,7 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		store.AppSettings
 		DefaultUserAgent string `json:"default_user_agent"`
+		ClientIP         string `json:"client_ip"`
 	}
 	body.AppSettings = cloneSettings(old)
 	if !readJSON(w, r, &body) {
@@ -293,6 +295,12 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	// IP izin listesi (ÜRÜN-62): kaydeden kendini dışarıda bırakamaz.
+	if !loginAllowOff() && strings.Join(old.LoginAllowNets, ",") != strings.Join(in.LoginAllowNets, ",") &&
+		!ipInLoginNets(clientIP(r), in.LoginAllowNets) {
+		writeError(w, http.StatusBadRequest, "Şu anki adresiniz ("+clientIP(r)+") izin listesinde yok; kendinizi kilitlememek için ekleyin")
 		return
 	}
 	if in.SystemMailChannelID != old.SystemMailChannelID && keyNoSystemMail(w, r) {
@@ -342,6 +350,7 @@ func settingsChanges(old, in store.AppSettings) string {
 	add(old.AgentAutoUpdateOn() != in.AgentAutoUpdateOn(), "ajan otomatik güncelleme")
 	add(old.UpdateCheckOn() != in.UpdateCheckOn(), "sürüm denetimi")
 	add(old.Require2FA != in.Require2FA, "2FA zorunluluğu: "+map[string]string{"": "kapalı", store.Require2FAAdmins: "yöneticiler", store.Require2FAAll: "herkes"}[in.Require2FA])
+	add(strings.Join(old.LoginAllowNets, ",") != strings.Join(in.LoginAllowNets, ","), "Giriş IP izin listesi: "+map[bool]string{true: "kapalı", false: strings.Join(in.LoginAllowNets, ", ")}[len(in.LoginAllowNets) == 0])
 	add(old.SessionIdleMin != in.SessionIdleMin, "Oturum boşta zaman aşımı: "+map[bool]string{true: "kapalı", false: strconv.Itoa(in.SessionIdleMin) + " dk"}[in.SessionIdleMin == 0])
 	om, nm := old.MeshTiming(), in.MeshTiming()
 	add(om.MeshEnabled != nm.MeshEnabled, map[bool]string{true: "mesh açıldı", false: "mesh kapatıldı"}[nm.MeshEnabled])

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/netip"
 	"sort"
 	"strings"
 	"unicode"
@@ -67,6 +68,11 @@ type AppSettings struct {
 	// 0 kapalı, aksi halde 15-10080. Son istekten bu kadar süre geçen oturum
 	// kapanır. API anahtarı ve mobil belirteç etkilenmez (çerez oturumu değil).
 	SessionIdleMin int `json:"session_idle_min"`
+	// LoginAllowNets (ÜRÜN-62): panel girişine izin verilen ağlar (CIDR ya da
+	// tek adres). Boş = her yer. Yalnız tarayıcı girişi ve çerez oturumu
+	// süzülür; API anahtarı, mobil belirteç, ajan, push ve genel sayfalar
+	// muaf. Loopback hep açık; kurtarma: LOGIN_ALLOW_OFF=1 ortam değişkeni.
+	LoginAllowNets []string `json:"login_allow_nets"`
 
 	// Mesh (mesh.go): kontrol noktaları arası TCP ping ve panel haberleşmesi.
 	// MeshEnabled nil (eski kayıt) açık sayılır; sayılarda 0 = varsayılan
@@ -149,6 +155,9 @@ func (a *AppSettings) Validate() error {
 	}
 	if a.SessionIdleMin != 0 && (a.SessionIdleMin < 15 || a.SessionIdleMin > 10080) {
 		return errors.New("oturum boşta zaman aşımı 0 (kapalı) ya da 15-10080 dakika olmalı")
+	}
+	if err := a.normalizeLoginNets(); err != nil {
+		return err
 	}
 	a.CheckUserAgent = strings.TrimSpace(a.CheckUserAgent)
 	if len(a.CheckUserAgent) > 300 {
@@ -318,4 +327,54 @@ func (s *Store) SetSettings(ctx context.Context, kv map[string]string) error {
 		}
 		return nil
 	})
+}
+
+// maxLoginNets izin listesindeki en çok ağ sayısı (ÜRÜN-62).
+const maxLoginNets = 100
+
+// normalizeLoginNets izin listesini doğrular, kanonik CIDR'a çevirir
+// (tek adres /32 ya da /128) ve tekilleştirir.
+func (a *AppSettings) normalizeLoginNets() error {
+	if len(a.LoginAllowNets) == 0 {
+		a.LoginAllowNets = nil
+		return nil
+	}
+	seen := map[string]bool{}
+	var out []string
+	for _, raw := range a.LoginAllowNets {
+		v := strings.TrimSpace(raw)
+		if v == "" {
+			continue
+		}
+		p, err := ParseLoginNet(v)
+		if err != nil {
+			return fmt.Errorf("geçersiz ağ: %q (ör. 203.0.113.0/24 ya da 198.51.100.7)", v)
+		}
+		if k := p.String(); !seen[k] {
+			seen[k] = true
+			out = append(out, k)
+		}
+	}
+	if len(out) > maxLoginNets {
+		return fmt.Errorf("izin listesinde en çok %d ağ olabilir", maxLoginNets)
+	}
+	a.LoginAllowNets = out
+	return nil
+}
+
+// ParseLoginNet "a.b.c.d/n" ya da tek adresi önek olarak çözer.
+func ParseLoginNet(v string) (netip.Prefix, error) {
+	if strings.Contains(v, "/") {
+		p, err := netip.ParsePrefix(v)
+		if err != nil {
+			return netip.Prefix{}, err
+		}
+		return p.Masked(), nil
+	}
+	ad, err := netip.ParseAddr(v)
+	if err != nil {
+		return netip.Prefix{}, err
+	}
+	ad = ad.Unmap()
+	return netip.PrefixFrom(ad, ad.BitLen()), nil
 }

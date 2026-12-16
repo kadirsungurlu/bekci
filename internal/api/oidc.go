@@ -582,6 +582,10 @@ func (s *Server) oidcCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	clearOIDCCookie(w, r)
+	if !s.loginIPAllowed(r) { // IP izin listesi (login_allow.go)
+		s.oidcFail(w, r, "ip_not_allowed", nil)
+		return
+	}
 	if err := s.startSessionVia(w, r, u, store.SessionViaOIDC); err != nil {
 		s.dbError(w, err)
 		return

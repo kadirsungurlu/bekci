@@ -632,6 +632,8 @@ components:
         agent_auto_update: { type: boolean, description: Ajanlar panelin imzalı sürümüne kendiliğinden güncellensin (varsayılan açık) }
         require_2fa: { type: string, enum: ["", off, admins, all], description: "2FA zorunluluğu (off = boş). 2FA'sı kapalı tarayıcı oturumu yalnız /api/auth/2fa* ve preferences/password uçlarına erişir, diğerleri 403 two_factor_required; OIDC hesapları ve API anahtarları muaf" }
         session_idle_min: { type: integer, description: "Tarayıcı oturumu boşta zaman aşımı (dakika): 0 kapalı ya da 15-10080. Son görülmeden bu yana sınırı aşan çerez oturumu kapanır (401); API anahtarı ve mobil belirteç etkilenmez. GET /api/auth/state oturumla aynı değeri döner" }
+        login_allow_nets: { type: array, items: { type: string }, description: "Panel girişi IP izin listesi (CIDR ya da tek adres, en çok 100; kanonik biçime çevrilir). Boş = her yer. Doluyken tarayıcı girişi (parola, 2FA, OIDC) ve çerez oturumu yalnız bu ağlardan; dışarıdan 403 code=ip_not_allowed. API anahtarı, mobil belirteç, ajan ve genel sayfalar muaf; loopback hep açık. Değiştirirken isteği yapan adres listede olmalı (400). Kurtarma: LOGIN_ALLOW_OFF=1" }
+        client_ip: { type: string, readOnly: true, description: "Yalnız GET: isteği yapan adres (izin listesi için bilgi)" }
         mesh_enabled: { type: boolean, nullable: true, description: "Kontrol noktaları arası mesh ping (null/yok: açık)" }
         mesh_ping_sec: { type: integer, minimum: 1, maximum: 60, description: "Mesh ping aralığı (sn; 0 gönderilirse varsayılan 5)" }
         mesh_loss_threshold: { type: integer, minimum: 1, maximum: 10, description: "Kopukluk eşiği, ardışık kayıp (0: varsayılan 3); eşik x aralık en az 3 sn" }

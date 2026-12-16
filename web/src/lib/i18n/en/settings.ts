@@ -85,6 +85,10 @@ export default {
     idleDays: '{n} days',
     idleMinHelp:
       'Browser sessions with no activity for this long are signed out and must sign in again. The mobile app and API keys are not affected. Activity is recorded every 5 minutes, so a session may close a few minutes early.',
+    allowNets: 'Panel sign-in IP allow list',
+    allowNetsHelp:
+      'When set, the panel can be signed into from a browser only from these networks (one CIDR or address per line). Empty: anywhere. The mobile app, API keys, agents and status pages are not affected. If you lock yourself out, start the panel with LOGIN_ALLOW_OFF=1 to ignore the list.',
+    allowNetsYou: 'Your current address: {ip}',
     monthlySent: "Last month's summary was sent to {to}",
     mobileManageHelp:
       'When on, users can grant management access to their devices in the mobile app: editing monitors, incidents, maintenance, tags and users (panel roles still apply). When off, every device is limited to acknowledging, snoozing and maintenance.',

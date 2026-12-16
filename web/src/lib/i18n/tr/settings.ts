@@ -82,6 +82,10 @@ export default {
     idleDays: '{n} gün',
     idleMinHelp:
       'Bu süre boyunca işlem yapılmayan tarayıcı oturumu kapanır ve yeniden giriş istenir. Mobil uygulama ve API anahtarları etkilenmez. Sunucu son etkinliği 5 dakikada bir kaydettiği için kapanma birkaç dakika erken olabilir.',
+    allowNets: 'Panel girişi IP izin listesi',
+    allowNetsHelp:
+      'Doluysa panele tarayıcıdan yalnız bu ağlardan girilebilir (her satıra bir CIDR ya da adres). Boş: her yer. Mobil uygulama, API anahtarları, ajanlar ve durum sayfaları etkilenmez. Kilitlenirseniz panel LOGIN_ALLOW_OFF=1 ile başlatılınca liste uygulanmaz.',
+    allowNetsYou: 'Şu anki adresiniz: {ip}',
     monthlySent: 'Geçen ayın özeti {to} adresine gönderildi',
     mobileManageHelp:
       'Açıkken kullanıcılar mobil uygulamada cihazlarına yönetim izni verebilir: izleyici, olay, bakım, etiket ve kullanıcı düzenleme gibi işler (panel rolleri yine geçerlidir). Kapalıyken bütün cihazlar en çok onaylama, erteleme ve bakım düzeyinde çalışır.',

@@ -379,6 +379,9 @@ func (s *Server) beginTwoFactorLogin(w http.ResponseWriter, r *http.Request, u s
 }
 
 func (s *Server) loginTwoFactor(w http.ResponseWriter, r *http.Request) {
+	if s.denyLoginIP(w, r) {
+		return
+	}
 	var in struct {
 		Challenge string `json:"challenge"`
 		Code      string `json:"code"`

@@ -26,6 +26,8 @@
   let monthly = $state(false);
   let require2fa = $state<'' | 'admins' | 'all'>('');
   let idleMin = $state(0);
+  let allowNets = $state('');
+  let clientIp = $state('');
   let monthlyBusy = $state(false);
   // Saklama (gün; 0 = süresiz).
   let incidentDays = $state<number | null>(365);
@@ -91,6 +93,8 @@
     monthly = s.monthly_summary ?? false;
     require2fa = s.require_2fa ?? '';
     idleMin = s.session_idle_min ?? 0;
+    allowNets = (s.login_allow_nets ?? []).join('\n');
+    clientIp = s.client_ip ?? '';
     incidentDays = s.retention_incident_days ?? 365;
     captureDays = s.retention_capture_days ?? 90;
     auditDays = s.retention_audit_days ?? 365;
@@ -117,6 +121,7 @@
       monthly,
       require2fa,
       idleMin,
+      allowNets: allowNets.trim(),
       incidentDays,
       captureDays,
       auditDays,
@@ -200,6 +205,7 @@
         monthly_summary: monthly,
         require_2fa: require2fa,
         session_idle_min: idleMin,
+        login_allow_nets: allowNets.split(/[\s,]+/).filter(Boolean),
         retention_incident_days: incidentDays!,
         retention_capture_days: captureDays!,
         retention_audit_days: auditDays!,
@@ -369,6 +375,11 @@
           {/each}
         </select>
         <span class="help">{t('settings.general.idleMinHelp')}</span>
+      </div>
+      <div class="field">
+        <label for="allow-nets">{t('settings.general.allowNets')}</label>
+        <textarea id="allow-nets" class="input mono" rows="3" bind:value={allowNets} placeholder="203.0.113.0/24&#10;198.51.100.7" spellcheck="false" data-testid="login-allow-nets"></textarea>
+        <span class="help">{t('settings.general.allowNetsHelp')}{#if clientIp} {t('settings.general.allowNetsYou', { ip: clientIp })}{/if}</span>
       </div>
       {#if stError}<div class="alert error" role="alert">{stError}</div>{/if}
       <div class="actions">
