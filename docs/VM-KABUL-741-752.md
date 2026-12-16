@@ -130,3 +130,19 @@ VM 142'dekiyle birebir. İş sonunda VM 145 ve sunucu kaydı silindi, VM 142 kap
 | Pro yapılı ajan (pro 2862011 + ust gelistirme, ./cmd/bekci) | Ajan çalıştı, noop1 ok; dir_size (usr) DENENEMEDİ: VM 142 panelinin deneme lisansı bitmiş, Pro türleri ajana gönderilmiyor (sunucu 1'in dir_size son çalışması 2026-12-04) |
 
 Kalan (B3b-5): AlmaLinux 9, openSUSE Leap (zypper /run/zypp.pid), Pro yerleşik denetim (VM 142 paneline `bekci-lisans uret` ile kısa süreli test lisansı gerekir).
+
+## GUV2-O4b B3b-5 parça 1: AlmaLinux 9 kafes kabulü (2026-12-16)
+Ortam: geçici VM 145 (AlmaLinux 9.9 GenericCloud, çekirdek 5.14.0-741.27.1.el9_9, systemd 252, cgroup v2, SELinux Enforcing),
+ajan gelistirme 5126257 (açık yapı, CGO_ENABLED=0, /usr/local/bin/uptime + restorecon), panel VM 142 (sunucu kaydı 6, mdadm + noop1 + usr
+denetimleri sunucu 1'den kopya). Birim ve /etc/bekci VM 142'dekiyle birebir. İş sonunda VM 145 ve sunucu kaydı silindi, VM 142 kapatıldı.
+
+| Senaryo | Sonuç |
+|---|---|
+| Ajan devredilen cgroup'ta yaprağa geçer | GEÇTİ: `0::/system.slice/uptime-agent.service/ajan` |
+| Eklenti kafeste | GEÇTİ: `/proc/self/exe __bekci-kafes nobody 10 0`, mount ve pid ad alanı ajandan ayrı (mnt:[...309] / [...371], pid:[...312] / [...836]); sonuç panele geldi (`RAID UNKNOWN: md dizisi yok`, 60 sn'de bir). nobody'ye geçiş anı yakalanamadı (süreç ~ms ömürlü); kod yolu 24.04/Debian 12'de uid 65534 ile doğrulananla aynı |
+| kafes-N sınırları | GEÇTİ: kafes-8 memory.max 134217728, swap.max 0, pids.max 64, cpu.max "100000 100000" |
+| systemd-run kullanılmaz | GEÇTİ: journal'da `bekci-eklenti-*` 0 |
+| SELinux Enforcing | GEÇTİ: audit.log'da avc denied 0 (bin_t etiketli ikili, ajan unconfined_service_t) |
+| 5.14 (RHEL) çekirdek KafesHazir | GEÇTİ: sürüm 5.14 < 5.12 değil; CLONE_INTO_CGROUP RHEL 9 çekirdeğinde çalışıyor |
+
+Kalan (B3b-6): openSUSE Leap (zypper /run/zypp.pid), Pro yerleşik denetim (VM 142 paneline `bekci-lisans uret` ile kısa süreli test lisansı).
