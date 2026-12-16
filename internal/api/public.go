@@ -127,6 +127,8 @@ type publicPageView struct {
 	Subscribe bool `json:"subscribe"`
 	// ShowLatency monitör satırlarında yanıt süresi grafiği (ÜRÜN-20).
 	ShowLatency bool `json:"show_latency,omitempty"`
+	// Analytics ziyaretçi analitiği betiği (ÜRÜN-44; pages_analytics.go).
+	Analytics *analyticsScript `json:"analytics,omitempty"`
 }
 
 func logoURL(p store.StatusPage) *string {
@@ -360,7 +362,7 @@ func (s *Server) buildPublicPage(ctx context.Context, p store.StatusPage) ([]byt
 		data.setLatency(lat)
 	}
 	layout := store.NormalizeLayout(p.Layout, p.ShowIncidents)
-	view := publicPageView{ShowLatency: p.ShowLatency,
+	view := publicPageView{ShowLatency: p.ShowLatency, Analytics: analyticsView(p.Analytics),
 		Slug: p.Slug, Title: p.Title, Description: p.Description, Footer: p.Footer, CustomCSS: p.CustomCSS,
 		HasLogo: p.HasLogo, LogoURL: logoURL(p), UpdatedAt: now, Range: data.barRange, UptimeWindow: data.window,
 		Sections: []publicSection{}, Announcements: []publicAnnouncement{}, Incidents: []publicIncident{}, Maintenance: []publicMaintenance{},

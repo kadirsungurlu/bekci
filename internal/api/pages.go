@@ -206,6 +206,9 @@ type pageInput struct {
 	// CustomCSS: herkese açık sayfaya eklenecek CSS (en çok 20 KB; @import,
 	// dış url() ve HTML yasak); yok = değişmez, "" = kaldır.
 	CustomCSS *string `json:"custom_css"`
+	// Analytics: ziyaretçi analitiği (pages_analytics.go); yok = değişmez,
+	// {"provider":""} kapatır.
+	Analytics *store.PageAnalytics `json:"analytics"`
 }
 
 // layoutInput dizilim girdisinin gevşek biçimi: bilinmeyen alanlar yok sayılır.
@@ -341,6 +344,13 @@ func (s *Server) normalizePage(ctx context.Context, in *pageInput, old *store.St
 			return p, err
 		}
 		p.CustomCSS = css
+	}
+	if in.Analytics != nil {
+		a, err := cleanAnalytics(in.Analytics)
+		if err != nil {
+			return p, err
+		}
+		p.Analytics = a
 	}
 
 	if len(in.Sections) > maxPageSections {

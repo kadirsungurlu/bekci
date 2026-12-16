@@ -19,7 +19,7 @@ import (
 
 const (
 	publicLiveMaxStreams = 100 // tüm açık genel akışlar (panel akışlarına yer kalsın)
-	publicLiveMaxPerIP   = 4 // IPv6 /64 başına (limitKey)
+	publicLiveMaxPerIP   = 4   // IPv6 /64 başına (limitKey)
 	publicLiveFlush      = 2 * time.Second
 	publicLivePing       = 25 * time.Second
 )

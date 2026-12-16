@@ -429,6 +429,7 @@ func (s *Server) serveStatic(w http.ResponseWriter, r *http.Request) {
 			serveIndexStatus(w, r, f, code)
 			return
 		}
+		s.indexAnalyticsCSP(w, r)
 	}
 	if strings.HasPrefix(name, "assets/") {
 		// Vite dosya adlarına içerik özeti ekler; sonsuza kadar önbelleğe alınabilir.
