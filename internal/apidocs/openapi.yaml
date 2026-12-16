@@ -1280,6 +1280,28 @@ paths:
       - { $ref: "#/components/parameters/id" }
       - { name: sid, in: path, required: true, schema: { type: integer, format: int64 } }
     delete: { tags: [status-pages], summary: Aboneyi sil, responses: { "204": { description: Silindi }, "404": { $ref: "#/components/responses/Error" } } }
+  /api/status-pages/{id}/webhooks:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    get: { tags: [status-pages], summary: Webhook / Slack aboneleri (sır dönmez), responses: { "200": { description: Liste } } }
+    post:
+      tags: [status-pages]
+      summary: Webhook ya da Slack abonesi ekle
+      description: "kind webhook: JSON gövde (page, events), X-Bekci-Signature t=<unix>,v1=<hex HMAC-SHA256(secret, t + '.' + gövde)>; secret yalnız bu yanıtta döner. kind slack: https://hooks.slack.com adresi, {text}. Editör iç ağ adresi giremez (403)."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, url]
+              properties:
+                kind: { type: string, enum: [webhook, slack] }
+                url: { type: string }
+      responses: { "201": { description: Eklendi (secret ile) }, "400": { $ref: "#/components/responses/Error" }, "403": { $ref: "#/components/responses/Error" } }
+  /api/status-pages/{id}/webhooks/{wid}:
+    parameters:
+      - { $ref: "#/components/parameters/id" }
+      - { name: wid, in: path, required: true, schema: { type: integer, format: int64 } }
+    delete: { tags: [status-pages], summary: Webhook abonesini sil, responses: { "204": { description: Silindi }, "404": { $ref: "#/components/responses/Error" } } }
   /api/status-pages/{id}/announcements:
     parameters: [{ $ref: "#/components/parameters/id" }]
     get: { tags: [status-pages], summary: Duyurular, responses: { "200": { description: Liste, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Announcement" } } } } } } }

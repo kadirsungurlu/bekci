@@ -114,7 +114,7 @@ func (s *Server) subObserve(ev notify.Event) {
 			return
 		}
 		for _, p := range pages {
-			if !p.Published || !p.Subscriptions {
+			if !s.subActive(ctx, p) {
 				continue
 			}
 			if name, ok := pageMonitorName(p, ev.MonitorID, ev.MonitorName); ok {
@@ -145,7 +145,7 @@ func (s *Server) subNotifyManual(pageID, incidentID int64, kind, title string) {
 		return
 	}
 	p, err := s.store.GetPage(context.Background(), pageID)
-	if err != nil || !p.Published || !p.Subscriptions {
+	if err != nil || !s.subActive(context.Background(), p) {
 		return
 	}
 	s.subEnqueue(pageID, subItem{key: "i:" + strconv.FormatInt(incidentID, 10), kind: kind, name: title, at: s.now()})
@@ -153,7 +153,7 @@ func (s *Server) subNotifyManual(pageID, incidentID int64, kind, title string) {
 
 // subNotifyAnnouncement yeni duyuru.
 func (s *Server) subNotifyAnnouncement(p store.StatusPage, a store.Announcement) {
-	if !p.Published || !p.Subscriptions {
+	if !s.subActive(context.Background(), p) {
 		return
 	}
 	s.subEnqueue(p.ID, subItem{key: "a:" + strconv.FormatInt(a.ID, 10), kind: "announcement", name: a.Title, at: s.now()})
@@ -170,7 +170,7 @@ func (s *Server) subNotifyMaintenance(ctx context.Context, m store.Maintenance) 
 		return
 	}
 	for _, p := range pages {
-		if !p.Published || !p.Subscriptions {
+		if !s.subActive(ctx, p) {
 			continue
 		}
 		hit := false
@@ -235,6 +235,7 @@ func (s *Server) subFlush(pageID int64) {
 	if err != nil {
 		return // sayfa silinmiş
 	}
+	s.subFlushWebhooks(ctx, p, items)
 	mailer, ok := s.subscribable(ctx, p)
 	if !ok {
 		return
