@@ -195,3 +195,12 @@ The feed contains the incidents within the page's incident window (last 14 days 
 
 > [!NOTE]
 > The feed of a password-protected page is only served to a browser that has entered the password; there is no token for RSS readers. That is why the RSS link is not shown on protected pages.
+
+## Status page webhook and Slack notifications {#page-webhook}
+
+In the status page editor, the **Webhook and Slack notifications** section adds addresses to the page (editor or admin). Outages and resolutions of the monitors shown on the page, manually opened incidents, maintenance and announcements are sent to these addresses at the same time as the email subscriber digest (60 second batching window, at most 6 requests per address per hour); email subscriptions do not need to be on, the page only has to be published.
+
+- **Slack**: an incoming webhook URL created in Slack (`https://hooks.slack.com/...`). The message is the page name link plus one line per event.
+- **Webhook**: JSON body `{"page": {"slug", "title", "url"}, "events": [{"kind", "name", "text", "at"}]}`; `kind` is one of `down`, `up`, `incident`, `resolved`, `maintenance`, `announcement`. The target address and error details are never sent; the monitor's name on the page is used.
+
+Webhook requests are signed with `X-Bekci-Signature: t=⟦unix time⟧,v1=⟦hex⟧`: `v1` = HMAC-SHA256(signing secret, `t + "." + body`). The signing secret (`whsec_...`) is shown only once, when the address is added. Redirects are not followed; editors cannot add internal network addresses (admins can). The time and error of the last delivery are shown in the list.

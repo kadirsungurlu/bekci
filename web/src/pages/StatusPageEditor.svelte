@@ -32,6 +32,7 @@
   import CopyButton from '../components/CopyButton.svelte';
   import Announcements from './Announcements.svelte';
   import PageSubscribers from '../components/PageSubscribers.svelte';
+  import PageWebhooks from '../components/PageWebhooks.svelte';
   import DomainStatus from '../components/DomainStatus.svelte';
   import PagePreviewPanel, { type PreviewDraft } from '../components/PagePreviewPanel.svelte';
   import { normalizeLayout } from '../components/StatusView.svelte';
@@ -1063,6 +1064,7 @@
       {#if page}
         <!-- Aboneler abonelik anahtarının hemen altında (ayar ile liste bir arada). -->
         <PageSubscribers pageId={page.id} enabled={page.subscriptions ?? false} bind:available={subsAvailable} inline />
+        <PageWebhooks pageId={page.id} />
       {/if}
 
       <div class="field">

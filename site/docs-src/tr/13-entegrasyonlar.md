@@ -195,3 +195,12 @@ Akışta sayfanın olay penceresindeki (varsayılan son 14 gün; düzenleyicide 
 
 > [!NOTE]
 > Şifre korumalı sayfaların akışı yalnızca şifreyi girmiş tarayıcıya verilir; RSS okuyucularının kullanabileceği bir token yoktur. Bu yüzden şifreli sayfada RSS bağlantısı gösterilmez.
+
+## Durum sayfası webhook ve Slack bildirimi {#sayfa-webhook}
+
+Durum sayfası düzenleyicisindeki **Webhook ve Slack bildirimi** bölümünden sayfaya adres eklenir (editör ya da yönetici). Sayfada gösterilen monitörlerin kesinti ve çözümü, elle açılan olaylar, bakım ve duyurular e-posta abonelerine giden özetle aynı anda (60 saniyelik birleştirme penceresi, adres başına saatte en çok 6 istek) bu adreslere de gönderilir; e-posta aboneliğinin açık olması gerekmez, sayfanın yayında olması yeterlidir.
+
+- **Slack**: Slack'te oluşturulan gelen webhook adresi (`https://hooks.slack.com/...`). İleti sayfa adı bağlantısı ve olay satırlarıdır.
+- **Webhook**: JSON gövde `{"page": {"slug", "title", "url"}, "events": [{"kind", "name", "text", "at"}]}`; `kind` değerleri `down`, `up`, `incident`, `resolved`, `maintenance`, `announcement`. Hedef adres ve hata ayrıntısı gönderilmez, monitörün sayfadaki adı kullanılır.
+
+Webhook isteği `X-Bekci-Signature: t=⟦unix zaman⟧,v1=⟦hex⟧` başlığıyla imzalanır: `v1` = HMAC-SHA256(imza anahtarı, `t + "." + gövde`). İmza anahtarı (`whsec_...`) yalnız eklerken bir kez gösterilir. Yönlendirmeler izlenmez; editör iç ağ adresi ekleyemez (yönetici ekleyebilir). Son gönderimin zamanı ve hatası listede görünür.

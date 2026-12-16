@@ -1265,6 +1265,18 @@ export interface PageInput {
   subscriptions?: boolean;
 }
 
+/** Durum sayfası webhook / Slack abonesi (ÜRÜN-27). secret yalnız ekleme yanıtında. */
+export interface PageWebhook {
+  id: number;
+  page_id: number;
+  kind: 'webhook' | 'slack';
+  url: string;
+  created_at: number;
+  last_at: number;
+  last_error: string;
+  secret?: string;
+}
+
 /** Durum sayfası abonesi (GET /api/status-pages/{id}/subscribers). */
 export interface PageSubscriber {
   id: number;
@@ -2594,6 +2606,12 @@ export const api = {
     get<PageSubscribers>(`/api/status-pages/${pageId}/subscribers`),
   deletePageSubscriber: (pageId: number, id: number) =>
     del<void>(`/api/status-pages/${pageId}/subscribers/${id}`),
+  pageWebhooks: (pageId: number) =>
+    get<PageWebhook[]>(`/api/status-pages/${pageId}/webhooks`),
+  addPageWebhook: (pageId: number, kind: string, url: string) =>
+    post<PageWebhook>(`/api/status-pages/${pageId}/webhooks`, { kind, url }),
+  deletePageWebhook: (pageId: number, id: number) =>
+    del<void>(`/api/status-pages/${pageId}/webhooks/${id}`),
   /** CSV dışa aktarımı (bağlantı olarak indirilir). */
   pageSubscribersCsvUrl: (pageId: number) =>
     `/api/status-pages/${pageId}/subscribers.csv`,
