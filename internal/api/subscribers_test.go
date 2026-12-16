@@ -432,6 +432,36 @@ func TestSubscribeSections(t *testing.T) {
 	se.waitMails("web@ornek.com", 2)
 	se.waitMails("tum@ornek.com", 3)
 
+	// ÜRÜN-53b: e-postadaki tercih bağlantısıyla seçim değişir.
+	last := se.waitMails("tum@ornek.com", 3)[2]
+	if !strings.Contains(last.text, "abonelik=tercih&t=") || !strings.Contains(last.html, "abonelik=tercih") {
+		t.Fatalf("tercih bağlantısı yok: %s", last.text)
+	}
+	tok := se.unsubToken(last)
+	var pr struct {
+		Page     string   `json:"page"`
+		Sections []string `json:"sections"`
+	}
+	se.anon().mustDo("POST", "/api/public/subscriptions/preferences", map[string]string{"token": tok}, &pr, 200)
+	if pr.Page != "durum" || len(pr.Sections) != 0 {
+		t.Fatalf("tercih okuma: %+v", pr)
+	}
+	se.anon().mustDo("PUT", "/api/public/subscriptions/preferences", map[string]any{"token": tok, "sections": []string{"Web", "Yok"}}, &pr, 200)
+	if len(pr.Sections) != 1 || pr.Sections[0] != "Web" {
+		t.Fatalf("tercih kaydı: %+v", pr)
+	}
+	se.anon().mustDo("PUT", "/api/public/subscriptions/preferences", map[string]any{"token": tok + "x", "sections": []string{}}, nil, 400)
+	se.anon().mustDo("PUT", "/api/public/subscriptions/preferences", map[string]any{"token": "", "sections": []string{}}, nil, 400)
+	se.s.notifier.Notify(notify.Event{Kind: notify.KindDown, MonitorID: other.ID, MonitorName: "Db-Ic", Time: se.s.now(), IncidentID: 60})
+	se.waitMails("iki@ornek.com", 3)
+	se.quiet("tum@ornek.com", 3) // artık yalnız Web
+	// Boş seçim = tüm sayfa.
+	se.anon().mustDo("PUT", "/api/public/subscriptions/preferences", map[string]any{"token": tok, "sections": []string{}}, &pr, 200)
+	se.s.notifier.Notify(notify.Event{Kind: notify.KindDown, MonitorID: other.ID, MonitorName: "Db-Ic", Time: se.s.now(), IncidentID: 61})
+	se.waitMails("tum@ornek.com", 4)
+	se.waitMails("iki@ornek.com", 4)
+	se.quiet("web@ornek.com", 2)
+
 	// Grup adı değişirse seçim boşa düşer: abone tüm sayfayı alır.
 	se.mustDo("PUT", fmt.Sprintf("/api/status-pages/%d", se.pageID), map[string]any{"slug": p.Slug, "title": p.Title,
 		"subscriptions": true, "sections": []map[string]any{

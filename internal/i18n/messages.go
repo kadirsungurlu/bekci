@@ -37,6 +37,7 @@ var messages = map[string]Msg{
 	"mail.sub.intro":             {"%s durum sayfasında yeni güncellemeler var.", "There are new updates on the %s status page."},
 	"mail.sub.open":              {"Durum sayfasını aç", "Open status page"},
 	"mail.sub.unsub":             {"Abonelikten çık", "Unsubscribe"},
+	"mail.sub.prefs":             {"Hangi grupların bildirimini alacağınızı değiştirin", "Change which groups you get updates for"},
 	"mail.sub.many":              {"%d güncelleme", "%d updates"},
 	"mail.sub.kind.down":         {"Hizmet kesintisi: %s", "Service disruption: %s"},
 	"mail.sub.kind.up":           {"Çözüldü: %s", "Resolved: %s"},

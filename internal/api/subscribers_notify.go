@@ -332,6 +332,11 @@ func subUpdateMail(p store.StatusPage, sub store.PageSubscriber, items []subItem
 	base, pageURL := subLinks(p, sub)
 	tok := url.QueryEscape(unsubToken(sub, now.Add(subUnsubLifetime).Unix()))
 	unsubPage := pageURL + "?abonelik=cik&t=" + tok
+	// Grup seçimi değiştirme bağlantısı yalnız sayfada seçilebilir grup varsa (ÜRÜN-53b).
+	prefsPage, prefsText := "", ""
+	if subChoosable(p) {
+		prefsPage, prefsText = pageURL+"?abonelik=tercih&t="+tok, i18n.T(lang, "mail.sub.prefs")
+	}
 	headers = map[string]string{
 		"List-Unsubscribe":      "<" + base + subUnsubscribePath + "?t=" + tok + ">",
 		"List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
@@ -372,7 +377,10 @@ func subUpdateMail(p store.StatusPage, sub store.PageSubscriber, items []subItem
 	unsubText := i18n.T(lang, "mail.sub.unsub")
 	text = subject + "\n\n" + intro + "\n\n" + strings.Join(lines, "\n") + "\n\n" + pageURL + "\n\n" +
 		fmt.Sprintf("%s: %s\n", unsubText, unsubPage)
+	if prefsPage != "" {
+		text += fmt.Sprintf("%s: %s\n", prefsText, prefsPage)
+	}
 	html = notify.RenderSubscriberMail(lang, tone, i18n.T(lang, "mail.sub.status"), subject, []string{intro}, rows,
-		pageURL, i18n.T(lang, "mail.sub.open"), unsubPage, unsubText)
+		pageURL, i18n.T(lang, "mail.sub.open"), unsubPage, unsubText, prefsPage, prefsText)
 	return subject, text, html, headers
 }

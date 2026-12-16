@@ -66,6 +66,8 @@ func init() {
 		mux.HandleFunc("POST /api/public/pages/{slug}/subscribe", s.publicSubscribe)
 		mux.HandleFunc("POST /api/public/subscriptions/confirm", s.publicConfirm)
 		mux.HandleFunc("POST /api/public/subscriptions/unsubscribe", s.publicUnsubscribe)
+		mux.HandleFunc("POST /api/public/subscriptions/preferences", s.publicSubPrefs)
+		mux.HandleFunc("PUT /api/public/subscriptions/preferences", s.publicSubPrefs)
 	})
 }
 
@@ -437,6 +439,83 @@ func (s *Server) publicUnsubscribe(w http.ResponseWriter, r *http.Request) {
 	}
 	s.subs.forget(sub.ID)
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+// subChoosable sayfada abonenin seçebileceği en az iki adlı grup var mı
+// (genel sayfa paneliyle aynı ölçüt).
+func subChoosable(p store.StatusPage) bool {
+	n := 0
+	for _, sec := range p.Sections {
+		if strings.TrimSpace(sec.Title) != "" {
+			n++
+		}
+	}
+	return n >= 2
+}
+
+// publicSubPrefs onaylı abonenin bildirim tercihleri (ÜRÜN-53b). Belirteç
+// e-postadaki çıkış belirteciyle aynıdır (imzalı, süreli; yalnız onaylı
+// aboneye gider). POST okur, PUT {"token","sections"} kaydeder; boş seçim =
+// tüm sayfa. Yanıt: {"page","sections"}.
+func (s *Server) publicSubPrefs(w http.ResponseWriter, r *http.Request) {
+	if _, ok := s.systemMailer(r.Context()); !ok {
+		writeError(w, http.StatusNotFound, "Bulunamadı")
+		return
+	}
+	var in struct {
+		Token    string   `json:"token"`
+		Sections []string `json:"sections"`
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+	const bad = "Bağlantı geçersiz veya süresi dolmuş"
+	token := strings.TrimSpace(in.Token)
+	id, exp, ok := parseUnsubToken(token, s.now().Unix())
+	if !ok {
+		writeError(w, http.StatusBadRequest, bad)
+		return
+	}
+	ctx := r.Context()
+	sub, _, err := s.subscriberForUnsub(ctx, token, id, exp)
+	if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	if sub == nil || sub.ConfirmedAt == 0 {
+		writeError(w, http.StatusBadRequest, bad)
+		return
+	}
+	p, err := s.store.GetPage(ctx, sub.PageID)
+	if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	if _, ok := s.subscribable(ctx, p); !ok {
+		writeError(w, http.StatusNotFound, "Durum sayfası bulunamadı")
+		return
+	}
+	secs := cleanSubSections(sub.Sections, &p) // silinmiş/yeniden adlandırılmış gruplar düşer
+	if r.Method == http.MethodPut {
+		if ok, wait := s.subs.ipRL.allow(clientIP(r), s.now()); !ok {
+			w.Header().Set("Retry-After", strconv.Itoa(wait))
+			writeError(w, http.StatusTooManyRequests, "Çok fazla deneme, biraz sonra tekrar deneyin")
+			return
+		}
+		secs = cleanSubSections(in.Sections, &p)
+		if err := s.store.SetSubscriberSections(ctx, sub.ID, secs); err != nil {
+			if errors.Is(err, store.ErrNotFound) {
+				writeError(w, http.StatusBadRequest, bad)
+				return
+			}
+			s.dbError(w, err)
+			return
+		}
+	}
+	if secs == nil {
+		secs = []string{}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"page": p.Slug, "sections": secs})
 }
 
 // Yönetim uçları ---------------------------------------------------------------------

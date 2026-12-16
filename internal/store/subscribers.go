@@ -176,6 +176,20 @@ func (s *Store) RenewSubscriberConfirm(ctx context.Context, id int64, hash strin
 	return err
 }
 
+// SetSubscriberSections onaylı abonenin grup seçimini değiştirir (ÜRÜN-53b);
+// boş = tüm sayfa. Abone yok ya da onaysızsa ErrNotFound.
+func (s *Store) SetSubscriberSections(ctx context.Context, id int64, sections []string) error {
+	res, err := s.db.ExecContext(ctx, `UPDATE page_subscribers SET sections = ? WHERE id = ? AND confirmed_at > 0`,
+		encodeSubSections(sections), id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
 // ConfirmPageSubscriber onay belirtecini tüketir: hash hâlâ kayıtlıysa abone
 // onaylanır ve belirteç silinir (tek kullanımlık). Tüketilemediyse ErrNotFound.
 func (s *Store) ConfirmPageSubscriber(ctx context.Context, id int64, hash string, now int64) error {
