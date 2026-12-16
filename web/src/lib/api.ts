@@ -1608,6 +1608,8 @@ export interface MaintenanceInput {
   duration_minutes: number;
   all_monitors: boolean;
   monitor_ids: number[];
+  /** Etiketle seçim (ÜRÜN-56): etiketi taşıyan izleyiciler bakım anında kapsanır. */
+  tag_ids?: number[];
   /** Sunucular (eski sunucuda gelmez / gönderilmez: kapsanmaz). */
   all_servers?: boolean;
   server_ids?: number[];
@@ -1619,6 +1621,8 @@ export interface Maintenance extends MaintenanceInput {
   updated_at: number;
   /** Süren tekrar "şimdi bitir" ile bitirildiyse o an (unix); 0: yok. */
   ended_at?: number;
+  /** Etiketlerden şu an çözülen izleyiciler (salt okunur). */
+  tag_monitor_ids?: number[];
   status: MaintStatus;
   next_start: number;
   next_end: number;

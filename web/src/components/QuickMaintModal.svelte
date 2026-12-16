@@ -45,7 +45,7 @@
   onMount(async () => {
     try {
       const list = await api.maintenance();
-      current = list.filter((w) => w.status === 'active' && (w.all_monitors || w.monitor_ids.includes(m.id)));
+      current = list.filter((w) => w.status === 'active' && (w.all_monitors || w.monitor_ids.includes(m.id) || !!w.tag_monitor_ids?.includes(m.id)));
     } catch {
       /* bilgi amaçlı; yüklenemezse gösterilmez */
     }
@@ -120,7 +120,7 @@
               <b>{w.all_monitors ? t('maintenance.quick.allMonitorsSuffix', { name: w.title }) : w.title}</b>
               <small>{nextText(w)}</small>
             </span>
-            {#if !w.all_monitors && w.monitor_ids.length === 1}
+            {#if !w.all_monitors && w.monitor_ids.length === 1 && !w.tag_ids?.length}
               <button type="button" class="btn sm" disabled={stopping !== null} onclick={() => stop(w)}>
                 {#if stopping === w.id}<span class="spinner"></span>{/if} {t('maintenance.quick.finish')}
               </button>

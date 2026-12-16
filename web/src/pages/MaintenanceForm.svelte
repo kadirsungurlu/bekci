@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { api, ApiError, errorMessage, type Maintenance, type MaintenanceInput, type MaintStrategy } from '../lib/api';
+  import { api, ApiError, errorMessage, type Maintenance, type MaintenanceInput, type MaintStrategy, type Tag } from '../lib/api';
+  import TagChip from '../components/TagChip.svelte';
   import { navigate, router } from '../lib/router.svelte';
   import { live } from '../lib/live.svelte';
   import { confirmDialog, toast } from '../lib/ui.svelte';
@@ -49,6 +50,13 @@
   // Sunucular: pencere içinde sunucu uyarısı ve çevrimdışı bildirimi gitmez.
   let allServers = $state(false);
   let serverIds = $state<number[]>([]);
+  // Etiketle seçim (ÜRÜN-56): etiketi taşıyan izleyiciler bakım anında kapsanır.
+  let tagIds = $state<number[]>([]);
+  let tags = $state<Tag[]>([]);
+  let tagMonitorCount = $state(0);
+  function toggleTag(id: number) {
+    tagIds = tagIds.includes(id) ? tagIds.filter((x) => x !== id) : [...tagIds, id];
+  }
 
   const timezones: string[] = (() => {
     try {
@@ -78,9 +86,12 @@
     monitorIds = [...m.monitor_ids];
     allServers = m.all_servers ?? false;
     serverIds = [...(m.server_ids ?? [])];
+    tagIds = [...(m.tag_ids ?? [])];
+    tagMonitorCount = m.tag_monitor_ids?.length ?? 0;
   }
 
   onMount(async () => {
+    api.tags().then((l) => (tags = l)).catch(() => {});
     if (!isEdit) {
       // Monitör listesindeki "Bakım planla" bağlantısı: #/maintenance/new?monitor=<id>
       const pre = Number(router.path.match(/[?&]monitor=(\d+)/)?.[1] ?? 0);
@@ -124,6 +135,7 @@
     monitorIds: [...monitorIds].sort((a, b) => a - b),
     allServers,
     serverIds: [...serverIds].sort((a, b) => a - b),
+    tagIds: [...tagIds].sort((a, b) => a - b),
   });
   onMount(() => guardUnsaved(() => !saved && !!baseline && !loading && !loadError && snapshot(formState()) !== baseline));
 
@@ -146,7 +158,7 @@
         return { msg: t('maintenance.form.errDuration'), field: 'mt-dur' };
     }
     if (dateFrom && dateTo && dateTo < dateFrom) return { msg: t('maintenance.form.errDateRange'), field: 'mt-dt' };
-    if (!allMonitors && monitorIds.length === 0 && !allServers && serverIds.length === 0) return { msg: t('maintenance.form.errMonitors') };
+    if (!allMonitors && monitorIds.length === 0 && tagIds.length === 0 && !allServers && serverIds.length === 0) return { msg: t('maintenance.form.errMonitors') };
     return null;
   }
 
@@ -181,6 +193,7 @@
       duration_minutes: duration ?? 0,
       all_monitors: allMonitors,
       monitor_ids: allMonitors ? [] : monitorIds,
+      tag_ids: allMonitors ? [] : tagIds,
       all_servers: allServers,
       server_ids: allServers ? [] : serverIds,
     };
@@ -390,6 +403,20 @@
       </label>
       {#if !allMonitors}
         <MonitorPicker bind:selected={monitorIds} label={t('maintenance.form.affected')} id="mt-mp" />
+        {#if tags.length}
+          <div class="field">
+            <span class="lbl" id="mt-tags-l">{t('maintenance.form.byTag')}</span>
+            <div class="tagpick" role="group" aria-labelledby="mt-tags-l">
+              {#each tags as tg (tg.id)}
+                <button type="button" class="tp" class:on={tagIds.includes(tg.id)} aria-pressed={tagIds.includes(tg.id)} onclick={() => toggleTag(tg.id)}>
+                  <span class="box" aria-hidden="true">{#if tagIds.includes(tg.id)}<Icon name="check" size={12} />{/if}</span>
+                  <TagChip name={tg.name} color={tg.color} size="sm" />
+                </button>
+              {/each}
+            </div>
+            <span class="help">{t('maintenance.form.byTagHelp')}{#if isEdit && tagIds.length && tagMonitorCount}{' '}{t('maintenance.form.byTagNow', { count: tagMonitorCount })}{/if}</span>
+          </div>
+        {/if}
       {/if}
     </section>
 
@@ -426,6 +453,53 @@
 {/if}
 
 <style>
+  .lbl {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .tagpick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tp {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 4px 10px 4px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--card-2);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .tp:hover {
+    border-color: var(--border-hover);
+  }
+  .tp.on {
+    border-color: var(--accent);
+  }
+  .tp .box {
+    display: inline-grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--border-hover);
+    border-radius: 4px;
+    color: var(--bg);
+  }
+  .tp.on .box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  @media (max-width: 640px) {
+    .tp {
+      min-height: 44px;
+    }
+  }
   .form {
     max-width: 820px;
     display: flex;

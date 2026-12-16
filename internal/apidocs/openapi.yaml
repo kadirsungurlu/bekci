@@ -527,6 +527,8 @@ components:
         duration_minutes: { type: integer }
         monitor_ids: { type: array, items: { type: integer, format: int64 } }
         all_monitors: { type: boolean }
+        tag_ids: { type: array, items: { type: integer, format: int64 }, description: Bu etiketlerden birini taşıyan izleyiciler bakım anında kapsanır (sonradan etiketlenen de girer) }
+        tag_monitor_ids: { type: array, items: { type: integer, format: int64 }, readOnly: true, description: Etiketlerden şu an çözülen izleyiciler }
         server_ids: { type: array, items: { type: integer, format: int64 } }
         status: { type: string, readOnly: true }
     Tag:

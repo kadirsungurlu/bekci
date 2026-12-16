@@ -75,11 +75,16 @@
   function monitorsText(m: Maintenance): string {
     const parts: string[] = [];
     if (m.all_monitors) parts.push(t('maintenance.list.allMonitors'));
-    else if (m.monitor_ids.length) {
-      const names = m.monitor_ids.map((id) => live.byId(id)?.name).filter(Boolean) as string[];
-      if (names.length === 0) parts.push(t('maintenance.list.monitorCount', { count: m.monitor_ids.length }));
-      else if (names.length <= 3) parts.push(names.join(', '));
-      else parts.push(t('maintenance.list.moreMonitors', { names: names.slice(0, 3).join(', '), count: m.monitor_ids.length - 3 }));
+    else {
+      // Elle seçilenler + etiketten şu an çözülenler (ÜRÜN-56).
+      const ids = [...new Set([...m.monitor_ids, ...(m.tag_monitor_ids ?? [])])];
+      if (ids.length) {
+        const names = ids.map((id) => live.byId(id)?.name).filter(Boolean) as string[];
+        if (names.length === 0) parts.push(t('maintenance.list.monitorCount', { count: ids.length }));
+        else if (names.length <= 3) parts.push(names.join(', '));
+        else parts.push(t('maintenance.list.moreMonitors', { names: names.slice(0, 3).join(', '), count: ids.length - 3 }));
+      }
+      if (m.tag_ids?.length) parts.push(t('maintenance.list.tagCount', { count: m.tag_ids.length }));
     }
     // Sunucular (bakım penceresi ajanları da kapsayabilir).
     if (m.all_servers) parts.push(t('maintenance.list.allServers'));
