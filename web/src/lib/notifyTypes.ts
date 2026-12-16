@@ -387,6 +387,34 @@ export const NOTIFY_SCHEMAS: Record<NotificationType, NotifySchema> = {
         },
         wide: true,
       },
+      {
+        key: 'body_template',
+        get label() {
+          return t('notifyTypes.webhook.fields.body_template.label');
+        },
+        kind: 'textarea',
+        optional: true,
+        placeholder: '{"text": "{{title}}", "status": "{{status}}", "url": "{{url}}"}',
+        get help() {
+          return t('notifyTypes.webhook.fields.body_template.help');
+        },
+        wide: true,
+      },
+      {
+        key: 'content_type',
+        get label() {
+          return t('notifyTypes.webhook.fields.content_type.label');
+        },
+        kind: 'select',
+        def: 'application/json',
+        options: [
+          { v: 'application/json', l: 'application/json' },
+          { v: 'text/plain', l: 'text/plain' },
+          { v: 'application/x-www-form-urlencoded', l: 'application/x-www-form-urlencoded' },
+          { v: 'application/xml', l: 'application/xml' },
+        ],
+        show: (v) => (v.body_template ?? '').trim() !== '',
+      },
     ],
   },
   ntfy: {

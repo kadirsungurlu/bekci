@@ -86,6 +86,18 @@ def bekci():
 > [!TIP]
 > The signing secret is stored like the other secret fields: after saving it is shown masked and only re-entered to change it. The channel's **Send sample notifications** button sends signed requests too; use it to test your receiver.
 
+### Custom body template {#webhook-template}
+
+If the receiver expects a specific JSON (or plain text, form, XML) body, fill in the channel's **Body template** field; when empty, the standard body above is sent. The template only contains named placeholders, no code runs:
+
+`{{event}}`, `{{status}}` (`down` / `up`), `{{title}}`, `{{text}}`, `{{message}}`, `{{monitor}}`, `{{monitor_id}}`, `{{type}}`, `{{target}}`, `{{url}}` (incident or monitor page), `{{time}}` (RFC 3339), `{{unix}}`, `{{incident_id}}`, `{{incident_url}}`, `{{downtime_seconds}}`.
+
+```json
+{"text": "{{title}}", "status": "{{status}}", "link": "{{url}}"}
+```
+
+Values are escaped according to the **Content type**: inside a JSON string for `application/json` (put the placeholder in quotes), URL encoding for forms, element escaping for XML; `{{raw:name}}` inserts the value unescaped (e.g. a number field `"id": {{raw:incident_id}}`). JSON templates are filled with a sample event and checked on save; unknown placeholders are rejected. The template can be at most 8 KB; the signature is computed over this body.
+
 ## Alertmanager and Grafana alerts {#incoming-alert}
 
 You can send Prometheus Alertmanager or Grafana alerts to Bekci by webhook: each alert opens its own incident that closes when `resolved` arrives, and Bekci's notification channels, acknowledgement, snooze and on-call flow apply to those incidents too. For setup (token, `alertmanager.yml` receiver, Grafana contact point) and routing rules see [Incoming alert monitor](/en/docs/first-steps/#incoming-alert). Endpoint: `POST https://⟦bekci.example.com⟧/api/incoming` (`Authorization: Bearer ⟦TOKEN⟧`).

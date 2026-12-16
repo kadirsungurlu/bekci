@@ -86,6 +86,18 @@ def bekci():
 > [!TIP]
 > İmza anahtarı diğer gizli alanlar gibi saklanır: kaydettikten sonra arayüzde maskeli görünür, yalnızca değiştirmek için yeniden yazılır. Kanalın **Örnek bildirim gönder** düğmesi imzalı istek de gönderir; alıcınızı onunla deneyin.
 
+### Özel gövde şablonu {#webhook-sablon}
+
+Alıcı belirli bir JSON (ya da düz metin, form, XML) bekliyorsa kanalda **Gövde şablonu** alanını doldurun; boşsa yukarıdaki standart gövde gider. Şablonda yalnız adlandırılmış yer tutucular vardır, kod çalışmaz:
+
+`{{event}}`, `{{status}}` (`down` / `up`), `{{title}}`, `{{text}}`, `{{message}}`, `{{monitor}}`, `{{monitor_id}}`, `{{type}}`, `{{target}}`, `{{url}}` (olay ya da monitör sayfası), `{{time}}` (RFC 3339), `{{unix}}`, `{{incident_id}}`, `{{incident_url}}`, `{{downtime_seconds}}`.
+
+```json
+{"text": "{{title}}", "status": "{{status}}", "link": "{{url}}"}
+```
+
+Değerler **İçerik türü** seçimine göre kaçışlanır: `application/json` için JSON dizesi içi (yer tutucuyu tırnak içine yazın), form için URL kodlaması, XML için öğe kaçışı; `{{raw:ad}}` değeri kaçışsız yazar (ör. sayı alanı `"id": {{raw:incident_id}}`). JSON şablonu kaydederken örnek olayla doldurulup denetlenir; bilinmeyen yer tutucu reddedilir. Şablon en fazla 8 KB; imza bu gövde üzerinden hesaplanır.
+
 ## Alertmanager ve Grafana uyarıları {#gelen-uyari}
 
 Prometheus Alertmanager ya da Grafana uyarılarını Bekci'ye webhook ile gönderebilirsiniz: her uyarı ayrı bir olay açar, `resolved` gelince kapanır ve Bekci'nin bildirim kanalları, onay, susturma ve nöbet akışı bu olaylarda da çalışır. Kurulum (belirteç, `alertmanager.yml` alıcısı, Grafana kişi noktası) ve eşleme kuralları için [Gelen uyarı monitörü](/docs/ilk-adimlar/#gelen-uyari) bölümüne bakın. Uç: `POST https://⟦bekci.ornek.com⟧/api/incoming` (`Authorization: Bearer ⟦BELIRTEC⟧`).

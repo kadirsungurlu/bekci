@@ -88,6 +88,8 @@ export default {
       method: { label: 'Method' },
       headers: { label: 'Headers', help: 'One header per line: “Name: value”. Stored as a secret.' },
       secret: { label: 'Signing secret (HMAC)', help: 'When set, every request carries an X-Bekci-Signature header: t=<unix>,v1=HMAC-SHA256(secret, t + "." + body). The receiver can verify the request came from Bekci.' },
+      body_template: { label: 'Body template', help: 'If empty, the standard JSON body is sent. Placeholders: {{event}}, {{status}} (down/up), {{title}}, {{text}}, {{message}}, {{monitor}}, {{monitor_id}}, {{type}}, {{target}}, {{url}}, {{time}}, {{unix}}, {{incident_id}}, {{incident_url}}, {{downtime_seconds}}. Values are escaped for the content type (in JSON, put them inside quotes); {{raw:name}} inserts the value unescaped. JSON templates are validated on save.' },
+      content_type: { label: 'Content type' },
     },
   },
   ntfy: {
