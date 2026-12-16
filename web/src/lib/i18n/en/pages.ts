@@ -408,6 +408,7 @@ export default {
     empty: 'No subscribers yet.',
     email: 'Email',
     status: 'Status',
+    groups: 'Only: {list}',
     date: 'Confirmed / signed up',
     confirmed: 'Confirmed',
     pending: 'Pending confirmation',

@@ -251,16 +251,23 @@
   // adresten temizlenir (yenilemede tekrar gönderilmesin).
   // Metin anahtar olarak saklanır, sayfanın dilinde (pageLang) çizilir.
   let subNotice = $state<{ kind: 'ok' | 'error'; key: TKey; params?: TParams } | null>(null);
+  // ?abonelik=tercih&t=: abonelik paneli tercih kipinde açılır (ÜRÜN-53b).
+  let prefsToken = $state('');
 
   async function handleSubscriptionLink() {
     const q = new URLSearchParams(location.search);
     const action = q.get('abonelik');
     const token = q.get('t') ?? '';
-    if (action !== 'onay' && action !== 'cik') return;
+    if (action !== 'onay' && action !== 'cik' && action !== 'tercih') return;
     q.delete('abonelik');
     q.delete('t');
     const rest = q.toString();
     history.replaceState(history.state, '', location.pathname + (rest ? `?${rest}` : '') + location.hash);
+    if (action === 'tercih') {
+      if (token) prefsToken = token;
+      else subNotice = { kind: 'error', key: 'pub.subscribe.prefsFailed' };
+      return;
+    }
     if (!token) {
       subNotice = { kind: 'error', key: action === 'onay' ? 'pub.subscribe.confirmFailed' : 'pub.subscribe.unsubscribeFailed' };
       return;
@@ -379,6 +386,7 @@
           <SubscribePanel
             slug={page.slug}
             lang={pageLang}
+            {prefsToken}
             groups={page.sections.map((s) => ({ key: (s.key ?? s.title).trim(), label: s.title })).filter((g) => g.key)}
           />
         {/if}

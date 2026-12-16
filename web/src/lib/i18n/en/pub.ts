@@ -123,6 +123,11 @@ export default {
     confirmFailed: 'The confirmation link is invalid or has expired. You can subscribe again.',
     unsubscribed: 'You have unsubscribed and will no longer receive emails.',
     unsubscribeFailed: 'The unsubscribe link is invalid or has expired.',
+    prefsTitle: 'Notification preferences',
+    prefsText: 'Choose which groups you get outage updates for.',
+    prefsSave: 'Save',
+    prefsSaved: 'Your preferences have been saved.',
+    prefsFailed: 'The preferences link is invalid or has expired. Use the link in a newer update email.',
     dismiss: 'Dismiss notice',
   },
 } satisfies Shape<typeof tr>;

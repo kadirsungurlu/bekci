@@ -1349,6 +1349,8 @@ export interface PageSubscriber {
   confirmed: boolean;
   created_at: number;
   confirmed_at: number;
+  /** Abonenin seçtiği gruplar (ÜRÜN-53); yoksa tüm sayfa. */
+  sections?: string[];
 }
 
 /** Özel alan adı durumu (GET /api/status-pages/{id}/domain). */
@@ -2744,6 +2746,11 @@ export const api = {
     }),
   publicUnsubscribe: (token: string) =>
     post<{ ok: boolean }>("/api/public/subscriptions/unsubscribe", { token }),
+  // Onaylı abonenin grup seçimi (ÜRÜN-53b); belirteç e-postadaki bağlantıdan.
+  publicSubPrefs: (token: string) =>
+    post<{ page: string; sections: string[] }>("/api/public/subscriptions/preferences", { token }),
+  publicSaveSubPrefs: (token: string, sections: string[]) =>
+    put<{ page: string; sections: string[] }>("/api/public/subscriptions/preferences", { token, sections }),
 
   // Bakım pencereleri
   maintenance: () => get<Maintenance[]>("/api/maintenance"),

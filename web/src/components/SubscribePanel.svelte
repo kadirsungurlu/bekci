@@ -10,7 +10,14 @@
 
   // groups: sayfanın adlı grupları (key = sunucudaki ad). İkiden azsa seçim gösterilmez;
   // hiçbiri seçilmezse abone tüm sayfayı alır (ÜRÜN-53).
-  let { slug, lang, groups = [] }: { slug: string; lang: Locale; groups?: { key: string; label: string }[] } = $props();
+  // prefsToken: e-postadaki tercih bağlantısının belirteci (ÜRÜN-53b); verilirse panel
+  // açılır, e-posta alanı yerine abonenin kayıtlı seçimi gelir ve Kaydet onu değiştirir.
+  let {
+    slug,
+    lang,
+    groups = [],
+    prefsToken = '',
+  }: { slug: string; lang: Locale; groups?: { key: string; label: string }[]; prefsToken?: string } = $props();
   const t = (key: TKey, params?: TParams) => tIn(lang, key, params);
 
   let open = $state(false);
@@ -26,6 +33,40 @@
   let btn = $state<HTMLButtonElement>();
   let input = $state<HTMLInputElement>();
   const panelId = 'sub-panel';
+  let prefs = $state(false);
+
+  $effect(() => {
+    if (prefsToken) void loadPrefs(prefsToken);
+  });
+
+  async function loadPrefs(tok: string) {
+    prefs = true;
+    open = true;
+    result = null;
+    try {
+      const r = await api.publicSubPrefs(tok);
+      picked = r.sections;
+    } catch {
+      result = { kind: 'error', text: t('pub.subscribe.prefsFailed') };
+    }
+  }
+
+  async function savePrefs(e: SubmitEvent) {
+    e.preventDefault();
+    sending = true;
+    result = null;
+    try {
+      const r = await api.publicSaveSubPrefs(prefsToken, picked);
+      picked = r.sections;
+      result = { kind: 'sent', text: t('pub.subscribe.prefsSaved') };
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 429) result = { kind: 'error', text: t('pub.subscribe.errRate') };
+      else if (err instanceof ApiError && err.status === 400) result = { kind: 'error', text: t('pub.subscribe.prefsFailed') };
+      else result = { kind: 'error', text: t('pub.subscribe.errNet') };
+    } finally {
+      sending = false;
+    }
+  }
 
   async function show() {
     open = true;
@@ -106,12 +147,12 @@
   {#if open}
     <div class="sub-panel" id={panelId} role="dialog" aria-labelledby="sub-title" data-testid="sub-panel">
       <div class="sub-head">
-        <h2 id="sub-title">{t('pub.subscribe.title')}</h2>
+        <h2 id="sub-title">{prefs ? t('pub.subscribe.prefsTitle') : t('pub.subscribe.title')}</h2>
         <button type="button" class="sub-x" aria-label={t('pub.subscribe.close')} onclick={() => close()}>
           <Icon name="x" size={16} />
         </button>
       </div>
-      <p class="sub-text">{t('pub.subscribe.text')}</p>
+      <p class="sub-text">{prefs ? t('pub.subscribe.prefsText') : t('pub.subscribe.text')}</p>
       {#if choosable.length}
         <fieldset class="sub-groups" data-testid="sub-groups">
           <legend>{t('pub.subscribe.groups')}</legend>
@@ -126,6 +167,14 @@
           <p class="sub-hint">{picked.length ? t('pub.subscribe.groupsSome', { n: picked.length }) : t('pub.subscribe.groupsAll')}</p>
         </fieldset>
       {/if}
+      {#if prefs}
+        <form class="sub-form prefs" onsubmit={savePrefs} novalidate>
+          <button class="btn primary" type="submit" disabled={sending} data-testid="sub-prefs-save">
+            {#if sending}<span class="spinner"></span>{/if}
+            {t('pub.subscribe.prefsSave')}
+          </button>
+        </form>
+      {:else}
       <form class="sub-form" onsubmit={submit} novalidate>
         <label class="sr" for="sub-email">{t('pub.subscribe.email')}</label>
         <input
@@ -149,6 +198,7 @@
           {t('pub.subscribe.submit')}
         </button>
       </form>
+      {/if}
       <div id="sub-result" role="status" aria-live="polite">
         {#if result}
           <p class="sub-result {result.kind}" data-testid="sub-result" data-state={result.kind}>
@@ -162,6 +212,9 @@
 </div>
 
 <style>
+  .sub-form.prefs {
+    justify-content: flex-end;
+  }
   .sub {
     position: relative;
     flex: none;

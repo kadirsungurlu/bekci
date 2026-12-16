@@ -110,6 +110,7 @@
                 <td class="em">
                   {s.email}
                   <span class="badge st-m {s.confirmed ? 'up' : 'pending'}">{s.confirmed ? t('pages.subs.confirmed') : t('pages.subs.pending')}</span>
+                  {#if s.sections?.length}<small class="grp" data-testid="subs-groups">{t('pages.subs.groups', { list: s.sections.join(', ') })}</small>{/if}
                   {#if inline}<small class="dt sub" title={t('pages.subs.date')}>{fmtDate(s.confirmed && s.confirmed_at ? s.confirmed_at : s.created_at)}</small>{/if}
                 </td>
                 <td class="st">
@@ -180,6 +181,12 @@
   }
   .c-st {
     width: 120px;
+  }
+  .grp {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
   }
   .c-dt {
     width: 160px;

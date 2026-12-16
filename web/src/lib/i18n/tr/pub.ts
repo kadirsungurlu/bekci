@@ -124,6 +124,11 @@ export default {
     confirmFailed: 'Onay bağlantısı geçersiz ya da süresi dolmuş. Yeniden abone olabilirsiniz.',
     unsubscribed: 'Abonelikten çıktınız. Artık e-posta almayacaksınız.',
     unsubscribeFailed: 'Çıkış bağlantısı geçersiz ya da süresi dolmuş.',
+    prefsTitle: 'Bildirim tercihleri',
+    prefsText: 'Hangi grupların kesinti bildirimlerini alacağınızı seçin.',
+    prefsSave: 'Kaydet',
+    prefsSaved: 'Tercihleriniz kaydedildi.',
+    prefsFailed: 'Tercih bağlantısı geçersiz ya da süresi dolmuş. Yeni bir bildirim e-postasındaki bağlantıyı kullanın.',
     dismiss: 'Uyarıyı kapat',
   },
 };

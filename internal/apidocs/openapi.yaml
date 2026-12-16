@@ -1411,6 +1411,19 @@ paths:
       parameters: [{ name: t, in: query, schema: { type: string } }]
       requestBody: { content: { application/json: { schema: { type: object, properties: { token: { type: string } } } }, application/x-www-form-urlencoded: { schema: { type: object } } } }
       responses: { "200": { $ref: "#/components/responses/OK" }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" } }
+  /api/public/subscriptions/preferences:
+    post:
+      tags: [public]
+      summary: "Onaylı abonenin grup seçimini oku (belirteç = e-postadaki çıkış/tercih belirteci). Yanıt {page, sections}; boş sections = tüm sayfa. Belirteç bozuk/süresi dolmuş ya da abone onaysızsa 400."
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, properties: { token: { type: string } } } } } }
+      responses: { "200": { description: Tercihler, content: { application/json: { schema: { type: object, properties: { page: { type: string }, sections: { type: array, items: { type: string } } } } } } }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" } }
+    put:
+      tags: [public]
+      summary: "Onaylı abonenin grup seçimini değiştir {token, sections}; sayfada olmayan adlar atılır, tüm gruplar ya da boş = tüm sayfa. IP hız sınırı abone olmayla ortak (429)."
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, properties: { token: { type: string }, sections: { type: array, items: { type: string } } } } } } }
+      responses: { "200": { description: Kaydedilen tercihler }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" }, "429": { $ref: "#/components/responses/Error" } }
   /api/public/pages/{slug}/logo:
     get: { tags: [public], summary: Sayfa logosu, security: [], parameters: [{ $ref: "#/components/parameters/slug" }], responses: { "200": { description: Görsel } } }
   /api/public/pages/{slug}/events:
