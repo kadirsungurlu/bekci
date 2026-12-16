@@ -544,6 +544,37 @@
     <IncomingConnection monitorId={monitor.id} />
   {/if}
 
+  {#if detail?.content}
+    {@const c = detail.content}
+    <div class="card block">
+      <div class="loc-head">
+        <h2 class="card-title">{t('monitors.detail.content')}</h2>
+        <span class="muted small" title={c.mode.startsWith('re:') ? c.mode.slice(3) : undefined}
+          >{c.mode.startsWith('re:') ? t('monitors.detail.contentModeRe') : t('monitors.detail.contentModeBody')}</span
+        >
+      </div>
+      <p class="text-2 small intro">
+        {#if c.changed_at}
+          <span title={fmtDate(c.changed_at)}>{t('monitors.detail.contentChanged', { when: fmtRelative(c.changed_at, now) })}</span>
+        {:else}
+          <span title={fmtDate(c.baseline_at)}>{t('monitors.detail.contentSame', { when: fmtRelative(c.baseline_at, now) })}</span>
+        {/if}
+      </p>
+      <div class="cdiff">
+        {#if c.changed_at}
+          <div>
+            <div class="label">{t('monitors.detail.contentOld')}</div>
+            <code class="cx">{c.prev_excerpt || t('monitors.detail.contentEmpty')}</code>
+          </div>
+        {/if}
+        <div>
+          {#if c.changed_at}<div class="label">{t('monitors.detail.contentNew')}</div>{/if}
+          <code class="cx">{c.excerpt || t('monitors.detail.contentEmpty')}</code>
+        </div>
+      </div>
+    </div>
+  {/if}
+
   {#if locations && locations.locations.length > 0}
     <div class="card block">
       <div class="loc-head">
@@ -972,6 +1003,26 @@
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
     padding: 8px 8px 8px 12px;
+  }
+  .cdiff {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+  .cdiff .label {
+    margin-bottom: 6px;
+  }
+  .cx {
+    display: block;
+    background: var(--input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 160px;
+    overflow: auto;
+    font-size: 0.85rem;
   }
   .copybox code.pre {
     white-space: pre-wrap;

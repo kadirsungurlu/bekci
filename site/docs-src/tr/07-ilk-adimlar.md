@@ -87,7 +87,7 @@ HTTP(S) monitöründe **Gelişmiş ayarlar → Yanıt başlıkları ve süre** b
 
 #### Sayfa içeriği değişti {#icerik-degisti}
 
-HTTP(S) monitöründe **İçerik kontrolü** altındaki **Sayfa içeriği değişince bildir** açılırsa Bekci her başarılı yanıtın gövdesinin özetini (SHA-256) saklar; özet önceki kontrolden farklıysa monitörün kanallarına bir kez **Sayfa içeriği değişti** bildirimi gider. Bildirimde önceki ve yeni içeriğin kısa bir parçası yer alır. Monitör durumu ve çalışma oranı etkilenmez; kanal süzgecinde tür **Sayfa içeriği değişti** olarak seçilebilir.
+HTTP(S) monitöründe **İçerik kontrolü** altındaki **Sayfa içeriği değişince bildir** açılırsa Bekci her başarılı yanıtın gövdesinin özetini (SHA-256) saklar; özet önceki kontrolden farklıysa monitörün kanallarına bir kez **Sayfa içeriği değişti** bildirimi gider. Bildirimde önceki ve yeni içeriğin kısa bir parçası yer alır. Monitör durumu ve çalışma oranı etkilenmez; kanal süzgecinde tür **Sayfa içeriği değişti** olarak seçilebilir. Monitör ayrıntısındaki **Sayfa içeriği** kartı son değişikliğin zamanını ve önceki ile şimdiki parçayı gösterir.
 
 **İzlenecek kısım** alanına düzenli ifade yazarsanız tüm gövde yerine ilk eşleşme (ifadede grup varsa ilk grup) karşılaştırılır; ör. `<h1>(.*?)</h1>` yalnız başlığı izler. Eşleşme yoksa o kontrolde karşılaştırma yapılmaz. İlk kontrol ve ifade değişikliği yeni taban alır, bildirim göndermez; bakım sırasında taban güncellenir ama bildirim gitmez.
 

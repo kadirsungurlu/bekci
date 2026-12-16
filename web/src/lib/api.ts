@@ -632,6 +632,20 @@ export interface MonitorDetail {
   open_incident_since: number;
   /** Açık olayın kimliği (0: yok; eski sunucuda alan gelmez). */
   open_incident_id?: number;
+  /** Sayfa içeriği izleme (ÜRÜN-26b; yalnız http + content_change ve kayıt varsa). */
+  content?: MonitorContent;
+}
+
+export interface MonitorContent {
+  /** body ya da re:<ifade> */
+  mode: string;
+  excerpt: string;
+  /** Son değişiklikten önceki özet (changed_at 0 ise boş). */
+  prev_excerpt: string;
+  /** Son değişiklik (0: taban alındığından beri değişmedi). */
+  changed_at: number;
+  /** Tabanın ya da son değişikliğin yazıldığı an. */
+  baseline_at: number;
 }
 
 export interface Summary {
