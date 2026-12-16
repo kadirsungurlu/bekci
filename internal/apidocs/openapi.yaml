@@ -1771,6 +1771,10 @@ paths:
     post: { tags: [backup], summary: Uptime Kuma yedeği (JSON ya da kuma.db) içe aktar, parameters: [{ name: dry_run, in: query, schema: { type: string } }], requestBody: { content: { multipart/form-data: {}, application/octet-stream: {} } }, responses: { "200": { description: Özet, content: { application/json: { schema: { $ref: "#/components/schemas/ImportSummary" } } } } } }
   /api/import/uptimerobot:
     post: { tags: [backup], summary: UptimeRobot'tan içe aktar (salt okunur API anahtarı), parameters: [{ name: dry_run, in: query, schema: { type: string } }], requestBody: { content: { application/json: { schema: { type: object, properties: { api_key: { type: string } } } } } }, responses: { "200": { description: Özet } } }
+  /api/export/monitors.csv:
+    get: { tags: [backup], summary: "Monitörleri CSV olarak indir (yönetici; sütunlar name,type,target,interval,timeout,tags,active,description; UTF-8 BOM)", responses: { "200": { description: CSV dosyası, content: { text/csv: {} } } } }
+  /api/import/csv:
+    post: { tags: [backup], summary: "CSV ile toplu monitör ekle (yönetici; türler http, tcp, ping, dns, tlscert, push; ayırıcı , ya da ;; en çok 5000 satır, 2 MB; hatalı satırlar atlanır)", parameters: [{ name: dry_run, in: query, schema: { type: string } }], requestBody: { content: { text/csv: {}, multipart/form-data: { schema: { type: object, properties: { file: { type: string, format: binary } } } } } }, responses: { "200": { description: Özet }, "400": { $ref: "#/components/responses/Error" } } }
   /api/webpush/vapid:
     get: { tags: [webpush], summary: Uygulama açık anahtarı (applicationServerKey), responses: { "200": { description: "{public_key}" } } }
   /api/webpush/subscriptions:
