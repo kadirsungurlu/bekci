@@ -163,3 +163,20 @@ Leap 16 x86-64-v2 ister: Proxmox varsayılan kvm64 CPU'da init çöker, `--cpu x
 
 Not: kilit ajanın geçici dizininde olduğundan yönetici zypper'ıyla eşgüdüm yok; sorgular --no-refresh salt okunur listeleme (yalnız önbellek).
 Kalan (B3b-7): Pro yerleşik denetim (VM 142 paneline `bekci-lisans uret` ile kısa süreli test lisansı + Pro ajan).
+
+## GUV2-O4b B3b-7: Pro yerleşik denetimler yeni birim altında (2026-12-16)
+Ortam: VM 142 `bk` (Ubuntu 24.04, yeni birim: Delegate=yes, ProtectSystem=strict, PrivateTmp, CapEff 0x2021e4 =
+DAC_READ_SEARCH/KILL/SETGID/SETUID/SETPCAP/NET_RAW/SYS_ADMIN). Panel eski Pro yapısı (f0fc20c) + kısa süreli test lisansı
+(`bekci-lisans uret --tur omur-cevrimdisi`, cihaz kimliğine bağlı; PUT /api/license, iş sonunda DELETE, panel yeniden "deneme_bitti").
+Ajan Pro yapısı (pro 2862011 + ust gelistirme d49538b, overlay, CGO_ENABLED=0, ./cmd/bekci). Geçici yönetici API anahtarı DB'ye
+elle yazıldı, sonra silindi. İş sonunda ajan açık yapıya döndü, VM 142 kapatıldı.
+
+| Senaryo | Sonuç |
+|---|---|
+| Lisanssız panel -> açık ajan | Pro türleri `ajan bu denetim türünü tanımıyor` (beklenen, açık yapı) |
+| dir_size (usr) | GEÇTİ: `2.3 GiB in 95333 file(s), 13128 folder(s)`; büyük ağaçta (buyuk) partial warning beklendiği gibi |
+| mysql, apache, nginx, litespeed, mailq (exim), process, backup_file | GEÇTİ: hepsi ok, sonuç panele geldi; litespeed PrivateTmp altında okundu, exim kuyruğu CAP_DAC_READ_SEARCH ile |
+| mount (kucuk, nfs) | Doğru durum: VM yeniden açıldığından loop/NFS bağlı değil -> critical `/mnt/... is not mounted` (ortam, tür çalışıyor) |
+| Yerleşik denetim yürütme yeri | Süreç içi (eklentiajan runBuiltin -> Tur.Yurut): kafes-N alt grubu açmaz, ajanın birim kum havuzunda çalışır; ayrı kafes beklenmez |
+
+Sonuç: B3b serisi kapandı; yeni birim Pro yerleşik denetimleri bozmuyor.
