@@ -69,6 +69,11 @@
   let slugTouched = $state(isEdit);
   let description = $state('');
   let footer = $state('');
+  // Çok dilli içerik (ÜRÜN-49): sayfanın dili dışındaki dillerde metinler.
+  type TransText = { title: string; description: string; footer: string };
+  const emptyTrans = () => Object.fromEntries(LOCALES.map((l) => [l, { title: '', description: '', footer: '' }])) as Record<Locale, TransText>;
+  let trans = $state<Record<Locale, TransText>>(emptyTrans());
+  const otherLangs = $derived(LOCALES.filter((l) => l !== pageLang));
   let customCss = $state('');
   let customDomain = $state('');
   let showTargets = $state(false);
@@ -121,6 +126,11 @@
     slug = p.slug;
     description = p.description;
     footer = p.footer;
+    trans = emptyTrans();
+    for (const l of LOCALES) {
+      const x = p.translations?.[l];
+      if (x) trans[l] = { title: x.title ?? '', description: x.description ?? '', footer: x.footer ?? '' };
+    }
     customCss = p.custom_css ?? '';
     customDomain = p.custom_domain;
     showTargets = p.show_targets;
@@ -171,6 +181,7 @@
     slug: slug.trim().toLowerCase(),
     description: description.trim(),
     footer: footer.trim(),
+    trans: otherLangs.map((l) => [l, trans[l].title.trim(), trans[l].description.trim(), trans[l].footer.trim()]),
     customCss: customCss.trim(),
     customDomain: customDomain.trim().toLowerCase(),
     showTargets,
@@ -462,6 +473,9 @@
       custom_domain: customDomain.trim().toLowerCase(),
       show_targets: showTargets,
       show_latency: showLatency,
+      translations: Object.fromEntries(
+        otherLangs.map((l) => [l, { title: trans[l].title.trim(), description: trans[l].description.trim(), footer: trans[l].footer.trim() }]),
+      ),
       analytics: anProvider
         ? { provider: anProvider, site: anSite.trim(), host: anProvider === 'ga4' ? '' : anHost.trim() }
         : { provider: '', site: '' },
@@ -675,6 +689,28 @@
         <input id="sp-foot" class="input" maxlength="500" bind:value={footer} placeholder={t('pages.editor.footerPlaceholder')} />
       </div>
     </section>
+
+    {#each otherLangs as l (l)}
+      {@const tx = trans[l]}
+      <details class="card" open={!!(tx.title || tx.description || tx.footer)}>
+        <summary>{t('pages.editor.transTitle', { lang: t(`common.languages.${l}`) })}</summary>
+        <div class="stack trans-body">
+        <p class="help nomargin">{t('pages.editor.transHelp')}</p>
+        <div class="field">
+          <label for="sp-tr-title-{l}">{t('pages.editor.title')} <span class="muted">{t('pages.editor.optional')}</span></label>
+          <input id="sp-tr-title-{l}" class="input" maxlength="100" lang={l} bind:value={tx.title} placeholder={title} />
+        </div>
+        <div class="field">
+          <label for="sp-tr-desc-{l}">{t('pages.editor.description')} <span class="muted">{t('pages.editor.optional')}</span></label>
+          <textarea id="sp-tr-desc-{l}" class="input plain" rows="2" maxlength="1000" lang={l} bind:value={tx.description} placeholder={description}></textarea>
+        </div>
+        <div class="field">
+          <label for="sp-tr-foot-{l}">{t('pages.editor.footer')} <span class="muted">{t('pages.editor.optional')}</span></label>
+          <input id="sp-tr-foot-{l}" class="input" maxlength="500" lang={l} bind:value={tx.footer} placeholder={footer} />
+        </div>
+        </div>
+      </details>
+    {/each}
 
     <section class="card stack">
       <div class="sec-head">
@@ -1797,5 +1833,8 @@
     .ann {
       margin-top: 8px;
     }
+  }
+  .trans-body {
+    margin-top: 14px;
   }
 </style>

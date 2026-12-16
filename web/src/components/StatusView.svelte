@@ -61,6 +61,7 @@
     feedUrl = '',
     icsUrl = '',
     live = false,
+    langLinks = [],
     actions,
   }: {
     page: PublicPage;
@@ -78,9 +79,13 @@
     icsUrl?: string;
     /** Canlı akış bağlı: değişiklikler anında gelir ("Canlı" göstergesi). */
     live?: boolean;
+    /** Alt bilgideki dil bağlantıları (ÜRÜN-49; çevirisi olan sayfada). */
+    langLinks?: { code: Locale; href: string }[];
     /** Üst çubuğun sağındaki ek düğmeler (genel sayfada "Abone ol"). */
     actions?: Snippet;
   } = $props();
+
+  const LANG_NAMES: Record<Locale, string> = { tr: 'Türkçe', en: 'English' };
 
   // Özel CSS (ÜRÜN-8): sunucu süzgecinden geçmiş metin textContent ile eklenir
   // (HTML ayrıştırılmaz). Önizlemede düzenleyiciyi bozmasın diye @scope
@@ -412,12 +417,19 @@
   </main>
 
   <!-- Güncelleme zamanı üst çubukta; alt bilgi sayfanın kendi metni ve (varsa) RSS bağlantısı. -->
-  {#if page.footer || feedUrl || showIcs}
+  {#if page.footer || feedUrl || showIcs || langLinks.length}
     <footer class="foot">
       <div class="wrap foot-in">
         {#if page.footer}<p class="foot-t">{page.footer}</p>{/if}
-        {#if feedUrl || showIcs}
+        {#if feedUrl || showIcs || langLinks.length}
           <div class="foot-links">
+            {#if langLinks.length}
+              <span class="foot-langs">
+                {#each langLinks as l (l.code)}
+                  <a class="foot-rss" href={l.href} hreflang={l.code} lang={l.code} aria-current={l.code === lang ? 'true' : undefined}>{LANG_NAMES[l.code]}</a>
+                {/each}
+              </span>
+            {/if}
             {#if feedUrl}
               <a class="foot-rss" href={feedUrl} title={t('pub.rssTitle')}><Icon name="rss" size={13} /> {t('pub.rss')}</a>
             {/if}
@@ -1959,6 +1971,14 @@
     min-height: 44px;
     font-size: 0.85rem;
     color: var(--muted);
+  }
+  .foot-langs {
+    display: inline-flex;
+    gap: 12px;
+  }
+  .foot-rss[aria-current='true'] {
+    color: var(--text);
+    font-weight: 600;
   }
   .foot-rss:hover {
     color: var(--text);

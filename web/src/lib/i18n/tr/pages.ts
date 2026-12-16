@@ -78,6 +78,8 @@ export default {
     descPlaceholder: 'Başlığın altında görünür',
     footer: 'Alt bilgi',
     footerPlaceholder: 'Ör. Sorunlar için destek@ornek.com',
+    transTitle: '{lang} metinleri',
+    transHelp: 'Tarayıcısı bu dilde olan ziyaretçi sayfayı bu dilde ve bu metinlerle görür; alt bilgide dil bağlantısı çıkar. Boş alan sayfanın kendi metnini kullanır.',
     analytics: 'Ziyaretçi analitiği',
     analyticsOff: 'Kapalı',
     analyticsHelp: 'Seçilen sağlayıcının betiği yalnız herkese açık sayfada yüklenir; yönetim paneli ve önizleme etkilenmez. Ziyaretçileri bilgilendirmek size düşer; Plausible ve Umami çerez kullanmaz.',

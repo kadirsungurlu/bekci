@@ -27,6 +27,28 @@
     if (!isPreview && i18n.locale !== want) setLocale(want, false);
   }
 
+  // Çok dilli içerik (ÜRÜN-49): ziyaretçinin dili (?lang= ya da tarayıcı)
+  // çevirisi olan bir dilse sayfa o dilde, çeviri metinleriyle çizilir;
+  // boş çeviri alanı sayfanın kendi metnine düşer. Önizleme sayfanın dilinde.
+  const langParam = new URLSearchParams(location.search).get('lang') ?? '';
+  function localize(p: PublicPage): PublicPage {
+    const own: Locale = isLocale(p.lang) ? p.lang : 'tr';
+    const tr = p.translations;
+    if (isPreview || !tr) return p;
+    const wanted = [langParam, ...(navigator.languages ?? [navigator.language])].map((l) => (l || '').slice(0, 2).toLowerCase());
+    const pick = wanted.find((l) => l === own || (isLocale(l) && tr[l]));
+    if (!pick || pick === own || !isLocale(pick)) return p;
+    const x = tr[pick]!;
+    return { ...p, lang: pick, title: x.title || p.title, description: x.description || p.description, footer: x.footer || p.footer };
+  }
+  // Alt bilgideki dil bağlantıları: sayfanın kendi dili + çevirisi olanlar.
+  let langLinks = $state.raw<{ code: Locale; href: string }[]>([]);
+  function setLangLinks(p: PublicPage) {
+    const own: Locale = isLocale(p.lang) ? p.lang : 'tr';
+    const codes = [own, ...Object.keys(p.translations ?? {}).filter((l): l is Locale => isLocale(l) && l !== own)];
+    langLinks = isPreview || codes.length < 2 ? [] : codes.map((code) => ({ code, href: `${location.pathname}?lang=${code}` }));
+  }
+
   let page = $state.raw<PublicPage | null>(null);
   let locked = $state.raw<PublicLocked | null>(null);
   let notFound = $state(false);
@@ -35,7 +57,9 @@
 
   async function load(fresh = false) {
     try {
-      const p = previewId !== undefined ? await api.previewPage(previewId) : await api.publicPage(slug, fresh);
+      const raw = previewId !== undefined ? await api.previewPage(previewId) : await api.publicPage(slug, fresh);
+      setLangLinks(raw);
+      const p = localize(raw);
       applyPageLang(p.lang);
       page = p;
       locked = null;
@@ -343,7 +367,7 @@
       <div class="center"><span class="spinner"></span></div>
     {/if}
   {:else}
-    <StatusView {page} {logo} {light} lang={pageLang} foldKey="durum-kapali:{previewId ?? slug}" {feedUrl} {icsUrl} {live}>
+    <StatusView {page} {logo} {light} lang={pageLang} foldKey="durum-kapali:{previewId ?? slug}" {feedUrl} {icsUrl} {live} {langLinks}>
       {#snippet actions()}
         {#if !isPreview && page?.subscribe}
           <SubscribePanel slug={page.slug} lang={pageLang} />

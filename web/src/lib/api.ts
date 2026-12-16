@@ -1220,6 +1220,13 @@ export interface PageSection {
   tag_value?: string;
 }
 
+/** Bir dildeki durum sayfası metinleri; boş alan sayfanın kendi metnine düşer. */
+export interface PageText {
+  title?: string;
+  description?: string;
+  footer?: string;
+}
+
 export type AnalyticsProvider = 'plausible' | 'umami' | 'ga4';
 /** Durum sayfası ziyaretçi analitiği (ÜRÜN-44). host: Plausible/Umami kendi kurulumu. */
 export interface PageAnalytics {
@@ -1249,6 +1256,8 @@ export interface StatusPage {
   show_latency?: boolean;
   /** Ziyaretçi analitiği (ÜRÜN-44; eski sunucuda gelmez: kapalı). */
   analytics?: PageAnalytics | null;
+  /** Diğer dillerde başlık/açıklama/alt bilgi (ÜRÜN-49; eski sunucuda gelmez). */
+  translations?: Partial<Record<Locale, PageText>>;
   /** Herkese açık sayfanın dili (eski sunucuda gelmez: tr). */
   lang?: Locale;
   /** Yerleşim, genişlik ve bölüm sırası (eski sunucuda gelmez: varsayılan). */
@@ -1300,6 +1309,8 @@ export interface PageInput {
   show_latency?: boolean;
   /** Yok = değişmez; provider "" kapatır. */
   analytics?: PageAnalytics;
+  /** Yok = değişmez; {} hepsini kaldırır (ÜRÜN-49). */
+  translations?: Partial<Record<Locale, PageText>>;
   bar_range: BarRange;
   show_incidents: boolean;
   collapsible: boolean;
@@ -1529,6 +1540,8 @@ export interface PublicPage {
   show_latency?: boolean;
   /** Ziyaretçi analitiği betiği (yalnız gerçek sayfada yüklenir). */
   analytics?: { provider: AnalyticsProvider; src: string; site: string };
+  /** Sayfanın kendi dili dışındaki metinler (ÜRÜN-49); ziyaretçi diline göre seçilir. */
+  translations?: Partial<Record<Locale, PageText>>;
   /** Sayfanın dili; sayfa bu dilde gösterilir (eski sunucuda gelmez: tr). */
   lang?: Locale;
   /** Sayfa şifreli (ziyaretçi açmış): RSS bağlantısı gösterilmez. Eski sunucuda gelmez. */

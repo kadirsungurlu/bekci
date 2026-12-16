@@ -79,6 +79,8 @@ export default {
     descPlaceholder: 'Shown below the title',
     footer: 'Footer',
     footerPlaceholder: 'e.g. For issues, contact support@example.com',
+    transTitle: '{lang} texts',
+    transHelp: 'Visitors whose browser uses this language see the page in it, with these texts; a language link appears in the footer. Empty fields fall back to the page texts.',
     analytics: 'Visitor analytics',
     analyticsOff: 'Off',
     analyticsHelp: 'The selected provider\'s script loads only on the public page; the admin panel and the preview are not affected. Informing visitors is up to you; Plausible and Umami do not use cookies.',
