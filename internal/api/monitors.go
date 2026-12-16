@@ -33,6 +33,7 @@ var monitorSecrets = map[string][]string{
 	"imap":      {"password"},
 	"pop3":      {"password"},
 	"radius":    {"secret", "password"},
+	"mailrt":    {"smtp_password", "imap_password"},
 	"rabbitmq":  {"password"},
 	"kafka":     {"password"},
 	"snds":      {"key"},
@@ -83,6 +84,7 @@ var monitorSecretBound = map[string][]string{
 	"imap":      {"username", "security", "ignore_tls"},
 	"pop3":      {"username", "security", "ignore_tls"},
 	"radius":    {"username", "nas_identifier"},
+	"mailrt":    {"smtp_host", "smtp_port", "smtp_security", "smtp_user", "imap_host", "imap_port", "imap_security", "imap_user", "ignore_tls"},
 	"rabbitmq":  {"username", "vhost", "queue", "ignore_tls"},
 	"kafka":     {"brokers", "username", "sasl", "tls", "ignore_tls"},
 }
@@ -492,6 +494,8 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		return store.Monitor{}, errors.New("RBL izleyicisinde kontrol aralığı en az 1 saat olmalı")
 	case in.Type == "snds" && (in.Interval < check.SNDSMinInterval || in.RetryInterval < check.SNDSMinInterval):
 		return store.Monitor{}, errors.New("SNDS izleyicisinde kontrol aralığı en az 1 saat olmalı")
+	case in.Type == "mailrt" && (in.Interval < check.MailRTMinInterval || in.RetryInterval < check.MailRTMinInterval):
+		return store.Monitor{}, errors.New("E-posta gidiş-dönüş izleyicisinde kontrol aralığı en az 5 dakika olmalı")
 	case in.Type == typeHTTPSteps && (in.Interval < stepsMinInterval || in.RetryInterval < stepsMinInterval):
 		return store.Monitor{}, fmt.Errorf("Çok adımlı HTTP izleyicisinde kontrol aralığı en az %d saniye olmalı", stepsMinInterval)
 	case strict && usesTimeout && in.Timeout > in.Interval:

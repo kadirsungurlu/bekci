@@ -299,6 +299,26 @@ var checkEN = map[string]string{
 	"yanıt satırı çok uzun":               "response line too long",
 	"yanıt çok uzun":                      "response too long",
 
+	// E-posta gidiş-dönüş (mailrt)
+	"İleti %s sn'de ulaştı":                      "Message arrived in %s s",
+	"İleti %d sn içinde posta kutusuna ulaşmadı": "Message did not reach the mailbox within %d s",
+	"IMAP araması başarısız: %s":                 "IMAP search failed: %s",
+	"IMAP: %s":                                   "IMAP: %s",
+	"IMAP karşılama okunamadı: %s":               "Could not read the IMAP greeting: %s",
+	"IMAP STARTTLS reddedildi: %s":               "IMAP STARTTLS rejected: %s",
+	"IMAP girişi reddedildi: %s":                 "IMAP login rejected: %s",
+	"IMAP girişi yapılamadı: %s":                 "IMAP login failed: %s",
+	"IMAP klasörü açılamadı: %s":                 "Could not open the IMAP folder: %s",
+	"SMTP: %s":                                   "SMTP: %s",
+	"SMTP karşılama okunamadı: %s":               "Could not read the SMTP greeting: %s",
+	"SMTP EHLO başarısız: %s":                    "SMTP EHLO failed: %s",
+	"SMTP STARTTLS başarısız: %s":                "SMTP STARTTLS failed: %s",
+	"SMTP girişi reddedildi: %s":                 "SMTP login rejected: %s",
+	"SMTP gönderen reddedildi: %s":               "SMTP sender rejected: %s",
+	"SMTP alıcı reddedildi: %s":                  "SMTP recipient rejected: %s",
+	"SMTP DATA reddedildi: %s":                   "SMTP DATA rejected: %s",
+	"SMTP iletiyi kabul etmedi: %s":              "SMTP did not accept the message: %s",
+
 	// ---------------------------------------------------------------------
 	// SMTP
 	// ---------------------------------------------------------------------

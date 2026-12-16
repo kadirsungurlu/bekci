@@ -43,6 +43,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"radius":         {"host": ip, "secret": "s"},
 		"gameserver":     {"host": ip},
 		"gameserver-a2s": {"host": ip, "protocol": "a2s"},
+		"mailrt":         {"smtp_host": ip, "imap_host": ip, "from": "a@b.co", "to": "c@d.co", "imap_user": "u", "imap_password": "p"},
 		"sftp":           {"host": ip, "username": "a", "password": "p"},
 		"ftp":            {"host": ip},
 		"rabbitmq":       {"url": "http://" + ip + ":15672", "username": "u"},
