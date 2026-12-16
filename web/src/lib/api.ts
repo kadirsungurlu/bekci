@@ -1179,6 +1179,7 @@ export interface AppSettings {
   /** Yeni Bekci sürümü denetimi (varsayılan açık). */
   update_check?: boolean;
   mobile_manage?: boolean;
+  monthly_summary?: boolean;
   /** Mesh (kontrol noktaları arası ping) açık mı; yoksa/null açık. */
   mesh_enabled?: boolean | null;
   /** Mesh ping aralığı (sn, 1-60; 0 = varsayılan 5). */
@@ -2454,6 +2455,7 @@ export const api = {
   pushKey: () => get<{ set: boolean }>('/api/settings/push-key'),
   rotatePushKey: () => post<{ set: boolean; key: string }>('/api/settings/push-key'),
   deletePushKey: () => del<{ set: boolean }>('/api/settings/push-key'),
+  monthlySummaryTest: () => post<{ to: string }>('/api/settings/monthly-summary/test', {}),
   incomingToken: (id: number) => get<IncomingTokenState>(`/api/monitors/${id}/incoming-token`),
   rotateIncomingToken: (id: number) => post<IncomingTokenState>(`/api/monitors/${id}/incoming-token`),
   incomingAlerts: (id: number) => get<IncomingAlert[]>(`/api/monitors/${id}/incoming-alerts`),

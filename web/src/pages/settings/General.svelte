@@ -23,11 +23,25 @@
   let agentAuto = $state(true);
   let updateCheck = $state(true);
   let mobileManage = $state(true);
+  let monthly = $state(false);
+  let monthlyBusy = $state(false);
   // Saklama (gün; 0 = süresiz).
   let incidentDays = $state<number | null>(365);
   let captureDays = $state<number | null>(90);
   let auditDays = $state<number | null>(365);
   let stError = $state('');
+
+  async function sendMonthlyTest() {
+    monthlyBusy = true;
+    try {
+      const r = await api.monthlySummaryTest();
+      toast.success(t('settings.general.monthlySent', { to: r.to }));
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      monthlyBusy = false;
+    }
+  }
   let stBusy = $state(false);
 
   // Önerilen veritabanı değilse uyarı (tasarım §5.1). timescale: şerit yok.
@@ -58,6 +72,7 @@
     agentAuto = s.agent_auto_update ?? true;
     updateCheck = s.update_check ?? true;
     mobileManage = s.mobile_manage ?? true;
+    monthly = s.monthly_summary ?? false;
     incidentDays = s.retention_incident_days ?? 365;
     captureDays = s.retention_capture_days ?? 90;
     auditDays = s.retention_audit_days ?? 365;
@@ -81,6 +96,7 @@
       agentAuto,
       updateCheck,
       mobileManage,
+      monthly,
       incidentDays,
       captureDays,
       auditDays,
@@ -161,6 +177,7 @@
         agent_auto_update: agentAuto,
         update_check: updateCheck,
         mobile_manage: mobileManage,
+        monthly_summary: monthly,
         retention_incident_days: incidentDays!,
         retention_capture_days: captureDays!,
         retention_audit_days: auditDays!,
@@ -299,6 +316,19 @@
           <small>{t('settings.general.mobileManageHelp')}</small>
         </span>
       </label>
+      <div class="check-row">
+        <label class="check">
+          <input type="checkbox" bind:checked={monthly} data-testid="monthly-summary" />
+          <span>
+            {t('settings.general.monthly')}
+            <small>{t('settings.general.monthlyHelp')}</small>
+          </span>
+        </label>
+        <button class="btn" type="button" disabled={monthlyBusy} onclick={sendMonthlyTest}>
+          {#if monthlyBusy}<span class="spinner"></span>{/if}
+          {t('settings.general.monthlyTest')}
+        </button>
+      </div>
       {#if stError}<div class="alert error" role="alert">{stError}</div>{/if}
       <div class="actions">
         <button class="btn primary" type="submit" disabled={stBusy}>
@@ -344,6 +374,18 @@
 </div>
 
 <style>
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .check-row .check {
+    flex: 1 1 320px;
+  }
+  .check-row .btn {
+    flex-shrink: 0;
+  }
   .db-warn {
     display: flex;
     flex-wrap: wrap;

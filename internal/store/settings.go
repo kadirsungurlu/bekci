@@ -56,6 +56,9 @@ type AppSettings struct {
 	// konum kartı, olay kaydı ve bildirimlerde görünür. Boş: varsayılan
 	// ("Ana sunucu", arayüz ve bildirim diline çevrilir).
 	LocalLocationName string `json:"local_location_name"`
+	// MonthlySummary (ÜRÜN-39): her ayın ilk günlerinde yöneticilere geçen
+	// ayın uptime özeti e-postası (sistem e-posta kanalıyla). Varsayılan kapalı.
+	MonthlySummary bool `json:"monthly_summary"`
 
 	// Mesh (mesh.go): kontrol noktaları arası TCP ping ve panel haberleşmesi.
 	// MeshEnabled nil (eski kayıt) açık sayılır; sayılarda 0 = varsayılan

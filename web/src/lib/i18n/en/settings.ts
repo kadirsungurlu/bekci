@@ -66,6 +66,11 @@ export default {
       'Website checks are sent with this value, and every check location uses the same one. If your site is behind Cloudflare or another firewall, allow requests whose User-Agent contains "Bekci" instead of adding IP addresses one by one. Leave empty for the default; a custom User-Agent header on a monitor takes precedence.',
     agentAutoUpdate: 'Update agents automatically',
     mobileManage: 'Allow management from mobile',
+    monthly: 'Monthly uptime summary',
+    monthlyHelp:
+      "On the first day of each month (after 08:00) admins get last month's summary by email: overall uptime, number and length of outages, and the monitors with the lowest uptime. It uses the system email channel chosen on the Login tab; recipients are admins with an email on their account.",
+    monthlyTest: 'Send me a sample',
+    monthlySent: "Last month's summary was sent to {to}",
     mobileManageHelp:
       'When on, users can grant management access to their devices in the mobile app: editing monitors, incidents, maintenance, tags and users (panel roles still apply). When off, every device is limited to acknowledging, snoozing and maintenance.',
     updateCheck: 'Check for new versions',

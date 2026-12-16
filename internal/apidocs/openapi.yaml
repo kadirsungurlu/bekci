@@ -1800,6 +1800,8 @@ paths:
     get: { tags: [settings], summary: "Push anahtarı var mı (yönetici)", responses: { "200": { description: "{set}" } } }
     post: { tags: [settings], summary: "Push anahtarını üret/yenile (yönetici); düz anahtar yalnız bu yanıtta, eskisi hemen geçersiz", responses: { "200": { description: "{set, key}" } } }
     delete: { tags: [settings], summary: "Push anahtarını sil (adla push kapanır)", responses: { "200": { description: "{set}" } } }
+  /api/settings/monthly-summary/test:
+    post: { tags: [settings], summary: "Geçen ayın uptime özetini isteyen yöneticinin e-postasına gönder (sistem e-postası kanalı gerekir; ayar monthly_summary aylık otomatik gönderimi açar)", responses: { "200": { description: "{to}" }, "400": { $ref: "#/components/responses/Error" }, "502": { $ref: "#/components/responses/Error" } } }
   /api/settings/oidc:
     get: { tags: [settings], summary: SSO ayarları (yönetici), responses: { "200": { description: "{settings, redirect_uri}" } } }
     put: { tags: [settings], summary: SSO ayarlarını kaydet, requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/OIDCSettings" } } } }, responses: { "200": { description: "{settings, redirect_uri}" }, "400": { $ref: "#/components/responses/Error" } } }
