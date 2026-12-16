@@ -469,4 +469,8 @@ var checkEN = map[string]string{
 	"Geçerli bir http:// veya https:// adresi değil":    "Not a valid http:// or https:// URL",
 	"'%s' değişkeni bulunamadı (%s)":                    "Variable '%s' not found (%s)",
 	"'%s' değişkeninin değeri çok uzun":                 "The value of variable '%s' is too long",
+	// engine/trace.go traceSummary (ÜRÜN-59)
+	"%s:%d hedefe %d atlamada ulaşıldı": "%s:%d reached in %d hops",
+	"%s:%d: hiçbir atlamadan yanıt yok": "%s:%d: no hop responded",
+	"%s:%d: son yanıt veren atlama %s":  "%s:%d: last responding hop %s",
 }
