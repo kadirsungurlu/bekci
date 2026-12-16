@@ -227,3 +227,24 @@ In the status page editor, the **Webhook and Slack notifications** section adds 
 - **Webhook**: JSON body `{"page": {"slug", "title", "url"}, "events": [{"kind", "name", "text", "at"}]}`; `kind` is one of `down`, `up`, `incident`, `resolved`, `maintenance`, `announcement`. The target address and error details are never sent; the monitor's name on the page is used.
 
 Webhook requests are signed with `X-Bekci-Signature: t=⟦unix time⟧,v1=⟦hex⟧`: `v1` = HMAC-SHA256(signing secret, `t + "." + body`). The signing secret (`whsec_...`) is shown only once, when the address is added. Redirects are not followed; editors cannot add internal network addresses (admins can). The time and error of the last delivery are shown in the list.
+
+## GitHub Issues and Jira {#issue-tracking}
+
+The **GitHub Issues** and **Jira** channels under **Notifications → New channel** open an outage as an issue in your issue tracker. Attach the channel to monitors like any other channel; notification rules (event filter, quiet hours, delay) apply here too.
+
+- **When an outage starts** an issue is opened: the title is the notification title, the body is the notification text plus the incident link; the issue gets the `bekci` label (plus your extra labels, at most 10).
+- **Reminders** are added to the same issue as comments; no second issue is opened for the same problem.
+- **On recovery** a comment is added and the issue is closed.
+- The panel stores no issue numbers: the open issue is found by a marker derived from the incident (a hidden `<!-- bekci-… -->` comment in the GitHub body, a `bekci-…` label in Jira). If you close the issue by hand, the next reminder opens a new one. Do not remove the marker or the `bekci` label.
+- **Test notifications** do not open an issue; they only check access to the repository or project.
+
+**GitHub:** **Repository** is `owner/repo`. For the **Token**, create a fine-grained personal access token in GitHub limited to this repository with **Issues: Read and write** (a classic token needs the `repo` scope, not recommended). For GitHub Enterprise Server set **API URL** to `https://ghe.example.com/api/v3`; empty means github.com.
+
+**Jira:** **Jira URL** is `https://company.atlassian.net` on Cloud, your own address on Data Center. **Project key** is upper case letters and digits (e.g. `OPS`); **Issue type** must be a name defined in the project (empty means `Task`; e.g. `Bug`, `Incident`). Extra labels cannot contain spaces.
+
+| | Jira Cloud | Jira Data Center / Server |
+|---|---|---|
+| Credentials | **Email** + API token (id.atlassian.com → Security → API tokens), Basic | **Email** empty + personal access token (PAT), Bearer |
+| Permissions needed | Create issues, add comments, transition issues in the project | Same |
+
+On recovery the first workflow transition into the "Done" category is applied; if the workflow has no such transition, or it requires extra fields, the issue stays open with the comment. Tokens are stored masked in the panel and never shown again in the form.

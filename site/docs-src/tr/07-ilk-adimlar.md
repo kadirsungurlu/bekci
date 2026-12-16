@@ -82,6 +82,12 @@ curl -fsS "https://⟦bekci.ornek.com⟧/api/push/⟦TOKEN⟧/start"
 ./yedek.sh; curl -fsS -m 10 --retry 3 "https://⟦bekci.ornek.com⟧/api/push/k/⟦ANAHTAR⟧/gece-yedegi/$??create=1"
 ```
 
+**İşin çıktısını gönderin.** Sinyali `POST` ile gönderirseniz gövdenin ilk 10 KB'ı monitörün **son çıktısı** olarak saklanır ve monitör ayrıntısında **Son çıktı** kartında görünür; daha uzun gövde kesilir, geçersiz UTF-8 ve denetim karakterleri (satır sonu ve sekme dışında) temizlenir. Çıktı bir "çalışmıyor" sinyaliyle (`/fail` ya da sıfırdan farklı çıkış kodu) gelirse olay kaydına da eklenir; olay ayrıntısında hata anındaki çıktıyı görürsünüz. Gövdesiz istek ya da `GET` önceki çıktıyı korur. Olay kayıtlarındaki çıktılar **Ayarlar → Genel** altındaki **İstek/yanıt kaydı (gün)** süresi kadar tutulur.
+
+```bash
+./yedek.sh > /tmp/yedek.log 2>&1; curl -fsS -m 10 --data-binary @/tmp/yedek.log "https://⟦bekci.ornek.com⟧/api/push/⟦TOKEN⟧/$?"
+```
+
 **Belirli saatlerde çalışan işler (cron).** Her gece 02:00'de çalışan bir yedek gibi işlerde **Zamanlama** alanından **Cron (belirli saatlerde)** seçin ve **Cron ifadesi** yazın (beş alan: dakika saat ayın-günü ay haftanın-günü; ör. `0 2 * * *`). **Saat dilimi** boşsa `Europe/Istanbul` kullanılır. Form sonraki beklenen zamanları gösterir. Her sinyalden sonra sıradaki cron zamanı + tolerans geçince monitör “sinyal gelmedi” der; bir çalıştırma kaçarsa bir sonraki zamana kadar çalışmıyor kalır.
 
 #### HTTP yanıt başlıkları ve süre sınırı {#http-baslik}
@@ -375,10 +381,12 @@ Ziyaretçiler sayfanızdaki **Abone ol** düğmesiyle kesinti, çözüm, bakım 
 
 **Tercihler ve çıkış:** her bildirim e-postasının altında **Abonelikten çık** bağlantısı vardır ve aboneliği hemen bitirir. Sayfada seçilebilir grup varsa yanında **Hangi grupların bildirimini alacağınızı değiştirin** bağlantısı da bulunur; sayfanın abonelik panelini açar ve abone grup seçimini buradan değiştirir. E-postalar `List-Unsubscribe` ve `List-Unsubscribe-Post` (tek tıkla çıkış, RFC 8058) başlıklarını taşır; Gmail ve Outlook'un kendi "abonelikten çık" düğmesi doğrudan çalışır. Bağlantılar e-postanın gönderilmesinden sonra 60 gün geçerlidir; abone silinirse eski bağlantıların hepsi geçersiz olur.
 
+**CSV ile içe aktarma:** **Aboneler** kartındaki **CSV içe aktar** ile başka bir hizmetten ya da listeden adres taşıyabilirsiniz (editör ve yönetici; sayfa yayında, abonelik açık ve sistem e-postası seçili olmalı). Her satırda bir adres; `email` başlıklı sütun varsa o, yoksa ilk sütun okunur, `,` ve `;` ayraçları kabul edilir. Bir seferde en çok 1000 adres; kayıtlı adresler atlanır, mevcut abonelere dokunulmaz, geçersiz adresler sonuçta listelenir. Varsayılan olarak her yeni adres onay bekleyen abone olarak eklenir ve sayfanın onay e-postasını alır (e-postalar 300 ms arayla gider); onaylamayan bildirim almaz ve 7 gün sonra silinir. Yalnızca yönetici **Bu adresler önceden açık rıza verdi** kutusunu işaretleyebilir: adresler e-posta gönderilmeden onaylı eklenir. Bu seçim, rızanın sizde kayıtlı olduğunu beyan etmektir; kip ve sayılar işlem kaydına yazılır.
+
 **Aboneleri yönetme:** sayfa düzenleyicisindeki **Aboneler** kartı onaylı ve onay bekleyen adresleri, kayıt/onay tarihini ve abonenin seçtiği grupları gösterir. Buradan bir aboneyi silebilir ya da listeyi **CSV indir** ile dışa aktarabilirsiniz (editör ve yönetici). Sayfa silinince aboneleri de silinir. Yedekte ne taşındığı için [Güncelleme ve yedek](/docs/guncelleme-yedek/) sayfasına bakın.
 
 > [!NOTE]
-> Abone adresleri kişisel veridir. Ziyaretçiyi bilgilendirmek (aydınlatma metni) sayfa sahibine düşer; Bekci abone olmayı her zaman onay e-postasıyla tamamlar (çift onay), adres eklemenin başka yolu yoktur.
+> Abone adresleri kişisel veridir. Ziyaretçiyi bilgilendirmek (aydınlatma metni) sayfa sahibine düşer; Bekci abone olmayı onay e-postasıyla tamamlar (çift onay); tek istisna, yöneticinin rızası kayıtlı listeyi CSV ile onaylı içe aktarmasıdır.
 
 ### Etiket tabanlı kurallar {#etiket-kurallari}
 

@@ -85,6 +85,12 @@ curl -fsS "https://⟦bekci.example.com⟧/api/push/⟦TOKEN⟧/start"
 ./backup.sh; curl -fsS -m 10 --retry 3 "https://⟦bekci.example.com⟧/api/push/k/⟦KEY⟧/nightly-backup/$??create=1"
 ```
 
+**Send the job output.** If you send the signal with `POST`, the first 10 KB of the body is stored as the monitor's **last output** and shown in the **Last output** card on the monitor page; longer bodies are cut, invalid UTF-8 and control characters (except newline and tab) are removed. When the output arrives with a "down" signal (`/fail` or a non-zero exit code) it is also added to the incident record, so the incident page shows the output at the moment of failure. A request without a body or a `GET` keeps the previous output. Outputs in incident records are kept for the **Request/response capture (days)** period under **Settings → General**.
+
+```bash
+./backup.sh > /tmp/backup.log 2>&1; curl -fsS -m 10 --data-binary @/tmp/backup.log "https://⟦bekci.example.com⟧/api/push/⟦TOKEN⟧/$?"
+```
+
 **Jobs that run at set times (cron).** For jobs such as a backup that runs every night at 02:00, choose **Cron (at set times)** under **Schedule** and enter a **Cron expression** (five fields: minute hour day-of-month month day-of-week; e.g. `0 2 * * *`). If **Time zone** is empty, `Europe/Istanbul` is used. The form shows the next expected times. After each signal, once the next cron time plus the grace period has passed, the monitor reports “no signal”; if a run is missed it stays down until the next scheduled time.
 
 #### HTTP response headers and time limit {#http-headers}
@@ -378,10 +384,12 @@ Visitors can use the **Subscribe** button on your page to get outages, resolutio
 
 **Preferences and unsubscribing:** every notice email has an **Unsubscribe** link at the bottom that ends the subscription immediately. If the page has groups to choose from, there is also a **Change which groups you get updates for** link; it opens the page's subscription panel where the subscriber changes the group selection. Emails carry the `List-Unsubscribe` and `List-Unsubscribe-Post` headers (one-click unsubscribe, RFC 8058), so the built-in "unsubscribe" button in Gmail and Outlook works directly. Links stay valid for 60 days after the email is sent; deleting a subscriber invalidates all of their old links.
 
+**Importing from CSV:** use **Import CSV** in the **Subscribers** card to move addresses from another service or list (editor and admin; the page must be published, subscriptions on and a system email selected). One address per line; a column headed `email` is used if present, otherwise the first column; `,` and `;` separators are accepted. At most 1000 addresses per import; existing addresses are skipped, current subscribers are not touched, invalid addresses are listed in the result. By default every new address is added as a pending subscriber and receives the page's confirmation email (emails go out 300 ms apart); anyone who does not confirm gets nothing and is deleted after 7 days. Only an admin can tick **These addresses already gave explicit consent**: the addresses are then added as confirmed without any email. Ticking it is your statement that you hold their consent; the mode and counts are written to the audit log.
+
 **Managing subscribers:** the **Subscribers** card in the page editor lists confirmed and pending addresses, the sign-up/confirmation date and the groups each subscriber picked. You can delete a subscriber there or export the list with **Download CSV** (editors and admins). Deleting the page also deletes its subscribers. For what goes into a backup, see [Updates and backups](/en/docs/updates-backups/).
 
 > [!NOTE]
-> Subscriber addresses are personal data. Informing visitors (privacy notice) is up to the page owner; Bekci always completes a subscription through a confirmation email (double opt-in) and there is no other way to add an address.
+> Subscriber addresses are personal data. Informing visitors (privacy notice) is up to the page owner; Bekci completes a subscription through a confirmation email (double opt-in); the only exception is an admin importing a list with recorded consent as confirmed via CSV.
 
 ### Tag-based rules {#tag-rules}
 

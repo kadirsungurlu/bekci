@@ -227,3 +227,24 @@ Durum sayfası düzenleyicisindeki **Webhook ve Slack bildirimi** bölümünden 
 - **Webhook**: JSON gövde `{"page": {"slug", "title", "url"}, "events": [{"kind", "name", "text", "at"}]}`; `kind` değerleri `down`, `up`, `incident`, `resolved`, `maintenance`, `announcement`. Hedef adres ve hata ayrıntısı gönderilmez, monitörün sayfadaki adı kullanılır.
 
 Webhook isteği `X-Bekci-Signature: t=⟦unix zaman⟧,v1=⟦hex⟧` başlığıyla imzalanır: `v1` = HMAC-SHA256(imza anahtarı, `t + "." + gövde`). İmza anahtarı (`whsec_...`) yalnız eklerken bir kez gösterilir. Yönlendirmeler izlenmez; editör iç ağ adresi ekleyemez (yönetici ekleyebilir). Son gönderimin zamanı ve hatası listede görünür.
+
+## GitHub Issues ve Jira {#is-takip}
+
+**Bildirimler → Yeni kanal** altındaki **GitHub Issues** ve **Jira** kanalları kesintiyi iş takip sistemine kayıt olarak açar. Kanalı monitörlere diğer kanallar gibi bağlarsınız; bildirim kuralları (olay süzgeci, sessiz saatler, gecikme) burada da geçerlidir.
+
+- **Kesinti başlayınca** kayıt açılır: başlık bildirim başlığı, gövde bildirim metni ve olay bağlantısıdır; kayda `bekci` etiketi (ve yazdığınız ek etiketler, en çok 10) konur.
+- **Hatırlatmalar** aynı kayda yorum olarak düşer; aynı sorun için ikinci kayıt açılmaz.
+- **Düzelince** kayda yorum yazılır ve kayıt kapatılır.
+- Panel kayıt numarası tutmaz: açık kayıt, olaydan türeyen işaretle bulunur (GitHub'da gövdedeki gizli `<!-- bekci-… -->` yorumu, Jira'da `bekci-…` etiketi). Kaydı elle kapatırsanız sonraki hatırlatma yeni kayıt açar. İşareti ve `bekci` etiketini silmeyin.
+- **Test bildirimi** kayıt açmaz, yalnız depo ya da projeye erişimi dener.
+
+**GitHub:** **Depo** `sahip/depo` biçimindedir. **Belirteç** için GitHub'da ince ayarlı (fine-grained) kişisel belirteç oluşturun: yalnız bu depo, **Issues: Read and write** izni yeterlidir (klasik belirteçte `repo` kapsamı gerekir, önerilmez). GitHub Enterprise Server için **API adresi** alanına `https://ghe.firma.com/api/v3` yazın; boşsa github.com kullanılır.
+
+**Jira:** **Jira adresi** Cloud'da `https://firma.atlassian.net`, Data Center'da kendi adresinizdir. **Proje anahtarı** büyük harf ve rakamdır (ör. `OPS`); **Kayıt türü** projede tanımlı bir ad olmalıdır (boşsa `Task`; ör. `Bug`, `Incident`). Ek etiketlerde boşluk kullanılamaz.
+
+| | Jira Cloud | Jira Data Center / Server |
+|---|---|---|
+| Kimlik | **E-posta** + API belirteci (id.atlassian.com → Güvenlik → API belirteçleri), Basic | **E-posta** boş + kişisel erişim belirteci (PAT), Bearer |
+| Gereken izin | Projede kayıt oluşturma, yorum ekleme, geçiş yapma | Aynı |
+
+Düzelmede iş akışındaki "Bitti" (done) kategorisine giden ilk geçiş uygulanır; iş akışında böyle bir geçiş yoksa ya da ek alan istiyorsa kayıt yorumla birlikte açık kalır. Belirteçler panelde maskeli saklanır, formda yeniden gösterilmez.
