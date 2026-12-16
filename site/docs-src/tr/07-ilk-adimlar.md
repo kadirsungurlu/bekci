@@ -74,6 +74,12 @@ curl -fsS "https://⟦bekci.ornek.com⟧/api/push/⟦TOKEN⟧/start"
 ./yedek.sh; curl -fsS "https://⟦bekci.ornek.com⟧/api/push/⟦TOKEN⟧/$?"
 ```
 
+**Adla sinyal ve otomatik oluşturma.** **Ayarlar > Genel > Push anahtarı** kartında yönetici panel için tek bir anahtar üretir (düz hali yalnız bir kez gösterilir; panelde yalnız özeti tutulur). Sonra her iş kendi belirtecini bilmeden monitörün adıyla sinyal gönderebilir: `/api/push/k/⟦ANAHTAR⟧/⟦ad⟧`. Ad adreste küçük harf ve tireyle yazılır ("Gece Yedeği" -> `gece-yedegi`). `?create=1` eklenirse o adda push monitörü yoksa oluşturulur (aralık 1 gün, tolerans 1 saat, varsayılan bildirim kanalları; en çok 1000 push monitörü); zamanlamayı sonra formdan değiştirebilirsiniz. `/start`, `/fail` ve `/N` çıkış kodu yolları burada da geçerlidir. Yanlış anahtar 404, aynı ada denk gelen birden çok monitör 409 döner. Anahtar silinince adla sinyal kapanır, belirteçli adresler çalışmaya devam eder.
+
+```bash
+./yedek.sh; curl -fsS -m 10 --retry 3 "https://⟦bekci.ornek.com⟧/api/push/k/⟦ANAHTAR⟧/gece-yedegi/$??create=1"
+```
+
 **Belirli saatlerde çalışan işler (cron).** Her gece 02:00'de çalışan bir yedek gibi işlerde **Zamanlama** alanından **Cron (belirli saatlerde)** seçin ve **Cron ifadesi** yazın (beş alan: dakika saat ayın-günü ay haftanın-günü; ör. `0 2 * * *`). **Saat dilimi** boşsa `Europe/Istanbul` kullanılır. Form sonraki beklenen zamanları gösterir. Her sinyalden sonra sıradaki cron zamanı + tolerans geçince monitör “sinyal gelmedi” der; bir çalıştırma kaçarsa bir sonraki zamana kadar çalışmıyor kalır.
 
 #### HTTP yanıt başlıkları ve süre sınırı {#http-baslik}

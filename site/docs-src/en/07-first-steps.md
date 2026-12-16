@@ -77,6 +77,12 @@ curl -fsS "https://⟦bekci.example.com⟧/api/push/⟦TOKEN⟧/start"
 ./backup.sh; curl -fsS "https://⟦bekci.example.com⟧/api/push/⟦TOKEN⟧/$?"
 ```
 
+**Signal by name and auto-create.** In **Settings > General > Push key** an admin generates a single key for the panel (the plain key is shown only once; the panel stores only its hash). Any job can then signal by monitor name without knowing its token: `/api/push/k/⟦KEY⟧/⟦name⟧`. In the URL the name is lowercase with dashes ("Nightly Backup" -> `nightly-backup`). With `?create=1` a push monitor with that name is created if missing (interval 1 day, grace 1 hour, default notification channels; at most 1000 push monitors); change the schedule later in the form. The `/start`, `/fail` and `/N` exit code paths work here too. A wrong key returns 404, several monitors matching the same name return 409. Deleting the key turns signals by name off; token URLs keep working.
+
+```bash
+./backup.sh; curl -fsS -m 10 --retry 3 "https://⟦bekci.example.com⟧/api/push/k/⟦KEY⟧/nightly-backup/$??create=1"
+```
+
 **Jobs that run at set times (cron).** For jobs such as a backup that runs every night at 02:00, choose **Cron (at set times)** under **Schedule** and enter a **Cron expression** (five fields: minute hour day-of-month month day-of-week; e.g. `0 2 * * *`). If **Time zone** is empty, `Europe/Istanbul` is used. The form shows the next expected times. After each signal, once the next cron time plus the grace period has passed, the monitor reports “no signal”; if a run is missed it stays down until the next scheduled time.
 
 #### HTTP response headers and time limit {#http-headers}
