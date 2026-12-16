@@ -15,7 +15,7 @@ func init() {
 	RegisterMigration(78, `
 CREATE TABLE monitor_sla (
 	monitor_id  INTEGER NOT NULL PRIMARY KEY REFERENCES monitors(id) ON DELETE CASCADE,
-	target      REAL    NOT NULL,
+	target      DOUBLE PRECISION NOT NULL,
 	window_days INTEGER NOT NULL DEFAULT 30,
 	updated_at  INTEGER NOT NULL
 );
