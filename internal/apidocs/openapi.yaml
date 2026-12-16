@@ -408,6 +408,7 @@ components:
         quiet_hours: { oneOf: [{ $ref: "#/components/schemas/QuietHours" }, { type: "null" }] }
         delay_min: { type: integer }
         escalate_min: { type: integer }
+        group_sec: { type: integer, minimum: 0, maximum: 600, description: "Toplu kesinti özeti penceresi (sn, 0 = kapalı): pencerede birden çok monitör kesinti/düzelme bildirimi tek iletide gider. PUT'ta yoksa korunur" }
         lang: { type: string }
         tag_rules: { type: array, items: { $ref: "#/components/schemas/TagRule" } }
     NotificationInput:

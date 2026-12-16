@@ -90,12 +90,16 @@ type notificationInput struct {
 	// Fallback yedek kanal (Mesh-2): yok/null = yeni kanalda kapalı,
 	// güncellemede değişmez (eski istemci işareti silmez).
 	Fallback *bool `json:"fallback"`
+	// GroupSec toplu kesinti özeti penceresi (sn, 0 = kapalı, ÜRÜN-46):
+	// yok/null = yeni kanalda kapalı, güncellemede değişmez.
+	GroupSec *int `json:"group_sec"`
 }
 
 // Kural sınırları (dakika).
 const (
 	maxNotifyDelayMin    = 1440 // 24 saat
 	maxNotifyEscalateMin = 1440
+	maxNotifyGroupSec    = 600 // saniye; notify.maxGroupSec ile aynı
 )
 
 func (in *notificationInput) toNotification() (store.Notification, error) {
@@ -143,13 +147,16 @@ func (in *notificationInput) toNotification() (store.Notification, error) {
 	if in.EscalateMin < 0 || in.EscalateMin > maxNotifyEscalateMin {
 		return store.Notification{}, fmt.Errorf("Eskalasyon süresi 0-%d dakika olmalı", maxNotifyEscalateMin)
 	}
+	if in.GroupSec != nil && (*in.GroupSec < 0 || *in.GroupSec > maxNotifyGroupSec) {
+		return store.Notification{}, fmt.Errorf("Özet penceresi 0-%d saniye olmalı", maxNotifyGroupSec)
+	}
 	in.Lang = strings.TrimSpace(in.Lang)
 	if in.Lang != "" && !i18n.Valid(in.Lang) {
 		return store.Notification{}, errors.New("Bildirim dili tr veya en olmalı")
 	}
 	return store.Notification{Name: in.Name, Type: in.Type, Config: cfg, IsDefault: in.IsDefault, Active: active,
 		Events: events, Quiet: in.QuietHours, DelayMin: in.DelayMin, EscalateMin: in.EscalateMin, Lang: in.Lang,
-		Fallback: in.Fallback != nil && *in.Fallback}, nil
+		Fallback: in.Fallback != nil && *in.Fallback, GroupSec: intOr(in.GroupSec, 0)}, nil
 }
 
 // sameKindSet iki tür listesi aynı kümeyi mi anlatıyor (sıra önemsiz)?
@@ -240,6 +247,9 @@ func (s *Server) updateNotification(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	n.ID, n.CreatedAt = id, old.CreatedAt
+	if in.GroupSec == nil {
+		n.GroupSec = old.GroupSec
+	}
 	if in.Fallback == nil {
 		n.Fallback = old.Fallback
 	}
@@ -399,4 +409,12 @@ func fallbackDetail(old, cur bool) string {
 		return "yedek kanal kapatıldı"
 	}
 	return ""
+}
+
+// intOr işaretçi boşsa varsayılanı döner.
+func intOr(p *int, def int) int {
+	if p == nil {
+		return def
+	}
+	return *p
 }

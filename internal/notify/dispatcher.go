@@ -71,6 +71,11 @@ type Dispatcher struct {
 	// observer her Notify çağrısında olayı (kanal seçiminden bağımsız) alır:
 	// durum sayfası abone e-postaları (api/subscribers_notify.go). Bloklamamalı.
 	observer atomic.Pointer[func(Event)]
+
+	// Toplu kesinti özeti (group.go): kanal + tür başına açık pencereler.
+	groupMu   sync.Mutex
+	groups    map[groupKey]*groupBatch
+	groupWait time.Duration // testler pencereyi kısaltır (0 = kanalın group_sec'i)
 }
 
 // SetObserver Notify'a gelen her olayı fn'e de iletir (nil: kapatır). fn
@@ -381,9 +386,26 @@ func (d *Dispatcher) deliver(ch store.Notification, ev Event, queueID int64) {
 			}
 		}
 	}
-	// 5. Gönderim.
+	// 5. Toplu kesinti özeti (ÜRÜN-46): kanal pencere içinde biriktirir.
 	if queueID != 0 && !ev.Escalated {
 		ev.Delayed = true
+	}
+	if d.groupable(ch, ev, router) {
+		d.groupAdd(ch, ev, queueID)
+		return
+	}
+	d.sendNow(ch, ev, queueID, router, now)
+}
+
+// sendNow kural hattından geçmiş bildirimi gönderir ve sonucu kaydeder.
+func (d *Dispatcher) sendNow(ch store.Notification, ev Event, queueID int64, router Router, now time.Time) {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	base := deliveryData{Event: ev.Kind, ChannelID: ch.ID, Channel: ch.Name, Type: ch.Type}
+	finish := func() {
+		if queueID != 0 {
+			d.store.DeleteQueued(ctx, queueID)
+		}
 	}
 	var attempts int
 	var err error
@@ -632,6 +654,8 @@ type deliveryData struct {
 	Reason    string `json:"reason,omitempty"`
 	Escalated bool   `json:"escalated,omitempty"`
 	Delayed   bool   `json:"delayed,omitempty"`
+	// Grouped toplu kesinti özetiyle (ÜRÜN-46) birlikte gönderilen bildirim sayısı.
+	Grouped int `json:"grouped,omitempty"`
 }
 
 // incidentEvent gönderim sonucunu olayın işlem geçmişine yazar. Zaman gönderimin

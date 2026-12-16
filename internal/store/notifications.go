@@ -37,18 +37,23 @@ type Notification struct {
 	// kanal yapılandırması onlara şifreli dağıtılır (GET /api/probe/mesh/channels).
 	Fallback bool `json:"fallback"`
 
+	// GroupSec toplu kesinti özeti (migration 77, ÜRÜN-46): 0 = kapalı; > 0
+	// ise kanal bu kadar saniye içinde gelen monitör kesinti/düzelme
+	// bildirimlerini biriktirir, birden çoksa tek özet bildirimi gönderir.
+	GroupSec int `json:"group_sec"`
+
 	// BindLevel sunucu bağında kanalın alacağı uyarı seviyesi ("" = hepsi,
 	// warning, critical); yalnızca NotificationsForProbe doldurur, saklanmaz.
 	BindLevel string `json:"-"`
 }
 
-const notificationCols = "id, name, type, config, is_default, active, created_at, updated_at, events, quiet_hours, delay_min, escalate_min, lang, fallback"
+const notificationCols = "id, name, type, config, is_default, active, created_at, updated_at, events, quiet_hours, delay_min, escalate_min, lang, fallback, group_sec"
 
 func scanNotification(sc scanner) (Notification, error) {
 	var n Notification
 	var cfg, events, quiet string
 	err := sc.Scan(&n.ID, &n.Name, &n.Type, &cfg, &n.IsDefault, &n.Active, &n.CreatedAt, &n.UpdatedAt,
-		&events, &quiet, &n.DelayMin, &n.EscalateMin, &n.Lang, &n.Fallback)
+		&events, &quiet, &n.DelayMin, &n.EscalateMin, &n.Lang, &n.Fallback, &n.GroupSec)
 	n.Config = json.RawMessage(cfg)
 	n.Events = decodeEvents(events)
 	n.Quiet = decodeQuiet(quiet)
@@ -114,10 +119,10 @@ func (s *Store) CreateNotification(ctx context.Context, n *Notification, applyTo
 		var err error
 		n.ID, err = insertID(ctx, tx, `
 			INSERT INTO notifications (name, type, config, is_default, active, created_at, updated_at,
-				events, quiet_hours, delay_min, escalate_min, lang, fallback)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				events, quiet_hours, delay_min, escalate_min, lang, fallback, group_sec)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			n.Name, n.Type, string(n.Config), boolInt(n.IsDefault), boolInt(n.Active), n.CreatedAt, n.UpdatedAt,
-			encodeEvents(n.Events), encodeQuiet(n.Quiet), n.DelayMin, n.EscalateMin, n.Lang, boolInt(n.Fallback))
+			encodeEvents(n.Events), encodeQuiet(n.Quiet), n.DelayMin, n.EscalateMin, n.Lang, boolInt(n.Fallback), n.GroupSec)
 		if err != nil {
 			return err
 		}
@@ -133,10 +138,10 @@ func (s *Store) UpdateNotification(ctx context.Context, n *Notification, applyTo
 	return s.tx(ctx, func(tx *Tx) error {
 		res, err := tx.ExecContext(ctx, `
 			UPDATE notifications SET name = ?, type = ?, config = ?, is_default = ?, active = ?, updated_at = ?,
-				events = ?, quiet_hours = ?, delay_min = ?, escalate_min = ?, lang = ?, fallback = ?
+				events = ?, quiet_hours = ?, delay_min = ?, escalate_min = ?, lang = ?, fallback = ?, group_sec = ?
 			WHERE id = ?`,
 			n.Name, n.Type, string(n.Config), boolInt(n.IsDefault), boolInt(n.Active), n.UpdatedAt,
-			encodeEvents(n.Events), encodeQuiet(n.Quiet), n.DelayMin, n.EscalateMin, n.Lang, boolInt(n.Fallback), n.ID)
+			encodeEvents(n.Events), encodeQuiet(n.Quiet), n.DelayMin, n.EscalateMin, n.Lang, boolInt(n.Fallback), n.GroupSec, n.ID)
 		if err != nil {
 			return err
 		}
@@ -223,6 +228,7 @@ func (s *Store) SetNotificationActive(ctx context.Context, id int64, active bool
 // Migration 61 (Mesh-2 444): notifications.fallback = yedek kanal işareti.
 func init() {
 	RegisterMigration(61, `ALTER TABLE notifications ADD COLUMN fallback INTEGER NOT NULL DEFAULT 0;`)
+	RegisterMigration(77, `ALTER TABLE notifications ADD COLUMN group_sec INTEGER NOT NULL DEFAULT 0;`)
 }
 
 // FallbackNotifications etkin yedek kanalları döndürür (Main'e ulaşamayan

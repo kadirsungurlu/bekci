@@ -195,6 +195,11 @@ type Event struct {
 	Delayed     bool
 	DeferReason string
 	Elapsed     time.Duration
+
+	// Group toplu kesinti özeti (ÜRÜN-46): > 1 ise bildirim bu kadar
+	// monitörün kesinti/düzelme bildirimini tek iletide toplar; Message her
+	// monitör için bir satırdır, başlık sayıyı söyler.
+	Group int `json:",omitempty"`
 }
 
 // Kinds tüm bildirim türleri (kanal süzgeci için; test hariç).
@@ -353,6 +358,9 @@ func (e Event) Title() string {
 		return title(e)
 	}
 	l := e.Lang
+	if e.Group > 1 && (e.Kind == KindDown || e.Kind == KindUp) {
+		return i18n.T(l, "notify."+e.Kind+".group", e.Group)
+	}
 	switch e.Kind {
 	case KindDown:
 		return i18n.T(l, "notify.down.title", e.MonitorName)
