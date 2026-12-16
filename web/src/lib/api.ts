@@ -1220,6 +1220,14 @@ export interface PageSection {
   tag_value?: string;
 }
 
+export type AnalyticsProvider = 'plausible' | 'umami' | 'ga4';
+/** Durum sayfası ziyaretçi analitiği (ÜRÜN-44). host: Plausible/Umami kendi kurulumu. */
+export interface PageAnalytics {
+  provider: AnalyticsProvider | '';
+  site: string;
+  host?: string;
+}
+
 export interface StatusPage {
   id: number;
   slug: string;
@@ -1239,6 +1247,8 @@ export interface StatusPage {
   collapsible?: boolean;
   /** Monitör satırlarında son 24 sa yanıt süresi grafiği (eski sunucuda gelmez: kapalı). */
   show_latency?: boolean;
+  /** Ziyaretçi analitiği (ÜRÜN-44; eski sunucuda gelmez: kapalı). */
+  analytics?: PageAnalytics | null;
   /** Herkese açık sayfanın dili (eski sunucuda gelmez: tr). */
   lang?: Locale;
   /** Yerleşim, genişlik ve bölüm sırası (eski sunucuda gelmez: varsayılan). */
@@ -1288,6 +1298,8 @@ export interface PageInput {
   custom_domain: string;
   show_targets: boolean;
   show_latency?: boolean;
+  /** Yok = değişmez; provider "" kapatır. */
+  analytics?: PageAnalytics;
   bar_range: BarRange;
   show_incidents: boolean;
   collapsible: boolean;
@@ -1515,6 +1527,8 @@ export interface PublicPage {
   collapsible?: boolean;
   /** Monitör satırlarında yanıt süresi grafiği (ÜRÜN-20). */
   show_latency?: boolean;
+  /** Ziyaretçi analitiği betiği (yalnız gerçek sayfada yüklenir). */
+  analytics?: { provider: AnalyticsProvider; src: string; site: string };
   /** Sayfanın dili; sayfa bu dilde gösterilir (eski sunucuda gelmez: tr). */
   lang?: Locale;
   /** Sayfa şifreli (ziyaretçi açmış): RSS bağlantısı gösterilmez. Eski sunucuda gelmez. */

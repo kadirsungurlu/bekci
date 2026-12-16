@@ -16,6 +16,7 @@
     type PageWidth,
     type StatusPage,
     type Tag,
+    type AnalyticsProvider,
   } from '../lib/api';
   import { live } from '../lib/live.svelte';
   import { navigate } from '../lib/router.svelte';
@@ -72,6 +73,9 @@
   let customDomain = $state('');
   let showTargets = $state(false);
   let showLatency = $state(false);
+  let anProvider = $state<AnalyticsProvider | ''>('');
+  let anSite = $state('');
+  let anHost = $state('');
   let collapsible = $state(false);
   let barRange = $state<BarRange>('recent');
   // Olay penceresi (gün) ve monitör satırlarındaki uptime pencereleri (boş: tek pencere).
@@ -121,6 +125,9 @@
     customDomain = p.custom_domain;
     showTargets = p.show_targets;
     showLatency = p.show_latency ?? false;
+    anProvider = p.analytics?.provider ?? '';
+    anSite = p.analytics?.site ?? '';
+    anHost = p.analytics?.host ?? '';
     layout = normalizeLayout(p.layout, p.show_incidents ?? true);
     collapsible = p.collapsible ?? false;
     barRange = p.bar_range ?? 'recent';
@@ -455,6 +462,9 @@
       custom_domain: customDomain.trim().toLowerCase(),
       show_targets: showTargets,
       show_latency: showLatency,
+      analytics: anProvider
+        ? { provider: anProvider, site: anSite.trim(), host: anProvider === 'ga4' ? '' : anHost.trim() }
+        : { provider: '', site: '' },
       show_incidents: showIncidents,
       layout: {
         style: layout.style,
@@ -1038,6 +1048,31 @@
         <textarea id="sp-css" class="input code" rows="6" maxlength="20480" spellcheck="false" autocomplete="off" bind:value={customCss} placeholder={'.sv header.top { background: #0b3d2e; }'}></textarea>
         <span class="help">{t('pages.editor.customCssHelp')}</span>
       </div>
+      <div class="field">
+        <label for="sp-an">{t('pages.editor.analytics')} <span class="muted">{t('pages.editor.optional')}</span></label>
+        <select id="sp-an" class="input" bind:value={anProvider}>
+          <option value="">{t('pages.editor.analyticsOff')}</option>
+          <option value="plausible">Plausible</option>
+          <option value="umami">Umami</option>
+          <option value="ga4">Google Analytics 4</option>
+        </select>
+        <span class="help">{t('pages.editor.analyticsHelp')}</span>
+      </div>
+      {#if anProvider}
+        <div class="field">
+          <label for="sp-an-site">{t(`pages.editor.analyticsSite.${anProvider}`)}</label>
+          <input id="sp-an-site" class="input" maxlength="253" autocomplete="off" spellcheck="false" bind:value={anSite}
+            placeholder={anProvider === 'ga4' ? 'G-XXXXXXXXXX' : anProvider === 'umami' ? '8f3c2a10-1b2c-4d5e-8f90-123456789abc' : 'status.example.com'} />
+        </div>
+        {#if anProvider !== 'ga4'}
+          <div class="field">
+            <label for="sp-an-host">{t('pages.editor.analyticsHost')} <span class="muted">{t('pages.editor.optional')}</span></label>
+            <input id="sp-an-host" class="input" type="url" maxlength="200" autocomplete="off" spellcheck="false" bind:value={anHost}
+              placeholder={anProvider === 'umami' ? 'https://cloud.umami.is' : 'https://plausible.io'} />
+            <span class="help">{t('pages.editor.analyticsHostHelp')}</span>
+          </div>
+        {/if}
+      {/if}
     </section>
 
     <section class="card stack">

@@ -171,6 +171,33 @@
       ? `webcal://${location.host}/durum/${page.slug}/bakim.ics`
       : '',
   );
+  // Ziyaretçi analitiği (ÜRÜN-44): yalnız gerçek sayfada, bir kez. CSP bu
+  // sayfanın index.html yanıtında sağlayıcıya açılır (api/pages_analytics.go);
+  // GA4 inline betik gerektirmesin diye gtag kuyruğu buradan kurulur.
+  let analyticsLoaded = false;
+  $effect(() => {
+    const a = page?.analytics;
+    if (isPreview || !a || analyticsLoaded) return;
+    analyticsLoaded = true;
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = a.src;
+    if (a.provider === 'plausible') s.dataset.domain = a.site;
+    else if (a.provider === 'umami') s.dataset.websiteId = a.site;
+    else if (a.provider === 'ga4') {
+      const w = window as unknown as { dataLayer?: unknown[] };
+      w.dataLayer = w.dataLayer || [];
+      const gtag = function (..._args: unknown[]) {
+        // gtag.js arguments nesnesini bekler.
+        // eslint-disable-next-line prefer-rest-params
+        w.dataLayer!.push(arguments);
+      };
+      gtag('js', new Date());
+      gtag('config', a.site);
+    }
+    document.head.appendChild(s);
+  });
+
   $effect(() => {
     if (!feedUrl) return;
     const link = document.createElement('link');
