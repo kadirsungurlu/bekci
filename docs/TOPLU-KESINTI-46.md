@@ -28,5 +28,5 @@ tanımlıysa susturur.
 ## Parçalar
 - 46a (yapıldı): store + API (`group_sec`, PUT'ta yoksa korunur) + dispatcher
   (notify/group.go) + test (TestGroupSummary) + openapi.
-- 46b: arayüz (bildirim kanalı formu, kurallar bölümünde "Toplu kesinti özeti"
+- 46b (yapıldı): arayüz (bildirim kanalı formu, kurallar bölümünde "Toplu kesinti özeti"
   0/30/60/120/300 sn), TR+EN, site belgesi 07 (bildirim kuralları).
