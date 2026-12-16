@@ -90,6 +90,10 @@ type Maintenance struct {
 	// bildirimi gitmez. AllServers tüm sunucular; ServerIDs seçili ajanlar.
 	AllServers bool    `json:"all_servers"`
 	ServerIDs  []int64 `json:"server_ids"`
+	// TagIDs (migration 83): bu etiketlerden birini taşıyan izleyiciler de
+	// kapsanır. TagMonitorIDs okurken çözülür, yazılmaz.
+	TagIDs        []int64 `json:"tag_ids"`
+	TagMonitorIDs []int64 `json:"tag_monitor_ids"`
 }
 
 const maintCols = `id, title, description, active, strategy, timezone, start_local, end_local,
@@ -110,6 +114,8 @@ func scanMaintenance(sc scanner) (Maintenance, error) {
 	}
 	m.MonitorIDs = []int64{}
 	m.ServerIDs = []int64{}
+	m.TagIDs = []int64{}
+	m.TagMonitorIDs = []int64{}
 	return m, nil
 }
 
@@ -160,6 +166,9 @@ func (s *Store) ListMaintenance(ctx context.Context) ([]Maintenance, error) {
 			out[i].ServerIDs = ids
 		}
 	}
+	if err := s.fillMaintenanceTags(ctx, out); err != nil {
+		return nil, err
+	}
 	return out, nil
 }
 
@@ -198,7 +207,14 @@ func (s *Store) GetMaintenance(ctx context.Context, id int64) (Maintenance, erro
 		}
 		m.ServerIDs = append(m.ServerIDs, pid)
 	}
-	return m, srows.Err()
+	if err := srows.Err(); err != nil {
+		return m, err
+	}
+	one := []Maintenance{m}
+	if err := s.fillMaintenanceTags(ctx, one); err != nil {
+		return m, err
+	}
+	return one[0], nil
 }
 
 func maintArgs(m *Maintenance) []any {
@@ -228,7 +244,10 @@ func (s *Store) CreateMaintenance(ctx context.Context, m *Maintenance) error {
 		if err := setMaintenanceMonitors(ctx, tx, m.ID, m.MonitorIDs); err != nil {
 			return err
 		}
-		return setMaintenanceServers(ctx, tx, m.ID, m.ServerIDs)
+		if err := setMaintenanceServers(ctx, tx, m.ID, m.ServerIDs); err != nil {
+			return err
+		}
+		return setMaintenanceTags(ctx, tx, m.ID, m.TagIDs)
 	})
 }
 
@@ -251,7 +270,10 @@ func (s *Store) UpdateMaintenance(ctx context.Context, m *Maintenance) error {
 		if err := setMaintenanceMonitors(ctx, tx, m.ID, m.MonitorIDs); err != nil {
 			return err
 		}
-		return setMaintenanceServers(ctx, tx, m.ID, m.ServerIDs)
+		if err := setMaintenanceServers(ctx, tx, m.ID, m.ServerIDs); err != nil {
+			return err
+		}
+		return setMaintenanceTags(ctx, tx, m.ID, m.TagIDs)
 	})
 }
 

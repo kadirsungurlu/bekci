@@ -42,6 +42,8 @@ type maintenanceInput struct {
 	DurationMinutes int     `json:"duration_minutes"`
 	AllMonitors     bool    `json:"all_monitors"`
 	MonitorIDs      []int64 `json:"monitor_ids"`
+	// Etiketle seçim (ÜRÜN-56): etiketi taşıyan izleyiciler bakım anında kapsanır.
+	TagIDs []int64 `json:"tag_ids"`
 	// Sunucular (eski istemci göndermezse: sunucu kapsanmaz).
 	AllServers bool    `json:"all_servers"`
 	ServerIDs  []int64 `json:"server_ids"`
@@ -73,6 +75,18 @@ func visibleMaintenance(vis visibility, m store.Maintenance) (store.Maintenance,
 		}
 	}
 	m.MonitorIDs = ids
+	tids := []int64{}
+	for _, id := range m.TagMonitorIDs {
+		if vis.can(id) {
+			tids = append(tids, id)
+		}
+	}
+	m.TagMonitorIDs = tids
+	// Etiket kimlikleri kapsamlı kullanıcıya gitmez (başka müşterinin
+	// etiketini ele verebilir); kapsam çözülmüş listeden görünür.
+	if vis.scoped {
+		m.TagIDs = []int64{}
+	}
 	sids := []int64{}
 	for _, id := range m.ServerIDs {
 		if vis.canServer(id) {
@@ -86,7 +100,7 @@ func visibleMaintenance(vis visibility, m store.Maintenance) (store.Maintenance,
 	if vis.scoped && (m.AllMonitors || m.AllServers) {
 		m.Description = ""
 	}
-	return m, m.AllMonitors || len(ids) > 0 || m.AllServers || len(sids) > 0
+	return m, m.AllMonitors || len(ids) > 0 || len(tids) > 0 || m.AllServers || len(sids) > 0
 }
 
 func (s *Server) listMaintenance(w http.ResponseWriter, r *http.Request) {
@@ -131,7 +145,7 @@ func (s *Server) toMaintenance(w http.ResponseWriter, r *http.Request, in mainte
 		Strategy: in.Strategy, Timezone: in.Timezone, Start: in.Start, End: in.End,
 		Weekdays: in.Weekdays, StartTime: in.StartTime, EndTime: in.EndTime,
 		DateFrom: in.DateFrom, DateTo: in.DateTo, Cron: in.Cron, DurationMinutes: in.DurationMinutes,
-		AllMonitors: in.AllMonitors, MonitorIDs: in.MonitorIDs, AllServers: in.AllServers, ServerIDs: in.ServerIDs,
+		AllMonitors: in.AllMonitors, MonitorIDs: in.MonitorIDs, TagIDs: in.TagIDs, AllServers: in.AllServers, ServerIDs: in.ServerIDs,
 	}
 	if err := maintenance.Normalize(&m, s.now()); err != nil {
 		var ve maintenance.ValidationError
@@ -151,6 +165,23 @@ func (s *Server) toMaintenance(w http.ResponseWriter, r *http.Request, in mainte
 		if _, ok := existing[id]; !ok {
 			writeError(w, http.StatusBadRequest, "Seçilen monitörlerden biri bulunamadı")
 			return m, false
+		}
+	}
+	if len(m.TagIDs) > 0 {
+		tags, err := s.store.ListTags(r.Context())
+		if err != nil {
+			s.dbError(w, err)
+			return m, false
+		}
+		known := map[int64]bool{}
+		for _, t := range tags {
+			known[t.ID] = true
+		}
+		for _, id := range m.TagIDs {
+			if !known[id] {
+				writeError(w, http.StatusBadRequest, "Seçilen etiketlerden biri bulunamadı")
+				return m, false
+			}
 		}
 	}
 	if len(m.ServerIDs) > 0 {
@@ -186,7 +217,7 @@ func (s *Server) maintenanceChanged(r *http.Request, id int64, ms ...store.Maint
 	for _, m := range ms {
 		allMon = allMon || m.AllMonitors
 		allSrv = allSrv || m.AllServers
-		mons = append(mons, m.MonitorIDs...)
+		mons = append(mons, m.Targets()...)
 		srvs = append(srvs, m.ServerIDs...)
 	}
 	s.hub.Publish("maintenance", map[string]any{

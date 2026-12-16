@@ -198,6 +198,7 @@ func (s *Server) deleteTag(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
+	s.engine.TagsChanged(r.Context())
 	s.audit(r, store.User{}, "tag.delete", "tag", id, old.Name, "")
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
@@ -256,6 +257,7 @@ func (s *Server) setMonitorTags(w http.ResponseWriter, r *http.Request) {
 	}
 	s.audit(r, store.User{}, "monitor.tags", "monitor", id, m.Name, strconv.Itoa(len(list))+" etiket")
 	s.ScopeChanged()
+	s.engine.TagsChanged(r.Context())
 	all, err := s.store.MonitorTags(r.Context())
 	if err != nil {
 		s.dbError(w, err)

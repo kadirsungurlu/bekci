@@ -45,6 +45,7 @@ type Engine struct {
 	pushStarts map[int64]time.Time
 	settings   atomic.Pointer[store.AppSettings]
 	maint      atomic.Pointer[maintenance.Index] // aktif bakım pencereleri (ReloadMaintenance)
+	maintTags  atomic.Bool                       // etiketle seçim yapan etkin bakım var (TagsChanged)
 	now        func() time.Time
 
 	mu      sync.Mutex
@@ -123,6 +124,8 @@ func (e *Engine) Start(ctx context.Context) error {
 		defer e.bg.Done()
 		e.seedPings(ctx)
 	}()
+	e.bg.Add(1)
+	go e.maintTagLoop(ctx) // etiketle seçilen bakımların üyeliği (maintenance.go)
 	if e.domain != nil {
 		e.bg.Add(1)
 		go e.domainLoop(ctx) // alan adı bitiş sorguları (domain.go)

@@ -340,6 +340,7 @@ func (s *Server) bulkTag(w http.ResponseWriter, r *http.Request, in bulkInput, m
 		s.dbError(w, err)
 		return false
 	}
+	s.engine.TagsChanged(ctx)
 	for _, m := range changed {
 		s.audit(r, store.User{}, "monitor.tags", "monitor", m.ID, m.Name, detail)
 	}

@@ -32,7 +32,7 @@ func NewIndex(windows []store.Maintenance, onErr func(store.Maintenance, error))
 			ix.all = append(ix.all, s)
 			continue
 		}
-		for _, id := range w.MonitorIDs {
+		for _, id := range w.Targets() {
 			ix.byMonitor[id] = append(ix.byMonitor[id], s)
 		}
 	}

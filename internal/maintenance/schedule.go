@@ -200,12 +200,19 @@ func Normalize(m *store.Maintenance, now time.Time) error {
 	}
 	if m.AllMonitors {
 		m.MonitorIDs = []int64{}
+		m.TagIDs = []int64{}
 	} else {
 		m.MonitorIDs = uniq(m.MonitorIDs)
 		if len(m.MonitorIDs) > maxMonitors {
 			return invalid("En fazla %d monitör seçilebilir", maxMonitors)
 		}
+		// Etiketle seçim (ÜRÜN-56): üyelik bakım anında çözülür.
+		m.TagIDs = uniq(m.TagIDs)
+		if len(m.TagIDs) > 50 {
+			return invalid("En fazla %d etiket seçilebilir", 50)
+		}
 	}
+	m.TagMonitorIDs = nil
 	// Sunucular (migration 26): pencere monitörleri, sunucuları ya da ikisini kapsar.
 	if m.AllServers {
 		m.ServerIDs = []int64{}
@@ -215,8 +222,8 @@ func Normalize(m *store.Maintenance, now time.Time) error {
 			return invalid("En fazla %d sunucu seçilebilir", maxMonitors)
 		}
 	}
-	if !m.AllMonitors && len(m.MonitorIDs) == 0 && !m.AllServers && len(m.ServerIDs) == 0 {
-		return invalid("En az bir monitör ya da sunucu seçin veya tüm monitörleri seçin")
+	if !m.AllMonitors && len(m.MonitorIDs) == 0 && len(m.TagIDs) == 0 && !m.AllServers && len(m.ServerIDs) == 0 {
+		return invalid("En az bir monitör, etiket ya da sunucu seçin veya tüm monitörleri seçin")
 	}
 	return nil
 }

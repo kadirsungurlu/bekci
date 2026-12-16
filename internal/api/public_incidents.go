@@ -135,7 +135,7 @@ func (s *Server) publicMaintenance(ctx context.Context, p store.StatusPage, name
 		}
 		var affected []string
 		if !m.AllMonitors {
-			for _, mid := range m.MonitorIDs {
+			for _, mid := range m.Targets() {
 				if name, ok := names[mid]; ok {
 					affected = append(affected, name)
 				}

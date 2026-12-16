@@ -218,7 +218,8 @@ func (s *Server) subNotifyAnnouncement(p store.StatusPage, a store.Announcement)
 
 // subNotifyMaintenance yeni bakım: etkilediği monitörleri içeren sayfalara.
 func (s *Server) subNotifyMaintenance(ctx context.Context, m store.Maintenance) {
-	if !m.AllMonitors && len(m.MonitorIDs) == 0 {
+	targets := m.Targets()
+	if !m.AllMonitors && len(targets) == 0 {
 		return
 	}
 	pages, err := s.store.ListPages(ctx)
@@ -232,7 +233,7 @@ func (s *Server) subNotifyMaintenance(ctx context.Context, m store.Maintenance) 
 		}
 		hit := false
 		for _, id := range p.MonitorIDs() {
-			if m.AllMonitors || containsID(m.MonitorIDs, id) {
+			if m.AllMonitors || containsID(targets, id) {
 				hit = true
 				break
 			}

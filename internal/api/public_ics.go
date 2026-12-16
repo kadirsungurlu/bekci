@@ -80,7 +80,7 @@ func (s *Server) publicICS(w http.ResponseWriter, r *http.Request) {
 		}
 		var affected []string
 		if !m.AllMonitors {
-			for _, mid := range m.MonitorIDs {
+			for _, mid := range m.Targets() {
 				if name, ok := names[mid]; ok {
 					affected = append(affected, name)
 				}

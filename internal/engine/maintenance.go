@@ -21,8 +21,35 @@ func (e *Engine) ReloadMaintenance(ctx context.Context) error {
 		e.log.Error("bakım penceresi derlenemedi", "pencere", w.Title, "hata", err)
 	})
 	e.maint.Store(ix)
+	e.maintTags.Store(store.HasTagMaintenance(windows))
 	e.syncMaintEvents(ctx)
 	return nil
+}
+
+// TagsChanged izleyici etiket üyeliği değişince çağrılır: etiketle seçim
+// yapan bir bakım varsa dizin yenilenir (yeni etiketlenen izleyici hemen
+// bakıma girer). Kaçan yollar için maintTagLoop dakikada bir yeniler.
+func (e *Engine) TagsChanged(ctx context.Context) {
+	if !e.maintTags.Load() {
+		return
+	}
+	if err := e.ReloadMaintenance(ctx); err != nil {
+		e.log.Error("bakım pencereleri yenilenemedi", "hata", err)
+	}
+}
+
+func (e *Engine) maintTagLoop(ctx context.Context) {
+	defer e.bg.Done()
+	t := time.NewTicker(time.Minute)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			e.TagsChanged(ctx)
+		}
+	}
 }
 
 // syncMaintEvents açık olayı olan monitörlerin işlem geçmişine bakımın
