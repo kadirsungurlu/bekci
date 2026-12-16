@@ -354,6 +354,14 @@ components:
         location: { type: string }
         message: { type: string }
         data: { type: [object, "null"], additionalProperties: true }
+    IncidentTemplateInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        title: { type: string, maxLength: 200 }
+        state: { type: string, enum: [investigating, identified, monitoring, resolved] }
+        body: { type: string, maxLength: 5000 }
     IncidentUpdate:
       type: object
       properties:
@@ -1062,6 +1070,21 @@ paths:
       responses: { "201": { description: Güncelleme, content: { application/json: { schema: { $ref: "#/components/schemas/IncidentUpdate" } } } } }
   /api/incidents/{id}/updates/{uid}:
     delete: { tags: [incidents], summary: Güncellemeyi sil (editör+), parameters: [{ $ref: "#/components/parameters/id" }, { $ref: "#/components/parameters/uid" }], responses: { "200": { $ref: "#/components/responses/OK" } } }
+  /api/incident-templates:
+    get: { tags: [incidents], summary: "Olay güncellemesi şablonları (editör+): {id, name, title, state, body, created_at, updated_at}[] ada göre sıralı", responses: { "200": { description: Şablonlar } } }
+    post:
+      tags: [incidents]
+      summary: Şablon ekle (editör+; en çok 100; başlık ya da metin gerekli)
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/IncidentTemplateInput" } } } }
+      responses: { "201": { description: Şablon }, "400": { $ref: "#/components/responses/Error" } }
+  /api/incident-templates/{id}:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    put:
+      tags: [incidents]
+      summary: Şablonu değiştir (editör+)
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/IncidentTemplateInput" } } } }
+      responses: { "200": { description: Şablon }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" } }
+    delete: { tags: [incidents], summary: Şablonu sil (editör+), responses: { "200": { $ref: "#/components/responses/OK" } } }
   /api/incidents/{id}/ack:
     parameters: [{ $ref: "#/components/parameters/id" }]
     post:
