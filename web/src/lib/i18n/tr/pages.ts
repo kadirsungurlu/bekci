@@ -310,6 +310,8 @@ export default {
     body: 'Metin',
     optional: '(isteğe bağlı)',
     bodyPlaceholder: 'Ayrıntılar, beklenen süre, etkilenen servisler…',
+    transTitle: '{lang} metni',
+    transHelp: 'Tarayıcısı bu dilde olan ziyaretçi duyuruyu bu metinle görür. Boş alan yukarıdaki metni kullanır.',
     start: 'Başlangıç',
     startHelp: 'Boşsa hemen yayınlanır.',
     end: 'Bitiş (boşsa süresiz)',

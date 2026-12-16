@@ -1262,7 +1262,7 @@
 
   {#if page}
     <div class="ann">
-      <Announcements pageId={page.id} />
+      <Announcements pageId={page.id} {pageLang} />
     </div>
     <div class="danger-end">
       <button type="button" class="btn danger" onclick={remove}><Icon name="trash" size={15} /> {t('common.delete')}</button>

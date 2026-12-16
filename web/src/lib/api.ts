@@ -1391,6 +1391,13 @@ export interface Announcement {
   ends_at: number;
   created_at: number;
   updated_at: number;
+  /** Diğer dillerdeki başlık/metin (ÜRÜN-49c; eski sunucuda gelmez). */
+  translations?: Partial<Record<Locale, AnnouncementText>>;
+}
+
+export interface AnnouncementText {
+  title?: string;
+  body?: string;
 }
 
 export interface AnnouncementInput {
@@ -1399,6 +1406,8 @@ export interface AnnouncementInput {
   severity: Severity;
   starts_at: number;
   ends_at: number;
+  /** Gönderilmezse değişmez, {} hepsini kaldırır. */
+  translations?: Partial<Record<Locale, AnnouncementText>>;
   /** Yalnızca eklemede: kopyası eklenecek diğer sayfalar / tüm sayfalar. */
   page_ids?: number[];
   all_pages?: boolean;
@@ -1514,6 +1523,8 @@ export interface PublicAnnouncement {
   severity: Severity;
   starts_at: number;
   ends_at: number;
+  /** Sayfanın dili dışındaki başlık/metin (ÜRÜN-49c). */
+  translations?: Partial<Record<Locale, AnnouncementText>>;
 }
 
 export interface PublicPage {

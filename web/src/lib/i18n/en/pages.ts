@@ -312,6 +312,8 @@ export default {
     body: 'Message',
     optional: '(optional)',
     bodyPlaceholder: 'Details, expected duration, affected services…',
+    transTitle: '{lang} text',
+    transHelp: 'Visitors whose browser uses this language see the announcement with this text. Empty fields use the text above.',
     start: 'Start',
     startHelp: 'Published immediately if empty.',
     end: 'End (no end if empty)',

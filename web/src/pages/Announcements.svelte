@@ -7,10 +7,12 @@
   import Modal from '../components/Modal.svelte';
   import RowMenu, { type MenuItem } from '../components/RowMenu.svelte';
   import Icon, { type IconName } from '../components/Icon.svelte';
-  import { t } from '../lib/i18n';
+  import { LOCALES, t, type Locale } from '../lib/i18n';
   import DateTimeField from '../components/DateTimeField.svelte';
 
-  let { pageId }: { pageId: number } = $props();
+  let { pageId, pageLang = 'tr' }: { pageId: number; pageLang?: Locale } = $props();
+  // Diğer dildeki başlık/metin (ÜRÜN-49c): sayfanın dili dışındaki diller.
+  const otherLangs = $derived(LOCALES.filter((l) => l !== pageLang));
 
   const SEVERITIES: { v: Severity; c: string; icon: IconName }[] = [
     { v: 'info', c: 'accent', icon: 'info' },
@@ -50,6 +52,7 @@
   let editing = $state<Announcement | null>(null);
   let title = $state('');
   let body = $state('');
+  let trans = $state<Record<string, { title: string; body: string }>>({});
   let severity = $state<Severity>('info');
   let startsAt = $state('');
   let endsAt = $state('');
@@ -72,6 +75,7 @@
     editing = a;
     title = a?.title ?? '';
     body = a?.body ?? '';
+    trans = Object.fromEntries(LOCALES.map((l) => [l, { title: a?.translations?.[l]?.title ?? '', body: a?.translations?.[l]?.body ?? '' }]));
     severity = a?.severity ?? 'info';
     startsAt = a ? isoLocal(a.starts_at) : '';
     endsAt = a?.ends_at ? isoLocal(a.ends_at) : '';
@@ -89,7 +93,10 @@
     const s = startsAt ? parseLocal(startsAt) : 0;
     const en = endsAt ? parseLocal(endsAt) : 0;
     if (en && en <= (s || clock.now)) return (error = t('pages.ann.errEnd'));
-    const input: AnnouncementInput = { title: title.trim(), body: body.trim(), severity, starts_at: s, ends_at: en };
+    const translations = Object.fromEntries(
+      otherLangs.map((l) => [l, { title: trans[l].title.trim(), body: trans[l].body.trim() }]).filter(([, v]) => typeof v !== 'string' && (v.title || v.body)),
+    );
+    const input: AnnouncementInput = { title: title.trim(), body: body.trim(), severity, starts_at: s, ends_at: en, translations };
     busy = true;
     try {
       if (editing) {
@@ -209,6 +216,23 @@
       <label for="an-b">{t('pages.ann.body')} <span class="muted">{t('pages.ann.optional')}</span></label>
       <textarea id="an-b" class="input plain" rows="4" maxlength="5000" bind:value={body} placeholder={t('pages.ann.bodyPlaceholder')}></textarea>
     </div>
+    {#each otherLangs as l (l)}
+      {@const tx = trans[l]}
+      <details class="acc trans" open={!!(tx.title || tx.body)}>
+        <summary>{t('pages.ann.transTitle', { lang: t(`common.languages.${l}`) })}</summary>
+        <div class="stack">
+          <p class="help nomargin">{t('pages.ann.transHelp')}</p>
+          <div class="field">
+            <label for="an-tr-t-{l}">{t('pages.ann.fTitle')} <span class="muted">{t('pages.ann.optional')}</span></label>
+            <input id="an-tr-t-{l}" class="input" maxlength="200" lang={l} bind:value={tx.title} placeholder={title} />
+          </div>
+          <div class="field">
+            <label for="an-tr-b-{l}">{t('pages.ann.body')} <span class="muted">{t('pages.ann.optional')}</span></label>
+            <textarea id="an-tr-b-{l}" class="input plain" rows="3" maxlength="5000" lang={l} bind:value={tx.body} placeholder={body}></textarea>
+          </div>
+        </div>
+      </details>
+    {/each}
     <div class="grid-2">
       <div class="field">
         <label for="an-s">{t('pages.ann.start')}</label>
@@ -329,6 +353,14 @@
   textarea.plain {
     font-family: var(--font);
     font-size: 0.92rem;
+  }
+  .trans {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+  }
+  .trans[open] > summary {
+    margin-bottom: 10px;
   }
   .copy {
     border: 1px solid var(--border);
