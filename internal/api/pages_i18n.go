@@ -1,0 +1,61 @@
+package api
+
+import (
+	"strings"
+
+	"github.com/kadirsungurlu/bekci/internal/i18n"
+	"github.com/kadirsungurlu/bekci/internal/store"
+)
+
+// Durum sayfası çok dilli içerik (ÜRÜN-49): sayfanın kendi dili dışındaki
+// dillerde başlık/açıklama/alt bilgi. Ziyaretçinin dili (tarayıcı ya da
+// ?lang=) çevirisi olan bir dilse arayüz o dilde ve o metinlerle çizilir;
+// boş alan sayfanın kendi dilindeki metne düşer.
+
+// cleanTranslations girdiyi doğrular: yalnız desteklenen diller, sayfanın
+// kendi dili atılır, alanlar ana metinlerle aynı sınırlarda.
+func cleanTranslations(in map[string]store.PageText, pageLang string) (map[string]store.PageText, error) {
+	out := map[string]store.PageText{}
+	for lang, t := range in {
+		if !i18n.Valid(lang) {
+			return nil, badInput("Çeviri dili tr veya en olmalı")
+		}
+		if lang == i18n.Or(pageLang) {
+			continue
+		}
+		t = store.PageText{
+			Title:       strings.TrimSpace(t.Title),
+			Description: strings.TrimSpace(t.Description),
+			Footer:      strings.TrimSpace(t.Footer),
+		}
+		if runes(t.Title) > 100 {
+			return nil, badInput("Başlık 1-100 karakter olmalı")
+		}
+		if runes(t.Description) > 1000 {
+			return nil, badInput("Açıklama en fazla 1000 karakter olabilir")
+		}
+		if runes(t.Footer) > 500 {
+			return nil, badInput("Alt bilgi en fazla 500 karakter olabilir")
+		}
+		if !t.Empty() {
+			out[lang] = t
+		}
+	}
+	return out, nil
+}
+
+// publicTranslations genel görünüm için: sayfanın kendi dili ve boş
+// çeviriler dışarıda; hiç yoksa nil (alan yazılmaz).
+func publicTranslations(p store.StatusPage) map[string]store.PageText {
+	var out map[string]store.PageText
+	for lang, t := range p.Translations {
+		if lang == i18n.Or(p.Lang) || t.Empty() || !i18n.Valid(lang) {
+			continue
+		}
+		if out == nil {
+			out = map[string]store.PageText{}
+		}
+		out[lang] = t
+	}
+	return out
+}

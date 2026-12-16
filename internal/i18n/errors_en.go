@@ -375,6 +375,7 @@ var errorsEN = map[string]string{
 	"Özel CSS içinde < karakteri ve HTML etiketi kullanılamaz":                                          "Custom CSS cannot contain the < character or HTML tags",
 	"Özel CSS içinde @import, expression() ve betik adresleri kullanılamaz":                             "Custom CSS cannot use @import, expression() or script URLs",
 	"Özel CSS içinde dış adres kullanılamaz (yalnız data: ya da / ile başlayan yerel yol)":              "Custom CSS cannot reference external addresses (only data: or local paths starting with /)",
+	"Çeviri dili tr veya en olmalı":                                                                     "Translation language must be tr or en",
 	"Alt bilgi en fazla 500 karakter olabilir":                                                          "Footer can be at most 500 characters",
 	"En fazla %d grup eklenebilir":                                                                      "You can add at most %d groups",
 	"Grup adı en fazla 100 karakter olabilir":                                                           "Group name can be at most 100 characters",

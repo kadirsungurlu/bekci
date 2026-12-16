@@ -209,6 +209,9 @@ type pageInput struct {
 	// Analytics: ziyaretçi analitiği (pages_analytics.go); yok = değişmez,
 	// {"provider":""} kapatır.
 	Analytics *store.PageAnalytics `json:"analytics"`
+	// Translations: diğer dillerde başlık/açıklama/alt bilgi (pages_i18n.go;
+	// ÜRÜN-49); yok = değişmez, {} = hepsini kaldır.
+	Translations *map[string]store.PageText `json:"translations"`
 }
 
 // layoutInput dizilim girdisinin gevşek biçimi: bilinmeyen alanlar yok sayılır.
@@ -525,6 +528,13 @@ func (s *Server) normalizePage(ctx context.Context, in *pageInput, old *store.St
 		}
 	}
 	p.HasPassword = p.PasswordHash != ""
+	if in.Translations != nil {
+		tr, err := cleanTranslations(*in.Translations, p.Lang)
+		if err != nil {
+			return p, err
+		}
+		p.Translations = tr
+	}
 
 	// Benzersizlik: kullanıcıya anlaşılır mesaj (yazımdaki UNIQUE hatası yedek kontrol).
 	if other, err := s.store.PageBySlug(ctx, p.Slug); err == nil && other.ID != p.ID {

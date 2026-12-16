@@ -61,11 +61,14 @@ type StatusPage struct {
 	// grafiği (migration 68; ÜRÜN-20).
 	ShowLatency bool `json:"show_latency"`
 	// Analytics ziyaretçi analitiği (migration 79; ÜRÜN-44); nil = kapalı.
-	Analytics    *PageAnalytics `json:"analytics"`
-	HasLogo      bool           `json:"has_logo"`
-	CreatedAt    int64          `json:"created_at"`
-	UpdatedAt    int64          `json:"updated_at"`
-	PasswordHash string         `json:"-"`
+	Analytics *PageAnalytics `json:"analytics"`
+	// Translations sayfanın kendi dili dışındaki dillerde başlık/açıklama/alt
+	// bilgi (migration 80; ÜRÜN-49); anahtar dil kodu (tr | en).
+	Translations map[string]PageText `json:"translations"`
+	HasLogo      bool                `json:"has_logo"`
+	CreatedAt    int64               `json:"created_at"`
+	UpdatedAt    int64               `json:"updated_at"`
+	PasswordHash string              `json:"-"`
 }
 
 // MonitorIDs sayfadaki tüm monitörlerin kimlikleri.
@@ -81,7 +84,7 @@ func (p StatusPage) MonitorIDs() []int64 {
 
 const pageCols = `id, slug, title, description, footer, sections, custom_domain, password_hash,
 	show_targets, published, CASE WHEN logo IS NULL THEN 0 ELSE 1 END, created_at, updated_at, bar_range,
-	show_incidents, collapsible, lang, layout, incident_days, uptime_windows, subscriptions, custom_css, show_latency, analytics`
+	show_incidents, collapsible, lang, layout, incident_days, uptime_windows, subscriptions, custom_css, show_latency, analytics, translations`
 
 func scanPage(sc scanner) (StatusPage, error) {
 	var (
@@ -92,10 +95,11 @@ func scanPage(sc scanner) (StatusPage, error) {
 		domain   sql.NullString
 		pw       sql.NullString
 		analytic string
+		trans    string
 	)
 	err := sc.Scan(&p.ID, &p.Slug, &p.Title, &p.Description, &p.Footer, &sections, &domain, &pw,
 		&p.ShowTargets, &p.Published, &p.HasLogo, &p.CreatedAt, &p.UpdatedAt, &p.BarRange, &p.ShowIncidents, &p.Collapsible, &p.Lang, &layout,
-		&p.IncidentDays, &windows, &p.Subscriptions, &p.CustomCSS, &p.ShowLatency, &analytic)
+		&p.IncidentDays, &windows, &p.Subscriptions, &p.CustomCSS, &p.ShowLatency, &analytic, &trans)
 	if err != nil {
 		return p, err
 	}
@@ -103,6 +107,7 @@ func scanPage(sc scanner) (StatusPage, error) {
 	p.IncidentDays = incidentDaysOr(p.IncidentDays)
 	p.UptimeWindows = decodeWindows(windows)
 	p.Analytics = decodeAnalytics(analytic)
+	p.Translations = decodeTranslations(trans)
 	p.CustomDomain = domain.String
 	p.PasswordHash = pw.String
 	p.HasPassword = pw.String != ""
@@ -188,12 +193,12 @@ func (s *Store) CreatePage(ctx context.Context, p *StatusPage) error {
 	return s.db.QueryRowContext(ctx, `
 		INSERT INTO status_pages (slug, title, description, footer, sections, custom_domain,
 			password_hash, show_targets, published, created_at, updated_at, bar_range, show_incidents, collapsible, lang, layout,
-			incident_days, uptime_windows, subscriptions, custom_css, show_latency, analytics)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+			incident_days, uptime_windows, subscriptions, custom_css, show_latency, analytics, translations)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
 		p.Slug, p.Title, p.Description, p.Footer, string(sections), nullStr(p.CustomDomain),
 		nullStr(p.PasswordHash), boolInt(p.ShowTargets), boolInt(p.Published), now, now, barRangeOr(p.BarRange),
 		boolInt(p.ShowIncidents), boolInt(p.Collapsible), pageLangOr(p.Lang), encodeLayout(p.Layout),
-		incidentDaysOr(p.IncidentDays), encodeWindows(p.UptimeWindows), boolInt(p.Subscriptions), p.CustomCSS, boolInt(p.ShowLatency), encodeAnalytics(p.Analytics)).Scan(&p.ID)
+		incidentDaysOr(p.IncidentDays), encodeWindows(p.UptimeWindows), boolInt(p.Subscriptions), p.CustomCSS, boolInt(p.ShowLatency), encodeAnalytics(p.Analytics), encodeTranslations(p.Translations)).Scan(&p.ID)
 }
 
 // UpdatePage logo dışındaki alanları günceller (PasswordHash dahil; çağıran
@@ -206,12 +211,12 @@ func (s *Store) UpdatePage(ctx context.Context, p *StatusPage) error {
 		UPDATE status_pages SET slug = ?, title = ?, description = ?, footer = ?, sections = ?,
 			custom_domain = ?, password_hash = ?, show_targets = ?, published = ?, updated_at = ?,
 			bar_range = ?, show_incidents = ?, collapsible = ?, lang = ?, layout = ?, incident_days = ?, uptime_windows = ?,
-			subscriptions = ?, custom_css = ?, show_latency = ?, analytics = ?
+			subscriptions = ?, custom_css = ?, show_latency = ?, analytics = ?, translations = ?
 		WHERE id = ?`,
 		p.Slug, p.Title, p.Description, p.Footer, string(sections), nullStr(p.CustomDomain),
 		nullStr(p.PasswordHash), boolInt(p.ShowTargets), boolInt(p.Published), p.UpdatedAt,
 		barRangeOr(p.BarRange), boolInt(p.ShowIncidents), boolInt(p.Collapsible), pageLangOr(p.Lang), encodeLayout(p.Layout),
-		incidentDaysOr(p.IncidentDays), encodeWindows(p.UptimeWindows), boolInt(p.Subscriptions), p.CustomCSS, boolInt(p.ShowLatency), encodeAnalytics(p.Analytics), p.ID)
+		incidentDaysOr(p.IncidentDays), encodeWindows(p.UptimeWindows), boolInt(p.Subscriptions), p.CustomCSS, boolInt(p.ShowLatency), encodeAnalytics(p.Analytics), encodeTranslations(p.Translations), p.ID)
 	if err != nil {
 		return err
 	}

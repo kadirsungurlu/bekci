@@ -453,6 +453,15 @@ components:
             provider: { type: string, enum: [plausible, umami, ga4] }
             site: { type: string, description: "plausible: site alan adı; umami: web sitesi kimliği (UUID); ga4: ölçüm kimliği G-..." }
             host: { type: string, description: "plausible/umami kendi kurulumu: https:// kökü, yolsuz; boş = bulut" }
+        translations:
+          type: object
+          description: "Sayfanın kendi dili (lang) dışındaki dillerde metinler; anahtar dil kodu (tr | en). Boş alan sayfanın kendi metnine düşer. Herkese açık sayfa ziyaretçinin diline (tarayıcı ya da ?lang=) göre seçer. Yazmada {} hepsini kaldırır; yok = değişmez"
+          additionalProperties:
+            type: object
+            properties:
+              title: { type: string, maxLength: 100 }
+              description: { type: string, maxLength: 1000 }
+              footer: { type: string, maxLength: 500 }
         bar_range: { type: string, enum: [recent, 24h, 90d] }
         show_incidents: { type: boolean }
         collapsible: { type: boolean }

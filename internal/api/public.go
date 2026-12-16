@@ -129,6 +129,9 @@ type publicPageView struct {
 	ShowLatency bool `json:"show_latency,omitempty"`
 	// Analytics ziyaretçi analitiği betiği (ÜRÜN-44; pages_analytics.go).
 	Analytics *analyticsScript `json:"analytics,omitempty"`
+	// Translations sayfanın kendi dili dışındaki metinler (ÜRÜN-49;
+	// pages_i18n.go); istemci ziyaretçinin diline göre seçer.
+	Translations map[string]store.PageText `json:"translations,omitempty"`
 }
 
 func logoURL(p store.StatusPage) *string {
@@ -362,7 +365,7 @@ func (s *Server) buildPublicPage(ctx context.Context, p store.StatusPage) ([]byt
 		data.setLatency(lat)
 	}
 	layout := store.NormalizeLayout(p.Layout, p.ShowIncidents)
-	view := publicPageView{ShowLatency: p.ShowLatency, Analytics: analyticsView(p.Analytics),
+	view := publicPageView{ShowLatency: p.ShowLatency, Analytics: analyticsView(p.Analytics), Translations: publicTranslations(p),
 		Slug: p.Slug, Title: p.Title, Description: p.Description, Footer: p.Footer, CustomCSS: p.CustomCSS,
 		HasLogo: p.HasLogo, LogoURL: logoURL(p), UpdatedAt: now, Range: data.barRange, UptimeWindow: data.window,
 		Sections: []publicSection{}, Announcements: []publicAnnouncement{}, Incidents: []publicIncident{}, Maintenance: []publicMaintenance{},
