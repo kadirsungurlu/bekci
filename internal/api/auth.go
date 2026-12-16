@@ -141,6 +141,36 @@ func (s *Server) admin(h http.HandlerFunc) http.Handler { return s.role(store.Ro
 // passwordChangeAllowed şifre değişimi zorunluyken erişilebilen uç noktalar.
 var passwordChangeAllowed = map[string]bool{"/api/auth/password": true, "/api/auth/preferences": true}
 
+// twoFactorSetupAllowed 2FA zorunluyken (ÜRÜN-54) 2FA'sı kapalı oturumun
+// erişebildiği uçlar: kurulum, dil/tema ve şifre değişimi.
+var twoFactorSetupAllowed = map[string]bool{
+	"/api/auth/2fa": true, "/api/auth/2fa/setup": true, "/api/auth/2fa/enable": true,
+	"/api/auth/preferences": true, "/api/auth/password": true,
+}
+
+// need2FA ayar 2FA'yı bu kullanıcı için zorunlu kılıyor ama kullanıcıda 2FA
+// kapalı mı. OIDC hesapları muaf (doğrulamayı sağlayıcı yapar); yalnız
+// tarayıcı oturumunda uygulanır, API anahtarı ve mobil belirteç etkilenmez.
+func (s *Server) need2FA(u store.User) bool {
+	if u.TwoFactorEnabled || u.OIDC {
+		return false
+	}
+	switch s.engine.Settings().Require2FA {
+	case store.Require2FAAll:
+		return true
+	case store.Require2FAAdmins:
+		return u.Role == store.RoleAdmin
+	}
+	return false
+}
+
+// sessionView tarayıcı oturumu için kullanıcı görünümü (2FA zorunluluğu dahil).
+func (s *Server) sessionView(u store.User) userView {
+	v := viewOf(u)
+	v.TwoFactorRequired = s.need2FA(u)
+	return v
+}
+
 // role oturum (veya kayıtlı başka bir kimlik doğrulama) ve en az min rolünü
 // gerektirir. Yetki her istekte veritabanındaki güncel rolden kontrol edilir;
 // rolü düşürülen kullanıcı yeni yetkisiyle hemen sınırlanır.
@@ -172,6 +202,12 @@ func (s *Server) role(min string, h http.HandlerFunc) http.Handler {
 		if u.MustChangePassword && !passwordChangeAllowed[r.URL.Path] {
 			writeJSON(w, http.StatusForbidden, map[string]string{
 				"error": "Devam etmeden önce şifrenizi değiştirmeniz gerekiyor", "code": "password_change_required",
+			})
+			return
+		}
+		if sess != "" && !twoFactorSetupAllowed[r.URL.Path] && s.need2FA(u) {
+			writeJSON(w, http.StatusForbidden, map[string]string{
+				"error": "Devam etmeden önce iki adımlı doğrulamayı açmanız gerekiyor", "code": "two_factor_required",
 			})
 			return
 		}
@@ -213,11 +249,14 @@ type userView struct {
 	Email string `json:"email"`
 	OIDC  bool   `json:"oidc"`
 	Theme string `json:"theme"`
+	// TwoFactorRequired 2FA zorunlu ve kullanıcıda kapalı (ÜRÜN-54): arayüz
+	// yalnız 2FA kurulum ekranını açar.
+	TwoFactorRequired bool `json:"two_factor_required"`
 }
 
 func viewOf(u store.User) userView {
 	return userView{u.ID, u.Username, u.DisplayName, u.Role, u.MustChangePassword, u.AllMonitors || u.Role != store.RoleViewer,
-		u.TwoFactorEnabled, !u.Restricted() || len(u.ServerIDs) > 0, u.Lang, u.Email, u.OIDC, u.Theme}
+		u.TwoFactorEnabled, !u.Restricted() || len(u.ServerIDs) > 0, u.Lang, u.Email, u.OIDC, u.Theme, false}
 }
 
 // validThemes arayüz teması tercihleri.
@@ -273,7 +312,7 @@ func (s *Server) authState(w http.ResponseWriter, r *http.Request) {
 	resp["password_reset"] = mailOK
 	resp["oidc"] = s.oidcPublic(r.Context())
 	if u, _, ok := s.currentUser(r); ok {
-		resp["user"] = viewOf(u)
+		resp["user"] = s.sessionView(u)
 		resp["version"] = s.version // tam sürüm yalnız oturumla (kimliksizde ana.küçük)
 		// Ana sunucu konum adı (boş: varsayılan, arayüz dile göre yazar).
 		resp["local_location_name"] = s.engine.Settings().LocalLocationName
@@ -354,7 +393,7 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
 	}
 	s.log.Info("ilk kurulum tamamlandı", "kullanıcı", u.Username)
 	s.audit(r, u, "user.setup", "user", u.ID, u.Username, "")
-	writeJSON(w, http.StatusOK, map[string]any{"user": viewOf(u)})
+	writeJSON(w, http.StatusOK, map[string]any{"user": s.sessionView(u)})
 }
 
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
@@ -376,7 +415,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	}
 	s.store.TouchLastLogin(r.Context(), u.ID)
 	s.audit(r, u, "login.success", "user", u.ID, u.Username, "")
-	writeJSON(w, http.StatusOK, map[string]any{"user": viewOf(u)})
+	writeJSON(w, http.StatusOK, map[string]any{"user": s.sessionView(u)})
 }
 
 // passwordLogin kullanıcı adı + şifre adımı (web ve mobil giriş ortak): hız

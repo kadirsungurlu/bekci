@@ -59,6 +59,10 @@ type AppSettings struct {
 	// MonthlySummary (ÜRÜN-39): her ayın ilk günlerinde yöneticilere geçen
 	// ayın uptime özeti e-postası (sistem e-posta kanalıyla). Varsayılan kapalı.
 	MonthlySummary bool `json:"monthly_summary"`
+	// Require2FA (ÜRÜN-54): iki adımlı doğrulama zorunluluğu: "" kapalı,
+	// "admins" yöneticiler, "all" herkes. 2FA'sı kapalı kullanıcının oturumu
+	// yalnız 2FA kurulum uçlarına açılır; OIDC hesapları ve API anahtarları muaf.
+	Require2FA string `json:"require_2fa"`
 
 	// Mesh (mesh.go): kontrol noktaları arası TCP ping ve panel haberleşmesi.
 	// MeshEnabled nil (eski kayıt) açık sayılır; sayılarda 0 = varsayılan
@@ -68,6 +72,12 @@ type AppSettings struct {
 	MeshLossThreshold int   `json:"mesh_loss_threshold"`
 	ProbePanelSec     int   `json:"probe_panel_sec"`
 }
+
+// Require2FA değerleri ("" = kapalı).
+const (
+	Require2FAAdmins = "admins"
+	Require2FAAll    = "all"
+)
 
 // LocalLocationMax konum adının en uzun hâli (karakter).
 const LocalLocationMax = 60
@@ -125,6 +135,14 @@ func orDefault(p *int, def int) int {
 
 // Validate hatalıysa Türkçe açıklama döner; CertDays'i sıralar ve tekilleştirir.
 func (a *AppSettings) Validate() error {
+	if a.Require2FA == "off" {
+		a.Require2FA = ""
+	}
+	switch a.Require2FA {
+	case "", Require2FAAdmins, Require2FAAll:
+	default:
+		return errors.New("2FA zorunluluğu off, admins veya all olmalı")
+	}
 	a.CheckUserAgent = strings.TrimSpace(a.CheckUserAgent)
 	if len(a.CheckUserAgent) > 300 {
 		return fmt.Errorf("User-Agent en fazla 300 karakter olabilir")

@@ -124,7 +124,7 @@ func (s *Server) changeEmail(w http.ResponseWriter, r *http.Request) {
 	}
 	u.Email = email
 	s.audit(r, u, "user.email_change", "user", u.ID, u.Username, email)
-	writeJSON(w, http.StatusOK, map[string]any{"user": viewOf(u)})
+	writeJSON(w, http.StatusOK, map[string]any{"user": s.sessionView(u)})
 }
 
 // forgotPassword her durumda aynı yanıtı verir; e-posta yalnızca hesap varsa,
