@@ -54,6 +54,24 @@ api push ucu). Rakip bilgisi 1. turdaki kaynaklar + Healthchecks.io / Statuspage
 
 Bilinçli olarak dışarıda: gerçek tarayıcı (Playwright) denetimi (Bekci'den migration 9 ile kaldırıldı), log yönetimi (ürün kapsamı dışı).
 
+## 3. tur (2026-12-16, ÜRÜN-1)
+2. turdaki 18-29 bitti. Envanter yeniden tarandı (gelistirme, internal/check 40+ dosya, notify/kanal 25 sağlayıcı, store/pages.go Page alanları,
+http/ping yapılandırma alanları). Rakip bilgisi 1.-2. tur kaynakları (üretici iddiası, bağımsız doğrulama yok).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 30 | Webhook özel gövde şablonu (değişkenli JSON/metin) | Uptime Kuma (custom body), Better Stack | webhookConfig yalnız url/method/headers/secret, gövde sabit | P0 |
+| 31 | Süreli duraklatma (N saat sonra kendiliğinden devam) | Better Stack, UptimeRobot | yalnız pause/resume, monitors'ta bitiş zamanı yok | P0 |
+| 32 | Ping kayıp yüzdesi + RTT eşiği | HetrixTools, PRTG | PingConfig yalnız host/count/ip_family; kayıp yalnız iletide | P0 |
+| 33 | IMAP / POP3 denetimi (TLS/STARTTLS, isteğe bağlı giriş) | HetrixTools (servis), UptimeRobot (port) | yok (tlscert yalnız el sıkışma, smtp var) | P0 |
+| 34 | Push: adla otomatik oluşturma (hesap anahtarı + slug) | Healthchecks.io (ping key + slug) | push yalnız izleyici belirteciyle | P1 |
+| 35 | E-postayla kalp atışı (gelen posta = push) | Healthchecks.io | yok; gelen SMTP gerekir | P1 |
+| 36 | Passkey / WebAuthn (giriş ya da 2FA) | Healthchecks.io, Better Stack (SSO) | yalnız TOTP + kurtarma kodu | P1 |
+| 37 | Slack etkileşimli onay (Onayla/Ertele) | Better Stack, PagerDuty | yalnız Telegram (ÜRÜN-24); Slack genel adres ister | P1 |
+| 38 | Sertifika şeffaflığı (CT) izleme: alana yeni sertifika çıkınca bildir | Cert Spotter, Hetrix (kısmi) | yok; dış CT kaynağı gerekir (karar) | P1 |
+| 39 | Aylık uptime özeti e-postası (ücretsiz, basit) | UptimeRobot | yalnız Pro zamanlanmış rapor | P1 (Pro sınırı kararı) |
+| 40 | Terraform sağlayıcısı | Better Stack, Checkly | yok (REST API var) | P1 (büyük) |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
