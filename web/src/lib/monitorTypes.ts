@@ -400,6 +400,19 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         },
       },
       ignoreTls({ help: 'monitorTypes.f.tlscert.ignoreHelp' }),
+      {
+        key: 'min_tls',
+        get label() {
+          return t('monitorTypes.f.tlscert.minTls');
+        },
+        kind: 'select',
+        def: '',
+        advanced: true,
+        options: [opt('', 'monitorTypes.f.tlscert.minTlsAny'), { v: '1.2', l: 'TLS 1.2' }, { v: '1.3', l: 'TLS 1.3' }],
+        get help() {
+          return t('monitorTypes.f.tlscert.minTlsHelp');
+        },
+      },
     ],
   },
   {

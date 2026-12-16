@@ -157,6 +157,9 @@ export default {
       sni: 'SNI name',
       sniHelp: 'If empty, the host is used.',
       ignoreHelp: 'Track the expiry date even if the certificate can’t be verified.',
+      minTls: 'Minimum TLS version',
+      minTlsAny: 'No limit',
+      minTlsHelp: 'The monitor goes down if the server also accepts an older version.',
     },
     smtp: {
       portHelp: 'Usually 25 or 587 (STARTTLS), 465 (TLS).',

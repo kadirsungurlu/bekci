@@ -160,6 +160,9 @@ export default {
       sni: 'SNI adı',
       sniHelp: 'Boşsa sunucu adresi kullanılır.',
       ignoreHelp: 'Doğrulanamayan sertifikanın da bitiş tarihini izle.',
+      minTls: 'En düşük TLS sürümü',
+      minTlsAny: 'Sınır yok',
+      minTlsHelp: 'Sunucu daha eski bir sürümle bağlantı kabul ederse izleyici çalışmıyor sayılır.',
     },
     smtp: {
       portHelp: 'Genellikle 25 veya 587 (STARTTLS), 465 (TLS).',
