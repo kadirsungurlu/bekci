@@ -1340,6 +1340,27 @@ paths:
   /api/status-pages/{id}/subscribers.csv:
     parameters: [{ $ref: "#/components/parameters/id" }]
     get: { tags: [status-pages], summary: "Aboneler CSV (email,status,created_at,confirmed_at; RFC3339)", responses: { "200": { description: CSV, content: { text/csv: {} } } } }
+  /api/status-pages/{id}/subscribers/import:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    post:
+      tags: [status-pages]
+      summary: Aboneleri CSV ile içe aktar
+      description: "csv: \"email\" başlıklı sütun ya da ilk sütun (, veya ;), en çok 1000 adres; kayıtlı adres atlanır. mode confirm (varsayılan): adresler bekleyen abone olur ve onay e-postası alır (çift onay). mode consented: yalnız yönetici; önceden açık rıza alınmış adresler onaylı eklenir, e-posta gitmez. Sayfada abonelik kapalıysa, yayında değilse ya da sistem e-postası yoksa 409. İşlem kaydına yazılır."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [csv]
+              properties:
+                csv: { type: string }
+                mode: { type: string, enum: [confirm, consented] }
+                lang: { type: string, description: Onay e-postasının dili (boşsa sayfanın dili) }
+      responses:
+        "200": { description: "Özet: added, existing, invalid (en çok 20), over_limit, mailed, mode" }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
   /api/status-pages/{id}/subscribers/{sid}:
     parameters:
       - { $ref: "#/components/parameters/id" }

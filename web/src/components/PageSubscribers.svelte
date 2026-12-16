@@ -7,6 +7,9 @@
   import { fmtDate } from '../lib/format';
   import { confirmDialog, toast } from '../lib/ui.svelte';
   import Icon from './Icon.svelte';
+  import Modal from './Modal.svelte';
+  import FilePick from './FilePick.svelte';
+  import { session } from '../lib/session.svelte';
   import { t } from '../lib/i18n';
 
   let {
@@ -51,6 +54,49 @@
 
   const total = $derived(data ? data.items.length : 0);
 
+  // CSV içe aktarma (ÜRÜN-63): varsayılan çift onay; yönetici rızalı listeyi onaylı ekleyebilir.
+  let impOpen = $state(false);
+  let impFile = $state<File | null>(null);
+  let impText = $state('');
+  let consented = $state(false);
+  let impBusy = $state(false);
+  let impError = $state('');
+
+  function openImport() {
+    impFile = null;
+    impText = '';
+    consented = false;
+    impError = '';
+    impOpen = true;
+  }
+
+  async function runImport() {
+    impBusy = true;
+    impError = '';
+    try {
+      let csv = impText;
+      if (impFile) {
+        try {
+          csv = await impFile.text();
+        } catch {
+          throw new Error(t('pages.subs.importFailed'));
+        }
+      }
+      const r = await api.importPageSubscribers(pageId, csv, consented ? 'consented' : 'confirm');
+      const parts = [t('pages.subs.importDone', { added: r.added, existing: r.existing })];
+      if (r.mailed) parts.push(t('pages.subs.importMailed', { count: r.mailed }));
+      if (r.over_limit) parts.push(t('pages.subs.importOver', { count: r.over_limit }));
+      if (r.invalid.length) parts.push(t('pages.subs.importInvalid', { list: r.invalid.join(', ') }));
+      toast.success(parts.join('. '));
+      impOpen = false;
+      await load();
+    } catch (e) {
+      impError = errorMessage(e);
+    } finally {
+      impBusy = false;
+    }
+  }
+
   async function remove(id: number, email: string) {
     const ok = await confirmDialog({
       title: t('pages.subs.deleteTitle'),
@@ -80,12 +126,20 @@
           </p>
         {/if}
       </div>
+      <div class="tools">
+      {#if enabled && available}
+        <button type="button" class="btn sm" onclick={openImport} title={t('pages.subs.importTitle')} data-testid="subs-import">
+          <Icon name="upload" size={14} />
+          {t('pages.subs.import')}
+        </button>
+      {/if}
       {#if total > 0}
         <a class="btn sm" href={api.pageSubscribersCsvUrl(pageId)} download title={t('pages.subs.csvTitle')} data-testid="subs-csv">
           <Icon name="download" size={14} />
           {t('pages.subs.csv')}
         </a>
       {/if}
+      </div>
     </div>
     {#if loading}
       <div class="skeleton" style="height:60px"></div>
@@ -140,6 +194,35 @@
   </section>
 {/if}
 
+<Modal bind:open={impOpen} title={t('pages.subs.importTitle')} width={540}>
+  <form id="subs-import-form" class="imp" onsubmit={(e) => { e.preventDefault(); runImport(); }}>
+    <p class="help nomargin">{t('pages.subs.importHelp')}</p>
+    <FilePick id="subs-import-file" accept=".csv,.txt,text/csv,text/plain" bind:file={impFile} />
+    {#if !impFile}
+      <label class="label" for="subs-import-text">{t('pages.subs.importPaste')}</label>
+      <textarea id="subs-import-text" class="input" rows="5" bind:value={impText} placeholder="ad@ornek.com" data-testid="subs-import-text"></textarea>
+    {/if}
+    {#if session.isAdmin}
+      <label class="check">
+        <input type="checkbox" bind:checked={consented} data-testid="subs-import-consented" />
+        <span>
+          {t('pages.subs.importConsented')}
+          <small>{t('pages.subs.importConsentedHelp')}</small>
+        </span>
+      </label>
+    {/if}
+    {#if impError}<div class="alert error" role="alert">{impError}</div>{/if}
+  </form>
+  {#snippet footer()}
+    <div class="spacer"></div>
+    <button type="button" class="btn" onclick={() => (impOpen = false)}>{t('common.cancel')}</button>
+    <button type="submit" form="subs-import-form" class="btn primary" disabled={impBusy || (!impFile && !impText.trim())} data-testid="subs-import-run">
+      {#if impBusy}<span class="spinner"></span>{/if}
+      {t('pages.subs.importRun')}
+    </button>
+  {/snippet}
+</Modal>
+
 <style>
   .inline {
     margin: 4px 0 18px 28px;
@@ -162,6 +245,24 @@
     gap: 12px;
     flex-wrap: wrap;
     margin-bottom: 12px;
+  }
+  .tools {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .imp {
+    display: grid;
+    gap: 12px;
+  }
+  .imp .label {
+    margin-bottom: -6px;
+  }
+  textarea.input {
+    height: auto;
+    padding: 10px 12px;
+    resize: vertical;
+    font-family: var(--mono, monospace);
   }
   .nomargin {
     margin: 0;

@@ -1396,6 +1396,18 @@ export interface PageDomainStatus {
   state: "none" | "unpublished" | "dns" | "cert" | "active";
 }
 
+/** Abone içe aktarma özeti (POST /api/status-pages/{id}/subscribers/import). */
+export interface PageSubscriberImport {
+  added: number;
+  existing: number;
+  /** Geçersiz hücreler (en çok 20). */
+  invalid: string[];
+  over_limit: number;
+  /** Onay e-postası kuyruğa alınan adres sayısı. */
+  mailed: number;
+  mode: 'confirm' | 'consented';
+}
+
 export interface PageSubscribers {
   /** Sistem e-postası yapılandırılmış mı (değilse abonelik açılamaz). */
   available: boolean;
@@ -2735,6 +2747,8 @@ export const api = {
     get<PageDomainStatus>(`/api/status-pages/${pageId}/domain`),
   pageSubscribers: (pageId: number) =>
     get<PageSubscribers>(`/api/status-pages/${pageId}/subscribers`),
+  importPageSubscribers: (pageId: number, csv: string, mode: 'confirm' | 'consented') =>
+    post<PageSubscriberImport>(`/api/status-pages/${pageId}/subscribers/import`, { csv, mode }),
   deletePageSubscriber: (pageId: number, id: number) =>
     del<void>(`/api/status-pages/${pageId}/subscribers/${id}`),
   pageWebhooks: (pageId: number) =>

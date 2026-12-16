@@ -49,7 +49,7 @@
     padding: 0;
     border: none;
     background: transparent;
-    color: var(--text);
+    color: var(--tip-text); /* zemin --tip-bg her iki temada koyu */
     overflow: visible;
     width: auto;
     height: auto;
@@ -100,13 +100,13 @@
   .close {
     background: none;
     border: none;
-    color: var(--muted);
+    color: var(--tip-text-2);
     cursor: pointer;
     padding: 2px;
     display: inline-flex;
   }
   .close:hover {
-    color: var(--text);
+    color: var(--tip-text);
   }
   @keyframes slide {
     from {
