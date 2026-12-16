@@ -73,6 +73,15 @@ export default {
     require2faAll: 'Tüm kullanıcılar için zorunlu',
     require2faHelp:
       "2FA'sı açık olmayan kullanıcı girişten sonra yalnız 2FA kurulum ekranını görür. SSO (OIDC) hesapları ve API anahtarları etkilenmez.",
+    idleMin: 'Oturum boşta zaman aşımı',
+    idleOff: 'Kapalı',
+    idleMinutes: '{n} dakika',
+    idleHour: '1 saat',
+    idleHours: '{n} saat',
+    idleDay: '1 gün',
+    idleDays: '{n} gün',
+    idleMinHelp:
+      'Bu süre boyunca işlem yapılmayan tarayıcı oturumu kapanır ve yeniden giriş istenir. Mobil uygulama ve API anahtarları etkilenmez. Sunucu son etkinliği 5 dakikada bir kaydettiği için kapanma birkaç dakika erken olabilir.',
     monthlySent: 'Geçen ayın özeti {to} adresine gönderildi',
     mobileManageHelp:
       'Açıkken kullanıcılar mobil uygulamada cihazlarına yönetim izni verebilir: izleyici, olay, bakım, etiket ve kullanıcı düzenleme gibi işler (panel rolleri yine geçerlidir). Kapalıyken bütün cihazlar en çok onaylama, erteleme ve bakım düzeyinde çalışır.',

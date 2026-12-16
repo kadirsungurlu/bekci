@@ -25,12 +25,27 @@
   let mobileManage = $state(true);
   let monthly = $state(false);
   let require2fa = $state<'' | 'admins' | 'all'>('');
+  let idleMin = $state(0);
   let monthlyBusy = $state(false);
   // Saklama (gün; 0 = süresiz).
   let incidentDays = $state<number | null>(365);
   let captureDays = $state<number | null>(90);
   let auditDays = $state<number | null>(365);
   let stError = $state('');
+
+  // Boşta zaman aşımı seçenekleri (dakika); listede olmayan kayıtlı değer de gösterilir.
+  const IDLE = [0, 15, 30, 60, 120, 240, 480, 1440, 10080];
+  function idleChoices(cur: number): number[] {
+    return IDLE.includes(cur) ? IDLE : [...IDLE, cur].sort((a, b) => a - b);
+  }
+  function idleLabel(m: number): string {
+    if (m === 0) return t('settings.general.idleOff');
+    if (m === 1440) return t('settings.general.idleDay');
+    if (m === 60) return t('settings.general.idleHour');
+    if (m % 1440 === 0) return t('settings.general.idleDays', { n: m / 1440 });
+    if (m % 60 === 0) return t('settings.general.idleHours', { n: m / 60 });
+    return t('settings.general.idleMinutes', { n: m });
+  }
 
   async function sendMonthlyTest() {
     monthlyBusy = true;
@@ -75,6 +90,7 @@
     mobileManage = s.mobile_manage ?? true;
     monthly = s.monthly_summary ?? false;
     require2fa = s.require_2fa ?? '';
+    idleMin = s.session_idle_min ?? 0;
     incidentDays = s.retention_incident_days ?? 365;
     captureDays = s.retention_capture_days ?? 90;
     auditDays = s.retention_audit_days ?? 365;
@@ -100,6 +116,7 @@
       mobileManage,
       monthly,
       require2fa,
+      idleMin,
       incidentDays,
       captureDays,
       auditDays,
@@ -182,12 +199,14 @@
         mobile_manage: mobileManage,
         monthly_summary: monthly,
         require_2fa: require2fa,
+        session_idle_min: idleMin,
         retention_incident_days: incidentDays!,
         retention_capture_days: captureDays!,
         retention_audit_days: auditDays!,
       });
       apply(res);
       session.localName = res.local_location_name ?? '';
+      session.idleMin = res.session_idle_min ?? 0;
       toast.success(t('settings.general.saved'));
     } catch (err) {
       stError = errorMessage(err);
@@ -341,6 +360,15 @@
           <option value="all">{t('settings.general.require2faAll')}</option>
         </select>
         <span class="help">{t('settings.general.require2faHelp')}</span>
+      </div>
+      <div class="field">
+        <label for="idle-min">{t('settings.general.idleMin')}</label>
+        <select id="idle-min" class="input" bind:value={idleMin} data-testid="session-idle">
+          {#each idleChoices(idleMin) as m (m)}
+            <option value={m}>{idleLabel(m)}</option>
+          {/each}
+        </select>
+        <span class="help">{t('settings.general.idleMinHelp')}</span>
       </div>
       {#if stError}<div class="alert error" role="alert">{stError}</div>{/if}
       <div class="actions">

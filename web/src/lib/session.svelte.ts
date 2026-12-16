@@ -39,6 +39,8 @@ class Session {
   version = $state('');
   /** Ana sunucu konum adı (Ayarlar > Genel; boş: varsayılan çeviri). */
   localName = $state('');
+  /** Boşta zaman aşımı (dakika, 0 kapalı; ÜRÜN-61). */
+  idleMin = $state(0);
 
   role = $derived<Role>(this.user?.role ?? 'viewer');
   /** Monitör, bildirim, durum sayfası ve bakım ekleyip değiştirebilir. */

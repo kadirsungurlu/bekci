@@ -196,6 +196,8 @@ export interface AuthState {
   oidc?: { enabled: boolean; name: string; local_login: boolean };
   /** Ana sunucu konum adı (yalnız oturum açıkken; boş: varsayılan). */
   local_location_name?: string;
+  /** Boşta zaman aşımı (dakika, 0 kapalı); yalnız oturumla. */
+  session_idle_min?: number;
 }
 
 /** OIDC/SSO ayarları (yönetici; client_secret maskeli gelir, maskeli gönderilirse korunur). */
@@ -1199,6 +1201,7 @@ export interface AppSettings {
   monthly_summary?: boolean;
   /** 2FA zorunluluğu: "" kapalı | admins | all (ÜRÜN-54). */
   require_2fa?: '' | 'admins' | 'all';
+  session_idle_min?: number;
   /** Mesh (kontrol noktaları arası ping) açık mı; yoksa/null açık. */
   mesh_enabled?: boolean | null;
   /** Mesh ping aralığı (sn, 1-60; 0 = varsayılan 5). */

@@ -76,6 +76,15 @@ export default {
     require2faAll: 'Required for all users',
     require2faHelp:
       'Users without it only see the 2FA setup screen after signing in. SSO (OIDC) accounts and API keys are not affected.',
+    idleMin: 'Idle session timeout',
+    idleOff: 'Off',
+    idleMinutes: '{n} minutes',
+    idleHour: '1 hour',
+    idleHours: '{n} hours',
+    idleDay: '1 day',
+    idleDays: '{n} days',
+    idleMinHelp:
+      'Browser sessions with no activity for this long are signed out and must sign in again. The mobile app and API keys are not affected. Activity is recorded every 5 minutes, so a session may close a few minutes early.',
     monthlySent: "Last month's summary was sent to {to}",
     mobileManageHelp:
       'When on, users can grant management access to their devices in the mobile app: editing monitors, incidents, maintenance, tags and users (panel roles still apply). When off, every device is limited to acknowledging, snoozing and maintenance.',

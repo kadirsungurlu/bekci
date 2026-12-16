@@ -81,6 +81,7 @@
       const s = await api.authState();
       session.version = s.version;
       session.localName = s.local_location_name ?? '';
+      session.idleMin = s.session_idle_min ?? 0;
       authInfo = { password_reset: s.password_reset, oidc: s.oidc };
       if (s.setup_needed) phase = 'setup';
       else if (!s.user) phase = 'login';
@@ -113,7 +114,10 @@
     if (!session.localName)
       void api
         .authState()
-        .then((s) => (session.localName = s.local_location_name ?? ''))
+        .then((s) => {
+          session.localName = s.local_location_name ?? '';
+          session.idleMin = s.session_idle_min ?? 0;
+        })
         .catch(() => {});
   }
 
@@ -128,6 +132,25 @@
     setLocale(deviceLocale(), false); // giriş ekranı bu cihazın dilinde
     phase = 'login';
   }
+
+  // Boşta zaman aşımı (ÜRÜN-61): açık sekme arka planda istek yapmayı sürdürdüğü
+  // için sunucu bu oturumu boşta saymaz; kullanıcı etkinliği yoksa çıkışı arayüz yapar.
+  $effect(() => {
+    const min = session.idleMin;
+    if (phase !== 'app' || min <= 0) return;
+    let last = Date.now();
+    const mark = () => (last = Date.now());
+    const evs = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+    for (const e of evs) window.addEventListener(e, mark, { passive: true });
+    const timer = setInterval(() => {
+      if (Date.now() - last < min * 60_000) return;
+      void logout().then(() => toast.info(t('nav.sessionExpired')));
+    }, 30_000);
+    return () => {
+      clearInterval(timer);
+      for (const e of evs) window.removeEventListener(e, mark);
+    };
+  });
 
   onUnauthorized(() => {
     if (phase !== 'app' && phase !== 'password' && phase !== 'twofa') return;
