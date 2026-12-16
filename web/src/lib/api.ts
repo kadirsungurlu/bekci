@@ -1071,6 +1071,8 @@ export type NotificationType =
   | "signal"
   | "pagerduty"
   | "opsgenie"
+  | "github"
+  | "jira"
   | "homeassistant"
   | "netgsm"
   | "twilio"

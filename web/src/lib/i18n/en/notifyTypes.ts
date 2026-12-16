@@ -277,6 +277,26 @@ export default {
       users: { label: 'Users', help: 'Comma-separated usernames. Leave empty to notify everyone who turned on notifications in the app.' },
     },
   },
+  github: {
+    help: 'Opens an issue in a GitHub repository when an outage starts (with the bekci label), adds reminders as comments and comments + closes it on recovery. The test notification opens no issue, it only checks repository access.',
+    fields: {
+      repo: { label: 'Repository', help: 'In owner/repo form' },
+      token: { label: 'Token', help: 'Fine-grained token: this repository only, Issues read and write' },
+      labels: { label: 'Extra labels', help: 'Comma separated; the bekci label is always added' },
+      api_url: { label: 'API URL', help: 'GitHub Enterprise only (e.g. https://ghe.example.com/api/v3); empty means github.com' },
+    },
+  },
+  jira: {
+    help: 'Opens an issue in a Jira project when an outage starts, adds reminders as comments and on recovery comments and applies the first "Done" transition of the workflow. The test notification opens no issue, it only checks project access.',
+    fields: {
+      base_url: { label: 'Jira URL' },
+      email: { label: 'Email', help: 'Jira Cloud account; leave empty for a Data Center personal access token' },
+      api_token: { label: 'API token', help: 'Cloud: id.atlassian.com › Security › API tokens' },
+      project: { label: 'Project key' },
+      issue_type: { label: 'Issue type', help: 'Name defined in the project (Task, Bug, Incident)' },
+      labels: { label: 'Extra labels' },
+    },
+  },
   apprise: {
     help: 'Sends to 100+ services through your own Apprise API server.',
     fields: {

@@ -32,6 +32,8 @@ export const NOTIFY_LABELS: Record<NotificationType, string> = {
   signal: 'Signal',
   pagerduty: 'PagerDuty',
   opsgenie: 'Opsgenie',
+  github: 'GitHub Issues',
+  jira: 'Jira',
   homeassistant: 'Home Assistant',
   netgsm: 'Netgsm (SMS)',
   twilio: 'Twilio (SMS, Voice)',
@@ -54,7 +56,7 @@ export const NOTIFY_GROUPS: { id: NotifyGroupId; types: NotificationType[] }[] =
   { id: 'messaging', types: ['whatsapp', 'telegram', 'discord', 'slack', 'teams', 'googlechat', 'mattermost', 'rocketchat', 'matrix', 'signal', 'line'] },
   { id: 'emailSms', types: ['email', 'netgsm', 'twilio'] },
   { id: 'mobile', types: ['ios', 'webpush', 'ntfy', 'gotify', 'pushover', 'pushbullet', 'bark', 'homeassistant'] },
-  { id: 'incident', types: ['pagerduty', 'opsgenie'] },
+  { id: 'incident', types: ['pagerduty', 'opsgenie', 'github', 'jira'] },
   { id: 'general', types: ['webhook', 'apprise'] },
 ];
 
@@ -77,6 +79,8 @@ export const NOTIFY_STYLE: Record<NotificationType, { color: string; icon: IconN
   signal: { color: 'var(--ch-signal)', icon: 'message-circle' },
   pagerduty: { color: 'var(--ch-pagerduty)', icon: 'siren' },
   opsgenie: { color: 'var(--ch-opsgenie)', icon: 'alert-circle' },
+  github: { color: 'var(--ch-github)', icon: 'code' },
+  jira: { color: 'var(--ch-jira)', icon: 'list' },
   homeassistant: { color: 'var(--ch-homeassistant)', icon: 'home' },
   netgsm: { color: 'var(--ch-netgsm)', icon: 'sms' },
   twilio: { color: 'var(--ch-twilio)', icon: 'sms' },
@@ -1229,6 +1233,127 @@ export const NOTIFY_SCHEMAS: Record<NotificationType, NotifySchema> = {
         get patternMsg() {
           return t('notifyTypes.line.fields.to.pattern');
         },
+        wide: true,
+      },
+    ],
+  },
+  github: {
+    get help() {
+      return t('notifyTypes.github.help');
+    },
+    fields: [
+      {
+        key: 'repo',
+        get label() {
+          return t('notifyTypes.github.fields.repo.label');
+        },
+        kind: 'text',
+        placeholder: 'org/repo',
+        get help() {
+          return t('notifyTypes.github.fields.repo.help');
+        },
+        required: true,
+      },
+      {
+        key: 'token',
+        get label() {
+          return t('notifyTypes.github.fields.token.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.github.fields.token.help');
+        },
+        required: true,
+      },
+      {
+        key: 'labels',
+        get label() {
+          return t('notifyTypes.github.fields.labels.label');
+        },
+        kind: 'text',
+        placeholder: 'ops, prod',
+        get help() {
+          return t('notifyTypes.github.fields.labels.help');
+        },
+      },
+      {
+        key: 'api_url',
+        get label() {
+          return t('notifyTypes.github.fields.api_url.label');
+        },
+        kind: 'url',
+        placeholder: 'https://api.github.com',
+        get help() {
+          return t('notifyTypes.github.fields.api_url.help');
+        },
+        wide: true,
+      },
+    ],
+  },
+  jira: {
+    get help() {
+      return t('notifyTypes.jira.help');
+    },
+    fields: [
+      {
+        key: 'base_url',
+        get label() {
+          return t('notifyTypes.jira.fields.base_url.label');
+        },
+        kind: 'url',
+        placeholder: 'https://example.atlassian.net',
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'email',
+        get label() {
+          return t('notifyTypes.jira.fields.email.label');
+        },
+        kind: 'text',
+        placeholder: 'ops@example.com',
+        get help() {
+          return t('notifyTypes.jira.fields.email.help');
+        },
+      },
+      {
+        key: 'api_token',
+        get label() {
+          return t('notifyTypes.jira.fields.api_token.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.jira.fields.api_token.help');
+        },
+        required: true,
+      },
+      {
+        key: 'project',
+        get label() {
+          return t('notifyTypes.jira.fields.project.label');
+        },
+        kind: 'text',
+        placeholder: 'OPS',
+        required: true,
+      },
+      {
+        key: 'issue_type',
+        get label() {
+          return t('notifyTypes.jira.fields.issue_type.label');
+        },
+        kind: 'text',
+        placeholder: 'Task',
+        get help() {
+          return t('notifyTypes.jira.fields.issue_type.help');
+        },
+      },
+      {
+        key: 'labels',
+        get label() {
+          return t('notifyTypes.jira.fields.labels.label');
+        },
+        kind: 'text',
+        placeholder: 'ops, prod',
         wide: true,
       },
     ],

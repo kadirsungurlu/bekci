@@ -819,6 +819,7 @@ var ErrSecretBound = ValidationError("Bağlantı ayarları (sorgu, kullanıcı a
 var destinationKeys = []string{
 	"url", "host", "port", "server", "endpoint", "webhook_url", "homeserver_url",
 	"broker_url", "target", "proxy_url", "oauth_token_url", "token_url",
+	"api_url", "base_url", "repo",
 }
 
 // DestinationChanged yeni ayarda hedef alanlarından biri eskisinden farklı mı?
@@ -951,6 +952,12 @@ func guardedTransport() *http.Transport {
 }
 
 func doRequest(ctx context.Context, method, u string, body io.Reader, headers map[string]string) error {
+	return doRequestOut(ctx, method, u, body, headers, nil)
+}
+
+// doRequestOut doRequest gibi; out nil değilse 2xx yanıt gövdesi (en çok
+// 1 MiB) JSON olarak out'a çözülür. Hata yanıtının gövdesi yine okunmaz.
+func doRequestOut(ctx context.Context, method, u string, body io.Reader, headers map[string]string, out any) error {
 	req, err := http.NewRequestWithContext(ctx, method, u, body)
 	if err != nil {
 		return err
@@ -981,6 +988,11 @@ func doRequest(ctx context.Context, method, u string, body io.Reader, headers ma
 		}
 		io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
 		return errors.New(msg)
+	}
+	if out != nil {
+		if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(out); err != nil {
+			return fmt.Errorf("yanıt çözülemedi: %w", err)
+		}
 	}
 	io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
 	return nil

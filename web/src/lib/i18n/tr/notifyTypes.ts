@@ -280,6 +280,26 @@ export default {
       users: { label: 'Kullanıcılar', help: 'Virgülle ayrılmış kullanıcı adları. Boş bırakılırsa uygulamada bildirim açmış herkese gider.' },
     },
   },
+  github: {
+    help: 'Kesinti başlayınca GitHub deposunda issue açar (bekci etiketiyle), hatırlatmalar yorum olarak düşer, düzelince yorum yazıp kapatır. Test bildirimi issue açmaz, yalnız depo erişimini dener.',
+    fields: {
+      repo: { label: 'Depo', help: 'sahip/depo biçiminde' },
+      token: { label: 'Belirteç', help: 'İnce ayarlı belirteç: yalnız bu depo, Issues okuma ve yazma' },
+      labels: { label: 'Ek etiketler', help: 'Virgülle; bekci etiketi her zaman eklenir' },
+      api_url: { label: 'API adresi', help: 'Yalnız GitHub Enterprise için (ör. https://ghe.firma.com/api/v3); boşsa github.com' },
+    },
+  },
+  jira: {
+    help: 'Kesinti başlayınca Jira projesinde kayıt açar, hatırlatmalar yorum olarak düşer, düzelince yorum yazıp iş akışındaki ilk "Bitti" geçişini uygular. Test bildirimi kayıt açmaz, yalnız projeye erişimi dener.',
+    fields: {
+      base_url: { label: 'Jira adresi' },
+      email: { label: 'E-posta', help: 'Jira Cloud hesabı; Data Center kişisel erişim belirteci için boş bırakın' },
+      api_token: { label: 'API belirteci', help: 'Cloud: id.atlassian.com › Güvenlik › API belirteçleri' },
+      project: { label: 'Proje anahtarı' },
+      issue_type: { label: 'Kayıt türü', help: 'Projede tanımlı ad (Task, Bug, Incident)' },
+      labels: { label: 'Ek etiketler' },
+    },
+  },
   apprise: {
     help: 'Kendi Apprise API sunucunuz üzerinden 100’den fazla servise gönderir.',
     fields: {
