@@ -3,6 +3,7 @@ package check
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -25,12 +26,14 @@ var errTooManyRedirects = errors.New("çok fazla yönlendirme")
 const maxBody = 10 << 20
 
 type HTTPConfig struct {
-	URL           string   `json:"url"`
-	Method        string   `json:"method"`
-	Headers       string   `json:"headers"` // her satır "Ad: değer"
-	Body          string   `json:"body"`
-	BasicUser     string   `json:"basic_user"`
-	BasicPass     string   `json:"basic_pass"`
+	URL       string `json:"url"`
+	Method    string `json:"method"`
+	Headers   string `json:"headers"` // her satır "Ad: değer"
+	Body      string `json:"body"`
+	BasicUser string `json:"basic_user"`
+	BasicPass string `json:"basic_pass"`
+	// AuthMethod "" (temel) | "ntlm" (ÜRÜN-47, ntlm.go): kullanıcı adı ALAN\kullanıcı olabilir.
+	AuthMethod    string   `json:"auth_method,omitempty"`
 	AcceptedCodes []string `json:"accepted_codes"`
 	MaxRedirects  *int     `json:"max_redirects"`
 	IgnoreTLS     bool     `json:"ignore_tls"`
@@ -115,6 +118,19 @@ func (httpChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if c.MaxRedirects == nil {
 		n := 10
 		c.MaxRedirects = &n
+	}
+	switch c.AuthMethod {
+	case "", "basic":
+		c.AuthMethod = ""
+	case "ntlm":
+		if c.BasicUser == "" || c.BasicPass == "" {
+			return nil, invalid("NTLM için kullanıcı adı ve şifre gerekli")
+		}
+		if c.OAuthTokenURL != "" {
+			return nil, invalid("NTLM ile OAuth2 birlikte kullanılamaz")
+		}
+	default:
+		return nil, invalid("Kimlik doğrulama yöntemi basic veya ntlm olmalı")
 	}
 	if *c.MaxRedirects < 0 || *c.MaxRedirects > 30 {
 		return nil, invalid("Yönlendirme sayısı 0-30 arasında olmalı")
@@ -306,7 +322,7 @@ func buildHTTPRequest(ctx context.Context, c *HTTPConfig) (*http.Request, error)
 			req.Header.Set("Content-Type", "text/plain; charset=utf-8")
 		}
 	}
-	if c.BasicUser != "" || c.BasicPass != "" {
+	if c.AuthMethod != "ntlm" && (c.BasicUser != "" || c.BasicPass != "") {
 		req.SetBasicAuth(c.BasicUser, c.BasicPass)
 	}
 	return req, nil
@@ -334,8 +350,19 @@ func newHTTPClient(c *HTTPConfig) (*http.Client, func(), error) {
 		ForceAttemptHTTP2:      true,
 		MaxResponseHeaderBytes: 1 << 20,
 	}
+	var rt http.RoundTripper = transport
+	if c.AuthMethod == "ntlm" {
+		// NTLM el sıkışması aynı bağlantıda yürür: HTTP/1.1, tek bağlantı,
+		// kontrol bitince closer bağlantıyı kapatır.
+		transport.DisableKeepAlives = false
+		transport.ForceAttemptHTTP2 = false
+		transport.TLSNextProto = map[string]func(string, *tls.Conn) http.RoundTripper{}
+		transport.MaxConnsPerHost = 1
+		dom, user := ntlmSplitUser(c.BasicUser)
+		rt = &ntlmTransport{base: transport, user: user, pass: c.BasicPass, dom: dom}
+	}
 	client := &http.Client{
-		Transport: transport,
+		Transport: rt,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			if maxRedirects == 0 {
 				return http.ErrUseLastResponse // yönlendirme takip edilmez, 3xx'in kendisi değerlendirilir

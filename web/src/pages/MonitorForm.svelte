@@ -187,6 +187,7 @@
   let body = $state('');
   let basicUser = $state('');
   let basicPass = $state('');
+  let authMethod = $state<'' | 'ntlm'>('');
   let acceptedCodes = $state('200-399');
   let maxRedirects = $state<number | null>(10);
   let ignoreTls = $state(false);
@@ -378,6 +379,7 @@
         body = str(c, 'body');
         basicUser = str(c, 'basic_user');
         basicPass = str(c, 'basic_pass');
+        authMethod = str(c, 'auth_method') === 'ntlm' ? 'ntlm' : '';
         const codes = Array.isArray(c.accepted_codes) ? (c.accepted_codes as string[]) : ['200-399'];
         acceptedCodes = codes.join(', ');
         maxRedirects = num(c, 'max_redirects', 10);
@@ -749,6 +751,7 @@
           body,
           basic_user: basicUser,
           basic_pass: basicPass,
+          auth_method: authMethod,
           accepted_codes: parseCodes().length ? parseCodes() : ['200-399'],
           max_redirects: maxRedirects ?? 10,
           ignore_tls: ignoreTls,
@@ -1776,8 +1779,16 @@
             </div>
             <div class="grid-2">
               <div class="field">
+                <label for="am">{t('monitors.form.authMethod')}</label>
+                <select id="am" class="input" bind:value={authMethod}>
+                  <option value="">{t('monitors.form.authBasic')}</option>
+                  <option value="ntlm">NTLM (Windows)</option>
+                </select>
+              </div>
+              <div class="field">
                 <label for="bu">{t('monitors.form.basicUser')}</label>
-                <input id="bu" class="input" autocomplete="off" bind:value={basicUser} />
+                <input id="bu" class="input" autocomplete="off" bind:value={basicUser} placeholder={authMethod === 'ntlm' ? t('monitors.form.ntlmUserPh') : ''} />
+                {#if authMethod === 'ntlm'}<span class="help">{t('monitors.form.ntlmHelp')}</span>{/if}
               </div>
               <div class="field">
                 <label for="bp">{t('monitors.form.basicPass')}</label>
