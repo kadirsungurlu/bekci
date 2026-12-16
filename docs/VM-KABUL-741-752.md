@@ -82,3 +82,20 @@ Windows bulguları (düzeltme gerekmedi):
    (yeniden başlatma sayacı sıfırlar).
 
 Açık: `wu_failed` (başarısız KB kurulumu üretilemedi), IIS/MSSQL sertifika bağlama kullanımı (IIS yok), LiteSpeed, 752 ciddiyet süzgeci.
+
+## GUV2-O4b B3b-2 parça 1: Ubuntu 24.04 kafes kabulü (2026-12-16)
+Ortam: VM 142 `bk` (Ubuntu 24.04, çekirdek 6.8, systemd 255, cgroup v2), panel eski Pro yapısı (f0fc20c), ajan gelistirme 59fc9c7
+(açık yapı, `go build ./cmd/uptime`). Birim metni api/servers.go serverSetupCommands ile birebir (Delegate=yes, CAP_SYS_ADMIN/SETUID/
+SETGID/SETPCAP/KILL, ProtectSystem=strict + ReadWritePaths). Eski birim ve ikili /root/yedek-b3b2/ altında.
+
+| Senaryo | Sonuç |
+|---|---|
+| Yeni birim: ajan devredilen cgroup'ta yaprağa geçer | GEÇTİ: `/proc/<ajan>/cgroup` = `/system.slice/uptime-agent.service/ajan` (ilk eklenti çalışmasından sonra) |
+| Eklenti (mdadm, imzalı, pin'li) kafeste çalışır | GEÇTİ: süreç `/proc/self/exe __bekci-kafes nobody 10 0`, uid 65534, mount ve pid ad alanı ajandan ayrı; sonuç panele geldi (check_state last_run ilerledi, `RAID UNKNOWN: md dizisi yok`) |
+| Her çalıştırma kafes-N alt grubunda sınırlı | GEÇTİ: kafes-2/kafes-3 memory.max 134217728, memory.swap.max 0, pids.max 64, cpu.max "100000 100000" |
+| Yeni birimde systemd-run kullanılmaz | GEÇTİ: journal'da `bekci-eklenti-*` geçici birimi yok |
+| Eski birim (Delegate/SYS_ADMIN yok) -> systemd-run geri dönüşü | GEÇTİ: `Started bekci-eklenti-mdadm-754f5cf2.service`, çıkış 3 (Nagios UNKNOWN) panele iletildi; ajan cgroup'u yaprak açmadı |
+| Yerleşik denetim | noop1 ok (süreç içi, kafes gerekmez); Pro türleri açık ajanda yok, Pro yapısıyla ayrı denenmeli |
+
+Kalan (B3b-3): Debian 12, AlmaLinux 9, openSUSE (zypper /run/zypp.pid kilidi ProtectSystem=strict altında), Ubuntu 22.04 (systemd 249)
+rlimit geri dönüşü; Pro yapılı ajanla yerleşik denetim.
