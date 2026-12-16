@@ -88,6 +88,7 @@
   let type = $state<MonitorType>('http');
   let name = $state('');
   let description = $state('');
+  let runbook = $state('');
   let intervalPreset = $state('60');
   let customInterval = $state<number | null>(60);
   // Push: beklenen aralığın üstüne eklenen tolerans (sn); 0 = yok.
@@ -329,6 +330,7 @@
     type = m.type;
     name = m.name;
     description = m.description;
+    runbook = m.runbook_url ?? '';
     if (PRESETS.includes(m.interval)) intervalPreset = String(m.interval);
     else {
       intervalPreset = 'custom';
@@ -641,6 +643,10 @@
       () => (!inRange(slowMinMs ?? 0, 0, 600000) ? { msg: t('monitors.form.v.slowMinMsRange'), advanced: true, field: 'smm' } : null),
       () =>
         description.trim().length > 500 ? { msg: t('monitors.form.v.descTooLong'), advanced: true, field: 'desc' } : null,
+      () =>
+        runbook.trim() !== '' && (runbook.trim().length > 500 || !/^https?:\/\/[^\s/]+\S*$/i.test(runbook.trim()))
+          ? { msg: t('monitors.form.v.runbookInvalid'), advanced: true, field: 'runbook' }
+          : null,
     ];
     return checks.map((c) => c()).filter((v): v is Invalid => v !== null);
   }
@@ -834,6 +840,7 @@
       name: name.trim(),
       type,
       description: description.trim(),
+      runbook_url: runbook.trim(),
       interval,
       retry_interval: retryInterval ?? interval,
       max_retries: maxRetries ?? 0,
@@ -951,6 +958,7 @@
       name: name.trim(),
       type,
       description: description.trim(),
+      runbook: runbook.trim(),
       interval,
       retryInterval,
       maxRetries,
@@ -1957,6 +1965,11 @@
               bind:value={description}
               placeholder={t('monitors.form.descPh')}
             ></textarea>
+          </div>
+          <div class="field">
+            <label for="runbook">{t('monitors.form.runbook')} <span class="muted">{t('monitors.optionalParen')}</span></label>
+            <input id="runbook" class="input" type="url" inputmode="url" maxlength="500" bind:value={runbook} placeholder="https://" />
+            <span class="help">{t('monitors.form.runbookHelp')}</span>
           </div>
         </div>
       {/if}

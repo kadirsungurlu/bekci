@@ -110,6 +110,10 @@ type Event struct {
 	ContentOld string
 	ContentNew string
 	URL        string // monitörün arayüzdeki adresi (varsa)
+	// Note monitörün açıklaması, Runbook çözüm adımlarının adresi (ÜRÜN-58):
+	// kesinti, hatırlatma ve konum kesintisi bildiriminin gövdesine yazılır.
+	Note    string
+	Runbook string
 
 	// IncidentID doluysa her kanalın gönderim sonucu olayın işlem geçmişine
 	// yazılır (docs/PLAN.md §13): monitör olayları (down/up/reminder) ve sunucu
@@ -599,6 +603,11 @@ func (e Event) Rows() []Row {
 		add("acked_by", e.AckedBy)
 		add("note", e.AckNote)
 		add("downtime", i18n.Duration(l, e.Downtime))
+	}
+	switch e.Kind {
+	case KindDown, KindReminder, KindLocationDown, KindIncoming:
+		add("monitor_note", e.Note)
+		add("runbook", e.Runbook)
 	}
 	add("time", i18n.DateTime(l, e.Time.Local()))
 	add("link", e.DetailURL())

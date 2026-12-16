@@ -139,8 +139,9 @@ var errorsEN = map[string]string{
 	// ---------------------------------------------------------------------
 	// Monitörler
 	// ---------------------------------------------------------------------
-	"Ad 1-100 karakter olmalı":                                                                      "Name must be 1-100 characters",
-	"Açıklama en fazla 500 karakter olabilir":                                                       "Description can be at most 500 characters",
+	"Ad 1-100 karakter olmalı":                "Name must be 1-100 characters",
+	"Açıklama en fazla 500 karakter olabilir": "Description can be at most 500 characters",
+	"Runbook adresi http:// ya da https:// ile başlayan geçerli bir adres olmalı (en çok 500 karakter)": "Runbook must be a valid address starting with http:// or https:// (at most 500 characters)",
 	"Geçersiz monitör tipi":                                                                         "Invalid monitor type",
 	"Kontrol aralığı 20 saniye ile 24 saat arasında olmalı":                                         "Check interval must be between 20 seconds and 24 hours",
 	"Tolerans 0-86400 saniye arasında olmalı":                                                       "Grace period must be between 0 and 86400 seconds",
@@ -602,6 +603,7 @@ var errorsEN = map[string]string{
 	"Aynı ad ve türde bir kanal zaten var; o kullanıldı":                                           "A channel with the same name and type already exists; it was used",
 	"Aynı adda birden fazla kanal var; monitörler ilkine bağlanır":                                 "There are multiple channels with the same name; monitors are linked to the first one",
 	"Gerçek tarayıcı kontrolü kaldırıldı; HTTP monitörü olarak aktarıldı":                          "Real browser check was removed; imported as an HTTP monitor",
+	"Geçersiz runbook adresi atıldı":                                                               "Invalid runbook URL was dropped",
 	"Monitör tipi “%s” bu sürümde yok":                                                             "Monitor type “%s” isn't available in this version",
 	"Dosyada aynı kimlikte başka bir monitör var; durum sayfaları buna bağlanamaz":                 "The file has another monitor with the same ID; status pages can't be linked to it",
 	"Aynı ad ve hedefle bir monitör zaten var; eklenmedi":                                          "A monitor with the same name and target already exists; not added",

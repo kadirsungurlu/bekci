@@ -237,6 +237,8 @@ export interface MonitorView {
   name: string;
   type: MonitorType;
   description: string;
+  /** Çözüm adımlarının adresi (ÜRÜN-58); kesinti bildirimine yazılır. */
+  runbook_url?: string;
   active: boolean;
   interval: number;
   retry_interval: number;
@@ -609,6 +611,8 @@ export interface MonitorInput {
   server_id?: number;
   /** Üst monitör; 0 bağı kaldırır, alan yoksa değişmez. */
   depends_on?: number;
+  /** Runbook adresi (http/https); "" kaldırır, alan yoksa değişmez. */
+  runbook_url?: string;
   name: string;
   type: MonitorType;
   description: string;

@@ -449,6 +449,9 @@ type WebhookMonitor struct {
 	Type   string `json:"type"`
 	Target string `json:"target"`
 	URL    string `json:"url,omitempty"`
+	// Note ve Runbook monitörün açıklaması ve çözüm adresi (ÜRÜN-58).
+	Note    string `json:"note,omitempty"`
+	Runbook string `json:"runbook,omitempty"`
 }
 
 func (webhook) Send(ctx context.Context, raw json.RawMessage, ev Event) error {
@@ -458,7 +461,7 @@ func (webhook) Send(ctx context.Context, raw json.RawMessage, ev Event) error {
 		Event: ev.Kind, Title: ev.Title(), Text: ev.Text(), Message: ev.LocalMessage(),
 		Time:            ev.Time.Format(time.RFC3339),
 		DowntimeSeconds: int64(ev.Downtime.Seconds()),
-		Monitor:         WebhookMonitor{ID: ev.MonitorID, Name: ev.MonitorName, Type: ev.MonitorType, Target: ev.Target, URL: ev.URL},
+		Monitor:         WebhookMonitor{ID: ev.MonitorID, Name: ev.MonitorName, Type: ev.MonitorType, Target: ev.Target, URL: ev.URL, Note: ev.Note, Runbook: ev.Runbook},
 		Locations:       ev.Locations,
 		Mesh:            ev.Mesh,
 		Escalated:       ev.Escalated, Delayed: ev.Delayed, ElapsedSeconds: int64(ev.Elapsed.Seconds()),

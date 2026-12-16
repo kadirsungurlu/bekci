@@ -27,7 +27,7 @@ Bekci'yi kendi sistemlerinize bağlamanın dört yolu: genel **webhook** kanalı
 }
 ```
 
-`event` değerleri: `down`, `up`, `reminder`, `cert`, `slow`, `slow_resolved`, `location_down`, `location_up`, `server_alert`, `server_resolved`, `server_reboot`, `probe_offline`, `probe_online`, `acked` (yalnızca bu türü seçen kanallara; `ack: { by, note }` nesnesiyle), `test`. Sunucu uyarılarında ek `server` nesnesi (`metric`, `value`, `threshold`, `minutes`), yavaş yanıt olaylarında `slow` nesnesi (`avg_ms`, `threshold_ms`, `checks`), çok konumlu monitörlerde `locations` dizisi gelir. [Bildirim kuralları](/docs/ilk-adimlar/#bildirim-kurallari) devredeyse `escalated: true` (eskalasyon kanalına N dakikadır süren olay), `delayed: true` (gecikme kuralı ya da sessiz saat sonrası gönderildi) ve `elapsed_seconds` (o ana kadar geçen süre) alanları eklenir.
+`event` değerleri: `down`, `up`, `reminder`, `cert`, `slow`, `slow_resolved`, `location_down`, `location_up`, `server_alert`, `server_resolved`, `server_reboot`, `probe_offline`, `probe_online`, `acked` (yalnızca bu türü seçen kanallara; `ack: { by, note }` nesnesiyle), `test`. Sunucu uyarılarında ek `server` nesnesi (`metric`, `value`, `threshold`, `minutes`), yavaş yanıt olaylarında `slow` nesnesi (`avg_ms`, `threshold_ms`, `checks`), çok konumlu monitörlerde `locations` dizisi gelir. İzleyicide açıklama ya da runbook adresi varsa `monitor` nesnesinde `note` ve `runbook` alanları da gelir; e-posta, Slack, Teams, Telegram gibi metin kanallarında kesinti bildiriminin gövdesine "Açıklama" ve "Runbook" satırları eklenir. [Bildirim kuralları](/docs/ilk-adimlar/#bildirim-kurallari) devredeyse `escalated: true` (eskalasyon kanalına N dakikadır süren olay), `delayed: true` (gecikme kuralı ya da sessiz saat sonrası gönderildi) ve `elapsed_seconds` (o ana kadar geçen süre) alanları eklenir.
 
 ### HMAC imzası {#webhook-imza}
 
@@ -90,7 +90,7 @@ def bekci():
 
 Alıcı belirli bir JSON (ya da düz metin, form, XML) bekliyorsa kanalda **Gövde şablonu** alanını doldurun; boşsa yukarıdaki standart gövde gider. Şablonda yalnız adlandırılmış yer tutucular vardır, kod çalışmaz:
 
-`{{event}}`, `{{status}}` (`down` / `up`), `{{title}}`, `{{text}}`, `{{message}}`, `{{monitor}}`, `{{monitor_id}}`, `{{type}}`, `{{target}}`, `{{url}}` (olay ya da monitör sayfası), `{{time}}` (RFC 3339), `{{unix}}`, `{{incident_id}}`, `{{incident_url}}`, `{{downtime_seconds}}`.
+`{{event}}`, `{{status}}` (`down` / `up`), `{{title}}`, `{{text}}`, `{{message}}`, `{{monitor}}`, `{{monitor_id}}`, `{{type}}`, `{{target}}`, `{{url}}` (olay ya da monitör sayfası), `{{time}}` (RFC 3339), `{{unix}}`, `{{incident_id}}`, `{{incident_url}}`, `{{downtime_seconds}}`, `{{note}}` (izleyici açıklaması), `{{runbook}}` (izleyicinin runbook adresi).
 
 ```json
 {"text": "{{title}}", "status": "{{status}}", "link": "{{url}}"}

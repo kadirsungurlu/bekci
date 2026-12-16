@@ -610,6 +610,8 @@ export default {
     hdrHelp: 'Every condition must hold; if a header is missing or does not match, the monitor is down (up to 10).',
     description: 'Description',
     descPh: 'Notes about this monitor',
+    runbook: 'Runbook URL',
+    runbookHelp: 'The description and this URL are added to the outage notification body, so the on-call person opens the first place to look straight from the alert.',
     submitNew: 'Add monitor',
     tagsFailed: 'Tags couldn’t be saved: {err}',
     locFailed: 'Locations couldn’t be saved: {err}',
@@ -667,6 +669,7 @@ export default {
       slowFactorRange: 'Slowdown factor must be 0 or between 1.2 and 20',
       slowMinMsRange: 'Minimum time must be between 0 and 600000 ms',
       descTooLong: 'Description can be at most 500 characters',
+      runbookInvalid: 'Runbook URL must start with http:// or https:// (at most 500 characters)',
     },
   },
 } satisfies Shape<typeof tr>;

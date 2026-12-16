@@ -63,6 +63,8 @@ var messages = map[string]Msg{
 	"notify.acked.title":            {"%s: olay %s tarafından onaylandı", "%s: incident acknowledged by %s"},
 	"notify.field.acked_by":         {"Onaylayan", "Acknowledged by"},
 	"notify.field.note":             {"Not", "Note"},
+	"notify.field.monitor_note":     {"Açıklama", "Description"},
+	"notify.field.runbook":          {"Runbook", "Runbook"},
 	"notify.mail.status.acked":      {"Onaylandı", "Acknowledged"},
 	"notify.test.body":              {"%s bildirim kanalınız çalışıyor.", "Your %s notification channel is working."},
 	"notify.sample.note":            {"(Örnek bildirim — gerçek bir olay değil)", "(Sample notification — not a real event)"},

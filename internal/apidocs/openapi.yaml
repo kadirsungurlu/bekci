@@ -236,6 +236,7 @@ components:
       properties:
         server_id: { type: integer, description: "Çalıştığı sunucu (kind=server); 0 bağı kaldırır, alan yoksa değişmez. Sunucu silinince boşalır" }
         depends_on: { type: integer, description: "Üst monitör (bağımlılık): üst çalışmıyorken olay açılır, bildirim gönderilmez. 0 bağı kaldırır, alan yoksa değişmez; kendisi/döngü 400" }
+        runbook_url: { type: string, description: "Çözüm adımlarının adresi (http/https, en çok 500; ÜRÜN-58). Açıklamayla birlikte kesinti bildirimine yazılır; webhook monitor.note/runbook, şablonda {{note}} {{runbook}}. \"\" kaldırır, alan yoksa değişmez" }
         id: { type: integer, format: int64 }
         name: { type: string }
         type:
@@ -289,6 +290,7 @@ components:
       properties:
         server_id: { type: integer, description: "Çalıştığı sunucu (kind=server); 0 bağı kaldırır, alan yoksa değişmez. Sunucu silinince boşalır" }
         depends_on: { type: integer, description: "Üst monitör (bağımlılık): üst çalışmıyorken olay açılır, bildirim gönderilmez. 0 bağı kaldırır, alan yoksa değişmez; kendisi/döngü 400" }
+        runbook_url: { type: string, description: "Çözüm adımlarının adresi (http/https, en çok 500; ÜRÜN-58). Açıklamayla birlikte kesinti bildirimine yazılır; webhook monitor.note/runbook, şablonda {{note}} {{runbook}}. \"\" kaldırır, alan yoksa değişmez" }
         name: { type: string }
         type: { type: string }
         description: { type: string }

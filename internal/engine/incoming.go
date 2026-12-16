@@ -413,6 +413,7 @@ func (r *runner) incomingEvent(kind string, now time.Time, incidentID int64, a *
 		Target: r.checker.Target(r.m.Config), Message: a.Message, Time: now, Downtime: downtime,
 		URL: r.e.MonitorURL(r.m.ID), IncidentID: incidentID, IncidentURL: r.e.IncidentURL(incidentID),
 		AlertTitle: a.Title, AlertFP: a.Fingerprint, Severity: a.Severity, Level: notify.LevelCritical,
+		Note: r.m.Description, Runbook: r.m.RunbookURL,
 	}
 	if !cfg.IsDown(a.Severity) {
 		ev.Level = notify.LevelWarning

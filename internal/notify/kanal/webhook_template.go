@@ -29,6 +29,7 @@ var WebhookContentTypes = []string{
 var WebhookTemplateVars = []string{
 	"event", "status", "title", "text", "message", "monitor", "monitor_id",
 	"type", "target", "url", "time", "unix", "incident_id", "incident_url", "downtime_seconds",
+	"note", "runbook",
 }
 
 var webhookVarRe = regexp.MustCompile(`\{\{\s*(raw:)?([a-zA-Z_]+)\s*\}\}`)
@@ -63,6 +64,8 @@ func webhookVars(ev Event) map[string]string {
 		"text":             ev.Text(),
 		"message":          ev.LocalMessage(),
 		"monitor":          ev.MonitorName,
+		"note":             ev.Note,
+		"runbook":          ev.Runbook,
 		"monitor_id":       strconv.FormatInt(ev.MonitorID, 10),
 		"type":             ev.MonitorType,
 		"target":           ev.Target,

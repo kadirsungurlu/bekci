@@ -119,6 +119,7 @@ type Monitor struct {
 	Name          string          `json:"name"`
 	Type          string          `json:"type"`
 	Description   string          `json:"description"`
+	RunbookURL    string          `json:"runbook_url,omitempty"` // ÜRÜN-58
 	Active        bool            `json:"active"`
 	Interval      int             `json:"interval"`
 	RetryInterval int             `json:"retry_interval"`

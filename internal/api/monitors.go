@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -449,6 +450,21 @@ type monitorInput struct {
 	ServerID *int64 `json:"server_id"`
 	// DependsOn üst monitör; 0 bağı kaldırır, alan yoksa değişmez.
 	DependsOn *int64 `json:"depends_on"`
+	// RunbookURL çözüm adımlarının adresi (ÜRÜN-58; http/https, en çok 500);
+	// "" kaldırır, alan yoksa değişmez.
+	RunbookURL *string `json:"runbook_url"`
+}
+
+// validRunbookURL boş ya da http/https mutlak adres.
+func validRunbookURL(v string) bool {
+	if v == "" {
+		return true
+	}
+	if len(v) > 500 || strings.ContainsAny(v, " \t\r\n") {
+		return false
+	}
+	u, err := url.Parse(v)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
 
 func between(v, lo, hi int) bool { return v >= lo && v <= hi }
@@ -466,6 +482,14 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 	}
 	if utf8.RuneCountInString(in.Description) > 500 {
 		return store.Monitor{}, errors.New("Açıklama en fazla 500 karakter olabilir")
+	}
+	var runbook string
+	if in.RunbookURL != nil {
+		runbook = strings.TrimSpace(*in.RunbookURL)
+		*in.RunbookURL = runbook
+		if !validRunbookURL(runbook) {
+			return store.Monitor{}, errors.New("Runbook adresi http:// ya da https:// ile başlayan geçerli bir adres olmalı (en çok 500 karakter)")
+		}
 	}
 	checker, ok := check.Get(in.Type)
 	if !ok {
@@ -549,6 +573,7 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		Timeout: in.Timeout, ResendEvery: in.ResendEvery, UpsideDown: in.UpsideDown, Config: cfg,
 		SlowMs: in.SlowMs, SlowChecks: in.SlowChecks, SlowFactor: in.SlowFactor, SlowMinMs: in.SlowMinMs,
 		DomainExpiry: in.DomainExpiry == nil || *in.DomainExpiry,
+		RunbookURL:   runbook,
 	}, nil
 }
 
@@ -691,6 +716,9 @@ func (s *Server) updateMonitor(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if in.RunbookURL == nil {
+		m.RunbookURL = old.RunbookURL
+	}
 	m.DependsOn = old.DependsOn
 	if in.DependsOn != nil {
 		m.DependsOn = *in.DependsOn
@@ -739,6 +767,7 @@ func monitorChanges(old, m store.Monitor, oldIDs, newIDs []int64) string {
 	add(old.Name != m.Name, "ad")
 	add(old.Type != m.Type, "tip")
 	add(old.Description != m.Description, "açıklama")
+	add(old.RunbookURL != m.RunbookURL, "runbook")
 	add(old.Interval != m.Interval, "kontrol aralığı")
 	add(old.RetryInterval != m.RetryInterval, "tekrar deneme aralığı")
 	add(old.MaxRetries != m.MaxRetries, "tekrar deneme sayısı")

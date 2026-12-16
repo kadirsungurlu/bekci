@@ -157,7 +157,7 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 	}
 	for _, m := range monitors {
 		bm := backup.Monitor{
-			ID: m.ID, Name: m.Name, Type: m.Type, Description: m.Description, Active: m.Active,
+			ID: m.ID, Name: m.Name, Type: m.Type, Description: m.Description, RunbookURL: m.RunbookURL, Active: m.Active,
 			Interval: m.Interval, RetryInterval: m.RetryInterval, MaxRetries: m.MaxRetries, Timeout: m.Timeout,
 			ResendEvery: m.ResendEvery, UpsideDown: m.UpsideDown, Config: m.Config, PushToken: m.PushToken,
 			SlowMs: m.SlowMs, SlowChecks: m.SlowChecks, SlowFactor: m.SlowFactor, SlowMinMs: m.SlowMinMs,
@@ -631,6 +631,13 @@ func (s *Server) planImport(ctx context.Context, conv *backup.Result, replace bo
 			if lim := in.Interval; lim >= store.MinIntervalSec && in.Timeout > lim {
 				in.Timeout = max(1, lim/2)
 				it.Messages = append(it.Messages, fmt.Sprintf("Zaman aşımı kontrol aralığından kısa olacak biçimde %d saniyeye düşürüldü", in.Timeout))
+			}
+		}
+		if rb := strings.TrimSpace(bm.RunbookURL); rb != "" {
+			if validRunbookURL(rb) {
+				in.RunbookURL = &rb
+			} else {
+				it.Messages = append(it.Messages, "Geçersiz runbook adresi atıldı")
 			}
 		}
 		m, err := in.toMonitor(false)

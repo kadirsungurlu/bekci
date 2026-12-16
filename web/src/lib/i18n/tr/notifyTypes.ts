@@ -91,7 +91,7 @@ export default {
       method: { label: 'Metot' },
       headers: { label: 'Başlıklar', help: 'Her satıra bir başlık: “Ad: değer”. Gizli bilgi olarak saklanır.' },
       secret: { label: 'İmza anahtarı (HMAC)', help: 'Doluysa her istek X-Bekci-Signature başlığıyla imzalanır: t=<unix>,v1=HMAC-SHA256(anahtar, t + "." + gövde). Alıcı isteğin Bekci’den geldiğini doğrulayabilir.' },
-      body_template: { label: 'Gövde şablonu', help: 'Boşsa standart JSON gövde gider. Yer tutucular: {{event}}, {{status}} (down/up), {{title}}, {{text}}, {{message}}, {{monitor}}, {{monitor_id}}, {{type}}, {{target}}, {{url}}, {{time}}, {{unix}}, {{incident_id}}, {{incident_url}}, {{downtime_seconds}}. Değerler içerik türüne göre kaçışlanır (JSON’da tırnak içine yazın); {{raw:ad}} kaçışsız yazar. JSON türünde şablon kaydederken denetlenir.' },
+      body_template: { label: 'Gövde şablonu', help: 'Boşsa standart JSON gövde gider. Yer tutucular: {{event}}, {{status}} (down/up), {{title}}, {{text}}, {{message}}, {{monitor}}, {{monitor_id}}, {{type}}, {{target}}, {{url}}, {{time}}, {{unix}}, {{incident_id}}, {{incident_url}}, {{downtime_seconds}}, {{note}} (izleyici açıklaması), {{runbook}}. Değerler içerik türüne göre kaçışlanır (JSON’da tırnak içine yazın); {{raw:ad}} kaçışsız yazar. JSON türünde şablon kaydederken denetlenir.' },
       content_type: { label: 'İçerik türü' },
     },
   },

@@ -166,6 +166,7 @@ var auditEN = map[string]string{
 	"ad":                    "name",
 	"tip":                   "type",
 	"açıklama":              "description",
+	"runbook":               "runbook",
 	"kontrol aralığı":       "check interval",
 	"tekrar deneme aralığı": "retry interval",
 	"alan adı uyarısı":      "domain expiry alert",

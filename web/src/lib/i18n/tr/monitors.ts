@@ -611,6 +611,8 @@ export default {
     hdrHelp: 'Her koşul sağlanmalı; başlık yoksa ya da uymazsa monitör çalışmıyor sayılır (en çok 10).',
     description: 'Açıklama',
     descPh: 'Bu monitörle ilgili notlar',
+    runbook: 'Runbook adresi',
+    runbookHelp: 'Açıklama ve bu adres kesinti bildiriminin gövdesine eklenir; nöbetçi ilk bakacağı yeri bildirimden açar.',
     submitNew: 'Monitörü ekle',
     tagsFailed: 'Etiketler kaydedilemedi: {err}',
     locFailed: 'Konumlar kaydedilemedi: {err}',
@@ -668,6 +670,7 @@ export default {
       slowFactorRange: 'Yavaşlama katsayısı 0 ya da 1,2-20 arasında olmalı',
       slowMinMsRange: 'En az süre 0-600000 ms arasında olmalı',
       descTooLong: 'Açıklama en fazla 500 karakter olabilir',
+      runbookInvalid: 'Runbook adresi http:// ya da https:// ile başlamalı (en çok 500 karakter)',
     },
   },
 };

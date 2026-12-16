@@ -40,6 +40,9 @@ type Monitor struct {
 	// PausedUntil süreli duraklatmanın bitişi (migration 75, unix sn; 0 = süresiz
 	// ya da çalışıyor). Süre dolunca api/pause_until.go monitörü yeniden başlatır.
 	PausedUntil int64 `json:"paused_until,omitempty"`
+	// RunbookURL çözüm adımlarının adresi (migration 85, http/https; boş = yok).
+	// Açıklamayla birlikte kesinti bildirimine yazılır (ÜRÜN-58).
+	RunbookURL string `json:"runbook_url"`
 
 	// Yavaş yanıt uyarısı (migration 22): son SlowChecks kontrolün ortalama
 	// yanıt süresi SlowMs'yi aşarsa "yavaş" (degraded olayı + uyarı bildirimi);
@@ -78,7 +81,7 @@ const monitorCols = `id, name, type, description, active, interval_sec, retry_in
 	max_retries, timeout_sec, resend_every, upside_down, config, push_token, status,
 	last_check_at, last_change_at, last_ping_ms, last_message, cert_expires_at, cert_issuer,
 	created_at, updated_at, slow_ms, slow_checks, slow, slow_factor, slow_min_ms,
-	domain_expiry, domain_name, domain_expires_at, domain_registrar, domain_status, domain_checked_at, server_id, depends_on, paused_until`
+	domain_expiry, domain_name, domain_expires_at, domain_registrar, domain_status, domain_checked_at, server_id, depends_on, paused_until, runbook_url`
 
 func init() {
 	// 22: yavaş yanıt uyarısı (monitör başına eşik ve pencere; varsayılan kapalı).
@@ -112,7 +115,7 @@ func scanMonitor(sc scanner) (Monitor, error) {
 		&m.RetryInterval, &m.MaxRetries, &m.Timeout, &m.ResendEvery, &m.UpsideDown, &cfg,
 		&pushToken, &m.Status, &lastCheck, &lastChange, &lastPing, &m.LastMessage,
 		&certExpires, &m.CertIssuer, &m.CreatedAt, &m.UpdatedAt, &m.SlowMs, &m.SlowChecks, &m.Slow, &m.SlowFactor, &m.SlowMinMs,
-		&m.DomainExpiry, &m.DomainName, &domainExpires, &m.DomainRegistrar, &m.DomainStatus, &m.DomainCheckedAt, &serverID, &dependsOn, &pausedU)
+		&m.DomainExpiry, &m.DomainName, &domainExpires, &m.DomainRegistrar, &m.DomainStatus, &m.DomainCheckedAt, &serverID, &dependsOn, &pausedU, &m.RunbookURL)
 	if err != nil {
 		return m, err
 	}
@@ -184,11 +187,11 @@ func (s *Store) CreateMonitor(ctx context.Context, m *Monitor, notificationIDs [
 		m.ID, err = insertID(ctx, tx, `
 			INSERT INTO monitors (name, type, description, active, interval_sec, retry_interval_sec,
 				max_retries, timeout_sec, resend_every, upside_down, config, push_token, status,
-				created_at, updated_at, slow_ms, slow_checks, domain_expiry, server_id, depends_on, slow_factor, slow_min_ms)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				created_at, updated_at, slow_ms, slow_checks, domain_expiry, server_id, depends_on, slow_factor, slow_min_ms, runbook_url)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			m.Name, m.Type, m.Description, boolInt(m.Active), m.Interval, m.RetryInterval,
 			m.MaxRetries, m.Timeout, m.ResendEvery, boolInt(m.UpsideDown), string(m.Config),
-			nullStr(m.PushToken), m.Status, m.CreatedAt, m.UpdatedAt, m.SlowMs, slowChecksOr(m.SlowChecks), boolInt(m.DomainExpiry), nullInt(m.ServerID), nullInt(m.DependsOn), m.SlowFactor, m.SlowMinMs)
+			nullStr(m.PushToken), m.Status, m.CreatedAt, m.UpdatedAt, m.SlowMs, slowChecksOr(m.SlowChecks), boolInt(m.DomainExpiry), nullInt(m.ServerID), nullInt(m.DependsOn), m.SlowFactor, m.SlowMinMs, m.RunbookURL)
 		if err != nil {
 			return err
 		}
@@ -206,11 +209,11 @@ func (s *Store) UpdateMonitor(ctx context.Context, m *Monitor, notificationIDs [
 			UPDATE monitors SET name = ?, type = ?, description = ?, interval_sec = ?,
 				retry_interval_sec = ?, max_retries = ?, timeout_sec = ?, resend_every = ?,
 				upside_down = ?, config = ?, push_token = ?, updated_at = ?, slow_ms = ?, slow_checks = ?,
-				domain_expiry = ?, server_id = ?, depends_on = ?, slow_factor = ?, slow_min_ms = ?
+				domain_expiry = ?, server_id = ?, depends_on = ?, slow_factor = ?, slow_min_ms = ?, runbook_url = ?
 			WHERE id = ?`,
 			m.Name, m.Type, m.Description, m.Interval, m.RetryInterval, m.MaxRetries,
 			m.Timeout, m.ResendEvery, boolInt(m.UpsideDown), string(m.Config),
-			nullStr(m.PushToken), m.UpdatedAt, m.SlowMs, slowChecksOr(m.SlowChecks), boolInt(m.DomainExpiry), nullInt(m.ServerID), nullInt(m.DependsOn), m.SlowFactor, m.SlowMinMs, m.ID)
+			nullStr(m.PushToken), m.UpdatedAt, m.SlowMs, slowChecksOr(m.SlowChecks), boolInt(m.DomainExpiry), nullInt(m.ServerID), nullInt(m.DependsOn), m.SlowFactor, m.SlowMinMs, m.RunbookURL, m.ID)
 		if err != nil {
 			return err
 		}

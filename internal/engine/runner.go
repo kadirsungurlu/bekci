@@ -532,7 +532,7 @@ func (r *runner) notify(kind string, now time.Time, msg string, downtime time.Du
 	ev := notify.Event{
 		Kind: kind, MonitorID: r.m.ID, MonitorName: r.m.Name, MonitorType: r.m.Type,
 		Target: r.checker.Target(r.m.Config), Message: msg, Time: now, Downtime: downtime,
-		URL: r.e.MonitorURL(r.m.ID),
+		URL: r.e.MonitorURL(r.m.ID), Note: r.m.Description, Runbook: r.m.RunbookURL,
 	}
 	if r.incidentID != 0 {
 		// "Detay" bağlantısı olay sayfasına gider; gönderim sonuçları olaya yazılır.
@@ -578,6 +578,7 @@ func (r *runner) notifyPartial(kind string, now time.Time, incidentID int64, msg
 		Kind: kind, MonitorID: r.m.ID, MonitorName: r.m.Name, MonitorType: r.m.Type,
 		Target: r.checker.Target(r.m.Config), Message: msg, Time: now, Downtime: downtime,
 		URL: r.e.MonitorURL(r.m.ID), IncidentID: incidentID, IncidentURL: r.e.IncidentURL(incidentID),
+		Note: r.m.Description, Runbook: r.m.RunbookURL,
 	}
 	if kind == notify.KindLocationDown {
 		ev.Locations = r.locationNotes(now)
