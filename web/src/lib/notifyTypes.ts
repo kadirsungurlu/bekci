@@ -34,7 +34,7 @@ export const NOTIFY_LABELS: Record<NotificationType, string> = {
   opsgenie: 'Opsgenie',
   homeassistant: 'Home Assistant',
   netgsm: 'Netgsm (SMS)',
-  twilio: 'Twilio (SMS)',
+  twilio: 'Twilio (SMS, Voice)',
   pushbullet: 'Pushbullet',
   bark: 'Bark (iOS)',
   line: 'LINE',
@@ -1068,6 +1068,50 @@ export const NOTIFY_SCHEMAS: Record<NotificationType, NotifySchema> = {
         },
         required: true,
         wide: true,
+      },
+      {
+        key: 'mode',
+        get label() {
+          return t('notifyTypes.twilio.fields.mode.label');
+        },
+        kind: 'select',
+        def: 'sms',
+        options: [
+          { v: 'sms', l: 'SMS' },
+          {
+            v: 'call',
+            get l() {
+              return t('notifyTypes.twilio.fields.mode.call');
+            },
+          },
+          {
+            v: 'both',
+            get l() {
+              return t('notifyTypes.twilio.fields.mode.both');
+            },
+          },
+        ],
+        get help() {
+          return t('notifyTypes.twilio.fields.mode.help');
+        },
+      },
+      {
+        key: 'call_loops',
+        get label() {
+          return t('notifyTypes.twilio.fields.call_loops.label');
+        },
+        kind: 'select',
+        numeric: true,
+        def: 2,
+        options: [
+          { v: '1', l: '1' },
+          { v: '2', l: '2' },
+          { v: '3', l: '3' },
+        ],
+        get help() {
+          return t('notifyTypes.twilio.fields.call_loops.help');
+        },
+        show: (v) => v.mode === 'call' || v.mode === 'both',
       },
     ],
   },

@@ -225,10 +225,17 @@ export default {
     },
   },
   twilio: {
-    help: 'Twilio ile SMS gönderir.',
+    help: 'Twilio ile SMS gönderir ya da sesli arama yapar (ileti okunur).',
     fields: {
       from: { label: 'Gönderen numara', help: 'Ülke koduyla, + ile başlayarak.' },
       to: { label: 'Alıcı numaralar', help: 'Virgülle ayırın; her numara + ve ülke koduyla.' },
+      mode: {
+        label: 'Gönderim biçimi',
+        call: 'Sesli arama',
+        both: 'SMS + sesli arama',
+        help: 'Aramada olay başlığı Türkçe ya da İngilizce okunur; arama ücreti Twilio hesabınızdan düşer.',
+      },
+      call_loops: { label: 'Okuma sayısı', help: 'Arama açıldığında iletinin kaç kez okunacağı.' },
     },
   },
   pushbullet: {

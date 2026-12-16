@@ -5,6 +5,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"regexp"
 	"strings"
 	"sync"
@@ -292,6 +293,52 @@ func TestTwilio(t *testing.T) {
 	}
 	if !strings.Contains(c.body, "To=%2B905551112233") {
 		t.Errorf("gövde yanlış: %s", c.body)
+	}
+}
+
+func TestTwilioCall(t *testing.T) {
+	c, srv := newCapture(t)
+	old := twilioAPI
+	twilioAPI = srv.URL
+	defer func() { twilioAPI = old }()
+
+	err := send(t, "twilio", map[string]any{
+		"account_sid": "ACxxx", "auth_token": "tok_x", "from": "+15550001111", "to": "+905551112233",
+		"mode": "call", "call_loops": 3,
+	}, downEvent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(c.path, "/Accounts/ACxxx/Calls.json") {
+		t.Errorf("yol yanlış: %s", c.path)
+	}
+	v, _ := url.ParseQuery(c.body)
+	tw := v.Get("Twiml")
+	if !strings.HasPrefix(tw, `<Response><Say voice="Polly.Filiz" language="tr-TR" loop="3">`) || strings.Contains(tw, "://") {
+		t.Errorf("TwiML yanlış: %s", tw)
+	}
+	if v.Get("Body") != "" {
+		t.Errorf("aramada SMS gövdesi olmamalı: %s", c.body)
+	}
+
+	// İngilizce ses, XML kaçışı.
+	ev := downEvent
+	ev.Lang = "en"
+	ev.MonitorName = "a<b>&c"
+	if tw := twilioTwiML(ev, 1); !strings.Contains(tw, `voice="Polly.Joanna" language="en-US" loop="1"`) || strings.Contains(tw, "a<b>") {
+		t.Errorf("EN TwiML yanlış: %s", tw)
+	}
+
+	p, _ := Get("twilio")
+	base := `{"account_sid":"AC","auth_token":"t","from":"+15550001111","to":"+905551112233"`
+	if _, err := p.Normalize([]byte(base + `,"mode":"fax"}`)); err == nil {
+		t.Error("geçersiz biçim kabul edildi")
+	}
+	if _, err := p.Normalize([]byte(base + `,"mode":"both","call_loops":5}`)); err == nil {
+		t.Error("tekrar 5 kabul edildi")
+	}
+	if n, err := p.Normalize([]byte(base + `,"mode":"both"}`)); err != nil || !strings.Contains(string(n), `"call_loops":2`) {
+		t.Errorf("varsayılan tekrar 2 olmalı: %s %v", n, err)
 	}
 }
 

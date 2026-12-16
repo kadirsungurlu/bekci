@@ -222,10 +222,17 @@ export default {
     },
   },
   twilio: {
-    help: 'Sends SMS via Twilio.',
+    help: 'Sends SMS or places a voice call via Twilio (the message is read aloud).',
     fields: {
       from: { label: 'From number', help: 'With country code, starting with +.' },
       to: { label: 'Recipient numbers', help: 'Separate with commas; each number with + and country code.' },
+      mode: {
+        label: 'Delivery mode',
+        call: 'Voice call',
+        both: 'SMS + voice call',
+        help: 'Calls read the incident title in Turkish or English; call charges go to your Twilio account.',
+      },
+      call_loops: { label: 'Repeat count', help: 'How many times the message is read once the call is answered.' },
     },
   },
   pushbullet: {
