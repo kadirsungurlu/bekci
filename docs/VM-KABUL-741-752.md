@@ -99,3 +99,19 @@ SETGID/SETPCAP/KILL, ProtectSystem=strict + ReadWritePaths). Eski birim ve ikili
 
 Kalan (B3b-3): Debian 12, AlmaLinux 9, openSUSE (zypper /run/zypp.pid kilidi ProtectSystem=strict altında), Ubuntu 22.04 (systemd 249)
 rlimit geri dönüşü; Pro yapılı ajanla yerleşik denetim.
+
+## GUV2-O4b B3b-3 parça 1: Ubuntu 22.04 kafes kabulü (2026-12-16)
+Ortam: geçici VM 145 (Ubuntu 22.04.5 cloud imajı, çekirdek 5.15.0-208, systemd 249.11, cgroup v2), ajan gelistirme 3e02355 (açık yapı,
+CGO_ENABLED=0), panel VM 142 (sunucu kaydı 4, mdadm + noop1 denetimleri sunucu 1'den kopya). Birim metni VM 142'dekiyle birebir
+(Delegate=yes, CAP_SYS_ADMIN/SETUID/SETGID/SETPCAP/KILL, ProtectSystem=strict). İş sonunda VM 145 ve sunucu kaydı silindi.
+
+| Senaryo | Sonuç |
+|---|---|
+| Ajan devredilen cgroup'ta yaprağa geçer | GEÇTİ: `/proc/<ajan>/cgroup` = `0::/system.slice/uptime-agent.service/ajan` |
+| Eklenti kafeste | GEÇTİ: `/proc/self/exe __bekci-kafes nobody 10 0`, uid 65534, mount ad alanı ajandan ayrı (mnt:[...235] / [...234]); sonuç panele geldi (`RAID UNKNOWN: md dizisi yok`) |
+| kafes-N sınırları | GEÇTİ: kafes-3 memory.max 134217728, swap.max 0, pids.max 64, cpu.max "100000 100000" |
+| systemd-run kullanılmaz | GEÇTİ: journal'da `bekci-eklenti-*` 0 |
+| Beklenen "systemd 249 rlimit geri dönüşü" | GEREKMEDİ: 5.15 çekirdek KafesHazir (5.12+) koşulunu karşılıyor, systemd 249 Delegate=yes'i uyguluyor; 22.04'te tam kafes + cgroup çalışır. rlimit yolu yalnız devir olmayan birimde (B3b-2'de eski birimle görüldü) |
+
+Not: pid ad alanı okuması süreç çıktığı için boş döndü (gözlem anı); 24.04'te ayrı pid ns doğrulanmıştı, kod yolu aynı.
+Kalan (B3b-4): Debian 12, AlmaLinux 9, openSUSE Leap (zypper /run/zypp.pid), Pro yapılı ajanla yerleşik denetim.
