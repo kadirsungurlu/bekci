@@ -68,6 +68,11 @@ export default {
       desc: 'Sends a RADIUS Access-Request and checks the response',
       about: 'Sends an Access-Request signed with the shared secret to a RADIUS server (FreeRADIUS, Windows NPS, ISP AAA). Any response verified with the secret (Accept, Reject, Challenge) shows the server is up; no response counts as down. To test authentication itself, enter a real test account and accept only Access-Accept. Bekci must be registered as a RADIUS client (NAS) on the server.',
     },
+    gameserver: {
+      label: 'Game server',
+      desc: 'Queries a Minecraft or Steam (A2S) server',
+      about: 'Sends a status query (Server List Ping) to a Minecraft Java server, or an A2S_INFO query to a Steam/Source game server (Counter-Strike, Rust, ARK, Valheim, Garry\'s Mod). The server is up if it replies; the server name, map or version and player count appear in the message. Optionally the server is also down when the player count drops below a limit.',
+    },
     sip: {
       label: 'SIP (OPTIONS)',
       desc: 'Sends a SIP OPTIONS request and checks the response',
@@ -139,6 +144,7 @@ export default {
     udpHost: 'host.example.com',
     radiusHost: 'radius.example.com',
     radiusUser: 'bekci-probe',
+    gameHost: 'mc.example.com',
     sipHost: 'sip.example.com',
     fileHost: 'files.example.com',
     anonymous: 'anonymous',
@@ -254,6 +260,15 @@ export default {
       expectAccept: 'Access-Accept only',
       expectHelp: 'An Access-Reject also shows the server is up. With Access-Accept only, the username and password must belong to a real test account.',
       nasId: 'NAS identifier',
+    },
+    gameserver: {
+      protocol: 'Protocol',
+      minecraft: 'Minecraft (Java)',
+      a2s: 'Steam / Source (A2S)',
+      minPlayers: 'Minimum players',
+      minPlayersMsg: 'Enter a number between 0 and 100000.',
+      minPlayersHelp: 'Not checked when 0. Fewer players means down.',
+      portHelp: 'Empty means 25565 for Minecraft, 27015 for Steam. For Steam use the query port, not the game port (the same in most games, separate in games like Rust and ARK).',
     },
     sip: {
       host: 'SIP server',

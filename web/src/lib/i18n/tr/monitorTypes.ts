@@ -67,6 +67,11 @@ export default {
       desc: 'RADIUS sunucusuna Access-Request gönderip yanıtına bakar',
       about: 'RADIUS sunucusuna (FreeRADIUS, Windows NPS, ISP AAA) paylaşılan sırla imzalı bir Access-Request gönderir. Sırla doğrulanan her yanıt (Accept, Reject, Challenge) sunucunun ayakta olduğunu gösterir; yanıt gelmezse çalışmıyor sayılır. Kimlik doğrulamanın kendisini denemek için gerçek bir deneme hesabı girip yalnız Access-Accept kabul edin. Bekci bu sunucuda RADIUS istemcisi (NAS) olarak tanımlı olmalıdır.',
     },
+    gameserver: {
+      label: 'Oyun sunucusu',
+      desc: 'Minecraft ya da Steam (A2S) sunucusunu sorgular',
+      about: 'Minecraft Java sunucusuna durum sorgusu (Server List Ping) ya da Steam/Source oyun sunucusuna (Counter-Strike, Rust, ARK, Valheim, Garry\'s Mod) A2S_INFO sorgusu gönderir. Sunucu yanıt verirse çalışıyor sayılır; sunucu adı, harita ya da sürüm ve oyuncu sayısı iletide görünür. İstenirse oyuncu sayısı bir sınırın altına düşünce de çalışmıyor sayılır.',
+    },
     sip: {
       label: 'SIP (OPTIONS)',
       desc: 'SIP sunucusuna OPTIONS isteği gönderip yanıtına bakar',
@@ -142,6 +147,7 @@ export default {
     udpHost: 'sunucu.ornek.com',
     radiusHost: 'radius.ornek.com',
     radiusUser: 'bekci-probe',
+    gameHost: 'mc.ornek.com',
     sipHost: 'sip.ornek.com',
     fileHost: 'dosya.ornek.com',
     anonymous: 'anonymous',
@@ -257,6 +263,15 @@ export default {
       expectAccept: 'Yalnız Access-Accept',
       expectHelp: 'Access-Reject de sunucunun ayakta olduğunu gösterir. Yalnız Access-Accept seçilirse kullanıcı adı ve parola gerçek bir deneme hesabının olmalıdır.',
       nasId: 'NAS kimliği',
+    },
+    gameserver: {
+      protocol: 'Protokol',
+      minecraft: 'Minecraft (Java)',
+      a2s: 'Steam / Source (A2S)',
+      minPlayers: 'En az oyuncu',
+      minPlayersMsg: '0-100000 arasında bir sayı girin.',
+      minPlayersHelp: '0 ise denetlenmez. Daha az oyuncu varsa çalışmıyor sayılır.',
+      portHelp: 'Boşsa Minecraft 25565, Steam 27015. Steam için oyun portu değil sorgu portu (çoğu oyunda aynı, Rust ve ARK gibi oyunlarda ayrı).',
     },
     sip: {
       host: 'SIP sunucusu',

@@ -814,6 +814,84 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "gameserver",
+    get label() {
+      return t("monitorTypes.types.gameserver.label");
+    },
+    badge: "GAME",
+    get desc() {
+      return t("monitorTypes.types.gameserver.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.gameserver.about");
+    },
+    icon: "server",
+    category: "network",
+    keywords: "oyun game minecraft steam source a2s counter-strike cs2 rust ark valheim tf2 gmod",
+    fields: [
+      {
+        key: "protocol",
+        get label() {
+          return t("monitorTypes.f.gameserver.protocol");
+        },
+        kind: "select",
+        def: "minecraft",
+        options: [
+          {
+            v: "minecraft",
+            get l() {
+              return t("monitorTypes.f.gameserver.minecraft");
+            },
+          },
+          {
+            v: "a2s",
+            get l() {
+              return t("monitorTypes.f.gameserver.a2s");
+            },
+          },
+        ],
+      },
+      host(() => t("monitorTypes.ph.gameHost")),
+      {
+        key: "min_players",
+        get label() {
+          return t("monitorTypes.f.gameserver.minPlayers");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        pattern: /^\d{1,6}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.gameserver.minPlayersMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gameserver.minPlayersHelp");
+        },
+        advanced: true,
+      },
+      {
+        key: "port",
+        get label() {
+          return t("monitorTypes.f.port");
+        },
+        kind: "number",
+        min: 1,
+        max: 65535,
+        pattern: PORT_RE,
+        optional: true,
+        get patternMsg() {
+          return t("monitorTypes.f.portRange");
+        },
+        advanced: true,
+        placeholder: "25565 / 27015",
+        get help() {
+          return t("monitorTypes.f.gameserver.portHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "sftp",
     get label() {
       return t("monitorTypes.types.sftp.label");
