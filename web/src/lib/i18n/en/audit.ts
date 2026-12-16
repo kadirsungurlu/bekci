@@ -73,6 +73,7 @@ export default {
       locations: 'Monitor locations changed',
       incoming_token: 'Incoming alert token regenerated',
       push_token: 'Push URL regenerated',
+      sla: 'SLA target changed',
     },
     notification: {
       create: 'Notification channel added',

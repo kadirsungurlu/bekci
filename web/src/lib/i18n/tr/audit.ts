@@ -71,6 +71,7 @@ export default {
       locations: 'Monitör konumları değiştirildi',
       incoming_token: 'Gelen uyarı belirteci yenilendi',
       push_token: 'Push adresi yenilendi',
+      sla: 'SLA hedefi değiştirildi',
     },
     notification: {
       create: 'Bildirim kanalı eklendi',

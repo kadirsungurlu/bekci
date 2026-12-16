@@ -1006,6 +1006,13 @@ paths:
       parameters: [{ $ref: "#/components/parameters/id" }]
       requestBody: { content: { application/json: { schema: { type: object, properties: { notification_ids: { type: array, items: { type: integer, format: int64 } } } } } } }
       responses: { "200": { description: "{notification_ids}" } }
+  /api/monitors/{id}/sla:
+    put:
+      tags: [monitors]
+      summary: SLA hedefi ve hata bütçesi penceresi (editör+); target 0 hedefi kaldırır. Gösterge GET /api/monitors/{id} yanıtında sla alanı
+      parameters: [{ $ref: "#/components/parameters/id" }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { target: { type: number, minimum: 0, maximum: 99.999, description: "0 ya da 90-99.999" }, window_days: { type: integer, enum: [7, 30, 90], default: 30 } } } } } }
+      responses: { "200": { description: "{sla: {target, window_days, uptime, checks, down, allowed_min, used_min, left_pct, state: ok|low|exhausted|nodata} | null}" }, "400": { description: Geçersiz hedef ya da pencere } }
   /api/monitors/{id}/tags:
     put:
       tags: [monitors, tags]

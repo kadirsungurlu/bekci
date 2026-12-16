@@ -641,6 +641,22 @@ export interface MonitorDetail {
   open_incident_id?: number;
   /** Sayfa içeriği izleme (ÜRÜN-26b; yalnız http + content_change ve kayıt varsa). */
   content?: MonitorContent;
+  /** SLA hedefi ve hata bütçesi (ÜRÜN-48; hedef yoksa alan gelmez). */
+  sla?: MonitorSLA;
+}
+
+export interface MonitorSLA {
+  target: number;
+  window_days: number;
+  uptime: number | null;
+  checks: number;
+  down: number;
+  /** Pencerede izin verilen kesinti (dk). */
+  allowed_min: number;
+  used_min: number | null;
+  /** Kalan bütçe yüzdesi (eksi olabilir). */
+  left_pct: number | null;
+  state: 'ok' | 'low' | 'exhausted' | 'nodata';
 }
 
 export interface MonitorContent {
@@ -2441,6 +2457,8 @@ export const api = {
   incomingToken: (id: number) => get<IncomingTokenState>(`/api/monitors/${id}/incoming-token`),
   rotateIncomingToken: (id: number) => post<IncomingTokenState>(`/api/monitors/${id}/incoming-token`),
   incomingAlerts: (id: number) => get<IncomingAlert[]>(`/api/monitors/${id}/incoming-alerts`),
+  setMonitorSLA: (id: number, target: number, window_days: number) =>
+    put<{ sla: MonitorSLA | null }>(`/api/monitors/${id}/sla`, { target, window_days }),
   setMonitorNotifications: (id: number, ids: number[]) =>
     put<MonitorView>(`/api/monitors/${id}/notifications`, {
       notification_ids: ids,

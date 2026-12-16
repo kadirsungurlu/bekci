@@ -48,6 +48,7 @@
   import CopyButton from '../components/CopyButton.svelte';
   import IncomingConnection from '../components/IncomingConnection.svelte';
   import IncomingAlerts from '../components/IncomingAlerts.svelte';
+  import SlaCard from '../components/SlaCard.svelte';
 
   let { id }: { id: number } = $props();
 
@@ -500,6 +501,10 @@
       </div>
     {/each}
   </div>
+
+  {#if detail}
+    <SlaCard monitorId={monitor.id} sla={detail.sla} onsaved={(v) => detail && (detail = { ...detail, sla: v })} />
+  {/if}
 
   {#if monitor.type === 'push' && pushUrl}
     <div class="card block">
