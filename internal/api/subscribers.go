@@ -214,12 +214,14 @@ func (s *Server) publicSubscribe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in struct {
-		Email string `json:"email"`
-		Lang  string `json:"lang"`
+		Email    string   `json:"email"`
+		Lang     string   `json:"lang"`
+		Sections []string `json:"sections"`
 	}
 	if !readJSON(w, r, &in) {
 		return
 	}
+	secs := cleanSubSections(in.Sections, &p)
 	email, err := normalizeEmail(in.Email)
 	if err != nil || email == "" {
 		writeError(w, http.StatusBadRequest, "E-posta adresi geçersiz")
@@ -242,8 +244,8 @@ func (s *Server) publicSubscribe(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusAccepted, accepted) // son onay postası çok yeni
 			return
 		}
-		sub.Lang, sub.BaseURL = lang, s.subscribeBase(r)
-		if err := s.store.RenewSubscriberConfirm(ctx, sub.ID, hashToken(token), now.Add(subConfirmLifetime).Unix(), now.Unix(), sub.Lang, sub.BaseURL); err != nil {
+		sub.Lang, sub.BaseURL, sub.Sections = lang, s.subscribeBase(r), secs
+		if err := s.store.RenewSubscriberConfirm(ctx, sub.ID, hashToken(token), now.Add(subConfirmLifetime).Unix(), now.Unix(), sub.Lang, sub.BaseURL, sub.Sections); err != nil {
 			s.dbError(w, err)
 			return
 		}
@@ -262,7 +264,7 @@ func (s *Server) publicSubscribe(w http.ResponseWriter, r *http.Request) {
 		rand.Read(key)
 		sub = store.PageSubscriber{PageID: p.ID, Email: email, Lang: lang, BaseURL: s.subscribeBase(r), CreatedAt: now.Unix(),
 			ConfirmHash: hashToken(token), ConfirmExpires: now.Add(subConfirmLifetime).Unix(), ConfirmSentAt: now.Unix(),
-			UnsubKey: hex.EncodeToString(key)}
+			UnsubKey: hex.EncodeToString(key), Sections: secs}
 		if err := s.store.CreatePageSubscriber(ctx, &sub); err != nil {
 			// Aynı anda gelen ikinci istek (UNIQUE): ilki postayı gönderir.
 			s.log.Warn("abone kaydedilemedi", "sayfa", p.Slug, "hata", err)
@@ -290,6 +292,38 @@ func (s *Server) publicSubscribe(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 	writeJSON(w, http.StatusAccepted, accepted)
+}
+
+// cleanSubSections abonenin grup seçimini temizler (ÜRÜN-53): boşlukları
+// kırpar, yinelenenleri ve uzunları atar. p verilirse yalnız sayfada adı olan
+// gruplar kalır; tüm adlı gruplar seçildiyse nil (tüm sayfa) döner.
+func cleanSubSections(in []string, p *store.StatusPage) []string {
+	var page map[string]bool
+	if p != nil {
+		page = map[string]bool{}
+		for _, sec := range p.Sections {
+			if t := strings.TrimSpace(sec.Title); t != "" {
+				page[t] = true
+			}
+		}
+	}
+	seen := map[string]bool{}
+	var out []string
+	for _, t := range in {
+		t = strings.TrimSpace(t)
+		if t == "" || len(t) > 200 || seen[t] || (page != nil && !page[t]) {
+			continue
+		}
+		seen[t] = true
+		out = append(out, t)
+		if len(out) >= store.MaxSubscriberSections {
+			break
+		}
+	}
+	if page != nil && len(out) >= len(page) {
+		return nil
+	}
+	return out
 }
 
 // subConfirmMail onay e-postasının konusu, düz metni ve HTML'i.
@@ -413,6 +447,8 @@ type subscriberView struct {
 	Confirmed   bool   `json:"confirmed"`
 	CreatedAt   int64  `json:"created_at"`
 	ConfirmedAt int64  `json:"confirmed_at"`
+	// Sections abonenin seçtiği gruplar (ÜRÜN-53); boş = tüm sayfa.
+	Sections []string `json:"sections,omitempty"`
 }
 
 // subscribersPage yol kimliğindeki sayfa (yoksa yanıtı yazar).
@@ -449,7 +485,7 @@ func (s *Server) listSubscribers(w http.ResponseWriter, r *http.Request) {
 			pending++
 		}
 		items = append(items, subscriberView{ID: sub.ID, Email: sub.Email, Confirmed: sub.ConfirmedAt > 0,
-			CreatedAt: sub.CreatedAt, ConfirmedAt: sub.ConfirmedAt})
+			CreatedAt: sub.CreatedAt, ConfirmedAt: sub.ConfirmedAt, Sections: sub.Sections})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"available": available, "count": confirmed, "pending": pending, "items": items})
 }

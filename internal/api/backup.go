@@ -245,7 +245,7 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 			bp.Subscribers = append(bp.Subscribers, backup.Subscriber{
 				ID: sb.ID, Email: sb.Email, Lang: sb.Lang, BaseURL: sb.BaseURL, ConfirmedAt: sb.ConfirmedAt,
 				CreatedAt: sb.CreatedAt, ConfirmHash: sb.ConfirmHash, ConfirmExpires: sb.ConfirmExpires,
-				ConfirmSentAt: sb.ConfirmSentAt, UnsubKey: sb.UnsubKey,
+				ConfirmSentAt: sb.ConfirmSentAt, UnsubKey: sb.UnsubKey, Sections: sb.Sections,
 			})
 		}
 		doc.StatusPages = append(doc.StatusPages, bp)
@@ -1098,7 +1098,7 @@ func planSubscribers(in []backup.Subscriber, it *importItem) []store.PageSubscri
 		}
 		sb := store.PageSubscriber{
 			ID: max(b.ID, 0), Email: email, Lang: i18n.Or(b.Lang), CreatedAt: b.CreatedAt, UnsubKey: key,
-			ConfirmedAt: max(b.ConfirmedAt, 0),
+			ConfirmedAt: max(b.ConfirmedAt, 0), Sections: cleanSubSections(b.Sections, nil),
 		}
 		if u, err := url.Parse(b.BaseURL); err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != "" && len(b.BaseURL) <= 300 {
 			sb.BaseURL = strings.TrimRight(b.BaseURL, "/")

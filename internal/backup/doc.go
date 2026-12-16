@@ -233,6 +233,8 @@ type Subscriber struct {
 	ConfirmExpires int64  `json:"confirm_expires,omitempty"`
 	ConfirmSentAt  int64  `json:"confirm_sent_at,omitempty"`
 	UnsubKey       string `json:"unsub_key"`
+	// Sections abonenin seçtiği grup adları (ÜRÜN-53); boş = tüm sayfa.
+	Sections []string `json:"sections,omitempty"`
 }
 
 // Skipped dönüştürülemeyen bir kayıt.

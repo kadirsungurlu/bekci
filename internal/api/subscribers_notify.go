@@ -39,6 +39,9 @@ type subItem struct {
 	kind string // down | up | incident | resolved | maintenance | announcement
 	name string
 	at   time.Time
+	// secs izleyicinin sayfada bulunduğu grup adları (ÜRÜN-53); nil = tüm
+	// sayfayı ilgilendirir (elle olay, bakım, duyuru).
+	secs []string
 }
 
 // subState abonelik bildirimlerinin bellekteki durumu.
@@ -118,10 +121,64 @@ func (s *Server) subObserve(ev notify.Event) {
 				continue
 			}
 			if name, ok := pageMonitorName(p, ev.MonitorID, ev.MonitorName); ok {
-				s.subEnqueue(p.ID, subItem{key: "m:" + strconv.FormatInt(ev.IncidentID, 10), kind: kind, name: name, at: at})
+				s.subEnqueue(p.ID, subItem{key: "m:" + strconv.FormatInt(ev.IncidentID, 10), kind: kind, name: name, at: at,
+					secs: pageMonitorSections(p, ev.MonitorID)})
 			}
 		}
 	}()
+}
+
+// pageMonitorSections izleyicinin bulunduğu grupların adları; adı olmayan
+// grupta da duruyorsa nil (her abone görür).
+func pageMonitorSections(p store.StatusPage, id int64) []string {
+	var out []string
+	for _, sec := range p.Sections {
+		for _, m := range sec.Monitors {
+			if m.ID == id {
+				t := strings.TrimSpace(sec.Title)
+				if t == "" {
+					return nil
+				}
+				out = append(out, t)
+				break
+			}
+		}
+	}
+	return out
+}
+
+// subItemsFor abonenin seçtiği gruplara düşen güncellemeler. Seçim boşsa ya
+// da seçilen grupların hiçbiri sayfada kalmadıysa (ad değişti, grup silindi)
+// abone tüm sayfayı alır: bildirim sessizce kesilmesin.
+func subItemsFor(p store.StatusPage, sub store.PageSubscriber, items []subItem) []subItem {
+	if len(sub.Sections) == 0 {
+		return items
+	}
+	want := map[string]bool{}
+	for _, sec := range p.Sections {
+		for _, t := range sub.Sections {
+			if strings.TrimSpace(sec.Title) == t {
+				want[t] = true
+			}
+		}
+	}
+	if len(want) == 0 {
+		return items
+	}
+	var out []subItem
+	for _, it := range items {
+		if it.secs == nil {
+			out = append(out, it)
+			continue
+		}
+		for _, t := range it.secs {
+			if want[t] {
+				out = append(out, it)
+				break
+			}
+		}
+	}
+	return out
 }
 
 // pageMonitorName monitör sayfadaysa sayfada görünen adı.
@@ -246,6 +303,10 @@ func (s *Server) subFlush(pageID int64) {
 		return
 	}
 	for _, sub := range subs {
+		mine := subItemsFor(p, sub, items)
+		if len(mine) == 0 {
+			continue
+		}
 		now := s.now()
 		if !st.allowSend(sub.ID, now) {
 			s.log.Warn("abone e-posta sınırı aşıldı; bildirim atlandı", "sayfa", p.Slug, "abone", sub.ID)
@@ -255,7 +316,7 @@ func (s *Server) subFlush(pageID int64) {
 			s.log.Warn("abone bildirimi: panelin güvenilir adresi yok (BASE_URL ayarlayın)", "sayfa", p.Slug)
 			return
 		}
-		subject, text, html, headers := subUpdateMail(p, sub, items, now)
+		subject, text, html, headers := subUpdateMail(p, sub, mine, now)
 		sctx, scancel := context.WithTimeout(ctx, 30*time.Second)
 		err := s.subMailer(sctx, mailer.Config, sub.Email, subject, text, html, headers)
 		scancel()

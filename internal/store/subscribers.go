@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 )
 
@@ -41,6 +42,31 @@ CREATE INDEX page_subscribers_confirm ON page_subscribers(confirm_hash);
 ALTER TABLE page_subscribers ADD COLUMN orig_id INTEGER NOT NULL DEFAULT 0;
 CREATE INDEX page_subscribers_orig ON page_subscribers(orig_id);
 `)
+	// 82 (ÜRÜN-53): abonenin seçtiği gruplar (sayfadaki grup adları, JSON
+	// dizi); boş = tüm sayfa.
+	RegisterMigration(82, `ALTER TABLE page_subscribers ADD COLUMN sections TEXT NOT NULL DEFAULT ''`)
+}
+
+// MaxSubscriberSections abonenin seçebileceği en fazla grup.
+const MaxSubscriberSections = 50
+
+func encodeSubSections(v []string) string {
+	if len(v) == 0 {
+		return ""
+	}
+	b, _ := json.Marshal(v)
+	return string(b)
+}
+
+func decodeSubSections(s string) []string {
+	if s == "" {
+		return nil
+	}
+	var v []string
+	if json.Unmarshal([]byte(s), &v) != nil {
+		return nil
+	}
+	return v
 }
 
 // MaxPageSubscribers bir sayfadaki en fazla abone (onaylı + bekleyen).
@@ -60,14 +86,18 @@ type PageSubscriber struct {
 	ConfirmSentAt  int64
 	UnsubKey       string
 	OrigID         int64 // yedekten geldiyse eski kimlik (0: yok)
+	// Sections abonenin seçtiği grup adları (ÜRÜN-53); boş = tüm sayfa.
+	Sections []string
 }
 
-const subCols = `id, page_id, email, lang, base_url, confirmed_at, created_at, confirm_hash, confirm_expires, confirm_sent_at, unsub_key, orig_id`
+const subCols = `id, page_id, email, lang, base_url, confirmed_at, created_at, confirm_hash, confirm_expires, confirm_sent_at, unsub_key, orig_id, sections`
 
 func scanSub(sc scanner) (PageSubscriber, error) {
 	var p PageSubscriber
+	var secs string
 	err := sc.Scan(&p.ID, &p.PageID, &p.Email, &p.Lang, &p.BaseURL, &p.ConfirmedAt, &p.CreatedAt,
-		&p.ConfirmHash, &p.ConfirmExpires, &p.ConfirmSentAt, &p.UnsubKey, &p.OrigID)
+		&p.ConfirmHash, &p.ConfirmExpires, &p.ConfirmSentAt, &p.UnsubKey, &p.OrigID, &secs)
+	p.Sections = decodeSubSections(secs)
 	return p, err
 }
 
@@ -130,17 +160,19 @@ func (s *Store) CountPageSubscribers(ctx context.Context, pageID int64) (int, er
 func (s *Store) CreatePageSubscriber(ctx context.Context, p *PageSubscriber) error {
 	id, err := insertID(ctx, s.db, `
 		INSERT INTO page_subscribers (page_id, email, lang, base_url, confirmed_at, created_at, confirm_hash,
-			confirm_expires, confirm_sent_at, unsub_key)
-		VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?, ?)`,
-		p.PageID, p.Email, p.Lang, p.BaseURL, p.CreatedAt, p.ConfirmHash, p.ConfirmExpires, p.ConfirmSentAt, p.UnsubKey)
+			confirm_expires, confirm_sent_at, unsub_key, sections)
+		VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)`,
+		p.PageID, p.Email, p.Lang, p.BaseURL, p.CreatedAt, p.ConfirmHash, p.ConfirmExpires, p.ConfirmSentAt, p.UnsubKey,
+		encodeSubSections(p.Sections))
 	p.ID = id
 	return err
 }
 
 // RenewSubscriberConfirm bekleyen aboneye yeni onay belirteci (eskisi geçersiz olur).
-func (s *Store) RenewSubscriberConfirm(ctx context.Context, id int64, hash string, expires, sentAt int64, lang, baseURL string) error {
+func (s *Store) RenewSubscriberConfirm(ctx context.Context, id int64, hash string, expires, sentAt int64, lang, baseURL string, sections []string) error {
 	_, err := s.db.ExecContext(ctx, `UPDATE page_subscribers SET confirm_hash = ?, confirm_expires = ?, confirm_sent_at = ?,
-		lang = ?, base_url = ? WHERE id = ? AND confirmed_at = 0`, hash, expires, sentAt, lang, baseURL, id)
+		lang = ?, base_url = ?, sections = ? WHERE id = ? AND confirmed_at = 0`, hash, expires, sentAt, lang, baseURL,
+		encodeSubSections(sections), id)
 	return err
 }
 

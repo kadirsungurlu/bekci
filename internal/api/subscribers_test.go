@@ -385,3 +385,59 @@ func TestSubscribersAdmin(t *testing.T) {
 	se.event(notify.KindDown, 1)
 	se.quiet("b@ornek.com", 1)
 }
+
+// ÜRÜN-53: abone yalnız seçtiği gruptaki izleyicinin olayını alır.
+func TestSubscribeSections(t *testing.T) {
+	se := setupSubs(t, 1000)
+	se.enableMail()
+	other := se.seedMonitor("Db-Ic", "tcp://db:5432")
+	var p store.StatusPage
+	se.mustDo("GET", fmt.Sprintf("/api/status-pages/%d", se.pageID), nil, &p, 200)
+	se.mustDo("PUT", fmt.Sprintf("/api/status-pages/%d", se.pageID), map[string]any{"slug": p.Slug, "title": p.Title,
+		"subscriptions": true, "sections": []map[string]any{
+			{"title": "Web", "monitors": []map[string]any{{"id": se.mon.ID, "name": "Web Sitesi"}}},
+			{"title": "Veritabanı", "monitors": []map[string]any{{"id": other.ID, "name": "DB"}}},
+		}}, nil, 200)
+
+	sub := func(email string, secs []string) {
+		se.anon().mustDo("POST", "/api/public/pages/durum/subscribe", map[string]any{"email": email, "lang": "tr", "sections": secs}, nil, 202)
+		tok := se.confirmToken(se.waitMails(email, 1)[0])
+		se.anon().mustDo("POST", "/api/public/subscriptions/confirm", map[string]string{"token": tok}, nil, 200)
+	}
+	sub("web@ornek.com", []string{" Web ", "Yok", "Web"}) // kırpılır, bilinmeyen + yinelenen atılır
+	sub("tum@ornek.com", nil)
+	sub("iki@ornek.com", []string{"Web", "Veritabanı"}) // hepsi = tüm sayfa
+
+	var list struct {
+		Items []subscriberView `json:"items"`
+	}
+	se.mustDo("GET", fmt.Sprintf("/api/status-pages/%d/subscribers", se.pageID), nil, &list, 200)
+	for _, it := range list.Items {
+		want := 0
+		if it.Email == "web@ornek.com" {
+			want = 1
+		}
+		if len(it.Sections) != want {
+			t.Fatalf("%s grupları: %v", it.Email, it.Sections)
+		}
+	}
+
+	// Veritabanı grubundaki olay: web@ almaz, diğerleri alır.
+	se.s.notifier.Notify(notify.Event{Kind: notify.KindDown, MonitorID: other.ID, MonitorName: "Db-Ic", Time: se.s.now(), IncidentID: 50})
+	se.waitMails("tum@ornek.com", 2)
+	se.waitMails("iki@ornek.com", 2)
+	se.quiet("web@ornek.com", 1)
+	// Web grubundaki olay herkese.
+	se.event(notify.KindDown, 51)
+	se.waitMails("web@ornek.com", 2)
+	se.waitMails("tum@ornek.com", 3)
+
+	// Grup adı değişirse seçim boşa düşer: abone tüm sayfayı alır.
+	se.mustDo("PUT", fmt.Sprintf("/api/status-pages/%d", se.pageID), map[string]any{"slug": p.Slug, "title": p.Title,
+		"subscriptions": true, "sections": []map[string]any{
+			{"title": "Site", "monitors": []map[string]any{{"id": se.mon.ID, "name": "Web Sitesi"}}},
+			{"title": "Veritabanı", "monitors": []map[string]any{{"id": other.ID, "name": "DB"}}},
+		}}, nil, 200)
+	se.s.notifier.Notify(notify.Event{Kind: notify.KindDown, MonitorID: other.ID, MonitorName: "Db-Ic", Time: se.s.now(), IncidentID: 52})
+	se.waitMails("web@ornek.com", 3)
+}

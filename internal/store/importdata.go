@@ -307,10 +307,10 @@ func (s *Store) Import(ctx context.Context, d *ImportData) (ImportResult, error)
 			for _, sb := range ip.Subscribers {
 				if _, err := tx.ExecContext(ctx, `
 					INSERT INTO page_subscribers (page_id, email, lang, base_url, confirmed_at, created_at, confirm_hash,
-						confirm_expires, confirm_sent_at, unsub_key, orig_id)
-					VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+						confirm_expires, confirm_sent_at, unsub_key, orig_id, sections)
+					VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 					id, sb.Email, sb.Lang, sb.BaseURL, sb.ConfirmedAt, sb.CreatedAt, sb.ConfirmHash,
-					sb.ConfirmExpires, sb.ConfirmSentAt, sb.UnsubKey, sb.ID); err != nil {
+					sb.ConfirmExpires, sb.ConfirmSentAt, sb.UnsubKey, sb.ID, encodeSubSections(sb.Sections)); err != nil {
 					return err
 				}
 			}
