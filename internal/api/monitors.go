@@ -30,6 +30,8 @@ var monitorSecrets = map[string][]string{
 	"snmp":      {"community", "auth_password", "priv_password"},
 	"sftp":      {"password", "private_key", "passphrase"},
 	"ftp":       {"password"},
+	"imap":      {"password"},
+	"pop3":      {"password"},
 	"rabbitmq":  {"password"},
 	"kafka":     {"password"},
 	"snds":      {"key"},
@@ -77,6 +79,8 @@ var monitorSecretBound = map[string][]string{
 	"websocket": {"send", "keyword", "ignore_tls"},
 	"sftp":      {"username", "host_key"},
 	"ftp":       {"username", "security", "ignore_tls"},
+	"imap":      {"username", "security", "ignore_tls"},
+	"pop3":      {"username", "security", "ignore_tls"},
 	"rabbitmq":  {"username", "vhost", "queue", "ignore_tls"},
 	"kafka":     {"brokers", "username", "sasl", "tls", "ignore_tls"},
 }

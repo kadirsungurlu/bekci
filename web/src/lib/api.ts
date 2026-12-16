@@ -24,6 +24,8 @@ export type MonitorType =
   | "sip"
   | "sftp"
   | "ftp"
+  | "imap"
+  | "pop3"
   | "rabbitmq"
   | "http_steps"
   | "kafka"

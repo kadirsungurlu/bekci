@@ -42,6 +42,16 @@ export default {
       desc: 'FTP sunucusuna girişe ve isteğe bağlı bir yolun varlığına bakar',
       about: 'FTP sunucusuna bağlanır, isteğe bağlı TLS (açık AUTH TLS ya da örtük) ile giriş yapar. Yol verilirse yalnız denetim kanalında (MLST, SIZE, CWD) varlığına bakar; veri bağlantısı açılmaz. Kullanıcı adı boşsa anonim giriş denenir.',
     },
+    imap: {
+      label: 'IMAP',
+      desc: 'Posta kutusu sunucusunun IMAP yanıtına ve isteğe bağlı girişe bakar',
+      about: 'IMAP sunucusuna bağlanır, karşılamayı ve yetenek listesini (CAPABILITY) okur; TLS ya da STARTTLS ile şifreli bağlanabilir. Kullanıcı adı verilirse LOGIN ile giriş dener; posta okunmaz, kutu seçilmez. Bağlantı, TLS ya da giriş başarısızsa çalışmıyor sayılır.',
+    },
+    pop3: {
+      label: 'POP3',
+      desc: 'Posta kutusu sunucusunun POP3 yanıtına ve isteğe bağlı girişe bakar',
+      about: 'POP3 sunucusuna bağlanır, karşılamayı ve yetenek listesini (CAPA) okur; TLS ya da STLS ile şifreli bağlanabilir. Kullanıcı adı verilirse USER/PASS ile giriş dener; posta indirilmez. Bağlantı, TLS ya da giriş başarısızsa çalışmıyor sayılır.',
+    },
     ntp: {
       label: 'NTP saat sunucusu',
       desc: 'NTP sunucusunun yanıt verdiğine ve saatinin doğru olduğuna bakar',
@@ -207,6 +217,11 @@ export default {
       secNone: 'Yok (düz FTP)',
       secExplicit: 'Açık TLS (AUTH TLS)',
       secImplicit: 'Örtük TLS (FTPS)',
+    },
+    mail: {
+      imapPortHelp: 'TLS için 993; düz ya da STARTTLS için 143.',
+      pop3PortHelp: 'TLS için 995; düz ya da STLS için 110.',
+      userHelp: 'Boşsa yalnız sunucunun yanıtına bakılır, giriş denenmez.',
     },
     ntp: {
       host: 'NTP sunucusu',

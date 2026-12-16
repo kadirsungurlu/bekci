@@ -18,33 +18,38 @@
 // yaymayın ({ ...alan }) — yayma getter'ı o anki dilde dondurur. Teknik adlar
 // (HTTP(S), Ping, PostgreSQL, OID …) düz metin olarak kalır.
 
-import type { MonitorType } from './api';
-import type { Field, FieldKind } from './notifyTypes';
-import type { IconName } from '../components/Icon.svelte';
-import { t, type TKey } from './i18n';
+import type { MonitorType } from "./api";
+import type { Field, FieldKind } from "./notifyTypes";
+import type { IconName } from "../components/Icon.svelte";
+import { t, type TKey } from "./i18n";
 
-export type TypeCategory = 'web' | 'network' | 'database' | 'system';
+export type TypeCategory = "web" | "network" | "database" | "system";
 
 export const CATEGORY_LABELS: Record<TypeCategory, string> = {
   get web() {
-    return t('monitorTypes.categories.web');
+    return t("monitorTypes.categories.web");
   },
   get network() {
-    return t('monitorTypes.categories.network');
+    return t("monitorTypes.categories.network");
   },
   get database() {
-    return t('monitorTypes.categories.database');
+    return t("monitorTypes.categories.database");
   },
   get system() {
-    return t('monitorTypes.categories.system');
+    return t("monitorTypes.categories.system");
   },
 };
 
-export const CATEGORY_ORDER: TypeCategory[] = ['web', 'network', 'database', 'system'];
+export const CATEGORY_ORDER: TypeCategory[] = [
+  "web",
+  "network",
+  "database",
+  "system",
+];
 
 /** Monitör ayar alanı: bildirim alanlarına ek olarak PEM, koşul ve bölüm bilgisi. */
-export interface CfgField extends Omit<Field, 'kind'> {
-  kind: FieldKind | 'pem';
+export interface CfgField extends Omit<Field, "kind"> {
+  kind: FieldKind | "pem";
   /** PEM alanı sunucuda gizli tutuluyor (maskeli döner). */
   secret?: boolean;
   /** "Gelişmiş ayarlar" bölümünde gösterilir. */
@@ -98,12 +103,14 @@ const opt = (v: string, key: TKey) => ({
   },
 });
 
-const host = (ph: () => string = () => t('monitorTypes.ph.dbHost')): CfgField => ({
-  key: 'host',
+const host = (
+  ph: () => string = () => t("monitorTypes.ph.dbHost"),
+): CfgField => ({
+  key: "host",
   get label() {
-    return t('monitorTypes.f.host');
+    return t("monitorTypes.f.host");
   },
-  kind: 'text',
+  kind: "text",
   get placeholder() {
     return ph();
   },
@@ -112,18 +119,21 @@ const host = (ph: () => string = () => t('monitorTypes.ph.dbHost')): CfgField =>
 });
 
 /** Port alanı; help sözlük anahtarıdır. */
-const port = (def: number, o: { required?: boolean; help?: TKey; advanced?: boolean } = {}): CfgField => ({
-  key: 'port',
+const port = (
+  def: number,
+  o: { required?: boolean; help?: TKey; advanced?: boolean } = {},
+): CfgField => ({
+  key: "port",
   get label() {
-    return t('monitorTypes.f.port');
+    return t("monitorTypes.f.port");
   },
-  kind: 'number',
+  kind: "number",
   def,
   min: 1,
   max: 65535,
   pattern: PORT_RE,
   get patternMsg() {
-    return t('monitorTypes.f.portRange');
+    return t("monitorTypes.f.portRange");
   },
   required: o.required,
   advanced: o.advanced,
@@ -132,14 +142,16 @@ const port = (def: number, o: { required?: boolean; help?: TKey; advanced?: bool
   },
 });
 
-const ignoreTls = (o: { help?: TKey; showIf?: CfgField['showIf'] } = {}): CfgField => ({
-  key: 'ignore_tls',
+const ignoreTls = (
+  o: { help?: TKey; showIf?: CfgField["showIf"] } = {},
+): CfgField => ({
+  key: "ignore_tls",
   get label() {
-    return t('monitorTypes.f.ignoreTls');
+    return t("monitorTypes.f.ignoreTls");
   },
-  kind: 'bool',
+  kind: "bool",
   get help() {
-    return t(o.help ?? 'monitorTypes.f.ignoreTlsHelp');
+    return t(o.help ?? "monitorTypes.f.ignoreTlsHelp");
   },
   advanced: true,
   showIf: o.showIf,
@@ -148,17 +160,17 @@ const ignoreTls = (o: { help?: TKey; showIf?: CfgField['showIf'] } = {}): CfgFie
 interface CredOpts {
   optional?: boolean;
   required?: boolean;
-  showIf?: CfgField['showIf'];
+  showIf?: CfgField["showIf"];
   placeholder?: TKey;
   section?: TKey;
 }
 
 const username = (o: CredOpts = {}): CfgField => ({
-  key: 'username',
+  key: "username",
   get label() {
-    return t('common.username');
+    return t("common.username");
   },
-  kind: 'text',
+  kind: "text",
   optional: o.optional,
   required: o.required,
   showIf: o.showIf,
@@ -171,11 +183,11 @@ const username = (o: CredOpts = {}): CfgField => ({
 });
 
 const password = (o: CredOpts = {}): CfgField => ({
-  key: 'password',
+  key: "password",
   get label() {
-    return t('common.password');
+    return t("common.password");
   },
-  kind: 'secret',
+  kind: "secret",
   optional: o.optional,
 });
 
@@ -184,38 +196,38 @@ function sqlFields(def: number, tls: CfgField): CfgField[] {
   return [
     host(),
     port(def),
-    username({ placeholder: 'monitorTypes.ph.dbUser' }),
+    username({ placeholder: "monitorTypes.ph.dbUser" }),
     password(),
     {
-      key: 'database',
+      key: "database",
       get label() {
-        return t('monitorTypes.f.database');
+        return t("monitorTypes.f.database");
       },
-      kind: 'text',
+      kind: "text",
       optional: true,
       wide: true,
     },
     {
-      key: 'query',
+      key: "query",
       get label() {
-        return t('monitorTypes.f.query');
+        return t("monitorTypes.f.query");
       },
-      kind: 'text',
-      def: 'SELECT 1',
+      kind: "text",
+      def: "SELECT 1",
       mono: true,
       wide: true,
       advanced: true,
     },
     {
-      key: 'expected',
+      key: "expected",
       get label() {
-        return t('monitorTypes.f.expectedResult');
+        return t("monitorTypes.f.expectedResult");
       },
-      kind: 'text',
+      kind: "text",
       optional: true,
       advanced: true,
       get help() {
-        return t('monitorTypes.f.expectedResultHelp');
+        return t("monitorTypes.f.expectedResultHelp");
       },
     },
     tls,
@@ -224,650 +236,744 @@ function sqlFields(def: number, tls: CfgField): CfgField[] {
 
 /** Karşılaştırma işleçleri (MQTT JSON, SNMP, HTTP JSON). */
 const cmpOps = () => [
-  opt('==', 'monitorTypes.ops.eq'),
-  opt('!=', 'monitorTypes.ops.ne'),
-  opt('contains', 'monitorTypes.ops.contains'),
-  opt('>', 'monitorTypes.ops.gt'),
-  opt('>=', 'monitorTypes.ops.ge'),
-  opt('<', 'monitorTypes.ops.lt'),
-  opt('<=', 'monitorTypes.ops.le'),
+  opt("==", "monitorTypes.ops.eq"),
+  opt("!=", "monitorTypes.ops.ne"),
+  opt("contains", "monitorTypes.ops.contains"),
+  opt(">", "monitorTypes.ops.gt"),
+  opt(">=", "monitorTypes.ops.ge"),
+  opt("<", "monitorTypes.ops.lt"),
+  opt("<=", "monitorTypes.ops.le"),
 ];
 
 /** HTTP JSON kontrolünün koşulları (formdaki seçici). */
-export const JSON_OPS: { v: string; l: string }[] = [...cmpOps(), opt('exists', 'monitorTypes.ops.exists')];
+export const JSON_OPS: { v: string; l: string }[] = [
+  ...cmpOps(),
+  opt("exists", "monitorTypes.ops.exists"),
+];
 
 const hasTopic = (v: Record<string, string>) => !!v.topic?.trim();
-const isV3 = (v: Record<string, string>) => v.version === 'v3';
+const isV3 = (v: Record<string, string>) => v.version === "v3";
 
 // Kayıt defteri ---------------------------------------------------------------------------
 
 export const MONITOR_TYPES: MonitorTypeDef[] = [
   // Web
   {
-    key: 'http',
-    label: 'HTTP(S)',
-    badge: 'HTTP',
+    key: "http",
+    label: "HTTP(S)",
+    badge: "HTTP",
     get desc() {
-      return t('monitorTypes.types.http.desc');
+      return t("monitorTypes.types.http.desc");
     },
-    icon: 'globe',
-    category: 'web',
-    keywords: 'web site api url https keyword json',
+    icon: "globe",
+    category: "web",
+    keywords: "web site api url https keyword json",
   },
   {
-    key: 'http_steps',
+    key: "http_steps",
     get label() {
-      return t('monitorTypes.types.http_steps.label');
+      return t("monitorTypes.types.http_steps.label");
     },
-    badge: 'HTTP+',
+    badge: "HTTP+",
     get desc() {
-      return t('monitorTypes.types.http_steps.desc');
+      return t("monitorTypes.types.http_steps.desc");
     },
-    icon: 'list',
-    category: 'web',
-    keywords: 'api akış flow login giriş token adım step multi transaction senaryo scenario',
+    icon: "list",
+    category: "web",
+    keywords:
+      "api akış flow login giriş token adım step multi transaction senaryo scenario",
     timeout: true,
     remote: true,
   },
 
   // Ağ ve protokoller
   {
-    key: 'tcp',
-    label: 'TCP Port',
-    badge: 'TCP',
+    key: "tcp",
+    label: "TCP Port",
+    badge: "TCP",
     get desc() {
-      return t('monitorTypes.types.tcp.desc');
+      return t("monitorTypes.types.tcp.desc");
     },
-    icon: 'plug',
-    category: 'network',
+    icon: "plug",
+    category: "network",
   },
   {
-    key: 'udp',
+    key: "udp",
     get label() {
-      return t('monitorTypes.types.udp.label');
+      return t("monitorTypes.types.udp.label");
     },
-    badge: 'UDP',
+    badge: "UDP",
     get desc() {
-      return t('monitorTypes.types.udp.desc');
+      return t("monitorTypes.types.udp.desc");
     },
     get about() {
-      return t('monitorTypes.types.udp.about');
+      return t("monitorTypes.types.udp.about");
     },
-    icon: 'plug',
-    category: 'network',
-    keywords: 'udp port datagram syslog dns radius',
+    icon: "plug",
+    category: "network",
+    keywords: "udp port datagram syslog dns radius",
     fields: [
-      host(() => t('monitorTypes.ph.udpHost')),
+      host(() => t("monitorTypes.ph.udpHost")),
       port(53, { required: true }),
       {
-        key: 'send',
+        key: "send",
         get label() {
-          return t('monitorTypes.f.udp.send');
+          return t("monitorTypes.f.udp.send");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         mono: true,
         get help() {
-          return t('monitorTypes.f.udp.sendHelp');
+          return t("monitorTypes.f.udp.sendHelp");
         },
       },
       {
-        key: 'send_hex',
+        key: "send_hex",
         get label() {
-          return t('monitorTypes.f.udp.sendHex');
+          return t("monitorTypes.f.udp.sendHex");
         },
-        kind: 'bool',
+        kind: "bool",
         advanced: true,
         get help() {
-          return t('monitorTypes.f.udp.sendHexHelp');
+          return t("monitorTypes.f.udp.sendHexHelp");
         },
       },
       {
-        key: 'expect',
+        key: "expect",
         get label() {
-          return t('monitorTypes.f.udp.expect');
+          return t("monitorTypes.f.udp.expect");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         get help() {
-          return t('monitorTypes.f.udp.expectHelp');
+          return t("monitorTypes.f.udp.expectHelp");
         },
       },
       {
-        key: 'expect_reply',
+        key: "expect_reply",
         get label() {
-          return t('monitorTypes.f.udp.expectReply');
+          return t("monitorTypes.f.udp.expectReply");
         },
-        kind: 'bool',
-        def: 'true',
+        kind: "bool",
+        def: "true",
         advanced: true,
         showIf: (v) => !v.expect?.trim(),
         get help() {
-          return t('monitorTypes.f.udp.expectReplyHelp');
+          return t("monitorTypes.f.udp.expectReplyHelp");
         },
       },
     ],
   },
   {
-    key: 'ping',
-    label: 'Ping',
-    badge: 'PING',
+    key: "ping",
+    label: "Ping",
+    badge: "PING",
     get desc() {
-      return t('monitorTypes.types.ping.desc');
+      return t("monitorTypes.types.ping.desc");
     },
-    icon: 'radio',
-    category: 'network',
-    keywords: 'icmp',
+    icon: "radio",
+    category: "network",
+    keywords: "icmp",
   },
   {
-    key: 'dns',
-    label: 'DNS',
-    badge: 'DNS',
+    key: "dns",
+    label: "DNS",
+    badge: "DNS",
     get desc() {
-      return t('monitorTypes.types.dns.desc');
+      return t("monitorTypes.types.dns.desc");
     },
-    icon: 'server',
-    category: 'network',
+    icon: "server",
+    category: "network",
   },
   {
-    key: 'tlscert',
+    key: "tlscert",
     get label() {
-      return t('monitorTypes.types.tlscert.label');
+      return t("monitorTypes.types.tlscert.label");
     },
-    badge: 'TLS',
+    badge: "TLS",
     get desc() {
-      return t('monitorTypes.types.tlscert.desc');
+      return t("monitorTypes.types.tlscert.desc");
     },
     get about() {
-      return t('monitorTypes.types.tlscert.about');
+      return t("monitorTypes.types.tlscert.about");
     },
-    icon: 'certificate',
-    category: 'network',
-    keywords: 'ssl sertifika certificate imap ldaps',
+    icon: "certificate",
+    category: "network",
+    keywords: "ssl sertifika certificate imap ldaps",
     fields: [
-      host(() => t('monitorTypes.ph.mailHost')),
-      port(443, { required: true, help: 'monitorTypes.f.tlscert.portHelp' }),
+      host(() => t("monitorTypes.ph.mailHost")),
+      port(443, { required: true, help: "monitorTypes.f.tlscert.portHelp" }),
       {
-        key: 'server_name',
+        key: "server_name",
         get label() {
-          return t('monitorTypes.f.tlscert.sni');
+          return t("monitorTypes.f.tlscert.sni");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         advanced: true,
         get help() {
-          return t('monitorTypes.f.tlscert.sniHelp');
+          return t("monitorTypes.f.tlscert.sniHelp");
         },
       },
-      ignoreTls({ help: 'monitorTypes.f.tlscert.ignoreHelp' }),
+      ignoreTls({ help: "monitorTypes.f.tlscert.ignoreHelp" }),
       {
-        key: 'min_tls',
+        key: "min_tls",
         get label() {
-          return t('monitorTypes.f.tlscert.minTls');
+          return t("monitorTypes.f.tlscert.minTls");
         },
-        kind: 'select',
-        def: '',
+        kind: "select",
+        def: "",
         advanced: true,
-        options: [opt('', 'monitorTypes.f.tlscert.minTlsAny'), { v: '1.2', l: 'TLS 1.2' }, { v: '1.3', l: 'TLS 1.3' }],
+        options: [
+          opt("", "monitorTypes.f.tlscert.minTlsAny"),
+          { v: "1.2", l: "TLS 1.2" },
+          { v: "1.3", l: "TLS 1.3" },
+        ],
         get help() {
-          return t('monitorTypes.f.tlscert.minTlsHelp');
+          return t("monitorTypes.f.tlscert.minTlsHelp");
         },
       },
       {
-        key: 'ocsp',
+        key: "ocsp",
         get label() {
-          return t('monitorTypes.f.tlscert.ocsp');
+          return t("monitorTypes.f.tlscert.ocsp");
         },
-        kind: 'bool',
+        kind: "bool",
         advanced: true,
         get help() {
-          return t('monitorTypes.f.tlscert.ocspHelp');
+          return t("monitorTypes.f.tlscert.ocspHelp");
         },
       },
     ],
   },
   {
-    key: 'smtp',
+    key: "smtp",
     get label() {
-      return t('monitorTypes.types.smtp.label');
+      return t("monitorTypes.types.smtp.label");
     },
-    badge: 'SMTP',
+    badge: "SMTP",
     get desc() {
-      return t('monitorTypes.types.smtp.desc');
+      return t("monitorTypes.types.smtp.desc");
     },
     get about() {
-      return t('monitorTypes.types.smtp.about');
+      return t("monitorTypes.types.smtp.about");
     },
-    icon: 'mail',
-    category: 'network',
-    keywords: 'e-posta mail eposta email starttls',
+    icon: "mail",
+    category: "network",
+    keywords: "e-posta mail eposta email starttls",
     fields: [
-      host(() => t('monitorTypes.ph.mailHost')),
-      port(25, { help: 'monitorTypes.f.smtp.portHelp' }),
+      host(() => t("monitorTypes.ph.mailHost")),
+      port(25, { help: "monitorTypes.f.smtp.portHelp" }),
       {
-        key: 'security',
+        key: "security",
         get label() {
-          return t('monitorTypes.f.smtp.security');
+          return t("monitorTypes.f.smtp.security");
         },
-        kind: 'select',
-        def: 'none',
+        kind: "select",
+        def: "none",
         wide: true,
         options: [
-          opt('none', 'monitorTypes.f.smtp.secNone'),
-          { v: 'starttls', l: 'STARTTLS' },
-          opt('tls', 'monitorTypes.f.smtp.secTls'),
+          opt("none", "monitorTypes.f.smtp.secNone"),
+          { v: "starttls", l: "STARTTLS" },
+          opt("tls", "monitorTypes.f.smtp.secTls"),
         ],
       },
-      ignoreTls({ showIf: (v) => v.security !== 'none' }),
+      ignoreTls({ showIf: (v) => v.security !== "none" }),
       {
-        key: 'expected_banner',
+        key: "expected_banner",
         get label() {
-          return t('monitorTypes.f.smtp.banner');
+          return t("monitorTypes.f.smtp.banner");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         advanced: true,
-        placeholder: 'ESMTP',
+        placeholder: "ESMTP",
         get help() {
-          return t('monitorTypes.f.smtp.bannerHelp');
+          return t("monitorTypes.f.smtp.bannerHelp");
         },
       },
     ],
   },
   {
-    key: 'rbl',
+    key: "rbl",
     get label() {
-      return t('monitorTypes.types.rbl.label');
+      return t("monitorTypes.types.rbl.label");
     },
-    badge: 'RBL',
+    badge: "RBL",
     get desc() {
-      return t('monitorTypes.types.rbl.desc');
+      return t("monitorTypes.types.rbl.desc");
     },
     get about() {
-      return t('monitorTypes.types.rbl.about');
+      return t("monitorTypes.types.rbl.about");
     },
-    icon: 'mail',
-    category: 'network',
-    keywords: 'dnsbl blacklist kara liste spamhaus spam',
+    icon: "mail",
+    category: "network",
+    keywords: "dnsbl blacklist kara liste spamhaus spam",
     fields: [
       {
-        key: 'host',
+        key: "host",
         get label() {
-          return t('monitorTypes.f.rbl.host');
+          return t("monitorTypes.f.rbl.host");
         },
-        kind: 'text',
+        kind: "text",
         get placeholder() {
-          return t('monitorTypes.ph.mailHost');
+          return t("monitorTypes.ph.mailHost");
         },
         required: true,
         suggestName: true,
         get help() {
-          return t('monitorTypes.f.rbl.hostHelp');
+          return t("monitorTypes.f.rbl.hostHelp");
         },
       },
       {
-        key: 'lists',
+        key: "lists",
         get label() {
-          return t('monitorTypes.f.rbl.lists');
+          return t("monitorTypes.f.rbl.lists");
         },
-        kind: 'textarea',
+        kind: "textarea",
         optional: true,
         mono: true,
-        placeholder: 'zen.spamhaus.org',
+        placeholder: "zen.spamhaus.org",
         get help() {
-          return t('monitorTypes.f.rbl.listsHelp');
+          return t("monitorTypes.f.rbl.listsHelp");
         },
       },
       {
-        key: 'server',
+        key: "server",
         get label() {
-          return t('monitorTypes.f.rbl.server');
+          return t("monitorTypes.f.rbl.server");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         advanced: true,
         get help() {
-          return t('monitorTypes.f.rbl.serverHelp');
+          return t("monitorTypes.f.rbl.serverHelp");
         },
       },
       port(53, { advanced: true }),
     ],
   },
   {
-    key: 'snds',
+    key: "snds",
     get label() {
-      return t('monitorTypes.types.snds.label');
+      return t("monitorTypes.types.snds.label");
     },
-    badge: 'SNDS',
+    badge: "SNDS",
     get desc() {
-      return t('monitorTypes.types.snds.desc');
+      return t("monitorTypes.types.snds.desc");
     },
     get about() {
-      return t('monitorTypes.types.snds.about');
+      return t("monitorTypes.types.snds.about");
     },
-    icon: 'mail',
-    category: 'network',
-    keywords: 'snds microsoft outlook hotmail itibar reputation spam engel block',
+    icon: "mail",
+    category: "network",
+    keywords:
+      "snds microsoft outlook hotmail itibar reputation spam engel block",
     fields: [
       {
-        key: 'key',
+        key: "key",
         get label() {
-          return t('monitorTypes.f.snds.key');
+          return t("monitorTypes.f.snds.key");
         },
-        kind: 'secret',
+        kind: "secret",
         get help() {
-          return t('monitorTypes.f.snds.keyHelp');
+          return t("monitorTypes.f.snds.keyHelp");
         },
       },
       {
-        key: 'ips',
+        key: "ips",
         get label() {
-          return t('monitorTypes.f.snds.ips');
+          return t("monitorTypes.f.snds.ips");
         },
-        kind: 'textarea',
+        kind: "textarea",
         optional: true,
         mono: true,
-        placeholder: '203.0.113.10',
+        placeholder: "203.0.113.10",
         get help() {
-          return t('monitorTypes.f.snds.ipsHelp');
+          return t("monitorTypes.f.snds.ipsHelp");
         },
       },
       {
-        key: 'yellow_down',
+        key: "yellow_down",
         get label() {
-          return t('monitorTypes.f.snds.yellowDown');
+          return t("monitorTypes.f.snds.yellowDown");
         },
-        kind: 'bool',
+        kind: "bool",
         get help() {
-          return t('monitorTypes.f.snds.yellowDownHelp');
+          return t("monitorTypes.f.snds.yellowDownHelp");
         },
       },
     ],
   },
   {
-    key: 'ntp',
+    key: "ntp",
     get label() {
-      return t('monitorTypes.types.ntp.label');
+      return t("monitorTypes.types.ntp.label");
     },
-    badge: 'NTP',
+    badge: "NTP",
     get desc() {
-      return t('monitorTypes.types.ntp.desc');
+      return t("monitorTypes.types.ntp.desc");
     },
     get about() {
-      return t('monitorTypes.types.ntp.about');
+      return t("monitorTypes.types.ntp.about");
     },
-    icon: 'clock',
-    category: 'network',
-    keywords: 'ntp sntp saat time clock chrony',
+    icon: "clock",
+    category: "network",
+    keywords: "ntp sntp saat time clock chrony",
     fields: [
       {
-        key: 'host',
+        key: "host",
         get label() {
-          return t('monitorTypes.f.ntp.host');
+          return t("monitorTypes.f.ntp.host");
         },
-        kind: 'text',
+        kind: "text",
         get placeholder() {
-          return t('monitorTypes.ph.ntpHost');
+          return t("monitorTypes.ph.ntpHost");
         },
         required: true,
         suggestName: true,
       },
       {
-        key: 'max_offset_ms',
+        key: "max_offset_ms",
         get label() {
-          return t('monitorTypes.f.ntp.maxOffset');
+          return t("monitorTypes.f.ntp.maxOffset");
         },
-        kind: 'number',
+        kind: "number",
         def: 500,
         min: 1,
         max: 3600000,
         pattern: /^\d{1,7}$/,
         get patternMsg() {
-          return t('monitorTypes.f.ntp.maxOffsetMsg');
+          return t("monitorTypes.f.ntp.maxOffsetMsg");
         },
         get help() {
-          return t('monitorTypes.f.ntp.maxOffsetHelp');
+          return t("monitorTypes.f.ntp.maxOffsetHelp");
         },
       },
       {
-        key: 'max_stratum',
+        key: "max_stratum",
         get label() {
-          return t('monitorTypes.f.ntp.maxStratum');
+          return t("monitorTypes.f.ntp.maxStratum");
         },
-        kind: 'number',
+        kind: "number",
         def: 0,
         min: 0,
         max: 15,
         pattern: /^\d{1,2}$/,
         get patternMsg() {
-          return t('monitorTypes.f.ntp.maxStratumMsg');
+          return t("monitorTypes.f.ntp.maxStratumMsg");
         },
         advanced: true,
         get help() {
-          return t('monitorTypes.f.ntp.maxStratumHelp');
+          return t("monitorTypes.f.ntp.maxStratumHelp");
         },
       },
       port(123, { advanced: true }),
     ],
   },
   {
-    key: 'sip',
+    key: "sip",
     get label() {
-      return t('monitorTypes.types.sip.label');
+      return t("monitorTypes.types.sip.label");
     },
-    badge: 'SIP',
+    badge: "SIP",
     get desc() {
-      return t('monitorTypes.types.sip.desc');
+      return t("monitorTypes.types.sip.desc");
     },
     get about() {
-      return t('monitorTypes.types.sip.about');
+      return t("monitorTypes.types.sip.about");
     },
-    icon: 'radio',
-    category: 'network',
-    keywords: 'sip voip santral pbx asterisk freeswitch options telefon phone',
+    icon: "radio",
+    category: "network",
+    keywords: "sip voip santral pbx asterisk freeswitch options telefon phone",
     fields: [
       {
-        key: 'host',
+        key: "host",
         get label() {
-          return t('monitorTypes.f.sip.host');
+          return t("monitorTypes.f.sip.host");
         },
-        kind: 'text',
+        kind: "text",
         get placeholder() {
-          return t('monitorTypes.ph.sipHost');
+          return t("monitorTypes.ph.sipHost");
         },
         required: true,
         suggestName: true,
       },
       {
-        key: 'transport',
+        key: "transport",
         get label() {
-          return t('monitorTypes.f.sip.transport');
+          return t("monitorTypes.f.sip.transport");
         },
-        kind: 'select',
-        def: 'udp',
+        kind: "select",
+        def: "udp",
         options: [
-          { v: 'udp', l: 'UDP' },
-          { v: 'tcp', l: 'TCP' },
-          { v: 'tls', l: 'TLS' },
+          { v: "udp", l: "UDP" },
+          { v: "tcp", l: "TCP" },
+          { v: "tls", l: "TLS" },
         ],
       },
       {
-        key: 'only_2xx',
+        key: "only_2xx",
         get label() {
-          return t('monitorTypes.f.sip.only2xx');
+          return t("monitorTypes.f.sip.only2xx");
         },
-        kind: 'bool',
+        kind: "bool",
         get help() {
-          return t('monitorTypes.f.sip.only2xxHelp');
+          return t("monitorTypes.f.sip.only2xxHelp");
         },
       },
-      ignoreTls({ showIf: (v) => v.transport === 'tls' }),
+      ignoreTls({ showIf: (v) => v.transport === "tls" }),
       {
-        key: 'port',
+        key: "port",
         get label() {
-          return t('monitorTypes.f.port');
+          return t("monitorTypes.f.port");
         },
-        kind: 'number',
+        kind: "number",
         min: 1,
         max: 65535,
         pattern: PORT_RE,
         optional: true,
         get patternMsg() {
-          return t('monitorTypes.f.portRange');
+          return t("monitorTypes.f.portRange");
         },
         advanced: true,
         get placeholder() {
-          return '5060';
+          return "5060";
         },
         get help() {
-          return t('monitorTypes.f.sip.portHelp');
+          return t("monitorTypes.f.sip.portHelp");
         },
       },
     ],
   },
   {
-    key: 'sftp',
+    key: "sftp",
     get label() {
-      return t('monitorTypes.types.sftp.label');
+      return t("monitorTypes.types.sftp.label");
     },
-    badge: 'SFTP',
+    badge: "SFTP",
     get desc() {
-      return t('monitorTypes.types.sftp.desc');
+      return t("monitorTypes.types.sftp.desc");
     },
     get about() {
-      return t('monitorTypes.types.sftp.about');
+      return t("monitorTypes.types.sftp.about");
     },
-    icon: 'terminal',
-    category: 'network',
-    keywords: 'sftp ssh dosya file yedek backup',
+    icon: "terminal",
+    category: "network",
+    keywords: "sftp ssh dosya file yedek backup",
     fields: [
-      host(() => t('monitorTypes.ph.fileHost')),
+      host(() => t("monitorTypes.ph.fileHost")),
       port(22),
       username({ required: true }),
       password({ optional: true }),
       {
-        key: 'path',
+        key: "path",
         get label() {
-          return t('monitorTypes.f.file.path');
+          return t("monitorTypes.f.file.path");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         mono: true,
-        placeholder: '/var/yedek/gunluk.tgz',
+        placeholder: "/var/yedek/gunluk.tgz",
         get help() {
-          return t('monitorTypes.f.file.pathHelp');
+          return t("monitorTypes.f.file.pathHelp");
         },
       },
       {
-        key: 'private_key',
+        key: "private_key",
         get label() {
-          return t('monitorTypes.f.sftp.key');
+          return t("monitorTypes.f.sftp.key");
         },
-        kind: 'pem',
+        kind: "pem",
         secret: true,
         advanced: true,
-        placeholder: '-----BEGIN OPENSSH PRIVATE KEY-----',
+        placeholder: "-----BEGIN OPENSSH PRIVATE KEY-----",
         get help() {
-          return t('monitorTypes.f.sftp.keyHelp');
+          return t("monitorTypes.f.sftp.keyHelp");
         },
       },
       {
-        key: 'passphrase',
+        key: "passphrase",
         get label() {
-          return t('monitorTypes.f.sftp.passphrase');
+          return t("monitorTypes.f.sftp.passphrase");
         },
-        kind: 'secret',
+        kind: "secret",
         optional: true,
         advanced: true,
       },
       {
-        key: 'host_key',
+        key: "host_key",
         get label() {
-          return t('monitorTypes.f.sftp.hostKey');
+          return t("monitorTypes.f.sftp.hostKey");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         advanced: true,
         mono: true,
-        placeholder: 'SHA256:...',
+        placeholder: "SHA256:...",
         get help() {
-          return t('monitorTypes.f.sftp.hostKeyHelp');
+          return t("monitorTypes.f.sftp.hostKeyHelp");
         },
       },
     ],
   },
   {
-    key: 'ftp',
+    key: "ftp",
     get label() {
-      return t('monitorTypes.types.ftp.label');
+      return t("monitorTypes.types.ftp.label");
     },
-    badge: 'FTP',
+    badge: "FTP",
     get desc() {
-      return t('monitorTypes.types.ftp.desc');
+      return t("monitorTypes.types.ftp.desc");
     },
     get about() {
-      return t('monitorTypes.types.ftp.about');
+      return t("monitorTypes.types.ftp.about");
     },
-    icon: 'archive',
-    category: 'network',
-    keywords: 'ftp ftps dosya file yedek backup tls',
+    icon: "archive",
+    category: "network",
+    keywords: "ftp ftps dosya file yedek backup tls",
     fields: [
-      host(() => t('monitorTypes.ph.fileHost')),
-      port(21, { help: 'monitorTypes.f.ftp.portHelp' }),
+      host(() => t("monitorTypes.ph.fileHost")),
+      port(21, { help: "monitorTypes.f.ftp.portHelp" }),
       {
-        key: 'security',
+        key: "security",
         get label() {
-          return t('monitorTypes.f.ftp.security');
+          return t("monitorTypes.f.ftp.security");
         },
-        kind: 'select',
-        def: 'none',
+        kind: "select",
+        def: "none",
         wide: true,
         options: [
-          opt('none', 'monitorTypes.f.ftp.secNone'),
-          opt('explicit', 'monitorTypes.f.ftp.secExplicit'),
-          opt('implicit', 'monitorTypes.f.ftp.secImplicit'),
+          opt("none", "monitorTypes.f.ftp.secNone"),
+          opt("explicit", "monitorTypes.f.ftp.secExplicit"),
+          opt("implicit", "monitorTypes.f.ftp.secImplicit"),
         ],
       },
-      ignoreTls({ showIf: (v) => v.security !== 'none' }),
-      username({ optional: true, placeholder: 'monitorTypes.ph.anonymous' }),
+      ignoreTls({ showIf: (v) => v.security !== "none" }),
+      username({ optional: true, placeholder: "monitorTypes.ph.anonymous" }),
       password({ optional: true }),
       {
-        key: 'path',
+        key: "path",
         get label() {
-          return t('monitorTypes.f.file.path');
+          return t("monitorTypes.f.file.path");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         mono: true,
-        placeholder: '/yedek',
+        placeholder: "/yedek",
         get help() {
-          return t('monitorTypes.f.file.pathHelp');
+          return t("monitorTypes.f.file.pathHelp");
         },
       },
     ],
   },
   {
-    key: 'websocket',
-    label: 'WebSocket',
-    badge: 'WS',
+    key: "imap",
+    get label() {
+      return t("monitorTypes.types.imap.label");
+    },
+    badge: "IMAP",
     get desc() {
-      return t('monitorTypes.types.websocket.desc');
+      return t("monitorTypes.types.imap.desc");
     },
     get about() {
-      return t('monitorTypes.types.websocket.about');
+      return t("monitorTypes.types.imap.about");
     },
-    icon: 'arrows-lr',
-    category: 'network',
-    keywords: 'ws wss socket',
+    icon: "mail",
+    category: "network",
+    keywords:
+      "e-posta mail eposta email posta kutusu mailbox imap tls starttls",
+    fields: [
+      host(() => t("monitorTypes.ph.mailHost")),
+      port(993, { help: "monitorTypes.f.mail.imapPortHelp" }),
+      {
+        key: "security",
+        get label() {
+          return t("monitorTypes.f.smtp.security");
+        },
+        kind: "select",
+        def: "tls",
+        wide: true,
+        options: [
+          opt("tls", "monitorTypes.f.smtp.secTls"),
+          { v: "starttls", l: "STARTTLS" },
+          opt("none", "monitorTypes.f.smtp.secNone"),
+        ],
+      },
+      ignoreTls({ showIf: (v) => v.security !== "none" }),
+      {
+        ...username({ optional: true }),
+        get help() {
+          return t("monitorTypes.f.mail.userHelp");
+        },
+      },
+      password({ optional: true }),
+    ],
+  },
+  {
+    key: "pop3",
+    get label() {
+      return t("monitorTypes.types.pop3.label");
+    },
+    badge: "POP3",
+    get desc() {
+      return t("monitorTypes.types.pop3.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.pop3.about");
+    },
+    icon: "mail",
+    category: "network",
+    keywords: "e-posta mail eposta email posta kutusu mailbox pop3 tls stls",
+    fields: [
+      host(() => t("monitorTypes.ph.mailHost")),
+      port(995, { help: "monitorTypes.f.mail.pop3PortHelp" }),
+      {
+        key: "security",
+        get label() {
+          return t("monitorTypes.f.smtp.security");
+        },
+        kind: "select",
+        def: "tls",
+        wide: true,
+        options: [
+          opt("tls", "monitorTypes.f.smtp.secTls"),
+          { v: "starttls", l: "STLS" },
+          opt("none", "monitorTypes.f.smtp.secNone"),
+        ],
+      },
+      ignoreTls({ showIf: (v) => v.security !== "none" }),
+      {
+        ...username({ optional: true }),
+        get help() {
+          return t("monitorTypes.f.mail.userHelp");
+        },
+      },
+      password({ optional: true }),
+    ],
+  },
+  {
+    key: "websocket",
+    label: "WebSocket",
+    badge: "WS",
+    get desc() {
+      return t("monitorTypes.types.websocket.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.websocket.about");
+    },
+    icon: "arrows-lr",
+    category: "network",
+    keywords: "ws wss socket",
     fields: [
       {
-        key: 'url',
+        key: "url",
         get label() {
-          return t('monitorTypes.f.ws.url');
+          return t("monitorTypes.f.ws.url");
         },
-        kind: 'text',
+        kind: "text",
         get placeholder() {
-          return t('monitorTypes.ph.wsUrl');
+          return t("monitorTypes.ph.wsUrl");
         },
         required: true,
         wide: true,
@@ -875,318 +981,318 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         suggestName: true,
         pattern: /^wss?:\/\/\S+$/i,
         get patternMsg() {
-          return t('monitorTypes.f.ws.urlMsg');
+          return t("monitorTypes.f.ws.urlMsg");
         },
       },
       {
-        key: 'send',
+        key: "send",
         get label() {
-          return t('monitorTypes.f.ws.send');
+          return t("monitorTypes.f.ws.send");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         wide: true,
         mono: true,
         placeholder: '{"type":"ping"}',
         advanced: true,
         get section() {
-          return t('monitorTypes.f.ws.message');
+          return t("monitorTypes.f.ws.message");
         },
       },
       {
-        key: 'keyword',
+        key: "keyword",
         get label() {
-          return t('monitorTypes.f.expectedKeyword');
+          return t("monitorTypes.f.expectedKeyword");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         wide: true,
         advanced: true,
         get help() {
-          return t('monitorTypes.f.ws.keywordHelp');
+          return t("monitorTypes.f.ws.keywordHelp");
         },
       },
       {
-        key: 'headers',
+        key: "headers",
         get label() {
-          return t('monitorTypes.f.headers');
+          return t("monitorTypes.f.headers");
         },
-        kind: 'textarea',
+        kind: "textarea",
         secret: true,
         optional: true,
-        placeholder: 'Authorization: Bearer abc123',
+        placeholder: "Authorization: Bearer abc123",
         advanced: true,
         get help() {
-          return t('monitorTypes.f.headerPerLine');
+          return t("monitorTypes.f.headerPerLine");
         },
       },
       ignoreTls(),
     ],
   },
   {
-    key: 'grpc',
+    key: "grpc",
     get label() {
-      return t('monitorTypes.types.grpc.label');
+      return t("monitorTypes.types.grpc.label");
     },
-    badge: 'GRPC',
+    badge: "GRPC",
     get desc() {
-      return t('monitorTypes.types.grpc.desc');
+      return t("monitorTypes.types.grpc.desc");
     },
     get about() {
-      return t('monitorTypes.types.grpc.about');
+      return t("monitorTypes.types.grpc.about");
     },
-    icon: 'cpu',
-    category: 'network',
-    keywords: 'grpc health protobuf',
+    icon: "cpu",
+    category: "network",
+    keywords: "grpc health protobuf",
     fields: [
       {
-        key: 'target',
+        key: "target",
         get label() {
-          return t('monitorTypes.f.host');
+          return t("monitorTypes.f.host");
         },
-        kind: 'text',
+        kind: "text",
         get placeholder() {
-          return t('monitorTypes.ph.grpcTarget');
+          return t("monitorTypes.ph.grpcTarget");
         },
         required: true,
         mono: true,
         suggestName: true,
         pattern: /^\S+:\d{1,5}$/,
         get patternMsg() {
-          return t('monitorTypes.f.grpc.targetMsg');
+          return t("monitorTypes.f.grpc.targetMsg");
         },
       },
       {
-        key: 'service',
+        key: "service",
         get label() {
-          return t('monitorTypes.f.grpc.service');
+          return t("monitorTypes.f.grpc.service");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         mono: true,
         get help() {
-          return t('monitorTypes.f.grpc.serviceHelp');
+          return t("monitorTypes.f.grpc.serviceHelp");
         },
       },
       {
-        key: 'tls',
+        key: "tls",
         get label() {
-          return t('monitorTypes.f.useTls');
+          return t("monitorTypes.f.useTls");
         },
-        kind: 'bool',
+        kind: "bool",
       },
-      ignoreTls({ showIf: (v) => v.tls === 'true' }),
+      ignoreTls({ showIf: (v) => v.tls === "true" }),
       {
-        key: 'metadata',
+        key: "metadata",
         get label() {
-          return t('monitorTypes.f.grpc.metadata');
+          return t("monitorTypes.f.grpc.metadata");
         },
-        kind: 'textarea',
+        kind: "textarea",
         secret: true,
         optional: true,
-        placeholder: 'authorization: Bearer abc123',
+        placeholder: "authorization: Bearer abc123",
         advanced: true,
         get help() {
-          return t('monitorTypes.f.headerPerLine');
+          return t("monitorTypes.f.headerPerLine");
         },
       },
     ],
   },
   {
-    key: 'rabbitmq',
+    key: "rabbitmq",
     get label() {
-      return t('monitorTypes.types.rabbitmq.label');
+      return t("monitorTypes.types.rabbitmq.label");
     },
-    badge: 'AMQP',
+    badge: "AMQP",
     get desc() {
-      return t('monitorTypes.types.rabbitmq.desc');
+      return t("monitorTypes.types.rabbitmq.desc");
     },
     get about() {
-      return t('monitorTypes.types.rabbitmq.about');
+      return t("monitorTypes.types.rabbitmq.about");
     },
-    icon: 'layers',
-    category: 'network',
-    keywords: 'rabbitmq amqp kuyruk queue mesaj message broker',
+    icon: "layers",
+    category: "network",
+    keywords: "rabbitmq amqp kuyruk queue mesaj message broker",
     fields: [
       {
-        key: 'url',
+        key: "url",
         get label() {
-          return t('monitorTypes.f.rabbitmq.url');
+          return t("monitorTypes.f.rabbitmq.url");
         },
-        kind: 'text',
-        placeholder: 'http://mq.example.com:15672',
+        kind: "text",
+        placeholder: "http://mq.example.com:15672",
         required: true,
         wide: true,
         mono: true,
         suggestName: true,
         pattern: /^https?:\/\/[^\s?#@]+$/i,
         get patternMsg() {
-          return t('monitorTypes.f.rabbitmq.urlMsg');
+          return t("monitorTypes.f.rabbitmq.urlMsg");
         },
         get help() {
-          return t('monitorTypes.f.rabbitmq.urlHelp');
+          return t("monitorTypes.f.rabbitmq.urlHelp");
         },
       },
       username({ required: true }),
       password(),
       {
-        key: 'queue',
+        key: "queue",
         get label() {
-          return t('monitorTypes.f.rabbitmq.queue');
+          return t("monitorTypes.f.rabbitmq.queue");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         mono: true,
         get help() {
-          return t('monitorTypes.f.rabbitmq.queueHelp');
+          return t("monitorTypes.f.rabbitmq.queueHelp");
         },
       },
       {
-        key: 'max_messages',
+        key: "max_messages",
         get label() {
-          return t('monitorTypes.f.rabbitmq.maxMessages');
+          return t("monitorTypes.f.rabbitmq.maxMessages");
         },
-        kind: 'number',
+        kind: "number",
         def: 0,
         min: 0,
         pattern: /^\d{1,12}$/,
         showIf: (v) => !!v.queue,
         get help() {
-          return t('monitorTypes.f.rabbitmq.maxMessagesHelp');
+          return t("monitorTypes.f.rabbitmq.maxMessagesHelp");
         },
       },
       {
-        key: 'min_consumers',
+        key: "min_consumers",
         get label() {
-          return t('monitorTypes.f.rabbitmq.minConsumers');
+          return t("monitorTypes.f.rabbitmq.minConsumers");
         },
-        kind: 'number',
+        kind: "number",
         def: 0,
         min: 0,
         pattern: /^\d{1,6}$/,
         showIf: (v) => !!v.queue,
         get help() {
-          return t('monitorTypes.f.rabbitmq.minConsumersHelp');
+          return t("monitorTypes.f.rabbitmq.minConsumersHelp");
         },
       },
       {
-        key: 'vhost',
+        key: "vhost",
         get label() {
-          return t('monitorTypes.f.rabbitmq.vhost');
+          return t("monitorTypes.f.rabbitmq.vhost");
         },
-        kind: 'text',
-        def: '/',
+        kind: "text",
+        def: "/",
         mono: true,
         advanced: true,
         showIf: (v) => !!v.queue,
       },
-      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? '')) }),
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },
   {
-    key: 'kafka',
-    label: 'Kafka',
-    badge: 'KAFKA',
+    key: "kafka",
+    label: "Kafka",
+    badge: "KAFKA",
     get desc() {
-      return t('monitorTypes.types.kafka.desc');
+      return t("monitorTypes.types.kafka.desc");
     },
     get about() {
-      return t('monitorTypes.types.kafka.about');
+      return t("monitorTypes.types.kafka.about");
     },
-    icon: 'layers',
-    category: 'network',
-    keywords: 'kafka redpanda broker topic konu partition bolum stream',
+    icon: "layers",
+    category: "network",
+    keywords: "kafka redpanda broker topic konu partition bolum stream",
     fields: [
       {
-        key: 'brokers',
+        key: "brokers",
         get label() {
-          return t('monitorTypes.f.kafka.brokers');
+          return t("monitorTypes.f.kafka.brokers");
         },
-        kind: 'text',
-        placeholder: 'kafka1:9092, kafka2:9092',
+        kind: "text",
+        placeholder: "kafka1:9092, kafka2:9092",
         required: true,
         mono: true,
         suggestName: true,
         get help() {
-          return t('monitorTypes.f.kafka.brokersHelp');
+          return t("monitorTypes.f.kafka.brokersHelp");
         },
       },
       {
-        key: 'topic',
+        key: "topic",
         get label() {
-          return t('monitorTypes.f.kafka.topic');
+          return t("monitorTypes.f.kafka.topic");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         mono: true,
         get help() {
-          return t('monitorTypes.f.kafka.topicHelp');
+          return t("monitorTypes.f.kafka.topicHelp");
         },
       },
       {
-        key: 'tls',
+        key: "tls",
         get label() {
-          return t('monitorTypes.f.kafka.tls');
+          return t("monitorTypes.f.kafka.tls");
         },
-        kind: 'bool',
+        kind: "bool",
       },
-      ignoreTls({ showIf: (v) => !!v.tls && String(v.tls) !== 'false' }),
+      ignoreTls({ showIf: (v) => !!v.tls && String(v.tls) !== "false" }),
       {
-        key: 'sasl',
+        key: "sasl",
         get label() {
-          return t('monitorTypes.f.kafka.sasl');
+          return t("monitorTypes.f.kafka.sasl");
         },
-        kind: 'select',
-        def: '',
+        kind: "select",
+        def: "",
         options: [
           {
-            v: '',
+            v: "",
             get l() {
-              return t('monitorTypes.f.kafka.saslNone');
+              return t("monitorTypes.f.kafka.saslNone");
             },
           },
-          { v: 'plain', l: 'SASL/PLAIN' },
-          { v: 'scram-sha-256', l: 'SCRAM-SHA-256' },
-          { v: 'scram-sha-512', l: 'SCRAM-SHA-512' },
+          { v: "plain", l: "SASL/PLAIN" },
+          { v: "scram-sha-256", l: "SCRAM-SHA-256" },
+          { v: "scram-sha-512", l: "SCRAM-SHA-512" },
         ],
       },
       {
-        key: 'produce',
+        key: "produce",
         get label() {
-          return t('monitorTypes.f.kafka.produce');
+          return t("monitorTypes.f.kafka.produce");
         },
         get help() {
-          return t('monitorTypes.f.kafka.produceHelp');
+          return t("monitorTypes.f.kafka.produceHelp");
         },
-        kind: 'bool',
-        showIf: (v) => !!String(v.topic ?? '').trim(),
+        kind: "bool",
+        showIf: (v) => !!String(v.topic ?? "").trim(),
       },
       username({ required: true, showIf: (v) => !!v.sasl }),
       { ...password(), showIf: (v) => !!v.sasl },
     ],
   },
   {
-    key: 'mqtt',
-    label: 'MQTT',
-    badge: 'MQTT',
+    key: "mqtt",
+    label: "MQTT",
+    badge: "MQTT",
     get desc() {
-      return t('monitorTypes.types.mqtt.desc');
+      return t("monitorTypes.types.mqtt.desc");
     },
     get about() {
-      return t('monitorTypes.types.mqtt.about');
+      return t("monitorTypes.types.mqtt.about");
     },
-    icon: 'rss',
-    category: 'network',
-    keywords: 'mosquitto iot broker',
+    icon: "rss",
+    category: "network",
+    keywords: "mosquitto iot broker",
     fields: [
       {
-        key: 'broker_url',
+        key: "broker_url",
         get label() {
-          return t('monitorTypes.f.mqtt.broker');
+          return t("monitorTypes.f.mqtt.broker");
         },
-        kind: 'text',
+        kind: "text",
         get placeholder() {
-          return t('monitorTypes.ph.mqttBroker');
+          return t("monitorTypes.ph.mqttBroker");
         },
         required: true,
         wide: true,
@@ -1195,77 +1301,77 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         // Sunucu yalnızca bu şemaları kabul eder (mqtt:// ve mqtts:// değil); adreste sunucu adı olmalı.
         pattern: /^(tcp|ssl|tls|ws|wss):\/\/[^\s/?#]+\S*$/i,
         get patternMsg() {
-          return t('monitorTypes.f.mqtt.brokerMsg');
+          return t("monitorTypes.f.mqtt.brokerMsg");
         },
         get help() {
-          return t('monitorTypes.f.mqtt.brokerHelp');
+          return t("monitorTypes.f.mqtt.brokerHelp");
         },
       },
       username({ optional: true }),
       password({ optional: true }),
       {
-        key: 'topic',
+        key: "topic",
         get label() {
-          return t('monitorTypes.f.mqtt.topic');
+          return t("monitorTypes.f.mqtt.topic");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         wide: true,
         mono: true,
         get placeholder() {
-          return t('monitorTypes.ph.mqttTopic');
+          return t("monitorTypes.ph.mqttTopic");
         },
         advanced: true,
         get section() {
-          return t('monitorTypes.f.mqtt.section');
+          return t("monitorTypes.f.mqtt.section");
         },
         get sectionHelp() {
-          return t('monitorTypes.f.mqtt.sectionHelp');
+          return t("monitorTypes.f.mqtt.sectionHelp");
         },
       },
       {
-        key: 'keyword',
+        key: "keyword",
         get label() {
-          return t('monitorTypes.f.expectedKeyword');
+          return t("monitorTypes.f.expectedKeyword");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         wide: true,
         advanced: true,
         showIf: hasTopic,
         get help() {
-          return t('monitorTypes.f.mqtt.keywordHelp');
+          return t("monitorTypes.f.mqtt.keywordHelp");
         },
       },
       {
-        key: 'json_path',
+        key: "json_path",
         get label() {
-          return t('monitorTypes.f.mqtt.jsonPath');
+          return t("monitorTypes.f.mqtt.jsonPath");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         mono: true,
-        placeholder: 'data.status',
+        placeholder: "data.status",
         advanced: true,
         showIf: hasTopic,
       },
       {
-        key: 'json_op',
+        key: "json_op",
         get label() {
-          return t('monitorTypes.f.mqtt.compare');
+          return t("monitorTypes.f.mqtt.compare");
         },
-        kind: 'select',
-        def: '==',
+        kind: "select",
+        def: "==",
         options: cmpOps(),
         advanced: true,
         showIf: (v) => hasTopic(v) && !!v.json_path?.trim(),
       },
       {
-        key: 'json_expected',
+        key: "json_expected",
         get label() {
-          return t('monitorTypes.f.expectedValue');
+          return t("monitorTypes.f.expectedValue");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         advanced: true,
         showIf: (v) => hasTopic(v) && !!v.json_path?.trim(),
@@ -1274,142 +1380,151 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
-    key: 'snmp',
-    label: 'SNMP',
-    badge: 'SNMP',
+    key: "snmp",
+    label: "SNMP",
+    badge: "SNMP",
     get desc() {
-      return t('monitorTypes.types.snmp.desc');
+      return t("monitorTypes.types.snmp.desc");
     },
     get about() {
-      return t('monitorTypes.types.snmp.about');
+      return t("monitorTypes.types.snmp.about");
     },
-    icon: 'router',
-    category: 'network',
-    keywords: 'switch router oid mib',
+    icon: "router",
+    category: "network",
+    keywords: "switch router oid mib",
     fields: [
-      host(() => '10.0.0.1'),
+      host(() => "10.0.0.1"),
       port(161),
       {
-        key: 'version',
+        key: "version",
         get label() {
-          return t('monitorTypes.f.snmp.version');
+          return t("monitorTypes.f.snmp.version");
         },
-        kind: 'select',
-        def: 'v2c',
-        options: [{ v: 'v1', l: 'v1' }, { v: 'v2c', l: 'v2c' }, opt('v3', 'monitorTypes.f.snmp.v3')],
+        kind: "select",
+        def: "v2c",
+        options: [
+          { v: "v1", l: "v1" },
+          { v: "v2c", l: "v2c" },
+          opt("v3", "monitorTypes.f.snmp.v3"),
+        ],
       },
       {
-        key: 'community',
-        label: 'Community',
-        kind: 'secret',
-        placeholder: 'public',
+        key: "community",
+        label: "Community",
+        kind: "secret",
+        placeholder: "public",
         get help() {
-          return t('monitorTypes.f.snmp.communityHelp');
+          return t("monitorTypes.f.snmp.communityHelp");
         },
         showIf: (v) => !isV3(v),
       },
       {
-        key: 'oid',
-        label: 'OID',
-        kind: 'text',
-        placeholder: '1.3.6.1.2.1.1.3.0',
+        key: "oid",
+        label: "OID",
+        kind: "text",
+        placeholder: "1.3.6.1.2.1.1.3.0",
         required: true,
         mono: true,
         pattern: /^\.?\d+(\.\d+)+$/,
         get patternMsg() {
-          return t('monitorTypes.f.snmp.oidMsg');
+          return t("monitorTypes.f.snmp.oidMsg");
         },
         wide: true,
       },
-      username({ required: true, showIf: isV3, section: 'monitorTypes.f.snmp.v3Section' }),
+      username({
+        required: true,
+        showIf: isV3,
+        section: "monitorTypes.f.snmp.v3Section",
+      }),
       {
-        key: 'auth_protocol',
+        key: "auth_protocol",
         get label() {
-          return t('monitorTypes.f.snmp.authProtocol');
+          return t("monitorTypes.f.snmp.authProtocol");
         },
-        kind: 'select',
-        def: 'none',
+        kind: "select",
+        def: "none",
         showIf: isV3,
         options: [
           {
-            v: 'none',
+            v: "none",
             get l() {
-              return `${t('common.none')} (noAuthNoPriv)`;
+              return `${t("common.none")} (noAuthNoPriv)`;
             },
           },
-          { v: 'md5', l: 'MD5' },
-          { v: 'sha', l: 'SHA' },
-          { v: 'sha224', l: 'SHA-224' },
-          { v: 'sha256', l: 'SHA-256' },
-          { v: 'sha384', l: 'SHA-384' },
-          { v: 'sha512', l: 'SHA-512' },
+          { v: "md5", l: "MD5" },
+          { v: "sha", l: "SHA" },
+          { v: "sha224", l: "SHA-224" },
+          { v: "sha256", l: "SHA-256" },
+          { v: "sha384", l: "SHA-384" },
+          { v: "sha512", l: "SHA-512" },
         ],
       },
       {
-        key: 'auth_password',
+        key: "auth_password",
         get label() {
-          return t('monitorTypes.f.snmp.authPassword');
+          return t("monitorTypes.f.snmp.authPassword");
         },
-        kind: 'secret',
+        kind: "secret",
         required: true,
-        showIf: (v) => isV3(v) && v.auth_protocol !== 'none',
+        showIf: (v) => isV3(v) && v.auth_protocol !== "none",
       },
       {
-        key: 'priv_protocol',
+        key: "priv_protocol",
         get label() {
-          return t('monitorTypes.f.snmp.privProtocol');
+          return t("monitorTypes.f.snmp.privProtocol");
         },
-        kind: 'select',
-        def: 'none',
-        showIf: (v) => isV3(v) && v.auth_protocol !== 'none',
+        kind: "select",
+        def: "none",
+        showIf: (v) => isV3(v) && v.auth_protocol !== "none",
         options: [
           {
-            v: 'none',
+            v: "none",
             get l() {
-              return `${t('common.none')} (authNoPriv)`;
+              return `${t("common.none")} (authNoPriv)`;
             },
           },
-          { v: 'des', l: 'DES' },
-          { v: 'aes', l: 'AES-128' },
-          { v: 'aes192', l: 'AES-192' },
-          { v: 'aes256', l: 'AES-256' },
+          { v: "des", l: "DES" },
+          { v: "aes", l: "AES-128" },
+          { v: "aes192", l: "AES-192" },
+          { v: "aes256", l: "AES-256" },
         ],
       },
       {
-        key: 'priv_password',
+        key: "priv_password",
         get label() {
-          return t('monitorTypes.f.snmp.privPassword');
+          return t("monitorTypes.f.snmp.privPassword");
         },
-        kind: 'secret',
+        kind: "secret",
         required: true,
-        showIf: (v) => isV3(v) && v.auth_protocol !== 'none' && v.priv_protocol !== 'none',
+        showIf: (v) =>
+          isV3(v) && v.auth_protocol !== "none" && v.priv_protocol !== "none",
       },
       {
-        key: 'condition',
+        key: "condition",
         get label() {
-          return t('monitorTypes.f.snmp.condition');
+          return t("monitorTypes.f.snmp.condition");
         },
-        kind: 'select',
-        def: '',
+        kind: "select",
+        def: "",
         advanced: true,
         get section() {
-          return t('monitorTypes.f.snmp.valueSection');
+          return t("monitorTypes.f.snmp.valueSection");
         },
         get sectionHelp() {
-          return t('monitorTypes.f.snmp.valueSectionHelp');
+          return t("monitorTypes.f.snmp.valueSectionHelp");
         },
         options: [
-          opt('', 'monitorTypes.f.snmp.condNone'),
-          ...cmpOps().filter((o) => o.v !== 'contains'),
-          opt('contains', 'monitorTypes.ops.contains'),
+          opt("", "monitorTypes.f.snmp.condNone"),
+          ...cmpOps().filter((o) => o.v !== "contains"),
+          opt("contains", "monitorTypes.ops.contains"),
         ],
       },
       {
-        key: 'expected',
+        key: "expected",
         get label() {
-          return t('monitorTypes.f.expectedValue');
+          return t("monitorTypes.f.expectedValue");
         },
-        kind: 'text',
+        kind: "text",
         required: true,
         advanced: true,
         showIf: (v) => !!v.condition,
@@ -1419,197 +1534,197 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
 
   // Veritabanı
   {
-    key: 'mysql',
-    label: 'MySQL / MariaDB',
-    badge: 'MYSQL',
+    key: "mysql",
+    label: "MySQL / MariaDB",
+    badge: "MYSQL",
     get desc() {
-      return t('monitorTypes.types.sql.desc');
+      return t("monitorTypes.types.sql.desc");
     },
-    icon: 'database',
-    category: 'database',
-    keywords: 'mariadb sql',
+    icon: "database",
+    category: "database",
+    keywords: "mariadb sql",
     fields: sqlFields(3306, {
-      key: 'tls',
-      label: 'TLS',
-      kind: 'select',
-      def: 'false',
+      key: "tls",
+      label: "TLS",
+      kind: "select",
+      def: "false",
       advanced: true,
       options: [
-        opt('false', 'common.off'),
-        opt('true', 'monitorTypes.f.mysql.tlsTrue'),
-        opt('skip-verify', 'monitorTypes.f.mysql.tlsSkip'),
+        opt("false", "common.off"),
+        opt("true", "monitorTypes.f.mysql.tlsTrue"),
+        opt("skip-verify", "monitorTypes.f.mysql.tlsSkip"),
       ],
     }),
   },
   {
-    key: 'postgres',
-    label: 'PostgreSQL',
-    badge: 'POSTGRES',
+    key: "postgres",
+    label: "PostgreSQL",
+    badge: "POSTGRES",
     get desc() {
-      return t('monitorTypes.types.sql.desc');
+      return t("monitorTypes.types.sql.desc");
     },
-    icon: 'elephant',
-    category: 'database',
-    keywords: 'postgresql psql sql',
+    icon: "elephant",
+    category: "database",
+    keywords: "postgresql psql sql",
     fields: sqlFields(5432, {
-      key: 'sslmode',
+      key: "sslmode",
       get label() {
-        return t('monitorTypes.f.postgres.sslmode');
+        return t("monitorTypes.f.postgres.sslmode");
       },
-      kind: 'select',
-      def: 'prefer',
+      kind: "select",
+      def: "prefer",
       advanced: true,
       get help() {
-        return t('monitorTypes.f.postgres.sslmodeHelp');
+        return t("monitorTypes.f.postgres.sslmodeHelp");
       },
       options: [
-        { v: 'prefer', l: 'prefer' },
-        { v: 'disable', l: 'disable' },
-        { v: 'require', l: 'require' },
-        { v: 'verify-full', l: 'verify-full' },
+        { v: "prefer", l: "prefer" },
+        { v: "disable", l: "disable" },
+        { v: "require", l: "require" },
+        { v: "verify-full", l: "verify-full" },
       ],
     }),
   },
   {
-    key: 'mssql',
-    label: 'Microsoft SQL Server',
-    badge: 'MSSQL',
+    key: "mssql",
+    label: "Microsoft SQL Server",
+    badge: "MSSQL",
     get desc() {
-      return t('monitorTypes.types.sql.desc');
+      return t("monitorTypes.types.sql.desc");
     },
-    icon: 'table',
-    category: 'database',
-    keywords: 'sql server azure',
+    icon: "table",
+    category: "database",
+    keywords: "sql server azure",
     fields: sqlFields(1433, {
-      key: 'encrypt',
+      key: "encrypt",
       get label() {
-        return t('monitorTypes.f.mssql.encrypt');
+        return t("monitorTypes.f.mssql.encrypt");
       },
-      kind: 'bool',
+      kind: "bool",
       advanced: true,
       get help() {
-        return t('monitorTypes.f.mssql.encryptHelp');
+        return t("monitorTypes.f.mssql.encryptHelp");
       },
     }),
   },
   {
-    key: 'redis',
-    label: 'Redis',
-    badge: 'REDIS',
+    key: "redis",
+    label: "Redis",
+    badge: "REDIS",
     get desc() {
-      return t('monitorTypes.types.redis.desc');
+      return t("monitorTypes.types.redis.desc");
     },
-    icon: 'memory',
-    category: 'database',
-    keywords: 'valkey keydb cache',
+    icon: "memory",
+    category: "database",
+    keywords: "valkey keydb cache",
     fields: [
-      host(() => t('monitorTypes.ph.redisHost')),
+      host(() => t("monitorTypes.ph.redisHost")),
       port(6379),
       password({ optional: true }),
       {
-        key: 'tls',
+        key: "tls",
         get label() {
-          return t('monitorTypes.f.useTls');
+          return t("monitorTypes.f.useTls");
         },
-        kind: 'bool',
+        kind: "bool",
       },
       {
-        key: 'username',
+        key: "username",
         get label() {
-          return t('monitorTypes.f.redis.username');
+          return t("monitorTypes.f.redis.username");
         },
-        kind: 'text',
+        kind: "text",
         advanced: true,
         get section() {
-          return t('monitorTypes.f.redis.connection');
+          return t("monitorTypes.f.redis.connection");
         },
       },
       {
-        key: 'db',
+        key: "db",
         get label() {
-          return t('monitorTypes.f.redis.db');
+          return t("monitorTypes.f.redis.db");
         },
-        kind: 'number',
+        kind: "number",
         def: 0,
         min: 0,
         max: 15,
         pattern: /^\d{1,2}$/,
         get patternMsg() {
-          return t('monitorTypes.f.redis.dbMsg');
+          return t("monitorTypes.f.redis.dbMsg");
         },
         advanced: true,
       },
       {
-        key: 'key',
+        key: "key",
         get label() {
-          return t('monitorTypes.f.redis.key');
+          return t("monitorTypes.f.redis.key");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         mono: true,
         advanced: true,
         get section() {
-          return t('monitorTypes.f.redis.keySection');
+          return t("monitorTypes.f.redis.keySection");
         },
         get sectionHelp() {
-          return t('monitorTypes.f.redis.keySectionHelp');
+          return t("monitorTypes.f.redis.keySectionHelp");
         },
       },
       {
-        key: 'expected',
+        key: "expected",
         get label() {
-          return t('monitorTypes.f.expectedValue');
+          return t("monitorTypes.f.expectedValue");
         },
-        kind: 'text',
+        kind: "text",
         optional: true,
         advanced: true,
         showIf: (v) => !!v.key?.trim(),
         get help() {
-          return t('monitorTypes.f.redis.expectedHelp');
+          return t("monitorTypes.f.redis.expectedHelp");
         },
       },
     ],
   },
   {
-    key: 'mongodb',
-    label: 'MongoDB',
-    badge: 'MONGO',
+    key: "mongodb",
+    label: "MongoDB",
+    badge: "MONGO",
     get desc() {
-      return t('monitorTypes.types.mongodb.desc');
+      return t("monitorTypes.types.mongodb.desc");
     },
-    icon: 'leaf',
-    category: 'database',
-    keywords: 'mongo nosql atlas',
+    icon: "leaf",
+    category: "database",
+    keywords: "mongo nosql atlas",
     fields: [
       {
-        key: 'uri',
+        key: "uri",
         get label() {
-          return t('monitorTypes.f.mongo.uri');
+          return t("monitorTypes.f.mongo.uri");
         },
-        kind: 'secret',
+        kind: "secret",
         get placeholder() {
-          return t('monitorTypes.ph.mongoUri');
+          return t("monitorTypes.ph.mongoUri");
         },
         required: true,
         wide: true,
         pattern: /^mongodb(\+srv)?:\/\/\S+$/,
         get patternMsg() {
-          return t('monitorTypes.f.mongo.uriMsg');
+          return t("monitorTypes.f.mongo.uriMsg");
         },
         get help() {
-          return t('monitorTypes.f.mongo.uriHelp');
+          return t("monitorTypes.f.mongo.uriHelp");
         },
       },
       {
-        key: 'database',
+        key: "database",
         get label() {
-          return t('monitorTypes.f.database');
+          return t("monitorTypes.f.database");
         },
-        kind: 'text',
-        placeholder: 'admin',
+        kind: "text",
+        placeholder: "admin",
         advanced: true,
         get help() {
-          return t('monitorTypes.f.mongo.dbHelp');
+          return t("monitorTypes.f.mongo.dbHelp");
         },
       },
     ],
@@ -1617,148 +1732,149 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
 
   // Sistem ve sinyaller
   {
-    key: 'docker',
+    key: "docker",
     get label() {
-      return t('monitorTypes.types.docker.label');
+      return t("monitorTypes.types.docker.label");
     },
-    badge: 'DOCKER',
+    badge: "DOCKER",
     get desc() {
-      return t('monitorTypes.types.docker.desc');
+      return t("monitorTypes.types.docker.desc");
     },
-    icon: 'box',
-    category: 'system',
-    keywords: 'container konteyner compose',
+    icon: "box",
+    category: "system",
+    keywords: "container konteyner compose",
     fields: [
       {
-        key: 'container',
+        key: "container",
         get label() {
-          return t('monitorTypes.f.docker.container');
+          return t("monitorTypes.f.docker.container");
         },
-        kind: 'text',
-        placeholder: 'web-1',
+        kind: "text",
+        placeholder: "web-1",
         required: true,
         mono: true,
         wide: true,
         suggestName: true,
       },
       {
-        key: 'endpoint',
+        key: "endpoint",
         get label() {
-          return t('monitorTypes.f.docker.endpoint');
+          return t("monitorTypes.f.docker.endpoint");
         },
-        kind: 'text',
-        def: 'unix:///var/run/docker.sock',
+        kind: "text",
+        def: "unix:///var/run/docker.sock",
         mono: true,
         wide: true,
         get help() {
-          return t('monitorTypes.f.docker.endpointHelp');
+          return t("monitorTypes.f.docker.endpointHelp");
         },
       },
     ],
   },
   {
-    key: 'push',
-    label: 'Push',
-    badge: 'PUSH',
+    key: "push",
+    label: "Push",
+    badge: "PUSH",
     get desc() {
-      return t('monitorTypes.types.push.desc');
+      return t("monitorTypes.types.push.desc");
     },
-    icon: 'inbox',
-    category: 'system',
-    keywords: 'heartbeat cron sinyal',
+    icon: "inbox",
+    category: "system",
+    keywords: "heartbeat cron sinyal",
     timeout: false,
     upsideDown: false, // sinyal gelmemesi zaten kesintidir; ters mod anlamsız
     remote: false,
   },
   {
-    key: 'incoming',
+    key: "incoming",
     get label() {
-      return t('monitorTypes.types.incoming.label');
+      return t("monitorTypes.types.incoming.label");
     },
-    badge: 'ALERT',
+    badge: "ALERT",
     get desc() {
-      return t('monitorTypes.types.incoming.desc');
+      return t("monitorTypes.types.incoming.desc");
     },
     get about() {
-      return t('monitorTypes.types.incoming.about');
+      return t("monitorTypes.types.incoming.about");
     },
-    icon: 'inbox',
-    category: 'system',
-    keywords: 'alertmanager grafana prometheus webhook gelen uyarı incoming alert',
+    icon: "inbox",
+    category: "system",
+    keywords:
+      "alertmanager grafana prometheus webhook gelen uyarı incoming alert",
     timeout: false,
     upsideDown: false,
     remote: false,
     fields: [
       {
-        key: 'down_severities',
+        key: "down_severities",
         get label() {
-          return t('monitorTypes.f.incoming.severities');
+          return t("monitorTypes.f.incoming.severities");
         },
-        kind: 'text',
-        def: 'critical, error, page',
+        kind: "text",
+        def: "critical, error, page",
         mono: true,
         wide: true,
         get help() {
-          return t('monitorTypes.f.incoming.severitiesHelp');
+          return t("monitorTypes.f.incoming.severitiesHelp");
         },
       },
       {
-        key: 'auto_resolve_min',
+        key: "auto_resolve_min",
         get label() {
-          return t('monitorTypes.f.incoming.autoResolve');
+          return t("monitorTypes.f.incoming.autoResolve");
         },
-        kind: 'number',
+        kind: "number",
         def: 0,
         min: 0,
         max: 10080,
         get help() {
-          return t('monitorTypes.f.incoming.autoResolveHelp');
+          return t("monitorTypes.f.incoming.autoResolveHelp");
         },
       },
       {
-        key: 'allow_ips',
+        key: "allow_ips",
         get label() {
-          return t('monitorTypes.f.incoming.allowIps');
+          return t("monitorTypes.f.incoming.allowIps");
         },
-        kind: 'textarea',
+        kind: "textarea",
         optional: true,
         advanced: true,
         mono: true,
-        placeholder: '10.0.0.0/8',
+        placeholder: "10.0.0.0/8",
         get help() {
-          return t('monitorTypes.f.incoming.allowIpsHelp');
+          return t("monitorTypes.f.incoming.allowIpsHelp");
         },
       },
       {
-        key: 'server_label',
+        key: "server_label",
         get label() {
-          return t('monitorTypes.f.incoming.serverLabel');
+          return t("monitorTypes.f.incoming.serverLabel");
         },
-        kind: 'text',
-        def: 'instance',
+        kind: "text",
+        def: "instance",
         optional: true,
         advanced: true,
         mono: true,
         get help() {
-          return t('monitorTypes.f.incoming.serverLabelHelp');
+          return t("monitorTypes.f.incoming.serverLabelHelp");
         },
       },
     ],
   },
   {
-    key: 'group',
+    key: "group",
     get label() {
-      return t('monitorTypes.types.group.label');
+      return t("monitorTypes.types.group.label");
     },
     get badge() {
-      return t('monitorTypes.types.group.badge');
+      return t("monitorTypes.types.group.badge");
     },
     get desc() {
-      return t('monitorTypes.types.group.desc');
+      return t("monitorTypes.types.group.desc");
     },
-    icon: 'layers',
-    category: 'system',
-    keywords: 'group grup',
+    icon: "layers",
+    category: "system",
+    keywords: "group grup",
     timeout: false,
     upsideDown: false,
     remote: false,
@@ -1771,131 +1887,136 @@ const whenOAuth = (v: Record<string, string>) => !!v.oauth_token_url?.trim();
 /** HTTP monitörünün gelişmiş bölümündeki ek alanlar (proxy, mTLS, OAuth2). */
 export const HTTP_EXTRA_FIELDS: CfgField[] = [
   {
-    key: 'proxy_url',
+    key: "proxy_url",
     get label() {
-      return t('monitorTypes.f.http.proxyUrl');
+      return t("monitorTypes.f.http.proxyUrl");
     },
-    kind: 'text',
-    placeholder: 'socks5://10.0.0.5:1080',
+    kind: "text",
+    placeholder: "socks5://10.0.0.5:1080",
     mono: true,
     wide: true,
-    section: 'Proxy',
+    section: "Proxy",
     get help() {
-      return t('monitorTypes.f.http.proxyHelp');
+      return t("monitorTypes.f.http.proxyHelp");
     },
     pattern: /^(https?|socks5h?):\/\/\S+$/i,
     get patternMsg() {
-      return t('monitorTypes.f.http.proxyMsg');
+      return t("monitorTypes.f.http.proxyMsg");
     },
   },
   {
-    key: 'proxy_user',
+    key: "proxy_user",
     get label() {
-      return t('monitorTypes.f.http.proxyUser');
+      return t("monitorTypes.f.http.proxyUser");
     },
-    kind: 'text',
+    kind: "text",
     showIf: whenProxy,
   },
   {
-    key: 'proxy_pass',
+    key: "proxy_pass",
     get label() {
-      return t('monitorTypes.f.http.proxyPass');
+      return t("monitorTypes.f.http.proxyPass");
     },
-    kind: 'secret',
+    kind: "secret",
     showIf: whenProxy,
   },
   {
-    key: 'tls_cert',
+    key: "tls_cert",
     get label() {
-      return t('monitorTypes.f.http.tlsCert');
+      return t("monitorTypes.f.http.tlsCert");
     },
-    kind: 'pem',
-    placeholder: '-----BEGIN CERTIFICATE-----',
+    kind: "pem",
+    placeholder: "-----BEGIN CERTIFICATE-----",
     get section() {
-      return t('monitorTypes.f.http.mtlsSection');
+      return t("monitorTypes.f.http.mtlsSection");
     },
     get sectionHelp() {
-      return t('monitorTypes.f.http.mtlsHelp');
+      return t("monitorTypes.f.http.mtlsHelp");
     },
   },
   {
-    key: 'tls_key',
+    key: "tls_key",
     get label() {
-      return t('monitorTypes.f.http.tlsKey');
+      return t("monitorTypes.f.http.tlsKey");
     },
-    kind: 'pem',
+    kind: "pem",
     secret: true,
-    placeholder: '-----BEGIN PRIVATE KEY-----',
+    placeholder: "-----BEGIN PRIVATE KEY-----",
   },
   {
-    key: 'tls_ca',
+    key: "tls_ca",
     get label() {
-      return t('monitorTypes.f.http.tlsCa');
+      return t("monitorTypes.f.http.tlsCa");
     },
-    kind: 'pem',
-    placeholder: '-----BEGIN CERTIFICATE-----',
+    kind: "pem",
+    placeholder: "-----BEGIN CERTIFICATE-----",
     get help() {
-      return t('monitorTypes.f.http.tlsCaHelp');
+      return t("monitorTypes.f.http.tlsCaHelp");
     },
   },
   {
-    key: 'oauth_token_url',
+    key: "oauth_token_url",
     get label() {
-      return t('monitorTypes.f.http.tokenUrl');
+      return t("monitorTypes.f.http.tokenUrl");
     },
-    kind: 'url',
+    kind: "url",
     get placeholder() {
-      return t('monitorTypes.ph.oauthTokenUrl');
+      return t("monitorTypes.ph.oauthTokenUrl");
     },
     wide: true,
     get section() {
-      return t('monitorTypes.f.http.oauthSection');
+      return t("monitorTypes.f.http.oauthSection");
     },
     get sectionHelp() {
-      return t('monitorTypes.f.http.oauthHelp');
+      return t("monitorTypes.f.http.oauthHelp");
     },
   },
   {
-    key: 'oauth_client_id',
+    key: "oauth_client_id",
     get label() {
-      return t('monitorTypes.f.http.clientId');
+      return t("monitorTypes.f.http.clientId");
     },
-    kind: 'text',
+    kind: "text",
     showIf: whenOAuth,
   },
   {
-    key: 'oauth_client_secret',
+    key: "oauth_client_secret",
     get label() {
-      return t('monitorTypes.f.http.clientSecret');
+      return t("monitorTypes.f.http.clientSecret");
     },
-    kind: 'secret',
+    kind: "secret",
     showIf: whenOAuth,
   },
   {
-    key: 'oauth_scopes',
+    key: "oauth_scopes",
     get label() {
-      return t('monitorTypes.f.http.scopes');
+      return t("monitorTypes.f.http.scopes");
     },
-    kind: 'text',
+    kind: "text",
     get placeholder() {
-      return t('monitorTypes.ph.oauthScopes');
+      return t("monitorTypes.ph.oauthScopes");
     },
     optional: true,
     showIf: whenOAuth,
   },
   {
-    key: 'oauth_auth_style',
+    key: "oauth_auth_style",
     get label() {
-      return t('monitorTypes.f.http.authStyle');
+      return t("monitorTypes.f.http.authStyle");
     },
-    kind: 'select',
-    def: 'header',
+    kind: "select",
+    def: "header",
     showIf: whenOAuth,
-    options: [opt('header', 'monitorTypes.f.http.authHeader'), opt('body', 'monitorTypes.f.http.authBody')],
+    options: [
+      opt("header", "monitorTypes.f.http.authHeader"),
+      opt("body", "monitorTypes.f.http.authBody"),
+    ],
   },
 ];
 
-const BY_KEY = new Map<string, MonitorTypeDef>(MONITOR_TYPES.map((d) => [d.key, d]));
+const BY_KEY = new Map<string, MonitorTypeDef>(
+  MONITOR_TYPES.map((d) => [d.key, d]),
+);
 
 export function typeDef(key: string): MonitorTypeDef | undefined {
   return BY_KEY.get(key);
@@ -1903,7 +2024,7 @@ export function typeDef(key: string): MonitorTypeDef | undefined {
 
 /** Rozet metni; bilinmeyen (sonradan eklenmiş) tiplerde tip adının büyük harfi. */
 export function typeLabel(key: string): string {
-  return BY_KEY.get(key)?.badge ?? key.toLocaleUpperCase('tr');
+  return BY_KEY.get(key)?.badge ?? key.toLocaleUpperCase("tr");
 }
 
 /** Tip seçicideki tam ad. */
@@ -1912,31 +2033,33 @@ export function typeName(key: string): string {
 }
 
 export const hasTimeout = (key: string) => BY_KEY.get(key)?.timeout !== false;
-export const hasUpsideDown = (key: string) => BY_KEY.get(key)?.upsideDown !== false;
+export const hasUpsideDown = (key: string) =>
+  BY_KEY.get(key)?.upsideDown !== false;
 /** Kontrol noktalarında çalıştırılabilir mi (push ve grup hayır). */
-export const isRemoteCapable = (key: string) => BY_KEY.get(key)?.remote !== false;
+export const isRemoteCapable = (key: string) =>
+  BY_KEY.get(key)?.remote !== false;
 
 /** Adresi tarayıcıda açılabilen tipler (hedef bağlantı olarak gösterilir). */
-export const isWebTarget = (key: string) => key === 'http';
+export const isWebTarget = (key: string) => key === "http";
 
-export type GroupMode = 'any_down' | 'all_down' | 'percent_down';
+export type GroupMode = "any_down" | "all_down" | "percent_down";
 export const GROUP_MODES: { v: GroupMode; l: string }[] = [
   {
-    v: 'any_down',
+    v: "any_down",
     get l() {
-      return t('monitorTypes.groupModes.anyDown');
+      return t("monitorTypes.groupModes.anyDown");
     },
   },
   {
-    v: 'all_down',
+    v: "all_down",
     get l() {
-      return t('monitorTypes.groupModes.allDown');
+      return t("monitorTypes.groupModes.allDown");
     },
   },
   {
-    v: 'percent_down',
+    v: "percent_down",
     get l() {
-      return t('monitorTypes.groupModes.percentDown');
+      return t("monitorTypes.groupModes.percentDown");
     },
   },
 ];
@@ -1945,22 +2068,34 @@ export const GROUP_MODES: { v: GroupMode; l: string }[] = [
  * Hedef metni gösterim için: sunucu bazı tiplerde (ör. MongoDB) hedefi maskeli
  * ayardan ürettiğinde maske URL-kodlu gelir; okunaklı maskeye çevrilir.
  */
-export const displayTarget = (target: string) => target.replace(/(%E2%80%A2)+/gi, '••••••');
+export const displayTarget = (target: string) =>
+  target.replace(/(%E2%80%A2)+/gi, "••••••");
 
 /**
  * Grup monitörünün hedefi: sunucu "3 monitör" diye saklar; geçerli dilde alt
  * monitör sayısı olarak yazılır (izleyicide ayar gizliyse hedefteki sayıdan).
  */
-export function groupTarget(config: Record<string, unknown> | undefined, target: string): string {
+export function groupTarget(
+  config: Record<string, unknown> | undefined,
+  target: string,
+): string {
   const ids = config?.monitor_ids;
-  const n = Array.isArray(ids) ? ids.length : Number(/^(\d+)\b/.exec(target)?.[1] ?? NaN);
-  return Number.isFinite(n) ? t('monitorTypes.childCount', { count: n }) : target;
+  const n = Array.isArray(ids)
+    ? ids.length
+    : Number(/^(\d+)\b/.exec(target)?.[1] ?? NaN);
+  return Number.isFinite(n)
+    ? t("monitorTypes.childCount", { count: n })
+    : target;
 }
 
 /** Listede gösterilecek kısa hedef: web adreslerinde alan adı, diğerlerinde hedefin kendisi. */
-export function shortTarget(type: string, target: string, config?: Record<string, unknown>): string {
-  if (!target) return '';
-  if (type === 'group') return groupTarget(config, target);
+export function shortTarget(
+  type: string,
+  target: string,
+  config?: Record<string, unknown>,
+): string {
+  if (!target) return "";
+  if (type === "group") return groupTarget(config, target);
   if (isWebTarget(type)) {
     try {
       return new URL(target).host;

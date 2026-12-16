@@ -43,6 +43,16 @@ export default {
       desc: 'Checks FTP login and, optionally, that a path exists',
       about: 'Connects to the FTP server and logs in, optionally over TLS (explicit AUTH TLS or implicit). If a path is given, checks it on the control channel only (MLST, SIZE, CWD); no data connection is opened. Anonymous login is tried when the username is empty.',
     },
+    imap: {
+      label: 'IMAP',
+      desc: 'Checks the mailbox server’s IMAP response and, optionally, login',
+      about: 'Connects to the IMAP server and reads the greeting and capability list (CAPABILITY); can connect over TLS or STARTTLS. If a username is given it tries LOGIN; no mail is read and no mailbox is selected. Down when the connection, TLS or login fails.',
+    },
+    pop3: {
+      label: 'POP3',
+      desc: 'Checks the mailbox server’s POP3 response and, optionally, login',
+      about: 'Connects to the POP3 server and reads the greeting and capability list (CAPA); can connect over TLS or STLS. If a username is given it tries USER/PASS; no mail is downloaded. Down when the connection, TLS or login fails.',
+    },
     ntp: {
       label: 'NTP time server',
       desc: 'Checks that an NTP server answers and its clock is correct',
@@ -204,6 +214,11 @@ export default {
       secNone: 'None (plain FTP)',
       secExplicit: 'Explicit TLS (AUTH TLS)',
       secImplicit: 'Implicit TLS (FTPS)',
+    },
+    mail: {
+      imapPortHelp: '993 for TLS; 143 for plain or STARTTLS.',
+      pop3PortHelp: '995 for TLS; 110 for plain or STLS.',
+      userHelp: 'If empty, only the server response is checked; no login is tried.',
     },
     ntp: {
       host: 'NTP server',

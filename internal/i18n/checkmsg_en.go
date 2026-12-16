@@ -269,6 +269,20 @@ var checkEN = map[string]string{
 	"FTP girişi tamam, klasör var: %s":                       "FTP login OK, directory exists: %s",
 	"FTP girişi tamam, dosya var: %s":                        "FTP login OK, file exists: %s",
 
+	// IMAP / POP3
+	"STARTTLS reddedildi: %s":             "STARTTLS rejected: %s",
+	"Giriş reddedildi: %s":                "Login rejected: %s",
+	"IMAP sunucusu yanıt veriyor":         "IMAP server is responding",
+	"POP3 sunucusu yanıt veriyor":         "POP3 server is responding",
+	"%s sunucusu yanıt veriyor (%s)":      "%s server is responding (%s)",
+	"IMAP girişi tamam":                   "IMAP login OK",
+	"POP3 girişi tamam":                   "POP3 login OK",
+	"Kullanıcı adı ya da parola çok uzun": "Username or password too long",
+	"beklenmeyen karşılama: %s":           "unexpected greeting: %s",
+	"beklenmeyen yanıt: %s":               "unexpected response: %s",
+	"yanıt satırı çok uzun":               "response line too long",
+	"yanıt çok uzun":                      "response too long",
+
 	// ---------------------------------------------------------------------
 	// SMTP
 	// ---------------------------------------------------------------------
@@ -276,7 +290,6 @@ var checkEN = map[string]string{
 	"Banner beklenen metni içermiyor: %s": "Banner does not contain the expected text: %s",
 	"EHLO başarısız: %s":                  "EHLO failed: %s",
 	"STARTTLS gönderilemedi: %s":          "Could not send STARTTLS: %s",
-	"STARTTLS reddedildi: %s":             "STARTTLS rejected: %s",
 	"SSL handshake hatası: %s":            "SSL handshake error: %s",
 	"STARTTLS sonrası EHLO başarısız: %s": "EHLO after STARTTLS failed: %s",
 	"Sunucu yanıt verdi":                  "Server responded",
