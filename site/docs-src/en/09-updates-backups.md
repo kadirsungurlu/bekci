@@ -219,6 +219,39 @@ Two options:
 
 The same backup is available from the command line with `curl -H "Authorization: Bearer upk_…" -X POST -d '{"users":true,"password":"…"}' https://⟦bekci.example.com⟧/api/export` (`GET /api/export` returns the plain backup without users).
 
+## Importing from other tools {#import}
+
+**Settings → Backup / Restore** has cards for importing from other monitoring tools. Each one starts with **Preview**: it lists, row by row, what will be added, what will be skipped and which value was adjusted; **Import** is enabled only after a preview. Imports always merge: your existing monitors are not removed. Monitor names are not checked for duplicates, so running the same import twice adds the monitors twice. Tags are matched by name and an existing tag is reused. Attach notification channels to the monitors after the import.
+
+**UptimeRobot:** in UptimeRobot, open **Integrations & API → API**, create a **Read-only API key** and paste it into the card. The key is not stored; it is used for that request only. What is imported:
+
+- HTTP(S) and keyword monitors (method, basic auth credentials, custom headers, keyword absence and case settings included) → HTTP monitor,
+- ping → ping, port → TCP (predefined port types such as HTTP, FTP and SMTP use their own port number),
+- heartbeat → push monitor; a **new push URL** is created, so replace the UptimeRobot URL in your cron jobs.
+
+Paused monitors are added paused. A check interval outside Bekci's limits is moved to the nearest allowed value and noted in the preview. Alert contacts, maintenance windows, status pages and history are not imported; unsupported types (for example DNS, UDP) are skipped. Up to 5000 monitors are read.
+
+**Healthchecks.io:** in Healthchecks, open the project settings, create an API key under **API Access** (read-only is enough) and paste it into the card; for a self-hosted Healthchecks, enter its address in **Self-hosted instance URL** (empty means healthchecks.io). Every check becomes a push monitor:
+
+- with a simple schedule the **Period** becomes the check interval; with a cron schedule the cron expression and time zone are kept,
+- **Grace** becomes the grace period (a value above Bekci's limit is lowered and noted),
+- description and tags are kept, paused checks are added paused.
+
+Cron expressions Bekci cannot parse are skipped and shown in the preview. Notification channels (integrations), ping history and ping body filters are not imported. Each monitor gets a **new push URL**: replace `hc-ping.com/...` in your jobs with the Bekci URL. Bekci's push paths are compatible with Healthchecks (`/start`, `/fail`, exit code), so only the address changes.
+
+**Uptime Kuma:** upload the JSON file from **Settings → Backup → Export** in Kuma (Kuma 1.x) or the `kuma.db` file from its data folder (up to 200 MB; copy `kuma.db` while Kuma is stopped). Monitors, notification channels and tags are imported; history, status pages and maintenance windows are not. Push URLs are kept: in your cron jobs only change the host name.
+
+The same import works from the command line with an API key; `?dry_run=1` returns the preview:
+
+```bash
+curl -H "Authorization: Bearer upk_…" -H "Content-Type: application/json" -X POST \
+  -d '{"api_key":"⟦UPTIMEROBOT_KEY⟧"}' "https://⟦bekci.example.com⟧/api/import/uptimerobot?dry_run=1"
+curl -H "Authorization: Bearer upk_…" -H "Content-Type: application/json" -X POST \
+  -d '{"api_key":"⟦HC_KEY⟧","base_url":""}' "https://⟦bekci.example.com⟧/api/import/healthchecks?dry_run=1"
+```
+
+To add monitors in bulk from a spreadsheet, use the **Bulk monitors (CSV)** card on the same page.
+
 ## Going back to an older version {#rollback}
 
 If a new version causes trouble, you can go back to the tag of the old one:

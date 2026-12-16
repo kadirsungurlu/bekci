@@ -219,6 +219,39 @@ docker compose start bekci
 
 Komut satırından aynı yedek `curl -H "Authorization: Bearer upk_…" -X POST -d '{"users":true,"password":"…"}' https://⟦bekci.ornek.com⟧/api/export` ile alınabilir (`GET /api/export` kullanıcısız düz yedeği verir).
 
+## Başka araçlardan içe aktarma {#ice-aktarma}
+
+**Ayarlar → Yedekle / Geri yükle** sayfasında başka izleme araçlarından aktarma kartları vardır. Hepsi önce **Önizle** ile çalışır: neyin ekleneceği, neyin atlanacağı ve hangi değerin değiştirildiği satır satır listelenir; **İçe aktar** ancak önizlemeden sonra açılır. Aktarma hep birleştirme kipindedir: var olan izleyicileriniz silinmez. Aynı adlı izleyici denetlenmez; aynı aktarmayı iki kez yaparsanız izleyiciler iki kez eklenir. Etiketler adla eşleşir, var olan etiket kullanılır. Bildirim kanallarını aktarmadan sonra izleyicilere bağlayın.
+
+**UptimeRobot:** UptimeRobot'ta **Integrations & API → API** bölümünden **Read-only API key** oluşturup karta yapıştırın. Anahtar kaydedilmez, yalnız o istekte kullanılır. Aktarılanlar:
+
+- HTTP(S) ve anahtar kelime monitörleri (yöntem, temel kimlik bilgisi, özel başlıklar, anahtar kelimenin olmaması ve büyük/küçük harf ayarı dahil) → HTTP izleyicisi,
+- ping → ping, port → TCP (HTTP, FTP, SMTP gibi hazır port türleri kendi port numarasıyla),
+- heartbeat → push izleyicisi; **yeni push adresi** oluşturulur, cron işlerinizdeki UptimeRobot adresini yenisiyle değiştirin.
+
+Duraklatılmış monitörler durdurulmuş eklenir. Kontrol aralığı Bekci'nin sınırları dışındaysa en yakın değere çekilir ve önizlemede not düşülür. Uyarı kişileri (alert contacts), bakım pencereleri, durum sayfaları ve geçmiş aktarılmaz; desteklenmeyen türler (ör. DNS, UDP) atlanır. En çok 5000 monitör okunur.
+
+**Healthchecks.io:** Healthchecks'te proje ayarlarındaki **API Access** bölümünden bir API anahtarı (salt okunur yeterli) oluşturup karta yapıştırın; kendi Healthchecks kurulumunuz varsa **Kendi kurulumunuzun adresi** alanına onun adresini yazın (boşsa healthchecks.io). Her denetim bir push izleyicisi olur:
+
+- basit zamanlamada **Period** kontrol aralığı, cron zamanlamasında cron ifadesi ve saat dilimi taşınır,
+- **Grace** tolerans olur (Bekci'nin üst sınırını aşan değer düşürülür, not düşülür),
+- açıklama ve etiketler taşınır, duraklatılmış denetimler durdurulmuş eklenir.
+
+Bekci'nin çözemediği cron ifadeleri atlanır ve önizlemede gösterilir. Bildirim kanalları (integrations), ping geçmişi ve ping gövdesi filtreleri aktarılmaz. Her izleyiciye **yeni push adresi** verilir: işlerinizdeki `hc-ping.com/...` adresini Bekci'nin adresiyle değiştirin. Bekci push yolları Healthchecks ile uyumludur (`/start`, `/fail`, çıkış kodu), bu yüzden yalnız adres değişir.
+
+**Uptime Kuma:** Kuma'da **Ayarlar → Yedekle → Dışa aktar** ile aldığınız JSON dosyasını (Kuma 1.x) ya da veri klasöründeki `kuma.db` dosyasını yükleyin (en fazla 200 MB; `kuma.db`'yi Kuma durdurulmuşken kopyalayın). Monitörler, bildirim kanalları ve etiketler aktarılır; geçmiş, durum sayfaları ve bakım pencereleri aktarılmaz. Push adresleri korunur: cron işlerinde yalnız sunucu adını değiştirin.
+
+Komut satırından aynı aktarma API anahtarıyla yapılabilir; `?dry_run=1` önizleme verir:
+
+```bash
+curl -H "Authorization: Bearer upk_…" -H "Content-Type: application/json" -X POST \
+  -d '{"api_key":"⟦UPTIMEROBOT_ANAHTARI⟧"}' "https://⟦bekci.ornek.com⟧/api/import/uptimerobot?dry_run=1"
+curl -H "Authorization: Bearer upk_…" -H "Content-Type: application/json" -X POST \
+  -d '{"api_key":"⟦HC_ANAHTARI⟧","base_url":""}' "https://⟦bekci.ornek.com⟧/api/import/healthchecks?dry_run=1"
+```
+
+İzleyicileri hesap tablosuyla toplu eklemek için aynı sayfadaki **Toplu monitör (CSV)** kartını kullanın.
+
 ## Eski sürüme dönme {#geri-donus}
 
 Yeni sürümde bir sorun çıkarsa eski sürümün etiketine dönebilirsiniz:
