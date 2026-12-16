@@ -29,6 +29,26 @@ Güvenlik kuralları:
 - Bağlantıdaki adres `BASE_URL` ortam değişkeninden üretilir; ayarlı değilse isteğin sunucu adı kullanılır. Ters vekil arkasında `BASE_URL` verin.
 - Devre dışı hesaplara ve SSO ile açılmış şifresiz hesaplara bağlantı gitmez.
 
+## Giriş güvenliği {#giris-guvenligi}
+
+Üç ayar **Ayarlar → Genel** bölümündedir, yalnız yönetici değiştirir ve her değişiklik işlem kaydına yazılır. Üçü de yalnız **tarayıcı oturumunu** etkiler: API anahtarları, mobil uygulama belirteçleri, sunucu ajanları, push uçları ve genel durum sayfaları bu kurallara takılmaz.
+
+### İki adımlı doğrulama zorunluluğu {#2fa-zorunlu}
+
+**İki adımlı doğrulama zorunluluğu**: *Zorunlu değil* (varsayılan), *Yöneticiler için zorunlu* ya da *Tüm kullanıcılar için zorunlu*. Zorunlu olduğu hâlde iki adımlı doğrulaması kapalı bir kullanıcı şifresiyle girdiğinde panel yerine kurulum ekranını görür: doğrulayıcı uygulamayı ekler, kodu girer, kurtarma kodlarını alır ve **Panele devam et** ile devam eder. Kurulum bitene kadar bu oturum yalnız iki adımlı doğrulama, şifre değişimi ve dil/tema tercihleri uçlarına erişir; diğer istekler `403` ve `two_factor_required` koduyla reddedilir. SSO ile giren hesaplar muaftır ([ikinci faktör sağlayıcının işidir](#sso-2fa)).
+
+### Oturum boşta zaman aşımı {#bosta-zaman-asimi}
+
+**Oturum boşta zaman aşımı**: *Kapalı* (varsayılan) ya da 15 dakika ile 7 gün arası. Oturum bu süre boyunca hiç kullanılmazsa sunucu onu siler ve sonraki istek `401` alır; kullanıcı giriş ekranına döner. Açık bir sekme arka planda veri yenilediği için panel ayrıca tıklama ve tuş etkinliğine bakar: süre boyunca dokunulmayan sekme kendiliğinden çıkış yapar. Son kullanım zamanı en çok 5 dakikada bir yazıldığından oturum en fazla 5 dakika erken kapanabilir.
+
+### Giriş IP izin listesi {#ip-izin-listesi}
+
+**Panel girişi IP izin listesi**: satır başına bir adres ya da ağ (`203.0.113.10`, `10.0.0.0/8`, `2001:db8::/32`), en çok 100 kayıt. Liste boşsa kural kapalıdır. Doluyken şifreyle giriş, iki adımlı doğrulama adımı, SSO dönüşü ve çerez oturumuyla yapılan her istek yalnız listedeki adreslerden kabul edilir; dışarıdan gelen istek `403` ve `ip_not_allowed` kodu alır. Ayar ekranı **şu anki adresinizi** gösterir; kendi adresiniz listede değilse kayıt reddedilir. Yerel (loopback) bağlantılar her zaman açıktır.
+
+Panel bir ters vekil arkasındaysa istemci adresi ancak `TRUSTED_PROXY` doğru ayarlıysa doğru görünür ([ayrıntı](/docs/kurulum/ters-vekil/#trusted-proxy)); aksi hâlde tüm istekler vekilin adresinden gelmiş sayılır.
+
+**Kilitlenirseniz**: paneli `LOGIN_ALLOW_OFF=1` ortam değişkeniyle yeniden başlatın, giriş yapıp listeyi düzeltin, değişkeni kaldırıp yeniden başlatın. Değişken açıkken liste uygulanmaz.
+
 ## Tek oturum açma (OpenID Connect) {#sso}
 
 Bekci her **OpenID Connect** sağlayıcısıyla çalışır: Google Workspace, Microsoft Entra ID (Azure AD), Keycloak, Authentik, Authelia, Okta, Zitadel… Akış: *authorization code* + **PKCE (S256)**, **state** ve **nonce** denetimi, `id_token` imzasının sağlayıcının JWKS anahtarlarıyla doğrulanması. Gizli anahtar (client secret) veritabanında saklanır, API yanıtlarında ve yedeklerde maskelidir.

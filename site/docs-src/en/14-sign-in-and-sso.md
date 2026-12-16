@@ -29,6 +29,26 @@ Security rules:
 - The link's address comes from the `BASE_URL` environment variable; without it the request's host name is used. Set `BASE_URL` behind a reverse proxy.
 - Disabled accounts and password-less accounts created through SSO never receive a link.
 
+## Sign-in security {#sign-in-security}
+
+Three settings live under **Settings → General**; only admins can change them and every change is written to the audit log. All three affect **browser sessions** only: API keys, mobile app tokens, server agents, push endpoints and public status pages are not subject to them.
+
+### Require two-factor authentication {#require-2fa}
+
+**Require two-factor authentication**: *Not required* (default), *Required for admins* or *Required for all users*. When it is required and a user without two-factor authentication signs in with a password, they see the setup screen instead of the panel: add the authenticator app, enter the code, save the recovery codes and continue with **Continue to panel**. Until setup is finished the session can only reach the two-factor, password change and language/theme preference endpoints; other requests are rejected with `403` and code `two_factor_required`. Accounts signing in through SSO are exempt ([the provider handles the second factor](#sso-2fa)).
+
+### Session idle timeout {#idle-timeout}
+
+**Session idle timeout**: *Off* (default) or between 15 minutes and 7 days. If a session is not used for that long, the server deletes it and the next request gets `401`; the user returns to the sign-in screen. Because an open tab refreshes data in the background, the panel also watches clicks and key presses: a tab left untouched for the whole period signs out on its own. The last-use time is written at most every 5 minutes, so a session may close up to 5 minutes early.
+
+### Sign-in IP allow list {#ip-allow-list}
+
+**Panel sign-in IP allow list**: one address or network per line (`203.0.113.10`, `10.0.0.0/8`, `2001:db8::/32`), at most 100 entries. An empty list turns the rule off. When it is set, password sign-in, the two-factor step, the SSO callback and every request made with a session cookie are accepted only from listed addresses; other requests get `403` with code `ip_not_allowed`. The settings screen shows **your current address**; saving is refused if your own address is not on the list. Local (loopback) connections are always allowed.
+
+Behind a reverse proxy the client address is only correct when `TRUSTED_PROXY` is set properly ([details](/en/docs/install/reverse-proxy/#trusted-proxy)); otherwise every request appears to come from the proxy.
+
+**If you lock yourself out**: restart the panel with the environment variable `LOGIN_ALLOW_OFF=1`, sign in and fix the list, then remove the variable and restart. While the variable is set the list is not applied.
+
 ## Single sign-on (OpenID Connect) {#sso}
 
 Bekci works with any **OpenID Connect** provider: Google Workspace, Microsoft Entra ID (Azure AD), Keycloak, Authentik, Authelia, Okta, Zitadel… The flow is *authorization code* + **PKCE (S256)**, **state** and **nonce** checks, and `id_token` signature verification against the provider's JWKS keys. The client secret is stored in the database and masked in API responses and backups.
