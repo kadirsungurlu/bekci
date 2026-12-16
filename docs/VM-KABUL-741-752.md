@@ -146,3 +146,20 @@ denetimleri sunucu 1'den kopya). Birim ve /etc/bekci VM 142'dekiyle birebir. İ�
 | 5.14 (RHEL) çekirdek KafesHazir | GEÇTİ: sürüm 5.14 < 5.12 değil; CLONE_INTO_CGROUP RHEL 9 çekirdeğinde çalışıyor |
 
 Kalan (B3b-6): openSUSE Leap (zypper /run/zypp.pid), Pro yerleşik denetim (VM 142 paneline `bekci-lisans uret` ile kısa süreli test lisansı).
+
+## GUV2-O4b B3b-6 parça 1: openSUSE Leap 16 kafes kabulü + zypper kilidi (2026-12-16)
+Ortam: geçici VM 145 (openSUSE Leap 16.0 Minimal-VM Cloud, çekirdek 6.12.0-160000.42, systemd 257, cgroup v2, SELinux Enforcing;
+Leap 16 x86-64-v2 ister: Proxmox varsayılan kvm64 CPU'da init çöker, `--cpu x86-64-v2-AES` gerekir), ajan gelistirme 804324e + düzeltme
+(açık yapı, CGO_ENABLED=0, restorecon), panel VM 142 (sunucu kaydı 7, mdadm + noop1 + usr denetimleri sunucu 1'den kopya). Birim ve
+/etc/bekci VM 142'dekiyle birebir. İş sonunda VM 145 ve sunucu kaydı silindi, VM 142 kapatıldı.
+
+| Senaryo | Sonuç |
+|---|---|
+| Ajan devredilen cgroup'ta yaprağa geçer | GEÇTİ: `0::/system.slice/uptime-agent.service/ajan` |
+| Eklenti kafeste | GEÇTİ: `/proc/self/exe __bekci-kafes nobody 10 0`, uid 65534, mount ad alanı ajandan ayrı (mnt:[...236] / [...235]); sonuç panele geldi (`RAID UNKNOWN: /proc/mdstat okunamadı`) |
+| kafes-N sınırları | GEÇTİ: kafes-5 memory.max 134217728, swap.max 0, pids.max 64, cpu.max "100000 100000" |
+| systemd-run kullanılmaz / SELinux | GEÇTİ: journal'da `bekci-eklenti-*` 0, çekirdek günlüğünde avc denied 0 |
+| zypper /run/zypp.pid (ProtectSystem=strict) | KALDI -> DÜZELTİLDİ: /run salt okunur, `zypper ... list-updates` çıkış 4 `Cant open /run/zypp.pid`, güvenlik sekmesi notes.updates=failed. Düzeltme metrics/security_linux.go zypperCmd: /run yazılamıyorsa `env ZYPP_LOCKFILE_ROOT=$TMPDIR/bekci-zypp zypper ...` (birimde PrivateTmp); sonrası panelde updates.manager=zypper, not yok. Test TestZypperLockFallback |
+
+Not: kilit ajanın geçici dizininde olduğundan yönetici zypper'ıyla eşgüdüm yok; sorgular --no-refresh salt okunur listeleme (yalnız önbellek).
+Kalan (B3b-7): Pro yerleşik denetim (VM 142 paneline `bekci-lisans uret` ile kısa süreli test lisansı + Pro ajan).

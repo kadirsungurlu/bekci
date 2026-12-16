@@ -5,6 +5,7 @@ package metrics
 import (
 	"context"
 	"os"
+	"path/filepath"
 	"strings"
 	"syscall"
 )
@@ -131,10 +132,37 @@ func zypperOK(r cmdResult) (bool, string) {
 	return true, ""
 }
 
+// zypperRunWritable zypper'ın kilit dosyası (/run/zypp.pid) yazılabilir mi.
+// Ajan birimi ProtectSystem=strict ile /run'ı salt okunur bağlar; zypper o
+// zaman "Cant open /run/zypp.pid" ile 4 döner (B3b-6, openSUSE Leap 16).
+var zypperRunWritable = func() bool {
+	return syscall.Access("/run/zypp.pid", 2) == nil || syscall.Access("/run", 2) == nil
+}
+
+// zypperCmd zypper komutu; /run yazılamıyorsa libzypp'in ZYPP_LOCKFILE_ROOT
+// değişkeniyle kilit ajanın geçici dizinine (birimde PrivateTmp) alınır.
+// Sorgular --no-refresh ile salt okunur listeleme olduğundan sistemin
+// zypper kilidiyle eşgüdüm yitimi önbellek dışında bir şeye dokunmaz.
+func zypperCmd(e secEnv, args ...string) (string, []string) {
+	if e.chroot || e.root != "" || zypperRunWritable() {
+		return "zypper", args
+	}
+	dir := filepath.Join(os.TempDir(), "bekci-zypp")
+	if os.MkdirAll(dir, 0o700) != nil {
+		return "zypper", args
+	}
+	return "env", append([]string{"ZYPP_LOCKFILE_ROOT=" + dir, "zypper"}, args...)
+}
+
+func zypperRun(ctx context.Context, e secEnv, args ...string) cmdResult {
+	name, a := zypperCmd(e, args...)
+	return e.run(ctx, secPkgTimeout, name, a...)
+}
+
 // zypperUpdates paket listesi + güvenlik yamaları; yamaların hangi paketleri
 // yükselttiği `patch --dry-run` özetinden okunur (yalnız gereken yama varsa).
 func zypperUpdates(ctx context.Context, e secEnv) (*SecUpdates, string) {
-	r := e.run(ctx, secPkgTimeout, "zypper", "-n", "--no-refresh", "-x", "list-updates")
+	r := zypperRun(ctx, e, "-n", "--no-refresh", "-x", "list-updates")
 	if ok, note := zypperOK(r); !ok {
 		return nil, note
 	}
@@ -147,7 +175,7 @@ func zypperUpdates(ctx context.Context, e secEnv) (*SecUpdates, string) {
 	if len(pkgs) == 0 {
 		return u, ""
 	}
-	r = e.run(ctx, secPkgTimeout, "zypper", "-n", "--no-refresh", "-x", "list-patches", "--category", "security")
+	r = zypperRun(ctx, e, "-n", "--no-refresh", "-x", "list-patches", "--category", "security")
 	ok, note := zypperOK(r)
 	if !ok {
 		u.Security = -1
@@ -161,7 +189,7 @@ func zypperUpdates(ctx context.Context, e secEnv) (*SecUpdates, string) {
 	if needed == 0 {
 		return u, ""
 	}
-	r = e.run(ctx, secPkgTimeout, "zypper", "-n", "--no-refresh", "-x", "patch", "--dry-run", "--category", "security")
+	r = zypperRun(ctx, e, "-n", "--no-refresh", "-x", "patch", "--dry-run", "--category", "security")
 	if ok, note = zypperOK(r); !ok {
 		u.Security = -1
 		return u, note
