@@ -62,6 +62,11 @@ export default {
       desc: 'UDP portuna veri gönderip yanıtına bakar',
       about: 'Hedefe tek bir UDP paketi gönderir. UDP bağlantısız olduğundan port ancak bir yanıtla doğrulanır; beklenen metin verilirse yanıtta aranır. Yanıt vermeyen hizmetlerde (syslog gibi) yanıt beklemeyi kapatın: o zaman yalnız "port erişilemez" bildirimi gelirse çalışmıyor sayılır.',
     },
+    radius: {
+      label: 'RADIUS',
+      desc: 'RADIUS sunucusuna Access-Request gönderip yanıtına bakar',
+      about: 'RADIUS sunucusuna (FreeRADIUS, Windows NPS, ISP AAA) paylaşılan sırla imzalı bir Access-Request gönderir. Sırla doğrulanan her yanıt (Accept, Reject, Challenge) sunucunun ayakta olduğunu gösterir; yanıt gelmezse çalışmıyor sayılır. Kimlik doğrulamanın kendisini denemek için gerçek bir deneme hesabı girip yalnız Access-Accept kabul edin. Bekci bu sunucuda RADIUS istemcisi (NAS) olarak tanımlı olmalıdır.',
+    },
     sip: {
       label: 'SIP (OPTIONS)',
       desc: 'SIP sunucusuna OPTIONS isteği gönderip yanıtına bakar',
@@ -135,6 +140,8 @@ export default {
     dbHost: 'db.ornek.com',
     ntpHost: 'pool.ntp.org',
     udpHost: 'sunucu.ornek.com',
+    radiusHost: 'radius.ornek.com',
+    radiusUser: 'bekci-probe',
     sipHost: 'sip.ornek.com',
     fileHost: 'dosya.ornek.com',
     anonymous: 'anonymous',
@@ -241,6 +248,15 @@ export default {
       expectHelp: 'Doluysa yanıtta bu metin geçmelidir.',
       expectReply: 'Yanıt bekle',
       expectReplyHelp: 'Kapalıyken yanıt gelmemesi çalışıyor sayılır; yalnız "port erişilemez" bildirimi çalışmıyor demektir.',
+    },
+    radius: {
+      secret: 'Paylaşılan sır',
+      secretHelp: 'Sunucudaki istemci (NAS) kaydında bu kontrol noktasının IP adresi için tanımlı sır.',
+      expect: 'Çalışıyor sayılan yanıt',
+      expectAny: 'Her doğrulanmış yanıt (Accept ya da Reject)',
+      expectAccept: 'Yalnız Access-Accept',
+      expectHelp: 'Yalnız Access-Accept seçilirse kullanıcı adı ve parola gerçek bir deneme hesabının olmalıdır.',
+      nasId: 'NAS kimliği',
     },
     sip: {
       host: 'SIP sunucusu',

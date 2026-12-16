@@ -22,6 +22,7 @@ export type MonitorType =
   | "ntp"
   | "udp"
   | "sip"
+  | "radius"
   | "sftp"
   | "ftp"
   | "imap"

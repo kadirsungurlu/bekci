@@ -63,6 +63,11 @@ export default {
       desc: 'Sends data to a UDP port and checks the reply',
       about: 'Sends a single UDP packet to the target. UDP is connectionless, so a port is only confirmed by a reply; if expected text is set it is searched in the reply. For services that never reply (such as syslog) turn off waiting for a reply: the monitor is then down only when a "port unreachable" notice comes back.',
     },
+    radius: {
+      label: 'RADIUS',
+      desc: 'Sends a RADIUS Access-Request and checks the response',
+      about: 'Sends an Access-Request signed with the shared secret to a RADIUS server (FreeRADIUS, Windows NPS, ISP AAA). Any response verified with the secret (Accept, Reject, Challenge) shows the server is up; no response counts as down. To test authentication itself, enter a real test account and accept only Access-Accept. Bekci must be registered as a RADIUS client (NAS) on the server.',
+    },
     sip: {
       label: 'SIP (OPTIONS)',
       desc: 'Sends a SIP OPTIONS request and checks the response',
@@ -132,6 +137,8 @@ export default {
     dbHost: 'db.example.com',
     ntpHost: 'pool.ntp.org',
     udpHost: 'host.example.com',
+    radiusHost: 'radius.example.com',
+    radiusUser: 'bekci-probe',
     sipHost: 'sip.example.com',
     fileHost: 'files.example.com',
     anonymous: 'anonymous',
@@ -238,6 +245,15 @@ export default {
       expectHelp: 'If set, the reply must contain this text.',
       expectReply: 'Wait for a reply',
       expectReplyHelp: 'When off, no reply counts as up; only a "port unreachable" notice means down.',
+    },
+    radius: {
+      secret: 'Shared secret',
+      secretHelp: 'The secret set in the server\'s client (NAS) entry for this location\'s IP address.',
+      expect: 'Response that counts as up',
+      expectAny: 'Any verified response (Accept or Reject)',
+      expectAccept: 'Access-Accept only',
+      expectHelp: 'With Access-Accept only, the username and password must belong to a real test account.',
+      nasId: 'NAS identifier',
     },
     sip: {
       host: 'SIP server',

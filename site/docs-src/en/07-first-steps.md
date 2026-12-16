@@ -53,12 +53,12 @@ Click **Create account** and you're taken straight into the panel. This screen a
 
 ### Monitor types {#monitor-types}
 
-The **Monitor type** picker offers 29 types in four groups:
+The **Monitor type** picker offers 30 types in four groups:
 
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step) | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, RBL blacklist, Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, RBL blacklist, Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -171,6 +171,12 @@ With **Wait for a reply** on (the default), the monitor goes down if no reply ar
 Sends a SIP `OPTIONS` request to a PBX or SIP provider. **Transport** can be UDP, TCP or TLS; if the port is empty, 5060 is used for UDP/TCP and 5061 for TLS. For a self-signed certificate turn on **Skip certificate verification**.
 
 Any SIP response shows the server is up; 5xx and 6xx responses count as down. Most PBXs answer an unauthenticated `OPTIONS` with 401 or 403; since that still shows the server responds, it counts as up by default. With **Accept only 2xx responses** on, those responses count as down too. The response code and time are written to the message.
+
+#### RADIUS {#radius}
+
+Sends an `Access-Request` over UDP to a RADIUS server (FreeRADIUS, Windows NPS, ISP AAA); an empty port means 1812. The **Shared secret** is required and must match the client (NAS) entry opened on the server for this location's IP address. The request carries `Message-Authenticator` (RFC 3579) and the response is verified with the secret; with a wrong secret most servers stay silent and the monitor goes down with "no response".
+
+By default **Response that counts as up** is any verified response: an Access-Reject also shows the server is up, so an empty username is sent as `bekci-probe`. To monitor the whole authentication path (for example the LDAP/AD backend), enter a real test account and choose **Access-Accept only**; the password is hidden with PAP and masked in storage. A lost UDP packet is resent every 2 s.
 
 #### RabbitMQ {#rabbitmq}
 

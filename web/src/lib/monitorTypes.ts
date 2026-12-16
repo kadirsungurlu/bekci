@@ -747,6 +747,73 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "radius",
+    get label() {
+      return t("monitorTypes.types.radius.label");
+    },
+    badge: "RAD",
+    get desc() {
+      return t("monitorTypes.types.radius.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.radius.about");
+    },
+    icon: "radio",
+    category: "network",
+    keywords: "radius aaa freeradius nps isp wifi vpn 802.1x kimlik auth",
+    fields: [
+      host(() => t("monitorTypes.ph.radiusHost")),
+      {
+        key: "secret",
+        get label() {
+          return t("monitorTypes.f.radius.secret");
+        },
+        kind: "secret",
+        get help() {
+          return t("monitorTypes.f.radius.secretHelp");
+        },
+      },
+      username({ optional: true, placeholder: "monitorTypes.ph.radiusUser" }),
+      password({ optional: true }),
+      {
+        key: "expect",
+        get label() {
+          return t("monitorTypes.f.radius.expect");
+        },
+        kind: "select",
+        def: "any",
+        options: [
+          {
+            v: "any",
+            get l() {
+              return t("monitorTypes.f.radius.expectAny");
+            },
+          },
+          {
+            v: "accept",
+            get l() {
+              return t("monitorTypes.f.radius.expectAccept");
+            },
+          },
+        ],
+        get help() {
+          return t("monitorTypes.f.radius.expectHelp");
+        },
+      },
+      {
+        key: "nas_identifier",
+        get label() {
+          return t("monitorTypes.f.radius.nasId");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        placeholder: "bekci",
+      },
+      port(1812, { advanced: true }),
+    ],
+  },
+  {
     key: "sftp",
     get label() {
       return t("monitorTypes.types.sftp.label");
