@@ -169,10 +169,12 @@ var checkEN = map[string]string{
 	// ---------------------------------------------------------------------
 	// Ping, TCP, TLS sertifikası, WebSocket, Push
 	// ---------------------------------------------------------------------
-	"Ping gönderilemedi: %s":                      "Could not send ping: %s",
-	"Yanıt yok (%d paketin hiçbiri dönmedi)":      "No reply (none of the %d packets came back)",
-	"%d/%d paket":                                 "%d/%d packets",
-	"%d/%d paket, %%%.0f kayıp":                   "%d/%d packets, %.0f%% loss",
+	"Ping gönderilemedi: %s":                                "Could not send ping: %s",
+	"Yanıt yok (%d paketin hiçbiri dönmedi)":                "No reply (none of the %d packets came back)",
+	"%d/%d paket":                                           "%d/%d packets",
+	"%d/%d paket, %%%.0f kayıp":                             "%d/%d packets, %.0f%% loss",
+	"Paket kaybı sınırı aşıldı: %%%.0f (en fazla %%%d); %s": "Packet loss limit exceeded: %.0f%% (max %d%%); %s",
+	"Gidiş-dönüş sınırı aşıldı: %d ms (en fazla %d ms); %s": "Round-trip limit exceeded: %d ms (max %d ms); %s",
 	"Port açık":                                   "Port open",
 	"Sunucu sertifika sunmadı":                    "Server presented no certificate",
 	"Sertifika geçerli, bitiş: %s":                "Certificate valid, expires: %s",

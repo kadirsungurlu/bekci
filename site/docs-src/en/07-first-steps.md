@@ -114,6 +114,8 @@ Secrets, extracted variables and step headers/bodies are hidden in records, mess
 
 #### IP version {#ip-version}
 
+By default a **Ping** monitor goes down only when no reply arrives at all. Set **Loss limit (%)** to also mark it down when packet loss exceeds that percentage, and **Round-trip limit (ms)** when the average round-trip exceeds it (e.g. 5 packets with a 40% limit: down once 3 packets are lost). 0 turns a limit off.
+
 HTTP(S), TCP Port, Ping and TLS certificate monitors have an **IP version** field: **Automatic**, **IPv4** or **IPv6**. With IPv4 or IPv6 the name is resolved only to that version and the connection uses it. To watch both paths of a dual-stack server separately, add two monitors for the same target, one IPv4 and one IPv6; you then also hear about it when only the IPv6 path breaks.
 
 #### TLS health {#tls-health}

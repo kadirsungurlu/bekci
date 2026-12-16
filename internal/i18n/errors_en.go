@@ -248,6 +248,8 @@ var errorsEN = map[string]string{
 	"En çok %d IP/aralık girilebilir":                                                   "At most %d IPs/ranges can be entered",
 	"Desteklenmeyen kayıt tipi: %s":                                                     "Unsupported record type: %s",
 	"Paket sayısı 1-10 arasında olmalı":                                                 "Packet count must be between 1 and 10",
+	"Kayıp sınırı 0-99 arasında olmalı":                                                 "Loss limit must be between 0 and 99",
+	"Gidiş-dönüş sınırı 0-60000 ms arasında olmalı":                                     "Round-trip limit must be between 0 and 60000 ms",
 	"Geçersiz güvenlik modu: %s":                                                        "Invalid security mode: %s",
 	"Veritabanı indeksi 0-15 arasında olmalı":                                           "Database index must be between 0 and 15",
 	"Bağlantı URI'si gerekli":                                                           "Connection URI is required",

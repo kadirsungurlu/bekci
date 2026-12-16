@@ -216,6 +216,8 @@
   let host = $state('');
   let port = $state<number | null>(null);
   let pingCount = $state<number | null>(3);
+  let pingMaxLoss = $state<number | null>(0);
+  let pingMaxMs = $state<number | null>(0);
   // IP sürümü zorlama (ÜRÜN-10): '' = otomatik, '4' | '6'.
   const IP_FAMILY_TYPES = ['http', 'http_steps', 'tcp', 'ping', 'tlscert'];
   let ipFamily = $state<'' | '4' | '6'>('');
@@ -403,6 +405,8 @@
       case 'ping':
         host = str(c, 'host');
         pingCount = num(c, 'count', 3);
+        pingMaxLoss = num(c, 'max_loss_pct', 0);
+        pingMaxMs = num(c, 'max_ms', 0);
         break;
       case 'dns':
         host = str(c, 'host');
@@ -690,6 +694,8 @@
       case 'ping':
         if (!host.trim()) return { msg: t('monitors.form.v.hostRequired'), field: 'host' };
         if (!inRange(pingCount, 1, 10)) return { msg: t('monitors.form.v.pingCount'), field: 'count' };
+        if (!inRange(pingMaxLoss ?? 0, 0, 99)) return { msg: t('monitors.form.v.pingMaxLoss'), field: 'pmaxloss' };
+        if (!inRange(pingMaxMs ?? 0, 0, 60000)) return { msg: t('monitors.form.v.pingMaxMs'), field: 'pmaxms' };
         break;
       case 'dns':
         if (!host.trim()) return { msg: t('monitors.form.v.domainRequired'), field: 'host' };
@@ -763,7 +769,7 @@
       case 'tcp':
         return { host: host.trim(), port: port ?? 0 };
       case 'ping':
-        return { host: host.trim(), count: pingCount ?? 3 };
+        return { host: host.trim(), count: pingCount ?? 3, max_loss_pct: pingMaxLoss ?? 0, max_ms: pingMaxMs ?? 0 };
       case 'dns':
         return {
           host: host.trim(),
@@ -1205,6 +1211,18 @@
           <div class="field">
             <label for="count">{t('monitors.form.packets')}</label>
             <input id="count" class="input" type="number" min="1" max="10" bind:value={pingCount} />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="pmaxloss">{t('monitors.form.pingMaxLoss')}</label>
+            <input id="pmaxloss" class="input" type="number" min="0" max="99" bind:value={pingMaxLoss} />
+            <span class="help">{t('monitors.form.pingMaxLossHelp')}</span>
+          </div>
+          <div class="field">
+            <label for="pmaxms">{t('monitors.form.pingMaxMs')}</label>
+            <input id="pmaxms" class="input" type="number" min="0" max="60000" bind:value={pingMaxMs} />
+            <span class="help">{t('monitors.form.pingMaxMsHelp')}</span>
           </div>
         </div>
       {:else if type === 'dns'}

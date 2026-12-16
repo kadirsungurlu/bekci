@@ -111,6 +111,8 @@ Gizli değerler, çekilen değişkenler ve adım başlık/gövdeleri kayıtta, i
 
 #### IP sürümü {#ip-surumu}
 
+**Ping** monitörü varsayılan olarak yalnız hiç yanıt gelmezse çalışmıyor sayılır. **Kayıp sınırı (%)** girilirse paket kaybı bu yüzdeyi aştığında, **Gidiş-dönüş sınırı (ms)** girilirse ortalama süre bunu aştığında da çalışmıyor sayılır (ör. 5 paket, %40 sınır: 3 paket kaybolunca). 0 sınırı kapatır.
+
 HTTP(S), TCP Port, Ping ve TLS sertifikası monitörlerinde **IP sürümü** alanı **Otomatik**, **IPv4** ya da **IPv6** olabilir. IPv4 ya da IPv6 seçilirse ad yalnız o sürüme çözülür ve bağlantı onunla kurulur. Çift yığınlı bir sunucuda iki yolu ayrı izlemek için aynı hedefe biri IPv4, biri IPv6 iki monitör ekleyin; böylece yalnız IPv6 yolu bozulduğunda da haberiniz olur.
 
 #### TLS sağlığı {#tls-sagligi}

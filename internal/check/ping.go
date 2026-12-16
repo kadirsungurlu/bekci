@@ -18,6 +18,10 @@ type PingConfig struct {
 	Count int    `json:"count"`
 	// IPFamily "" (auto) | "4" | "6": ad çözümü ve ICMP sürümü.
 	IPFamily string `json:"ip_family,omitempty"`
+	// ÜRÜN-32 eşikleri (0 = sınır yok). MaxLossPct: kayıp bu yüzdeyi aşarsa,
+	// MaxMs: ortalama gidiş-dönüş bu süreyi aşarsa monitör çalışmıyor sayılır.
+	MaxLossPct int `json:"max_loss_pct,omitempty"`
+	MaxMs      int `json:"max_ms,omitempty"`
 }
 
 type pingChecker struct{}
@@ -38,6 +42,12 @@ func (pingChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	}
 	if c.Count < 1 || c.Count > 10 {
 		return nil, invalid("Paket sayısı 1-10 arasında olmalı")
+	}
+	if c.MaxLossPct < 0 || c.MaxLossPct > 99 {
+		return nil, invalid("Kayıp sınırı 0-99 arasında olmalı")
+	}
+	if c.MaxMs < 0 || c.MaxMs > 60000 {
+		return nil, invalid("Gidiş-dönüş sınırı 0-60000 ms arasında olmalı")
 	}
 	var err error
 	if c.IPFamily, err = normIPFamily(c.IPFamily); err != nil {
@@ -103,6 +113,17 @@ func (pingChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 	msg := fmt.Sprintf("%d/%d paket", st.PacketsRecv, st.PacketsSent)
 	if st.PacketLoss > 0 {
 		msg += fmt.Sprintf(", %%%.0f kayıp", st.PacketLoss)
+	}
+	return pingVerdict(c, ms, st.PacketLoss, msg)
+}
+
+// pingVerdict yanıt alınmış bir turu eşiklere göre değerlendirir (ÜRÜN-32).
+func pingVerdict(c PingConfig, ms int64, lossPct float64, msg string) Result {
+	if c.MaxLossPct > 0 && lossPct > float64(c.MaxLossPct) {
+		return Result{Up: false, PingMs: ms, Message: fmt.Sprintf("Paket kaybı sınırı aşıldı: %%%.0f (en fazla %%%d); %s", lossPct, c.MaxLossPct, msg)}
+	}
+	if c.MaxMs > 0 && ms > int64(c.MaxMs) {
+		return Result{Up: false, PingMs: ms, Message: fmt.Sprintf("Gidiş-dönüş sınırı aşıldı: %d ms (en fazla %d ms); %s", ms, c.MaxMs, msg)}
 	}
 	return Result{Up: true, PingMs: ms, Message: msg}
 }
