@@ -72,6 +72,26 @@ http/ping yapılandırma alanları). Rakip bilgisi 1.-2. tur kaynakları (üreti
 | 39 | Aylık uptime özeti e-postası (ücretsiz, basit) | UptimeRobot | yalnız Pro zamanlanmış rapor | P1 (Pro sınırı kararı) |
 | 40 | Terraform sağlayıcısı | Better Stack, Checkly | yok (REST API var) | P1 (büyük) |
 
+## 4. tur (2026-12-16, ÜRÜN-1)
+3. turdaki 30-34 bitti (35-40 karar bekliyor). Envanter yeniden tarandı (gelistirme: internal/check 44 dosya, notify/kanal 25 sağlayıcı;
+twilio.go yalnız Messages API, dns.go alanları host/server/port/record_type/expected/dnssec/all_ns, store/pages.go Page alanları, incidents_manual.go şablon yok).
+Rakip bilgisi 1.-3. tur kaynakları + Statuspage/Instatus belgeleri (üretici iddiası, bağımsız doğrulama yok).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 41 | Sesli arama bildirimi (Twilio Calls, TwiML Say) | Better Stack, PagerDuty, Opsgenie | twilio kanalı yalnız SMS (Messages API) | P0 |
+| 42 | DNS kaydı değişince bildir (beklenen değer vermeden) | HetrixTools, MXToolbox | dns yalnız expected eşleşmesi; değişiklik izi yok | P0 |
+| 43 | Olay güncellemesi şablonları (hazır başlık/metin) | Statuspage, Instatus | elle olay formu boş metin (incidents_manual.go) | P0 |
+| 44 | Durum sayfası ziyaretçi analitiği (Plausible/Umami/GA kimliği) | Uptime Kuma | yok; CSP + gizlilik kararı gerekir | P1 |
+| 45 | RADIUS izleyicisi | Uptime Kuma | yok | P1 (niş, ISP) |
+| 46 | Toplu kesinti özeti (aynı anda N izleyici düşünce tek bildirim) | Better Stack, PagerDuty (gruplama) | her izleyici ayrı bildirim; bağımlılık (ÜRÜN-2) yalnız tanımlıysa | P1 (tasarım) |
+| 47 | HTTP NTLM kimlik doğrulama | Uptime Kuma | yalnız basic + OAuth | P1 (niş) |
+| 48 | İzleyici başına SLA hedefi + hata bütçesi | Better Stack, Checkly | Pro SLA raporu var, hedef/bütçe yok | P1 (Pro sınırı) |
+| 49 | Durum sayfası çok dilli içerik (başlık/açıklama/duyuru TR+EN) | Statuspage, Instatus | Page.lang tek dil | P1 |
+| 50 | E-posta gidiş-dönüş denetimi (SMTP ile gönder, IMAP'ta bul) | MXToolbox Mailflow, Uptrends | smtp + imap ayrı ayrı var, gidiş-dönüş yok | P1 (hosting) |
+| 51 | Oyun sunucusu sorgusu (Steam A2S / Minecraft) | Uptime Kuma (GameDig) | yok | P1 (niş) |
+| 52 | Durum sayfası SMS abonesi (NetGSM/Twilio) | Statuspage | yalnız e-posta, RSS, webhook/Slack | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
