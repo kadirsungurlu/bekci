@@ -97,12 +97,16 @@ export default {
     escalateLabel: 'Şu kadar dakikadır süren her olayı buraya da bildir',
     escalateHelp:
       '0 = kapalı. Açıkken bu kanal bir eskalasyon kanalıdır: monitöre ya da sunucuya bağlı olmasa da bu kadar dakikadır açık kalan her kesinti, sunucu uyarısı ve kontrol noktası kesintisi “Eskalasyon” notuyla buraya gelir; olay kapanınca düzelme bildirimi de gelir.',
+    groupLabel: 'Toplu kesinti özeti (sn)',
+    groupHelp:
+      '0 = kapalı. Açıkken ilk kesinti bildirimi bu kadar saniye bekler; bu sürede başka izleyiciler de düşerse hepsi tek iletide (ör. "5 izleyici çalışmıyor" ve liste) gelir. Düzelmeler de aynı şekilde toplanır. En çok 600.',
     langLabel: 'Bildirim dili',
     langDefault: 'Ayarlardaki bildirim dili',
     langHelp: 'Bu kanala giden mesajların dili; test ve örnekler de bu dilde gider.',
     errQuiet: 'Sessiz saat başlangıcı ve bitişi SS:DD biçiminde ve farklı olmalı.',
     errDelay: 'Gecikme 0-1440 dakika olmalı.',
     errEscalate: 'Eskalasyon süresi 0-1440 dakika olmalı.',
+    errGroup: 'Özet penceresi 0-600 saniye olmalı.',
     errEvents: 'En az bir olay türü seçin ya da süzgeci kapatın.',
     /** Liste rozetleri. */
     badge: {
@@ -110,6 +114,7 @@ export default {
       quiet: 'Sessiz {start}–{end}',
       delay: 'Gecikme {n} dk',
       escalate: 'Eskalasyon {n} dk',
+      group: 'Özet {n} sn',
     },
   },
 };

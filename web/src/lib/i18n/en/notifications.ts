@@ -97,18 +97,23 @@ export default {
     escalateLabel: 'Also report every incident that has lasted this many minutes',
     escalateHelp:
       '0 = off. When set, this channel is an escalation channel: every outage, server alert and check-location outage open for this many minutes arrives here with an “Escalation” note even if the channel is not attached to the monitor or server; the recovery follows when it resolves.',
+    groupLabel: 'Outage summary (sec)',
+    groupHelp:
+      '0 = off. When on, the first outage notification waits this many seconds; if other monitors go down meanwhile, they all arrive in one message (e.g. "5 monitors are down" with a list). Recoveries are grouped the same way. At most 600.',
     langLabel: 'Notification language',
     langDefault: 'Notification language from settings',
     langHelp: 'Language of the messages sent to this channel; tests and samples use it too.',
     errQuiet: 'Quiet hours start and end must be HH:MM and differ.',
     errDelay: 'Delay must be 0-1440 minutes.',
     errEscalate: 'Escalation time must be 0-1440 minutes.',
+    errGroup: 'Summary window must be 0-600 seconds.',
     errEvents: 'Select at least one event type or disable the filter.',
     badge: {
       filter: '{n} type|{n} types',
       quiet: 'Quiet {start}–{end}',
       delay: 'Delay {n} min',
       escalate: 'Escalation {n} min',
+      group: 'Summary {n} s',
     },
   },
 } satisfies Shape<typeof tr>;

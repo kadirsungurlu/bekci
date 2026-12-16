@@ -1101,6 +1101,8 @@ export interface NotificationRules {
   delay_min?: number;
   /** Eskalasyon (dk): bu kadar süredir açık her olay bağlı olmasa da bu kanala gider. 0 = kapalı. */
   escalate_min?: number;
+  /** Toplu kesinti özeti penceresi (sn): pencerede birden çok kesinti/düzelme tek iletide gider. 0 = kapalı. */
+  group_sec?: number;
   /** Kanalın bildirim dili; "" = ayarlardaki. */
   lang?: "" | Locale;
   /** Etiket kuralları: bu etiketi taşıyan monitörlere açık bağlantıya ek olarak gönderir. */

@@ -84,8 +84,9 @@
   let quietMode = $state<'critical' | 'none'>(orig?.quiet_hours?.mode ?? 'critical');
   let delayMin = $state<number | null>(orig?.delay_min ?? 0);
   let escalateMin = $state<number | null>(orig?.escalate_min ?? 0);
+  let groupSec = $state<number | null>(orig?.group_sec ?? 0);
   let lang = $state<'' | Locale>(orig?.lang ?? '');
-  const hasRules = (orig?.events?.length ?? 0) > 0 || !!orig?.quiet_hours || (orig?.delay_min ?? 0) > 0 || (orig?.escalate_min ?? 0) > 0 || !!orig?.lang;
+  const hasRules = (orig?.events?.length ?? 0) > 0 || !!orig?.quiet_hours || (orig?.delay_min ?? 0) > 0 || (orig?.escalate_min ?? 0) > 0 || (orig?.group_sec ?? 0) > 0 || !!orig?.lang;
   let rulesOpen = $state(hasRules);
 
   const timezones: string[] = (() => {
@@ -108,6 +109,7 @@
       quiet_hours: quietOn ? { start: quietStart, end: quietEnd, tz: quietTz.trim(), mode: quietMode } : null,
       delay_min: delayMin ?? 0,
       escalate_min: escalateMin ?? 0,
+      group_sec: groupSec ?? 0,
       lang,
     };
   }
@@ -187,6 +189,7 @@
     const isInt = (v: number | null, hi: number) => v !== null && Number.isInteger(v) && v >= 0 && v <= hi;
     if (!isInt(delayMin, 1440)) return t('notifications.rules.errDelay');
     if (!isInt(escalateMin, 1440)) return t('notifications.rules.errEscalate');
+    if (!isInt(groupSec, 600)) return t('notifications.rules.errGroup');
     return '';
   }
 
@@ -324,6 +327,7 @@
     if (quietOn) parts.push(t('notifications.rules.badge.quiet', { start: quietStart, end: quietEnd }));
     if ((delayMin ?? 0) > 0) parts.push(t('notifications.rules.badge.delay', { n: delayMin ?? 0 }));
     if ((escalateMin ?? 0) > 0) parts.push(t('notifications.rules.badge.escalate', { n: escalateMin ?? 0 }));
+    if ((groupSec ?? 0) > 0) parts.push(t('notifications.rules.badge.group', { n: groupSec ?? 0 }));
     if (lang) parts.push(t(`common.languages.${lang}`));
     return parts.length ? parts.join(' · ') : t('notifications.rules.summaryDefault');
   });
@@ -527,6 +531,12 @@
             <input id="r-esc" class="input" type="number" min="0" max="1440" bind:value={escalateMin} />
             <span class="help">{t('notifications.rules.escalateHelp')}</span>
           </div>
+        </div>
+
+        <div class="field">
+          <label for="r-group">{t('notifications.rules.groupLabel')}</label>
+          <input id="r-group" class="input" type="number" min="0" max="600" step="10" bind:value={groupSec} />
+          <span class="help">{t('notifications.rules.groupHelp')}</span>
         </div>
 
         <div class="field">

@@ -99,6 +99,7 @@
             {#if ch.quiet_hours}<span class="rule">{t('notifications.rules.badge.quiet', { start: ch.quiet_hours.start, end: ch.quiet_hours.end })}</span>{/if}
             {#if ch.delay_min}<span class="rule">{t('notifications.rules.badge.delay', { n: ch.delay_min })}</span>{/if}
             {#if ch.escalate_min}<span class="rule">{t('notifications.rules.badge.escalate', { n: ch.escalate_min })}</span>{/if}
+            {#if ch.group_sec}<span class="rule">{t('notifications.rules.badge.group', { n: ch.group_sec })}</span>{/if}
             {#if ch.lang}<span class="rule">{t(`common.languages.${ch.lang}`)}</span>{/if}
           </span>
         </span>
