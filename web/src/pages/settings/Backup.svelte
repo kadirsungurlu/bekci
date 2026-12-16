@@ -13,7 +13,7 @@
   const MB = 1024 * 1024;
 
   // Aynı anda tek içe aktarma (sunucu da 409 ile reddeder).
-  let busy = $state<'' | 'restore' | 'kuma' | 'ur' | 'csv'>('');
+  let busy = $state<'' | 'restore' | 'kuma' | 'ur' | 'hc' | 'csv'>('');
 
   /** Yükleme ilerlemesi: yüzde; 100'e ulaşınca sunucunun işlemesi beklenir. */
   interface Progress {
@@ -200,6 +200,39 @@
       urError =
         e instanceof ApiError && e.status === 502
           ? t('backup.ur.connectFailed', { error: e.message })
+          : errorMessage(e);
+    } finally {
+      busy = '';
+    }
+  }
+
+  // Healthchecks.io --------------------------------------------------------------------------
+  let hcKey = $state('');
+  let hcBase = $state('');
+  let hcResult = $state.raw<ImportSummary | null>(null);
+  let hcError = $state('');
+
+  $effect(() => {
+    void hcKey;
+    void hcBase;
+    hcResult = null;
+    hcError = '';
+  });
+
+  async function healthchecks(dry: boolean) {
+    const key = hcKey.trim();
+    if (!key) return (hcError = t('backup.hc.noKey'));
+    if (/\s/.test(key)) return (hcError = t('backup.ur.spaces'));
+    hcError = '';
+    busy = 'hc';
+    try {
+      const res = await api.importHealthchecks(key, hcBase.trim(), dry);
+      hcResult = res;
+      if (!dry) done(res, t('backup.hc.done'));
+    } catch (e) {
+      hcError =
+        e instanceof ApiError && e.status === 422
+          ? t('backup.hc.connectFailed', { error: e.message })
           : errorMessage(e);
     } finally {
       busy = '';
@@ -398,6 +431,57 @@
         </div>
         {#if !urResult}<p class="help nomargin">{t('backup.previewFirst')}</p>{/if}
         {#if urResult}<ImportResult result={urResult} />{/if}
+      </div>
+    </section>
+    <section class="card">
+      <div class="sec-head">
+        <span class="sic brand"><Icon name="log-in" size={18} /></span>
+        <div>
+          <h2 class="card-title">{t('backup.hc.title')}</h2>
+          <p class="text-2 small sub">
+            {#each tParts('backup.hc.text') as p, i (i)}
+              {#if p.slot === 'path'}<b>{t('backup.hc.path')}</b>{:else}{p.text}{/if}
+            {/each}
+          </p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="field">
+          <label for="hc-key">{t('backup.hc.key')}</label>
+          <input
+            id="hc-key"
+            class="input mono"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            bind:value={hcKey}
+            disabled={busy !== ''}
+          />
+        </div>
+        <div class="field">
+          <label for="hc-base">{t('backup.hc.base')}</label>
+          <input
+            id="hc-base"
+            class="input mono"
+            type="url"
+            autocomplete="off"
+            spellcheck="false"
+            bind:value={hcBase}
+            placeholder="https://healthchecks.io"
+            disabled={busy !== ''}
+          />
+        </div>
+        {#if hcError}<div class="alert error" role="alert">{hcError}</div>{/if}
+        <div class="acts">
+          <button class="btn" onclick={() => healthchecks(true)} disabled={busy !== '' || !hcKey.trim()}>
+            {#if busy === 'hc' && !hcResult}<span class="spinner"></span>{:else}<Icon name="eye" size={15} />{/if} {t('backup.preview')}
+          </button>
+          <button class="btn primary" onclick={() => healthchecks(false)} disabled={busy !== '' || !hcResult?.dry_run}>
+            {#if busy === 'hc' && hcResult}<span class="spinner"></span>{/if} {t('backup.import')}
+          </button>
+        </div>
+        {#if !hcResult}<p class="help nomargin">{t('backup.previewFirst')}</p>{/if}
+        {#if hcResult}<ImportResult result={hcResult} />{/if}
       </div>
     </section>
 

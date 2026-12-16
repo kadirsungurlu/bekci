@@ -596,7 +596,7 @@ export interface ImportItem {
 }
 
 export interface ImportSummary {
-  source: "bekci" | "uptime-kadir" | "uptime-kuma" | "uptimerobot";
+  source: "bekci" | "uptime-kadir" | "uptime-kuma" | "uptimerobot" | "healthchecks";
   mode: "merge" | "replace";
   dry_run: boolean;
   created: ImportCounts;
@@ -3054,6 +3054,11 @@ export const api = {
     post<ImportSummary>(
       `/api/import/uptimerobot${dryRun ? "?dry_run=1" : ""}`,
       { api_key: apiKey },
+    ),
+  importHealthchecks: (apiKey: string, baseUrl: string, dryRun: boolean) =>
+    post<ImportSummary>(
+      `/api/import/healthchecks${dryRun ? "?dry_run=1" : ""}`,
+      { api_key: apiKey, base_url: baseUrl },
     ),
 };
 

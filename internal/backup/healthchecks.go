@@ -68,7 +68,7 @@ func FetchHealthchecks(ctx context.Context, client *http.Client, base, apiKey st
 		if errors.As(err, &ue) {
 			err = ue.Err // adres mesaja girmesin
 		}
-		return nil, fmt.Errorf("Healthchecks'e bağlanılamadı: %v", err)
+		return nil, err // arayüz "bağlanılamadı" önekini kendi dilinde ekler
 	}
 	defer resp.Body.Close()
 	data, err := io.ReadAll(io.LimitReader(resp.Body, 10<<20))
