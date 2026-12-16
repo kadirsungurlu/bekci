@@ -40,6 +40,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"udp":       {"host": ip, "port": 53},
 		"sip":       {"host": ip},
 		"sip-tcp":   {"host": ip, "transport": "tcp"},
+		"radius":    {"host": ip, "secret": "s"},
 		"sftp":      {"host": ip, "username": "a", "password": "p"},
 		"ftp":       {"host": ip},
 		"rabbitmq":  {"url": "http://" + ip + ":15672", "username": "u"},

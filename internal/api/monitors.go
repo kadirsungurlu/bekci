@@ -32,6 +32,7 @@ var monitorSecrets = map[string][]string{
 	"ftp":       {"password"},
 	"imap":      {"password"},
 	"pop3":      {"password"},
+	"radius":    {"secret", "password"},
 	"rabbitmq":  {"password"},
 	"kafka":     {"password"},
 	"snds":      {"key"},
@@ -81,6 +82,7 @@ var monitorSecretBound = map[string][]string{
 	"ftp":       {"username", "security", "ignore_tls"},
 	"imap":      {"username", "security", "ignore_tls"},
 	"pop3":      {"username", "security", "ignore_tls"},
+	"radius":    {"username", "nas_identifier"},
 	"rabbitmq":  {"username", "vhost", "queue", "ignore_tls"},
 	"kafka":     {"brokers", "username", "sasl", "tls", "ignore_tls"},
 }
