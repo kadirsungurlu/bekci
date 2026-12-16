@@ -485,6 +485,7 @@ components:
         severity: { type: string, enum: [info, warning, danger, success] }
         starts_at: { type: integer, format: int64 }
         ends_at: { type: integer, format: int64 }
+        translations: { type: object, description: "Diğer dillerdeki başlık/metin (ÜRÜN-49c), dil kodu -> {title, body}; gönderilmezse değişmez, {} kaldırır. Genel yanıtta sayfanın kendi dili yok.", additionalProperties: { type: object, properties: { title: { type: string, maxLength: 200 }, body: { type: string, maxLength: 5000 } } } }
         page_ids: { type: array, items: { type: integer, format: int64 }, writeOnly: true, description: Eklemede kopyalanacak sayfalar }
         all_pages: { type: boolean, writeOnly: true }
     PublicPage:
