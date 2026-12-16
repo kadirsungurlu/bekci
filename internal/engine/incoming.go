@@ -77,6 +77,7 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 	// Bağımlılık (ÜRÜN-2): üst monitör DOWN ise yeni uyarıların bildirimi
 	// bastırılır; olay açılır, geçmişe "üst monitör kapalı" yazılır.
 	depName, depDown, _ := r.parentState(ctx)
+	servers := r.incomingServerIndex(ctx, cfg)
 	var res IncomingResult
 	var evs []notify.Event
 	var sevs []string
@@ -142,6 +143,10 @@ func (r *runner) handleIncoming(p *incoming.Payload) (IncomingResult, error) {
 				}
 				if err := store.UpsertIncomingAlertTx(ctx, tx, store.IncomingAlert{MonitorID: r.m.ID, Fingerprint: a.Fingerprint,
 					IncidentID: id, Status: store.IncomingFiring, Severity: a.Severity, FirstSeen: now.Unix(), LastSeen: now.Unix()}, true); err != nil {
+					return err
+				}
+				// D12 server_label: her yeni firing'de yeniden belirlenir.
+				if err := store.SetIncomingAlertServerTx(ctx, tx, r.m.ID, a.Fingerprint, servers.match(cfg, a.Labels)); err != nil {
 					return err
 				}
 				open++

@@ -40,6 +40,20 @@ CREATE TABLE incoming_alerts (
 );
 CREATE INDEX incoming_alerts_status ON incoming_alerts(monitor_id, status);
 `)
+	// ÜRÜN-19e-3: uyarının bağlandığı sunucu (server_label). Olay satırının
+	// server_id'si KULLANILMAZ: o alan "sunucu olayı" anlamı taşır ve sunucu
+	// silinince olayı CASCADE ile siler. Buradaki bağ silinince yalnız boşalır.
+	RegisterMigration(74, `
+ALTER TABLE incoming_alerts ADD COLUMN server_id INTEGER REFERENCES probes(id) ON DELETE SET NULL;
+CREATE INDEX incoming_alerts_server ON incoming_alerts(server_id);
+`)
+}
+
+// SetIncomingAlertServerTx uyarıyı sunucuya bağlar (0 = bağı kaldırır).
+func SetIncomingAlertServerTx(ctx context.Context, tx *Tx, monitorID int64, fp string, serverID int64) error {
+	_, err := tx.ExecContext(ctx, "UPDATE incoming_alerts SET server_id = ? WHERE monitor_id = ? AND fingerprint = ?",
+		nullInt(serverID), monitorID, fp)
+	return err
 }
 
 // IncomingTokenPrefix gelen uyarı belirtecinin öneki.

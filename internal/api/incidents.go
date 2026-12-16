@@ -108,11 +108,22 @@ func (s *Server) serverIncidents(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
-	list, err := s.store.ListIncidents(r.Context(), store.IncidentFilter{ServerID: id, Limit: 50})
+	list, err := s.store.ListIncidents(r.Context(), store.IncidentFilter{ServerID: id, ServerIncoming: true, Limit: 50})
 	if err != nil {
 		s.dbError(w, err)
 		return
 	}
+	// Gelen uyarı olayları (server_label) monitör olayıdır: görünürlük
+	// sunucudan değil monitörden.
+	u := userFrom(r)
+	vis := list[:0]
+	for _, inc := range list {
+		if inc.MonitorID != 0 && !s.canSeeIncident(r.Context(), u, inc) {
+			continue
+		}
+		vis = append(vis, inc)
+	}
+	list = vis
 	localizeIncidents(responseLang(w), list)
 	writeJSON(w, http.StatusOK, list)
 }

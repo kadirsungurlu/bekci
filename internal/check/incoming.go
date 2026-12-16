@@ -3,6 +3,7 @@ package check
 import (
 	"context"
 	"encoding/json"
+	"net"
 	"net/netip"
 	"regexp"
 	"sort"
@@ -271,3 +272,32 @@ func (incomingChecker) Check(context.Context, json.RawMessage) Result {
 }
 
 func (incomingChecker) Target(json.RawMessage) string { return "Alertmanager/Grafana webhook" }
+
+// ServerHost D12 server_label: etiketin ana makine kısmı (şema, yol ve port
+// atılır, küçük harf, sondaki nokta atılır). Etiket kapalı ya da boşsa "".
+func (c IncomingConfig) ServerHost(labels map[string]string) string {
+	if c.ServerLabel == nil || *c.ServerLabel == "" {
+		return ""
+	}
+	return IncomingHostPart(labels[*c.ServerLabel])
+}
+
+// IncomingHostPart "https://web1:9100/metrics", "web1:9100", "[::1]:80"
+// gibi değerlerin ana makine kısmı.
+func IncomingHostPart(v string) string {
+	v = strings.TrimSpace(v)
+	if i := strings.Index(v, "://"); i >= 0 {
+		v = v[i+3:]
+	}
+	if i := strings.IndexAny(v, "/?#"); i >= 0 {
+		v = v[:i]
+	}
+	if i := strings.LastIndex(v, "@"); i >= 0 {
+		v = v[i+1:]
+	}
+	if h, _, err := net.SplitHostPort(v); err == nil {
+		v = h
+	}
+	v = strings.Trim(v, "[]")
+	return strings.TrimSuffix(strings.ToLower(v), ".")
+}

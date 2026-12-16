@@ -60,6 +60,11 @@ Bugün Bekci'de yalnız elle olay API'si var (kind manual, durum sayfası içind
   ezilecek şiddet, channels?: kanal kimlikleri (monitörün kanallarının YERİNE), drop?: true (yok say)}. Ek olarak `server_label`
   (varsayılan `instance`, boş = kapalı): değerin ana makine kısmı bir sunucu ajanının adı/host adıyla tam eşleşirse olayın
   `server_id`si doldurulur -> sunucu ayrıntısı Olaylar sekmesinde ve zaman çizelgesinde görünür. Görünürlük yine monitörden.
+  KARAR (19e-3, 2026-12-16): olay satırının `server_id`si DOLDURULMAZ (o alan sunucu olayı anlamı taşır, IsServerIncident ve
+  görünürlük ona göre çalışır, sunucu silinince ON DELETE CASCADE olayı siler). Bağ `incoming_alerts.server_id` (migration 74,
+  ON DELETE SET NULL); her yeni firing'de yeniden belirlenir; ad/host adı iki sunucuda aynıysa eşleşme yok. Sunucu Olaylar
+  sekmesi (GET /api/servers/{id}/incidents) bu olayları da getirir, monitörü göremeyene süzülür. Sınır: çözülmüş uyarı kaydı
+  30 gün sonra silinince bağ da gider; zaman çizelgesine (server_events) yazılmaz.
 - D13 Genel durum sayfası: `incoming` monitörü sayfaya eklenebilir; genel sayfada yalnız monitör durumu ve "Sorun" başlığı görünür,
   etiket/açıklama/adresler ASLA (iç bilgi sızar). Olay ayrıntısında (oturumlu) Etiketler + Açıklamalar kartı ve dış bağlantılar.
 - D14 İşlem kaydı: monitör oluşturma/belirteç yenileme mevcut monitör kaydıyla; gelen istekler kaydedilmez (yük), olay geçmişi yeterli.

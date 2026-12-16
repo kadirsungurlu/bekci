@@ -98,7 +98,10 @@ type IncidentFilter struct {
 	ServerID   int64
 	MonitorIDs []int64 // müşteri kısıtı: görebileceği monitörler
 	ServerIDs  []int64 // müşteri kısıtı: görebileceği sunucular
-	NoMesh     bool    // mesh (kontrol noktası ağı) olaylarını gizle: yönetici olmayanlar
+	// ServerIncoming ServerID ile birlikte: sunucuya server_label ile
+	// bağlanmış gelen uyarı olaylarını da getirir (görünürlüğü çağıran süzer).
+	ServerIncoming bool
+	NoMesh         bool // mesh (kontrol noktası ağı) olaylarını gizle: yönetici olmayanlar
 	// ManualScoped: elle açılan olay yalnız etkilediği monitörlerden biri
 	// MonitorIDs içindeyse görünür (kapsamlı kullanıcı; başka müşterinin
 	// durum sayfası iletişimi sızmaz).
@@ -150,8 +153,13 @@ func incidentWhere(f IncidentFilter) (string, []any) {
 		args = append(args, f.MonitorID)
 	}
 	if f.ServerID > 0 {
-		q += " AND i.server_id = ?"
-		args = append(args, f.ServerID)
+		if f.ServerIncoming {
+			q += " AND (i.server_id = ? OR i.id IN (SELECT incident_id FROM incoming_alerts WHERE server_id = ? AND incident_id IS NOT NULL))"
+			args = append(args, f.ServerID, f.ServerID)
+		} else {
+			q += " AND i.server_id = ?"
+			args = append(args, f.ServerID)
+		}
 	}
 	if f.NoMesh {
 		q += " AND i.kind <> '" + IncidentMesh + "'"
