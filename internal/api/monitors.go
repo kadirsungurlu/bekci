@@ -490,6 +490,9 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		// Varsayılan: 30 sn ama aralığın yarısını geçmez (kontrol bir
 		// sonraki kontrole kadar bitmeli).
 		in.Timeout = min(30, max(1, in.Interval/2))
+		if in.Type == "ct" {
+			in.Timeout = 60 // crt.sh yavaş, denetim geçici hatada yeniden dener
+		}
 	}
 	switch {
 	case !between(in.Interval, store.MinIntervalSec, store.MaxIntervalSec):

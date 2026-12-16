@@ -37,6 +37,12 @@ var ctBaseURL = "https://crt.sh/"
 
 const ctMaxIssuers = 20
 
+// ctTries / ctRetryWait crt.sh geçici hatalarında deneme sayısı ve arası (testte kısalır).
+var (
+	ctTries     = 4
+	ctRetryWait = 3 * time.Second
+)
+
 type CTConfig struct {
 	Domain            string `json:"domain"`
 	IncludeSubdomains bool   `json:"include_subdomains"`
@@ -182,7 +188,6 @@ func ctFetch(ctx context.Context, domain string) ([]ctEntry, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Accept", "application/json")
 	client := &http.Client{
 		Transport: &http.Transport{
 			Proxy:               http.ProxyFromEnvironment,
@@ -231,7 +236,24 @@ func (ctChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return down("Geçersiz ayar: " + err.Error())
 	}
 	start := time.Now()
-	all, err := ctFetch(ctx, c.Domain)
+	// crt.sh yük altında sık sık 502/503 döner; kısa aralıkla birkaç kez denenir.
+	var all []ctEntry
+	var err error
+	for try := 0; try < ctTries; try++ {
+		if try > 0 {
+			select {
+			case <-ctx.Done():
+			case <-time.After(ctRetryWait):
+			}
+			if ctx.Err() != nil {
+				break
+			}
+		}
+		start = time.Now()
+		if all, err = ctFetch(ctx, c.Domain); err == nil {
+			break
+		}
+	}
 	ms := time.Since(start).Milliseconds()
 	if ms < 1 {
 		ms = 1

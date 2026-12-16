@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 const ctSample = `[
@@ -27,9 +29,9 @@ func ctServer(t *testing.T, code int, body *string) {
 		_, _ = w.Write([]byte(*body))
 	}))
 	t.Cleanup(srv.Close)
-	old := ctBaseURL
-	ctBaseURL = srv.URL + "/"
-	t.Cleanup(func() { ctBaseURL = old })
+	old, oldWait := ctBaseURL, ctRetryWait
+	ctBaseURL, ctRetryWait = srv.URL+"/", time.Millisecond
+	t.Cleanup(func() { ctBaseURL, ctRetryWait = old, oldWait })
 }
 
 func ctRun(t *testing.T, cfg string) Result {
@@ -86,5 +88,18 @@ func TestCTNormalize(t *testing.T) {
 	n, err := c.Normalize(json.RawMessage(`{"domain":"*.Ornek.com","allowed_issuers":"A, a\nB"}`))
 	if err != nil || !strings.Contains(string(n), `"domain":"ornek.com"`) || !strings.Contains(string(n), `"allowed_issuers":"A\nB"`) {
 		t.Fatalf("normalize: %s %v", n, err)
+	}
+}
+
+// TestCTReal gerçek crt.sh ile (elle: BEKCI_TEST_CT=alan.adi).
+func TestCTReal(t *testing.T) {
+	d := os.Getenv("BEKCI_TEST_CT")
+	if d == "" {
+		t.Skip("BEKCI_TEST_CT yok")
+	}
+	r := ctRun(t, `{"domain":"`+d+`","include_subdomains":true,"change_alert":true}`)
+	t.Logf("%+v %+v", r, r.Content)
+	if !r.Up || r.Content == nil {
+		t.Fatalf("gerçek crt.sh: %+v", r)
 	}
 }
