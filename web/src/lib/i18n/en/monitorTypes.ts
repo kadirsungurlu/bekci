@@ -68,6 +68,11 @@ export default {
       desc: 'Sends a RADIUS Access-Request and checks the response',
       about: 'Sends an Access-Request signed with the shared secret to a RADIUS server (FreeRADIUS, Windows NPS, ISP AAA). Any response verified with the secret (Accept, Reject, Challenge) shows the server is up; no response counts as down. To test authentication itself, enter a real test account and accept only Access-Accept. Bekci must be registered as a RADIUS client (NAS) on the server.',
     },
+    mailrt: {
+      label: 'Mail round-trip',
+      desc: 'Sends a message over SMTP, finds and deletes it via IMAP',
+      about: 'On every check a small test message is sent through the SMTP server to the recipient address, then the recipient\'s IMAP mailbox is searched for its subject and the message is deleted once found. If it does not arrive within the timeout the monitor is down; the response time is the delivery time. One check covers sending, queueing, spam filtering and delivery end to end. Use a dedicated monitoring mailbox; the shortest interval is 5 minutes, set the timeout to 60 seconds or more.',
+    },
     gameserver: {
       label: 'Game server',
       desc: 'Queries a Minecraft or Steam (A2S) server',
@@ -260,6 +265,17 @@ export default {
       expectAccept: 'Access-Accept only',
       expectHelp: 'An Access-Reject also shows the server is up. With Access-Accept only, the username and password must belong to a real test account.',
       nasId: 'NAS identifier',
+    },
+    mailrt: {
+      smtpSection: 'Sending (SMTP)',
+      imapSection: 'Recipient mailbox (IMAP)',
+      imapSectionHelp: 'The message is searched for by subject in this mailbox and deleted once found.',
+      smtpPortHelp: '587 for STARTTLS, 465 for TLS, 25 for an unauthenticated MX.',
+      smtpUserHelp: 'If empty, the message is sent without authentication (directly to the recipient\'s MX).',
+      from: 'Sender address',
+      to: 'Recipient address',
+      folder: 'Folder',
+      folderHelp: 'INBOX if empty. A separate monitor can watch the Junk folder as well.',
     },
     gameserver: {
       protocol: 'Protocol',

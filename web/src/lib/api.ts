@@ -24,6 +24,7 @@ export type MonitorType =
   | "sip"
   | "radius"
   | "gameserver"
+  | "mailrt"
   | "sftp"
   | "ftp"
   | "imap"

@@ -447,6 +447,8 @@
       type = nt;
       // RBL listeleri sık sorguyu engeller; sunucu en az 1 saat ister.
       if ((nt === 'rbl' || nt === 'snds') && interval < 3600) intervalPreset = '3600';
+      // Her tur bir ileti gönderir: sunucu en az 5 dk ister.
+      if (nt === 'mailrt' && interval < 300) intervalPreset = '300';
       // Her turda N istek: sunucu en az 60 sn ister.
       if (nt === 'http_steps') {
         if (interval < 60) intervalPreset = '60';

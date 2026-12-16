@@ -191,6 +191,57 @@ const password = (o: CredOpts = {}): CfgField => ({
   optional: o.optional,
 });
 
+/** E-posta gidiş-dönüş alanları (SMTP + IMAP çifti, öneki farklı). */
+const mailRTHost = (key: string): CfgField => ({
+  key,
+  get label() {
+    return t("monitorTypes.f.host");
+  },
+  kind: "text",
+  get placeholder() {
+    return t("monitorTypes.ph.mailHost");
+  },
+  required: true,
+});
+
+const mailRTPort = (key: string, def: number, help: TKey): CfgField => ({
+  ...port(def, { help }),
+  key,
+});
+
+const mailRTSec = (key: string, def: string): CfgField => ({
+  key,
+  get label() {
+    return t("monitorTypes.f.smtp.security");
+  },
+  kind: "select",
+  def,
+  wide: true,
+  options: [
+    opt("tls", "monitorTypes.f.smtp.secTls"),
+    { v: "starttls", l: "STARTTLS" },
+    opt("none", "monitorTypes.f.smtp.secNone"),
+  ],
+});
+
+const mailRTText = (
+  key: string,
+  label: TKey,
+  o: { optional?: boolean; help?: TKey; placeholder?: string } = {},
+): CfgField => ({
+  key,
+  get label() {
+    return t(label);
+  },
+  kind: "text",
+  optional: o.optional,
+  required: !o.optional,
+  placeholder: o.placeholder,
+  get help() {
+    return o.help ? t(o.help) : undefined;
+  },
+});
+
 /** MySQL, PostgreSQL ve MSSQL'in ortak alanları; tls alanı `advanced: true` ile verilir. */
 function sqlFields(def: number, tls: CfgField): CfgField[] {
   return [
@@ -827,7 +878,8 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     },
     icon: "server",
     category: "network",
-    keywords: "oyun game minecraft steam source a2s counter-strike cs2 rust ark valheim tf2 gmod",
+    keywords:
+      "oyun game minecraft steam source a2s counter-strike cs2 rust ark valheim tf2 gmod",
     fields: [
       {
         key: "protocol",
@@ -1010,6 +1062,69 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
           return t("monitorTypes.f.file.pathHelp");
         },
       },
+    ],
+  },
+  {
+    key: "mailrt",
+    get label() {
+      return t("monitorTypes.types.mailrt.label");
+    },
+    badge: "MAIL RT",
+    get desc() {
+      return t("monitorTypes.types.mailrt.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.mailrt.about");
+    },
+    icon: "mail",
+    category: "network",
+    keywords:
+      "e-posta mail eposta email gidiş dönüş round trip teslim delivery smtp imap posta kutusu",
+    fields: [
+      {
+        ...mailRTHost("smtp_host"),
+        get section() {
+          return t("monitorTypes.f.mailrt.smtpSection");
+        },
+      },
+      mailRTPort("smtp_port", 587, "monitorTypes.f.mailrt.smtpPortHelp"),
+      mailRTText("smtp_user", "common.username", {
+        optional: true,
+        help: "monitorTypes.f.mailrt.smtpUserHelp",
+      }),
+      {
+        ...mailRTText("smtp_password", "common.password", { optional: true }),
+        kind: "secret",
+      },
+      mailRTText("from", "monitorTypes.f.mailrt.from", {
+        placeholder: "bekci@ornek.com",
+      }),
+      mailRTText("to", "monitorTypes.f.mailrt.to", {
+        placeholder: "izleme@ornek.com",
+      }),
+      mailRTSec("smtp_security", "starttls"),
+      {
+        ...mailRTHost("imap_host"),
+        get section() {
+          return t("monitorTypes.f.mailrt.imapSection");
+        },
+        get sectionHelp() {
+          return t("monitorTypes.f.mailrt.imapSectionHelp");
+        },
+      },
+      mailRTPort("imap_port", 993, "monitorTypes.f.mail.imapPortHelp"),
+      mailRTText("imap_user", "common.username"),
+      { ...mailRTText("imap_password", "common.password"), kind: "secret" },
+      mailRTSec("imap_security", "tls"),
+      {
+        ...mailRTText("folder", "monitorTypes.f.mailrt.folder", {
+          optional: true,
+          help: "monitorTypes.f.mailrt.folderHelp",
+          placeholder: "INBOX",
+        }),
+        advanced: true,
+      },
+      ignoreTls(),
     ],
   },
   {

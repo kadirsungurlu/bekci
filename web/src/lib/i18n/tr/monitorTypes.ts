@@ -67,6 +67,11 @@ export default {
       desc: 'RADIUS sunucusuna Access-Request gönderip yanıtına bakar',
       about: 'RADIUS sunucusuna (FreeRADIUS, Windows NPS, ISP AAA) paylaşılan sırla imzalı bir Access-Request gönderir. Sırla doğrulanan her yanıt (Accept, Reject, Challenge) sunucunun ayakta olduğunu gösterir; yanıt gelmezse çalışmıyor sayılır. Kimlik doğrulamanın kendisini denemek için gerçek bir deneme hesabı girip yalnız Access-Accept kabul edin. Bekci bu sunucuda RADIUS istemcisi (NAS) olarak tanımlı olmalıdır.',
     },
+    mailrt: {
+      label: 'E-posta gidiş-dönüş',
+      desc: 'SMTP ile ileti gönderir, IMAP kutusunda bulup siler',
+      about: 'Her denetimde SMTP sunucusu üzerinden alıcı adrese küçük bir deneme iletisi gönderir, ardından alıcının IMAP posta kutusunda konusundan arar ve bulunca siler. İleti zaman aşımı içinde kutuya ulaşmazsa çalışmıyor sayılır; yanıt süresi iletinin ulaşma süresidir. Gönderim, kuyruk, istenmeyen posta süzgeci ve teslimin tamamını tek denetimde sınar. Bu iş için ayrı bir izleme posta kutusu kullanın; en kısa aralık 5 dakika, zaman aşımını 60 saniye ya da üstü yapın.',
+    },
     gameserver: {
       label: 'Oyun sunucusu',
       desc: 'Minecraft ya da Steam (A2S) sunucusunu sorgular',
@@ -263,6 +268,17 @@ export default {
       expectAccept: 'Yalnız Access-Accept',
       expectHelp: 'Access-Reject de sunucunun ayakta olduğunu gösterir. Yalnız Access-Accept seçilirse kullanıcı adı ve parola gerçek bir deneme hesabının olmalıdır.',
       nasId: 'NAS kimliği',
+    },
+    mailrt: {
+      smtpSection: 'Gönderim (SMTP)',
+      imapSection: 'Alıcı posta kutusu (IMAP)',
+      imapSectionHelp: 'İleti bu kutuda konusundan aranır ve bulununca silinir.',
+      smtpPortHelp: 'STARTTLS için 587, TLS için 465, kimliksiz MX için 25.',
+      smtpUserHelp: 'Boşsa kimlik doğrulamadan gönderilir (alıcının MX sunucusuna doğrudan).',
+      from: 'Gönderen adres',
+      to: 'Alıcı adres',
+      folder: 'Klasör',
+      folderHelp: 'Boşsa INBOX. Junk klasörü ayrı bir izleyiciyle izlenebilir.',
     },
     gameserver: {
       protocol: 'Protokol',
