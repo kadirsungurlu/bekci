@@ -115,3 +115,18 @@ CGO_ENABLED=0), panel VM 142 (sunucu kaydı 4, mdadm + noop1 denetimleri sunucu 
 
 Not: pid ad alanı okuması süreç çıktığı için boş döndü (gözlem anı); 24.04'te ayrı pid ns doğrulanmıştı, kod yolu aynı.
 Kalan (B3b-4): Debian 12, AlmaLinux 9, openSUSE Leap (zypper /run/zypp.pid), Pro yapılı ajanla yerleşik denetim.
+
+## GUV2-O4b B3b-4 parça 1: Debian 12 kafes kabulü (2026-12-16)
+Ortam: geçici VM 145 (Debian 12.15 genericcloud imajı, çekirdek 6.1.0-58-cloud, systemd 252, cgroup v2), ajan gelistirme 9f640da
+(açık yapı, CGO_ENABLED=0), panel VM 142 (sunucu kaydı 5, mdadm + noop1 + usr denetimleri sunucu 1'den kopya). Birim ve /etc/bekci
+VM 142'dekiyle birebir. İş sonunda VM 145 ve sunucu kaydı silindi, VM 142 kapatıldı.
+
+| Senaryo | Sonuç |
+|---|---|
+| Ajan devredilen cgroup'ta yaprağa geçer | GEÇTİ: `0::/system.slice/uptime-agent.service/ajan` |
+| Eklenti kafeste | GEÇTİ: `/proc/self/exe __bekci-kafes nobody 10 0`, uid 65534, mount ad alanı ajandan ayrı (mnt:[...233] / [...232]); sonuç panele geldi (`RAID UNKNOWN: /proc/mdstat okunamadı`: cloud çekirdeğinde md modülü yüklü değil) |
+| kafes-N sınırları | GEÇTİ: kafes-4 memory.max 134217728, swap.max 0, pids.max 64, cpu.max "100000 100000" |
+| systemd-run kullanılmaz | GEÇTİ: journal'da `bekci-eklenti-*` 0 |
+| Pro yapılı ajan (pro 2862011 + ust gelistirme, ./cmd/bekci) | Ajan çalıştı, noop1 ok; dir_size (usr) DENENEMEDİ: VM 142 panelinin deneme lisansı bitmiş, Pro türleri ajana gönderilmiyor (sunucu 1'in dir_size son çalışması 2026-12-04) |
+
+Kalan (B3b-5): AlmaLinux 9, openSUSE Leap (zypper /run/zypp.pid), Pro yerleşik denetim (VM 142 paneline `bekci-lisans uret` ile kısa süreli test lisansı gerekir).
