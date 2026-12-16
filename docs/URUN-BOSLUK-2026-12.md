@@ -114,6 +114,29 @@ Rakip bilgisi 1.-4. tur kaynakları + Healthchecks.io/Statuspage belgeleri (üre
 | 63 | Abone CSV içe aktarma (onaysız ekleme kararı, KVKK) | Statuspage | yalnız dışa aktarma (subscribers.csv) | P1 (karar) |
 | 64 | Olaydan Jira / GitHub issue açma | Better Stack, PagerDuty | yok (webhook şablonuyla elle mümkün) | P1 |
 
+## 6. tur (2026-12-16, ÜRÜN-1)
+5. turdaki 53-64 bitti (+65/66 belge). Envanter yeniden tarandı (gelistirme 5b3b42e, grep): e-posta bildiriminde oturumsuz onay
+bağlantısı yok (ack_token yok; onay yalnız panel/mobil/Telegram düğmesi); abonelere bakım yalnız oluşturulunca gider (api/subscribers_notify.go
+subNotifyMaintenance "yeni bakım"), başlamadan önce hatırlatma yok; durum sayfası erişimi yalnız parola (store/pages.go password_hash),
+panel oturumuna bağlı özel sayfa yok; izleyici şablonu yok (yalnız klonla); olay birleştirme yok; kullanıcı grubu/ekip yok
+(Pro müşteri kapsamı var); SAML/LDAP yok (yalnız OIDC); ücretsiz haftalık özet yok (Pro zamanlanmış SLA raporu var);
+Lighthouse/Web Vitals yok (tarayıcı izleyici migration 9 ile kaldırıldı); Better Stack/Healthchecks.io içe aktarma yok (backup: Kuma, UptimeRobot, CSV).
+Rakip bilgisi önceki tur kaynakları (üretici iddiası, bağımsız doğrulama yok).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 67 | Bildirim e-postasında imzalı onay/ertele bağlantısı (oturumsuz, tek kullanımlık, süreli) | PagerDuty, Better Stack | onay yalnız panel/mobil/Telegram | P0 |
+| 68 | Bakım hatırlatması: abonelere başlamadan önce (ör. 24 sa) + başladı/bitti iletisi | Statuspage, Instatus | yalnız oluşturulunca e-posta | P0 |
+| 69 | Durum sayfası "yalnız panel kullanıcıları" erişimi (oturum/OIDC ile, parolasız) | Better Stack, Statuspage (audience) | yalnız ortak parola | P0 |
+| 70 | İzleyici şablonları (kayıtlı varsayılanlardan yeni izleyici: aralık, kanallar, etiketler, konumlar) | Checkly (grup varsayılanı), Better Stack | yalnız klonla | P0 |
+| 71 | Ücretsiz haftalık özet e-postası (uptime, olay sayısı, en yavaşlar) | UptimeRobot, HetrixTools | yok (Pro zamanlanmış SLA raporu var) | P1 (Pro ayrımı kararı) |
+| 72 | Olay birleştirme (aynı kökten olayları tek olay altında) | Better Stack, PagerDuty | yok | P1 (tasarım) |
+| 73 | Ekipler (kullanıcı grubu; kanal/izleyici/yükseltme ekibe bağlanır) | Better Stack, PagerDuty | yok (Pro müşteri kapsamı ayrı) | P1 (tasarım) |
+| 74 | LDAP / Active Directory girişi | Zabbix, PRTG | yok (OIDC var) | P1 |
+| 75 | SAML SSO | Better Stack, Statuspage | yok (OIDC var) | P1 (bağımlılık) |
+| 76 | Lighthouse / Core Web Vitals izleyicisi | Checkly, Pingdom | yok (tarayıcı izleyici kaldırıldı) | P1 (karar: tarayıcı) |
+| 77 | Better Stack / Healthchecks.io içe aktarma (API anahtarıyla) | Uptime Kuma topluluk araçları | yalnız Kuma, UptimeRobot, CSV | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
