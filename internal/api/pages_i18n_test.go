@@ -60,3 +60,40 @@ func TestStatusPageTranslations(t *testing.T) {
 		t.Fatalf("kaldırılmalıydı: %+v", got.Translations)
 	}
 }
+
+// Yedekte diğer dil metinleri, özel CSS, gecikme grafiği ve analitik taşınır;
+// geçersiz alan atılır, sayfa yine eklenir (ÜRÜN-49b).
+func TestStatusPageExtrasBackup(t *testing.T) {
+	src := setupPages(t)
+	m := src.seedMonitor("A", "https://a.example.com")
+	src.mustDo("POST", "/api/status-pages", map[string]any{"slug": "genel", "title": "Durum", "lang": "tr",
+		"sections":   []map[string]any{{"monitors": []map[string]any{{"id": m.ID}}}},
+		"custom_css": ".x{color:red}", "show_latency": true,
+		"analytics":    map[string]any{"provider": "plausible", "site": "durum.example.com"},
+		"translations": map[string]any{"en": map[string]any{"title": "Status", "footer": "Foot"}}}, nil, 201)
+	doc, _ := src.env.exportDoc()
+	bp := doc.StatusPages[0]
+	if bp.CustomCSS == "" || !bp.ShowLatency || bp.Analytics == nil || bp.Translations["en"].Title != "Status" {
+		t.Fatalf("yedekte alanlar yok: %+v", bp)
+	}
+
+	dst := setupPages(t)
+	dst.env.importDoc("/api/import?mode=replace&confirm=yes", doc, 200)
+	var pages []store.StatusPage
+	dst.mustDo("GET", "/api/status-pages", nil, &pages, 200)
+	p := pages[0]
+	if p.CustomCSS != bp.CustomCSS || !p.ShowLatency || p.Analytics == nil || p.Analytics.Site != "durum.example.com" ||
+		p.Translations["en"] != (store.PageText{Title: "Status", Footer: "Foot"}) {
+		t.Fatalf("geri yüklenen sayfa: %+v", p)
+	}
+
+	// Geçersiz alanlar atılır, sayfa eklenir.
+	doc.StatusPages[0].Analytics = &store.PageAnalytics{Provider: "yok"}
+	doc.StatusPages[0].Translations = map[string]store.PageText{"de": {Title: "x"}}
+	dst.env.importDoc("/api/import?mode=replace&confirm=yes", doc, 200)
+	pages = nil
+	dst.mustDo("GET", "/api/status-pages", nil, &pages, 200)
+	if len(pages) != 1 || pages[0].Analytics != nil || len(pages[0].Translations) != 0 || pages[0].CustomCSS == "" {
+		t.Fatalf("geçersiz alanlar: %+v", pages)
+	}
+}

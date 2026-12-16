@@ -206,6 +206,12 @@ type Page struct {
 	// (kapalı, abonesiz). Aboneler adreslerini kendi isteğiyle verdi; taşınır.
 	Subscriptions bool         `json:"subscriptions,omitempty"`
 	Subscribers   []Subscriber `json:"subscribers,omitempty"`
+	// Görünüm ve dil ayarları (ÜRÜN-49b); eski yedeklerde yok (kapalı/boş).
+	// İçe aktarmada düzenleyicideki denetimlerden geçer; geçmeyen alan atılır.
+	CustomCSS    string                    `json:"custom_css,omitempty"`
+	ShowLatency  bool                      `json:"show_latency,omitempty"`
+	Analytics    *store.PageAnalytics      `json:"analytics,omitempty"`
+	Translations map[string]store.PageText `json:"translations,omitempty"`
 }
 
 // Subscriber durum sayfası e-posta abonesi. ID kaynak kurulumdaki kimliktir:

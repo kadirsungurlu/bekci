@@ -3,6 +3,7 @@ package api
 import (
 	"strings"
 
+	"github.com/kadirsungurlu/bekci/internal/backup"
 	"github.com/kadirsungurlu/bekci/internal/i18n"
 	"github.com/kadirsungurlu/bekci/internal/store"
 )
@@ -58,4 +59,31 @@ func publicTranslations(p store.StatusPage) map[string]store.PageText {
 		out[lang] = t
 	}
 	return out
+}
+
+// planPageExtras yedekteki görünüm/dil alanlarını düzenleyicinin
+// denetimlerinden geçirir (ÜRÜN-49b); geçmeyen alan atılır ve not düşülür,
+// sayfanın kendisi yine eklenir.
+func planPageExtras(bp backup.Page, p *store.StatusPage, it *importItem) {
+	if bp.CustomCSS != "" {
+		if css, err := cleanCustomCSS(bp.CustomCSS); err != nil {
+			it.Messages = append(it.Messages, "Özel CSS geçersiz; kaldırıldı")
+		} else {
+			p.CustomCSS = css
+		}
+	}
+	if bp.Analytics != nil {
+		if a, err := cleanAnalytics(bp.Analytics); err != nil {
+			it.Messages = append(it.Messages, "Ziyaretçi analitiği ayarı geçersiz; kaldırıldı")
+		} else {
+			p.Analytics = a
+		}
+	}
+	if len(bp.Translations) > 0 {
+		if tr, err := cleanTranslations(bp.Translations, i18n.Or(bp.Lang)); err != nil {
+			it.Messages = append(it.Messages, "Diğer dil metinleri geçersiz; kaldırıldı")
+		} else {
+			p.Translations = tr
+		}
+	}
 }

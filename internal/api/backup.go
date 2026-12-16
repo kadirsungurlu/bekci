@@ -197,6 +197,7 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 			CustomDomain: p.CustomDomain, PasswordHash: p.PasswordHash, ShowTargets: p.ShowTargets,
 			BarRange: p.BarRange, ShowIncidents: &p.ShowIncidents, Collapsible: p.Collapsible, Lang: p.Lang, Published: p.Published, Sections: []backup.PageSection{}, Announcements: []backup.Announcement{},
 			IncidentDays: p.IncidentDays, UptimeWindows: p.UptimeWindows, Subscriptions: p.Subscriptions,
+			CustomCSS: p.CustomCSS, ShowLatency: p.ShowLatency, Analytics: p.Analytics, Translations: publicTranslations(p),
 		}
 		showUptime := p.Layout.UptimeShown()
 		bl := backup.PageLayout{Style: p.Layout.Style, Width: p.Layout.Width, Blocks: []backup.PageBlock{}, ShowUptime: &showUptime, Columns: p.Layout.Columns}
@@ -939,8 +940,9 @@ func planPage(bp backup.Page, known map[int64]bool, slugs, domains, selfHosts ma
 		ShowTargets: bp.ShowTargets, Published: bp.Published, BarRange: bp.BarRange,
 		ShowIncidents: bp.ShowIncidents == nil || *bp.ShowIncidents, Collapsible: bp.Collapsible,
 		Lang: i18n.Or(bp.Lang), IncidentDays: bp.IncidentDays, UptimeWindows: store.NormalizeUptimeWindows(bp.UptimeWindows),
-		Subscriptions: bp.Subscriptions,
+		Subscriptions: bp.Subscriptions, ShowLatency: bp.ShowLatency,
 	}
+	planPageExtras(bp, &p, &it)
 	if bp.Layout != nil {
 		l := store.PageLayout{Style: bp.Layout.Style, Width: bp.Layout.Width, ShowUptime: bp.Layout.ShowUptime, Columns: bp.Layout.Columns}
 		for _, b := range bp.Layout.Blocks {
