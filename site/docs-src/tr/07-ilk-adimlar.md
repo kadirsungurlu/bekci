@@ -50,12 +50,12 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 
 ### Monitör tipleri {#monitor-tipleri}
 
-**Monitör tipi** seçicisinde 30 tip dört grupta toplanır:
+**Monitör tipi** seçicisinde 31 tip dört grupta toplanır:
 
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı) | Web siteleri ve API'ler; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, RBL kara liste, Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, RBL kara liste, Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -174,6 +174,12 @@ Her SIP yanıtı sunucunun ayakta olduğunu gösterir; 5xx ve 6xx yanıtlar çal
 RADIUS sunucusuna (FreeRADIUS, Windows NPS, ISP AAA) UDP üzerinden `Access-Request` gönderir; port boşsa 1812 kullanılır. **Paylaşılan sır** zorunludur ve sunucuda bu kontrol noktasının IP adresi için açılmış istemci (NAS) kaydındaki sırla aynı olmalıdır. İstek `Message-Authenticator` taşır (RFC 3579), yanıt sırla doğrulanır; sır yanlışsa çoğu sunucu yanıt vermez ve monitör "yanıt gelmedi" ile çalışmıyor olur.
 
 **Çalışıyor sayılan yanıt** varsayılan olarak her doğrulanmış yanıttır: Access-Reject de sunucunun ayakta olduğunu gösterir, bu yüzden kullanıcı adı boşsa `bekci-probe` ile denenir. Kimlik doğrulamanın tamamını (ör. arkadaki LDAP/AD bağlantısını) izlemek için gerçek bir deneme hesabı girip **Yalnız Access-Accept** seçin; parola PAP ile gizlenerek gönderilir ve kayıtta maskelenir. UDP paketi kaybolursa istek 2 sn arayla yeniden gönderilir.
+
+#### Oyun sunucusu {#oyun-sunucusu}
+
+**Protokol** olarak **Minecraft (Java)** seçilirse sunucuya Minecraft'ın kendi durum sorgusu (Server List Ping, TCP, port boşsa 25565) gider; **Steam / Source (A2S)** seçilirse Valve'ın `A2S_INFO` sorgusu (UDP, port boşsa 27015) gider. Counter-Strike 2, Rust, ARK, Valheim, Garry's Mod gibi Steam altyapılı sunucular A2S'yi yanıtlar; Steam için oyun portu değil **sorgu portu** girilir (çoğu oyunda aynıdır, Rust ve ARK gibi oyunlarda ayrıdır). A2S meydan okuması (challenge) desteklenir, UDP paketi kaybolursa istek 2 sn arayla yeniden gönderilir.
+
+Sunucu yanıt verirse monitör çalışıyor olur; ileti sunucu adını, haritayı (Minecraft'ta sürümü) ve oyuncu sayısını yazar (ör. `Sunucum (de_dust2): 7/24 oyuncu`). Gelişmiş ayarlardaki **En az oyuncu** doluysa oyuncu sayısı bu sınırın altına düşünce de monitör çalışmıyor olur; sunucu açık ama kimse bağlanamıyorsa (ör. oturum sunucusu sorunu) bunu yakalamak içindir. Minecraft Bedrock sürümü ve parçalı gelen A2S yanıtları desteklenmez.
 
 #### RabbitMQ {#rabbitmq}
 

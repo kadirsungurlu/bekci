@@ -53,12 +53,12 @@ Click **Create account** and you're taken straight into the panel. This screen a
 
 ### Monitor types {#monitor-types}
 
-The **Monitor type** picker offers 30 types in four groups:
+The **Monitor type** picker offers 31 types in four groups:
 
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step) | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, RBL blacklist, Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, RBL blacklist, Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -177,6 +177,12 @@ Any SIP response shows the server is up; 5xx and 6xx responses count as down. Mo
 Sends an `Access-Request` over UDP to a RADIUS server (FreeRADIUS, Windows NPS, ISP AAA); an empty port means 1812. The **Shared secret** is required and must match the client (NAS) entry opened on the server for this location's IP address. The request carries `Message-Authenticator` (RFC 3579) and the response is verified with the secret; with a wrong secret most servers stay silent and the monitor goes down with "no response".
 
 By default **Response that counts as up** is any verified response: an Access-Reject also shows the server is up, so an empty username is sent as `bekci-probe`. To monitor the whole authentication path (for example the LDAP/AD backend), enter a real test account and choose **Access-Accept only**; the password is hidden with PAP and masked in storage. A lost UDP packet is resent every 2 s.
+
+#### Game server {#game-server}
+
+With **Protocol** set to **Minecraft (Java)** the server gets Minecraft's own status query (Server List Ping, TCP, empty port means 25565); with **Steam / Source (A2S)** it gets Valve's `A2S_INFO` query (UDP, empty port means 27015). Steam based servers such as Counter-Strike 2, Rust, ARK, Valheim and Garry's Mod answer A2S; for Steam enter the **query port**, not the game port (the same in most games, separate in games like Rust and ARK). The A2S challenge is supported and a lost UDP packet is resent every 2 s.
+
+If the server replies, the monitor is up; the message shows the server name, the map (the version for Minecraft) and the player count (e.g. `My server (de_dust2): 7/24 players`). When **Minimum players** in the advanced settings is set, the monitor also goes down when the player count drops below it; this catches a server that is running but nobody can join (for example an auth server problem). Minecraft Bedrock and split A2S responses are not supported.
 
 #### RabbitMQ {#rabbitmq}
 
