@@ -383,6 +383,8 @@ Bekci'nin arayüzü Türkçe ve İngilizcedir. Üç ayrı dil ayarı vardır:
 | Durum sayfası dili | Durum sayfası düzenleyicisinde **Sayfa dili** | O sayfanın ziyaretçilerini (durum metinleri, tarihler, süreler) |
 | Bildirim dili | **Ayarlar → Genel → Bildirim dili** | Tüm kanallara giden bildirim mesajlarını |
 
+**Çok dilli durum sayfası:** düzenleyicideki **English metinleri** (sayfa dili İngilizceyse **Türkçe metinleri**) kartına başlık, açıklama ve alt bilgi yazarsanız, tarayıcısı o dilde olan ziyaretçi sayfayı o dilde ve bu metinlerle görür; alt bilgide **Türkçe / English** bağlantıları çıkar (`?lang=en` ile de seçilebilir). Boş bıraktığınız alan sayfanın kendi metnini kullanır. Grup ve izleyici adları, duyurular ve olay güncellemeleri çevrilmez.
+
 **Tema:** panel varsayılan olarak cihazınızın açık/koyu ayarını izler. **Ayarlar → Hesabım → Tema** ile açık ya da koyu temayı sabitleyebilir, kenar çubuğundaki (telefonda **Daha fazla** menüsündeki) güneş/ay düğmesiyle anında değiştirebilirsiniz; tercih hesabınızda saklanır. Herkese açık durum sayfaları ziyaretçinin cihaz ayarını izler, panel temasından etkilenmez.
 
 ## 6. Telefonunuza ekleyin {#telefon}
