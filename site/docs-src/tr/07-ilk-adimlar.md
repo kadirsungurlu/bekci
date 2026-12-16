@@ -55,7 +55,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı) | Web siteleri ve API'ler; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, RBL kara liste, Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, RBL kara liste, Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -138,6 +138,10 @@ NTP sunucusuna (UDP 123) SNTP isteği gönderir, yanıttaki saatin farkını ve 
 
 > [!NOTE]
 > Fark, monitörü çalıştıran makinenin saatine göre ölçülür. Bekci'nin ya da kontrol noktasının kendi saati kaymışsa iyi bir NTP sunucusu da sınırı aşmış görünür; önce o makinede `timedatectl` ile eşitlemeyi denetleyin.
+
+#### IMAP ve POP3 {#imap-pop3}
+
+**IMAP** ve **POP3** posta kutusu sunucusuna bağlanır, karşılamayı ve yetenek listesini (IMAP `CAPABILITY`, POP3 `CAPA`) okur. **Güvenlik** alanı **TLS (doğrudan)** (IMAP 993, POP3 995), **STARTTLS** (IMAP 143; POP3'te STLS, 110) ya da **Yok (düz bağlantı)** olabilir; TLS kullanıldığında sertifikanın bitiş tarihi de izlenir. **Kullanıcı adı** doluysa giriş denenir (IMAP `LOGIN`, POP3 `USER`/`PASS`); posta okunmaz, kutu seçilmez. Boşsa yalnız sunucunun yanıt verdiğine bakılır. Parola kayıtta gizlenir ve ekranda gösterilmez. Giriş için ayrı, salt okunur bir posta hesabı kullanmanızı öneririz.
 
 #### SFTP ve FTP / FTPS {#sftp-ftp}
 

@@ -58,7 +58,7 @@ The **Monitor type** picker offers 29 types in four groups:
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step) | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, RBL blacklist, Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, RBL blacklist, Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -141,6 +141,10 @@ Sends an SNTP request to the NTP server (UDP 123) and measures the clock offset 
 
 > [!NOTE]
 > The offset is measured against the clock of the machine running the monitor. If the Bekci server or probe clock has drifted, even a good NTP server will look out of range; check synchronisation on that machine with `timedatectl` first.
+
+#### IMAP and POP3 {#imap-pop3}
+
+**IMAP** and **POP3** connect to the mailbox server and read the greeting and capability list (IMAP `CAPABILITY`, POP3 `CAPA`). **Security** can be **TLS (implicit)** (IMAP 993, POP3 995), **STARTTLS** (IMAP 143; STLS for POP3, 110) or **None (plain connection)**; with TLS the certificate expiry is tracked too. If **Username** is set a login is tried (IMAP `LOGIN`, POP3 `USER`/`PASS`); no mail is read and no mailbox is selected. If empty, only the server response is checked. The password is masked when saved and never shown. We recommend a separate mail account used only for monitoring.
 
 #### SFTP and FTP / FTPS {#sftp-ftp}
 
