@@ -1,12 +1,13 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import { api, ApiError, errorMessage, type AuthState, type User } from '../lib/api';
+  import { api, ApiError, errorMessage, type AuthState, type Role, type User } from '../lib/api';
   import { tOr } from '../lib/i18n';
   import Icon from '../components/Icon.svelte';
   import LangSwitch from '../components/LangSwitch.svelte';
   import ThemeToggle from '../components/ThemeToggle.svelte';
   import { t } from '../lib/i18n';
   import { APP_NAME } from '../lib/brand';
+  import { ROLE_LABELS } from '../lib/session.svelte';
 
   let {
     mode,
@@ -16,16 +17,51 @@
 
   // Şifremi unuttum / sıfırlama / SSO (E-13). Sıfırlama bağlantısı #/reset/<token>;
   // SSO hatası #/login?sso_error=<kod> ile gelir.
-  type View = 'login' | 'forgot' | 'sent' | 'reset' | 'resetDone';
+  type View = 'login' | 'forgot' | 'sent' | 'reset' | 'resetDone' | 'invite' | 'inviteDone';
   const hashReset = location.hash.match(/^#\/reset\/([A-Za-z0-9_-]+)/);
   const ssoErr = location.hash.match(/[?&]sso_error=([a-z_]+)/)?.[1] ?? '';
+  // Davet bağlantısı #/davet/<token> (ÜRÜN-79).
+  const hashInvite = location.hash.match(/^#\/davet\/([A-Za-z0-9_-]+)/);
   // svelte-ignore state_referenced_locally
-  let view = $state<View>(mode === 'login' && hashReset ? 'reset' : 'login');
+  let view = $state<View>(mode === 'login' && hashReset ? 'reset' : mode === 'login' && hashInvite ? 'invite' : 'login');
+  const inviteToken = hashInvite?.[1] ?? '';
+  let invite = $state<{ email: string; role: Role; display_name: string; invited_by: string } | null>(null);
+  let inviteName = $state('');
+  let inviteErr = $state('');
+  // svelte-ignore state_referenced_locally
+  if (hashInvite && mode === 'login') {
+    api
+      .inviteInfo(inviteToken)
+      .then((i) => {
+        invite = i;
+        inviteName = i.display_name;
+      })
+      .catch((err) => (inviteErr = err instanceof ApiError && err.code === 'invite_invalid' ? t('auth.inviteInvalid') : errorMessage(err)));
+  }
+
+  async function submitInvite(e: SubmitEvent) {
+    e.preventDefault();
+    error = '';
+    if (!/^[a-zA-Z0-9._-]{3,32}$/.test(username.trim())) return (error = t('auth.errUsername'));
+    if (newPw.length < 8) return (error = t('auth.errPasswordLength'));
+    if (newPw !== newPw2) return (error = t('auth.errPasswordMismatch'));
+    busy = true;
+    try {
+      const r = await api.acceptInvite(inviteToken, username.trim(), newPw, inviteName.trim());
+      username = r.username;
+      newPw = newPw2 = '';
+      view = 'inviteDone';
+    } catch (err) {
+      error = err instanceof ApiError && err.code === 'invite_invalid' ? t('auth.inviteInvalid') : errorMessage(err);
+    } finally {
+      busy = false;
+    }
+  }
   let resetToken = hashReset?.[1] ?? '';
   let forgotLogin = $state('');
   let newPw = $state('');
   let newPw2 = $state('');
-  if (hashReset || ssoErr) history.replaceState(null, '', '#/');
+  if (hashReset || hashInvite || ssoErr) history.replaceState(null, '', '#/');
   const sso = $derived(info.oidc?.enabled ? info.oidc : null);
   // SSO açık ve şifre formu gizliyse form bağlantıyla açılır.
   // svelte-ignore state_referenced_locally
@@ -237,6 +273,46 @@
         </button>
       {/if}
       <button type="button" class="linkbtn backlink" onclick={() => { view = 'login'; error = ''; }}><Icon name="chevron-left" size={15} /> {t('auth.backToLogin')}</button>
+    </form>
+  {:else if view === 'invite' || view === 'inviteDone'}
+    <form class="card auth" onsubmit={submitInvite} novalidate data-testid="invite-form">
+      <div class="shield"><Icon name="user-plus" size={26} /></div>
+      <h1>{t('auth.inviteTitle')}<span class="dot">.</span></h1>
+      {#if view === 'inviteDone'}
+        <div class="alert success" role="status">{t('auth.inviteDone')}</div>
+        <button type="button" class="btn primary big" onclick={() => { view = 'login'; error = ''; }}>{t('auth.login')}</button>
+      {:else if inviteErr}
+        <div class="alert error" role="alert">{inviteErr}</div>
+        <button type="button" class="linkbtn backlink" onclick={() => { view = 'login'; error = ''; }}><Icon name="chevron-left" size={15} /> {t('auth.backToLogin')}</button>
+      {:else if !invite}
+        <div class="skeleton" style="height:160px"></div>
+      {:else}
+        <p class="muted intro">{t('auth.inviteIntro', { by: invite.invited_by || APP_NAME, role: ROLE_LABELS[invite.role], email: invite.email })}</p>
+        <div class="field">
+          <label for="iu">{t('common.username')}</label>
+          <!-- svelte-ignore a11y_autofocus -->
+          <input id="iu" class="input" bind:value={username} autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" autofocus />
+          <span class="help">{t('auth.usernameHelp')}</span>
+        </div>
+        <div class="field">
+          <label for="idn">{t('auth.inviteDisplayName')}</label>
+          <input id="idn" class="input" bind:value={inviteName} maxlength="100" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="ip1">{t('auth.force.newPassword')}</label>
+          <input id="ip1" class="input" type="password" bind:value={newPw} autocomplete="new-password" />
+          <span class="help">{t('common.minChars', { n: 8 })}</span>
+        </div>
+        <div class="field">
+          <label for="ip2">{t('auth.force.newPasswordAgain')}</label>
+          <input id="ip2" class="input" type="password" bind:value={newPw2} autocomplete="new-password" />
+        </div>
+        {#if error}<div class="alert error" role="alert">{error}</div>{/if}
+        <button class="btn primary big" type="submit" disabled={busy}>
+          {#if busy}<span class="spinner"></span>{/if}
+          {t('auth.inviteSubmit')}
+        </button>
+      {/if}
     </form>
   {:else if view === 'reset' || view === 'resetDone'}
     <form class="card auth" onsubmit={submitReset} novalidate>

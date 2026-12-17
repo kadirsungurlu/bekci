@@ -35,6 +35,13 @@ export default {
   resetSubmit: 'Şifreyi kaydet',
   resetDone: 'Şifreniz değiştirildi. Yeni şifrenizle giriş yapın.',
   resetInvalid: 'Bağlantı geçersiz ya da süresi dolmuş; yeniden isteyin.',
+  inviteTitle: 'Hesabınızı açın',
+  /** {by}: davet eden, {role}: rol adı, {email}: davetli e-postası */
+  inviteIntro: '{by} sizi {role} olarak davet etti ({email}). Kullanıcı adınızı ve şifrenizi seçin.',
+  inviteSubmit: 'Hesabı aç',
+  inviteDone: 'Hesabınız açıldı. Seçtiğiniz kullanıcı adı ve şifreyle giriş yapın.',
+  inviteInvalid: 'Davet bağlantısı geçersiz, kullanılmış ya da süresi dolmuş; yöneticinizden yenisini isteyin.',
+  inviteDisplayName: 'Görünen ad (isteğe bağlı)',
   sso: '{name} ile giriş',
   ssoOr: 'ya da',
   ssoLocal: 'Şifre ile giriş',

@@ -67,6 +67,17 @@ export interface IncomingAlert {
 
 export type Role = "admin" | "editor" | "viewer";
 
+/** Bekleyen kullanıcı daveti (ÜRÜN-79). */
+export interface UserInvite {
+  id: number;
+  email: string;
+  role: Role;
+  display_name: string;
+  invited_by: string;
+  created_at: number;
+  expires_at: number;
+}
+
 export interface User {
   id: number;
   username: string;
@@ -2544,6 +2555,16 @@ export const api = {
     post<{ user: User }>("/api/auth/email", { password, email }),
   forgotPassword: (login: string) =>
     post<{ ok: boolean }>("/api/auth/forgot", { login }),
+  inviteInfo: (token: string) =>
+    get<{ email: string; role: Role; display_name: string; invited_by: string; expires_at: number }>(
+      "/api/invite/" + encodeURIComponent(token),
+    ),
+  acceptInvite: (token: string, username: string, password: string, display_name = "") =>
+    post<{ ok: boolean; username: string }>("/api/invite/accept", { token, username, password, display_name }),
+  invites: () => get<UserInvite[]>("/api/users/invites"),
+  createInvite: (email: string, role: Role, display_name = "") =>
+    post<{ invite: UserInvite; link: string; mailed: boolean }>("/api/users/invites", { email, role, display_name }),
+  deleteInvite: (id: number) => del<{ ok: boolean }>("/api/users/invites/" + id),
   resetPassword: (token: string, password: string) =>
     post<{ ok: boolean; username: string }>("/api/auth/reset", {
       token,

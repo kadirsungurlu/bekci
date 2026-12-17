@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { api, errorMessage, type UserRecord } from '../../lib/api';
+  import { api, errorMessage, type UserInvite, type UserRecord } from '../../lib/api';
   import { ROLE_LABELS, session } from '../../lib/session.svelte';
   import { clock, confirmDialog, toast } from '../../lib/ui.svelte';
   import { collator, fmtDate, fmtRelative, randomPassword } from '../../lib/format';
@@ -9,9 +9,44 @@
   import Icon from '../../components/Icon.svelte';
   import CopyButton from '../../components/CopyButton.svelte';
   import UserForm from './UserForm.svelte';
+  import InviteModal from './InviteModal.svelte';
   import { t, tParts } from '../../lib/i18n';
 
   let users = $state.raw<UserRecord[]>([]);
+  // Bekleyen davetler (ÜRÜN-79); yüklenemezse liste gizli kalır.
+  let invites = $state.raw<UserInvite[]>([]);
+  let inviteOpen = $state(false);
+  let inviteKey = $state(0);
+
+  async function loadInvites() {
+    try {
+      invites = await api.invites();
+    } catch {
+      invites = [];
+    }
+  }
+
+  function openInvite() {
+    inviteKey++;
+    inviteOpen = true;
+  }
+
+  async function revokeInvite(i: UserInvite) {
+    const ok = await confirmDialog({
+      title: t('users.invite.revokeTitle'),
+      message: t('users.invite.revokeMessage', { email: i.email }),
+      confirmText: t('users.invite.revoke'),
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await api.deleteInvite(i.id);
+      invites = invites.filter((x) => x.id !== i.id);
+      toast.success(t('users.invite.revoked'));
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  }
   let loading = $state(true);
   let loadError = $state('');
 
@@ -25,7 +60,10 @@
       loading = false;
     }
   }
-  onMount(load);
+  onMount(() => {
+    load();
+    loadInvites();
+  });
 
   const sorted = $derived(
     users.slice().sort((a, b) => {
@@ -173,7 +211,10 @@
         {/each}
       </p>
     </div>
-    <button class="btn primary" onclick={() => openForm(null)}><Icon name="user-plus" size={16} /> {t('users.add')}</button>
+    <div class="head-actions">
+      <button class="btn" onclick={openInvite} data-testid="invite-open"><Icon name="mail" size={16} /> {t('users.invite.open')}</button>
+      <button class="btn primary" onclick={() => openForm(null)}><Icon name="user-plus" size={16} /> {t('users.add')}</button>
+    </div>
   </div>
 
   {#if loading}
@@ -250,7 +291,32 @@
       </tbody>
     </table>
   {/if}
+
+  {#if invites.length}
+    <section class="invites" aria-labelledby="inv-h" data-testid="invites">
+      <h3 id="inv-h" class="inv-title">{t('users.invite.pending')}</h3>
+      <ul class="inv-list">
+        {#each invites as i (i.id)}
+          <li>
+            <span class="av" aria-hidden="true"><Icon name="mail" size={14} /></span>
+            <span class="inv-main">
+              <span class="inv-email">{i.email}</span>
+              <span class="muted small">{t('users.invite.meta', { by: i.invited_by || '—', date: fmtDate(i.expires_at) })}</span>
+            </span>
+            <span class="badge {i.role === 'admin' ? 'accent' : ''}">{ROLE_LABELS[i.role]}</span>
+            <button class="btn small" onclick={() => revokeInvite(i)}>{t('users.invite.revoke')}</button>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
 </div>
+
+{#key inviteKey}
+  {#if inviteKey > 0}
+    <InviteModal bind:open={inviteOpen} oncreated={(i) => (invites = [i, ...invites.filter((x) => x.email !== i.email)])} />
+  {/if}
+{/key}
 
 {#key formKey}
   {#if formKey > 0}
@@ -302,6 +368,55 @@
   }
   .card-title {
     margin-bottom: 4px;
+  }
+  .head-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .invites {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .inv-title {
+    font-size: 0.95rem;
+    margin: 0 0 8px;
+  }
+  .inv-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .inv-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .inv-list li:last-child {
+    border-bottom: none;
+  }
+  .inv-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .inv-email {
+    font-weight: 600;
+    word-break: break-all;
+  }
+  @media (max-width: 640px) {
+    .inv-list li {
+      flex-wrap: wrap;
+    }
+    .inv-list .btn {
+      min-height: 44px;
+    }
   }
   .sub {
     margin: 0;
