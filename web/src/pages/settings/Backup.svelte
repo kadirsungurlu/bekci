@@ -13,7 +13,7 @@
   const MB = 1024 * 1024;
 
   // Aynı anda tek içe aktarma (sunucu da 409 ile reddeder).
-  let busy = $state<'' | 'restore' | 'kuma' | 'ur' | 'hc' | 'csv'>('');
+  let busy = $state<'' | 'restore' | 'kuma' | 'ur' | 'hc' | 'bs' | 'csv'>('');
 
   /** Yükleme ilerlemesi: yüzde; 100'e ulaşınca sunucunun işlemesi beklenir. */
   interface Progress {
@@ -233,6 +233,37 @@
       hcError =
         e instanceof ApiError && e.status === 422
           ? t('backup.hc.connectFailed', { error: e.message })
+          : errorMessage(e);
+    } finally {
+      busy = '';
+    }
+  }
+
+  // Better Stack ------------------------------------------------------------------------------
+  let bsKey = $state('');
+  let bsResult = $state.raw<ImportSummary | null>(null);
+  let bsError = $state('');
+
+  $effect(() => {
+    void bsKey;
+    bsResult = null;
+    bsError = '';
+  });
+
+  async function betterstack(dry: boolean) {
+    const key = bsKey.trim();
+    if (!key) return (bsError = t('backup.bs.noKey'));
+    if (/\s/.test(key)) return (bsError = t('backup.ur.spaces'));
+    bsError = '';
+    busy = 'bs';
+    try {
+      const res = await api.importBetterStack(key, dry);
+      bsResult = res;
+      if (!dry) done(res, t('backup.bs.done'));
+    } catch (e) {
+      bsError =
+        e instanceof ApiError && e.status === 422
+          ? t('backup.bs.connectFailed', { error: e.message })
           : errorMessage(e);
     } finally {
       busy = '';
@@ -482,6 +513,44 @@
         </div>
         {#if !hcResult}<p class="help nomargin">{t('backup.previewFirst')}</p>{/if}
         {#if hcResult}<ImportResult result={hcResult} />{/if}
+      </div>
+    </section>
+    <section class="card">
+      <div class="sec-head">
+        <span class="sic brand"><Icon name="log-in" size={18} /></span>
+        <div>
+          <h2 class="card-title">{t('backup.bs.title')}</h2>
+          <p class="text-2 small sub">
+            {#each tParts('backup.bs.text') as p, i (i)}
+              {#if p.slot === 'path'}<b>{t('backup.bs.path')}</b>{:else}{p.text}{/if}
+            {/each}
+          </p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="field">
+          <label for="bs-key">{t('backup.bs.key')}</label>
+          <input
+            id="bs-key"
+            class="input mono"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            bind:value={bsKey}
+            disabled={busy !== ''}
+          />
+        </div>
+        {#if bsError}<div class="alert error" role="alert">{bsError}</div>{/if}
+        <div class="acts">
+          <button class="btn" onclick={() => betterstack(true)} disabled={busy !== '' || !bsKey.trim()}>
+            {#if busy === 'bs' && !bsResult}<span class="spinner"></span>{:else}<Icon name="eye" size={15} />{/if} {t('backup.preview')}
+          </button>
+          <button class="btn primary" onclick={() => betterstack(false)} disabled={busy !== '' || !bsResult?.dry_run}>
+            {#if busy === 'bs' && bsResult}<span class="spinner"></span>{/if} {t('backup.import')}
+          </button>
+        </div>
+        {#if !bsResult}<p class="help nomargin">{t('backup.previewFirst')}</p>{/if}
+        {#if bsResult}<ImportResult result={bsResult} />{/if}
       </div>
     </section>
 

@@ -722,7 +722,7 @@ components:
     ImportSummary:
       type: object
       properties:
-        source: { type: string, enum: [bekci, uptime-kuma, uptimerobot, healthchecks] }
+        source: { type: string, enum: [bekci, uptime-kuma, uptimerobot, healthchecks, betterstack] }
         mode: { type: string, enum: [merge, replace] }
         dry_run: { type: boolean }
         created: { type: object, additionalProperties: { type: integer } }
@@ -1927,6 +1927,8 @@ paths:
     post: { tags: [backup], summary: Uptime Kuma yedeği (JSON ya da kuma.db) içe aktar, parameters: [{ name: dry_run, in: query, schema: { type: string } }], requestBody: { content: { multipart/form-data: {}, application/octet-stream: {} } }, responses: { "200": { description: Özet, content: { application/json: { schema: { $ref: "#/components/schemas/ImportSummary" } } } } } }
   /api/import/uptimerobot:
     post: { tags: [backup], summary: UptimeRobot'tan içe aktar (salt okunur API anahtarı), parameters: [{ name: dry_run, in: query, schema: { type: string } }], requestBody: { content: { application/json: { schema: { type: object, properties: { api_key: { type: string } } } } } }, responses: { "200": { description: Özet } } }
+  /api/import/betterstack:
+    post: { tags: [backup], summary: "Better Stack Uptime'dan içe aktar (takım API belirteci; HTTP/anahtar kelime/ping/TCP monitörleri karşılığına, heartbeat'ler push izleyicisine çevrilir; diğer türler atlanır)", parameters: [{ name: dry_run, in: query, schema: { type: string } }], requestBody: { content: { application/json: { schema: { type: object, properties: { api_key: { type: string } } } } } }, responses: { "200": { description: Özet }, "400": { $ref: "#/components/responses/Error" }, "422": { $ref: "#/components/responses/Error" } } }
   /api/import/healthchecks:
     post: { tags: [backup], summary: "Healthchecks.io'dan içe aktar (proje API anahtarı, salt okunur yeterli; her denetim push izleyicisi olur, cron zamanlaması ve tolerans taşınır; base_url boşsa healthchecks.io)", parameters: [{ name: dry_run, in: query, schema: { type: string } }], requestBody: { content: { application/json: { schema: { type: object, properties: { api_key: { type: string }, base_url: { type: string } } } } } }, responses: { "200": { description: Özet }, "400": { $ref: "#/components/responses/Error" } } }
   /api/export/monitors.csv:

@@ -262,6 +262,34 @@ func (s *Server) importHealthchecks(w http.ResponseWriter, r *http.Request) {
 	s.runImport(w, r, "healthchecks", backup.FromHealthchecks(list), false)
 }
 
+// importBetterStack: POST /api/import/betterstack[?dry_run=1], gövde {"api_key": "..."}
+// (Better Stack Uptime takım API belirteci; salt okunur belirteç yeterli).
+func (s *Server) importBetterStack(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		APIKey string `json:"api_key"`
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+	key := strings.TrimSpace(in.APIKey)
+	if key == "" || len(key) > 200 || strings.ContainsAny(key, " \t\r\n") {
+		writeError(w, http.StatusBadRequest, "Geçerli bir Better Stack API belirteci girin")
+		return
+	}
+	data, err := backup.FetchBetterStack(r.Context(), uptimeRobotClient, key)
+	var be *backup.ErrBetterStack
+	switch {
+	case errors.As(err, &be):
+		writeError(w, http.StatusBadRequest, be.Error())
+		return
+	case err != nil:
+		s.log.Warn("Better Stack'e bağlanılamadı", "hata", err)
+		writeError(w, http.StatusUnprocessableEntity, err.Error())
+		return
+	}
+	s.runImport(w, r, "betterstack", backup.FromBetterStack(data), false)
+}
+
 // runImport planı hazırlar; deneme değilse tek işlemde yazar, monitörleri başlatır.
 func (s *Server) runImport(w http.ResponseWriter, r *http.Request, source string, conv *backup.Result, replace bool) {
 	if !importMu.TryLock() {

@@ -68,6 +68,15 @@ export default {
     connectFailed: 'Couldn’t connect to Healthchecks: {error}',
     done: 'Healthchecks checks imported',
   },
+  bs: {
+    title: 'Import from Better Stack',
+    text: 'In Better Stack Uptime, copy a team API token from {path} and paste it here. The token isn’t stored. HTTP, keyword, ping and TCP monitors are converted to their equivalents, heartbeats become push monitors: interval, timeout, expected status codes, method, headers and SSL verification are carried over; paused monitors are added as paused. UDP, DNS, SMTP/IMAP/POP and Playwright monitors, escalation policies and status pages aren’t imported. New push URLs are created for heartbeats; replace the URLs in your jobs.',
+    path: 'Settings > API tokens',
+    key: 'API token',
+    noKey: 'Enter your Better Stack API token.',
+    connectFailed: 'Couldn’t connect to Better Stack: {error}',
+    done: 'Better Stack monitors imported',
+  },
   csv: {
     title: 'Bulk monitors (CSV)',
     text: 'Download monitors as CSV to edit them in a spreadsheet, or add many at once from a CSV. Columns: {cols}. Tags are “name” or “name=value”, separated by “;”. Import adds http, tcp, ping, dns, tlscert and push types (tcp target is host:port); a monitor with the same name and target is skipped, and invalid rows are listed in the preview. The separator can be a comma or a semicolon.',
@@ -113,6 +122,7 @@ export default {
       'uptime-kuma': 'Uptime Kuma',
       uptimerobot: 'UptimeRobot',
       healthchecks: 'Healthchecks.io',
+      betterstack: 'Better Stack',
       csv: 'CSV',
     },
     preview: 'Preview',

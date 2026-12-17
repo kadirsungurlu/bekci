@@ -279,7 +279,7 @@ func TestBackupPermissions(t *testing.T) {
 	editor, _ := admin.newUser("editor", store.RoleEditor, nil)
 	viewer, _ := admin.newUser("izleyici", store.RoleViewer, nil)
 	for _, c := range []struct{ method, path string }{
-		{"GET", "/api/export"}, {"POST", "/api/import"}, {"POST", "/api/import/uptime-kuma"}, {"POST", "/api/import/uptimerobot"}, {"POST", "/api/import/healthchecks"},
+		{"GET", "/api/export"}, {"POST", "/api/import"}, {"POST", "/api/import/uptime-kuma"}, {"POST", "/api/import/uptimerobot"}, {"POST", "/api/import/healthchecks"}, {"POST", "/api/import/betterstack"},
 	} {
 		for who, e := range map[string]*env{"editör": editor, "izleyici": viewer} {
 			if code, _, _ := e.send(c.method, c.path, "application/json", strings.NewReader(`{}`)); code != 403 {
@@ -576,4 +576,66 @@ func TestImportHealthchecks(t *testing.T) {
 	e.importDoc("/api/import/healthchecks", map[string]string{"api_key": ""}, 400)
 	e.importDoc("/api/import/healthchecks", map[string]string{"api_key": "hc-okuma", "base_url": "ftp://x"}, 400)
 	e.importDoc("/api/import/healthchecks", map[string]string{"api_key": "hc-okuma", "base_url": "http://127.0.0.1:1"}, 422)
+}
+
+func TestImportBetterStack(t *testing.T) {
+	var bs *httptest.Server
+	bs = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer bs-okuma" {
+			w.WriteHeader(401)
+			fmt.Fprint(w, `{"errors":"Invalid Team API token"}`)
+			return
+		}
+		switch {
+		case r.URL.Path == "/api/v2/monitors" && r.URL.Query().Get("page") == "":
+			fmt.Fprintf(w, `{"data":[
+				{"id":"1","type":"monitor","attributes":{"url":"https://ornek.com","pronounceable_name":"Site","monitor_type":"expected_status_code","expected_status_codes":[200,204],"check_frequency":60,"request_timeout":15,"paused":false,"verify_ssl":false,"http_method":"post","request_body":"{}","request_headers":[{"name":"X-A","value":"1"}]}},
+				{"id":"2","type":"monitor","attributes":{"url":"https://ornek.com/s","pronounceable_name":"Kelime","monitor_type":"keyword_absence","required_keyword":"hata","check_frequency":180,"paused":true}}],
+				"pagination":{"next":"%s/api/v2/monitors?page=2"}}`, bs.URL)
+		case r.URL.Path == "/api/v2/monitors":
+			fmt.Fprint(w, `{"data":[
+				{"id":"3","type":"monitor","attributes":{"url":"db.ornek.com","pronounceable_name":"DB","monitor_type":"tcp","port":"5432","request_timeout":2500,"check_frequency":30}},
+				{"id":"4","type":"monitor","attributes":{"url":"mail.ornek.com","pronounceable_name":"Posta","monitor_type":"imap","port":"993"}}],
+				"pagination":{"next":null}}`)
+		case r.URL.Path == "/api/v2/heartbeats":
+			fmt.Fprint(w, `{"data":[{"id":"9","type":"heartbeat","attributes":{"name":"Yedek","period":3600,"grace":300,"paused":false}}],"pagination":{"next":null}}`)
+		default:
+			w.WriteHeader(404)
+		}
+	}))
+	defer bs.Close()
+	old := backup.BetterStackAPI
+	backup.BetterStackAPI = bs.URL
+	defer func() { backup.BetterStackAPI = old }()
+
+	e := setupAdmin(t)
+	sum := e.importDoc("/api/import/betterstack", map[string]string{"api_key": "bs-okuma"}, 200)
+	if sum.Source != "betterstack" || sum.Created.Monitors != 4 || sum.Skipped.Monitors != 1 {
+		t.Fatalf("Better Stack: %+v", sum)
+	}
+	mons := e.monitors()
+	site, kel, db, hb := mons["Site"], mons["Kelime"], mons["DB"], mons["Yedek"]
+	sc := string(site.Config)
+	if site.Type != "http" || !site.Active || site.Interval != 60 || site.Timeout != 15 ||
+		!strings.Contains(sc, `"accepted_codes":["200","204"]`) || !strings.Contains(sc, `"method":"POST"`) ||
+		!strings.Contains(sc, `"ignore_tls":true`) || !strings.Contains(sc, `"headers":"••••••"`) {
+		t.Errorf("Site: %+v %s", site, sc)
+	}
+	if kel.Active || !strings.Contains(string(kel.Config), `"keyword_invert":true`) {
+		t.Errorf("Kelime: %+v %s", kel, kel.Config)
+	}
+	if db.Type != "tcp" || db.Timeout != 3 || !strings.Contains(string(db.Config), `"port":5432`) {
+		t.Errorf("DB: %+v %s", db, db.Config)
+	}
+	if hb.Type != "push" || hb.PushToken == "" || hb.Interval != 3600 || !strings.Contains(string(hb.Config), `"grace_sec":300`) {
+		t.Errorf("Yedek: %+v %s", hb, hb.Config)
+	}
+	sum = e.importDoc("/api/import/betterstack", map[string]string{"api_key": "bs-okuma"}, 200)
+	if sum.Created.Monitors != 0 || sum.Existing.Monitors != 4 {
+		t.Errorf("tekrar içe aktarma: %+v", sum)
+	}
+	e.importDoc("/api/import/betterstack", map[string]string{"api_key": "yanlis"}, 400)
+	e.importDoc("/api/import/betterstack", map[string]string{"api_key": ""}, 400)
+	backup.BetterStackAPI = "http://127.0.0.1:1"
+	e.importDoc("/api/import/betterstack", map[string]string{"api_key": "bs-okuma"}, 422)
 }

@@ -66,6 +66,15 @@ export default {
     connectFailed: 'Healthchecks’e bağlanılamadı: {error}',
     done: 'Healthchecks denetimleri içe aktarıldı',
   },
+  bs: {
+    title: 'Better Stack’ten içe aktar',
+    text: 'Better Stack Uptime’da {path} bölümünden takım API belirtecini kopyalayıp buraya yapıştırın. Belirteç kaydedilmez. HTTP, anahtar kelime, ping ve TCP monitörleri karşılığına, heartbeat’ler push izleyicisine çevrilir: aralık, zaman aşımı, beklenen durum kodları, yöntem, başlıklar ve SSL doğrulama taşınır; duraklatılmışlar durdurulmuş eklenir. UDP, DNS, SMTP/IMAP/POP ve Playwright monitörleri, bildirim kuralları ve durum sayfaları aktarılmaz. Heartbeat’ler için yeni push adresleri oluşturulur; işlerinizdeki adresleri değiştirin.',
+    path: 'Settings > API tokens',
+    key: 'API belirteci',
+    noKey: 'Better Stack API belirtecini girin.',
+    connectFailed: 'Better Stack’e bağlanılamadı: {error}',
+    done: 'Better Stack monitörleri içe aktarıldı',
+  },
   csv: {
     title: 'Toplu monitör (CSV)',
     text: 'Monitörleri hesap tablosunda düzenlemek için CSV olarak indirin ya da CSV ile toplu ekleyin. Sütunlar: {cols}. Etiketler “ad” ya da “ad=değer” biçiminde, “;” ile ayrılır. İçe aktarmada http, tcp, ping, dns, tlscert ve push türleri eklenir (tcp için hedef ana-makine:port); aynı ad ve hedefli monitör atlanır, hatalı satırlar önizlemede listelenir. Ayırıcı virgül ya da noktalı virgül olabilir.',
@@ -111,6 +120,7 @@ export default {
       'uptime-kuma': 'Uptime Kuma',
       uptimerobot: 'UptimeRobot',
       healthchecks: 'Healthchecks.io',
+      betterstack: 'Better Stack',
       csv: 'CSV',
     },
     preview: 'Önizleme',
