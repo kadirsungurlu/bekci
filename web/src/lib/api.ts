@@ -1843,6 +1843,11 @@ export interface ServerStats {
   psi_cpu?: number;
   psi_mem?: number;
   psi_io?: number;
+  /** Açık dosya tanıtıcısı doluluğu % ve kullanılan sayı; swap giriş/çıkış sayfa/sn (ÜRÜN-118, Linux; yok: bilinmiyor). */
+  fd_pct?: number;
+  fd_used?: number;
+  swap_in_ps?: number;
+  swap_out_ps?: number;
   /** Arayüz başına hata / düşürülen paket hızının en kötüsü, paket/sn (ÜRÜN-115; yok: bilinmiyor). */
   net_err_ps?: number;
   net_drop_ps?: number;
@@ -1881,6 +1886,8 @@ export type ServerMetric =
   | "tcp_retrans"
   | "psi_mem"
   | "psi_io"
+  | "fd"
+  | "swap_io"
   | "net_err"
   | "net_drop"
   | "mem"

@@ -37,7 +37,7 @@
     nowSec,
     fmtNum,
   } from '../lib/format';
-  import { t, tParts } from '../lib/i18n';
+  import { t, tParts, intlLocale } from '../lib/i18n';
   import { guardUnsaved } from '../lib/forms';
   import { tabscroll } from '../lib/tabscroll';
   import {
@@ -491,12 +491,13 @@
         {#if st.iowait_pct != null && st.steal_pct != null}<div class="sub">{t('servers.detail.cpuSplit', { io: fmtPctInt(st.iowait_pct), steal: fmtPctInt(st.steal_pct) })}</div>{/if}
         {#if st.psi_cpu != null || st.psi_io != null}<div class="sub" title={t('servers.detail.psiTitle')}>{t('servers.detail.psiCpuIo', { cpu: st.psi_cpu != null ? fmtPctInt(st.psi_cpu) : '-', io: st.psi_io != null ? fmtPctInt(st.psi_io) : '-' })}</div>{/if}
       </div>
-      <div class="card tile" class:fire={view.firing?.some((m) => m === 'mem' || m === 'psi_mem')}>
+      <div class="card tile" class:fire={view.firing?.some((m) => m === 'mem' || m === 'psi_mem' || m === 'swap_io')}>
         <div class="label"><Icon name="memory" size={13} /> {metricLabel('mem')}</div>
         <div class="value {lvl(memPct(st))}">{fmtPctInt(memPct(st))}</div>
         <UsageBar value={memPct(st)} bare />
         <div class="sub">{fmtBytes(st.mem_used)} / {fmtBytes(st.mem_total)}{st.swap_total ? t('servers.detail.swapPart', { pct: fmtPctInt(swapPct(st)) }) : ''}</div>
         {#if st.psi_mem != null}<div class="sub" title={t('servers.detail.psiTitle')}>{t('servers.detail.psiMem', { v: fmtPctInt(st.psi_mem) })}</div>{/if}
+        {#if (st.swap_in_ps ?? 0) >= 1 || (st.swap_out_ps ?? 0) >= 1}<div class="sub c-pending" title={t('servers.detail.swapIOTitle')}>{t('servers.detail.swapIO', { i: Math.round(st.swap_in_ps ?? 0).toLocaleString(intlLocale()), o: Math.round(st.swap_out_ps ?? 0).toLocaleString(intlLocale()) })}</div>{/if}
       </div>
       <div class="card tile" class:fire={view.firing?.includes('disk')}>
         <div class="label"><Icon name="database" size={13} /> {metricLabel('disk')}</div>
@@ -504,11 +505,12 @@
         <UsageBar value={diskPct(st)} bare />
         <div class="sub">{worstDisk ? t('servers.detail.diskFree', { mount: worstDisk.mount, free: fmtBytes(worstDisk.total - worstDisk.used) }) : '—'}</div>
       </div>
-      <div class="card tile" class:fire={view.firing?.includes('load')}>
+      <div class="card tile" class:fire={view.firing?.some((m) => m === 'load' || m === 'fd')}>
         <div class="label"><Icon name="activity" size={13} /> {metricLabel('load')}</div>
         <div class="value">{fmtDec(st.load1, 2)}</div>
         <div class="sub">{t('servers.detail.load515', { a: fmtDec(st.load5, 2), b: fmtDec(st.load15, 2) })}</div>
         <div class="sub">{threads ? t('servers.detail.perCore', { v: fmtDec(st.load1 / threads, 2) }) : ''}</div>
+        {#if st.fd_pct != null}<div class="sub" title={t('servers.detail.fdTitle', { n: (st.fd_used ?? 0).toLocaleString(intlLocale()) })}>{t('servers.detail.fd', { v: fmtPctInt(st.fd_pct) })}</div>{/if}
       </div>
       <div class="card tile" class:fire={view.firing?.some((m) => m === 'net' || m === 'conntrack' || m === 'tcp_retrans' || m === 'net_err' || m === 'net_drop')}>
         <div class="label"><Icon name="arrows-lr" size={13} /> {metricLabel('net')}</div>
@@ -803,7 +805,7 @@
       {#if detail}
         <AlertRulesEditor
           serverId={id}
-          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'psi_mem' || r.metric === 'psi_io')))}
+          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io')))}
           windows={isWindows}
           canEdit={session.canEdit}
           mounts={(detail.latest?.disks ?? []).map((d) => d.mount)}
