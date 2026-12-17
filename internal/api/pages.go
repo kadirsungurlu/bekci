@@ -207,6 +207,8 @@ type pageInput struct {
 	ShowLatency *bool `json:"show_latency"`
 	// MembersOnly: sayfayı yalnız oturumlu panel kullanıcıları görsün (ÜRÜN-69); yok = değişmez.
 	MembersOnly *bool `json:"members_only"`
+	// NoIndex: arama motorlarından gizle (ÜRÜN-80); yok = değişmez.
+	NoIndex *bool `json:"noindex"`
 	// CustomCSS: herkese açık sayfaya eklenecek CSS (en çok 20 KB; @import,
 	// dış url() ve HTML yasak); yok = değişmez, "" = kaldır.
 	CustomCSS *string `json:"custom_css"`
@@ -531,6 +533,9 @@ func (s *Server) normalizePage(ctx context.Context, in *pageInput, old *store.St
 	}
 	if in.MembersOnly != nil {
 		p.MembersOnly = *in.MembersOnly
+	}
+	if in.NoIndex != nil {
+		p.NoIndex = *in.NoIndex
 	}
 	if in.Password != nil {
 		if *in.Password == "" {

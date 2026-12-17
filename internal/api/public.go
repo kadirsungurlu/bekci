@@ -132,6 +132,8 @@ type publicPageView struct {
 	ShowLatency bool `json:"show_latency,omitempty"`
 	// Analytics ziyaretçi analitiği betiği (ÜRÜN-44; pages_analytics.go).
 	Analytics *analyticsScript `json:"analytics,omitempty"`
+	// NoIndex arama motorlarından gizle (ÜRÜN-80): arayüz meta robots ekler.
+	NoIndex bool `json:"noindex,omitempty"`
 	// Translations sayfanın kendi dili dışındaki metinler (ÜRÜN-49;
 	// pages_i18n.go); istemci ziyaretçinin diline göre seçer.
 	Translations map[string]store.PageText `json:"translations,omitempty"`
@@ -368,7 +370,7 @@ func (s *Server) buildPublicPage(ctx context.Context, p store.StatusPage) ([]byt
 		data.setLatency(lat)
 	}
 	layout := store.NormalizeLayout(p.Layout, p.ShowIncidents)
-	view := publicPageView{ShowLatency: p.ShowLatency, Analytics: analyticsView(p.Analytics), Translations: publicTranslations(p),
+	view := publicPageView{ShowLatency: p.ShowLatency, NoIndex: p.NoIndex, Analytics: analyticsView(p.Analytics), Translations: publicTranslations(p),
 		Slug: p.Slug, Title: p.Title, Description: p.Description, Footer: p.Footer, CustomCSS: p.CustomCSS,
 		HasLogo: p.HasLogo, LogoURL: logoURL(p), UpdatedAt: now, Range: data.barRange, UptimeWindow: data.window,
 		Sections: []publicSection{}, Announcements: []publicAnnouncement{}, Incidents: []publicIncident{}, Maintenance: []publicMaintenance{},
@@ -601,6 +603,9 @@ func (s *Server) publicPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	setResponseLang(w, e.page.Lang)
+	if e.page.NoIndex {
+		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+	}
 	if !s.pageAccess(r, e.page) {
 		msg := "Bu sayfa şifre korumalı"
 		if !e.page.HasPassword {

@@ -1,7 +1,6 @@
 package api
 
 import (
-	"context"
 	"net/http"
 	"net/url"
 	"path"
@@ -143,8 +142,9 @@ func analyticsCSP(a *store.PageAnalytics) string {
 		"; connect-src 'self'" + connect + "; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 }
 
-// indexAnalyticsCSP index.html yanıtı bir durum sayfasına aitse ve sayfada
-// analitik açıksa CSP başlığını genişletir.
+// indexAnalyticsCSP index.html yanıtı bir durum sayfasına aitse sayfa
+// başlıklarını kurar: analitik açıksa CSP genişler, "arama motorlarından
+// gizle" açıksa X-Robots-Tag (ÜRÜN-80).
 func (s *Server) indexAnalyticsCSP(w http.ResponseWriter, r *http.Request) {
 	if s.store == nil || s.pages == nil {
 		return
@@ -158,7 +158,14 @@ func (s *Server) indexAnalyticsCSP(w http.ResponseWriter, r *http.Request) {
 	if slug == "" || !slugRe.MatchString(slug) {
 		return
 	}
-	a := s.pageAnalytics(r.Context(), slug)
+	e, err := s.publicEntry(r.Context(), slug)
+	if err != nil || e == nil || !e.page.Published {
+		return
+	}
+	if e.page.NoIndex {
+		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+	}
+	a := e.page.Analytics
 	if a == nil {
 		return
 	}
@@ -167,10 +174,3 @@ func (s *Server) indexAnalyticsCSP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (s *Server) pageAnalytics(ctx context.Context, slug string) *store.PageAnalytics {
-	e, err := s.publicEntry(ctx, slug)
-	if err != nil || e == nil || !e.page.Published {
-		return nil
-	}
-	return e.page.Analytics
-}
