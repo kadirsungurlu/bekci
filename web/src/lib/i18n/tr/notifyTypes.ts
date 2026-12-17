@@ -221,6 +221,17 @@ export default {
       },
     },
   },
+  alertmanager: {
+    help: 'Prometheus Alertmanager’a uyarı gönderir (POST /api/v2/alerts) ve düzelince kapatır; yönlendirme, susturma ve gruplama Alertmanager’da yapılır.',
+    fields: {
+      url: { label: 'Alertmanager adresi', help: 'Kök adres; sonundaki /api/v2/alerts kendiliğinden atılır.' },
+      username: { label: 'Kullanıcı adı (isteğe bağlı)', help: 'Önünde temel kimlik doğrulama (Basic) varsa.' },
+      password: { label: 'Parola (isteğe bağlı)', help: 'Temel kimlik doğrulama parolası.' },
+      alertname: { label: 'Uyarı adı', help: 'alertname etiketi; boşsa Bekci.' },
+      severity: { label: 'Önem düzeyi', help: 'severity etiketi; boşsa critical. Başlangıç ve düzelme aynı etiketi taşır.' },
+      labels: { label: 'Ek etiketler (isteğe bağlı)', help: 'ad=değer, virgülle ayrılır (en çok 20). Alertmanager yönlendirmesi için.' },
+    },
+  },
   signl4: {
     help: 'SIGNL4’te ekip webhook’u ile sinyal açar ve düzelince çözer.',
     fields: {

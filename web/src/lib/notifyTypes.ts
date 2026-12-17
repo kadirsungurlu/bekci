@@ -34,6 +34,7 @@ export const NOTIFY_LABELS: Record<NotificationType, string> = {
   opsgenie: 'Opsgenie',
   splunkoncall: 'Splunk On-Call',
   signl4: 'SIGNL4',
+  alertmanager: 'Alertmanager',
   webex: 'Webex',
   sns: 'AWS SNS',
   dingtalk: 'DingTalk',
@@ -63,7 +64,7 @@ export const NOTIFY_GROUPS: { id: NotifyGroupId; types: NotificationType[] }[] =
   { id: 'messaging', types: ['whatsapp', 'telegram', 'discord', 'slack', 'teams', 'googlechat', 'mattermost', 'rocketchat', 'matrix', 'signal', 'line', 'webex', 'zulip', 'dingtalk', 'wecom'] },
   { id: 'emailSms', types: ['email', 'netgsm', 'twilio'] },
   { id: 'mobile', types: ['ios', 'webpush', 'ntfy', 'gotify', 'pushover', 'pushbullet', 'bark', 'homeassistant'] },
-  { id: 'incident', types: ['pagerduty', 'opsgenie', 'splunkoncall', 'signl4', 'github', 'jira'] },
+  { id: 'incident', types: ['pagerduty', 'opsgenie', 'splunkoncall', 'signl4', 'alertmanager', 'github', 'jira'] },
   { id: 'general', types: ['webhook', 'apprise', 'sns'] },
 ];
 
@@ -88,6 +89,7 @@ export const NOTIFY_STYLE: Record<NotificationType, { color: string; icon: IconN
   opsgenie: { color: 'var(--ch-opsgenie)', icon: 'alert-circle' },
   splunkoncall: { color: 'var(--ch-splunkoncall)', icon: 'siren' },
   signl4: { color: 'var(--ch-signl4)', icon: 'bell-ring' },
+  alertmanager: { color: 'var(--ch-alertmanager)', icon: 'siren' },
   webex: { color: 'var(--ch-webex)', icon: 'message-circle' },
   sns: { color: 'var(--ch-sns)', icon: 'send' },
   dingtalk: { color: 'var(--ch-dingtalk)', icon: 'message-dots' },
@@ -1029,6 +1031,80 @@ export const NOTIFY_SCHEMAS: Record<NotificationType, NotifySchema> = {
             },
           },
         ],
+      },
+    ],
+  },
+  alertmanager: {
+    get help() {
+      return t('notifyTypes.alertmanager.help');
+    },
+    fields: [
+      {
+        key: 'url',
+        get label() {
+          return t('notifyTypes.alertmanager.fields.url.label');
+        },
+        kind: 'url',
+        placeholder: 'http://alertmanager:9093',
+        get help() {
+          return t('notifyTypes.alertmanager.fields.url.help');
+        },
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'username',
+        get label() {
+          return t('notifyTypes.alertmanager.fields.username.label');
+        },
+        kind: 'text',
+        get help() {
+          return t('notifyTypes.alertmanager.fields.username.help');
+        },
+      },
+      {
+        key: 'password',
+        get label() {
+          return t('notifyTypes.alertmanager.fields.password.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.alertmanager.fields.password.help');
+        },
+      },
+      {
+        key: 'alertname',
+        get label() {
+          return t('notifyTypes.alertmanager.fields.alertname.label');
+        },
+        kind: 'text',
+        placeholder: 'Bekci',
+        get help() {
+          return t('notifyTypes.alertmanager.fields.alertname.help');
+        },
+      },
+      {
+        key: 'severity',
+        get label() {
+          return t('notifyTypes.alertmanager.fields.severity.label');
+        },
+        kind: 'text',
+        placeholder: 'critical',
+        get help() {
+          return t('notifyTypes.alertmanager.fields.severity.help');
+        },
+      },
+      {
+        key: 'labels',
+        get label() {
+          return t('notifyTypes.alertmanager.fields.labels.label');
+        },
+        kind: 'text',
+        placeholder: 'ekip=ops, ortam=canli',
+        get help() {
+          return t('notifyTypes.alertmanager.fields.labels.help');
+        },
+        wide: true,
       },
     ],
   },

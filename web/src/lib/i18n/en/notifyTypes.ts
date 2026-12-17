@@ -218,6 +218,17 @@ export default {
       },
     },
   },
+  alertmanager: {
+    help: 'Sends alerts to Prometheus Alertmanager (POST /api/v2/alerts) and resolves them on recovery; routing, silencing and grouping happen in Alertmanager.',
+    fields: {
+      url: { label: 'Alertmanager URL', help: 'Base URL; a trailing /api/v2/alerts is removed automatically.' },
+      username: { label: 'Username (optional)', help: 'If it is behind basic authentication.' },
+      password: { label: 'Password (optional)', help: 'Basic authentication password.' },
+      alertname: { label: 'Alert name', help: 'The alertname label; Bekci if empty.' },
+      severity: { label: 'Severity', help: 'The severity label; critical if empty. Firing and resolved alerts carry the same label.' },
+      labels: { label: 'Extra labels (optional)', help: 'name=value, comma separated (up to 20). For Alertmanager routing.' },
+    },
+  },
   signl4: {
     help: 'Raises a signal in SIGNL4 through the team webhook and resolves it on recovery.',
     fields: {

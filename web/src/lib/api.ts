@@ -1143,6 +1143,7 @@ export type NotificationType =
   | "opsgenie"
   | "splunkoncall"
   | "signl4"
+  | "alertmanager"
   | "webex"
   | "sns"
   | "dingtalk"
