@@ -209,6 +209,8 @@ var messages = map[string]Msg{
 	"metric.tcp_retrans":                {"TCP yeniden iletim", "TCP retransmits"},
 	"metric.psi_mem":                    {"Bellek baskısı (PSI)", "Memory pressure (PSI)"},
 	"metric.psi_io":                     {"G/Ç baskısı (PSI)", "I/O pressure (PSI)"},
+	"metric.fd":                         {"Açık dosya tanıtıcısı", "Open file handles"},
+	"metric.swap_io":                    {"Swap giriş/çıkış", "Swap in/out"},
 	"metric.net_err":                    {"Ağ arayüzü hatası", "Network interface errors"},
 	"metric.net_drop":                   {"Düşürülen paket", "Dropped packets"},
 	"metric.clock":                      {"Saat eşitlenmemiş", "Clock not synchronized"},

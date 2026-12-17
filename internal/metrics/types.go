@@ -114,6 +114,15 @@ type Stats struct {
 	NetErrPS  *float64 `json:"net_err_ps,omitempty"`
 	NetDropPS *float64 `json:"net_drop_ps,omitempty"`
 
+	// FDPct açık dosya tanıtıcısı doluluğu (% , /proc/sys/fs/file-nr
+	// kullanılan / fs.file-max; ÜRÜN-118, Linux), FDUsed kullanılan sayı.
+	// SwapInPS/SwapOutPS iki örnek arasında swap'tan okunan/yazılan sayfa/sn
+	// (/proc/vmstat pswpin/pswpout). nil: bilinmiyor.
+	FDPct     *float64 `json:"fd_pct,omitempty"`
+	FDUsed    *int64   `json:"fd_used,omitempty"`
+	SwapInPS  *float64 `json:"swap_in_ps,omitempty"`
+	SwapOutPS *float64 `json:"swap_out_ps,omitempty"`
+
 	// ClockUnsync çekirdek saati NTP ile eşitlenmemiş (adjtimex STA_UNSYNC
 	// ya da TIME_ERROR); ClockErrMs çekirdeğin tahmini en büyük saat hatası
 	// (maxerror, ms). nil: bilinmiyor (eski ajan, Windows).
@@ -249,13 +258,16 @@ func (s *Sample) Sanitize() {
 	if st.Conntrack != nil && *st.Conntrack < 0 {
 		st.Conntrack = nil
 	}
-	for _, p := range []**float64{&st.IOWait, &st.Steal, &st.ConntrackPct, &st.TCPRetrans, &st.PSICPU, &st.PSIMem, &st.PSIIO} {
+	if st.FDUsed != nil && *st.FDUsed < 0 {
+		st.FDUsed = nil
+	}
+	for _, p := range []**float64{&st.IOWait, &st.Steal, &st.ConntrackPct, &st.TCPRetrans, &st.PSICPU, &st.PSIMem, &st.PSIIO, &st.FDPct} {
 		if *p != nil {
 			v := pctVal(**p)
 			*p = &v
 		}
 	}
-	for _, p := range []**float64{&st.NetErrPS, &st.NetDropPS} {
+	for _, p := range []**float64{&st.NetErrPS, &st.NetDropPS, &st.SwapInPS, &st.SwapOutPS} {
 		if *p != nil {
 			v := nonNeg(**p)
 			*p = &v

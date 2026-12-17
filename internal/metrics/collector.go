@@ -137,6 +137,9 @@ type counters struct {
 	tcpOK    bool
 	tcpOut   uint64
 	tcpRe    uint64
+	swOK     bool
+	swIn     uint64
+	swOut    uint64
 	disk     map[string]ioCounter
 	net      map[string]ioCounter
 	procs    map[int32]procTick
@@ -254,6 +257,14 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 		}
 		cur.tcpOK, cur.tcpOut, cur.tcpRe = tcpOK, out, re
 	}
+	if fs, ok := c.src.(fdSwapSource); ok {
+		used, fdMax, fdOK, in, out, swOK := fs.fdSwap()
+		if fdOK {
+			n, p := int64(min(used, 1<<62)), round2(float64(used)/float64(fdMax)*100)
+			st.FDUsed, st.FDPct = &n, &p
+		}
+		cur.swOK, cur.swIn, cur.swOut = swOK, in, out
+	}
 	if ps, ok := c.src.(psiSource); ok {
 		cpu, mem, io, cOK, mOK, iOK := ps.psi()
 		if cOK {
@@ -311,6 +322,11 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	if prev.tcpOK && cur.tcpOK {
 		if p, ok := retransPct(prev.tcpOut, prev.tcpRe, cur.tcpOut, cur.tcpRe); ok {
 			st.TCPRetrans = &p
+		}
+	}
+	if prev.swOK && cur.swOK {
+		if in, out, ok := swapRates(prev.swIn, prev.swOut, cur.swIn, cur.swOut, dt); ok {
+			st.SwapInPS, st.SwapOutPS = &in, &out
 		}
 	}
 	if cur.procs != nil && prev.cpuOK && cur.cpuOK {

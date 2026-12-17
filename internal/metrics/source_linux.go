@@ -360,6 +360,18 @@ func (s *systemSource) netStat() (ct, ctMax uint64, ctOK bool, outSegs, retrans 
 	return
 }
 
+// fdSwap <proc>/sys/fs/file-nr ve <proc>/vmstat (ÜRÜN-118). İkisi de
+// sistem geneli; Docker ajanında HOST_PROC ile host okunur.
+func (s *systemSource) fdSwap() (fdUsed, fdMax uint64, fdOK bool, swIn, swOut uint64, swOK bool) {
+	if b, err := os.ReadFile(filepath.Join(s.proc, "sys", "fs", "file-nr")); err == nil {
+		fdUsed, fdMax, fdOK = parseFileNr(b)
+	}
+	if b, err := os.ReadFile(filepath.Join(s.proc, "vmstat")); err == nil {
+		swIn, swOut, swOK = parseVMStatSwap(b)
+	}
+	return
+}
+
 // psi <proc>/pressure/{cpu,memory,io} "some avg60" değerleri (ÜRÜN-117).
 // PSI sistem geneli; Docker ajanında HOST_PROC ile host okunur. Çekirdek
 // psi=0 ile açılmışsa dosya yoktur ya da okuma hata verir.

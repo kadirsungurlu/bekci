@@ -46,8 +46,12 @@ const (
 	// yalnız Linux ajanı).
 	MetricConntrack = "conntrack"
 	// bellek ve G/Ç baskısı % (PSI some avg60; ÜRÜN-117, yalnız Linux ajanı).
-	MetricPSIMem     = "psi_mem"
-	MetricPSIIO      = "psi_io"
+	MetricPSIMem = "psi_mem"
+	MetricPSIIO  = "psi_io"
+	// açık dosya tanıtıcısı doluluğu % ve swap giriş+çıkış sayfa/sn
+	// (ÜRÜN-118, yalnız Linux ajanı).
+	MetricFD         = "fd"
+	MetricSwapIO     = "swap_io"
 	MetricTCPRetrans = "tcp_retrans"
 	// Ağ arayüzü hata ve düşürülen paket hızı, paket/sn, en kötü arayüz
 	// (ÜRÜN-115, Linux + Windows ajanı).
@@ -60,7 +64,7 @@ const (
 const clockUnsyncMs = 16000
 
 // Metrics geçerli uyarı metrikleri (arayüzdeki sırayla).
-var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricRaid, MetricClock, MetricConntrack, MetricTCPRetrans, MetricPSIMem, MetricPSIIO, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
+var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricRaid, MetricClock, MetricConntrack, MetricTCPRetrans, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
 	MetricRebootRequired, MetricAuthFailed, MetricAVSigAge, MetricAVOff, MetricFirewallOff, MetricWUFailed}
 
 // ValidMetric metriğin geçerli olup olmadığını söyler.
@@ -115,6 +119,8 @@ func ThresholdRange(metric string) (lo, hi float64) {
 		return 0.1, 100
 	case MetricNetErr, MetricNetDrop:
 		return 0.1, 1000000
+	case MetricSwapIO:
+		return 1, 10000000
 	}
 	return 1, 100
 }
@@ -141,6 +147,8 @@ func DefaultRules() []store.ServerAlert {
 		{Metric: MetricTCPRetrans, Threshold: 5, Minutes: 10, Active: false},
 		{Metric: MetricPSIMem, Threshold: 10, Minutes: 10, Active: false},
 		{Metric: MetricPSIIO, Threshold: 20, Minutes: 10, Active: false},
+		{Metric: MetricFD, Threshold: 80, Minutes: 5, Active: false},
+		{Metric: MetricSwapIO, Threshold: 1000, Minutes: 10, Active: false},
 		{Metric: MetricNetErr, Threshold: 10, Minutes: 5, Active: false},
 		{Metric: MetricNetDrop, Threshold: 100, Minutes: 5, Active: false},
 		{Metric: MetricSecUpdatesAge, Threshold: 7, Minutes: 1, Active: true},
@@ -173,6 +181,8 @@ type point struct {
 	hasConntrack, hasRetrans   bool // ajan conntrack / TCP yeniden iletim gönderiyor
 	psiMem, psiIO              float64
 	hasPSIMem, hasPSIIO        bool // ajan PSI bellek / G/Ç gönderiyor
+	fd, swapIO                 float64
+	hasFD, hasSwapIO           bool // ajan file-nr / vmstat swap gönderiyor
 	netErr, netDrop            float64
 	hasNetErr                  bool // ajan arayüz hata/düşürme hızını gönderiyor
 	clockMs                    float64
@@ -219,6 +229,12 @@ func pointOf(t int64, st *metrics.Stats, host *metrics.Host) point {
 	}
 	if st.ConntrackPct != nil {
 		p.conntrack, p.hasConntrack = *st.ConntrackPct, true
+	}
+	if st.FDPct != nil {
+		p.fd, p.hasFD = *st.FDPct, true
+	}
+	if st.SwapInPS != nil && st.SwapOutPS != nil {
+		p.swapIO, p.hasSwapIO = *st.SwapInPS+*st.SwapOutPS, true
 	}
 	if st.PSIMem != nil {
 		p.psiMem, p.hasPSIMem = *st.PSIMem, true
@@ -296,6 +312,10 @@ func (p point) value(metric, mount string) (float64, bool) {
 		return p.conntrack, p.hasConntrack
 	case MetricTCPRetrans:
 		return p.retrans, p.hasRetrans
+	case MetricFD:
+		return p.fd, p.hasFD
+	case MetricSwapIO:
+		return p.swapIO, p.hasSwapIO
 	case MetricPSIMem:
 		return p.psiMem, p.hasPSIMem
 	case MetricPSIIO:
