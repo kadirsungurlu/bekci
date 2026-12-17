@@ -225,9 +225,35 @@ alan adı süresi (rdap), hatırlatma (KindReminder), azami yönlendirme (max_re
 | 111 | HTTP önbellek kırıcı sorgu parametresi | Uptime Kuma 2.x (sürüm notu, doğrulanmadı) | yok | P1 |
 | 112 | DingTalk, WeCom, Zulip kanalları (webhook/apprise ile kısmen karşılanıyor) | Grafana, Uptime Kuma | yok | P1 (düşük) |
 
+## 11. tur (2026-12-18, ÜRÜN-1)
+10. turdaki 102-112 yapıldı (104w, 109b dahil; 107 SSH P1 kaldı). Envanter yeniden tarandı (gelistirme, grep):
+kanallar 36 kayıt (notify Register: apprise..zulip; feishu/lark, threema, pagertree, alertmanager 0); sunucu kuralları
+(servers/alerts.go: cpu, mem, swap, disk, load, temp, net, container, reboot, inode, zombies, failed_units, iowait, steal, clock, conntrack, tcp_retrans).
+Kanıtlar: düzelme tek başarılı denetimde (engine/runner.go r.retries yalnız down yönünde, recovery/resolve_delay 0 eşleşme);
+kararsızlık (flapping) algılama yok (flap yalnız abone e-postası collapseFlaps); ajan ağda yalnız BytesRecv/BytesSent okuyor
+(metrics/source_linux.go:284, Errin/Dropin 0); RAID/ZFS (mdstat, zpool) 0 (yalnız scripts/eklentiler mdadm örneği, kurulum ister);
+PSI (/proc/pressure) 0; file-nr 0; aylık trafik/bandwidth 0; tailscale yalnız arayüz süzgecinde (metrics/filters.go).
+Zaten olanlar: yavaş yanıt (degraded) olayı (engine/slow.go), port açıldı/kapandı çizelgesi (servers/changes.go), sıcaklık kuralı (temp),
+swap kuralı, rdap alan adı süresi.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 113 | Düzelme onayı: N ardışık başarılı denetimden sonra up / olay kapanır | Better Stack (recovery period), Checkly, Zabbix | yok, ilk başarıda kapanır | P0 |
+| 114 | Kararsızlık (flapping) algılama: pencerede N durum değişimi -> tek olay, ara bildirimler bastırılır | Nagios, Checkmk, Zabbix | yok | P1 (113 sonrası) |
+| 115 | Ağ arayüzü hata/düşürme oranı (rx/tx errors, drops) + kural | Netdata, Zabbix | yok | P0 |
+| 116 | Yerleşik RAID (mdadm /proc/mdstat) ve ZFS havuz sağlığı: degraded -> olay + çizelge | HetrixTools (RAID), Netdata, Checkmk | yalnız eklenti örneği | P0 |
+| 117 | PSI baskı metrikleri (/proc/pressure cpu/memory/io some avg60) + kural | Netdata | yok | P0 |
+| 118 | Açık dosya tanıtıcısı doluluğu (file-nr) ve swap giriş/çıkış hızı | Netdata, Zabbix | yok | P1 |
+| 119 | Aylık ağ trafiği toplamı ve 95. yüzdelik (faturalama) | HetrixTools, LibreNMS | yok | P1 |
+| 120 | Feishu/Lark, Threema, PagerTree kanalları | Uptime Kuma | yok | P1 (düşük) |
+| 121 | Alertmanager'a çıkış kanalı (POST /api/v2/alerts, düzelmede endsAt) | Grafana contact points | yok | P1 |
+| 122 | Tailscale ping izleyicisi (ajan üstünden) | Uptime Kuma | yok | P1 (düşük) |
+| 123 | İşletim sistemi destek sonu (EOL) uyarısı envanterdeki sürümden | (doğrulanmadı; endoflife.date verisi) | yok | P1 (karar: dış veri) |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
 - 7. tur: Statuspage third-party components https://support.atlassian.com/statuspage/docs/add-third-party-components/ , IsDown https://isdown.app (üretici sayfaları, bağımsız doğrulama yok)
 - 10. tur: Grafana contact points https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/ , Netdata timex/conntrack alarmları (health.d)
+- 11. tur: Better Stack recovery period (betterstack.com/docs/uptime), Netdata health.d (net drops, pressure, mdstat, zfs), Grafana contact points (Alertmanager)
 - HetrixTools: https://hetrixtools.com/blacklist-monitor , https://hetrixtools.com/feature/server-monitor/
