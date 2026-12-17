@@ -297,7 +297,9 @@ const cmpOps = () => [
 ];
 
 /** Prometheus metrik eşiği koşulları (ÜRÜN-100; contains/exists yok). */
-export const PROM_OPS: { v: string; l: string }[] = cmpOps().filter((o) => o.v !== "contains");
+export const PROM_OPS: { v: string; l: string }[] = cmpOps().filter(
+  (o) => o.v !== "contains",
+);
 
 /** HTTP JSON kontrolünün koşulları (formdaki seçici). */
 export const JSON_OPS: { v: string; l: string }[] = [
@@ -987,6 +989,69 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         placeholder: "bekci",
       },
       port(1812, { advanced: true }),
+    ],
+  },
+  {
+    key: "ldap",
+    get label() {
+      return t("monitorTypes.types.ldap.label");
+    },
+    badge: "LDAP",
+    get desc() {
+      return t("monitorTypes.types.ldap.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.ldap.about");
+    },
+    icon: "server",
+    category: "network",
+    keywords:
+      "ldap ldaps active directory ad dc domain openldap freeipa bind dizin kimlik auth",
+    fields: [
+      host(() => t("monitorTypes.ph.ldapHost")),
+      port(389, { help: "monitorTypes.f.ldap.portHelp" }),
+      {
+        key: "security",
+        get label() {
+          return t("monitorTypes.f.smtp.security");
+        },
+        kind: "select",
+        def: "none",
+        wide: true,
+        options: [
+          opt("none", "monitorTypes.f.smtp.secNone"),
+          { v: "starttls", l: "StartTLS" },
+          opt("tls", "monitorTypes.f.ldap.secTls"),
+        ],
+      },
+      ignoreTls({ showIf: (v) => v.security !== "none" }),
+      {
+        key: "bind_dn",
+        get label() {
+          return t("monitorTypes.f.ldap.bindDn");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "cn=bekci,ou=Hizmet,dc=ornek,dc=com",
+        get help() {
+          return t("monitorTypes.f.ldap.bindDnHelp");
+        },
+      },
+      password({ optional: true }),
+      {
+        key: "base_dn",
+        get label() {
+          return t("monitorTypes.f.ldap.baseDn");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "dc=ornek,dc=com",
+        get help() {
+          return t("monitorTypes.f.ldap.baseDnHelp");
+        },
+      },
     ],
   },
   {

@@ -235,6 +235,14 @@ RADIUS sunucusuna (FreeRADIUS, Windows NPS, ISP AAA) UDP üzerinden `Access-Requ
 
 **Çalışıyor sayılan yanıt** varsayılan olarak her doğrulanmış yanıttır: Access-Reject de sunucunun ayakta olduğunu gösterir, bu yüzden kullanıcı adı boşsa `bekci-probe` ile denenir. Kimlik doğrulamanın tamamını (ör. arkadaki LDAP/AD bağlantısını) izlemek için gerçek bir deneme hesabı girip **Yalnız Access-Accept** seçin; parola PAP ile gizlenerek gönderilir ve kayıtta maskelenir. UDP paketi kaybolursa istek 2 sn arayla yeniden gönderilir.
 
+#### LDAP / Active Directory {#ldap}
+
+LDAP sunucusuna (Active Directory etki alanı denetleyicisi, OpenLDAP, FreeIPA) TCP ile bağlanıp LDAPv3 **simple bind** yapar. Port boşsa 389, LDAPS seçiliyse 636 kullanılır; AD genel kataloğu için 3268/3269 girilebilir. **Güvenlik**: düz, StartTLS (389 üzerinde şifrelemeye geçiş) ya da LDAPS (baştan TLS). Sertifika doğrulanır; iç CA kullanıyorsanız "Sertifika doğrulamasını atla" seçilebilir. TLS kullanıldığında sertifikanın bitiş tarihi de izlenir.
+
+**Bağlanma DN'si** boşsa anonim bind yapılır (çoğu AD anonim bind'e izin verir ama arama yaptırmaz). Doluysa DN ve parolayla bağlanılır; AD'de `kullanici@ornek.com` biçimi de olur. Bind reddedilirse sunucunun sonuç kodu iletiye yazılır, ör. `invalidCredentials (49)` ya da AD'de süresi dolmuş parola için `80090308: ... data 532`. Parola kayıtta maskelenir; açık ağda gitmemesi için StartTLS ya da LDAPS kullanın ve izleme için yetkisiz ayrı bir hesap açın.
+
+**Aranacak temel DN** verilirse bind sonrası o kayıt aranır (yalnız kaydın kendisi, öznitelik okunmaz). Kayıt dönmezse ya da arama hata verirse (ör. `noSuchObject (32)`) monitör çalışmıyor olur; bu, dizin veritabanının gerçekten yanıt verdiğini de sınar.
+
 #### E-posta gidiş-dönüş {#eposta-gidis-donus}
 
 Her denetimde **Gönderim (SMTP)** bölümündeki sunucu üzerinden **Gönderen adres**ten **Alıcı adres**e küçük bir deneme iletisi gönderilir (konu `Bekci gidis-donus ...`, `Auto-Submitted: auto-generated` başlıklı). Ardından **Alıcı posta kutusu (IMAP)** bölümündeki kutuya giriş yapılır, ileti konusundan 3 sn arayla aranır ve bulununca silinir. İleti monitörün zaman aşımı içinde kutuya ulaşmazsa monitör çalışmıyor olur; yanıt süresi iletinin ulaşma süresidir (ör. `İleti 4.2 sn'de ulaştı`). Böylece gönderim, kuyruk, istenmeyen posta süzgeci ve teslim tek denetimde sınanır.

@@ -238,6 +238,14 @@ Sends an `Access-Request` over UDP to a RADIUS server (FreeRADIUS, Windows NPS, 
 
 By default **Response that counts as up** is any verified response: an Access-Reject also shows the server is up, so an empty username is sent as `bekci-probe`. To monitor the whole authentication path (for example the LDAP/AD backend), enter a real test account and choose **Access-Accept only**; the password is hidden with PAP and masked in storage. A lost UDP packet is resent every 2 s.
 
+#### LDAP / Active Directory {#ldap}
+
+Connects to an LDAP server (Active Directory domain controller, OpenLDAP, FreeIPA) over TCP and performs an LDAPv3 **simple bind**. An empty port means 389, or 636 when LDAPS is selected; for the AD global catalog enter 3268/3269. **Security**: plain, StartTLS (upgrade to encryption on 389) or LDAPS (TLS from the start). The certificate is verified; if you use an internal CA you can choose "Skip certificate verification". With TLS the certificate expiry is monitored as well.
+
+With an empty **Bind DN** the bind is anonymous (most AD servers accept an anonymous bind but refuse searches). Otherwise the DN and password are used; on AD the `user@example.com` form also works. When the bind is rejected the server result code is written to the message, e.g. `invalidCredentials (49)` or on AD `80090308: ... data 532` for an expired password. The password is masked in the record; use StartTLS or LDAPS so it is not sent in clear text, and create a separate unprivileged account for monitoring.
+
+If a **Base DN to look up** is given, that entry is looked up after the bind (the entry itself only, no attributes are read). If it is not returned or the search fails (e.g. `noSuchObject (32)`) the monitor is down; this also proves the directory database really answers.
+
 #### Mail round-trip {#mail-round-trip}
 
 On every check a small test message is sent through the server in the **Sending (SMTP)** section from the **Sender address** to the **Recipient address** (subject `Bekci gidis-donus ...`, with an `Auto-Submitted: auto-generated` header). Bekci then logs in to the mailbox in the **Recipient mailbox (IMAP)** section, searches for the subject every 3 s and deletes the message once found. If the message does not arrive within the monitor's timeout the monitor is down; the response time is the delivery time (e.g. `Message arrived in 4.2 s`). Sending, queueing, spam filtering and delivery are covered by one check.

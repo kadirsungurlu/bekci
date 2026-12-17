@@ -78,6 +78,11 @@ export default {
       desc: 'Sends a RADIUS Access-Request and checks the response',
       about: 'Sends an Access-Request signed with the shared secret to a RADIUS server (FreeRADIUS, Windows NPS, ISP AAA). Any response verified with the secret (Accept, Reject, Challenge) shows the server is up; no response counts as down. To test authentication itself, enter a real test account and accept only Access-Accept. Bekci must be registered as a RADIUS client (NAS) on the server.',
     },
+    ldap: {
+      label: 'LDAP / Active Directory',
+      desc: 'Binds to an LDAP server and optionally looks up an entry',
+      about: 'Connects to an LDAP server (Active Directory domain controller, OpenLDAP, FreeIPA) and performs an LDAPv3 simple bind: anonymous when the bind DN is empty, otherwise with the DN and password. If a base DN is given, that entry is looked up (the entry itself only, no attributes are read); if it is not returned the monitor is down. When the bind is rejected the server result code (for example invalidCredentials) appears in the message. Use StartTLS or LDAPS so the password is not sent in clear text, and create a separate unprivileged account for monitoring.',
+    },
     mailrt: {
       label: 'Mail round-trip',
       desc: 'Sends a message over SMTP, finds and deletes it via IMAP',
@@ -157,6 +162,7 @@ export default {
     dbHost: 'db.example.com',
     ntpHost: 'pool.ntp.org',
     udpHost: 'host.example.com',
+    ldapHost: 'dc1.example.com',
     radiusHost: 'radius.example.com',
     radiusUser: 'bekci-probe',
     gameHost: 'mc.example.com',
@@ -286,6 +292,14 @@ export default {
       expectHelp: 'If set, the reply must contain this text.',
       expectReply: 'Wait for a reply',
       expectReplyHelp: 'When off, no reply counts as up; only a "port unreachable" notice means down.',
+    },
+    ldap: {
+      portHelp: '389 for plain or StartTLS; 636 for LDAPS (AD global catalog 3268/3269).',
+      secTls: 'LDAPS (TLS from the start)',
+      bindDn: 'Bind DN',
+      bindDnHelp: 'Leave empty for an anonymous bind. On AD the user@example.com form also works.',
+      baseDn: 'Base DN to look up',
+      baseDnHelp: 'If set, this entry is looked up after the bind; the monitor is down when it is not found.',
     },
     radius: {
       secret: 'Shared secret',

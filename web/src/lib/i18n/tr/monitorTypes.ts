@@ -77,6 +77,11 @@ export default {
       desc: 'RADIUS sunucusuna Access-Request gönderip yanıtına bakar',
       about: 'RADIUS sunucusuna (FreeRADIUS, Windows NPS, ISP AAA) paylaşılan sırla imzalı bir Access-Request gönderir. Sırla doğrulanan her yanıt (Accept, Reject, Challenge) sunucunun ayakta olduğunu gösterir; yanıt gelmezse çalışmıyor sayılır. Kimlik doğrulamanın kendisini denemek için gerçek bir deneme hesabı girip yalnız Access-Accept kabul edin. Bekci bu sunucuda RADIUS istemcisi (NAS) olarak tanımlı olmalıdır.',
     },
+    ldap: {
+      label: 'LDAP / Active Directory',
+      desc: 'LDAP sunucusuna bind olup isteğe bağlı kayıt arar',
+      about: 'LDAP sunucusuna (Active Directory etki alanı denetleyicisi, OpenLDAP, FreeIPA) bağlanır ve LDAPv3 simple bind yapar: bağlanma DN\'si boşsa anonim, doluysa DN ve parolayla. Temel DN verilirse o kayıt aranır (yalnız kaydın kendisi, öznitelik okunmaz); kayıt dönmezse çalışmıyor sayılır. Bind reddedilirse sunucunun verdiği sonuç kodu (örneğin invalidCredentials) iletide görünür. Parolayı açık ağda göndermemek için StartTLS ya da LDAPS kullanın; izleme için yetkisiz ayrı bir hesap açın.',
+    },
     mailrt: {
       label: 'E-posta gidiş-dönüş',
       desc: 'SMTP ile ileti gönderir, IMAP kutusunda bulup siler',
@@ -160,6 +165,7 @@ export default {
     dbHost: 'db.ornek.com',
     ntpHost: 'pool.ntp.org',
     udpHost: 'sunucu.ornek.com',
+    ldapHost: 'dc1.ornek.com',
     radiusHost: 'radius.ornek.com',
     radiusUser: 'bekci-probe',
     gameHost: 'mc.ornek.com',
@@ -289,6 +295,14 @@ export default {
       expectHelp: 'Doluysa yanıtta bu metin geçmelidir.',
       expectReply: 'Yanıt bekle',
       expectReplyHelp: 'Kapalıyken yanıt gelmemesi çalışıyor sayılır; yalnız "port erişilemez" bildirimi çalışmıyor demektir.',
+    },
+    ldap: {
+      portHelp: 'Düz ya da StartTLS için 389; LDAPS için 636 (AD genel katalog 3268/3269).',
+      secTls: 'LDAPS (baştan TLS)',
+      bindDn: 'Bağlanma DN\'si',
+      bindDnHelp: 'Boş bırakılırsa anonim bind yapılır. AD\'de kullanici@ornek.com biçimi de olur.',
+      baseDn: 'Aranacak temel DN',
+      baseDnHelp: 'Verilirse bind sonrası bu kayıt aranır; bulunamazsa çalışmıyor sayılır.',
     },
     radius: {
       secret: 'Paylaşılan sır',

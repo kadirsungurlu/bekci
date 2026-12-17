@@ -25,6 +25,7 @@ export type MonitorType =
   | "udp"
   | "sip"
   | "radius"
+  | "ldap"
   | "gameserver"
   | "mailrt"
   | "sftp"
