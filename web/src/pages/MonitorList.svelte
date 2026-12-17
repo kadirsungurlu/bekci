@@ -484,6 +484,7 @@
 
 <div class="page-head">
   <h1>{t('nav.monitors')}<span class="dot">.</span></h1>
+  <a class="btn ghost tv-link" href="#/tv" title={t('tv.openTitle')}><Icon name="monitor" size={16} /> {t('tv.open')}</a>
   {#if session.canEdit}
     <a class="btn primary" href="#/monitors/new"><Icon name="plus" size={16} /> {t('monitors.list.new')}</a>
   {/if}
@@ -1631,6 +1632,14 @@
   @media (max-width: 640px), (pointer: coarse) {
     .chip {
       height: 44px;
+    }
+  }
+  .tv-link {
+    margin-left: auto;
+  }
+  @media (max-width: 640px) {
+    .tv-link {
+      display: none;
     }
   }
 </style>

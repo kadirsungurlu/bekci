@@ -39,6 +39,7 @@
   import More from './pages/More.svelte';
   import ServerList from './pages/ServerList.svelte';
   import ServerDetail from './pages/ServerDetail.svelte';
+  import TvBoard from './pages/TvBoard.svelte';
 
   type Phase = 'loading' | 'public' | 'setup' | 'login' | 'password' | 'twofa' | 'app' | 'error';
 
@@ -344,6 +345,8 @@
         return servers.byId(route.id)?.name ?? t('nav.titles.server');
       case 'more':
         return t('nav.more');
+      case 'tv':
+        return t('tv.open');
       case 'pro': {
         const it = proMenuItem(route.id);
         return it ? t(`license.pages.${it.metin}`) : t('nav.titles.notFound');
@@ -439,6 +442,8 @@
   <ForcePassword onDone={init} onLogout={logout} />
 {:else if phase === 'twofa'}
   <ForceTwoFactor onDone={init} onLogout={logout} />
+{:else if route.name === 'tv'}
+  <TvBoard />
 {:else if route.name === 'page-preview' && session.canEdit}
   {#key route.id}<PublicStatus previewId={route.id} />{/key}
 {:else}

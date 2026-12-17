@@ -25,6 +25,7 @@ import backup from './backup';
 import audit from './audit';
 import tags from './tags';
 import overview from './overview';
+import tv from './tv';
 import topology from './topology';
 import license from './license';
 
@@ -53,6 +54,7 @@ const tr = {
   audit,
   tags,
   overview,
+  tv,
   topology,
   license,
 };
