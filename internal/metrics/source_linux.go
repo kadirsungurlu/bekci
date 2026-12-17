@@ -332,6 +332,34 @@ func (s *systemSource) zombies() (int, error) {
 	return n, nil
 }
 
+// netStat conntrack girdi sayısı/üst sınırı ve TCP giden/yeniden iletilen
+// kesim sayaçları (ÜRÜN-110). Host ağ ad alanı için <proc>/1/net okunur
+// (Docker ajanında HOST_PROC=/host/proc). conntrack modülü yüklü değilse
+// ctOK=false.
+func (s *systemSource) netStat() (ct, ctMax uint64, ctOK bool, outSegs, retrans uint64, tcpOK bool) {
+	if b, err := os.ReadFile(filepath.Join(s.proc, "1", "net", "stat", "nf_conntrack")); err == nil {
+		ct, ctOK = parseConntrackStat(b)
+	}
+	if !ctOK {
+		if b, err := os.ReadFile(filepath.Join(s.proc, "sys", "net", "netfilter", "nf_conntrack_count")); err == nil {
+			ct, ctOK = parseUintFile(b)
+		}
+	}
+	if ctOK {
+		b, err := os.ReadFile(filepath.Join(s.proc, "sys", "net", "netfilter", "nf_conntrack_max"))
+		if err == nil {
+			ctMax, ctOK = parseUintFile(b)
+		} else {
+			ctOK = false
+		}
+		ctOK = ctOK && ctMax > 0
+	}
+	if b, err := os.ReadFile(filepath.Join(s.proc, "1", "net", "snmp")); err == nil {
+		outSegs, retrans, tcpOK = parseTCPSnmp(b)
+	}
+	return
+}
+
 // procTicks tüm süreçlerin CPU tıkını ve RSS'ini okur (zombiler hariç).
 // Okunamayan (bu arada biten) süreç atlanır.
 func (s *systemSource) procTicks() (map[int32]procTick, error) {

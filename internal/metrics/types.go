@@ -93,6 +93,14 @@ type Stats struct {
 	IOWait *float64 `json:"iowait_pct,omitempty"`
 	Steal  *float64 `json:"steal_pct,omitempty"`
 
+	// ConntrackPct conntrack tablosunun doluluğu (%, girdi / nf_conntrack_max),
+	// Conntrack girdi sayısı; TCPRetrans iki örnek arasında giden TCP
+	// kesimlerinin yeniden iletilen payı (%). ÜRÜN-110, Linux. nil: bilinmiyor
+	// (eski ajan, Windows, conntrack modülü yüklü değil).
+	ConntrackPct *float64 `json:"conntrack_pct,omitempty"`
+	Conntrack    *int64   `json:"conntrack,omitempty"`
+	TCPRetrans   *float64 `json:"tcp_retrans_pct,omitempty"`
+
 	// ClockUnsync çekirdek saati NTP ile eşitlenmemiş (adjtimex STA_UNSYNC
 	// ya da TIME_ERROR); ClockErrMs çekirdeğin tahmini en büyük saat hatası
 	// (maxerror, ms). nil: bilinmiyor (eski ajan, Windows).
@@ -221,7 +229,10 @@ func (s *Sample) Sanitize() {
 	}
 	st.MemUsed, st.SwapUsed = min(st.MemUsed, st.MemTotal), min(st.SwapUsed, st.SwapTotal)
 	st.Uptime = max(st.Uptime, 0)
-	for _, p := range []**float64{&st.IOWait, &st.Steal} {
+	if st.Conntrack != nil && *st.Conntrack < 0 {
+		st.Conntrack = nil
+	}
+	for _, p := range []**float64{&st.IOWait, &st.Steal, &st.ConntrackPct, &st.TCPRetrans} {
 		if *p != nil {
 			v := pctVal(**p)
 			*p = &v

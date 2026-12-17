@@ -39,7 +39,7 @@
     active: boolean;
   }
 
-  const LINUX_ONLY: ServerMetric[] = ['iowait', 'steal', 'inode', 'zombies', 'failed_units', 'clock'];
+  const LINUX_ONLY: ServerMetric[] = ['iowait', 'steal', 'inode', 'zombies', 'failed_units', 'conntrack', 'tcp_retrans'];
   let seq = 0;
   const toRows = (list: AlertRule[]): Row[] =>
     sortRules(list).map((r) => ({

@@ -462,7 +462,7 @@ var errorsEN = map[string]string{
 	"En fazla %d etiket seçilebilir":                                          "You can select at most %d tags",
 	"Seçilen etiketlerden biri bulunamadı":                                    "One of the selected tags was not found",
 	"En fazla %d sunucu seçilebilir":                                          "You can select at most %d servers",
-	"Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, zombies, failed_units, clock, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı": "Metric must be cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, zombies, failed_units, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off or wu_failed",
+	"Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, zombies, failed_units, clock, conntrack, tcp_retrans, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı": "Metric must be cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, zombies, failed_units, clock, conntrack, tcp_retrans, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off or wu_failed",
 	"Başarısız giriş penceresi 60-1440 dakika olmalı":                                                "Failed login window must be 60-1440 minutes",
 	"Konteyner adı harf, rakam, alt çizgi, nokta ve tireden oluşmalı":                                "Container name may contain letters, digits, underscores, dots and hyphens",
 	"%s konteyneri için birden fazla kural olamaz":                                                   "There can't be more than one rule for container %s",
@@ -775,4 +775,7 @@ var errorsEN = map[string]string{
 	"Geçersiz çekme kaynağı: %s (json, header, regex)":                        "Invalid extraction source: %s (json, header, regex)",
 	"Toplam en fazla %d değişken çekilebilir":                                 "At most %d variables can be extracted in total",
 	"Süre 0 ile %d dakika arasında olmalı":                                    "Duration must be between 0 and %d minutes",
+	"w32tm: beklenmeyen çıktı":                                                "w32tm: unexpected output",
+	"w32tm: sıçrama göstergesi okunamadı":                                     "w32tm: could not read leap indicator",
+	"w32tm: kök gecikme/dağılım okunamadı":                                    "w32tm: could not read root delay/dispersion",
 }

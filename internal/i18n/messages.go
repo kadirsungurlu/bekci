@@ -205,6 +205,8 @@ var messages = map[string]Msg{
 	"metric.zombies":                    {"Zombi süreç", "Zombie processes"},
 	"metric.iowait":                     {"CPU G/Ç beklemesi", "CPU I/O wait"},
 	"metric.steal":                      {"CPU steal", "CPU steal"},
+	"metric.conntrack":                  {"conntrack tablosu", "conntrack table"},
+	"metric.tcp_retrans":                {"TCP yeniden iletim", "TCP retransmits"},
 	"metric.clock":                      {"Saat eşitlenmemiş", "Clock not synchronized"},
 	"metric.failed_units":               {"Başarısız systemd birimi", "Failed systemd units"},
 	"metric.check":                      {"Denetim", "Check"},

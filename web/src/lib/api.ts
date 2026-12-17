@@ -1824,6 +1824,10 @@ export interface ServerStats {
   iowait_pct?: number;
   steal_pct?: number;
   /** Saat NTP ile eşitlenmemiş, tahmini en büyük hata ms (Linux; yok: bilinmiyor). */
+  /** conntrack doluluğu %, girdi sayısı ve TCP yeniden iletim % (ÜRÜN-110, Linux; yok: bilinmiyor). */
+  conntrack_pct?: number;
+  conntrack?: number;
+  tcp_retrans_pct?: number;
   clock_unsync?: boolean;
   clock_err_ms?: number;
   /** Başarısız systemd birimleri (Linux; yok: bilinmiyor). */
@@ -1853,6 +1857,8 @@ export type ServerMetric =
   | "iowait"
   | "steal"
   | "clock"
+  | "conntrack"
+  | "tcp_retrans"
   | "mem"
   | "swap"
   | "disk"

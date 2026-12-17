@@ -118,6 +118,9 @@ type counters struct {
 	iowait   float64
 	steal    float64
 	splitOK  bool
+	tcpOK    bool
+	tcpOut   uint64
+	tcpRe    uint64
 	disk     map[string]ioCounter
 	net      map[string]ioCounter
 	procs    map[int32]procTick
@@ -227,6 +230,14 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 			st.Zombies = &n
 		}
 	}
+	if ns, ok := c.src.(netStatSource); ok {
+		ct, ctMax, ctOK, out, re, tcpOK := ns.netStat()
+		if ctOK {
+			n, p := int64(ct), round2(float64(ct)/float64(ctMax)*100)
+			st.Conntrack, st.ConntrackPct = &n, &p
+		}
+		cur.tcpOK, cur.tcpOut, cur.tcpRe = tcpOK, out, re
+	}
 	if cs, ok := c.src.(clockSource); ok {
 		if u, e, err := cs.clockSync(); err == nil {
 			st.ClockUnsync, st.ClockErrMs = &u, &e
@@ -262,6 +273,11 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 			io := cpuPct(prev.cpuTotal, prev.iowait, cur.cpuTotal, cur.iowait)
 			sl := cpuPct(prev.cpuTotal, prev.steal, cur.cpuTotal, cur.steal)
 			st.IOWait, st.Steal = &io, &sl
+		}
+	}
+	if prev.tcpOK && cur.tcpOK {
+		if p, ok := retransPct(prev.tcpOut, prev.tcpRe, cur.tcpOut, cur.tcpRe); ok {
+			st.TCPRetrans = &p
 		}
 	}
 	if cur.procs != nil && prev.cpuOK && cur.cpuOK {
