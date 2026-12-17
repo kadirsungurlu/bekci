@@ -269,6 +269,12 @@ OOM için ajan `/proc/vmstat` sayacını izler; süreç adını `/dev/kmsg` sat�
 
 Eski panel `events` alanını yok sayar; eski ajan olay göndermez, envanterden gelen olaylar ve tahmin yine çalışır.
 
+## Süreçler ve başarısız servisler {#surecler}
+
+**En çok kaynak kullanan süreçler.** Linux ajanı her örnekte `/proc/<pid>/stat` okumasından en çok CPU kullanan 10 ve en çok bellek (RSS) kullanan 10 sürecin birleşimini (en çok 20 süreç) gönderir. CPU payı iki örnek arasındaki kullanımın makinenin tüm çekirdeklerine oranıdır; sunucu sayfasındaki CPU değeriyle aynı ölçektedir. Liste sunucu sayfasındaki **En çok kaynak kullanan süreçler** kartında görünür. Panel bu listeyi veritabanına yazmaz, yalnız son örneği tutar; geçmiş süreç kullanımı sorgulanamaz. Docker ajanında ana makinenin süreçlerini görmek için `/proc` ana makineden `HOST_PROC` ile bağlanmalıdır; bağlı değilse yalnız konteynerin süreçleri görünür. Windows ajanı bu listeyi henüz göndermez.
+
+**Başarısız systemd birimleri.** Ajan her örnekte `systemctl list-units --state=failed` ile başarısız birimleri okur (Docker ajanında `HOST_ROOT` bağlıysa ana makinede, `SYS_CHROOT` yetkisiyle). Başarısız birim varsa sunucu sayfasında kırmızı rozet çıkar; servis birimi dışındaki birimler (ör. zamanlayıcı) başarısız olup düzeldikçe **Olaylar** sekmesine *birim başarısız* / *birim düzeldi* satırı yazılır. **Uyarı kuralları** bölümündeki *Başarısız systemd birimi* kuralı bir ad ya da kalıp süzgeciyle (ör. `backup-*`) yalnız ilgilendiğiniz birimleri sayar. Yeni sunucuda kural açık gelir (1 birim, 5 dk); bu özellikten önce eklenmiş sunucularda kural kapalı eklenir, kendiniz açarsınız.
+
 ## Güvenlik {#guvenlik}
 
 Sunucu sayfasındaki **Güvenlik** sekmesi ajanın 15 dakikada bir gönderdiği güvenlik raporunu gösterir: bekleyen güncellemeler, yeniden başlatma gereksinimi, başarısız giriş denemeleri, açık oturumlar, güvenlik duvarı ve Windows'ta Defender. Rapor değişince hemen, değişmese de 3 saatte bir gönderilir; başarısız giriş varsa her turda kısa bir rapor gider. Ajan bunun için ek bir paket kurmaz, sistemin kendi araçlarını kullanır. Kendi güvenlik raporunu bu ajanda kapatmak için `SECURITY=0` verin (bkz. [envanter değişkenleri](#envanter)).

@@ -460,6 +460,8 @@ To publish the page on a separate domain such as `status.example.com`, use the p
 
 **Visitor analytics:** in the **Appearance** card, pick Plausible, Umami or Google Analytics 4 under **Visitor analytics** and enter the site domain, the website ID or the measurement ID starting with `G-`. If you self-host Plausible or Umami, put its root address in **Your own server** (e.g. `https://stats.example.com`, no path); empty uses the provider's cloud. The script loads only on the public page (and its custom domain); the page's security policy is opened only for that page and only to the chosen provider's addresses. The admin panel and the editor preview are not affected. Arbitrary scripts cannot be added. Informing visitors (cookie/privacy notice) is up to the page owner; Plausible and Umami do not use cookies.
 
+**Hide from search engines:** when **Hide from search engines** is on in the page editor, the page and its data are served with the `X-Robots-Tag: noindex, nofollow` header and the page also carries a `<meta name="robots">` tag, so Google and similar engines leave it out of search results. It is off by default. This is not access control: anyone with the link can still open the page; to restrict access, use **Page password** or **Panel users only**.
+
 ### Email subscriptions {#subscriptions}
 
 Visitors can use the **Subscribe** button on your page to get outages, resolutions, maintenance and announcements by email.

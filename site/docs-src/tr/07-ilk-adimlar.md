@@ -457,6 +457,8 @@ Sayfayı `durum.ornek.com` gibi ayrı bir alan adından yayınlamak için sayfan
 
 **Ziyaretçi analitiği:** **Görünüm** kartındaki **Ziyaretçi analitiği** alanından Plausible, Umami ya da Google Analytics 4 seçip site alan adını, web sitesi kimliğini ya da `G-` ile başlayan ölçüm kimliğini girin. Plausible ve Umami'yi kendiniz barındırıyorsanız **Kendi sunucunuz** alanına kökünü yazın (ör. `https://istatistik.ornek.com`, yolsuz); boşsa sağlayıcının bulutu kullanılır. Betik yalnızca herkese açık sayfada (ve özel alan adında) yüklenir; sayfanın güvenlik politikası yalnızca o sayfa için ve yalnızca seçilen sağlayıcının adreslerine açılır. Yönetim paneli ve düzenleyici önizlemesi etkilenmez. Serbest betik eklenemez. Ziyaretçileri bilgilendirmek (çerez/gizlilik metni) sayfa sahibine düşer; Plausible ve Umami çerez kullanmaz.
 
+**Arama motorlarından gizle:** sayfa düzenleyicisindeki **Arama motorlarından gizle** anahtarı açıksa sayfa ve sayfa verisi `X-Robots-Tag: noindex, nofollow` başlığıyla, sayfa ayrıca `<meta name="robots">` etiketiyle döner; Google ve benzerleri sayfayı arama sonuçlarında göstermez. Varsayılan kapalıdır. Bu bir erişim kısıtı değildir: bağlantıyı bilen yine açabilir; erişimi kısıtlamak için **Sayfa şifresi** ya da **Yalnız panel kullanıcıları** seçeneğini kullanın.
+
 ### E-posta aboneliği {#abonelik}
 
 Ziyaretçiler sayfanızdaki **Abone ol** düğmesiyle kesinti, çözüm, bakım ve duyuruları e-postayla alabilir.

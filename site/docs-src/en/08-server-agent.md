@@ -269,6 +269,12 @@ Two alert rules are on by default for every server; change the thresholds in the
 
 Older panels ignore the `events` field; older agents send no events, but inventory-based events and the forecast still work.
 
+## Processes and failed services {#processes}
+
+**Top resource-consuming processes.** On every sample the Linux agent reads `/proc/<pid>/stat` and sends the union of the 10 processes using the most CPU and the 10 using the most memory (RSS), at most 20 processes. The CPU share is usage between two samples relative to all cores of the machine, the same scale as the CPU value on the server page. The list appears in the **Top resource-consuming processes** card on the server page. The panel does not store it in the database, only the latest sample is kept; past process usage cannot be queried. To see host processes from the Docker agent, mount the host `/proc` and set `HOST_PROC`; otherwise only the container's own processes are visible. The Windows agent does not send this list yet.
+
+**Failed systemd units.** On every sample the agent lists failed units with `systemctl list-units --state=failed` (in the Docker agent on the host when `HOST_ROOT` is mounted, which needs `SYS_CHROOT`). When a unit has failed, the server page shows a red badge; non-service units (e.g. timers) that fail and recover add *unit failed* / *unit recovered* lines to the **Events** tab. The *Failed systemd units* rule under **Alert rules** takes a name or pattern filter (e.g. `backup-*`) so only the units you care about are counted. New servers get the rule enabled (1 unit, 5 min); servers added before this feature get it disabled, turn it on yourself.
+
 ## Security {#security}
 
 The **Security** tab on the server page shows the security report the agent sends every 15 minutes: pending updates, whether a reboot is required, failed login attempts, open sessions, the firewall and, on Windows, Defender. The report is sent as soon as it changes and every 3 hours otherwise; if there were failed logins, a short report goes out every round. The agent installs nothing extra for this and uses the system's own tools. To turn the security report off on one agent, set `SECURITY=0` (see [inventory variables](#inventory)).

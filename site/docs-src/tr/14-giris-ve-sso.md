@@ -14,6 +14,10 @@ Bekci'ye üç yolla girilir: **kullanıcı adı + şifre** (isteğe bağlı iki 
 
 Her hesabın isteğe bağlı bir e-postası olabilir: yönetici kullanıcı formundan girer, kullanıcı **Ayarlar → Hesabım → E-posta** ile kendisi değiştirir (mevcut şifre istenir; e-posta şifre sıfırlamanın anahtarıdır). Aynı e-posta iki hesapta olamaz. E-posta küçük harfle saklanır; giriş ekranında kullanıcı adı yerine e-posta da kabul edilir (yalnızca "şifremi unuttum" için).
 
+## Kullanıcı daveti {#davet}
+
+Yönetici **Ayarlar → Kullanıcılar → Davet et** ile e-posta, isteğe bağlı görünen ad ve rol seçerek davet oluşturur. Davetli 72 saat geçerli, tek kullanımlık bir bağlantıyla kendi kullanıcı adını ve şifresini seçip hesabını açar. Sistem e-postası ayarlıysa bağlantı e-postayla gider; değilse pencere bağlantıyı gösterir, **Bağlantıyı kopyala** ile kendiniz güvenli bir yoldan iletirsiniz. Bağlantıyı alan herkes hesabı açabilir; yalnız davetliye iletin. Aynı e-postaya yeni davet eskisini geçersiz kılar. Bekleyen davetler aynı sayfada listelenir ve **Geri al** ile iptal edilir. Bağlantı adresi e-posta bağlantılarıyla aynı kökten üretilir (`BASE_URL`). Davet oluşturma, kabul ve geri alma işlem kaydına yazılır. İzleyici rolüyle davet edilen kullanıcı tüm monitörleri görür; kısıtı hesap açıldıktan sonra kullanıcıyı düzenleyerek verin.
+
 ## Şifremi unuttum {#sifremi-unuttum}
 
 1. Önce bir **e-posta (SMTP) bildirim kanalı** oluşturun (Bildirimler → Yeni kanal → E-posta) ve **Test gönder** ile çalıştığını doğrulayın.

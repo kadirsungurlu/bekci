@@ -14,6 +14,10 @@ There are three ways into Bekci: **username + password** (optionally with two-fa
 
 Every account may have an optional email: the admin enters it in the user form, the user changes it under **Settings → My account → Email** (the current password is required; the email is the key to password resets). The same email cannot belong to two accounts. Emails are stored lowercase; on the sign-in screen an email is accepted instead of the username (only for "forgot password").
 
+## User invitations {#invite}
+
+An admin creates an invitation in **Settings → Users → Invite** with an email address, an optional display name and a role. The invitee opens a single-use link, valid for 72 hours, and picks their own username and password. If system email is configured the link is emailed; otherwise the dialog shows the link and **Copy link** lets you pass it on over a safe channel yourself. Anyone holding the link can create the account, so send it only to the invitee. A new invitation to the same address invalidates the previous one. Pending invitations are listed on the same page and can be cancelled with **Revoke**. The link uses the same base address as other email links (`BASE_URL`). Creating, accepting and revoking invitations are written to the audit log. A user invited as viewer sees all monitors; restrict them by editing the user after the account is created.
+
 ## Forgot password {#forgot-password}
 
 1. First create an **email (SMTP) notification channel** (Notifications → New channel → Email) and confirm it works with **Send test notification**.
