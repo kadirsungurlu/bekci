@@ -66,6 +66,12 @@ type source interface {
 	temps(ctx context.Context) ([]Temp, error)
 }
 
+// failedUnitsSource başarısız systemd birimlerini listeleyebilen kaynak
+// (Linux). Hata: systemd yok ya da okunamadı; örnekte alan boş kalır.
+type failedUnitsSource interface {
+	failedUnits(ctx context.Context) ([]string, error)
+}
+
 // zombieSource zombi (Z) süreç sayısını sayabilen kaynak (Linux). Yoksa
 // örnekte alan boş kalır ve panel zombies kuralını değerlendirmez.
 type zombieSource interface {
@@ -201,6 +207,11 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	if z, ok := c.src.(zombieSource); ok {
 		if n, err := z.zombies(); err == nil {
 			st.Zombies = &n
+		}
+	}
+	if f, ok := c.src.(failedUnitsSource); ok {
+		if u, err := f.failedUnits(ctx); err == nil {
+			st.FailedUnits = &u
 		}
 	}
 	st.Containers, host.Docker = c.containers(ctx, host.Threads, host.MemTotal)

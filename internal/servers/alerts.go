@@ -30,10 +30,13 @@ const (
 	// ajan ve Windows bu alanları göndermez: değer yoksa kural değerlendirilmez.
 	MetricInode   = "inode"
 	MetricZombies = "zombies"
+	// Başarısız systemd birimi sayısı (ÜRÜN-95); mount = ad süzgeci ("" =
+	// herhangi biri; * ? içerirse kalıp, yoksa tam ad ya da ad.service).
+	MetricFailedUnits = "failed_units"
 )
 
 // Metrics geçerli uyarı metrikleri (arayüzdeki sırayla).
-var Metrics = []string{MetricOffline, MetricCPU, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricSecUpdatesAge,
+var Metrics = []string{MetricOffline, MetricCPU, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricSecUpdatesAge,
 	MetricRebootRequired, MetricAuthFailed, MetricAVSigAge, MetricAVOff, MetricFirewallOff, MetricWUFailed}
 
 // ValidMetric metriğin geçerli olup olmadığını söyler.
@@ -78,6 +81,8 @@ func ThresholdRange(metric string) (lo, hi float64) {
 		return 1, 1000000
 	case MetricZombies:
 		return 1, 100000
+	case MetricFailedUnits:
+		return 1, 1000
 	}
 	return 1, 100
 }
@@ -95,6 +100,7 @@ func DefaultRules() []store.ServerAlert {
 		{Metric: MetricDiskFast, Threshold: 5, Minutes: 60, Active: true},
 		{Metric: MetricInode, Threshold: 90, Minutes: 5, Active: true},
 		{Metric: MetricZombies, Threshold: 50, Minutes: 10, Active: false},
+		{Metric: MetricFailedUnits, Threshold: 1, Minutes: 5, Active: true},
 		{Metric: MetricSecUpdatesAge, Threshold: 7, Minutes: 1, Active: true},
 		{Metric: MetricRebootRequired, Threshold: 3, Minutes: 1, Active: false},
 		{Metric: MetricAuthFailed, Threshold: 200, Minutes: 60, Active: false},
@@ -118,7 +124,9 @@ type point struct {
 	hasInode                   bool               // en az bir bölümde inode bilgisi var
 	fullestInode               string             // inode'u en dolu bölüm
 	zombies                    float64
-	hasZombies                 bool // ajan zombi sayısını gönderiyor
+	hasZombies                 bool     // ajan zombi sayısını gönderiyor
+	failed                     []string // başarısız systemd birimleri
+	hasFailed                  bool     // ajan birim listesini gönderiyor
 	// containers ad → durum ("running", "exited", "restarting"…; eski ajan: running).
 	// docker: ajan Docker'a erişiyor (false ise konteyner kuralı değerlendirilmez).
 	containers map[string]string
@@ -154,6 +162,9 @@ func pointOf(t int64, st *metrics.Stats, host *metrics.Host) point {
 	}
 	if st.Zombies != nil {
 		p.zombies, p.hasZombies = float64(*st.Zombies), true
+	}
+	if st.FailedUnits != nil {
+		p.failed, p.hasFailed = *st.FailedUnits, true
 	}
 	if len(st.Containers) > 0 {
 		p.containers = make(map[string]string, len(st.Containers))
@@ -194,6 +205,8 @@ func (p point) value(metric, mount string) (float64, bool) {
 		return p.inode, p.hasInode
 	case MetricZombies:
 		return p.zombies, p.hasZombies
+	case MetricFailedUnits:
+		return float64(len(matchUnits(p.failed, mount))), p.hasFailed
 	}
 	return 0, false
 }
@@ -548,6 +561,12 @@ func alertMount(h []point, a *store.ServerAlert) string {
 	if a.Metric == MetricInode && len(h) > 0 {
 		return h[len(h)-1].fullestInode
 	}
+	if a.Metric == MetricFailedUnits {
+		if a.Mount != "" || len(h) == 0 {
+			return a.Mount
+		}
+		return unitList(matchUnits(h[len(h)-1].failed, ""))
+	}
 	if a.Metric != MetricDisk {
 		return ""
 	}
@@ -644,7 +663,7 @@ func diskRule(m string) bool {
 
 // alertMountFiring tetiklenmiş kuralın olaydaki bölümü (disk) ya da kuralın bölümü.
 func alertMountFiring(ctx context.Context, s *Service, a *store.ServerAlert) string {
-	if (diskRule(a.Metric) || SecurityMetric(a.Metric)) && a.Mount == "" {
+	if (diskRule(a.Metric) || a.Metric == MetricFailedUnits || SecurityMetric(a.Metric)) && a.Mount == "" {
 		if m, err := s.store.OpenServerAlertMount(ctx, a.ID); err == nil {
 			return m
 		}
@@ -658,7 +677,7 @@ func alertMountFiring(ctx context.Context, s *Service, a *store.ServerAlert) str
 // sunucuda olay kapanır ama bildirim gitmez.
 func (s *Service) resolve(ctx context.Context, p store.Probe, host *metrics.Host, a *store.ServerAlert, v float64, now time.Time, detail func(*notify.Event)) {
 	mount := a.Mount
-	if (diskRule(a.Metric) || a.Metric == MetricContainer || SecurityMetric(a.Metric)) && mount == "" {
+	if (diskRule(a.Metric) || a.Metric == MetricContainer || a.Metric == MetricFailedUnits || SecurityMetric(a.Metric)) && mount == "" {
 		var err error
 		if mount, err = s.store.OpenServerAlertMount(ctx, a.ID); err != nil {
 			s.log.Error("sunucu uyarısının bölümü okunamadı", "sunucu", p.Name, "hata", err)

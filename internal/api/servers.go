@@ -301,13 +301,17 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 	for _, a := range in {
 		a.Metric = strings.TrimSpace(a.Metric)
 		if !servers.ValidMetric(a.Metric) {
-			return nil, errors.New("Metrik cpu, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, zombies, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
+			return nil, errors.New("Metrik cpu, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, zombies, failed_units, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
 		}
 		a.Mount = strings.TrimSpace(a.Mount)
 		switch {
 		case a.Metric == servers.MetricContainer:
 			if a.Mount != "" && !containerNameRe.MatchString(a.Mount) {
 				return nil, errors.New("Konteyner adı harf, rakam, alt çizgi, nokta ve tireden oluşmalı")
+			}
+		case a.Metric == servers.MetricFailedUnits:
+			if a.Mount != "" && !servers.UnitFilterValid(a.Mount) {
+				return nil, errors.New("Birim süzgeci systemd birim adı ya da * ? içeren kalıp olmalı, ör. nginx.service veya backup-*")
 			}
 		case a.Metric != servers.MetricDisk:
 			a.Mount = "" // bölüm yalnızca disk (ve konteyner adı) kuralında anlamlı
@@ -316,6 +320,8 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 		}
 		if key := a.Metric + "\x00" + a.Mount; seen[key] {
 			switch {
+			case a.Metric == servers.MetricFailedUnits && a.Mount != "":
+				return nil, fmt.Errorf("%s süzgeci için birden fazla birim kuralı olamaz", a.Mount)
 			case a.Metric == servers.MetricContainer && a.Mount != "":
 				return nil, fmt.Errorf("%s konteyneri için birden fazla kural olamaz", a.Mount)
 			case a.Mount != "":

@@ -13,8 +13,10 @@ const (
 	MaxTemps      = 32
 	MaxContainers = 200
 	MaxText       = 128
-	MaxBodyBytes  = 256 << 10
-	MaxEvents     = 50
+	// MaxFailedUnits örnekte taşınan en çok başarısız systemd birimi.
+	MaxFailedUnits = 50
+	MaxBodyBytes   = 256 << 10
+	MaxEvents      = 50
 )
 
 // Sample ajanın tek gönderimi. Stats ile Unavailable'dan yalnızca biri doludur.
@@ -84,6 +86,11 @@ type Stats struct {
 	// Zombies durumu Z olan süreç sayısı (Linux /proc). nil: bilinmiyor (eski
 	// ajan, Windows); 0 geçerli değerdir.
 	Zombies *int `json:"zombies,omitempty"`
+
+	// FailedUnits durumu failed olan systemd birimleri (systemctl list-units
+	// --state=failed). nil: bilinmiyor (eski ajan, Windows, systemd yok);
+	// boş dizi: başarısız birim yok.
+	FailedUnits *[]string `json:"failed_units,omitempty"`
 
 	Disks      []Disk      `json:"disks,omitempty"`
 	Temps      []Temp      `json:"temps,omitempty"`
@@ -201,6 +208,19 @@ func (s *Sample) Sanitize() {
 	if st.Zombies != nil && *st.Zombies < 0 {
 		z := 0
 		st.Zombies = &z
+	}
+	if st.FailedUnits != nil {
+		u := *st.FailedUnits
+		if len(u) > MaxFailedUnits {
+			u = u[:MaxFailedUnits]
+		}
+		out := make([]string, 0, len(u))
+		for _, n := range u {
+			if n = clip(strings.TrimSpace(n)); n != "" {
+				out = append(out, n)
+			}
+		}
+		st.FailedUnits = &out
 	}
 	if len(st.Disks) > MaxDisks {
 		st.Disks = st.Disks[:MaxDisks]

@@ -281,7 +281,16 @@ func (s *Service) Ingest(ctx context.Context, p store.Probe, smp metrics.Sample)
 	if err := s.loadHistory(ctx, p.ID, t); err != nil {
 		s.log.Error("sunucu geçmişi okunamadı", "sunucu", p.Name, "hata", err)
 	}
+	s.mu.RLock()
+	var last point
+	if h := s.history[p.ID]; len(h) > 0 {
+		last = h[len(h)-1]
+	}
+	s.mu.RUnlock()
 	s.remember(p.ID, t, *smp.Stats, host)
+	if ev := unitChanges(p.ID, last, pointOf(t, smp.Stats, host), now.Unix()); len(ev) > 0 {
+		s.timeline(ctx, ev...)
+	}
 
 	if prev > 0 && prev < t {
 		if err := s.rollup(ctx, p.ID, prev, t); err != nil {
