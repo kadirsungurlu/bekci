@@ -43,6 +43,10 @@ const (
 	// yalnız Linux ajanı).
 	MetricConntrack  = "conntrack"
 	MetricTCPRetrans = "tcp_retrans"
+	// Ağ arayüzü hata ve düşürülen paket hızı, paket/sn, en kötü arayüz
+	// (ÜRÜN-115, Linux + Windows ajanı).
+	MetricNetErr  = "net_err"
+	MetricNetDrop = "net_drop"
 )
 
 // clockUnsyncMs eşitlenmemiş saatin kural değeri (çekirdeğin maxerror üst
@@ -50,7 +54,7 @@ const (
 const clockUnsyncMs = 16000
 
 // Metrics geçerli uyarı metrikleri (arayüzdeki sırayla).
-var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricClock, MetricConntrack, MetricTCPRetrans, MetricSecUpdatesAge,
+var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricClock, MetricConntrack, MetricTCPRetrans, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
 	MetricRebootRequired, MetricAuthFailed, MetricAVSigAge, MetricAVOff, MetricFirewallOff, MetricWUFailed}
 
 // ValidMetric metriğin geçerli olup olmadığını söyler.
@@ -101,6 +105,8 @@ func ThresholdRange(metric string) (lo, hi float64) {
 		return 1, clockUnsyncMs
 	case MetricTCPRetrans:
 		return 0.1, 100
+	case MetricNetErr, MetricNetDrop:
+		return 0.1, 1000000
 	}
 	return 1, 100
 }
@@ -124,6 +130,8 @@ func DefaultRules() []store.ServerAlert {
 		{Metric: MetricClock, Threshold: 1000, Minutes: 15, Active: true},
 		{Metric: MetricConntrack, Threshold: 80, Minutes: 5, Active: false},
 		{Metric: MetricTCPRetrans, Threshold: 5, Minutes: 10, Active: false},
+		{Metric: MetricNetErr, Threshold: 10, Minutes: 5, Active: false},
+		{Metric: MetricNetDrop, Threshold: 100, Minutes: 5, Active: false},
 		{Metric: MetricSecUpdatesAge, Threshold: 7, Minutes: 1, Active: true},
 		{Metric: MetricRebootRequired, Threshold: 3, Minutes: 1, Active: false},
 		{Metric: MetricAuthFailed, Threshold: 200, Minutes: 60, Active: false},
@@ -152,6 +160,8 @@ type point struct {
 	hasCPUSplit                bool // ajan iowait/steal gönderiyor
 	conntrack, retrans         float64
 	hasConntrack, hasRetrans   bool // ajan conntrack / TCP yeniden iletim gönderiyor
+	netErr, netDrop            float64
+	hasNetErr                  bool // ajan arayüz hata/düşürme hızını gönderiyor
 	clockMs                    float64
 	hasClock                   bool     // ajan saat eşitleme durumunu gönderiyor
 	failed                     []string // başarısız systemd birimleri
@@ -197,6 +207,9 @@ func pointOf(t int64, st *metrics.Stats, host *metrics.Host) point {
 	}
 	if st.TCPRetrans != nil {
 		p.retrans, p.hasRetrans = *st.TCPRetrans, true
+	}
+	if st.NetErrPS != nil && st.NetDropPS != nil {
+		p.netErr, p.netDrop, p.hasNetErr = *st.NetErrPS, *st.NetDropPS, true
 	}
 	if st.ClockUnsync != nil && st.ClockErrMs != nil {
 		p.clockMs, p.hasClock = *st.ClockErrMs, true
@@ -259,6 +272,10 @@ func (p point) value(metric, mount string) (float64, bool) {
 		return p.conntrack, p.hasConntrack
 	case MetricTCPRetrans:
 		return p.retrans, p.hasRetrans
+	case MetricNetErr:
+		return p.netErr, p.hasNetErr
+	case MetricNetDrop:
+		return p.netDrop, p.hasNetErr
 	case MetricFailedUnits:
 		return float64(len(matchUnits(p.failed, mount))), p.hasFailed
 	}

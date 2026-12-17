@@ -101,6 +101,12 @@ type Stats struct {
 	Conntrack    *int64   `json:"conntrack,omitempty"`
 	TCPRetrans   *float64 `json:"tcp_retrans_pct,omitempty"`
 
+	// NetErrPS ve NetDropPS iki örnek arasında arayüz başına giriş+çıkış
+	// hata ve düşürülen paket hızının en kötüsü (paket/sn; ÜRÜN-115, Linux
+	// /proc/net/dev ve Windows GetIfEntry2). nil: bilinmiyor (eski ajan).
+	NetErrPS  *float64 `json:"net_err_ps,omitempty"`
+	NetDropPS *float64 `json:"net_drop_ps,omitempty"`
+
 	// ClockUnsync çekirdek saati NTP ile eşitlenmemiş (adjtimex STA_UNSYNC
 	// ya da TIME_ERROR); ClockErrMs çekirdeğin tahmini en büyük saat hatası
 	// (maxerror, ms). nil: bilinmiyor (eski ajan, Windows).
@@ -235,6 +241,12 @@ func (s *Sample) Sanitize() {
 	for _, p := range []**float64{&st.IOWait, &st.Steal, &st.ConntrackPct, &st.TCPRetrans} {
 		if *p != nil {
 			v := pctVal(**p)
+			*p = &v
+		}
+	}
+	for _, p := range []**float64{&st.NetErrPS, &st.NetDropPS} {
+		if *p != nil {
+			v := nonNeg(**p)
 			*p = &v
 		}
 	}

@@ -108,7 +108,12 @@ type eventSource interface {
 }
 
 // ioCounter iki kümülatif sayaç: disklerde okunan/yazılan, ağda alınan/gönderilen bayt.
-type ioCounter struct{ A, B uint64 }
+// Ağda ayrıca E (giriş+çıkış hata) ve D (giriş+çıkış düşürülen paket);
+// ED bu iki sayacın okunabildiğini söyler (ÜRÜN-115).
+type ioCounter struct {
+	A, B, E, D uint64
+	ED         bool
+}
 
 type counters struct {
 	at       time.Time
@@ -285,6 +290,7 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	}
 	st.DiskReadBps, st.DiskWriteBps = rates(prev.disk, cur.disk, dt)
 	st.NetRxBps, st.NetTxBps = rates(prev.net, cur.net, dt)
+	st.NetErrPS, st.NetDropPS = errRates(prev.net, cur.net, dt)
 	s.Host, s.Stats = &host, st
 	return s, true
 }
@@ -342,6 +348,36 @@ func rates(prev, cur map[string]ioCounter, dt float64) (a, b float64) {
 		}
 	}
 	return math.Round(a / dt), math.Round(b / dt)
+}
+
+// errRates arayüz başına hata ve düşürme hızının (paket/sn) en kötüsünü
+// verir (ÜRÜN-115). Sayaç okunamayan ya da önceki örnekte olmayan arayüz
+// atlanır; hiçbiri yoksa nil (bilinmiyor). Geri giden sayaç (arayüz yeniden
+// kuruldu) o arayüzü bu turda sıfır sayar.
+func errRates(prev, cur map[string]ioCounter, dt float64) (errPS, dropPS *float64) {
+	if dt <= 0 {
+		return nil, nil
+	}
+	var e, d float64
+	seen := false
+	for k, c := range cur {
+		p, ok := prev[k]
+		if !ok || !c.ED || !p.ED {
+			continue
+		}
+		seen = true
+		if c.E >= p.E {
+			e = max(e, float64(c.E-p.E)/dt)
+		}
+		if c.D >= p.D {
+			d = max(d, float64(c.D-p.D)/dt)
+		}
+	}
+	if !seen {
+		return nil, nil
+	}
+	e, d = round2(e), round2(d)
+	return &e, &d
 }
 
 func filterKeys(m map[string]ioCounter, keep func(string) bool) map[string]ioCounter {

@@ -70,8 +70,8 @@ func TestNetKeeper(t *testing.T) {
 // Köprü, bond üyesi ve VLAN trafiği toplam hıza bir kez girer.
 func TestNetKeeperRates(t *testing.T) {
 	sysDir, procDir := fakeNetTree(t)
-	prev := map[string]ioCounter{"bond0": {0, 0}, "eno1": {0, 0}, "eno2": {0, 0}, "vmbr0": {0, 0}, "vlan5": {0, 0}, "eth0.100": {0, 0}}
-	cur := map[string]ioCounter{"bond0": {1000, 500}, "eno1": {600, 300}, "eno2": {400, 200}, "vmbr0": {900, 450}, "vlan5": {100, 50}, "eth0.100": {10, 5}}
+	prev := map[string]ioCounter{"bond0": {A: 0, B: 0}, "eno1": {A: 0, B: 0}, "eno2": {A: 0, B: 0}, "vmbr0": {A: 0, B: 0}, "vlan5": {A: 0, B: 0}, "eth0.100": {A: 0, B: 0}}
+	cur := map[string]ioCounter{"bond0": {A: 1000, B: 500}, "eno1": {A: 600, B: 300}, "eno2": {A: 400, B: 200}, "vmbr0": {A: 900, B: 450}, "vlan5": {A: 100, B: 50}, "eth0.100": {A: 10, B: 5}}
 	keep := netKeeper(sysDir, procDir)
 	rx, tx := rates(filterKeys(prev, keep), filterKeys(cur, keep), 1)
 	if rx != 1000 || tx != 500 {

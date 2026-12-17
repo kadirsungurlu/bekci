@@ -50,3 +50,44 @@ func TestConntrackRetransRules(t *testing.T) {
 		t.Fatalf("conntrack ve tcp_retrans olayı bekleniyordu: %v", fired)
 	}
 }
+
+// ÜRÜN-115: ağ arayüzü hata/düşürme kuralları varsayılan pasif; gelen ajanda
+// eşik aşılınca olay açılır.
+func TestNetErrRules(t *testing.T) {
+	e := newTestEnv(t)
+	ctx := context.Background()
+	e.send(cpu(1))
+	e.notif.take()
+	r := e.rules()
+	if a, ok := r[MetricNetErr]; !ok || a.Active || a.Threshold != 10 {
+		t.Fatalf("net_err varsayılanı (10, pasif) yok: %+v", a)
+	}
+	if a, ok := r[MetricNetDrop]; !ok || a.Active || a.Threshold != 100 {
+		t.Fatalf("net_drop varsayılanı (100, pasif) yok: %+v", a)
+	}
+	if _, err := e.st.ReplaceServerAlerts(ctx, e.probe.ID, []store.ServerAlert{
+		{Metric: MetricNetErr, Threshold: 10, Minutes: 1, Active: true},
+		{Metric: MetricNetDrop, Threshold: 100, Minutes: 1, Active: true},
+	}, e.clock.Unix()); err != nil {
+		t.Fatal(err)
+	}
+	for range 3 {
+		e.send(cpu(10))
+		if evs := e.notif.take(); len(evs) != 0 {
+			t.Fatalf("eski ajanda bildirim olmamalı: %+v", evs)
+		}
+	}
+	fired := map[string]bool{}
+	for range 3 {
+		st := cpu(10)
+		er, dr := 25.0, 50.0
+		st.NetErrPS, st.NetDropPS = &er, &dr
+		e.send(st)
+		for _, ev := range e.notif.take() {
+			fired[ev.Metric] = true
+		}
+	}
+	if !fired[MetricNetErr] || fired[MetricNetDrop] {
+		t.Fatalf("yalnız net_err olayı bekleniyordu: %v", fired)
+	}
+}

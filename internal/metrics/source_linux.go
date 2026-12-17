@@ -281,7 +281,7 @@ func (s *systemSource) netIO(ctx context.Context) (map[string]ioCounter, error) 
 	}
 	out := make(map[string]ioCounter, len(st))
 	for _, n := range st {
-		out[n.Name] = ioCounter{A: n.BytesRecv, B: n.BytesSent}
+		out[n.Name] = ioCounter{A: n.BytesRecv, B: n.BytesSent, E: n.Errin + n.Errout, D: n.Dropin + n.Dropout, ED: true}
 	}
 	return out, nil
 }

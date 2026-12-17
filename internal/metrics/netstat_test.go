@@ -65,3 +65,35 @@ func TestCollectNetStat(t *testing.T) {
 		t.Fatal("conntrack yokken alan boş olmalı")
 	}
 }
+
+// ÜRÜN-115: arayüz başına hata/düşürme hızının en kötüsü; sayaç okunamayan
+// kaynakta (eski ya da sahte) alan boş kalır, geri giden sayaç sıfır sayılır.
+func TestCollectNetErrors(t *testing.T) {
+	clk := newClock()
+	src := &fakeSource{host: Host{Hostname: "h", Threads: 2}, cpuTotal: 1000, cpuBusy: 100,
+		net: map[string]ioCounter{"eth0": {A: 1, B: 1}}}
+	c := newCollector(testOpts(clk), src, "")
+	c.Collect(context.Background())
+	clk.add(10 * time.Second)
+	src.cpuTotal = 1400
+	if s, ok := c.Collect(context.Background()); !ok || s.Stats.NetErrPS != nil || s.Stats.NetDropPS != nil {
+		t.Fatalf("sayaçsız kaynakta alan boş olmalı: %+v", s.Stats)
+	}
+	src.net = map[string]ioCounter{
+		"eth0": {E: 100, D: 1000, ED: true},
+		"eth1": {E: 10, D: 5000, ED: true},
+	}
+	clk.add(10 * time.Second)
+	src.cpuTotal = 1800
+	c.Collect(context.Background())
+	src.net = map[string]ioCounter{
+		"eth0": {E: 300, D: 1100, ED: true}, // 20/sn hata, 10/sn düşürme
+		"eth1": {E: 15, D: 3000, ED: true},  // 0,5/sn hata, geri giden düşürme
+	}
+	clk.add(10 * time.Second)
+	src.cpuTotal = 2200
+	s, _ := c.Collect(context.Background())
+	if s.Stats.NetErrPS == nil || *s.Stats.NetErrPS != 20 || *s.Stats.NetDropPS != 10 {
+		t.Fatalf("hata/düşürme: %v %v", s.Stats.NetErrPS, s.Stats.NetDropPS)
+	}
+}
