@@ -42,6 +42,9 @@ type Incident struct {
 	// ParentID olay elle başka bir olaya bağlıysa ebeveyn (migration 91,
 	// incident_merge.go); 0 = bağlı değil.
 	ParentID int64 `json:"parent_id,omitempty"`
+	// ChildCount yalnız katlanmış listede (IncidentFilter.Fold): süzgece uyan
+	// bağlı olay sayısı.
+	ChildCount int `json:"child_count,omitempty"`
 }
 
 // incidentCols olay listesi sütunları (incidents i, monitors m, probes p, status_pages sp).
@@ -120,6 +123,9 @@ type IncidentFilter struct {
 	// Query başlık, neden, monitör/sunucu adında (büyük/küçük harf duyarsız) arama.
 	From, To int64
 	Query    string
+	// Fold: ana olayı da süzgece uyan bağlı olaylar listeye ve toplama girmez,
+	// ana olayda ChildCount olarak sayılır (sayfa sınırında katlama, ÜRÜN-72d).
+	Fold bool
 }
 
 // MaxIncidentOffset sayfalama ofsetinin üst sınırı (çok derin sayfa taraması olmasın).
@@ -136,7 +142,40 @@ func (s *Store) ListIncidents(ctx context.Context, f IncidentFilter) ([]Incident
 		q += " OFFSET ?"
 		args = append(args, min(f.Offset, MaxIncidentOffset))
 	}
-	return s.queryIncidents(ctx, q, args...)
+	list, err := s.queryIncidents(ctx, q, args...)
+	if err != nil || !f.Fold || len(list) == 0 {
+		return list, err
+	}
+	return list, s.fillChildCounts(ctx, f, list)
+}
+
+// fillChildCounts katlanmış listedeki olayların süzgece uyan bağlı olay sayısı.
+func (s *Store) fillChildCounts(ctx context.Context, f IncidentFilter, list []Incident) error {
+	ids := make([]int64, len(list))
+	at := make(map[int64]int, len(list))
+	for k, in := range list {
+		ids[k], at[in.ID] = in.ID, k
+	}
+	f.Fold, f.Before = false, 0
+	where, args := incidentWhere(f)
+	in, a := inClause(ids)
+	rows, err := s.db.QueryContext(ctx, `SELECT i.parent_id, COUNT(*)`+incidentFrom+where+
+		" AND i.parent_id IN ("+in+") GROUP BY i.parent_id", append(args, a...)...)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var pid int64
+		var n int
+		if err := rows.Scan(&pid, &n); err != nil {
+			return err
+		}
+		if k, ok := at[pid]; ok {
+			list[k].ChildCount = n
+		}
+	}
+	return rows.Err()
 }
 
 // CountIncidents süzgece uyan olay sayısı (Before, Limit ve Offset yok sayılır).
@@ -222,6 +261,15 @@ func incidentWhere(f IncidentFilter) (string, []any) {
 	if f.Since > 0 {
 		q += " AND (i.started_at >= ? OR i.resolved_at IS NULL OR i.resolved_at >= ?)"
 		args = append(args, f.Since, f.Since)
+	}
+	if f.Fold {
+		// Ana olayı da süzgece uyan bağlı olay gizlenir; ana olay başka
+		// süzgece takılıyorsa (ör. başka monitör, kapanmış) çocuk tek başına görünür.
+		inner := f
+		inner.Fold, inner.Before = false, 0
+		w, a := incidentWhere(inner)
+		q += " AND (i.parent_id IS NULL OR i.parent_id NOT IN (SELECT i.id" + incidentFrom + w + "))"
+		args = append(args, a...)
 	}
 	return q, args
 }

@@ -5,6 +5,7 @@ package api
 
 import (
 	"context"
+	"slices"
 	"sort"
 	"time"
 
@@ -91,10 +92,21 @@ func (s *Server) publicIncidents(ctx context.Context, p store.StatusPage, names 
 		}
 		return out
 	}
+	// D2 (ÜRÜN-72): elle açılmış ana olaya bağlı monitör kesintisi ayrı satır
+	// olmaz, monitörü ana olayın etkilenenlerine katılır.
+	manualAt := make(map[int64]int, len(manual))
+	for k, in := range manual {
+		manualAt[in.ID] = k
+	}
+	folded := map[int64][]int64{}
 	out := make([]publicIncident, 0, len(incs)+len(manual))
 	for _, in := range incs {
 		name, ok := names[in.MonitorID]
 		if !ok {
+			continue
+		}
+		if _, ok := manualAt[in.ParentID]; ok && in.ParentID != 0 {
+			folded[in.ParentID] = append(folded[in.ParentID], in.MonitorID)
 			continue
 		}
 		out = append(out, publicIncident{ID: in.ID, Kind: store.IncidentMonitor, Monitor: name, StartedAt: in.StartedAt, ResolvedAt: in.ResolvedAt,
@@ -104,8 +116,8 @@ func (s *Server) publicIncidents(ctx context.Context, p store.StatusPage, names 
 		pi := publicIncident{ID: in.ID, Kind: store.IncidentManual, Title: in.Title, Severity: in.Severity, State: in.State,
 			StartedAt: in.StartedAt, ResolvedAt: in.ResolvedAt, Updates: toUpdates(in.ID), Monitors: []string{},
 			Postmortem: postmortems[in.ID]}
-		for _, mid := range affected[in.ID] {
-			if name, ok := names[mid]; ok {
+		for _, mid := range append(affected[in.ID], folded[in.ID]...) {
+			if name, ok := names[mid]; ok && !slices.Contains(pi.Monitors, name) {
 				pi.Monitors = append(pi.Monitors, name)
 			}
 		}

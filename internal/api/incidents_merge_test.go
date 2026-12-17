@@ -48,6 +48,23 @@ func TestIncidentMergeAPI(t *testing.T) {
 	// Aynı isteği tekrar: zaten bağlı olanlar atlanır.
 	editor.mustDo("POST", "/api/incidents/merge", body, nil, 200)
 
+	// Katlanmış liste (ÜRÜN-72d): çocuklar sayfaya girmez, ana olayda sayılır;
+	// ana olay süzgece takılırsa (başka monitör) çocuk tek başına görünür.
+	var folded []store.Incident
+	viewer.mustDo("GET", "/api/incidents?open=1&fold=1&offset=0&limit=10", nil, &folded, 200)
+	if len(folded) != 2 {
+		t.Fatalf("katlanmış listede 2 olay bekleniyordu: %+v", folded)
+	}
+	for _, in := range folded {
+		if want := map[bool]int{true: 2, false: 0}[in.ID == p.ID]; in.ChildCount != want || in.ParentID != 0 {
+			t.Fatalf("olay %d: child_count %d, beklenen %d", in.ID, in.ChildCount, want)
+		}
+	}
+	viewer.mustDo("GET", fmt.Sprintf("/api/incidents?fold=1&offset=0&monitor_id=%d", mons[1].ID), nil, &folded, 200)
+	if len(folded) != 1 || folded[0].ID != a.ID {
+		t.Fatalf("ana olayı süzgece uymayan çocuk görünmeliydi: %+v", folded)
+	}
+
 	// Kural reddi: kendisi, zincir (çocuk ebeveyn olamaz, ebeveyn çocuk olamaz), yok.
 	editor.mustDo("POST", "/api/incidents/merge", map[string]any{"parent_id": p.ID, "ids": []int64{p.ID}}, nil, 400)
 	editor.mustDo("POST", "/api/incidents/merge", map[string]any{"parent_id": a.ID, "ids": []int64{c.ID}}, nil, 400)

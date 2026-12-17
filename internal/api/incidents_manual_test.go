@@ -107,6 +107,22 @@ func TestManualIncidentsAndMaintenanceBlock(t *testing.T) {
 		t.Fatalf("herkese açık otomatik olay: %+v", mon)
 	}
 
+	// D2 (ÜRÜN-72): elle ana olaya bağlanan monitör kesintisi ayrı satır olmaz,
+	// monitör ana olayın etkilenenlerinde tek kez görünür; ayrılınca geri gelir.
+	ctx := context.Background()
+	if _, err := pe.s.store.MergeIncidents(ctx, inc.ID, []int64{auto}, "editor1", now); err != nil {
+		t.Fatal(err)
+	}
+	pe.s.pagesChanged(ctx)
+	pe.anon().mustDo("GET", "/api/public/pages/acme", nil, &pub, 200)
+	if len(pub.Incidents) != 1 || pub.Incidents[0].ID != inc.ID || len(pub.Incidents[0].Monitors) != 1 || pub.Incidents[0].Monitors[0] != "Site" {
+		t.Fatalf("bağlı kesinti ana olayda katlanmalı: %+v", pub.Incidents)
+	}
+	if _, err := pe.s.store.UnmergeIncident(ctx, auto, "editor1", now); err != nil {
+		t.Fatal(err)
+	}
+	pe.s.pagesChanged(ctx)
+
 	// Otomatik olaya güncelleme: açıkken "resolved" yazılamaz, diğer aşamalar yazılır ve sayfada görünür.
 	open, _ := pe.s.store.StartIncident(context.Background(), a.ID, now-60, "HTTP 500")
 	editor.mustDo("POST", fmt.Sprintf("/api/incidents/%d/updates", open), map[string]any{"state": "resolved"}, nil, 400)

@@ -429,7 +429,7 @@ func (s *Store) IncidentsFor(ctx context.Context, ids []int64, since int64, limi
 	}
 	q, args := inClause(ids)
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT i.id, i.monitor_id, m.name, i.started_at, i.resolved_at, i.cause
+		SELECT i.id, i.monitor_id, m.name, i.started_at, i.resolved_at, i.cause, COALESCE(i.parent_id, 0)
 		FROM incidents i JOIN monitors m ON m.id = i.monitor_id
 		WHERE i.monitor_id IN (`+q+`) AND i.kind = 'monitor' AND (i.started_at >= ? OR i.resolved_at IS NULL)
 		ORDER BY i.started_at DESC LIMIT ?`, append(args, since, limit)...)
@@ -441,7 +441,7 @@ func (s *Store) IncidentsFor(ctx context.Context, ids []int64, since int64, limi
 	for rows.Next() {
 		var in Incident
 		var resolved sql.NullInt64
-		if err := rows.Scan(&in.ID, &in.MonitorID, &in.MonitorName, &in.StartedAt, &resolved, &in.Cause); err != nil {
+		if err := rows.Scan(&in.ID, &in.MonitorID, &in.MonitorName, &in.StartedAt, &resolved, &in.Cause, &in.ParentID); err != nil {
 			return nil, err
 		}
 		in.ResolvedAt = resolved.Int64

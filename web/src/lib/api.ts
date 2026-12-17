@@ -787,6 +787,8 @@ export interface Incident {
   snoozed_until?: number;
   /** Elle başka bir olaya bağlıysa ebeveyn olayın kimliği (ÜRÜN-72). */
   parent_id?: number;
+  /** Katlanmış listede (fold=1) süzgece uyan bağlı olay sayısı. */
+  child_count?: number;
 }
 
 /** İnsan eliyle yazılan olay güncellemesi. */
@@ -869,6 +871,8 @@ export interface IncidentQuery {
   from?: number;
   to?: number;
   q?: string;
+  /** Ana olayı da listede olan bağlı olayları sunucu tarafında katla (ÜRÜN-72d). */
+  fold?: boolean;
 }
 
 /** Sunucu olayının verisi (store.ServerIncidentData). */
@@ -2652,6 +2656,7 @@ export const api = {
         from: f.from || undefined,
         to: f.to || undefined,
         q: f.q?.trim() || undefined,
+        fold: f.fold ? 1 : undefined,
       })}`,
     ),
   serverIncidents: (id: number) =>

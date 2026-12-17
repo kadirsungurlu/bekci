@@ -101,7 +101,7 @@
   async function load() {
     const my = ++seq;
     try {
-      const res = await api.incidentsPage((page - 1) * perPage, perPage, kind, filters.open, query());
+      const res = await api.incidentsPage((page - 1) * perPage, perPage, kind, filters.open, { ...query(), fold: !selecting });
       if (my !== seq) return;
       // Kayıtlar silindi/azaldı: son sayfaya düş.
       const last = Math.max(1, Math.ceil(res.total / perPage));
@@ -279,6 +279,7 @@
     selecting = false;
     picked = [];
     pickedItems = [];
+    load();
   }
   // Ana olay olabilenler: başka olaya bağlı olmayanlar; elle olay varsa o önerilir.
   const parentOk = (i: Incident) => !i.parent_id;
@@ -300,7 +301,6 @@
       toast.success(t('incidents.merge.done', { n: mergeIds.length }));
       mergeOpen = false;
       stopSelecting();
-      load();
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
@@ -354,7 +354,7 @@
       <Icon name="filter" size={14} /> {t('incidents.filter.more')}{#if active}<span class="fdot" aria-hidden="true"></span>{/if}
     </button>
     {#if session.canEdit && items.length > 1}
-      <button class="btn sm" class:active={selecting} aria-pressed={selecting} onclick={() => (selecting ? stopSelecting() : (selecting = true))}>
+      <button class="btn sm" class:active={selecting} aria-pressed={selecting} onclick={() => (selecting ? stopSelecting() : ((selecting = true), load()))}>
         <Icon name="link" size={14} /> {selecting ? t('incidents.merge.selectDone') : t('incidents.merge.select')}
       </button>
     {/if}

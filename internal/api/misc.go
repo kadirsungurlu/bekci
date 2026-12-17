@@ -107,7 +107,7 @@ func (s *Server) listIncidents(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Geçersiz olay türü")
 		return
 	}
-	f := store.IncidentFilter{Before: before, Limit: limit, Kind: kind, Open: q.Get("open") == "1", Query: q.Get("q")}
+	f := store.IncidentFilter{Before: before, Limit: limit, Kind: kind, Open: q.Get("open") == "1", Query: q.Get("q"), Fold: q.Get("fold") == "1"}
 	// Sayfa numaralı liste: offset + toplam (X-Total-Count). Sayfa boyu 1-100.
 	paged := q.Has("offset")
 	if paged {

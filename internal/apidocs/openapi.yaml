@@ -1062,6 +1062,7 @@ paths:
         - { name: from, in: query, schema: { type: integer }, description: Başlangıç ≥ (unix) }
         - { name: to, in: query, schema: { type: integer } }
         - { name: q, in: query, schema: { type: string } }
+        - { name: fold, in: query, schema: { type: integer, enum: [1] }, description: "Ana olayı da süzgece uyan bağlı olaylar listeye ve toplama girmez; ana olayda child_count döner (ÜRÜN-72)" }
         - { name: before, in: query, schema: { type: integer }, description: "Sayfalama: bu kimlikten küçükler" }
         - { name: offset, in: query, schema: { type: integer, minimum: 0, maximum: 100000 }, description: "Sayfa numaralı liste: verilirse before yok sayılır, limit 1-100 (varsayılan 25) ve toplam X-Total-Count başlığında döner" }
         - { name: limit, in: query, schema: { type: integer, maximum: 500 } }

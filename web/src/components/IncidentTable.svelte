@@ -32,7 +32,10 @@
   const present = $derived(new Set(incidents.map((i) => i.id)));
   const childCount = $derived.by(() => {
     const m = new Map<number, number>();
-    for (const i of incidents) if (i.parent_id && present.has(i.parent_id)) m.set(i.parent_id, (m.get(i.parent_id) ?? 0) + 1);
+    for (const i of incidents) {
+      if (i.child_count) m.set(i.id, i.child_count); // sunucu katladı (fold=1)
+      else if (i.parent_id && present.has(i.parent_id)) m.set(i.parent_id, (m.get(i.parent_id) ?? 0) + 1);
+    }
     return m;
   });
   const shown = $derived(selectable ? incidents : incidents.filter((i) => !(i.parent_id && present.has(i.parent_id))));
