@@ -51,6 +51,9 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 >
 > Sabit bir sayı seçmek zorsa **Olağandan yavaşlama (kat)** alanını kullanın (ör. 3): yanıt süresi, son 7 günün aynı saatindeki olağan değerinin (p95) bu katını aşınca aynı yavaş yanıt olayı açılır. **En az (ms)** çok hızlı hizmetlerde küçük dalgalanmaların alarm üretmesini önler. Taban saatlik özetten hesaplanır, ilk birkaç gün veri birikene kadar bu eşik devreye girmez; sabit eşikle birlikte kullanılırsa küçük olan geçerlidir. Olay nedeninde olağan değer ve katsayı yazar.
 
+> [!TIP] Düzelme onayı
+> Gidip gelen bir hizmette tek başarılı kontrolden sonra gelen “düzeldi” bildirimi erken olabilir. **Gelişmiş ayarlar → Düzelme onayı** alanına ek başarılı kontrol sayısını yazın (0-10, ör. 2): çalışmıyor durumdaki monitör bu kadar ek ardışık başarılı kontrol gelene kadar “Düzelme onaylanıyor (1/3)” iletisiyle tekrar deneniyor durumunda kalır, olay açık kalır ve bildirim gitmez; kontroller tekrar deneme aralığıyla yapılır. Arada bir kontrol başarısız olursa sayaç sıfırlanır. 0 (varsayılan) ilk başarılı kontrolde düzeldi sayar.
+
 ### Monitör tipleri {#monitor-tipleri}
 
 **Monitör tipi** seçicisinde 33 tip dört grupta toplanır:

@@ -54,6 +54,9 @@ Click **Create account** and you're taken straight into the panel. This screen a
 >
 > If a fixed number is hard to pick, use **Slower than usual (x)** (e.g. 3): the same slow response incident opens when response time exceeds this multiple of its usual value (p95) for the same hour over the last 7 days. **At least (ms)** keeps small swings on very fast services from alerting. The baseline comes from the hourly summary, so this threshold only takes effect after a few days of data; used together with the fixed threshold, the lower one applies. The incident cause shows the usual value and the factor.
 
+> [!TIP] Recovery confirmation
+> On a flapping service a “recovered” alert after a single successful check can be premature. Set **Advanced settings → Recovery confirmation** to a number of extra successful checks (0-10, e.g. 2): a down monitor stays in the retrying state with the message “Confirming recovery (1/3)” until that many extra consecutive checks succeed; the incident stays open and no alert is sent, and checks run at the retry interval. A failed check in between resets the counter. 0 (default) recovers on the first success.
+
 ### Monitor types {#monitor-types}
 
 The **Monitor type** picker offers 33 types in four groups:
