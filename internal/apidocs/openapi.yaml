@@ -256,6 +256,8 @@ components:
         retry_interval: { type: integer }
         max_retries: { type: integer }
         recovery_retries: { type: integer, minimum: 0, maximum: 10, description: "Düzelme onayı (ÜRÜN-113): çalışmıyor durumundan çıkmak için ek ardışık başarılı kontrol; 0 = ilk başarıda. Arada başarısız olursa sayaç sıfırlanır. Alan yoksa güncellemede değişmez" }
+        flap_changes: { type: integer, minimum: 0, maximum: 20, description: "Kararsızlık algılama (ÜRÜN-114): pencerede bu kadar durum değişimi olursa ara kesinti/düzelme bildirimleri bastırılır; 0 = kapalı, aksi hâlde 3-20. Alan yoksa güncellemede değişmez" }
+        flap_window_min: { type: integer, minimum: 0, maximum: 1440, description: "Kararsızlık penceresi (dakika, 5-1440; 0 = 30). Bu süre değişim olmazsa kararsızlık biter, son durum söylenenden farklıysa tek bildirim gider" }
         timeout: { type: integer }
         resend_every: { type: integer, description: "Hatırlatma: her N başarısız kontrolde (0 kapalı)" }
         upside_down: { type: boolean }
@@ -307,6 +309,8 @@ components:
         retry_interval: { type: integer }
         max_retries: { type: integer }
         recovery_retries: { type: integer, minimum: 0, maximum: 10, description: "Düzelme onayı (ÜRÜN-113): çalışmıyor durumundan çıkmak için ek ardışık başarılı kontrol; 0 = ilk başarıda. Arada başarısız olursa sayaç sıfırlanır. Alan yoksa güncellemede değişmez" }
+        flap_changes: { type: integer, minimum: 0, maximum: 20, description: "Kararsızlık algılama (ÜRÜN-114): pencerede bu kadar durum değişimi olursa ara kesinti/düzelme bildirimleri bastırılır; 0 = kapalı, aksi hâlde 3-20. Alan yoksa güncellemede değişmez" }
+        flap_window_min: { type: integer, minimum: 0, maximum: 1440, description: "Kararsızlık penceresi (dakika, 5-1440; 0 = 30). Bu süre değişim olmazsa kararsızlık biter, son durum söylenenden farklıysa tek bildirim gider" }
         timeout: { type: integer, description: Kontrol aralığından kısa olmalı }
         resend_every: { type: integer }
         upside_down: { type: boolean }

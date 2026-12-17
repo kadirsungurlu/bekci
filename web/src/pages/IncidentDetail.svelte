@@ -395,6 +395,16 @@
         r.sub = str(d.channel);
         break;
       }
+      case 'flapping': {
+        // Kararsızlık (ÜRÜN-114): başladı (bildirimler bastırıldı) / bitti.
+        const start = str(d.state) === 'start';
+        r.icon = 'activity';
+        r.tone = start ? 'pending' : 'muted';
+        r.title = start
+          ? t('incidents.ev.flapStart', { n: num(d.changes), min: num(d.window_min) })
+          : t('incidents.ev.flapEnd', { n: num(d.changes) });
+        break;
+      }
       case 'reminder':
         r.icon = 'bell-ring';
         r.tone = 'pending';

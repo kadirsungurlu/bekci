@@ -145,6 +145,8 @@
   // değiştirmediği sürece aralıkla birlikte güncellenir).
   let maxRetries = $state<number | null>(1);
   let recoveryRetries = $state<number | null>(0);
+  let flapChanges = $state<number | null>(0);
+  let flapWindow = $state<number | null>(30);
   let timeout = $state<number | null>(30);
   let timeoutAuto = $state(true);
   let resendEvery = $state<number | null>(0);
@@ -353,6 +355,8 @@
     retryInterval = m.retry_interval === m.interval ? null : m.retry_interval;
     maxRetries = m.max_retries;
     recoveryRetries = m.recovery_retries ?? 0;
+    flapChanges = m.flap_changes ?? 0;
+    flapWindow = m.flap_window_min || 30;
     timeout = m.timeout;
     timeoutAuto = false;
     resendEvery = m.resend_every;
@@ -658,6 +662,14 @@
           ? { msg: t('monitors.form.v.recoveryRange'), advanced: true, field: 'rr' }
           : null,
       () =>
+        type !== 'manual' && flapChanges !== 0 && !inRange(flapChanges, 3, 20)
+          ? { msg: t('monitors.form.v.flapRange'), advanced: true, field: 'fc' }
+          : null,
+      () =>
+        type !== 'manual' && !!flapChanges && !inRange(flapWindow, 5, 1440)
+          ? { msg: t('monitors.form.v.flapWindowRange'), advanced: true, field: 'fw' }
+          : null,
+      () =>
         hasTimeout(type) && !inRange(timeout, 1, 300)
           ? { msg: t('monitors.form.v.timeoutRange'), advanced: true, field: 'to' }
           : timeoutTooLong
@@ -897,6 +909,8 @@
       retry_interval: retryInterval ?? interval,
       max_retries: maxRetries ?? 0,
       recovery_retries: type === 'manual' ? 0 : (recoveryRetries ?? 0),
+      flap_changes: type === 'manual' ? 0 : (flapChanges ?? 0),
+      flap_window_min: type === 'manual' || !flapChanges ? 0 : (flapWindow ?? 30),
       timeout: timeout ?? 30,
       resend_every: resendEvery ?? 0,
       upside_down: hasUpsideDown(type) ? upsideDown : false,
@@ -1016,6 +1030,8 @@
       retryInterval,
       maxRetries,
       recoveryRetries,
+      flapChanges,
+      flapWindow,
       timeout,
       resendEvery,
       upsideDown,
@@ -1793,6 +1809,16 @@
                 <label for="rr">{t('monitors.form.recovery')}</label>
                 <input id="rr" class="input" type="number" min="0" max="10" bind:value={recoveryRetries} />
                 <span class="help">{t('monitors.form.recoveryHelp')}</span>
+              </div>
+              <div class="field">
+                <label for="fc">{t('monitors.form.flap')}</label>
+                <input id="fc" class="input" type="number" min="0" max="20" bind:value={flapChanges} />
+                <span class="help">{t('monitors.form.flapHelp')}</span>
+              </div>
+              <div class="field">
+                <label for="fw">{t('monitors.form.flapWindow')}</label>
+                <input id="fw" class="input" type="number" min="5" max="1440" bind:value={flapWindow} disabled={!flapChanges} />
+                <span class="help">{t('monitors.form.flapWindowHelp')}</span>
               </div>
             {/if}
             {#if hasTimeout(type)}

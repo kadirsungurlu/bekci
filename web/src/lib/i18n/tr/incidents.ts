@@ -434,6 +434,8 @@ export default {
     oncallEscalatedGap: '{min} dk içinde onaylanmadı; {to} arandı',
     depHeld: 'Üst monitör {name} tekrar deneniyor; bildirim bekletildi',
     depReleased: 'Üst monitör {name} çalışıyor; bekletilen bildirim gönderildi',
+    flapStart: 'Kararsız: {min} dakikada {n} durum değişimi; ara bildirimler gönderilmiyor',
+    flapEnd: 'Kararsızlık sona erdi ({n} durum değişimi)',
     reminder: 'Hatırlatma bildirimi tetiklendi',
     reminderSub: 'Kesinti {d} sürüyordu',
     maintStart: 'Bakım penceresi başladı; kontroller sürüyor, bildirim gönderilmiyor',

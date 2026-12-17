@@ -160,7 +160,7 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 	for _, m := range monitors {
 		bm := backup.Monitor{
 			ID: m.ID, Name: m.Name, Type: m.Type, Description: m.Description, RunbookURL: m.RunbookURL, Active: m.Active,
-			Interval: m.Interval, RetryInterval: m.RetryInterval, MaxRetries: m.MaxRetries, RecoveryRetries: m.RecoveryRetries, Timeout: m.Timeout,
+			Interval: m.Interval, RetryInterval: m.RetryInterval, MaxRetries: m.MaxRetries, RecoveryRetries: m.RecoveryRetries, FlapChanges: m.FlapChanges, FlapWindowMin: m.FlapWindowMin, Timeout: m.Timeout,
 			ResendEvery: m.ResendEvery, UpsideDown: m.UpsideDown, Config: m.Config, PushToken: m.PushToken,
 			SlowMs: m.SlowMs, SlowChecks: m.SlowChecks, SlowFactor: m.SlowFactor, SlowMinMs: m.SlowMinMs,
 			Notifications: []string{}, Tags: []backup.MonitorTag{}, Server: serverName[m.ServerID],
@@ -630,6 +630,14 @@ func (s *Server) planImport(ctx context.Context, conv *backup.Result, replace bo
 		if bm.RecoveryRetries > 0 {
 			rr := min(bm.RecoveryRetries, store.MaxRecoveryRetries)
 			in.RecoveryRetries = &rr
+		}
+		if bm.FlapChanges > 0 {
+			fc := min(max(bm.FlapChanges, store.MinFlapChanges), store.MaxFlapChanges)
+			in.FlapChanges = &fc
+		}
+		if bm.FlapWindowMin > 0 {
+			fw := min(max(bm.FlapWindowMin, store.MinFlapWindowMin), store.MaxFlapWindowMin)
+			in.FlapWindowMin = &fw
 		}
 		if in.Type != check.TypePush && in.Type != check.TypeGroup && in.Timeout > 0 {
 			// Eski sürümler zaman aşımının aralığı aşmasına izin veriyordu;

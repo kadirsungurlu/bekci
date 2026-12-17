@@ -32,6 +32,7 @@ type runner struct {
 	recovers  int // DOWN'dayken art arda başarılı kontrol (düzelme onayı, ÜRÜN-113)
 	confirmed int // son onaylanmış durum: StatusUp, StatusDown veya unknown
 	downBeats int // DOWN'dayken art arda kontrol sayısı (hatırlatma için)
+	flap      flapState // kararsızlık algılama (flapping.go)
 
 	locs *locationSet // nil: tek konumlu (yalnızca ana sunucu); bkz. locations.go
 	plan schedule.Planner
@@ -483,7 +484,11 @@ func (r *runner) process(res check.Result) {
 		r.downBeats = 0
 		r.openIncident(ctx, now, res)
 		r.e.log.Warn("monitör DOWN", "monitor", r.m.Name, "neden", res.Message)
-		r.notifyDown(ctx, now, res.Message)
+		if r.flapChange(ctx, now) {
+			r.depHold, r.depMuted = false, false
+		} else {
+			r.notifyDown(ctx, now, res.Message)
+		}
 
 	case resolving:
 		// Olay önce kapatılır (kaydedilen UP durumu ile açık olay arasındaki
@@ -504,7 +509,8 @@ func (r *runner) process(res check.Result) {
 			r.resolveEvent(ctx, r.incidentID, now, res.Message, downtime)
 		}
 		r.e.log.Info("monitör tekrar UP", "monitor", r.m.Name, "kesinti", downtime.Round(time.Second))
-		if !r.depSilentUp() {
+		flapping := r.flapChange(ctx, now)
+		if !r.depSilentUp() && !flapping {
 			r.notify(notify.KindUp, now, res.Message, downtime)
 		}
 		r.resolvedID = r.incidentID
@@ -512,6 +518,9 @@ func (r *runner) process(res check.Result) {
 
 	case status == store.StatusDown:
 		r.downBeats++
+		if r.flap.on {
+			break // kararsız: hatırlatma gönderilmez (flapping.go)
+		}
 		if r.depStep(ctx, now, res.Message) {
 			break // üst monitör kapalı: hatırlatma da gönderilmez
 		}
@@ -532,6 +541,8 @@ func (r *runner) process(res check.Result) {
 			r.notify(notify.KindReminder, now, res.Message, downtime)
 		}
 	}
+
+	r.flapCalm(ctx, now, status, res.Message)
 
 	// Kısmi kesinti (çok konumlu): normal olay açılıp kapandıktan sonra.
 	r.partialStep(ctx, now, status, inMaint)
@@ -577,6 +588,7 @@ func (r *runner) notify(kind string, now time.Time, msg string, downtime time.Du
 		// bilgi bu bildirimde verilir.
 		ev.Locations = r.downLocationNotes(now)
 	}
+	r.flapTold(kind)
 	r.e.notifier.Notify(ev)
 }
 

@@ -125,6 +125,8 @@ type Monitor struct {
 	RetryInterval   int             `json:"retry_interval"`
 	MaxRetries      int             `json:"max_retries"`
 	RecoveryRetries int             `json:"recovery_retries,omitempty"` // ÜRÜN-113
+	FlapChanges     int             `json:"flap_changes,omitempty"`     // ÜRÜN-114
+	FlapWindowMin   int             `json:"flap_window_min,omitempty"`  // ÜRÜN-114
 	Timeout         int             `json:"timeout"`
 	ResendEvery     int             `json:"resend_every"`
 	UpsideDown      bool            `json:"upside_down"`

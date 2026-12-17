@@ -433,6 +433,8 @@ export default {
     oncallEscalatedGap: 'Not acknowledged within {min} min; paged {to}',
     depHeld: 'Parent monitor {name} is retrying; notification held',
     depReleased: 'Parent monitor {name} is up; held notification sent',
+    flapStart: 'Flapping: {n} state changes in {min} minutes; intermediate alerts are held',
+    flapEnd: 'Flapping ended ({n} state changes)',
     reminder: 'Reminder notification triggered',
     reminderSub: 'Had been down for {d}',
     maintStart: 'Maintenance window started; checks continue, notifications are paused',

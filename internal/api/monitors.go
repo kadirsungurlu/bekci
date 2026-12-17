@@ -434,7 +434,11 @@ type monitorInput struct {
 	RetryInterval int    `json:"retry_interval"`
 	MaxRetries    int    `json:"max_retries"`
 	// RecoveryRetries düzelme onayı (ÜRÜN-113, 0-10); alan yoksa güncellemede değişmez.
-	RecoveryRetries *int            `json:"recovery_retries"`
+	RecoveryRetries *int `json:"recovery_retries"`
+	// FlapChanges / FlapWindowMin kararsızlık algılama (ÜRÜN-114; 0 = kapalı,
+	// 3-20 değişim, 5-1440 dk); alan yoksa güncellemede değişmez.
+	FlapChanges     *int            `json:"flap_changes"`
+	FlapWindowMin   *int            `json:"flap_window_min"`
 	Timeout         int             `json:"timeout"`
 	ResendEvery     int             `json:"resend_every"`
 	UpsideDown      bool            `json:"upside_down"`
@@ -472,6 +476,13 @@ func validRunbookURL(v string) bool {
 }
 
 func between(v, lo, hi int) bool { return v >= lo && v <= hi }
+
+func derefInt(p *int) int {
+	if p == nil {
+		return 0
+	}
+	return *p
+}
 
 // toMonitor girdiyi doğrular; hata mesajı kullanıcıya gösterilir. strict:
 // zaman aşımı kontrol (ve tekrar deneme) aralığından kısa olmalı — kontrol
@@ -531,6 +542,7 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		// Elle izleyicide tekrar deneme ve ters mod anlamsız: verilen durum hemen geçerli.
 		in.MaxRetries, in.UpsideDown = 0, false
 		in.RecoveryRetries = nil
+		in.FlapChanges, in.FlapWindowMin = nil, nil
 	}
 	if in.Timeout == 0 {
 		// Varsayılan: 30 sn ama aralığın yarısını geçmez (kontrol bir
@@ -549,6 +561,10 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		return store.Monitor{}, errors.New("Tekrar deneme sayısı 0-20 olmalı")
 	case in.RecoveryRetries != nil && !between(*in.RecoveryRetries, 0, store.MaxRecoveryRetries):
 		return store.Monitor{}, fmt.Errorf("Düzelme onayı 0-%d olmalı", store.MaxRecoveryRetries)
+	case in.FlapChanges != nil && *in.FlapChanges != 0 && !between(*in.FlapChanges, store.MinFlapChanges, store.MaxFlapChanges):
+		return store.Monitor{}, fmt.Errorf("Kararsızlık eşiği 0 (kapalı) ya da %d-%d değişim olmalı", store.MinFlapChanges, store.MaxFlapChanges)
+	case in.FlapWindowMin != nil && *in.FlapWindowMin != 0 && !between(*in.FlapWindowMin, store.MinFlapWindowMin, store.MaxFlapWindowMin):
+		return store.Monitor{}, fmt.Errorf("Kararsızlık penceresi %d-%d dakika olmalı", store.MinFlapWindowMin, store.MaxFlapWindowMin)
 	case !between(in.Timeout, 1, 300):
 		return store.Monitor{}, errors.New("Zaman aşımı 1-300 saniye olmalı")
 	case in.Type == "rbl" && (in.Interval < check.RBLMinInterval || in.RetryInterval < check.RBLMinInterval):
@@ -595,6 +611,8 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		DomainExpiry:    in.DomainExpiry == nil || *in.DomainExpiry,
 		RunbookURL:      runbook,
 		RecoveryRetries: recovery,
+		FlapChanges:     derefInt(in.FlapChanges),
+		FlapWindowMin:   derefInt(in.FlapWindowMin),
 	}, nil
 }
 
@@ -743,6 +761,12 @@ func (s *Server) updateMonitor(w http.ResponseWriter, r *http.Request) {
 	if in.RecoveryRetries == nil && in.Type != check.TypeManual {
 		m.RecoveryRetries = old.RecoveryRetries
 	}
+	if in.FlapChanges == nil && in.Type != check.TypeManual {
+		m.FlapChanges = old.FlapChanges
+	}
+	if in.FlapWindowMin == nil && in.Type != check.TypeManual {
+		m.FlapWindowMin = old.FlapWindowMin
+	}
 	m.DependsOn = old.DependsOn
 	if in.DependsOn != nil {
 		m.DependsOn = *in.DependsOn
@@ -796,6 +820,7 @@ func monitorChanges(old, m store.Monitor, oldIDs, newIDs []int64) string {
 	add(old.RetryInterval != m.RetryInterval, "tekrar deneme aralığı")
 	add(old.MaxRetries != m.MaxRetries, "tekrar deneme sayısı")
 	add(old.RecoveryRetries != m.RecoveryRetries, "düzelme onayı")
+	add(old.FlapChanges != m.FlapChanges || old.FlapWindowMin != m.FlapWindowMin, "kararsızlık algılama")
 	add(old.Timeout != m.Timeout, "zaman aşımı")
 	add(old.ResendEvery != m.ResendEvery, "hatırlatma sıklığı")
 	add(old.UpsideDown != m.UpsideDown, "ters mod")

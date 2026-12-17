@@ -263,6 +263,9 @@ export interface MonitorView {
   max_retries: number;
   /** Düzelme onayı (ÜRÜN-113): DOWN'dan çıkmak için ek ardışık başarılı kontrol, 0-10. */
   recovery_retries?: number;
+  /** Kararsızlık algılama (ÜRÜN-114): pencerede durum değişimi eşiği (0 kapalı, 3-20) ve pencere (dk). */
+  flap_changes?: number;
+  flap_window_min?: number;
   timeout: number;
   resend_every: number;
   upside_down: boolean;
@@ -641,6 +644,9 @@ export interface MonitorInput {
   max_retries: number;
   /** Düzelme onayı (ÜRÜN-113): DOWN'dan çıkmak için ek ardışık başarılı kontrol, 0-10. */
   recovery_retries?: number;
+  /** Kararsızlık algılama (ÜRÜN-114): pencerede durum değişimi eşiği (0 kapalı, 3-20) ve pencere (dk). */
+  flap_changes?: number;
+  flap_window_min?: number;
   timeout: number;
   resend_every: number;
   upside_down: boolean;
@@ -935,6 +941,7 @@ export type IncidentEventKind =
   | "merged"
   | "unmerged"
   | "down"
+  | "flapping"
   | "change"
   | "mesh_change"
   | "mesh_fallback"
