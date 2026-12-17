@@ -414,7 +414,7 @@ components:
       properties:
         id: { type: integer, format: int64 }
         name: { type: string }
-        type: { type: string, description: Kanal türü (whatsapp, telegram, email, discord, slack, webhook, ntfy, gotify, pushover, teams, googlechat, mattermost, rocketchat, matrix, signal, pagerduty, opsgenie, splunkoncall, signl4, webex, sns, dingtalk, wecom, zulip, github, jira, homeassistant, netgsm, twilio, pushbullet, bark, line, apprise, webpush, ios) }
+        type: { type: string, description: Kanal türü (whatsapp, telegram, email, discord, slack, webhook, ntfy, gotify, pushover, teams, googlechat, mattermost, rocketchat, matrix, signal, pagerduty, opsgenie, splunkoncall, signl4, alertmanager, webex, sns, dingtalk, wecom, zulip, github, jira, homeassistant, netgsm, twilio, pushbullet, bark, line, apprise, webpush, ios) }
         config: { type: object, additionalProperties: true, description: Gizli alanlar "••••••" ile maskeli; maskeli gönderilirse korunur }
         is_default: { type: boolean }
         active: { type: boolean }
