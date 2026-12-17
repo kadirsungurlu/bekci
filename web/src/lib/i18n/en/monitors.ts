@@ -250,6 +250,10 @@ export default {
     removed: 'SLA target removed',
   },
   detail: {
+    manualUp: 'Up',
+    manualDown: 'Down',
+    manualMsg: 'Note (optional)',
+    manualHint: 'Status is set manually',
     content: 'Page content',
     contentDns: 'DNS record',
     contentModeBody: 'Whole body',

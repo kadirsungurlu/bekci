@@ -1511,7 +1511,7 @@
             </ul>
           </div>
         {/if}
-      {:else if type !== 'incoming'}
+      {:else if type !== 'incoming' && type !== 'manual'}
       <div class="grid-int">
         <div class="field">
           <label for="int">{type === 'push' ? t('monitors.form.intervalPush') : t('monitors.form.interval')}</label>
@@ -1750,7 +1750,7 @@
         <div class="adv-body stack">
           <div class="grid-2">
             <!-- Grup kendisi ağa çıkmaz: tekrar deneme ve zaman aşımı alt monitörlerde uygulanır, burada gizlenir. -->
-            {#if type !== 'group'}
+            {#if type !== 'group' && type !== 'manual'}
               <div class="field">
                 <label for="mr">{t('monitors.form.retries')}</label>
                 <input id="mr" class="input" type="number" min="0" max="20" bind:value={maxRetries} />

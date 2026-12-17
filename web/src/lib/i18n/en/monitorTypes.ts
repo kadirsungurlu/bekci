@@ -115,6 +115,12 @@ export default {
       label: 'HTTP (multi-step)',
       desc: 'Runs a sequence of requests such as login and token fetch as one check',
     },
+    manual: {
+      label: 'Manual',
+      badge: 'MANUAL',
+      desc: 'You or your script set the status',
+      about: 'Bekci does not check anything itself: the status changes with the Up / Down buttons on the detail page or a POST /api/monitors/{id}/manual request. Marking it down opens an incident and sends notifications; marking it up closes it. Useful to show a system monitored outside Bekci, or a planned job, on a status page.',
+    },
     incoming: {
       label: 'Incoming alert',
       desc: 'Receives Alertmanager and Grafana alerts via webhook and opens incidents',

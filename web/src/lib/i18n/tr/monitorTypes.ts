@@ -114,6 +114,12 @@ export default {
       label: 'HTTP (çok adımlı)',
       desc: 'Giriş, belirteç alma gibi sıralı istekleri tek denetimde çalıştırır',
     },
+    manual: {
+      label: 'Elle',
+      badge: 'ELLE',
+      desc: 'Durumu siz ya da betiğiniz belirler',
+      about: 'Bekci bir şeyi denetlemez: durum ayrıntı sayfasındaki Çalışıyor / Çalışmıyor düğmeleriyle ya da POST /api/monitors/{id}/manual isteğiyle değişir. Çalışmıyor işaretlenince olay açılır ve bildirim gider; Çalışıyor ile kapanır. Bekci dışında izlenen bir sistemi ya da planlı bir işi durum sayfasında göstermek için.',
+    },
     incoming: {
       label: 'Gelen uyarı',
       desc: 'Alertmanager ve Grafana uyarılarını webhook ile alıp olay açar',

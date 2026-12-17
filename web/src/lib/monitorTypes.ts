@@ -2312,6 +2312,27 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "manual",
+    get label() {
+      return t("monitorTypes.types.manual.label");
+    },
+    get badge() {
+      return t("monitorTypes.types.manual.badge");
+    },
+    get desc() {
+      return t("monitorTypes.types.manual.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.manual.about");
+    },
+    icon: "edit",
+    category: "system",
+    keywords: "manual elle el ile durum status",
+    timeout: false,
+    upsideDown: false,
+    remote: false,
+  },
+  {
     key: "group",
     get label() {
       return t("monitorTypes.types.group.label");

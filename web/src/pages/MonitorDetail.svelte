@@ -288,6 +288,22 @@
     }
   }
 
+  // Elle izleyici (ÜRÜN-101): durum düğmeleri.
+  let manualMsg = $state('');
+  async function setManual(status: 'up' | 'down') {
+    if (!monitor) return;
+    busy = true;
+    try {
+      await api.setManualStatus(monitor.id, status, manualMsg.trim());
+      manualMsg = '';
+      setTimeout(loadDetail, 400);
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      busy = false;
+    }
+  }
+
   async function onDelete() {
     if (!monitor) return;
     if (await deleteMonitor(monitor)) navigate('/');
@@ -417,6 +433,21 @@
 
   {#if monitor.description}
     <p class="desc">{monitor.description}</p>
+  {/if}
+
+  {#if monitor.type === 'manual' && session.canEdit && monitor.active}
+    <div class="card manual">
+      <div class="manual-head">
+        <Icon name="edit" size={16} />
+        <span>{t('monitors.detail.manualHint')}</span>
+      </div>
+      <div class="manual-row">
+        <input class="input" aria-label={t('monitors.detail.manualMsg')} placeholder={t('monitors.detail.manualMsg')}
+          maxlength="500" bind:value={manualMsg} />
+        <button class="btn" onclick={() => setManual('up')} disabled={busy || kind === 'up'}>{t('monitors.detail.manualUp')}</button>
+        <button class="btn danger" onclick={() => setManual('down')} disabled={busy}>{t('monitors.detail.manualDown')}</button>
+      </div>
+    </div>
   {/if}
 
   <div class="stats">
@@ -810,6 +841,38 @@
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
+  }
+  .manual {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .manual-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-2);
+  }
+  .manual-row {
+    display: flex;
+    gap: 8px;
+  }
+  .manual-row .input {
+    flex: 1;
+    min-width: 0;
+  }
+  @media (max-width: 640px) {
+    .manual-row {
+      flex-wrap: wrap;
+    }
+    .manual-row .input {
+      flex-basis: 100%;
+    }
+    .manual-row .btn {
+      flex: 1;
+      min-height: 44px;
+    }
   }
   .dtags {
     display: flex;

@@ -250,6 +250,10 @@ export default {
     removed: 'SLA hedefi kaldırıldı',
   },
   detail: {
+    manualUp: 'Çalışıyor',
+    manualDown: 'Çalışmıyor',
+    manualMsg: 'Açıklama (isteğe bağlı)',
+    manualHint: 'Durum elle belirlenir',
     content: 'Sayfa içeriği',
     contentDns: 'DNS kaydı',
     contentModeBody: 'Tüm gövde',

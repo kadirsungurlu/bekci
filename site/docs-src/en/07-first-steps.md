@@ -63,7 +63,7 @@ The **Monitor type** picker offers 33 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
-| System and signals | Docker container, Push, Incoming alert, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -296,6 +296,16 @@ kafka-acls.sh --bootstrap-server kafka1:9092 --add \
 **Write a test message** (when a topic is set) writes a small message with the value `bekci deneme <time>` to partition 0 of the topic on every check (acks=1, sent to the partition leader): it shows the write path works, not only reads. Grant the user `--operation Write` on that topic and use a dedicated check topic (e.g. short `retention.ms`) so your consumers are not surprised. If the write fails (not authorized, not enough replicas, leader unreachable) the monitor goes down and the reason is shown in the message.
 
 If the broker does not support the chosen mechanism, the message lists the supported ones; a wrong username or password is reported separately.
+
+#### Manual monitor {#manual}
+
+Shows the status of a system monitored outside Bekci, or of a planned job, on status pages and in the incident flow. Bekci checks nothing for this type; there is no check interval and no retry. Pick **Manual** as the **Monitor type** and save; the **Up** / **Down** buttons on the detail page (with an optional note) change the status immediately. **Down** opens an incident and sends notifications, **Up** closes it. A script can do the same (full-access API key, editor or admin):
+
+```
+curl -X POST https://⟦bekci.example.com⟧/api/monitors/⟦ID⟧/manual \
+  -H "Authorization: Bearer ⟦KEY⟧" -H "Content-Type: application/json" \
+  -d '{"status":"down","msg":"Storage maintenance"}'
+```
 
 #### Incoming alert (Alertmanager / Grafana) {#incoming-alert}
 

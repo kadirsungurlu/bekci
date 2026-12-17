@@ -47,6 +47,7 @@ export type MonitorType =
   | "docker"
   | "push"
   | "incoming"
+  | "manual"
   | "group";
 
 export interface IncomingTokenState {
@@ -2650,6 +2651,9 @@ export const api = {
     post<MonitorView>(`/api/monitors/${id}/pause`, forMin ? { for_min: forMin } : undefined),
   resumeMonitor: (id: number) =>
     post<MonitorView>(`/api/monitors/${id}/resume`),
+  /** Elle izleyicinin durumunu belirler (ÜRÜN-101). */
+  setManualStatus: (id: number, status: 'up' | 'down', msg?: string) =>
+    post<MonitorView>(`/api/monitors/${id}/manual`, { status, msg: msg ?? '' }),
   // Listedeki hızlı işlemler
   cloneMonitor: (id: number) => post<MonitorView>(`/api/monitors/${id}/clone`),
   resetMonitorStats: (id: number) =>

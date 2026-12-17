@@ -60,7 +60,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -293,6 +293,16 @@ kafka-acls.sh --bootstrap-server kafka1:9092 --add \
 **Deneme iletisi yaz** (konu doluyken) her denetimde konunun 0. bölümüne `bekci deneme <zaman>` değerli küçük bir ileti yazar (acks=1, bölüm liderine bağlanılır): okumanın yanında yazma yolunun da çalıştığını gösterir. Kullanıcıya bu konu için `--operation Write` yetkisi verin ve iletiler tüketicilerinizi şaşırtmasın diye ayrı bir denetim konusu kullanın (ör. `retention.ms` kısa). Yazma başarısızsa (yetki yok, yeterli eşleme yok, lidere erişilemiyor) monitör çalışmıyor olur ve neden iletide görünür.
 
 Broker seçilen yöntemi desteklemiyorsa ileti desteklenen yöntemleri listeler; kullanıcı adı ya da parola yanlışsa bunu ayrıca belirtir.
+
+#### Elle izleyici {#elle}
+
+Bekci dışında izlenen bir sistemin ya da planlı bir işin durumunu durum sayfasında ve olay akışında göstermek içindir. Bekci bir şeyi denetlemez, kontrol aralığı ve tekrar deneme yoktur. **Monitör tipi** olarak **Elle** seçip kaydedin; ayrıntı sayfasındaki **Çalışıyor** / **Çalışmıyor** düğmeleri (isteğe bağlı açıklamayla) durumu hemen değiştirir. **Çalışmıyor** olay açar ve bildirim gönderir, **Çalışıyor** olayı kapatır. Betikten de değiştirilebilir (tam yetkili API anahtarı, editör ya da yönetici):
+
+```
+curl -X POST https://⟦bekci.ornek.com⟧/api/monitors/⟦ID⟧/manual \
+  -H "Authorization: Bearer ⟦ANAHTAR⟧" -H "Content-Type: application/json" \
+  -d '{"status":"down","msg":"Depo bakımda"}'
+```
 
 #### Gelen uyarı (Alertmanager / Grafana) {#gelen-uyari}
 
