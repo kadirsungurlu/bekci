@@ -785,6 +785,8 @@ export interface Incident {
   acked_by?: string;
   ack_note?: string;
   snoozed_until?: number;
+  /** Elle başka bir olaya bağlıysa ebeveyn olayın kimliği (ÜRÜN-72). */
+  parent_id?: number;
 }
 
 /** İnsan eliyle yazılan olay güncellemesi. */
@@ -891,6 +893,8 @@ export const isProbeIncident = (k: IncidentKind | undefined) =>
 /** Olay ayrıntıları (docs/PLAN.md §13). */
 export type IncidentEventKind =
   | "retry"
+  | "merged"
+  | "unmerged"
   | "down"
   | "change"
   | "mesh_change"
@@ -2687,6 +2691,11 @@ export const api = {
     post<Incident>(`/api/incidents/${id}/snooze`, { minutes }),
   unsnoozeIncident: (id: number) =>
     del<Incident>(`/api/incidents/${id}/snooze`),
+  // Olay birleştirme (ÜRÜN-72, editör+): çocuklar ebeveyne bağlanır, onay/susturma yayılır.
+  mergeIncidents: (parentId: number, ids: number[]) =>
+    post<Incident>("/api/incidents/merge", { parent_id: parentId, ids }),
+  unmergeIncident: (id: number) => post<Incident>(`/api/incidents/${id}/unmerge`, {}),
+  incidentChildren: (id: number) => get<Incident[]>(`/api/incidents/${id}/children`),
 
   notifications: () => get<NotificationChannel[]>("/api/notifications"),
   createNotification: (n: NotificationInput) =>

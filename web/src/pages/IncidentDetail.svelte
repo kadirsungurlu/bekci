@@ -31,6 +31,7 @@
   import StepResults from '../components/StepResults.svelte';
   import IncidentUpdates from '../components/IncidentUpdates.svelte';
   import IncidentNotes from '../components/IncidentNotes.svelte';
+  import IncidentLinks from '../components/IncidentLinks.svelte';
   import { incidentExtras } from '../lib/incidentExt';
   import IncidentEditModal from '../components/IncidentEditModal.svelte';
   import IncidentAck from '../components/IncidentAck.svelte';
@@ -491,6 +492,17 @@
         r.tone = 'muted';
         r.title = t('incidents.ev.unack', { user: str(d.user) });
         break;
+      case 'merged':
+      case 'unmerged': {
+        const child = num(d.child);
+        r.icon = 'link';
+        r.tone = ev.kind === 'merged' ? 'accent' : 'muted';
+        const key = ev.kind === 'merged' ? 'merged' : 'unmerged';
+        r.title = child
+          ? t(`incidents.ev.${key}Child`, { user: str(d.user), id: child })
+          : t(`incidents.ev.${key}`, { user: str(d.user), id: num(d.parent) });
+        break;
+      }
       case 'snooze':
         r.icon = 'bell-off';
         r.tone = 'pending';
@@ -797,6 +809,7 @@
           </div>
         {/if}
 
+        <IncidentLinks incident={inc} onchanged={load} />
         <IncidentUpdates incidentId={inc.id} updates={data.updates ?? []} {manual} {ongoing} onchanged={load} />
         <IncidentNotes incidentId={inc.id} />
         {#each incidentExtras as Ek, i (i)}

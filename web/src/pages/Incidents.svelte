@@ -65,13 +65,14 @@
   import { navigate } from '../lib/router.svelte';
   import { session } from '../lib/session.svelte';
   import { clock, toast } from '../lib/ui.svelte';
-  import { collator } from '../lib/format';
+  import { collator, fmtDate } from '../lib/format';
   import IncidentTable from '../components/IncidentTable.svelte';
   import IncidentEditModal from '../components/IncidentEditModal.svelte';
   import Icon from '../components/Icon.svelte';
   import Pager from '../components/Pager.svelte';
   import { t } from '../lib/i18n';
   import DateTimeField from '../components/DateTimeField.svelte';
+  import Modal from '../components/Modal.svelte';
 
   const init = readUrl();
   let kind = $state<IncidentFilterKind>(init.kind);
@@ -257,6 +258,57 @@
   let newKey = $state(0);
 
   const ongoing = $derived(items.filter((i) => i.resolved_at === 0).length);
+  // Olay birleştirme (ÜRÜN-72, editör+): seçim kipi, en az iki olay, ana olay seçimi.
+  let selecting = $state(false);
+  let picked = $state<number[]>([]);
+  let pickedItems = $state.raw<Incident[]>([]);
+  let mergeOpen = $state(false);
+  let parentId = $state(0);
+  let merging = $state(false);
+  function toggle(id: number) {
+    if (picked.includes(id)) {
+      picked = picked.filter((x) => x !== id);
+      pickedItems = pickedItems.filter((x) => x.id !== id);
+    } else {
+      const it = items.find((x) => x.id === id);
+      picked = [...picked, id];
+      if (it) pickedItems = [...pickedItems, it];
+    }
+  }
+  function stopSelecting() {
+    selecting = false;
+    picked = [];
+    pickedItems = [];
+  }
+  // Ana olay olabilenler: başka olaya bağlı olmayanlar; elle olay varsa o önerilir.
+  const parentOk = (i: Incident) => !i.parent_id;
+  const childBlock = (i: Incident, pid: number): string =>
+    i.id === pid ? '' : i.kind === 'manual' ? t('incidents.merge.manualChild') : i.parent_id && i.parent_id !== pid ? t('incidents.merge.nested') : '';
+  function openMerge() {
+    const cands = pickedItems.filter(parentOk);
+    const manual = cands.find((i) => i.kind === 'manual');
+    const oldest = cands.slice().sort((a, b) => a.started_at - b.started_at)[0];
+    parentId = (manual ?? oldest)?.id ?? 0;
+    mergeOpen = true;
+  }
+  const mergeIds = $derived(pickedItems.filter((i) => i.id !== parentId && !childBlock(i, parentId)).map((i) => i.id));
+  async function doMerge() {
+    if (!parentId || mergeIds.length === 0) return;
+    merging = true;
+    try {
+      await api.mergeIncidents(parentId, mergeIds);
+      toast.success(t('incidents.merge.done', { n: mergeIds.length }));
+      mergeOpen = false;
+      stopSelecting();
+      load();
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      merging = false;
+    }
+  }
+  const incLabel = (c: Incident) => (c.kind === 'manual' ? c.title : c.server_name || c.monitor_name || `#${c.id}`);
+
   // CSV dışa aktarımı geçerli süzgeçle, oturum çerezi ile doğrudan indirilir.
   const csvHref = $derived.by(() => {
     const p = new URLSearchParams({ format: 'csv' });
@@ -301,6 +353,11 @@
     <button class="btn sm" class:active={showFilters || active} aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
       <Icon name="filter" size={14} /> {t('incidents.filter.more')}{#if active}<span class="fdot" aria-hidden="true"></span>{/if}
     </button>
+    {#if session.canEdit && items.length > 1}
+      <button class="btn sm" class:active={selecting} aria-pressed={selecting} onclick={() => (selecting ? stopSelecting() : (selecting = true))}>
+        <Icon name="link" size={14} /> {selecting ? t('incidents.merge.selectDone') : t('incidents.merge.select')}
+      </button>
+    {/if}
     {#if items.length > 0}
       <a class="btn sm csv" href={csvHref} download title={t('incidents.exportCsvTitle')}><Icon name="download" size={14} /> {t('incidents.exportCsv')}</a>
     {/if}
@@ -334,6 +391,39 @@
   </div>
 {/if}
 
+{#if selecting}
+  <div class="card selbar" role="status">
+    <span>{t('incidents.merge.selected', { n: picked.length })}</span>
+    {#if picked.length > 0}<button class="btn sm ghost" onclick={() => { picked = []; pickedItems = []; }}>{t('incidents.merge.clear')}</button>{/if}
+    <button class="btn sm primary" disabled={picked.length < 2 || !pickedItems.some(parentOk)} onclick={openMerge}>
+      <Icon name="link" size={14} /> {t('incidents.merge.merge')}
+    </button>
+  </div>
+{/if}
+
+<Modal bind:open={mergeOpen} title={t('incidents.merge.title')} width={560}>
+  <p class="muted small" style="margin:0">{t('incidents.merge.intro')}</p>
+  <fieldset class="par">
+    <legend class="label">{t('incidents.merge.parent')}</legend>
+    <div class="par-list" role="radiogroup" aria-label={t('incidents.merge.parent')}>
+      {#each pickedItems as c (c.id)}
+        {@const block = childBlock(c, parentId)}
+        <label class="par-i" class:on={parentId === c.id} class:off={!parentOk(c)}>
+          <input type="radio" name="merge-parent" value={c.id} bind:group={parentId} disabled={!parentOk(c)} />
+          <span class="par-t">
+            <strong>{incLabel(c)}</strong>
+            <span class="muted small">#{c.id} · {fmtDate(c.started_at)}{#if block} · {block}{/if}</span>
+          </span>
+        </label>
+      {/each}
+    </div>
+  </fieldset>
+  {#snippet footer()}
+    <button class="btn" onclick={() => (mergeOpen = false)}>{t('common.cancel')}</button>
+    <button class="btn primary" disabled={merging || mergeIds.length === 0} onclick={doMerge}>{t('incidents.merge.merge')}</button>
+  {/snippet}
+</Modal>
+
 <div class="card">
   {#if loading}
     <div class="skeleton" style="height:200px"></div>
@@ -348,6 +438,9 @@
       incidents={items}
       now={clock.now}
       showMonitor
+      selectable={selecting}
+      selected={picked}
+      ontoggle={toggle}
       emptyText={kind || active ? t('incidents.emptyKind') : t('incidents.emptyAll')}
     />
     {#if total > 0}
@@ -446,5 +539,55 @@
     .fbar .field {
       flex: 1 1 100%;
     }
+  }
+  .selbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .selbar span {
+    flex: 1 1 auto;
+    font-weight: 600;
+  }
+  .par {
+    border: 0;
+    padding: 0;
+    margin: 14px 0 0;
+  }
+  .par-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .par-i {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    min-height: 44px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--input);
+    cursor: pointer;
+  }
+  .par-i.on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .par-i.off {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .par-i input {
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .par-t {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
   }
 </style>

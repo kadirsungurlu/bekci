@@ -12,6 +12,9 @@
     showMonitor = false,
     emptyText,
     serverBadge = true,
+    selectable = false,
+    selected = [],
+    ontoggle,
   }: {
     incidents: Incident[];
     now: number;
@@ -19,14 +22,27 @@
     emptyText?: string;
     /** Sunucu rozeti (sunucu ayrıntısında hepsi sunucu olayı olduğundan gizlenir). */
     serverBadge?: boolean;
+    /** Birleştirme için seçim kutuları (ÜRÜN-72, editör+). */
+    selectable?: boolean;
+    selected?: number[];
+    ontoggle?: (id: number) => void;
   } = $props();
+
+  // Ana olayı aynı listede olan bağlı olaylar katlanır; ana olayda "+N bağlı" yazar.
+  const present = $derived(new Set(incidents.map((i) => i.id)));
+  const childCount = $derived.by(() => {
+    const m = new Map<number, number>();
+    for (const i of incidents) if (i.parent_id && present.has(i.parent_id)) m.set(i.parent_id, (m.get(i.parent_id) ?? 0) + 1);
+    return m;
+  });
+  const shown = $derived(selectable ? incidents : incidents.filter((i) => !(i.parent_id && present.has(i.parent_id))));
 
   // Monitör ve sunucu olayları birlikte listeleniyorsa sütun başlığı ikisini de söyler.
   const mixed = $derived(incidents.some((i) => isServerIncident(i.kind)));
 
   // Satırın tamamı olay sayfasına götürür; içteki bağlantılar (monitör adı) kendi işini yapar.
   function open(e: MouseEvent, id: number) {
-    if ((e.target as Element | null)?.closest('a, button')) return;
+    if ((e.target as Element | null)?.closest('a, button, label, input')) return;
     if (window.getSelection()?.toString()) return; // metin seçiliyorsa gezinme
     navigate(`/incidents/${id}`);
   }
@@ -35,9 +51,10 @@
 {#if incidents.length === 0}
   <EmptyState icon="check-circle" text={emptyText ?? t('incidents.table.empty')} />
 {:else}
-  <table class="table responsive" class:with-mon={showMonitor}>
+  <table class="table responsive" class:with-mon={showMonitor} class:sel-on={selectable}>
     <thead>
       <tr>
+        {#if selectable}<th class="sel-h"><span class="sr">{t('incidents.merge.selectRow')}</span></th>{/if}
         {#if showMonitor}<th>{mixed ? t('incidents.table.source') : t('incidents.table.monitor')}</th>{/if}
         <th>{t('incidents.table.started')}</th>
         <th>{t('incidents.table.duration')}</th>
@@ -47,7 +64,7 @@
       </tr>
     </thead>
     <tbody>
-      {#each incidents as inc (inc.id)}
+      {#each shown as inc (inc.id)}
         {@const ongoing = inc.resolved_at === 0}
         {@const degraded = inc.kind === 'degraded'}
         {@const partial = inc.kind === 'partial' || degraded}
@@ -56,7 +73,14 @@
         {@const manual = inc.kind === 'manual'}
         <!-- Klavyeyle erişim satır sonundaki bağlantıyla; satır tıklaması fare/dokunma kolaylığı. -->
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-        <tr class="inc-row" class:partial onclick={(e) => open(e, inc.id)}>
+        <tr class="inc-row" class:partial class:child={selectable && !!inc.parent_id} onclick={(e) => open(e, inc.id)}>
+          {#if selectable}
+            <td class="sel">
+              <label class="check" aria-label={t('incidents.merge.selectRow')}>
+                <input type="checkbox" checked={selected.includes(inc.id)} onchange={() => ontoggle?.(inc.id)} />
+              </label>
+            </td>
+          {/if}
           {#if showMonitor}
             <td data-label={t('incidents.table.monitor')} class="mon">
               {#if manual}
@@ -88,6 +112,8 @@
             {:else if server && serverBadge}
               <span class="badge accent kind">{t('incidents.kind.server')}</span>
             {/if}
+            {#if inc.parent_id}<span class="badge kind" title={t('incidents.merge.parentOf', { id: inc.parent_id })}><Icon name="link" size={12} /> {t('incidents.merge.childBadge')}</span>{/if}
+            {#if childCount.get(inc.id)}<span class="badge accent kind"><Icon name="link" size={12} /> {t('incidents.merge.childrenBadge', { n: childCount.get(inc.id) ?? 0 })}</span>{/if}
             {#if !manual}{inc.cause || '—'}{/if}
             {#if !manual && inc.state}<span class="badge {inc.state === 'resolved' ? 'up' : 'pending'} kind upd">{tOr(`incidents.state.${inc.state}`, inc.state)}</span>{/if}
           </td>
@@ -148,6 +174,18 @@
       background: var(--card-hover);
     }
   }
+  .sel-h,
+  .sel {
+    width: 1%;
+  }
+  .sel .check {
+    display: inline-flex;
+    padding: 4px;
+    margin: -4px 0;
+  }
+  .child td {
+    background: var(--card-hover);
+  }
   .go-h,
   .go {
     width: 1%;
@@ -185,6 +223,22 @@
       column-gap: 6px;
       row-gap: 4px;
       align-items: center;
+    }
+    .sel {
+      grid-area: sel;
+      align-self: start;
+    }
+    .table.responsive.sel-on tr {
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'sel cause cause st'
+        'sel start dur dur';
+    }
+    .table.responsive.with-mon.sel-on tr {
+      grid-template-areas:
+        'sel mon mon st'
+        'sel cause cause cause'
+        'sel start dur dur';
     }
     .table.responsive.with-mon tr {
       grid-template-areas:
