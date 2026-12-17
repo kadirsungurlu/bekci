@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/miekg/dns"
@@ -31,7 +32,14 @@ type DNSConfig struct {
 	// ChangeAlert: yanıt kümesi (sıralı değerler) önceki kontrolden farklıysa
 	// bir kez content_change bildirimi; durum etkilenmez (ÜRÜN-42).
 	ChangeAlert bool `json:"change_alert,omitempty"`
+	// Resolvers: yayılım denetimi (ÜRÜN-99). Listedeki çözümleyicilerin
+	// hepsine de sorulur; biri yanıt vermez ya da yanıtı ana sunucununkinden
+	// farklıysa (Expected doluysa: beklenen değeri içermiyorsa) down.
+	Resolvers []string `json:"resolvers,omitempty"`
 }
+
+// dnsMaxResolvers yayılım denetiminde en çok çözümleyici sayısı.
+const dnsMaxResolvers = 10
 
 // dnsNSPort yetkili ad sunucularının portu (testte değişir).
 var dnsNSPort = 53
@@ -76,6 +84,11 @@ func (dnsChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 		return nil, invalid("Desteklenmeyen kayıt tipi: %s", c.RecordType)
 	}
 	c.Expected = strings.TrimSpace(c.Expected)
+	rs, err := dnsNormResolvers(c.Resolvers)
+	if err != nil {
+		return nil, err
+	}
+	c.Resolvers = rs
 	return encode(c), nil
 }
 
@@ -164,6 +177,12 @@ func (dnsChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 	}
 	if c.AllNS {
 		if msg := dnsCompareNS(ctx, c, qtype, addr, timeout); msg != "" {
+			dg.failClass(PhaseResponse, ClassMismatch)
+			return down(msg)
+		}
+	}
+	if len(c.Resolvers) > 0 {
+		if msg := dnsCompareResolvers(ctx, c, qtype, values, timeout); msg != "" {
 			dg.failClass(PhaseResponse, ClassMismatch)
 			return down(msg)
 		}
@@ -317,6 +336,108 @@ func dnsCompareNS(ctx context.Context, c DNSConfig, qtype uint16, resolver strin
 		}
 	}
 	return ""
+}
+
+// dnsNormResolvers yayılım listesini temizler: boşluk, yineleme atılır;
+// her öğe IP, ad ya da host:port olabilir.
+func dnsNormResolvers(in []string) ([]string, error) {
+	var out []string
+	seen := map[string]bool{}
+	for _, r := range in {
+		r = strings.TrimSpace(r)
+		if r == "" || seen[strings.ToLower(r)] {
+			continue
+		}
+		h, p := dnsResolverAddr(r)
+		if h == "" || strings.ContainsAny(h, " /") {
+			return nil, invalid("Geçersiz çözümleyici: %s", r)
+		}
+		if n, err := strconv.Atoi(p); err != nil || n < 1 || n > 65535 {
+			return nil, invalid("Geçersiz çözümleyici: %s", r)
+		}
+		seen[strings.ToLower(r)] = true
+		out = append(out, r)
+	}
+	if len(out) > dnsMaxResolvers {
+		return nil, invalid("En çok %d çözümleyici eklenebilir", dnsMaxResolvers)
+	}
+	return out, nil
+}
+
+// dnsResolverAddr "1.1.1.1", "dns.example" ya da "host:port" (IPv6 için
+// "[::1]:53") biçimini host ve porta ayırır.
+func dnsResolverAddr(r string) (string, string) {
+	if h, p, err := net.SplitHostPort(r); err == nil {
+		return h, p
+	}
+	return strings.Trim(r, "[]"), "53"
+}
+
+// dnsSetOf yanıt değerlerinin sıra ve harf bağımsız gösterimi.
+func dnsSetOf(values []string) string {
+	vs := make([]string, len(values))
+	for i, v := range values {
+		vs[i] = strings.ToLower(v)
+	}
+	sort.Strings(vs)
+	return strings.Join(vs, ", ")
+}
+
+// dnsCompareResolvers yayılım denetimi (ÜRÜN-99): çözümleyicilere paralel
+// sorar; sorun yoksa "" döner. Expected doluysa her yanıtın beklenen değeri
+// içermesi, değilse ana sunucunun yanıt kümesiyle aynı olması aranır.
+func dnsCompareResolvers(ctx context.Context, c DNSConfig, qtype uint16, mainValues []string, timeout time.Duration) string {
+	type ans struct {
+		vals []string
+		err  string
+	}
+	out := make([]ans, len(c.Resolvers))
+	var wg sync.WaitGroup
+	for i, r := range c.Resolvers {
+		wg.Add(1)
+		go func(i int, r string) {
+			defer wg.Done()
+			h, p := dnsResolverAddr(r)
+			m := new(dns.Msg)
+			m.SetQuestion(dns.Fqdn(c.Host), qtype)
+			m.RecursionDesired = true
+			in, err := dnsExchange(ctx, m, net.JoinHostPort(h, p), timeout)
+			switch {
+			case err != nil:
+				out[i].err = describeErr(ctx, err)
+			case in.Rcode != dns.RcodeSuccess:
+				out[i].err = dns.RcodeToString[in.Rcode]
+			default:
+				out[i].vals = answerValues(in, qtype)
+			}
+		}(i, r)
+	}
+	wg.Wait()
+	for i, a := range out {
+		if a.err != "" {
+			return fmt.Sprintf("Çözümleyici %s: %s", c.Resolvers[i], a.err)
+		}
+	}
+	mainSet := dnsSetOf(mainValues)
+	var bad []string
+	for i, a := range out {
+		set := dnsSetOf(a.vals)
+		ok := set == mainSet
+		if c.Expected != "" {
+			ok = strings.Contains(set, strings.ToLower(c.Expected))
+		}
+		if !ok {
+			if set == "" {
+				set = "-"
+			}
+			bad = append(bad, c.Resolvers[i]+" = "+set)
+		}
+	}
+	if len(bad) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("Yayılım tamamlanmadı (%d/%d çözümleyici farklı): %s", len(bad), len(c.Resolvers),
+		truncate(c.Server+" = "+mainSet+" | "+strings.Join(bad, " | "), 400))
 }
 
 func rrValue(rr dns.RR) string {

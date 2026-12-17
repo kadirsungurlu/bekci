@@ -147,3 +147,57 @@ func TestDNSChangeAlert(t *testing.T) {
 		t.Fatalf("değer değişince özet değişmeli: %+v", c.Content)
 	}
 }
+
+// ÜRÜN-99: yayılım denetimi ek çözümleyicilerin yanıtını ana sunucuyla karşılaştırır.
+func TestDNSResolvers(t *testing.T) {
+	ans := func(val *string) dns.HandlerFunc {
+		return func(w dns.ResponseWriter, r *dns.Msg) {
+			dnsAnswer(w, r, false, "www.example.test. 60 IN A "+*val)
+		}
+	}
+	mainVal, r1, r2 := "1.2.3.4", "1.2.3.4", "1.2.3.4"
+	main := dnsTestServer(t, "127.0.0.1:0", ans(&mainVal))
+	a1 := dnsTestServer(t, "127.0.0.1:0", ans(&r1))
+	a2 := dnsTestServer(t, "127.0.0.1:0", ans(&r2))
+	host, port, _ := net.SplitHostPort(main)
+	run := func(expected string, rs ...string) Result {
+		c := DNSConfig{Host: "www.example.test", Server: host, RecordType: "A", Expected: expected, Resolvers: rs}
+		c.Port, _ = strconv.Atoi(port)
+		raw, _ := json.Marshal(c)
+		norm, err := dnsChecker{}.Normalize(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		return dnsChecker{}.Check(ctx, norm)
+	}
+	if r := run("", a1, a2); !r.Up {
+		t.Fatalf("aynı yanıt, up beklenirdi: %s", r.Message)
+	}
+	r2 = "5.6.7.8"
+	r := run("", a1, a2)
+	if r.Up || !strings.Contains(r.Message, "1/2") || !strings.Contains(r.Message, a2+" = 5.6.7.8") {
+		t.Fatalf("farklı yanıt, down beklenirdi: %+v", r)
+	}
+	// Beklenen değer doluysa küme eşitliği değil içerik aranır.
+	mainVal = "1.2.3.4"
+	if r := run("1.2.3", a1); !r.Up {
+		t.Fatalf("beklenen var, up beklenirdi: %s", r.Message)
+	}
+	if r := run("1.2.3", a1, a2); r.Up {
+		t.Fatalf("a2 beklenen değeri içermiyor, down beklenirdi")
+	}
+	// Normalize: yineleme atılır, sınır ve geçersiz biçim.
+	raw, _ := json.Marshal(DNSConfig{Host: "x.test", Resolvers: []string{" 1.1.1.1 ", "1.1.1.1", "", "[::1]:5353"}})
+	norm, err := dnsChecker{}.Normalize(raw)
+	if err != nil || DNSConfigOf(norm).Resolvers[1] != "[::1]:5353" || len(DNSConfigOf(norm).Resolvers) != 2 {
+		t.Fatalf("normalize: %v %s", err, norm)
+	}
+	for _, bad := range [][]string{{"1.1.1.1:0"}, {"a b"}, {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"}} {
+		raw, _ := json.Marshal(DNSConfig{Host: "x.test", Resolvers: bad})
+		if _, err := (dnsChecker{}).Normalize(raw); err == nil {
+			t.Fatalf("geçersiz kabul edildi: %v", bad)
+		}
+	}
+}
