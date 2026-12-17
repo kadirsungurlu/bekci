@@ -19,6 +19,7 @@ export type MonitorType =
   | "smtp"
   | "rbl"
   | "snds"
+  | "statuspage"
   | "ct"
   | "ntp"
   | "udp"

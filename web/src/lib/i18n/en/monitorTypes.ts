@@ -28,6 +28,11 @@ export default {
       desc: 'Tells you when a new TLS certificate is issued for your domain',
       about: 'Reads the public certificate transparency (CT) logs through crt.sh. When a new certificate is issued for your domain (and optionally its subdomains) one notification is sent; if allowed issuers are listed, a valid certificate from any other issuer marks the monitor down. Only the domain name leaves the panel; if crt.sh is unreachable the check is skipped. The interval is at least 1 hour.',
     },
+    statuspage: {
+      label: 'External status page',
+      desc: 'Watches the status page of a service you depend on (GitHub, Cloudflare, etc.)',
+      about: 'Reads /api/v2/summary.json of a Statuspage-compatible status page (Atlassian Statuspage and Bekci status pages). If the overall indicator or the selected component reaches the threshold it is considered down; lesser issues appear in the message. The interval is at least 5 minutes.',
+    },
     snds: {
       label: 'Microsoft SNDS',
       desc: 'Watches Outlook.com blocks and sending IP reputation',
@@ -212,6 +217,17 @@ export default {
       changeHelp: 'The first check only records a baseline; afterwards one notification is sent when the newest certificate changes. Status is not affected.',
       issuers: 'Allowed issuers',
       issuersHelp: 'One name per line (Let\'s Encrypt, DigiCert). Matching part of the issuer name is enough. Empty means issuers are not checked.',
+    },
+    statuspage: {
+      url: 'Status page address',
+      urlHelp: 'The page root (https://www.githubstatus.com) or the full summary.json address. For a root, /api/v2/summary.json is appended.',
+      component: 'Component',
+      componentHelp: 'If empty, the overall page indicator. If set, only this component (name as on the page, case-insensitive).',
+      downOn: 'Down from level',
+      downOnHelp: 'This level and above opens an outage. For components: degraded performance = minor, partial outage = major, major outage = critical; maintenance counts as up.',
+      minor: 'Minor issue and above',
+      major: 'Major issue and above',
+      critical: 'Critical only',
     },
     snds: {
       key: 'Access key',

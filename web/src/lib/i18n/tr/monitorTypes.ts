@@ -27,6 +27,11 @@ export default {
       desc: 'Alan adınıza yeni bir TLS sertifikası verilince haber verir',
       about: 'Herkese açık sertifika şeffaflığı (CT) günlüklerini crt.sh üzerinden okur. Alan adınıza (isterseniz alt alan adlarına) yeni bir sertifika verildiğinde bir kez bildirim gönderir; izin verilen sağlayıcılar yazılırsa başka bir sağlayıcının geçerli sertifikası varken çalışmıyor sayılır. Dışarıya yalnız alan adı gönderilir; crt.sh ulaşılamazsa denetim atlanır. Aralık en az 1 saattir.',
     },
+    statuspage: {
+      label: 'Dış durum sayfası',
+      desc: 'Bağlı olduğunuz hizmetin (GitHub, Cloudflare vb.) durum sayfasını izler',
+      about: 'Statuspage uyumlu durum sayfasının /api/v2/summary.json yanıtını okur (Atlassian Statuspage ve Bekci durum sayfaları). Genel gösterge ya da seçilen bileşen eşiğe ulaşırsa çalışmıyor sayılır; altındaki sorunlar iletide görünür. Aralık en az 5 dakikadır.',
+    },
     snds: {
       label: 'Microsoft SNDS',
       desc: 'Outlook.com engelini ve gönderen IP itibarını izler',
@@ -215,6 +220,17 @@ export default {
       changeHelp: 'İlk kontrol yalnız tabanı kaydeder; sonra en yeni sertifika değişince bir kez bildirim gider, durum etkilenmez.',
       issuers: 'İzin verilen sağlayıcılar',
       issuersHelp: 'Satır başına bir ad (Let\'s Encrypt, DigiCert). Sağlayıcı adında geçmesi yeter. Boşsa sağlayıcıya bakılmaz.',
+    },
+    statuspage: {
+      url: 'Durum sayfası adresi',
+      urlHelp: 'Sayfanın kökü (https://www.githubstatus.com) ya da tam summary.json adresi. Kökse /api/v2/summary.json eklenir.',
+      component: 'Bileşen',
+      componentHelp: 'Boşsa sayfanın genel göstergesi. Doluysa yalnız bu bileşenin durumu (adı sayfadaki gibi, büyük/küçük harf fark etmez).',
+      downOn: 'Çalışmıyor sayılacağı düzey',
+      downOnHelp: 'Bu düzey ve üstü kesinti açar. Bileşende: performans düşüşü = küçük, kısmi kesinti = büyük, tam kesinti = kritik; bakım çalışıyor sayılır.',
+      minor: 'Küçük sorun ve üstü',
+      major: 'Büyük sorun ve üstü',
+      critical: 'Yalnız kritik',
     },
     snds: {
       key: 'Erişim anahtarı',

@@ -60,7 +60,7 @@ The **Monitor type** picker offers 33 types in four groups:
 
 | Group | Types | What for |
 |---|---|---|
-| Web | HTTP(S), HTTP (multi-step), Certificate transparency | Websites and APIs; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
+| Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
@@ -184,6 +184,10 @@ Tells you when a new TLS certificate is issued for your domain. Every certificat
 - **Allowed issuers**: one name per line (`Let's Encrypt`, `DigiCert`); matching part of the issuer name is enough. When set, the monitor is down while a valid certificate from any other issuer exists, and the message lists those certificates.
 
 crt.sh is free and needs no key but is often slow; when it cannot be reached the monitor stays up, the message says "check skipped" and no comparison is made. Bekci only sends the domain name out. The check interval is at least 1 hour; a certificate written to the CT logs usually appears on crt.sh within minutes to a few hours.
+
+#### External status page {#external-status-page}
+
+Watches the status page of a service you depend on (GitHub, Cloudflare, your payment provider), so you can tell at a glance whether an outage is on your side or theirs. The Atlassian Statuspage format `/api/v2/summary.json` is read; Bekci status pages serve this format too. Enter the page root (`https://www.githubstatus.com`) or the full `summary.json` address in **Status page address**. If **Component** is empty, the overall page indicator (none, minor, major, critical) is used; if set, only that component's status (name as on the page, case-insensitive). For a component, degraded performance counts as minor, partial outage as major, major outage as critical; maintenance counts as up. **Down from level** (default major) and above opens an outage; lesser issues and the names of open incidents on the page appear in the message. If the component is not found or the response is not in Statuspage format, the monitor is down. At most 1 MiB of the response is read and the check interval is at least 5 minutes.
 
 #### Microsoft SNDS {#snds}
 

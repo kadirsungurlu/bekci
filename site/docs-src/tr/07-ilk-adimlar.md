@@ -57,7 +57,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 
 | Grup | Tipler | Ne için |
 |---|---|---|
-| Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı | Web siteleri ve API'ler; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
+| Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
@@ -181,6 +181,10 @@ Alan adınıza yeni bir TLS sertifikası verildiğinde haber verir. Her sertifik
 - **İzin verilen sağlayıcılar**: satır başına bir ad (`Let's Encrypt`, `DigiCert`); sağlayıcı adında geçmesi yeter. Doluysa listede olmayan bir sağlayıcının geçerli sertifikası bulunduğu sürece monitör çalışmıyor olur ve ileti o sertifikaları sayar.
 
 crt.sh ücretsiz ve anahtarsızdır ama sık sık yavaşlar; ulaşılamadığında monitör çalışıyor kalır, iletide "denetim atlandı" notu görünür ve karşılaştırma yapılmaz. Bekci dışarıya yalnız alan adını gönderir. Kontrol aralığı en az 1 saattir; CT günlüklerine yazılan sertifika crt.sh'de genelde birkaç dakika ile birkaç saat içinde görünür.
+
+#### Dış durum sayfası {#dis-durum-sayfasi}
+
+Bağlı olduğunuz bir hizmetin (GitHub, Cloudflare, ödeme sağlayıcınız) kendi durum sayfasını izler; kesinti sizin tarafınızda mı onlarda mı, ilk bakışta görünür. Atlassian Statuspage biçimindeki `/api/v2/summary.json` okunur; Bekci durum sayfaları da bu biçimi verir. **Durum sayfası adresi** alanına sayfanın kökünü (`https://www.githubstatus.com`) ya da tam `summary.json` adresini yazın. **Bileşen** boşsa sayfanın genel göstergesine (none, minor, major, critical) bakılır; doluysa yalnız o bileşenin durumuna (adı sayfadaki gibi, büyük/küçük harf fark etmez). Bileşende performans düşüşü küçük, kısmi kesinti büyük, tam kesinti kritik sayılır; bakım çalışıyor sayılır. **Çalışmıyor sayılacağı düzey** (varsayılan büyük sorun) ve üstü kesinti açar; altındaki sorunlar ve sayfadaki açık olayların adları iletide görünür. Bileşen bulunamazsa ya da yanıt Statuspage biçiminde değilse monitör çalışmıyor olur. Yanıt en çok 1 MiB okunur, kontrol aralığı en az 5 dakikadır.
 
 #### Microsoft SNDS {#snds}
 

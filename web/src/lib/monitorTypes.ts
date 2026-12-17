@@ -668,6 +668,65 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "statuspage",
+    get label() {
+      return t("monitorTypes.types.statuspage.label");
+    },
+    badge: "STATUS",
+    get desc() {
+      return t("monitorTypes.types.statuspage.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.statuspage.about");
+    },
+    icon: "globe",
+    category: "web",
+    keywords:
+      "statuspage durum sayfası status page saas github cloudflare atlassian bağımlılık dependency vendor",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.statuspage.url");
+        },
+        kind: "url",
+        wide: true,
+        placeholder: "https://www.githubstatus.com",
+        get help() {
+          return t("monitorTypes.f.statuspage.urlHelp");
+        },
+      },
+      {
+        key: "component",
+        get label() {
+          return t("monitorTypes.f.statuspage.component");
+        },
+        kind: "text",
+        optional: true,
+        placeholder: "API Requests",
+        get help() {
+          return t("monitorTypes.f.statuspage.componentHelp");
+        },
+      },
+      {
+        key: "down_on",
+        get label() {
+          return t("monitorTypes.f.statuspage.downOn");
+        },
+        kind: "select",
+        def: "major",
+        options: [
+          opt("minor", "monitorTypes.f.statuspage.minor"),
+          opt("major", "monitorTypes.f.statuspage.major"),
+          opt("critical", "monitorTypes.f.statuspage.critical"),
+        ],
+        get help() {
+          return t("monitorTypes.f.statuspage.downOnHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "snds",
     get label() {
       return t("monitorTypes.types.snds.label");
