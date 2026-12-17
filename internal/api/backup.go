@@ -160,7 +160,7 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 	for _, m := range monitors {
 		bm := backup.Monitor{
 			ID: m.ID, Name: m.Name, Type: m.Type, Description: m.Description, RunbookURL: m.RunbookURL, Active: m.Active,
-			Interval: m.Interval, RetryInterval: m.RetryInterval, MaxRetries: m.MaxRetries, Timeout: m.Timeout,
+			Interval: m.Interval, RetryInterval: m.RetryInterval, MaxRetries: m.MaxRetries, RecoveryRetries: m.RecoveryRetries, Timeout: m.Timeout,
 			ResendEvery: m.ResendEvery, UpsideDown: m.UpsideDown, Config: m.Config, PushToken: m.PushToken,
 			SlowMs: m.SlowMs, SlowChecks: m.SlowChecks, SlowFactor: m.SlowFactor, SlowMinMs: m.SlowMinMs,
 			Notifications: []string{}, Tags: []backup.MonitorTag{}, Server: serverName[m.ServerID],
@@ -626,6 +626,10 @@ func (s *Server) planImport(ctx context.Context, conv *backup.Result, replace bo
 			RetryInterval: bm.RetryInterval, MaxRetries: bm.MaxRetries, Timeout: bm.Timeout,
 			ResendEvery: bm.ResendEvery, UpsideDown: bm.UpsideDown, Config: bm.Config,
 			SlowMs: bm.SlowMs, SlowChecks: bm.SlowChecks, SlowFactor: bm.SlowFactor, SlowMinMs: bm.SlowMinMs, DomainExpiry: bm.DomainExpiry,
+		}
+		if bm.RecoveryRetries > 0 {
+			rr := min(bm.RecoveryRetries, store.MaxRecoveryRetries)
+			in.RecoveryRetries = &rr
 		}
 		if in.Type != check.TypePush && in.Type != check.TypeGroup && in.Timeout > 0 {
 			// Eski sürümler zaman aşımının aralığı aşmasına izin veriyordu;

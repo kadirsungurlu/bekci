@@ -29,6 +29,7 @@ type runner struct {
 	incCh   chan incomingReq // gelen uyarı isteği (incoming.go)
 
 	retries   int // art arda başarısız deneme (PENDING'de)
+	recovers  int // DOWN'dayken art arda başarılı kontrol (düzelme onayı, ÜRÜN-113)
 	confirmed int // son onaylanmış durum: StatusUp, StatusDown veya unknown
 	downBeats int // DOWN'dayken art arda kontrol sayısı (hatırlatma için)
 
@@ -394,7 +395,8 @@ func (r *runner) process(res check.Result) {
 
 	status := store.StatusDown
 	retried := false // olay açılmadan önceki bir tekrar deneme hakkı kullanıldı
-	prevRetries := r.retries
+	prevRetries, prevRecovers := r.retries, r.recovers
+	recovering := false // düzelme onayı bekleniyor: başarılı ama henüz UP sayılmadı
 	switch {
 	case inMaint:
 		status = store.StatusMaintenance
@@ -402,6 +404,18 @@ func (r *runner) process(res check.Result) {
 			res.Message = "Bakımda (" + res.Message + ")"
 		} else {
 			res.Message = "Bakımda"
+		}
+	case res.Up && r.confirmed == store.StatusDown && r.recovers < r.m.RecoveryRetries:
+		// Düzelme onayı: çalışmıyor durumundaki izleyici N ek ardışık
+		// başarılı kontrol gelene kadar "tekrar deneniyor" kalır; olay açık
+		// kalır, bildirim gitmez. Arada başarısız olursa sayaç sıfırlanır.
+		status = store.StatusPending
+		r.recovers++
+		recovering = true
+		if res.Message != "" {
+			res.Message = fmt.Sprintf("Düzelme onaylanıyor (%d/%d): %s", r.recovers, r.m.RecoveryRetries+1, res.Message)
+		} else {
+			res.Message = fmt.Sprintf("Düzelme onaylanıyor (%d/%d)", r.recovers, r.m.RecoveryRetries+1)
 		}
 	case res.Up:
 		status = store.StatusUp
@@ -414,6 +428,9 @@ func (r *runner) process(res check.Result) {
 	}
 	if status != store.StatusPending {
 		r.retries = 0
+	}
+	if !recovering && !res.Pending {
+		r.recovers = 0 // belirsiz sonuç sayacı ne ilerletir ne sıfırlar
 	}
 
 	var lastChange int64
@@ -436,7 +453,7 @@ func (r *runner) process(res check.Result) {
 		// değişmez (deneme sayacı dahil: kaydedilmeyen deneme hak düşürmez),
 		// bir sonraki kontrol aynı geçişi tekrar dener.
 		r.e.log.Error("kontrol sonucu kaydedilemedi", "monitor", r.m.Name, "hata", err)
-		r.confirmed, r.retries = prevConfirmed, prevRetries
+		r.confirmed, r.retries, r.recovers = prevConfirmed, prevRetries, prevRecovers
 		return
 	}
 	r.m.Status, r.m.LastCheckAt, r.m.LastMessage = status, now.Unix(), res.Message

@@ -427,12 +427,14 @@ func (s *Server) incidentNote(r *http.Request, monitorID int64, kind string, clo
 
 // monitorInput monitör ekleme/düzenleme gövdesi.
 type monitorInput struct {
-	Name            string          `json:"name"`
-	Type            string          `json:"type"`
-	Description     string          `json:"description"`
-	Interval        int             `json:"interval"`
-	RetryInterval   int             `json:"retry_interval"`
-	MaxRetries      int             `json:"max_retries"`
+	Name          string `json:"name"`
+	Type          string `json:"type"`
+	Description   string `json:"description"`
+	Interval      int    `json:"interval"`
+	RetryInterval int    `json:"retry_interval"`
+	MaxRetries    int    `json:"max_retries"`
+	// RecoveryRetries düzelme onayı (ÜRÜN-113, 0-10); alan yoksa güncellemede değişmez.
+	RecoveryRetries *int            `json:"recovery_retries"`
 	Timeout         int             `json:"timeout"`
 	ResendEvery     int             `json:"resend_every"`
 	UpsideDown      bool            `json:"upside_down"`
@@ -485,6 +487,10 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 	if utf8.RuneCountInString(in.Description) > 500 {
 		return store.Monitor{}, errors.New("Açıklama en fazla 500 karakter olabilir")
 	}
+	var recovery int
+	if in.RecoveryRetries != nil && in.Type != check.TypeManual {
+		recovery = *in.RecoveryRetries
+	}
 	var runbook string
 	if in.RunbookURL != nil {
 		runbook = strings.TrimSpace(*in.RunbookURL)
@@ -524,6 +530,7 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 	if in.Type == check.TypeManual {
 		// Elle izleyicide tekrar deneme ve ters mod anlamsız: verilen durum hemen geçerli.
 		in.MaxRetries, in.UpsideDown = 0, false
+		in.RecoveryRetries = nil
 	}
 	if in.Timeout == 0 {
 		// Varsayılan: 30 sn ama aralığın yarısını geçmez (kontrol bir
@@ -540,6 +547,8 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		return store.Monitor{}, fmt.Errorf("Tekrar deneme aralığı %d saniye ile 24 saat arasında olmalı", store.MinIntervalSec)
 	case !between(in.MaxRetries, 0, 20):
 		return store.Monitor{}, errors.New("Tekrar deneme sayısı 0-20 olmalı")
+	case in.RecoveryRetries != nil && !between(*in.RecoveryRetries, 0, store.MaxRecoveryRetries):
+		return store.Monitor{}, fmt.Errorf("Düzelme onayı 0-%d olmalı", store.MaxRecoveryRetries)
 	case !between(in.Timeout, 1, 300):
 		return store.Monitor{}, errors.New("Zaman aşımı 1-300 saniye olmalı")
 	case in.Type == "rbl" && (in.Interval < check.RBLMinInterval || in.RetryInterval < check.RBLMinInterval):
@@ -583,8 +592,9 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		Interval: in.Interval, RetryInterval: in.RetryInterval, MaxRetries: in.MaxRetries,
 		Timeout: in.Timeout, ResendEvery: in.ResendEvery, UpsideDown: in.UpsideDown, Config: cfg,
 		SlowMs: in.SlowMs, SlowChecks: in.SlowChecks, SlowFactor: in.SlowFactor, SlowMinMs: in.SlowMinMs,
-		DomainExpiry: in.DomainExpiry == nil || *in.DomainExpiry,
-		RunbookURL:   runbook,
+		DomainExpiry:    in.DomainExpiry == nil || *in.DomainExpiry,
+		RunbookURL:      runbook,
+		RecoveryRetries: recovery,
 	}, nil
 }
 
@@ -730,6 +740,9 @@ func (s *Server) updateMonitor(w http.ResponseWriter, r *http.Request) {
 	if in.RunbookURL == nil {
 		m.RunbookURL = old.RunbookURL
 	}
+	if in.RecoveryRetries == nil && in.Type != check.TypeManual {
+		m.RecoveryRetries = old.RecoveryRetries
+	}
 	m.DependsOn = old.DependsOn
 	if in.DependsOn != nil {
 		m.DependsOn = *in.DependsOn
@@ -782,6 +795,7 @@ func monitorChanges(old, m store.Monitor, oldIDs, newIDs []int64) string {
 	add(old.Interval != m.Interval, "kontrol aralığı")
 	add(old.RetryInterval != m.RetryInterval, "tekrar deneme aralığı")
 	add(old.MaxRetries != m.MaxRetries, "tekrar deneme sayısı")
+	add(old.RecoveryRetries != m.RecoveryRetries, "düzelme onayı")
 	add(old.Timeout != m.Timeout, "zaman aşımı")
 	add(old.ResendEvery != m.ResendEvery, "hatırlatma sıklığı")
 	add(old.UpsideDown != m.UpsideDown, "ters mod")

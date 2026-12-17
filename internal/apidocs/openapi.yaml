@@ -255,6 +255,7 @@ components:
         interval: { type: integer, description: Kontrol aralığı (sn) }
         retry_interval: { type: integer }
         max_retries: { type: integer }
+        recovery_retries: { type: integer, minimum: 0, maximum: 10, description: "Düzelme onayı (ÜRÜN-113): çalışmıyor durumundan çıkmak için ek ardışık başarılı kontrol; 0 = ilk başarıda. Arada başarısız olursa sayaç sıfırlanır. Alan yoksa güncellemede değişmez" }
         timeout: { type: integer }
         resend_every: { type: integer, description: "Hatırlatma: her N başarısız kontrolde (0 kapalı)" }
         upside_down: { type: boolean }
@@ -305,6 +306,7 @@ components:
         interval: { type: integer, minimum: 5, maximum: 86400 }
         retry_interval: { type: integer }
         max_retries: { type: integer }
+        recovery_retries: { type: integer, minimum: 0, maximum: 10, description: "Düzelme onayı (ÜRÜN-113): çalışmıyor durumundan çıkmak için ek ardışık başarılı kontrol; 0 = ilk başarıda. Arada başarısız olursa sayaç sıfırlanır. Alan yoksa güncellemede değişmez" }
         timeout: { type: integer, description: Kontrol aralığından kısa olmalı }
         resend_every: { type: integer }
         upside_down: { type: boolean }

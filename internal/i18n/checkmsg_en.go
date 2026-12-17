@@ -369,6 +369,8 @@ var checkEN = map[string]string{
 	// ---------------------------------------------------------------------
 	"Bakımda":                              "In maintenance",
 	"Bakımda (%s)":                         "In maintenance (%s)",
+	"Düzelme onaylanıyor (%d/%d): %s":      "Confirming recovery (%d/%d): %s",
+	"Düzelme onaylanıyor (%d/%d)":          "Confirming recovery (%d/%d)",
 	"Ters mod: hedef erişilebilir (%s)":    "Upside down mode: target is reachable (%s)",
 	"Ters mod: hedef erişilemiyor (%s)":    "Upside down mode: target is unreachable (%s)",
 	"Ters mod: hedef erişilemiyor":         "Upside down mode: target is unreachable",

@@ -115,27 +115,28 @@ type MonitorTag struct {
 }
 
 type Monitor struct {
-	ID            int64           `json:"id"` // dosya içi kimlik
-	Name          string          `json:"name"`
-	Type          string          `json:"type"`
-	Description   string          `json:"description"`
-	RunbookURL    string          `json:"runbook_url,omitempty"` // ÜRÜN-58
-	Active        bool            `json:"active"`
-	Interval      int             `json:"interval"`
-	RetryInterval int             `json:"retry_interval"`
-	MaxRetries    int             `json:"max_retries"`
-	Timeout       int             `json:"timeout"`
-	ResendEvery   int             `json:"resend_every"`
-	UpsideDown    bool            `json:"upside_down"`
-	Config        json.RawMessage `json:"config"`
-	PushToken     string          `json:"push_token,omitempty"`
-	SlowMs        int             `json:"slow_ms,omitempty"`       // yavaş yanıt eşiği (ms; 0 = kapalı)
-	SlowChecks    int             `json:"slow_checks,omitempty"`   // ortalama penceresi (kontrol sayısı)
-	SlowFactor    float64         `json:"slow_factor,omitempty"`   // sapma katsayısı (taban p95 x; 0 = kapalı)
-	SlowMinMs     int             `json:"slow_min_ms,omitempty"`   // sapma için en az süre (ms)
-	DomainExpiry  *bool           `json:"domain_expiry,omitempty"` // alan adı bitiş uyarısı (yoksa açık)
-	Notifications []string        `json:"notifications"`           // bildirim kanalı adları
-	Tags          []MonitorTag    `json:"tags"`
+	ID              int64           `json:"id"` // dosya içi kimlik
+	Name            string          `json:"name"`
+	Type            string          `json:"type"`
+	Description     string          `json:"description"`
+	RunbookURL      string          `json:"runbook_url,omitempty"` // ÜRÜN-58
+	Active          bool            `json:"active"`
+	Interval        int             `json:"interval"`
+	RetryInterval   int             `json:"retry_interval"`
+	MaxRetries      int             `json:"max_retries"`
+	RecoveryRetries int             `json:"recovery_retries,omitempty"` // ÜRÜN-113
+	Timeout         int             `json:"timeout"`
+	ResendEvery     int             `json:"resend_every"`
+	UpsideDown      bool            `json:"upside_down"`
+	Config          json.RawMessage `json:"config"`
+	PushToken       string          `json:"push_token,omitempty"`
+	SlowMs          int             `json:"slow_ms,omitempty"`       // yavaş yanıt eşiği (ms; 0 = kapalı)
+	SlowChecks      int             `json:"slow_checks,omitempty"`   // ortalama penceresi (kontrol sayısı)
+	SlowFactor      float64         `json:"slow_factor,omitempty"`   // sapma katsayısı (taban p95 x; 0 = kapalı)
+	SlowMinMs       int             `json:"slow_min_ms,omitempty"`   // sapma için en az süre (ms)
+	DomainExpiry    *bool           `json:"domain_expiry,omitempty"` // alan adı bitiş uyarısı (yoksa açık)
+	Notifications   []string        `json:"notifications"`           // bildirim kanalı adları
+	Tags            []MonitorTag    `json:"tags"`
 	// Locations çok konumlu kontrol ayarı; kontrol noktaları adlarıyla (geri
 	// yüklemede aynı adlı kontrol noktası aranır). Yoksa yalnızca ana sunucu.
 	Locations *MonitorLocations `json:"locations,omitempty"`

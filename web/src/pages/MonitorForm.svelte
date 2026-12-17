@@ -144,6 +144,7 @@
   // üretmesin) ve aralığın yarısını geçmeyen zaman aşımı (kullanıcı elle
   // değiştirmediği sürece aralıkla birlikte güncellenir).
   let maxRetries = $state<number | null>(1);
+  let recoveryRetries = $state<number | null>(0);
   let timeout = $state<number | null>(30);
   let timeoutAuto = $state(true);
   let resendEvery = $state<number | null>(0);
@@ -351,6 +352,7 @@
     }
     retryInterval = m.retry_interval === m.interval ? null : m.retry_interval;
     maxRetries = m.max_retries;
+    recoveryRetries = m.recovery_retries ?? 0;
     timeout = m.timeout;
     timeoutAuto = false;
     resendEvery = m.resend_every;
@@ -652,6 +654,10 @@
           : null,
       () => (!inRange(maxRetries, 0, 20) ? { msg: t('monitors.form.v.retriesRange'), advanced: true, field: 'mr' } : null),
       () =>
+        type !== 'manual' && !inRange(recoveryRetries, 0, 10)
+          ? { msg: t('monitors.form.v.recoveryRange'), advanced: true, field: 'rr' }
+          : null,
+      () =>
         hasTimeout(type) && !inRange(timeout, 1, 300)
           ? { msg: t('monitors.form.v.timeoutRange'), advanced: true, field: 'to' }
           : timeoutTooLong
@@ -890,6 +896,7 @@
       interval,
       retry_interval: retryInterval ?? interval,
       max_retries: maxRetries ?? 0,
+      recovery_retries: type === 'manual' ? 0 : (recoveryRetries ?? 0),
       timeout: timeout ?? 30,
       resend_every: resendEvery ?? 0,
       upside_down: hasUpsideDown(type) ? upsideDown : false,
@@ -1008,6 +1015,7 @@
       interval,
       retryInterval,
       maxRetries,
+      recoveryRetries,
       timeout,
       resendEvery,
       upsideDown,
@@ -1780,6 +1788,11 @@
                   placeholder={t('monitors.form.retryIntervalPh', { n: interval || 60 })}
                 />
                 <span class="help">{t('monitors.form.retryIntervalHelp')}</span>
+              </div>
+              <div class="field">
+                <label for="rr">{t('monitors.form.recovery')}</label>
+                <input id="rr" class="input" type="number" min="0" max="10" bind:value={recoveryRetries} />
+                <span class="help">{t('monitors.form.recoveryHelp')}</span>
               </div>
             {/if}
             {#if hasTimeout(type)}

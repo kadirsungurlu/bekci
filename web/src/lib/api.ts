@@ -261,6 +261,8 @@ export interface MonitorView {
   interval: number;
   retry_interval: number;
   max_retries: number;
+  /** Düzelme onayı (ÜRÜN-113): DOWN'dan çıkmak için ek ardışık başarılı kontrol, 0-10. */
+  recovery_retries?: number;
   timeout: number;
   resend_every: number;
   upside_down: boolean;
@@ -637,6 +639,8 @@ export interface MonitorInput {
   interval: number;
   retry_interval: number;
   max_retries: number;
+  /** Düzelme onayı (ÜRÜN-113): DOWN'dan çıkmak için ek ardışık başarılı kontrol, 0-10. */
+  recovery_retries?: number;
   timeout: number;
   resend_every: number;
   upside_down: boolean;
