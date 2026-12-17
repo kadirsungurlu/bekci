@@ -72,9 +72,18 @@ func TestAckLinkFlow(t *testing.T) {
 	}
 
 	// Erteleme.
-	tok2, _ := srv.store.CreateAckLink(ctx, id, "Ops", now, now+3600)
+	// Erteleme Slack düğmesinden (ÜRÜN-37a): kaynak "Slack bağlantısı".
+	tok2, _ := srv.store.CreateAckLinkVia(ctx, id, "slack", "Ekip", now, now+3600)
 	if code, body := do("POST", tok2, "snooze"); code != 200 || !strings.Contains(body, "ertelendi") {
 		t.Fatalf("snooze %d %s", code, body)
+	}
+	slackAudit := false
+	entries, _ = srv.store.ListAudit(ctx, 0, 20)
+	for _, a := range entries {
+		slackAudit = slackAudit || (a.Action == "incident.snooze" && strings.Contains(a.Detail, "Slack bağlantısı: Ekip") && a.Username == "slack")
+	}
+	if !slackAudit {
+		t.Fatalf("Slack işlem kaydı yok: %+v", entries)
 	}
 	if inc, _ := srv.store.GetIncident(ctx, id); inc.SnoozedUntil <= now {
 		t.Fatalf("erteleme yok: %+v", inc)

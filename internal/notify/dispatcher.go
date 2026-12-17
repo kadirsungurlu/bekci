@@ -821,11 +821,11 @@ func quietWarning(ev Event) bool {
 // AckLinkTTL e-postadaki onay bağlantısının geçerlilik süresi (ÜRÜN-67).
 const AckLinkTTL = 24 * time.Hour
 
-// withAckLink ack_links açık e-posta kanalına giden açık olay bildirimine tek
+// withAckLink ack_links açık e-posta ya da Slack kanalına (ÜRÜN-37a) giden açık olay bildirimine tek
 // kullanımlık onay/ertele sayfası bağlantısı ekler. Genel adres (BASE_URL ya
 // da olay bağlantısının kökü) yoksa bağlantı eklenmez.
 func (d *Dispatcher) withAckLink(ctx context.Context, ch store.Notification, ev Event, now time.Time) Event {
-	if ch.Type != "email" || ev.IncidentID <= 0 || !kanal.AckLinkKinds(ev.Kind) || !kanal.EmailAckLinks(ch.Config) {
+	if (ch.Type != "email" && ch.Type != "slack") || ev.IncidentID <= 0 || !kanal.AckLinkKinds(ev.Kind) || !kanal.EmailAckLinks(ch.Config) {
 		return ev
 	}
 	base := d.baseURL
@@ -835,7 +835,7 @@ func (d *Dispatcher) withAckLink(ctx context.Context, ch store.Notification, ev 
 	if base == "" {
 		return ev
 	}
-	tok, err := d.store.CreateAckLink(ctx, ev.IncidentID, ch.Name, now.Unix(), now.Add(AckLinkTTL).Unix())
+	tok, err := d.store.CreateAckLinkVia(ctx, ev.IncidentID, ch.Type, ch.Name, now.Unix(), now.Add(AckLinkTTL).Unix())
 	if err != nil {
 		d.log.Warn("onay bağlantısı üretilemedi", "kanal", ch.Name, "olay", ev.IncidentID, "hata", err)
 		return ev

@@ -5,7 +5,7 @@ package api
 //	GET  /onay/{token}   olay özeti + Onayla / 1 sa ertele formu (işlem yapmaz)
 //	POST /onay/{token}   action=ack|snooze: belirteci tüketir, olayı onaylar/erteler
 //
-// Bağlantıyı ack_links açık e-posta kanalı taşır (notify withAckLink). Belirteç
+// Bağlantıyı ack_links açık e-posta ya da Slack (ÜRÜN-37a, url düğmesi) kanalı taşır (notify withAckLink). Belirteç
 // tek kullanımlık ve 24 saatlik; DB'de SHA-256 özeti. GET bir şey değiştirmez:
 // e-posta tarayıcıları bağlantıyı önceden açsa da olay onaylanmaz. İşlem
 // kaydına kanal adıyla "E-posta bağlantısı" kaynağı yazılır.
@@ -126,7 +126,11 @@ func (s *Server) ackLinkAct(w http.ResponseWriter, r *http.Request, token string
 		s.ackLinkRender(w, http.StatusConflict, v)
 		return
 	}
-	by := "E-posta (" + link.Channel + ")"
+	src, user := "E-posta", "e-posta"
+	if link.Via == "slack" {
+		src, user = "Slack", "slack"
+	}
+	by := src + " (" + link.Channel + ")"
 	if snooze {
 		err = s.store.SnoozeIncident(ctx, inc.ID, now.Add(ackLinkSnoozeMin*time.Minute).Unix(), by, now.Unix())
 	} else {
@@ -142,11 +146,11 @@ func (s *Server) ackLinkAct(w http.ResponseWriter, r *http.Request, token string
 		s.dbError(w, err)
 		return
 	}
-	auditAction, detail := "incident.ack", "E-posta bağlantısı: "+link.Channel
+	auditAction, detail := "incident.ack", src+" bağlantısı: "+link.Channel
 	if snooze {
 		auditAction, detail = "incident.snooze", "60 dk; "+detail
 	}
-	s.store.AddAudit(ctx, store.AuditEntry{Username: "e-posta", Action: auditAction, TargetType: "incident",
+	s.store.AddAudit(ctx, store.AuditEntry{Username: user, Action: auditAction, TargetType: "incident",
 		TargetID: inc.ID, TargetName: incidentLabel(inc), Detail: detail, IP: clientIP(r)})
 	if !snooze {
 		s.notifyAcked(ctx, inc, by, "", now)

@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/kadirsungurlu/bekci/internal/brand"
+	"github.com/kadirsungurlu/bekci/internal/i18n"
 	"github.com/kadirsungurlu/bekci/internal/mesh"
 )
 
@@ -280,12 +281,54 @@ type slack struct{}
 
 func (slack) Secrets() []string { return []string{"webhook_url"} }
 
-func (slack) Normalize(raw json.RawMessage) (json.RawMessage, error) { return normalizeWebhookURL(raw) }
+// slackConfig gelen webhook adresi + onay bağlantısı seçeneği (ÜRÜN-37a;
+// EmailAckLinks aynı ack_links alanını okur).
+type slackConfig struct {
+	WebhookURL string `json:"webhook_url"`
+	AckLinks   bool   `json:"ack_links,omitempty"`
+}
+
+func (slack) Normalize(raw json.RawMessage) (json.RawMessage, error) {
+	var c slackConfig
+	if err := decode(raw, &c); err != nil {
+		return nil, err
+	}
+	c.WebhookURL = strings.TrimSpace(c.WebhookURL)
+	if err := validURL("Webhook adresi", c.WebhookURL); err != nil {
+		return nil, err
+	}
+	return encode(c), nil
+}
 
 func (slack) Send(ctx context.Context, raw json.RawMessage, ev Event) error {
-	var c webhookURLConfig
+	var c slackConfig
 	json.Unmarshal(raw, &c)
-	return postJSON(ctx, c.WebhookURL, map[string]any{"text": ev.Text()}, nil)
+	return postJSON(ctx, c.WebhookURL, slackBody(ev), nil)
+}
+
+// slackBody gelen webhook gövdesi. Onay bağlantısı (ÜRÜN-37a, ack_links) varsa
+// metin bir Block Kit bölümüne konur ve altına /onay sayfasını açan bağlantı
+// düğmesi eklenir; düğme tarayıcıda yalnız formu açar, olayı değiştirmez.
+func slackBody(ev Event) map[string]any {
+	text := ev.Text()
+	if ev.AckURL == "" {
+		return map[string]any{"text": text}
+	}
+	sec := text
+	if r := []rune(sec); len(r) > 2900 { // bölüm metni en çok 3000 karakter
+		sec = string(r[:2890]) + "…"
+	}
+	return map[string]any{
+		"text": text,
+		"blocks": []any{
+			map[string]any{"type": "section", "text": map[string]any{"type": "mrkdwn", "text": sec}},
+			map[string]any{"type": "actions", "elements": []any{map[string]any{
+				"type": "button", "action_id": "bekci_ack",
+				"text": map[string]any{"type": "plain_text", "text": i18n.T(ev.Lang, "notify.mail.ack")},
+				"url":  ev.AckURL,
+			}}},
+		},
+	}
 }
 
 // Genel webhook -------------------------------------------------------------------

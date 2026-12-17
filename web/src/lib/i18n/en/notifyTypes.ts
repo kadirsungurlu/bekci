@@ -83,6 +83,10 @@ export default {
     help: 'Turn on “Incoming Webhooks” in your Slack app and paste the generated URL.',
     fields: {
       webhook_url: { label: 'Webhook URL' },
+      ack_links: {
+        label: 'Acknowledge button',
+        help: 'Adds an "Acknowledge / snooze" button to problem notifications: it opens the acknowledge page in the browser, where the incident can be acknowledged or snoozed for 1 hour without signing in. The link is single-use, valid for 24 hours and recorded in the audit log with the channel name. Anyone in the channel can use it; a public address (BASE_URL) is required.',
+      },
     },
   },
   webhook: {

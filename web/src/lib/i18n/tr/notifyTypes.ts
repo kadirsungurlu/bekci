@@ -85,6 +85,10 @@ export default {
     help: 'Slack uygulamanızda “Incoming Webhooks” açıp oluşan adresi yapıştırın.',
     fields: {
       webhook_url: { label: 'Webhook adresi' },
+      ack_links: {
+        label: 'Onay düğmesi',
+        help: 'Sorun bildirimine "Onayla / ertele" düğmesi ekler: düğme tarayıcıda onay sayfasını açar, olay giriş yapmadan onaylanır ya da 1 saat ertelenir. Bağlantı tek kullanımlık, 24 saat geçerli ve işlem kaydına kanal adıyla yazılır. Kanaldaki herkes kullanabilir; genel adres (BASE_URL) gerekir.',
+      },
     },
   },
   webhook: {
