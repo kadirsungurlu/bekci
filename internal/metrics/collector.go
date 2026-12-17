@@ -78,7 +78,7 @@ type zombieSource interface {
 	zombies() (int, error)
 }
 
-// clockSource çekirdek saatinin NTP eşitleme durumunu verir (Linux adjtimex).
+// clockSource saatin NTP eşitleme durumunu verir (Linux adjtimex, Windows w32tm).
 type clockSource interface {
 	clockSync() (unsync bool, errMs float64, err error)
 }
