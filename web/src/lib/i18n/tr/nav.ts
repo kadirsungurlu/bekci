@@ -70,4 +70,22 @@ export default {
     license: 'Lisans',
     licenseDesc: 'Pro lisansı, deneme ve kimlikler',
   },
+  palette: {
+    open: 'Ara ve git',
+    shortcut: 'Ctrl K',
+    placeholder: 'İzleyici, sunucu, olay, sayfa ya da ayar ara',
+    label: 'Komut paleti',
+    empty: 'Eşleşen sonuç yok',
+    hint: 'Yön tuşlarıyla seç, Enter ile aç, Esc ile kapat',
+    groups: {
+      go: 'Sayfalar',
+      monitors: 'İzleyiciler',
+      servers: 'Sunucular',
+      incidents: 'Son olaylar',
+      pages: 'Durum sayfaları',
+      settings: 'Ayarlar',
+    },
+    newMonitor: 'Yeni izleyici',
+    ongoing: 'sürüyor',
+  },
 };

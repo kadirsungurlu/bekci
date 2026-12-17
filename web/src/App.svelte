@@ -20,6 +20,7 @@
   import Toasts from './components/Toasts.svelte';
   import ConfirmDialog from './components/ConfirmDialog.svelte';
   import Tooltip from './components/Tooltip.svelte';
+  import CommandPalette from './components/CommandPalette.svelte';
   import Auth from './pages/Auth.svelte';
   import ForcePassword from './pages/ForcePassword.svelte';
   import ForceTwoFactor from './pages/ForceTwoFactor.svelte';
@@ -370,11 +371,23 @@
     setTimeout(() => (syncing = false), 800);
   }
 
+  // Komut paleti (ÜRÜN-78): Ctrl+K / Cmd+K, oturum açıkken.
+  let paletteOpen = $state(false);
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+  function paletteKey(e: KeyboardEvent) {
+    if (phase !== 'app' || !session.user) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      paletteOpen = !paletteOpen;
+    }
+  }
+
   const editorOnly = $derived(
     ['notifications', 'pages', 'page-new', 'page-edit', 'page-preview', 'new', 'edit', 'maint-new', 'maint-edit'].includes(route.name),
   );
 </script>
 
+<svelte:window onkeydown={paletteKey} />
 <Tooltip />
 <Toasts />
 <ConfirmDialog />
@@ -432,6 +445,11 @@
   <div class="shell">
     <aside class="sidebar">
       <a class="logo" href="#/"><span class="logo-dot"></span> {APP_NAME}</a>
+      <button class="cp-open" onclick={() => (paletteOpen = true)} aria-keyshortcuts="Control+K Meta+K">
+        <Icon name="search" size={16} />
+        <span>{t('nav.palette.open')}</span>
+        <kbd>{isMac ? '⌘K' : t('nav.palette.shortcut')}</kbd>
+      </button>
       <nav aria-label={t('nav.mainMenu')}>
         {#each nav as n (n.href)}
           <a href={n.href} class:active={n.match.includes(route.name)} aria-current={n.match.includes(route.name) ? 'page' : undefined}>
@@ -491,11 +509,13 @@
             <Icon name="refresh" size={18} />
           </button>
         {/if}
+        <button class="btn ghost icon top-btn" onclick={() => (paletteOpen = true)} aria-label={t('nav.palette.open')} title={t('nav.palette.open')}><Icon name="search" size={18} /></button>
         <!-- Çıkış üst çubukta birincil konumda durmaz (yanlışlıkla basılıyordu); "Daha fazla" sayfasında. -->
         <a class="btn ghost icon top-btn" href="#/settings" aria-label={t('nav.myAccount')} title={t('nav.myAccount')}><Icon name="user" size={18} /></a>
       </div>
     </header>
 
+    <CommandPalette bind:open={paletteOpen} />
     <main class="main">
       <div
         class="content"
@@ -730,6 +750,42 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+  }
+  .cp-open {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 36px;
+    margin: 0 0 10px;
+    padding: 0 8px 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input);
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .cp-open span {
+    flex: 1;
+    text-align: left;
+  }
+  .cp-open kbd {
+    font: inherit;
+    font-size: 11px;
+    padding: 1px 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    color: var(--text-2);
+  }
+  .cp-open:hover {
+    border-color: var(--border-hover);
+    color: var(--text-2);
+  }
+  .cp-open:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
   }
   .side-foot {
     margin-top: auto;

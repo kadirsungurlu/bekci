@@ -71,4 +71,22 @@ export default {
     license: 'License',
     licenseDesc: 'Pro license, trial and identifiers',
   },
+  palette: {
+    open: 'Search and go',
+    shortcut: 'Ctrl K',
+    placeholder: 'Search monitors, servers, incidents, pages or settings',
+    label: 'Command palette',
+    empty: 'No matches',
+    hint: 'Arrow keys to select, Enter to open, Esc to close',
+    groups: {
+      go: 'Pages',
+      monitors: 'Monitors',
+      servers: 'Servers',
+      incidents: 'Recent incidents',
+      pages: 'Status pages',
+      settings: 'Settings',
+    },
+    newMonitor: 'New monitor',
+    ongoing: 'ongoing',
+  },
 } satisfies Shape<typeof tr>;
