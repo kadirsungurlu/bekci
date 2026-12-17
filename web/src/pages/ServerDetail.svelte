@@ -399,6 +399,9 @@
           {#if view.security?.reboot_required}
             <button class="pill pending maint-pill rb-pill" title={t('servers.security.badgeRebootTitle')} onclick={() => (pageTab = 'security')}><Icon name="rotate-ccw" size={12} /> {t('servers.security.badgeRebootTitle')}</button>
           {/if}
+          {#if st?.clock_unsync}
+            <span class="pill down maint-pill rb-pill" title={t('servers.detail.clockUnsyncTitle', { ms: Math.round(st.clock_err_ms ?? 0) })}><Icon name="alert-circle" size={12} /> {t('servers.detail.clockUnsync')}</span>
+          {/if}
           {#if st?.failed_units?.length}
             <button class="pill down maint-pill rb-pill" title={t('servers.detail.failedUnitsTitle', { list: st.failed_units.join(', ') })} onclick={() => (pageTab = 'timeline')}><Icon name="alert-circle" size={12} /> {t('servers.detail.failedUnits', { n: st.failed_units.length })}</button>
           {/if}
@@ -758,7 +761,7 @@
       {#if detail}
         <AlertRulesEditor
           serverId={id}
-          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'failed_units')))}
+          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'failed_units' || r.metric === 'clock')))}
           windows={isWindows}
           canEdit={session.canEdit}
           mounts={(detail.latest?.disks ?? []).map((d) => d.mount)}

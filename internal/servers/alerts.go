@@ -36,10 +36,17 @@ const (
 	// CPU G/Ç beklemesi ve steal payı % (ÜRÜN-103, yalnız Linux ajanı).
 	MetricIOWait = "iowait"
 	MetricSteal  = "steal"
+	// Saat eşitlenmemiş (ÜRÜN-104, yalnız Linux ajanı): değer tahmini en
+	// büyük saat hatası ms; eşitlenmemişse en az 16000 (çekirdek sınırı).
+	MetricClock = "clock"
 )
 
+// clockUnsyncMs eşitlenmemiş saatin kural değeri (çekirdeğin maxerror üst
+// sınırı NTP_PHASE_LIMIT = 16 sn); her eşik aşılır.
+const clockUnsyncMs = 16000
+
 // Metrics geçerli uyarı metrikleri (arayüzdeki sırayla).
-var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricSecUpdatesAge,
+var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricClock, MetricSecUpdatesAge,
 	MetricRebootRequired, MetricAuthFailed, MetricAVSigAge, MetricAVOff, MetricFirewallOff, MetricWUFailed}
 
 // ValidMetric metriğin geçerli olup olmadığını söyler.
@@ -86,6 +93,8 @@ func ThresholdRange(metric string) (lo, hi float64) {
 		return 1, 100000
 	case MetricFailedUnits:
 		return 1, 1000
+	case MetricClock:
+		return 1, clockUnsyncMs
 	}
 	return 1, 100
 }
@@ -106,6 +115,7 @@ func DefaultRules() []store.ServerAlert {
 		{Metric: MetricInode, Threshold: 90, Minutes: 5, Active: true},
 		{Metric: MetricZombies, Threshold: 50, Minutes: 10, Active: false},
 		{Metric: MetricFailedUnits, Threshold: 1, Minutes: 5, Active: true},
+		{Metric: MetricClock, Threshold: 1000, Minutes: 15, Active: true},
 		{Metric: MetricSecUpdatesAge, Threshold: 7, Minutes: 1, Active: true},
 		{Metric: MetricRebootRequired, Threshold: 3, Minutes: 1, Active: false},
 		{Metric: MetricAuthFailed, Threshold: 200, Minutes: 60, Active: false},
@@ -131,7 +141,9 @@ type point struct {
 	zombies                    float64
 	hasZombies                 bool // ajan zombi sayısını gönderiyor
 	iowait, steal              float64
-	hasCPUSplit                bool     // ajan iowait/steal gönderiyor
+	hasCPUSplit                bool // ajan iowait/steal gönderiyor
+	clockMs                    float64
+	hasClock                   bool     // ajan saat eşitleme durumunu gönderiyor
 	failed                     []string // başarısız systemd birimleri
 	hasFailed                  bool     // ajan birim listesini gönderiyor
 	// containers ad → durum ("running", "exited", "restarting"…; eski ajan: running).
@@ -169,6 +181,12 @@ func pointOf(t int64, st *metrics.Stats, host *metrics.Host) point {
 	}
 	if st.IOWait != nil && st.Steal != nil {
 		p.iowait, p.steal, p.hasCPUSplit = *st.IOWait, *st.Steal, true
+	}
+	if st.ClockUnsync != nil && st.ClockErrMs != nil {
+		p.clockMs, p.hasClock = *st.ClockErrMs, true
+		if *st.ClockUnsync {
+			p.clockMs = max(p.clockMs, clockUnsyncMs)
+		}
 	}
 	if st.Zombies != nil {
 		p.zombies, p.hasZombies = float64(*st.Zombies), true
@@ -219,6 +237,8 @@ func (p point) value(metric, mount string) (float64, bool) {
 		return p.iowait, p.hasCPUSplit
 	case MetricSteal:
 		return p.steal, p.hasCPUSplit
+	case MetricClock:
+		return p.clockMs, p.hasClock
 	case MetricFailedUnits:
 		return float64(len(matchUnits(p.failed, mount))), p.hasFailed
 	}

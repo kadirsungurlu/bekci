@@ -93,6 +93,12 @@ type Stats struct {
 	IOWait *float64 `json:"iowait_pct,omitempty"`
 	Steal  *float64 `json:"steal_pct,omitempty"`
 
+	// ClockUnsync çekirdek saati NTP ile eşitlenmemiş (adjtimex STA_UNSYNC
+	// ya da TIME_ERROR); ClockErrMs çekirdeğin tahmini en büyük saat hatası
+	// (maxerror, ms). nil: bilinmiyor (eski ajan, Windows).
+	ClockUnsync *bool    `json:"clock_unsync,omitempty"`
+	ClockErrMs  *float64 `json:"clock_err_ms,omitempty"`
+
 	// FailedUnits durumu failed olan systemd birimleri (systemctl list-units
 	// --state=failed). nil: bilinmiyor (eski ajan, Windows, systemd yok);
 	// boş dizi: başarısız birim yok.
@@ -220,6 +226,10 @@ func (s *Sample) Sanitize() {
 			v := pctVal(**p)
 			*p = &v
 		}
+	}
+	if st.ClockErrMs != nil {
+		v := min(max(*st.ClockErrMs, 0), 1e6)
+		st.ClockErrMs = &v
 	}
 	if st.Zombies != nil && *st.Zombies < 0 {
 		z := 0

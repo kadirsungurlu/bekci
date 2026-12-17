@@ -139,6 +139,7 @@ export default {
     steal: { label: 'CPU steal', desc: 'Share of time the hypervisor gave to other guests; high values mean the host is oversubscribed (Linux only)' },
     zombies: { label: 'Zombie processes', desc: 'Number of processes in state Z (not reaped by their parent) (Linux only)' },
     failed_units: { label: 'Failed systemd units', desc: 'Number of systemd units in failed state; can be filtered by name or pattern (Linux only)' },
+    clock: { label: 'Clock not synchronized', desc: 'Alerts when the kernel clock is not synchronized with NTP or its estimated error exceeds this many milliseconds; certificates, 2FA and log timestamps break (Linux only)' },
     sec_updates_age: { label: 'Pending security update', desc: 'Alerts when the oldest security update has not been installed for this many days' },
     reboot_required: { label: 'Pending reboot', desc: 'Alerts when the server has been waiting for a reboot for this many days (kernel or library update)' },
     auth_failed: { label: 'Failed logins', desc: 'Alerts when failed SSH / Windows logins in the chosen window (hourly) reach this count' },
@@ -489,6 +490,7 @@ export default {
     gbit: '{v} Gbit/s',
     mbit: '{v} Mbit/s',
     count: '{n} attempts',
+    ms: '{n} ms',
     procs: '{n} processes',
   },
   states: {
@@ -561,6 +563,8 @@ export default {
     showCommand: 'Show install command',
   },
   detail: {
+    clockUnsync: 'Clock not synced',
+    clockUnsyncTitle: 'The server clock is not synchronized with NTP (estimated error up to {ms} ms). Check that chrony or systemd-timesyncd is running.',
     failedUnits: '{n} failed units',
     failedUnitsTitle: 'Failed systemd units: {list}',
     ranges: {

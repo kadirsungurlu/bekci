@@ -1818,6 +1818,9 @@ export interface ServerStats {
   /** CPU G/Ç beklemesi ve steal payı % (Linux; eski ajan ve Windows: yok). */
   iowait_pct?: number;
   steal_pct?: number;
+  /** Saat NTP ile eşitlenmemiş, tahmini en büyük hata ms (Linux; yok: bilinmiyor). */
+  clock_unsync?: boolean;
+  clock_err_ms?: number;
   /** Başarısız systemd birimleri (Linux; yok: bilinmiyor). */
   failed_units?: string[];
   /** En çok CPU/bellek kullanan süreçler (Linux, yalnız son örnekte). */
@@ -1844,6 +1847,7 @@ export type ServerMetric =
   | "cpu"
   | "iowait"
   | "steal"
+  | "clock"
   | "mem"
   | "swap"
   | "disk"

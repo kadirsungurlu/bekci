@@ -82,6 +82,8 @@ func MetricValue(lang, metric string, v float64) string {
 		return fmt.Sprintf("%.0f °C", v)
 	case "auth_failed", "wu_failed", "zombies", "failed_units":
 		return fmt.Sprintf("%.0f", v)
+	case "clock":
+		return fmt.Sprintf("%.0f ms", v)
 	case "av_off", "firewall_off":
 		return "" // eşiksiz; değer yok
 	case "cert", "disk_forecast", "sec_updates_age", "reboot_required", "av_signature_age":

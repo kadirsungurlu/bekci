@@ -9,7 +9,7 @@ import { session } from './session.svelte';
 
 // Metrikler -----------------------------------------------------------------------------
 
-export type MetricUnit = 'pct' | 'load' | 'temp' | 'net' | 'days' | 'count' | 'procs' | 'none';
+export type MetricUnit = 'pct' | 'load' | 'temp' | 'net' | 'days' | 'count' | 'procs' | 'ms' | 'none';
 
 export interface MetricInfo {
   label: string;
@@ -60,6 +60,7 @@ export const METRICS: Record<ServerMetric, MetricInfo> = {
   steal: metric('steal', 'pct', 20, 10, 1, 100, 1),
   zombies: metric('zombies', 'procs', 50, 10, 1, 100000, 1),
   failed_units: metric('failed_units', 'count', 1, 5, 1, 1000, 1),
+  clock: metric('clock', 'ms', 1000, 15, 1, 16000, 1),
   sec_updates_age: metric('sec_updates_age', 'days', 7, 1, 1, 365, 1),
   reboot_required: metric('reboot_required', 'days', 3, 1, 1, 365, 1),
   auth_failed: metric('auth_failed', 'count', 200, 60, 1, 1000000, 1),
@@ -72,7 +73,7 @@ export const METRICS: Record<ServerMetric, MetricInfo> = {
 
 /** Güvenlik grubu (kural editöründe ayrı başlık altında). */
 export const SECURITY_METRICS: ServerMetric[] = ['sec_updates_age', 'reboot_required', 'auth_failed', 'av_signature_age', 'av_off', 'firewall_off', 'wu_failed'];
-export const METRIC_ORDER: ServerMetric[] = ['offline', 'cpu', 'iowait', 'steal', 'mem', 'disk', 'swap', 'load', 'temp', 'net', 'container', 'reboot', 'disk_forecast', 'disk_fast', 'inode', 'zombies', 'failed_units', ...SECURITY_METRICS];
+export const METRIC_ORDER: ServerMetric[] = ['offline', 'cpu', 'iowait', 'steal', 'mem', 'disk', 'swap', 'load', 'temp', 'net', 'container', 'reboot', 'disk_forecast', 'disk_fast', 'inode', 'zombies', 'failed_units', 'clock', ...SECURITY_METRICS];
 /** Süre alanı kullanılmayan kurallar (kayıtta 1). */
 export const minutesUnused = (m: ServerMetric) => m === 'reboot' || m === 'disk_forecast' || (SECURITY_METRICS.includes(m) && m !== 'auth_failed');
 
@@ -88,6 +89,7 @@ export const UNIT_LABELS: Record<MetricUnit, string> = {
     return t('servers.units.load');
   },
   temp: '°C',
+  ms: 'ms',
   get days() {
     return t('servers.units.days');
   },
@@ -124,6 +126,8 @@ export function fmtMetric(m: ServerMetric, v: number): string {
       return fmtDays(v);
     case 'count':
       return t('servers.fmt.count', { n: Math.round(v).toLocaleString(intlLocale()) });
+    case 'ms':
+      return t('servers.fmt.ms', { n: Math.round(v).toLocaleString(intlLocale()) });
     case 'procs':
       return t('servers.fmt.procs', { n: Math.round(v).toLocaleString(intlLocale()) });
     case 'net':

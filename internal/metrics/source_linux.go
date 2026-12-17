@@ -295,6 +295,18 @@ func (s *systemSource) temps(ctx context.Context) ([]Temp, error) {
 	return out, err
 }
 
+// clockSync çekirdek saatinin eşitleme durumu: adjtimex(modes=0) yalnız okur,
+// yetki istemez; kapsayıcıda da ana makinenin saatini gösterir. Eşitlenmemiş:
+// STA_UNSYNC bayrağı ya da dönüş TIME_ERROR. maxerror mikrosaniyedir.
+func (s *systemSource) clockSync() (unsync bool, errMs float64, err error) {
+	var tx unix.Timex
+	state, err := unix.Adjtimex(&tx)
+	if err != nil {
+		return false, 0, err
+	}
+	return clockState(state, tx.Status, tx.Maxerror)
+}
+
 // zombies /proc/<pid>/stat durum alanı Z olan süreçleri sayar. Durum, komut
 // adındaki boşluk ve parantezlerden etkilenmemek için son ")" sonrasından
 // okunur. Okunamayan (bu arada biten) süreç atlanır.

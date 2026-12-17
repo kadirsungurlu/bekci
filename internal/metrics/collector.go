@@ -78,6 +78,11 @@ type zombieSource interface {
 	zombies() (int, error)
 }
 
+// clockSource çekirdek saatinin NTP eşitleme durumunu verir (Linux adjtimex).
+type clockSource interface {
+	clockSync() (unsync bool, errMs float64, err error)
+}
+
 // cpuSplitSource son cpuTimes okumasındaki iowait ve steal sürelerini verir
 // (Linux). Kaynak bunu sağlamazsa Stats.IOWait/Steal boş kalır.
 type cpuSplitSource interface {
@@ -220,6 +225,11 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	if z, ok := c.src.(zombieSource); ok {
 		if n, err := z.zombies(); err == nil {
 			st.Zombies = &n
+		}
+	}
+	if cs, ok := c.src.(clockSource); ok {
+		if u, e, err := cs.clockSync(); err == nil {
+			st.ClockUnsync, st.ClockErrMs = &u, &e
 		}
 	}
 	if f, ok := c.src.(failedUnitsSource); ok {

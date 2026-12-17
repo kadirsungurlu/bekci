@@ -138,6 +138,7 @@ export default {
     steal: { label: 'CPU steal', desc: 'Sanal makinede hipervizörün başka konuklara verdiği süre payı; yüksekse sunucu kaynak sıkışıyor (yalnız Linux)' },
     zombies: { label: 'Zombi süreç', desc: 'Durumu Z olan (ana süreci tarafından toplanmamış) süreç sayısı (yalnız Linux)' },
     failed_units: { label: 'Başarısız systemd birimi', desc: 'Durumu failed olan systemd birimi sayısı; ad ya da kalıpla süzülebilir (yalnız Linux)' },
+    clock: { label: 'Saat eşitlenmemiş', desc: 'Çekirdek saati NTP ile eşitlenmemişse ya da tahmini saat hatası bu kadar milisaniyeyi aşarsa uyarır; sertifika, 2FA ve kayıt zamanları bozulur (yalnız Linux)' },
     sec_updates_age: { label: 'Bekleyen güvenlik güncellemesi', desc: 'En eski güvenlik güncellemesi bu kadar gündür kurulmadıysa uyarır' },
     reboot_required: { label: 'Bekleyen yeniden başlatma', desc: 'Sunucu bu kadar gündür yeniden başlatılmayı bekliyorsa uyarır (çekirdek ya da kütüphane güncellemesi)' },
     auth_failed: { label: 'Başarısız oturum açma', desc: 'Seçilen pencerede (saatlik) başarısız SSH / Windows oturum açma sayısı bu kadar ya da üstündeyse uyarır' },
@@ -488,6 +489,7 @@ export default {
     gbit: '{v} Gbit/sn',
     mbit: '{v} Mbit/sn',
     count: '{n} deneme',
+    ms: '{n} ms',
     procs: '{n} süreç',
   },
   states: {
@@ -560,6 +562,8 @@ export default {
     showCommand: 'Kurulum komutunu göster',
   },
   detail: {
+    clockUnsync: 'Saat eşitlenmemiş',
+    clockUnsyncTitle: 'Sunucu saati NTP ile eşitlenmemiş (tahmini hata en çok {ms} ms). chrony ya da systemd-timesyncd çalışıyor mu bakın.',
     failedUnits: '{n} birim başarısız',
     failedUnitsTitle: 'Başarısız systemd birimleri: {list}',
     ranges: {
