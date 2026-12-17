@@ -379,6 +379,12 @@ Aynı arıza birden çok izleyiciyi düşürdüğünde (ör. bir sunucudaki beş
 
 API: `POST /api/incidents/merge` (`{"parent_id": 12, "ids": [13, 14]}`), `POST /api/incidents/{id}/unmerge`, `GET /api/incidents/{id}/children`.
 
+### Olay istatistikleri {#olay-istatistik}
+
+**Olaylar** sayfasının üstündeki şerit, listedeki süzgece (tür, arama, izleyici, tarih aralığı) uyan olayların özetini gösterir: **toplam**, **süren**, **MTTA** (olay başından ilk onaya kadar geçen ortalama süre; yalnız onaylanan olaylar) ve **MTTR** (olay başından kapanışa kadar geçen ortalama süre; yalnız kapanan olaylar) ile en çok olay çıkaran beş izleyici ve toplam kesinti süreleri. Tarih aralığı seçilmezse son 30 günde başlayan olaylar sayılır. Birleştirilmiş olaylar ana olayda bir kez sayılır. Başlıktaki **N olay devam ediyor** rozeti ise 30 günle sınırlı değildir: süzgece (seçildiyse tarih aralığı dahil) uyan tüm süren olayları sayar.
+
+API: `GET /api/incidents/stats` (liste ile aynı süzgeç parametreleri: `kind`, `open`, `monitor_id`, `server_id`, `from`, `to`, `q`).
+
 ### Olay iç notları ve olay sonrası {#olay-notlari}
 
 Olay sayfasındaki **İç notlar** kartı ekip içi kayıt içindir ("ne denendi, kim bakıyor, sonraki adım"). Notları yalnızca editör ve yöneticiler görür ve yazar; durum sayfasına, bildirimlere ve RSS akışına çıkmaz. Not en çok 5000 karakterdir; yazan kişi ya da bir yönetici silebilir.

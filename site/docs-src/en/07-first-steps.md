@@ -382,6 +382,12 @@ When one failure takes down several monitors (e.g. five sites on one server), yo
 
 API: `POST /api/incidents/merge` (`{"parent_id": 12, "ids": [13, 14]}`), `POST /api/incidents/{id}/unmerge`, `GET /api/incidents/{id}/children`.
 
+### Incident statistics {#incident-stats}
+
+The strip at the top of the **Incidents** page summarises the incidents that match the current filter (type, search, monitor, date range): **total**, **ongoing**, **MTTA** (average time from incident start to the first acknowledgement; acknowledged incidents only) and **MTTR** (average time from start to resolution; resolved incidents only), plus the five monitors with the most incidents and their total downtime. Without a date range, incidents that started in the last 30 days are counted. Merged incidents count once, under their parent. The **N incidents ongoing** badge in the header is not limited to 30 days: it counts every ongoing incident that matches the filter (including the date range, if one is set).
+
+API: `GET /api/incidents/stats` (same filter parameters as the list: `kind`, `open`, `monitor_id`, `server_id`, `from`, `to`, `q`).
+
 ### Internal incident notes and postmortem {#incident-notes}
 
 The **Internal notes** card on the incident page is for your team ("what was tried, who is on it, next step"). Only editors and admins see and write notes; they never appear on status pages, in notifications or in the RSS feed. A note is at most 5000 characters; its author or an admin can delete it.

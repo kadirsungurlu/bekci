@@ -114,9 +114,27 @@
     );
   }
 
+  // Başlık rozeti (ÜRÜN-89c): yalnız bu sayfadaki satırları değil, süzgece uyan tüm süren olayları sayar
+  // (open=1 + X-Total-Count; bağlı olaylar katlanır, listeyle aynı). "Yalnız süren" açıkken listenin toplamı yeter.
+  let openTotal = $state(0);
+  let openKey = '';
+  function loadOpenTotal() {
+    if (filters.open) return;
+    const q = query();
+    const key = JSON.stringify([kind, q]);
+    if (key === openKey) return;
+    openKey = key;
+    api.incidentsPage(0, 1, kind, true, { ...q, fold: true }).then(
+      (r) => { if (openKey === key) openTotal = r.total; },
+      () => { if (openKey === key) openTotal = 0; },
+    );
+  }
+  const ongoing = $derived(filters.open ? total : openTotal);
+
   async function load() {
     const my = ++seq;
     loadStats();
+    loadOpenTotal();
     try {
       const res = await api.incidentsPage((page - 1) * perPage, perPage, kind, filters.open, { ...query(), fold: !selecting });
       if (my !== seq) return;
@@ -235,7 +253,7 @@
 
   function reloadSoon(ms = 800) {
     clearTimeout(timer);
-    timer = setTimeout(() => ((statsKey = ''), load()), ms);
+    timer = setTimeout(() => ((statsKey = ''), (openKey = ''), load()), ms);
   }
 
   onMount(() => {
@@ -274,7 +292,6 @@
   let newOpen = $state(false);
   let newKey = $state(0);
 
-  const ongoing = $derived(items.filter((i) => i.resolved_at === 0).length);
   // Olay birleştirme (ÜRÜN-72, editör+): seçim kipi, en az iki olay, ana olay seçimi.
   let selecting = $state(false);
   let picked = $state<number[]>([]);
