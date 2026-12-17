@@ -387,6 +387,9 @@
           {#if view.security?.reboot_required}
             <button class="pill pending maint-pill rb-pill" title={t('servers.security.badgeRebootTitle')} onclick={() => (pageTab = 'security')}><Icon name="rotate-ccw" size={12} /> {t('servers.security.badgeRebootTitle')}</button>
           {/if}
+          {#if st?.failed_units?.length}
+            <button class="pill down maint-pill rb-pill" title={t('servers.detail.failedUnitsTitle', { list: st.failed_units.join(', ') })} onclick={() => (pageTab = 'timeline')}><Icon name="alert-circle" size={12} /> {t('servers.detail.failedUnits', { n: st.failed_units.length })}</button>
+          {/if}
           <UplinkBadge name={view.uplink_name} ip={view.oob_ip} uplink={view.uplink} since={view.uplink_since} ifaceMissing={view.oob_iface_missing} large />
           {#if view.metrics_at}
             <span class="muted small" title={fmtDate(view.metrics_at)}>{t('servers.detail.lastMetric', { ago: fmtRelative(view.metrics_at, now) })}</span>
@@ -732,7 +735,7 @@
       {#if detail}
         <AlertRulesEditor
           serverId={id}
-          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'inode' || r.metric === 'zombies')))}
+          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'failed_units')))}
           windows={isWindows}
           canEdit={session.canEdit}
           mounts={(detail.latest?.disks ?? []).map((d) => d.mount)}

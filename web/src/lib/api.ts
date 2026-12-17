@@ -1813,6 +1813,8 @@ export interface ServerStats {
   uptime: number;
   /** Zombi süreç sayısı (Linux; eski ajan ve Windows: yok). */
   zombies?: number;
+  /** Başarısız systemd birimleri (Linux; yok: bilinmiyor). */
+  failed_units?: string[];
   disks?: DiskInfo[] | null;
   temps?: TempInfo[] | null;
   containers?: ContainerInfo[] | null;
@@ -1837,6 +1839,7 @@ export type ServerMetric =
   | "disk_fast"
   | "inode"
   | "zombies"
+  | "failed_units"
   | "sec_updates_age"
   | "reboot_required"
   | "auth_failed"

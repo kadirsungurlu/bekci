@@ -136,6 +136,7 @@ export default {
     disk_fast: { label: 'Rapid disk growth', desc: 'Alerts when a partition grows by this many points within the selected time' },
     inode: { label: 'Inode usage', desc: 'Inode (file count) usage of the fullest partition; new files can fail even with free space (Linux only)' },
     zombies: { label: 'Zombie processes', desc: 'Number of processes in state Z (not reaped by their parent) (Linux only)' },
+    failed_units: { label: 'Failed systemd units', desc: 'Number of systemd units in failed state; can be filtered by name or pattern (Linux only)' },
     sec_updates_age: { label: 'Pending security update', desc: 'Alerts when the oldest security update has not been installed for this many days' },
     reboot_required: { label: 'Pending reboot', desc: 'Alerts when the server has been waiting for a reboot for this many days (kernel or library update)' },
     auth_failed: { label: 'Failed logins', desc: 'Alerts when failed SSH / Windows logins in the chosen window (hourly) reach this count' },
@@ -168,6 +169,8 @@ export default {
       oomUnknown: 'Out of memory, a process was killed',
       service_failed: 'Service {subject} failed',
       service_recovered: 'Service {subject} recovered',
+      unit_failed: 'Unit {subject} failed',
+      unit_recovered: 'Unit {subject} recovered',
       service_stopped: 'Service {subject} stopped',
       container_stopped: 'Container {subject} stopped',
       container_started: 'Container {subject} started',
@@ -541,6 +544,8 @@ export default {
     showCommand: 'Show install command',
   },
   detail: {
+    failedUnits: '{n} failed units',
+    failedUnitsTitle: 'Failed systemd units: {list}',
     ranges: {
       '1h': '1h',
       '24h': '24h',

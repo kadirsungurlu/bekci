@@ -9,10 +9,11 @@
   let { id }: { id: number } = $props();
 
   // Sorunlar süzgeci: yalnızca dikkat isteyen olay türleri.
-  const PROBLEMS = ['oom', 'reboot', 'service_failed', 'service_stopped', 'container_stopped', 'container_restarted', 'alert', 'sec_updates_new', 'reboot_required', 'account_locked', 'firewall_changed', 'av_changed'];
+  const PROBLEMS = ['oom', 'reboot', 'service_failed', 'unit_failed', 'service_stopped', 'container_stopped', 'container_restarted', 'alert', 'sec_updates_new', 'reboot_required', 'account_locked', 'firewall_changed', 'av_changed'];
   const KNOWN = new Set([
     ...PROBLEMS,
     'service_recovered',
+    'unit_recovered',
     'container_started',
     'container_added',
     'container_removed',
