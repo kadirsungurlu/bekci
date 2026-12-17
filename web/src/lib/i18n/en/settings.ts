@@ -69,6 +69,9 @@ export default {
     monthly: 'Monthly uptime summary',
     monthlyHelp:
       "On the first day of each month (after 08:00) admins get last month's summary by email: overall uptime, number and length of outages, and the monitors with the lowest uptime. It uses the system email channel chosen on the Login tab; recipients are admins with an email on their account.",
+    weekly: 'Weekly uptime summary',
+    weeklyHelp:
+      'Every Monday (after 08:00) admins receive the same summary for the previous week (Monday to Sunday). Independent of the monthly summary; same recipients and channel.',
     monthlyTest: 'Send me a sample',
     require2fa: 'Require two-factor authentication',
     require2faOff: 'Not required',
@@ -90,6 +93,7 @@ export default {
       'When set, the panel can be signed into from a browser only from these networks (one CIDR or address per line). Empty: anywhere. The mobile app, API keys, agents and status pages are not affected. If you lock yourself out, start the panel with LOGIN_ALLOW_OFF=1 to ignore the list.',
     allowNetsYou: 'Your current address: {ip}',
     monthlySent: "Last month's summary was sent to {to}",
+    weeklySent: "Last week's summary was sent to {to}",
     mobileManageHelp:
       'When on, users can grant management access to their devices in the mobile app: editing monitors, incidents, maintenance, tags and users (panel roles still apply). When off, every device is limited to acknowledging, snoozing and maintenance.',
     updateCheck: 'Check for new versions',

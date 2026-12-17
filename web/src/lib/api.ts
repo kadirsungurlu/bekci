@@ -1222,6 +1222,7 @@ export interface AppSettings {
   update_check?: boolean;
   mobile_manage?: boolean;
   monthly_summary?: boolean;
+  weekly_summary?: boolean;
   /** 2FA zorunluluğu: "" kapalı | admins | all (ÜRÜN-54). */
   require_2fa?: '' | 'admins' | 'all';
   session_idle_min?: number;
@@ -2581,7 +2582,8 @@ export const api = {
   pushKey: () => get<{ set: boolean }>('/api/settings/push-key'),
   rotatePushKey: () => post<{ set: boolean; key: string }>('/api/settings/push-key'),
   deletePushKey: () => del<{ set: boolean }>('/api/settings/push-key'),
-  monthlySummaryTest: () => post<{ to: string }>('/api/settings/monthly-summary/test', {}),
+  monthlySummaryTest: (period?: 'week') =>
+    post<{ to: string }>('/api/settings/monthly-summary/test' + (period ? '?period=' + period : ''), {}),
   incomingToken: (id: number) => get<IncomingTokenState>(`/api/monitors/${id}/incoming-token`),
   rotateIncomingToken: (id: number) => post<IncomingTokenState>(`/api/monitors/${id}/incoming-token`),
   incomingAlerts: (id: number) => get<IncomingAlert[]>(`/api/monitors/${id}/incoming-alerts`),

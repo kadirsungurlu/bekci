@@ -66,6 +66,9 @@ export default {
     monthly: 'Aylık uptime özeti',
     monthlyHelp:
       'Her ayın ilk günü (08:00 sonrası) yöneticilere geçen ayın özeti e-postayla gider: genel uptime, kesinti sayısı ve süresi, en düşük uptime\'lı izleyiciler. Giriş sekmesinde seçilen sistem e-postası kanalı kullanılır; alıcı, hesabında e-posta olan yöneticilerdir.',
+    weekly: 'Haftalık uptime özeti',
+    weeklyHelp:
+      'Her pazartesi (08:00 sonrası) yöneticilere geçen haftanın (pazartesi-pazar) aynı özeti gider. Aylık özetten bağımsız açılır; alıcı ve kanal aynıdır.',
     monthlyTest: 'Örneği bana gönder',
     require2fa: 'İki adımlı doğrulama zorunluluğu',
     require2faOff: 'Zorunlu değil',
@@ -87,6 +90,7 @@ export default {
       'Doluysa panele tarayıcıdan yalnız bu ağlardan girilebilir (her satıra bir CIDR ya da adres). Boş: her yer. Mobil uygulama, API anahtarları, ajanlar ve durum sayfaları etkilenmez. Kilitlenirseniz panel LOGIN_ALLOW_OFF=1 ile başlatılınca liste uygulanmaz.',
     allowNetsYou: 'Şu anki adresiniz: {ip}',
     monthlySent: 'Geçen ayın özeti {to} adresine gönderildi',
+    weeklySent: 'Geçen haftanın özeti {to} adresine gönderildi',
     mobileManageHelp:
       'Açıkken kullanıcılar mobil uygulamada cihazlarına yönetim izni verebilir: izleyici, olay, bakım, etiket ve kullanıcı düzenleme gibi işler (panel rolleri yine geçerlidir). Kapalıyken bütün cihazlar en çok onaylama, erteleme ve bakım düzeyinde çalışır.',
     updateCheck: 'Yeni sürümleri denetle',

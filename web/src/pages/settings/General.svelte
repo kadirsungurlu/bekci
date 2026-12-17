@@ -24,11 +24,13 @@
   let updateCheck = $state(true);
   let mobileManage = $state(true);
   let monthly = $state(false);
+  let weekly = $state(false);
   let require2fa = $state<'' | 'admins' | 'all'>('');
   let idleMin = $state(0);
   let allowNets = $state('');
   let clientIp = $state('');
   let monthlyBusy = $state(false);
+  let weeklyBusy = $state(false);
   // Saklama (gün; 0 = süresiz).
   let incidentDays = $state<number | null>(365);
   let captureDays = $state<number | null>(90);
@@ -58,6 +60,18 @@
       toast.error(errorMessage(e));
     } finally {
       monthlyBusy = false;
+    }
+  }
+
+  async function sendWeeklyTest() {
+    weeklyBusy = true;
+    try {
+      const r = await api.monthlySummaryTest('week');
+      toast.success(t('settings.general.weeklySent', { to: r.to }));
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      weeklyBusy = false;
     }
   }
   let stBusy = $state(false);
@@ -91,6 +105,7 @@
     updateCheck = s.update_check ?? true;
     mobileManage = s.mobile_manage ?? true;
     monthly = s.monthly_summary ?? false;
+    weekly = s.weekly_summary ?? false;
     require2fa = s.require_2fa ?? '';
     idleMin = s.session_idle_min ?? 0;
     allowNets = (s.login_allow_nets ?? []).join('\n');
@@ -119,6 +134,7 @@
       updateCheck,
       mobileManage,
       monthly,
+      weekly,
       require2fa,
       idleMin,
       allowNets: allowNets.trim(),
@@ -203,6 +219,7 @@
         update_check: updateCheck,
         mobile_manage: mobileManage,
         monthly_summary: monthly,
+        weekly_summary: weekly,
         require_2fa: require2fa,
         session_idle_min: idleMin,
         login_allow_nets: allowNets.split(/[\s,]+/).filter(Boolean),
@@ -355,6 +372,19 @@
         </label>
         <button class="btn" type="button" disabled={monthlyBusy} onclick={sendMonthlyTest}>
           {#if monthlyBusy}<span class="spinner"></span>{/if}
+          {t('settings.general.monthlyTest')}
+        </button>
+      </div>
+      <div class="check-row">
+        <label class="check">
+          <input type="checkbox" bind:checked={weekly} data-testid="weekly-summary" />
+          <span>
+            {t('settings.general.weekly')}
+            <small>{t('settings.general.weeklyHelp')}</small>
+          </span>
+        </label>
+        <button class="btn" type="button" disabled={weeklyBusy} onclick={sendWeeklyTest}>
+          {#if weeklyBusy}<span class="spinner"></span>{/if}
           {t('settings.general.monthlyTest')}
         </button>
       </div>
