@@ -219,6 +219,17 @@ export default {
     openCountSub: 'Son uyarı {t}',
     openCountNever: 'Henüz uyarı gelmedi',
   },
+  calendar: {
+    title: 'Yıllık takvim',
+    sub: 'Son 365 gün {pct}, kesintili gün {days}',
+    noData: 'Veri yok',
+    failed: '{n} başarısız denetim',
+    good: '%99,9 ve üstü',
+    warn: '%99 - %99,9',
+    bad: '%99 altı',
+    empty: 'Henüz günlük veri yok. İlk denetimlerden sonra takvim dolmaya başlar.',
+    error: 'Takvim yüklenemedi.',
+  },
   sla: {
     title: 'SLA hedefi',
     sub: 'Hedef {target}, son {days} gün',

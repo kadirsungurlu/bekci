@@ -49,6 +49,7 @@
   import IncomingConnection from '../components/IncomingConnection.svelte';
   import IncomingAlerts from '../components/IncomingAlerts.svelte';
   import SlaCard from '../components/SlaCard.svelte';
+  import UptimeCalendar from '../components/UptimeCalendar.svelte';
   import PushOutputCard from '../components/PushOutputCard.svelte';
 
   let { id }: { id: number } = $props();
@@ -505,6 +506,10 @@
       </div>
     {/each}
   </div>
+
+  {#if monitor.type !== 'incoming'}
+    <UptimeCalendar monitorId={monitor.id} />
+  {/if}
 
   {#if detail}
     <SlaCard monitorId={monitor.id} sla={detail.sla} onsaved={(v) => detail && (detail = { ...detail, sla: v })} />

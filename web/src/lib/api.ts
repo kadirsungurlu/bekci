@@ -2658,6 +2658,9 @@ export const api = {
   ) => post<StatusPage>(`/api/status-pages/${pageId}/monitors`, body),
   series: (id: number, range: SeriesRange) =>
     get<Series>(`/api/monitors/${id}/series?range=${range}`),
+  /** Takvim ısı haritası (ÜRÜN-90): son 365 günün günlük özeti (yerel gün başı). */
+  calendar: (id: number) =>
+    get<{ range: "365d"; kind: "daily"; points: Bucket[] }>(`/api/monitors/${id}/series?range=365d`),
   monitorIncidents: (id: number) =>
     get<Incident[]>(`/api/monitors/${id}/incidents`),
   /** open: yalnızca süren (çözülmemiş) olaylar; diğer süzgeçler isteğe bağlı. */

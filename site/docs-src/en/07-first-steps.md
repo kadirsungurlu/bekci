@@ -326,6 +326,10 @@ How it works:
 
 This type is not editable in the mobile app; its incidents still show there and can be acknowledged.
 
+### Yearly calendar {#yearly-calendar}
+
+The **Yearly calendar** card on the monitor detail page shows the last 365 days as a heat map split into weeks: each square is a day and its colour is that day's uptime (exactly 100%, 99.9% and above, between 99% and 99.9%, below 99%, no data). Hovering a square shows the date, the uptime and the number of failed checks; the header shows the yearly uptime and the number of days with downtime. Days follow the server's time zone. The data comes from `GET /api/monitors/{id}/series?range=365d`.
+
 ### Monitor dependency {#dependency}
 
 To avoid a separate notification for every site behind a router or uplink that goes down, pick a **Parent monitor** in the **Dependency** card of the monitor form (e.g. the router's ping monitor for the sites behind it). While the parent is down, the child's incident is still opened and listed, but its notification is not sent; the reason is written to the incident history. While the parent is in an unconfirmed failure (pending), the child's notification is held. If the parent recovers but the child is still down, the child's notification is sent at that moment; a recovery is not sent for an incident whose problem notification never went out. A monitor cannot depend on itself or form a loop.

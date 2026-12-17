@@ -219,6 +219,17 @@ export default {
     openCountSub: 'Last alert {t}',
     openCountNever: 'No alerts received yet',
   },
+  calendar: {
+    title: 'Yearly calendar',
+    sub: 'Last 365 days {pct}, days with downtime {days}',
+    noData: 'No data',
+    failed: '{n} failed checks',
+    good: '99.9% and above',
+    warn: '99% - 99.9%',
+    bad: 'Below 99%',
+    empty: 'No daily data yet. The calendar fills in after the first checks.',
+    error: 'Could not load the calendar.',
+  },
   sla: {
     title: 'SLA target',
     sub: 'Target {target}, last {days} days',

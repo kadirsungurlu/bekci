@@ -323,6 +323,10 @@ Nasıl çalışır:
 
 Mobil uygulamada bu tip düzenlenmez; olaylar uygulamada da görünür ve onaylanabilir.
 
+### Yıllık takvim {#yillik-takvim}
+
+Monitör ayrıntı sayfasındaki **Yıllık takvim** kartı son 365 günü haftalara bölünmüş bir ısı haritası olarak gösterir: her kare bir gün, renk o günün çalışma oranıdır (tam %100, %99,9 ve üstü, %99 ile %99,9 arası, %99 altı, veri yok). Karenin üstüne gelince tarih, oran ve başarısız denetim sayısı görünür; başlıkta yıllık oran ve kesintili gün sayısı yazar. Günler sunucunun saat dilimine göre ayrılır. Veri `GET /api/monitors/{id}/series?range=365d` ucundan gelir.
+
 ### Monitör bağımlılığı {#bagimlilik}
 
 Bir yönlendirici ya da ana bağlantı düşünce arkasındaki her site için ayrı bildirim almamak için monitör formundaki **Bağımlılık** kartında **Üst monitör** seçin (ör. siteler için yönlendiricinin ping monitörü). Üst monitör çalışmıyorken alt monitörün olayı yine açılır ve olay listesinde görünür, ama bildirimi gönderilmez; olay geçmişine bastırma nedeni yazılır. Üst monitör henüz doğrulanmamış bir hata içindeyse (bekliyor) alt monitörün bildirimi bekletilir. Üst düzelir ama alt hâlâ çalışmıyorsa alt monitörün bildirimi o anda gider; bildirimi gitmemiş bir olayın düzelme bildirimi de gönderilmez. Bir monitör kendisine ya da döngü oluşturacak şekilde bağlanamaz.
