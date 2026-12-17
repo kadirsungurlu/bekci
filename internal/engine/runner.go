@@ -174,6 +174,9 @@ func (r *runner) nextDelay(ran bool) time.Duration {
 		// tolerans (grace_sec) beklenen aralığın üstüne eklenir.
 		return every + r.pushGrace()
 	}
+	if r.m.Type == check.TypeManual {
+		return incomingIdle // denetim yok: durum elle gelir
+	}
 	return r.plan.Delay(time.Now(), every, ran)
 }
 
@@ -238,6 +241,9 @@ func (r *runner) loop(ctx context.Context) {
 	}
 	if r.m.Type == check.TypeIncoming {
 		first = r.incomingDelay() // denetim yok: gelen istekler + otomatik kapanma taraması
+	}
+	if r.m.Type == check.TypeManual {
+		first = incomingIdle // denetim yok: durum POST /api/monitors/{id}/manual ile
 	}
 	timer := time.NewTimer(first)
 	defer timer.Stop()
@@ -311,6 +317,10 @@ func (r *runner) loop(ctx context.Context) {
 			if r.m.Type == check.TypeIncoming {
 				r.incomingAutoResolve()
 				timer.Reset(r.incomingDelay())
+				continue
+			}
+			if r.m.Type == check.TypeManual {
+				timer.Reset(incomingIdle)
 				continue
 			}
 			if r.locs != nil {

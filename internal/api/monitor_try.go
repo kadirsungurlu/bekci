@@ -54,7 +54,7 @@ func (s *Server) tryMonitor(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &in) {
 		return
 	}
-	if in.Type == check.TypePush || in.Type == check.TypeGroup {
+	if in.Type == check.TypePush || in.Type == check.TypeGroup || in.Type == check.TypeManual {
 		writeError(w, http.StatusBadRequest, "Bu monitör tipi denenemez")
 		return
 	}

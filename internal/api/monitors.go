@@ -520,7 +520,11 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 	}
 	// Zaman aşımı kullanan tipler (push sinyal bekler, grup alt monitörleri
 	// okur; ikisi de zaman aşımı ve ters mod kullanmaz).
-	usesTimeout := in.Type != check.TypePush && in.Type != check.TypeGroup
+	usesTimeout := in.Type != check.TypePush && in.Type != check.TypeGroup && in.Type != check.TypeManual
+	if in.Type == check.TypeManual {
+		// Elle izleyicide tekrar deneme ve ters mod anlamsız: verilen durum hemen geçerli.
+		in.MaxRetries, in.UpsideDown = 0, false
+	}
 	if in.Timeout == 0 {
 		// Varsayılan: 30 sn ama aralığın yarısını geçmez (kontrol bir
 		// sonraki kontrole kadar bitmeli).

@@ -60,7 +60,7 @@ const maxInbox = 256
 // RemoteCapable tip uzak kontrol noktasında çalıştırılabilir mi? Push (sinyal
 // ana sunucuya gelir) ve grup (ana sunucudaki durumları okur) çalıştırılamaz.
 func RemoteCapable(typ string) bool {
-	return typ != check.TypePush && typ != check.TypeGroup && typ != check.TypeIncoming
+	return typ != check.TypePush && typ != check.TypeGroup && typ != check.TypeIncoming && typ != check.TypeManual
 }
 
 // ProbeResult kontrol noktasından gelen tek sonuç. Time sunucu saatine

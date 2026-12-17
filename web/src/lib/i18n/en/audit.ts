@@ -77,6 +77,7 @@ export default {
       tags: 'Monitor tags changed',
       locations: 'Monitor locations changed',
       incoming_token: 'Incoming alert token regenerated',
+      manual: 'Manual monitor status changed',
       push_token: 'Push URL regenerated',
       sla: 'SLA target changed',
     },

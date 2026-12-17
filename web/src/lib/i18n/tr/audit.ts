@@ -75,6 +75,7 @@ export default {
       tags: 'Monitör etiketleri değiştirildi',
       locations: 'Monitör konumları değiştirildi',
       incoming_token: 'Gelen uyarı belirteci yenilendi',
+      manual: 'Elle izleyicinin durumu değiştirildi',
       push_token: 'Push adresi yenilendi',
       sla: 'SLA hedefi değiştirildi',
     },
