@@ -34,7 +34,7 @@ type procTick struct {
 	RSS   uint64 // bayt
 }
 
-// procSource süreç listesini okuyabilen kaynak (Linux).
+// procSource süreç listesini okuyabilen kaynak (Linux, Windows).
 type procSource interface {
 	procTicks() (map[int32]procTick, error)
 }
