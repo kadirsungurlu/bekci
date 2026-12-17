@@ -54,6 +54,9 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 > [!TIP] Düzelme onayı
 > Gidip gelen bir hizmette tek başarılı kontrolden sonra gelen “düzeldi” bildirimi erken olabilir. **Gelişmiş ayarlar → Düzelme onayı** alanına ek başarılı kontrol sayısını yazın (0-10, ör. 2): çalışmıyor durumdaki monitör bu kadar ek ardışık başarılı kontrol gelene kadar “Düzelme onaylanıyor (1/3)” iletisiyle tekrar deneniyor durumunda kalır, olay açık kalır ve bildirim gitmez; kontroller tekrar deneme aralığıyla yapılır. Arada bir kontrol başarısız olursa sayaç sıfırlanır. 0 (varsayılan) ilk başarılı kontrolde düzeldi sayar.
 
+> [!TIP] Kararsızlık algılama
+> Sık kesilip düzelen bir hizmet her değişimde bildirim yağdırmasın diye **Gelişmiş ayarlar → Kararsızlık eşiği** alanına bir değişim sayısı (3-20) ve **Kararsızlık penceresi** alanına dakika (5-1440, varsayılan 30) yazın. Pencere içinde bu kadar çalışmıyor/çalışıyor değişimi olursa monitör kararsız sayılır: olaylar yine açılıp kapanır ve olay geçmişine “Kararsız” kaydı düşer, ama kesinti, düzelme ve hatırlatma bildirimleri gitmez. Pencere boyunca hiç değişim olmazsa kararsızlık biter; son durum size en son bildirilenden farklıysa “Kararsızlık sona erdi (N durum değişimi)” iletisiyle tek bildirim gelir, aynıysa bildirim gitmez. 0 (varsayılan) kapalıdır. Durum bellekte tutulur; panel yeniden başlarsa sayım sıfırdan başlar.
+
 ### Monitör tipleri {#monitor-tipleri}
 
 **Monitör tipi** seçicisinde 33 tip dört grupta toplanır:

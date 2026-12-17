@@ -57,6 +57,9 @@ Click **Create account** and you're taken straight into the panel. This screen a
 > [!TIP] Recovery confirmation
 > On a flapping service a “recovered” alert after a single successful check can be premature. Set **Advanced settings → Recovery confirmation** to a number of extra successful checks (0-10, e.g. 2): a down monitor stays in the retrying state with the message “Confirming recovery (1/3)” until that many extra consecutive checks succeed; the incident stays open and no alert is sent, and checks run at the retry interval. A failed check in between resets the counter. 0 (default) recovers on the first success.
 
+> [!TIP] Flapping detection
+> To stop a service that keeps going down and up from sending an alert on every change, set **Advanced settings → Flapping threshold** to a number of changes (3-20) and **Flapping window** to minutes (5-1440, default 30). If the monitor changes between down and up that many times within the window it is marked as flapping: incidents are still opened and closed and a “Flapping” entry is added to the incident history, but down, recovery and reminder alerts are held. When there is no change for a whole window, flapping ends; if the final state differs from the last one you were told, a single alert is sent with the message “Flapping ended (N state changes)”, otherwise nothing is sent. 0 (default) turns it off. The state is kept in memory; counting starts over when the panel restarts.
+
 ### Monitor types {#monitor-types}
 
 The **Monitor type** picker offers 33 types in four groups:
