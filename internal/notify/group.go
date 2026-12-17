@@ -100,6 +100,20 @@ func (d *Dispatcher) groupFlush(b *groupBatch) {
 		return
 	}
 	sum := groupEvent(b.items)
+	evs := make([]Event, len(b.items))
+	for i, it := range b.items {
+		evs[i] = it.ev
+	}
+	if d.rateLimited(ch, d.now(), evs...) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		for _, it := range b.items {
+			if it.queueID != 0 {
+				d.store.DeleteQueued(ctx, it.queueID)
+			}
+		}
+		return
+	}
 	attempts, err := d.sendRetry(ch.Type, ch.Config, sum)
 	d.noteSend(ch.ID, d.now(), err)
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)

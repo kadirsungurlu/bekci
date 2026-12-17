@@ -100,6 +100,9 @@ export default {
     groupLabel: 'Outage summary (sec)',
     groupHelp:
       '0 = off. When on, the first outage notification waits this many seconds; if other monitors go down meanwhile, they all arrive in one message (e.g. "5 monitors are down" with a list). Recoveries are grouped the same way. At most 600.',
+    rateLabel: 'Rate limit (messages per hour)',
+    rateHelp:
+      '0 = off. At most this many messages go to this channel within an hour; the rest are not sent and are listed in the incident history. One warning is sent when the limit is reached. At most 1000.',
     langLabel: 'Notification language',
     langDefault: 'Notification language from settings',
     langHelp: 'Language of the messages sent to this channel; tests and samples use it too.',
@@ -107,6 +110,7 @@ export default {
     errDelay: 'Delay must be 0-1440 minutes.',
     errEscalate: 'Escalation time must be 0-1440 minutes.',
     errGroup: 'Summary window must be 0-600 seconds.',
+    errRate: 'Rate limit must be 0-1000 messages per hour.',
     errEvents: 'Select at least one event type or disable the filter.',
     badge: {
       filter: '{n} type|{n} types',
@@ -114,6 +118,7 @@ export default {
       delay: 'Delay {n} min',
       escalate: 'Escalation {n} min',
       group: 'Summary {n} s',
+      rate: 'Max {n}/hour',
     },
   },
 } satisfies Shape<typeof tr>;

@@ -1184,6 +1184,7 @@ export interface NotificationRules {
   escalate_min?: number;
   /** Toplu kesinti özeti penceresi (sn): pencerede birden çok kesinti/düzelme tek iletide gider. 0 = kapalı. */
   group_sec?: number;
+  rate_per_hour?: number;
   /** Kanalın bildirim dili; "" = ayarlardaki. */
   lang?: "" | Locale;
   /** Etiket kuralları: bu etiketi taşıyan monitörlere açık bağlantıya ek olarak gönderir. */

@@ -84,6 +84,7 @@ var errorsEN = map[string]string{
 	"Ana sunucu konum adı en fazla %d karakter olabilir":                      "The main server location name can be at most %d characters",
 	"Ana sunucu konum adı kontrol karakteri içeremez":                         "The main server location name cannot contain control characters",
 	"Susturma süresi 1-%d dakika olmalı":                                      "Snooze duration must be 1-%d minutes",
+	"Hız sınırı saatte 0-%d ileti olmalı":                                    "Rate limit must be 0-%d messages per hour",
 	"En fazla %d etiket kuralı eklenebilir":                                   "At most %d tag rules can be added",
 	"Kullanıcı adı geçersiz: %s":                                              "Invalid username: %s",
 

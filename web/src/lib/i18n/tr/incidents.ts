@@ -448,6 +448,7 @@ export default {
       duplicate: 'bu kanala zaten gönderilmiş',
       acked: 'olay onaylandı; hatırlatma gitmez',
       snoozed: 'olay susturuldu; süre dolunca devam eder',
+      rate: 'kanalın saatlik hız sınırı doldu',
     },
     deferred: '{ch}: {what} ertelendi',
     deferredUntil: '{when} tarihine kadar · {why}',

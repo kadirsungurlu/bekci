@@ -85,8 +85,9 @@
   let delayMin = $state<number | null>(orig?.delay_min ?? 0);
   let escalateMin = $state<number | null>(orig?.escalate_min ?? 0);
   let groupSec = $state<number | null>(orig?.group_sec ?? 0);
+  let ratePerHour = $state<number | null>(orig?.rate_per_hour ?? 0);
   let lang = $state<'' | Locale>(orig?.lang ?? '');
-  const hasRules = (orig?.events?.length ?? 0) > 0 || !!orig?.quiet_hours || (orig?.delay_min ?? 0) > 0 || (orig?.escalate_min ?? 0) > 0 || (orig?.group_sec ?? 0) > 0 || !!orig?.lang;
+  const hasRules = (orig?.events?.length ?? 0) > 0 || !!orig?.quiet_hours || (orig?.delay_min ?? 0) > 0 || (orig?.escalate_min ?? 0) > 0 || (orig?.group_sec ?? 0) > 0 || (orig?.rate_per_hour ?? 0) > 0 || !!orig?.lang;
   let rulesOpen = $state(hasRules);
 
   const timezones: string[] = (() => {
@@ -110,6 +111,7 @@
       delay_min: delayMin ?? 0,
       escalate_min: escalateMin ?? 0,
       group_sec: groupSec ?? 0,
+      rate_per_hour: ratePerHour ?? 0,
       lang,
     };
   }
@@ -190,6 +192,7 @@
     if (!isInt(delayMin, 1440)) return t('notifications.rules.errDelay');
     if (!isInt(escalateMin, 1440)) return t('notifications.rules.errEscalate');
     if (!isInt(groupSec, 600)) return t('notifications.rules.errGroup');
+    if (!isInt(ratePerHour, 1000)) return t('notifications.rules.errRate');
     return '';
   }
 
@@ -328,6 +331,7 @@
     if ((delayMin ?? 0) > 0) parts.push(t('notifications.rules.badge.delay', { n: delayMin ?? 0 }));
     if ((escalateMin ?? 0) > 0) parts.push(t('notifications.rules.badge.escalate', { n: escalateMin ?? 0 }));
     if ((groupSec ?? 0) > 0) parts.push(t('notifications.rules.badge.group', { n: groupSec ?? 0 }));
+    if ((ratePerHour ?? 0) > 0) parts.push(t('notifications.rules.badge.rate', { n: ratePerHour ?? 0 }));
     if (lang) parts.push(t(`common.languages.${lang}`));
     return parts.length ? parts.join(' · ') : t('notifications.rules.summaryDefault');
   });
@@ -537,6 +541,12 @@
           <label for="r-group">{t('notifications.rules.groupLabel')}</label>
           <input id="r-group" class="input" type="number" min="0" max="600" step="10" bind:value={groupSec} />
           <span class="help">{t('notifications.rules.groupHelp')}</span>
+        </div>
+
+        <div class="field">
+          <label for="r-rate">{t('notifications.rules.rateLabel')}</label>
+          <input id="r-rate" class="input" type="number" min="0" max="1000" bind:value={ratePerHour} />
+          <span class="help">{t('notifications.rules.rateHelp')}</span>
         </div>
 
         <div class="field">

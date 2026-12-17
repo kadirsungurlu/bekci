@@ -26,6 +26,9 @@ var messages = map[string]Msg{
 	"notify.field.domain":        {"Alan adı", "Domain"},
 	"notify.field.registrar":     {"Kayıt operatörü", "Registrar"},
 	"notify.test.title":          {"Test bildirimi", "Test notification"},
+	"notify.rate_limit.title":    {"Bildirim hız sınırına ulaşıldı", "Notification rate limit reached"},
+	"notify.rate_limit.body": {"Bu kanal saatte en çok %d bildirim alacak şekilde ayarlı. %s saatine kadar yeni bildirimler gönderilmeyecek; bastırılanlar olay geçmişinde görünür.",
+		"This channel is limited to %d notifications per hour. New notifications will not be sent until %s; suppressed ones are listed in the incident history."},
 	// Durum sayfası aboneliği (%s: sayfa başlığı ya da olay/monitör adı; %d: sayı)
 	"mail.sub.confirm.subject":   {"%s: aboneliğinizi onaylayın", "%s: confirm your subscription"},
 	"mail.sub.confirm.status":    {"Abonelik onayı", "Subscription confirmation"},

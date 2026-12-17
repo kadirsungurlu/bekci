@@ -446,6 +446,7 @@ export default {
       duplicate: 'already sent to this channel',
       acked: 'incident acknowledged; no reminder is sent',
       snoozed: 'incident snoozed; resumes when the snooze ends',
+      rate: 'the channel hourly rate limit was reached',
     },
     deferred: '{ch}: {what} deferred',
     deferredUntil: 'until {when} · {why}',

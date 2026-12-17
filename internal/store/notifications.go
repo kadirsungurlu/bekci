@@ -42,18 +42,23 @@ type Notification struct {
 	// bildirimlerini biriktirir, birden çoksa tek özet bildirimi gönderir.
 	GroupSec int `json:"group_sec"`
 
+	// RatePerHour kanal başına hız sınırı (migration 94, ÜRÜN-88): 0 = kapalı;
+	// > 0 ise bir saatlik pencerede en çok bu kadar ileti gider, fazlası
+	// bastırılır (olay geçmişinde görünür), sınıra ulaşınca tek uyarı gider.
+	RatePerHour int `json:"rate_per_hour"`
+
 	// BindLevel sunucu bağında kanalın alacağı uyarı seviyesi ("" = hepsi,
 	// warning, critical); yalnızca NotificationsForProbe doldurur, saklanmaz.
 	BindLevel string `json:"-"`
 }
 
-const notificationCols = "id, name, type, config, is_default, active, created_at, updated_at, events, quiet_hours, delay_min, escalate_min, lang, fallback, group_sec"
+const notificationCols = "id, name, type, config, is_default, active, created_at, updated_at, events, quiet_hours, delay_min, escalate_min, lang, fallback, group_sec, rate_per_hour"
 
 func scanNotification(sc scanner) (Notification, error) {
 	var n Notification
 	var cfg, events, quiet string
 	err := sc.Scan(&n.ID, &n.Name, &n.Type, &cfg, &n.IsDefault, &n.Active, &n.CreatedAt, &n.UpdatedAt,
-		&events, &quiet, &n.DelayMin, &n.EscalateMin, &n.Lang, &n.Fallback, &n.GroupSec)
+		&events, &quiet, &n.DelayMin, &n.EscalateMin, &n.Lang, &n.Fallback, &n.GroupSec, &n.RatePerHour)
 	n.Config = json.RawMessage(cfg)
 	n.Events = decodeEvents(events)
 	n.Quiet = decodeQuiet(quiet)
@@ -119,10 +124,10 @@ func (s *Store) CreateNotification(ctx context.Context, n *Notification, applyTo
 		var err error
 		n.ID, err = insertID(ctx, tx, `
 			INSERT INTO notifications (name, type, config, is_default, active, created_at, updated_at,
-				events, quiet_hours, delay_min, escalate_min, lang, fallback, group_sec)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				events, quiet_hours, delay_min, escalate_min, lang, fallback, group_sec, rate_per_hour)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			n.Name, n.Type, string(n.Config), boolInt(n.IsDefault), boolInt(n.Active), n.CreatedAt, n.UpdatedAt,
-			encodeEvents(n.Events), encodeQuiet(n.Quiet), n.DelayMin, n.EscalateMin, n.Lang, boolInt(n.Fallback), n.GroupSec)
+			encodeEvents(n.Events), encodeQuiet(n.Quiet), n.DelayMin, n.EscalateMin, n.Lang, boolInt(n.Fallback), n.GroupSec, n.RatePerHour)
 		if err != nil {
 			return err
 		}
@@ -138,10 +143,10 @@ func (s *Store) UpdateNotification(ctx context.Context, n *Notification, applyTo
 	return s.tx(ctx, func(tx *Tx) error {
 		res, err := tx.ExecContext(ctx, `
 			UPDATE notifications SET name = ?, type = ?, config = ?, is_default = ?, active = ?, updated_at = ?,
-				events = ?, quiet_hours = ?, delay_min = ?, escalate_min = ?, lang = ?, fallback = ?, group_sec = ?
+				events = ?, quiet_hours = ?, delay_min = ?, escalate_min = ?, lang = ?, fallback = ?, group_sec = ?, rate_per_hour = ?
 			WHERE id = ?`,
 			n.Name, n.Type, string(n.Config), boolInt(n.IsDefault), boolInt(n.Active), n.UpdatedAt,
-			encodeEvents(n.Events), encodeQuiet(n.Quiet), n.DelayMin, n.EscalateMin, n.Lang, boolInt(n.Fallback), n.GroupSec, n.ID)
+			encodeEvents(n.Events), encodeQuiet(n.Quiet), n.DelayMin, n.EscalateMin, n.Lang, boolInt(n.Fallback), n.GroupSec, n.RatePerHour, n.ID)
 		if err != nil {
 			return err
 		}
@@ -229,6 +234,7 @@ func (s *Store) SetNotificationActive(ctx context.Context, id int64, active bool
 func init() {
 	RegisterMigration(61, `ALTER TABLE notifications ADD COLUMN fallback INTEGER NOT NULL DEFAULT 0;`)
 	RegisterMigration(77, `ALTER TABLE notifications ADD COLUMN group_sec INTEGER NOT NULL DEFAULT 0;`)
+	RegisterMigration(94, `ALTER TABLE notifications ADD COLUMN rate_per_hour INTEGER NOT NULL DEFAULT 0;`)
 }
 
 // FallbackNotifications etkin yedek kanalları döndürür (Main'e ulaşamayan

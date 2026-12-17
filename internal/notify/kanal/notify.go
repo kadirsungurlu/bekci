@@ -33,6 +33,9 @@ const (
 	// Sayfa içeriği değişti (ÜRÜN-26): ContentOld/ContentNew kısa özetler.
 	KindContentChange = "content_change"
 	KindTest          = "test"
+	// KindRateLimit kanal hız sınırına ulaşıldı uyarısı (ÜRÜN-88): olaya bağlı
+	// değildir, kural hattından geçmez; Message bastırma ayrıntısını taşır.
+	KindRateLimit = "rate_limit"
 
 	// Sunucu takibi: eşik uyarısı başladı / bitti (ProbeID dolu, MonitorID 0).
 	// Konum kesintisi (çok konumlu monitör çalışırken bir konum düştü / düzeldi);
@@ -400,6 +403,8 @@ func (e Event) Title() string {
 		return i18n.T(l, "notify.content_change.title", e.MonitorName)
 	case KindTest:
 		return i18n.T(l, "notify.test.title")
+	case KindRateLimit:
+		return i18n.T(l, "notify.rate_limit.title")
 	case KindLocationDown:
 		return i18n.T(l, "notify.location_down.title", e.MonitorName)
 	case KindLocationUp:
@@ -682,6 +687,9 @@ func (e Event) IsRecovery() bool {
 func (e Event) AlertKey() string {
 	if e.Kind == KindTest {
 		return "uptime-test"
+	}
+	if e.Kind == KindRateLimit {
+		return "uptime-rate-limit"
 	}
 	prefix := "uptime-"
 	if e.Sample {

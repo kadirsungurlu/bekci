@@ -77,6 +77,10 @@ type Dispatcher struct {
 	groupMu   sync.Mutex
 	groups    map[groupKey]*groupBatch
 	groupWait time.Duration // testler pencereyi kısaltır (0 = kanalın group_sec'i)
+
+	// Kanal hız sınırı (ratelimit.go, ÜRÜN-88): kanal başına saatlik pencere.
+	rateMu sync.Mutex
+	rates  map[int64]*rateWin
 }
 
 // SetObserver Notify'a gelen her olayı fn'e de iletir (nil: kapatır). fn
@@ -407,6 +411,10 @@ func (d *Dispatcher) sendNow(ch store.Notification, ev Event, queueID int64, rou
 		if queueID != 0 {
 			d.store.DeleteQueued(ctx, queueID)
 		}
+	}
+	if router == nil && !ev.Sample && d.rateLimited(ch, now, ev) {
+		finish()
+		return
 	}
 	var attempts int
 	var err error

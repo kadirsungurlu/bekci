@@ -100,6 +100,7 @@
             {#if ch.delay_min}<span class="rule">{t('notifications.rules.badge.delay', { n: ch.delay_min })}</span>{/if}
             {#if ch.escalate_min}<span class="rule">{t('notifications.rules.badge.escalate', { n: ch.escalate_min })}</span>{/if}
             {#if ch.group_sec}<span class="rule">{t('notifications.rules.badge.group', { n: ch.group_sec })}</span>{/if}
+            {#if ch.rate_per_hour}<span class="rule">{t('notifications.rules.badge.rate', { n: ch.rate_per_hour })}</span>{/if}
             {#if ch.lang}<span class="rule">{t(`common.languages.${ch.lang}`)}</span>{/if}
           </span>
         </span>

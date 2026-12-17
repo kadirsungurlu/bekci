@@ -100,6 +100,9 @@ export default {
     groupLabel: 'Toplu kesinti özeti (sn)',
     groupHelp:
       '0 = kapalı. Açıkken ilk kesinti bildirimi bu kadar saniye bekler; bu sürede başka izleyiciler de düşerse hepsi tek iletide (ör. "5 izleyici çalışmıyor" ve liste) gelir. Düzelmeler de aynı şekilde toplanır. En çok 600.',
+    rateLabel: 'Hız sınırı (saatte ileti)',
+    rateHelp:
+      '0 = kapalı. Bir saat içinde bu kanala en çok bu kadar ileti gider; fazlası gönderilmez ve olay geçmişinde görünür. Sınıra ulaşınca kanala tek uyarı gider. En çok 1000.',
     langLabel: 'Bildirim dili',
     langDefault: 'Ayarlardaki bildirim dili',
     langHelp: 'Bu kanala giden mesajların dili; test ve örnekler de bu dilde gider.',
@@ -107,6 +110,7 @@ export default {
     errDelay: 'Gecikme 0-1440 dakika olmalı.',
     errEscalate: 'Eskalasyon süresi 0-1440 dakika olmalı.',
     errGroup: 'Özet penceresi 0-600 saniye olmalı.',
+    errRate: 'Hız sınırı saatte 0-1000 ileti olmalı.',
     errEvents: 'En az bir olay türü seçin ya da süzgeci kapatın.',
     /** Liste rozetleri. */
     badge: {
@@ -115,6 +119,7 @@ export default {
       delay: 'Gecikme {n} dk',
       escalate: 'Eskalasyon {n} dk',
       group: 'Özet {n} sn',
+      rate: 'Saatte en çok {n}',
     },
   },
 };
