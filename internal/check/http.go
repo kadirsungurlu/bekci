@@ -48,6 +48,11 @@ type HTTPConfig struct {
 	ContentChange bool   `json:"content_change,omitempty"`
 	ContentRegex  string `json:"content_regex,omitempty"`
 
+	// GraphQL (ÜRÜN-91, graphql.go): sorgu doluysa istek POST + JSON gövde
+	// {"query","variables"} olur, Body yok sayılır; 2xx yanıtta errors[] doluysa kapalı.
+	GraphQLQuery     string `json:"graphql_query,omitempty"`
+	GraphQLVariables string `json:"graphql_variables,omitempty"` // JSON nesnesi metni
+
 	JSONPath     string `json:"json_path"`
 	JSONOp       string `json:"json_op"`
 	JSONExpected string `json:"json_expected"`
@@ -149,6 +154,9 @@ func (httpChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 		}
 	} else {
 		c.JSONOp, c.JSONExpected = "", ""
+	}
+	if err := normalizeGraphQL(&c); err != nil {
+		return nil, err
 	}
 	if err := normalizeHeaderAsserts(&c); err != nil {
 		return nil, err
@@ -297,7 +305,9 @@ func httpMaxRedirects(c *HTTPConfig) int {
 // http_steps adımları ortak kullanır.
 func buildHTTPRequest(ctx context.Context, c *HTTPConfig) (*http.Request, error) {
 	var body io.Reader
-	if c.Body != "" {
+	if c.GraphQLQuery != "" {
+		body = strings.NewReader(graphQLBody(c))
+	} else if c.Body != "" {
 		body = strings.NewReader(c.Body)
 	}
 	req, err := http.NewRequestWithContext(ctx, c.Method, c.URL, body)
@@ -315,7 +325,12 @@ func buildHTTPRequest(ctx context.Context, c *HTTPConfig) (*http.Request, error)
 	if req.Header.Get("User-Agent") == "" {
 		req.Header.Set("User-Agent", UserAgent())
 	}
-	if c.Body != "" && req.Header.Get("Content-Type") == "" {
+	if c.GraphQLQuery != "" {
+		req.Header.Set("Content-Type", "application/json")
+		if req.Header.Get("Accept") == "" {
+			req.Header.Set("Accept", "application/graphql-response+json, application/json")
+		}
+	} else if c.Body != "" && req.Header.Get("Content-Type") == "" {
 		if json.Valid([]byte(c.Body)) {
 			req.Header.Set("Content-Type", "application/json")
 		} else {
@@ -416,7 +431,7 @@ func assertResponse(ctx context.Context, resp *http.Response, ping int64, c *HTT
 		return res, nil, -1, false
 	}
 
-	if c.Keyword == "" && c.JSONPath == "" && !c.ContentChange {
+	if c.Keyword == "" && c.JSONPath == "" && !c.ContentChange && c.GraphQLQuery == "" {
 		io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
 		res.Up = true
 		return res, nil, -1, true
@@ -434,6 +449,13 @@ func assertResponse(ctx context.Context, resp *http.Response, ping int64, c *HTT
 	}
 	if len(head) > DetailBodyMax {
 		head = head[:DetailBodyMax+1]
+	}
+
+	if c.GraphQLQuery != "" {
+		if msg := graphQLErrors(body); msg != "" {
+			res.Message = msg
+			return res, head, size, false
+		}
 	}
 
 	if c.Keyword != "" {

@@ -84,7 +84,7 @@ var errorsEN = map[string]string{
 	"Ana sunucu konum adı en fazla %d karakter olabilir":                      "The main server location name can be at most %d characters",
 	"Ana sunucu konum adı kontrol karakteri içeremez":                         "The main server location name cannot contain control characters",
 	"Susturma süresi 1-%d dakika olmalı":                                      "Snooze duration must be 1-%d minutes",
-	"Hız sınırı saatte 0-%d ileti olmalı":                                    "Rate limit must be 0-%d messages per hour",
+	"Hız sınırı saatte 0-%d ileti olmalı":                                     "Rate limit must be 0-%d messages per hour",
 	"En fazla %d etiket kuralı eklenebilir":                                   "At most %d tag rules can be added",
 	"Kullanıcı adı geçersiz: %s":                                              "Invalid username: %s",
 
@@ -192,6 +192,8 @@ var errorsEN = map[string]string{
 	"Geçerli bir http:// veya https:// adresi girin":                      "Enter a valid http:// or https:// URL",
 	"Geçerli bir ws:// veya wss:// adresi girin":                          "Enter a valid ws:// or wss:// URL",
 	"Desteklenmeyen HTTP metodu: %s":                                      "Unsupported HTTP method: %s",
+	"GraphQL sorgusu ve değişkenleri en fazla %d KB olabilir":             "GraphQL query and variables can be at most %d KB",
+	"GraphQL değişkenleri bir JSON nesnesi olmalı (ör. {\"id\": 1})":      "GraphQL variables must be a JSON object (e.g. {\"id\": 1})",
 	"Yönlendirme sayısı 0-30 arasında olmalı":                             "Max redirects must be between 0 and 30",
 	"Yanıt süresi sınırı 0-300000 ms arasında olmalı":                     "Response time limit must be between 0 and 300000 ms",
 	"En fazla %d başlık doğrulaması eklenebilir":                          "At most %d header assertions can be added",
