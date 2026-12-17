@@ -935,6 +935,15 @@ func (s *Server) monitorSeries(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"range": rng, "kind": kind, "points": buckets, "p95": p95})
+	case "365d":
+		// Takvim ısı haritası (ÜRÜN-90): yerel gün başına günlük özet, son 365 gün
+		// (bugün dahil). p95 hesaplanmaz: bir yıllık yüzdelik pahalı, harita kullanmaz.
+		buckets, err := s.store.Series(r.Context(), id, s.store.DayStarts(now, 365)[0], true)
+		if err != nil {
+			s.dbError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"range": rng, "kind": "daily", "points": buckets})
 	default:
 		writeError(w, http.StatusBadRequest, "Geçersiz aralık")
 	}

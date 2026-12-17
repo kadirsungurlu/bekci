@@ -1013,7 +1013,7 @@ paths:
     get:
       tags: [monitors]
       summary: Grafik serisi
-      parameters: [{ $ref: "#/components/parameters/id" }, { name: range, in: query, schema: { type: string, enum: [24h, 7d, 30d, 90d] } }]
+      parameters: [{ $ref: "#/components/parameters/id" }, { name: range, in: query, schema: { type: string, enum: [24h, 7d, 30d, 90d, 365d], description: "365d: takvim ısı haritası için günlük özet (p95 yok)" } }]
       responses: { "200": { description: "{range, kind, points[] (Bucket), p95 (7d/30d/90d: histogramdan ms, -1 = ölçüm yok)}" } }
   /api/monitors/{id}/beats:
     get:

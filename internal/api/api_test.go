@@ -252,6 +252,11 @@ func TestFullFlow(t *testing.T) {
 	if series.Kind != "hourly" || len(series.Points) != 1 {
 		t.Fatalf("7 günlük seri yanlış: %+v", series)
 	}
+	series.Points = nil
+	e.mustDo("GET", fmt.Sprintf("/api/monitors/%d/series?range=365d", id), nil, &series, 200)
+	if series.Kind != "daily" || len(series.Points) != 1 || series.Points[0]["down"] == nil {
+		t.Fatalf("365 günlük takvim serisi yanlış: %+v", series)
+	}
 
 	// Düzenleme: maskeli şifre geri gönderilince eski şifre korunur.
 	var edited monitorView
