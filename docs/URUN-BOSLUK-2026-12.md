@@ -137,7 +137,32 @@ Rakip bilgisi önceki tur kaynakları (üretici iddiası, bağımsız doğrulama
 | 76 | Lighthouse / Core Web Vitals izleyicisi | Checkly, Pingdom | yok (tarayıcı izleyici kaldırıldı) | P1 (karar: tarayıcı) |
 | 77 | Better Stack / Healthchecks.io içe aktarma (API anahtarıyla) | Uptime Kuma topluluk araçları | yalnız Kuma, UptimeRobot, CSV | P1 |
 
+## 7. tur (2026-12-17, ÜRÜN-1)
+6. turdaki 67-71, 77 yapıldı; 72 parça parça bitti; 73 tasarım notu, 74-76 karar bekliyor. Envanter yeniden tarandı (gelistirme d446503, grep):
+panelde genel arama / komut paleti yok (web/src'de Ctrl+K, metaKey, palet yok); kullanıcı yalnız yöneticinin verdiği parolayla eklenir
+(api/users.go Password "sadece eklemede", davet bağlantısı yok); genel durum sayfasında noindex/robots seçeneği yok (yalnız api/ack_link.go);
+başka hizmetin durum sayfasını izleyen tür yok (internal/check'te statuspage yok; bizim summary.json yalnız yayın tarafı public_statuspage.go);
+ajan macOS derlenmiyor (CI yalnız linux + windows, metrics/source_other.go boş kaynak); GPU metriği yok; log dosyası deseni izleme yok;
+içe aktarma uçlarının hata iletileri sabit Türkçe (api/backup.go writeError), EN arayüzde Türkçe görünüyor (77b notu).
+Zaten olanlar (eksik sanılmasın): giden webhook HMAC imzası (X-Bekci-Signature), accepted_codes, retry_interval, max_redirects,
+API anahtarı süresi, olay/işlem kaydı CSV, kişisel iletişim (api/user_contacts.go), Discord/ntfy/Gotify/Pushover/WhatsApp, Teams Adaptive Card.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 78 | Panelde genel arama / komut paleti (Ctrl+K: izleyici, sunucu, olay, durum sayfası, ayar sayfasına atla) | Better Stack, Grafana, Vercel | yok (grep) | P0 |
+| 79 | Kullanıcı davet bağlantısı (e-postayla tek kullanımlık, kullanıcı kendi parolasını koyar) | Better Stack, UptimeRobot (takım) | yalnız yönetici parola verir | P0 |
+| 80 | Durum sayfasını arama motorlarından gizle (noindex) seçeneği | Better Stack, Instatus | yok | P0 |
+| 81 | Dış hizmet durum sayfası izleyicisi (Statuspage api/v2 summary.json: GitHub, Cloudflare, Atlassian vb.; isteğe bağlı bileşen) | Statuspage (third-party components), IsDown, Better Stack | yok | P0 |
+| 82 | İçe aktarma hata iletilerinin EN çevirisi (dile göre) | - (kusur) | sabit Türkçe | P0 |
+| 83 | Ajan macOS (darwin) derlemesi + temel metrikler | Netdata, Better Stack (ajan) | yok | P1 |
+| 84 | GPU metrikleri (nvidia-smi: kullanım, bellek, sıcaklık) | Netdata, Datadog | yok | P1 |
+| 85 | Ajan log dosyası deseni izleme (desen N kez geçince uyarı) | Better Stack Logs, Netdata, Zabbix | yok (eklenti ile elle) | P1 (tasarım) |
+| 86 | Android uygulaması | Better Stack, UptimeRobot, Uptime Kuma (topluluk) | yalnız iOS | P1 (büyük) |
+| 87 | SCIM kullanıcı sağlama | Better Stack, PagerDuty | yok (OIDC var) | P1 |
+| 88 | Kanal başına hız sınırı (saatte en çok N ileti, aşınca özet) | PagerDuty, Opsgenie | toplu kesinti özeti var (46), kanal tavanı yok | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
+- 7. tur: Statuspage third-party components https://support.atlassian.com/statuspage/docs/add-third-party-components/ , IsDown https://isdown.app (üretici sayfaları, bağımsız doğrulama yok)
 - HetrixTools: https://hetrixtools.com/blacklist-monitor , https://hetrixtools.com/feature/server-monitor/
