@@ -625,6 +625,8 @@ export default {
     contentChangeHelp: 'Başarılı yanıtın gövdesi önceki kontrolden farklıysa bir kez bildirim gider; monitör durumu değişmez. Saat, oturum ya da reklam içeren dinamik sayfalarda aşağıdaki ifadeyle yalnız izlenecek kısmı seçin.',
     contentRegex: 'İzlenecek kısım (düzenli ifade, isteğe bağlı)',
     contentRegexHelp: 'Boşsa tüm gövde karşılaştırılır. Verilirse ilk eşleşme (grup varsa ilk grup) karşılaştırılır; eşleşme yoksa karşılaştırma yapılmaz. İfade değişince yeni taban alınır.',
+    promMetric: 'Metrik seçici',
+    promHelp: 'Adres bir /metrics ucu olmalı (Prometheus ya da OpenMetrics metin biçimi). Seçiciye uyan her seri koşulu sağlamalı; uyan seri yoksa ya da biri sağlamazsa monitör çalışmıyor sayılır. Etiketlerde yalnız = ve != kullanılabilir.',
     jsonHelp:
       'Yol örnekleri: {a}, {b}, {c}, {d} (dizi uzunluğu). Koşul sağlanmazsa monitör çalışmıyor sayılır.',
     connAuth: 'Bağlantı ve kimlik doğrulama',
@@ -670,6 +672,8 @@ export default {
       badCode: 'Geçersiz durum kodu: “{code}”. Kodlar 100-599 arasında olmalı; örnek biçimler: 200, 200-299, 2xx',
       redirectsRange: 'Yönlendirme sayısı 0-30 arasında olmalı',
       keywordRequired: 'Aranacak kelimeyi girin',
+      promMetric: 'Geçerli bir metrik seçici girin (ör. up{job="api"})',
+      promValue: 'Eşik değeri sayı olmalı',
       jsonPathRequired: 'JSON yolunu girin (ör. data.status)',
       gqlQueryRequired: 'GraphQL sorgusunu girin',
       gqlVarsObject: 'Değişkenler bir JSON nesnesi olmalı (ör. {"id": 1})',

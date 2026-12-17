@@ -32,6 +32,7 @@
     type GroupMode,
     HTTP_EXTRA_FIELDS,
     JSON_OPS,
+    PROM_OPS,
     MONITOR_TYPES,
     hasTimeout,
     hasUpsideDown,
@@ -202,7 +203,7 @@
   // Alan adı bitiş uyarısı (RDAP; monitör düzeyinde, http/dns/tlscert).
   let domainExpiry = $state(true);
   const hasDomainExpiry = (ty: string) => ty === 'http' || ty === 'dns' || ty === 'tlscert';
-  let contentMode = $state<'none' | 'keyword' | 'json'>('none');
+  let contentMode = $state<'none' | 'keyword' | 'json' | 'prom'>('none');
   let keyword = $state('');
   let keywordInvert = $state(false);
   let keywordCase = $state(false);
@@ -212,6 +213,10 @@
   let jsonPath = $state('');
   let jsonOp = $state('==');
   let jsonExpected = $state('');
+  // ÜRÜN-100: Prometheus/OpenMetrics metrik eşiği.
+  let promMetric = $state('');
+  let promOp = $state('==');
+  let promValue = $state('');
   // ÜRÜN-5: yanıt başlığı doğrulamaları + yanıt süresi sınırı (http).
   type HdrAssert = { name: string; op: 'exists' | 'equals' | 'contains' | 'regex'; value: string };
   let hdrAsserts = $state<HdrAssert[]>([]);
@@ -404,11 +409,14 @@
         jsonPath = str(c, 'json_path');
         jsonOp = str(c, 'json_op', '==') || '==';
         jsonExpected = str(c, 'json_expected');
+        promMetric = str(c, 'prom_metric');
+        promOp = str(c, 'prom_op', '==') || '==';
+        promValue = str(c, 'prom_value');
         hdrAsserts = Array.isArray(c.header_asserts)
           ? (c.header_asserts as HdrAssert[]).map((a) => ({ name: a.name ?? '', op: a.op ?? 'exists', value: a.value ?? '' }))
           : [];
         maxMs = num(c, 'max_ms', 0);
-        contentMode = jsonPath ? 'json' : keyword ? 'keyword' : 'none';
+        contentMode = promMetric ? 'prom' : jsonPath ? 'json' : keyword ? 'keyword' : 'none';
         httpExtra = fieldValues(HTTP_EXTRA_FIELDS, c);
         break;
       }
@@ -682,6 +690,11 @@
           if (a.op !== 'exists' && !a.value) return { msg: t('monitors.form.v.hdrValue'), advanced: true, field: `ha-v${i}` };
         }
         if (contentMode === 'json' && !jsonPath.trim()) return { msg: t('monitors.form.v.jsonPathRequired'), advanced: true, field: 'jp' };
+        if (contentMode === 'prom') {
+          if (!/^[A-Za-z_:][A-Za-z0-9_:]*\s*(\{.*\})?$/.test(promMetric.trim())) return { msg: t('monitors.form.v.promMetric'), advanced: true, field: 'pm' };
+          if (!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$|^([+-]?Inf|NaN)$/.test(promValue.trim()))
+            return { msg: t('monitors.form.v.promValue'), advanced: true, field: 'pv' };
+        }
         if (bodyMode === 'graphql') {
           if (!gqlQuery.trim()) return { msg: t('monitors.form.v.gqlQueryRequired'), advanced: true, field: 'gqlq' };
           if (gqlVars.trim()) {
@@ -793,6 +806,9 @@
           json_path: contentMode === 'json' ? jsonPath.trim() : '',
           json_op: contentMode === 'json' ? jsonOp : '',
           json_expected: contentMode === 'json' && jsonOp !== 'exists' ? jsonExpected : '',
+          prom_metric: contentMode === 'prom' ? promMetric.trim() : '',
+          prom_op: contentMode === 'prom' ? promOp : '',
+          prom_value: contentMode === 'prom' ? promValue.trim() : '',
           content_change: contentChange,
           content_regex: contentChange ? contentRegex.trim() : '',
           header_asserts: hdrAsserts
@@ -1941,6 +1957,7 @@
                 onclick={() => (contentMode = 'keyword')}>{t('monitors.form.keyword')}</button
               >
               <button type="button" role="radio" aria-checked={contentMode === 'json'} class:active={contentMode === 'json'} onclick={() => (contentMode = 'json')}>JSON</button>
+              <button type="button" role="radio" aria-checked={contentMode === 'prom'} class:active={contentMode === 'prom'} onclick={() => (contentMode = 'prom')}>Prometheus</button>
             </div>
             {#if contentMode === 'keyword'}
               <div class="field">
@@ -1980,6 +1997,24 @@
                       >data.status</code
                     >{:else if p.slot === 'c'}<code>items.0.name</code>{:else if p.slot === 'd'}<code>items.#</code>{:else}{p.text}{/if}{/each}
               </span>
+            {:else if contentMode === 'prom'}
+              <div class="grid-3">
+                <div class="field">
+                  <label for="pm">{t('monitors.form.promMetric')}</label>
+                  <input id="pm" class="input mono" autocapitalize="none" spellcheck="false" maxlength="500" bind:value={promMetric} placeholder={'up{job="api"}'} />
+                </div>
+                <div class="field">
+                  <label for="po">{t('monitorTypes.f.snmp.condition')}</label>
+                  <select id="po" class="input" bind:value={promOp}>
+                    {#each PROM_OPS as o (o.v)}<option value={o.v}>{o.l}</option>{/each}
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pv">{t('monitorTypes.f.expectedValue')}</label>
+                  <input id="pv" class="input mono" inputmode="decimal" bind:value={promValue} placeholder="1" />
+                </div>
+              </div>
+              <span class="help">{t('monitors.form.promHelp')}</span>
             {/if}
             <label class="check">
               <input type="checkbox" bind:checked={contentChange} />

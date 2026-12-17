@@ -296,6 +296,9 @@ const cmpOps = () => [
   opt("<=", "monitorTypes.ops.le"),
 ];
 
+/** Prometheus metrik eşiği koşulları (ÜRÜN-100; contains/exists yok). */
+export const PROM_OPS: { v: string; l: string }[] = cmpOps().filter((o) => o.v !== "contains");
+
 /** HTTP JSON kontrolünün koşulları (formdaki seçici). */
 export const JSON_OPS: { v: string; l: string }[] = [
   ...cmpOps(),
