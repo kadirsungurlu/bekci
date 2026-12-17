@@ -116,6 +116,7 @@ badges.go: GET /api/badge/{id}/{kind}
 checks.go: POST /api/probe/checks | GET /api/servers/{id}/checks | GET /api/servers/{id}/checks/{name}/series | PUT /api/servers/{id}/checks/{name} | GET /api/check-kinds
 domains.go: GET /api/tls/ask | GET /api/status-pages/{id}/domain
 incident_notes.go: GET /api/incidents/{id}/notes | POST /api/incidents/{id}/notes | DELETE /api/incidents/{id}/notes/{nid} | GET /api/incidents/{id}/postmortem | PUT /api/incidents/{id}/postmortem
+incident_stats.go: GET /api/incidents/stats
 incident_templates.go: GET /api/incident-templates | POST /api/incident-templates | PUT /api/incident-templates/{id} | DELETE /api/incident-templates/{id}
 incidents.go: GET /api/incidents/{id} | GET /api/servers/{id}/incidents
 incidents_ack.go: POST /api/incidents/{id}/ack | DELETE /api/incidents/{id}/ack | POST /api/incidents/{id}/snooze | DELETE /api/incidents/{id}/snooze
@@ -163,6 +164,7 @@ telegram_bot.go: GET /api/auth/telegram | POST /api/auth/telegram/code | DELETE 
 twofactor.go: GET /api/auth/2fa | POST /api/auth/2fa/setup | POST /api/auth/2fa/enable | POST /api/auth/2fa/disable | POST /api/auth/2fa/recovery-codes | POST /api/auth/login/2fa | POST /api/users/{id}/2fa/reset
 updatecheck.go: GET /api/update | POST /api/update/check | POST /api/update/dismiss
 user_contacts.go: GET /api/auth/contacts | PUT /api/auth/contacts | POST /api/auth/contacts/test | GET /api/users/{id}/contacts
+user_invites.go: POST /api/users/invites | GET /api/users/invites | DELETE /api/users/invites/{id} | GET /api/invite/{token} | POST /api/invite/accept
 webpush.go: GET /api/webpush/vapid | GET /api/webpush/subscriptions | POST /api/webpush/subscriptions | DELETE /api/webpush/subscriptions/{id} | POST /api/webpush/test
 ```
 
@@ -179,21 +181,22 @@ sys_alerts.go 57: mobile.go 58: mobile.go 59: mobile_activity.go 60: oidc_mobile
 64: incident_notes.go 65: user_contacts.go 66: incoming.go 67: incoming.go 68: pages_latency.go 69: slow_baseline.go 70: telegram.go 71: 
 content.go 72: content.go 73: page_webhooks.go 74: incoming.go 75: pause_until.go 76: incident_templates.go 77: notifications.go 78: sla.go 
 79: pages_analytics.go 80: pages_i18n.go 81: announcements_i18n.go 82: subscribers.go 83: maintenance_tags.go 84: push_output.go 85: 
-runbook.go 86: ack_links.go 87: maint_notices.go 88: pages_members.go 89: monitor_templates.go 90: ack_links.go 91: incident_merge.go
+runbook.go 86: ack_links.go 87: maint_notices.go 88: pages_members.go 89: monitor_templates.go 90: ack_links.go 91: incident_merge.go 92: 
+pages_members.go 93: user_invites.go 94: notifications.go
 ```
 
 ### Arayüz sayfaları / bileşenler / i18n ad alanları
 ```
 pages: Announcements Auth ForcePassword ForceTwoFactor IncidentDetail Incidents MaintenanceForm MaintenanceList MonitorDetail MonitorForm MonitorList More Notifications ProLocked ProPage PublicStatus ServerDetail ServerList Settings StatusPageEditor StatusPages
-pages/settings: Account ApiKeys Audit Backup General License Login Probes Tags TwoFactor UserForm Users
-components: AgentAutoUpdate AgentVersion AlertRulesEditor BadgeBuilder BulkEditModal CheckAddModal CheckEditModal ConfigFields 
-ConfirmDialog ConnectionDetails ContactSteps ContainerTable CopyButton DateTimeField DomainStatus EmptyState FilePick HttpStepsEditor Icon 
-ImportResult IncidentAck IncidentEditModal IncidentNotes IncidentTable IncidentTemplateBar IncidentUpdates IncomingAlerts 
-IncomingConnection IncomingRoutesEditor LangSwitch LicenseBanner LineChart MdText MeshDiagram MeshMatrix MobileDevices Modal MonitorMenu 
-MonitorPicker MonitorRow MonitorTemplateBar NotificationForm OobFields PagePreviewPanel PageSubscribers PageThumb PageWebhooks Pager 
-PingChart PushDevices PushKeyCard PushOutputCard QuickMaintModal QuickNotifyModal QuickPageModal QuickTagsModal RecoveryCodes RowMenu 
-ServerChecks ServerInventory ServerPicker ServerSecurity ServerSettingsModal ServerSetupModal ServerTimeline Sessions SlaCard Sparkline 
-StateMark StatusIcon StatusView StepResults SubscribePanel TagChip TagDialog TagRulePicker TelegramLink ThemeToggle Toasts Tooltip 
-TypeBadge UpdateBanner UplinkBadge UptimeBars UsageBar
+pages/settings: Account ApiKeys Audit Backup General InviteModal License Login Probes Tags TwoFactor UserForm Users
+components: AgentAutoUpdate AgentVersion AlertRulesEditor BadgeBuilder BulkEditModal CheckAddModal CheckEditModal CommandPalette 
+ConfigFields ConfirmDialog ConnectionDetails ContactSteps ContainerTable CopyButton DateTimeField DomainStatus EmptyState FilePick 
+HttpStepsEditor Icon ImportResult IncidentAck IncidentEditModal IncidentLinks IncidentNotes IncidentTable IncidentTemplateBar 
+IncidentUpdates IncomingAlerts IncomingConnection IncomingRoutesEditor LangSwitch LicenseBanner LineChart MdText MeshDiagram MeshMatrix 
+MobileDevices Modal MonitorMenu MonitorPicker MonitorRow MonitorTemplateBar NotificationForm OobFields PagePreviewPanel PageSubscribers 
+PageThumb PageWebhooks Pager PingChart PushDevices PushKeyCard PushOutputCard QuickMaintModal QuickNotifyModal QuickPageModal 
+QuickTagsModal RecoveryCodes RowMenu ServerChecks ServerInventory ServerPicker ServerSecurity ServerSettingsModal ServerSetupModal 
+ServerTimeline Sessions SlaCard Sparkline StateMark StatusIcon StatusView StepResults SubscribePanel TagChip TagDialog TagRulePicker 
+TelegramLink ThemeToggle Toasts Tooltip TypeBadge UpdateBanner UplinkBadge UptimeBars UsageBar
 i18n: account ale.ts apiKeys audit auth backup common incide.ts license maintenance monitorTypes monitors nav notifications notifyTypes overview pages probes pub roles servers settings status tags topology users
 ```

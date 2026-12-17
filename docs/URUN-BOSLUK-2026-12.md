@@ -161,6 +161,18 @@ API anahtarı süresi, olay/işlem kaydı CSV, kişisel iletişim (api/user_cont
 | 87 | SCIM kullanıcı sağlama | Better Stack, PagerDuty | yok (OIDC var) | P1 |
 | 88 | Kanal başına hız sınırı (saatte en çok N ileti, aşınca özet) | PagerDuty, Opsgenie | toplu kesinti özeti var (46), kanal tavanı yok | P1 |
 
+## 8. tur (2026-12-17, ÜRÜN-1)
+7. turdaki 78-82 ve 88 yapıldı; 83-87 karar bekliyor. Envanter yeniden tarandı (gelistirme 3c20865, grep): olay istatistiği yok
+(internal, web/src ve Pro'da mttr/mtta 0 eşleşme; incidents.acked_at migration 29'dan beri var, kullanılmıyor); izleyici ayrıntısında
+uzun dönem takvim/ısı haritası yok (heatmap 0; SlaCard ve UptimeBars kısa pencere); GraphQL için ayrı denetim yok (http + jsonpath ile elle).
+Zaten olanlar: RDAP alan adı süresi, özel CSS, durum sayfası dili, gRPC/MQTT/SNMP/WebSocket/Redis/Mongo türleri, jsonpath.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 89 | Olay istatistikleri: süzgece bağlı özet (toplam, açık, MTTA ortalama onay süresi, MTTR ortalama düzelme süresi, en çok olay çıkaran 5 izleyici) | PagerDuty Analytics, Better Stack, incident.io | yok (grep) | P0 |
+| 90 | İzleyici takvim ısı haritası (365 gün günlük uptime) | UptimeRobot (yıllık rapor), Better Stack (üretici iddiası) | yok | P1 |
+| 91 | GraphQL denetimi kolaylığı (200 + errors[] = kapalı, sorgu alanı) | Checkly, Better Stack | http + jsonpath ile elle | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

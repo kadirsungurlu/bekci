@@ -1093,6 +1093,23 @@ paths:
                 body: { type: string }
               required: [page_id, title]
       responses: { "201": { description: Olay, content: { application/json: { schema: { $ref: "#/components/schemas/Incident" } } } } }
+  /api/incidents/stats:
+    get:
+      tags: [incidents]
+      summary: Olay istatistikleri (ÜRÜN-89; olay listesiyle aynı süzgeç ve görünürlük, tarih yoksa son 30 gün; bağlı olaylar ana olayda sayılır)
+      parameters:
+        - { name: kind, in: query, schema: { type: string } }
+        - { name: open, in: query, schema: { type: string, enum: ["", "1"] } }
+        - { name: monitor_id, in: query, schema: { type: integer } }
+        - { name: server_id, in: query, schema: { type: integer } }
+        - { name: from, in: query, schema: { type: integer } }
+        - { name: to, in: query, schema: { type: integer } }
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: "stats: total, open, acked, resolved, mtta_sec (ortalama onay süresi), mttr_sec (ortalama düzelme süresi), top (en çok olay çıkaran 5 izleyici: monitor_id, name, count, down_sec); from, to"
+          content:
+            application/json: { schema: { type: object } }
   /api/incidents/{id}:
     parameters: [{ $ref: "#/components/parameters/id" }]
     get: { tags: [incidents], summary: Olay ayrıntısı (işlem geçmişi, güncellemeler), responses: { "200": { description: Ayrıntı, content: { application/json: { schema: { $ref: "#/components/schemas/IncidentDetail" } } } }, "404": { $ref: "#/components/responses/Error" } } }

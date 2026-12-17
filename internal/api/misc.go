@@ -98,24 +98,24 @@ func (s *Server) summaryOf(r *http.Request, monitors []store.Monitor, hourly map
 	}, nil
 }
 
-func (s *Server) listIncidents(w http.ResponseWriter, r *http.Request) {
+// incidentFilterOf olay listesi/istatistiği ortak süzgeci (sorgu + görünürlük).
+// paged: offset verildi; hata dönerse ileti 400 ile yazılır.
+func incidentFilterOf(r *http.Request) (f store.IncidentFilter, paged bool, bad string) {
 	q := r.URL.Query()
 	before, _ := strconv.ParseInt(q.Get("before"), 10, 64)
 	limit, _ := strconv.Atoi(q.Get("limit"))
 	kind := q.Get("kind")
 	if !store.ValidKindGroup(kind) {
-		writeError(w, http.StatusBadRequest, "Geçersiz olay türü")
-		return
+		return f, paged, "Geçersiz olay türü"
 	}
-	f := store.IncidentFilter{Before: before, Limit: limit, Kind: kind, Open: q.Get("open") == "1", Query: q.Get("q"), Fold: q.Get("fold") == "1"}
+	f = store.IncidentFilter{Before: before, Limit: limit, Kind: kind, Open: q.Get("open") == "1", Query: q.Get("q"), Fold: q.Get("fold") == "1"}
 	// Sayfa numaralı liste: offset + toplam (X-Total-Count). Sayfa boyu 1-100.
-	paged := q.Has("offset")
+	paged = q.Has("offset")
 	if paged {
 		f.Before = 0
 		f.Offset, _ = strconv.Atoi(q.Get("offset"))
 		if f.Offset < 0 || f.Offset > store.MaxIncidentOffset {
-			writeError(w, http.StatusBadRequest, "Geçersiz sayfa")
-			return
+			return f, paged, "Geçersiz sayfa"
 		}
 		if f.Limit <= 0 {
 			f.Limit = 25
@@ -135,6 +135,16 @@ func (s *Server) listIncidents(w http.ResponseWriter, r *http.Request) {
 		// Müşteri kısıtlı izleyici: izinli monitörlerin ve atanmış sunucuların olayları.
 		f.MonitorIDs, f.ServerIDs = vis.list(), vis.serverList()
 		f.ManualScoped = userFrom(r).Scoped
+	}
+	return f, paged, ""
+}
+
+func (s *Server) listIncidents(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	f, paged, bad := incidentFilterOf(r)
+	if bad != "" {
+		writeError(w, http.StatusBadRequest, bad)
+		return
 	}
 	asCSV := q.Get("format") == "csv"
 	var list []store.Incident
