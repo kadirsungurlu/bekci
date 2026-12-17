@@ -239,6 +239,8 @@ Paused monitors are added paused. A check interval outside Bekci's limits is mov
 
 Cron expressions Bekci cannot parse are skipped and shown in the preview. Notification channels (integrations), ping history and ping body filters are not imported. Each monitor gets a **new push URL**: replace `hc-ping.com/...` in your jobs with the Bekci URL. Bekci's push paths are compatible with Healthchecks (`/start`, `/fail`, exit code), so only the address changes.
 
+**Better Stack Uptime:** in Better Stack, copy a team API token from **Settings > API tokens** and paste it into the **Import from Better Stack** card; the token is not stored. HTTP (status, expected status code), keyword and keyword absence monitors become HTTP monitors, ping and TCP monitors their equivalents, and heartbeats become push monitors (with period and grace). Interval, timeout, expected status codes, method, body, headers, SSL verification and redirect setting are carried over; paused monitors are added as paused. UDP, DNS, SMTP/IMAP/POP and Playwright monitors are skipped and listed in the preview; escalation policies, regions, status pages and history are not imported. Heartbeats get a **new push URL**: replace the Better Stack URL in your jobs with the Bekci URL.
+
 **Uptime Kuma:** upload the JSON file from **Settings → Backup → Export** in Kuma (Kuma 1.x) or the `kuma.db` file from its data folder (up to 200 MB; copy `kuma.db` while Kuma is stopped). Monitors, notification channels and tags are imported; history, status pages and maintenance windows are not. Push URLs are kept: in your cron jobs only change the host name.
 
 The same import works from the command line with an API key; `?dry_run=1` returns the preview:
