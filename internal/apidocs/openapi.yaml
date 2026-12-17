@@ -107,6 +107,14 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/OK" }
   schemas:
+    ListView:
+      type: object
+      properties:
+        name: { type: string, maxLength: 60 }
+        filter: { type: string, enum: [all, down, up, maint, paused, partial] }
+        sort: { type: string, enum: [status, name, uptime] }
+        tag: { type: string, description: Etiket kimliği, boş = tümü }
+        search: { type: string, maxLength: 200 }
     LicenseState:
       type: object
       properties:
@@ -819,6 +827,19 @@ paths:
           application/json:
             schema: { type: object, properties: { lang: { type: string, enum: ["", tr, en] }, theme: { $ref: "#/components/schemas/Theme" } } }
       responses: { "200": { description: Güncel kullanıcı, content: { application/json: { schema: { type: object, properties: { user: { $ref: "#/components/schemas/User" } } } } } } }
+  /api/auth/list-views:
+    get:
+      tags: [auth]
+      summary: İzleyici listesinde kayıtlı süzgeç görünümleri (kullanıcı başına)
+      responses: { "200": { description: Görünümler, content: { application/json: { schema: { type: object, properties: { views: { type: array, items: { $ref: "#/components/schemas/ListView" } } } } } } } }
+    put:
+      tags: [auth]
+      summary: Kayıtlı görünümleri bütünüyle değiştir (en çok 20, ad 1-60 karakter, adlar benzersiz)
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { views: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/ListView" } } } }
+      responses: { "200": { description: Kaydedilen görünümler, content: { application/json: { schema: { type: object, properties: { views: { type: array, items: { $ref: "#/components/schemas/ListView" } } } } } } }, "400": { description: Geçersiz görünüm } }
   /api/auth/email:
     post:
       tags: [auth]

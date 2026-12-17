@@ -2547,6 +2547,15 @@ export function upload<T>(
   });
 }
 
+/** İzleyici listesi kayıtlı görünümü (ÜRÜN-108). */
+export interface ListView {
+  name: string;
+  filter: "all" | "down" | "up" | "maint" | "paused" | "partial";
+  sort: "status" | "name" | "uptime";
+  tag: string;
+  search: string;
+}
+
 const get = <T>(p: string) => request<T>("GET", p);
 
 /** Sayfa numaralı liste yanıtı (toplam X-Total-Count başlığından). */
@@ -2598,6 +2607,9 @@ export const api = {
   /** Kendi arayüz dili tercihi; "" = tarayıcı dili. */
   setPreferences: (p: { lang?: "" | Locale; theme?: "" | "light" | "dark" }) =>
     put<{ user: User }>("/api/auth/preferences", p),
+  /** İzleyici listesinde kayıtlı süzgeç görünümleri (ÜRÜN-108), kullanıcı başına. */
+  listViews: () => get<{ views: ListView[] }>("/api/auth/list-views"),
+  saveListViews: (views: ListView[]) => put<{ views: ListView[] }>("/api/auth/list-views", { views }),
   // Web Push (bu hesabın cihazları)
   webpushVapid: () => get<{ public_key: string }>("/api/webpush/vapid"),
   webpushDevices: () => get<PushDevice[]>("/api/webpush/subscriptions"),

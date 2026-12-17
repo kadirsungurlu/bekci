@@ -15,6 +15,7 @@
   import QuickTagsModal from '../components/QuickTagsModal.svelte';
   import QuickPageModal from '../components/QuickPageModal.svelte';
   import BulkEditModal from '../components/BulkEditModal.svelte';
+  import ListViews from '../components/ListViews.svelte';
   import StatusIcon from '../components/StatusIcon.svelte';
   import Icon from '../components/Icon.svelte';
   import { i18n, t, tParts } from '../lib/i18n';
@@ -616,6 +617,15 @@
             {#each tagOptions as tg (tg.id)}<option value={String(tg.id)}>{tg.name} ({tg.count})</option>{/each}
           </select>
         {/if}
+        <ListViews
+          current={{ filter, sort, tag: tagFilter, search }}
+          onapply={(v) => {
+            filter = v.filter;
+            sort = v.sort;
+            tagFilter = v.tag;
+            search = v.search;
+          }}
+        />
       </div>
 
       <div
@@ -1620,7 +1630,8 @@
       }
     }
     .toolbar .tsel {
-      flex: 1 1 100%;
+      flex: 1 1 0;
+      min-width: 0;
     }
     .selbox:not(.on) .cnt {
       display: none;
