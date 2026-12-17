@@ -483,18 +483,20 @@
   {:else}
   {#if st}
     <div class="tiles" class:dimmed={view.state === 'offline'}>
-      <div class="card tile" class:fire={view.firing?.some((m) => m === 'cpu' || m === 'iowait' || m === 'steal')}>
+      <div class="card tile" class:fire={view.firing?.some((m) => m === 'cpu' || m === 'iowait' || m === 'steal' || m === 'psi_io')}>
         <div class="label"><Icon name="cpu" size={13} /> {metricLabel('cpu')}</div>
         <div class="value {lvl(st.cpu)}">{fmtPctInt(st.cpu)}</div>
         <UsageBar value={st.cpu} bare />
         <div class="sub">{threads ? t('servers.detail.threads', { count: threads }) : ' '}</div>
         {#if st.iowait_pct != null && st.steal_pct != null}<div class="sub">{t('servers.detail.cpuSplit', { io: fmtPctInt(st.iowait_pct), steal: fmtPctInt(st.steal_pct) })}</div>{/if}
+        {#if st.psi_cpu != null || st.psi_io != null}<div class="sub" title={t('servers.detail.psiTitle')}>{t('servers.detail.psiCpuIo', { cpu: st.psi_cpu != null ? fmtPctInt(st.psi_cpu) : '-', io: st.psi_io != null ? fmtPctInt(st.psi_io) : '-' })}</div>{/if}
       </div>
-      <div class="card tile" class:fire={view.firing?.includes('mem')}>
+      <div class="card tile" class:fire={view.firing?.some((m) => m === 'mem' || m === 'psi_mem')}>
         <div class="label"><Icon name="memory" size={13} /> {metricLabel('mem')}</div>
         <div class="value {lvl(memPct(st))}">{fmtPctInt(memPct(st))}</div>
         <UsageBar value={memPct(st)} bare />
         <div class="sub">{fmtBytes(st.mem_used)} / {fmtBytes(st.mem_total)}{st.swap_total ? t('servers.detail.swapPart', { pct: fmtPctInt(swapPct(st)) }) : ''}</div>
+        {#if st.psi_mem != null}<div class="sub" title={t('servers.detail.psiTitle')}>{t('servers.detail.psiMem', { v: fmtPctInt(st.psi_mem) })}</div>{/if}
       </div>
       <div class="card tile" class:fire={view.firing?.includes('disk')}>
         <div class="label"><Icon name="database" size={13} /> {metricLabel('disk')}</div>
@@ -801,7 +803,7 @@
       {#if detail}
         <AlertRulesEditor
           serverId={id}
-          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'conntrack' || r.metric === 'tcp_retrans')))}
+          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'psi_mem' || r.metric === 'psi_io')))}
           windows={isWindows}
           canEdit={session.canEdit}
           mounts={(detail.latest?.disks ?? []).map((d) => d.mount)}

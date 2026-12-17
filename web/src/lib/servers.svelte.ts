@@ -64,6 +64,8 @@ export const METRICS: Record<ServerMetric, MetricInfo> = {
   clock: metric('clock', 'ms', 1000, 15, 1, 16000, 1),
   conntrack: metric('conntrack', 'pct', 80, 5, 1, 100, 1),
   tcp_retrans: metric('tcp_retrans', 'pct', 5, 10, 0.1, 100, 0.1),
+  psi_mem: metric('psi_mem', 'pct', 10, 10, 1, 100, 1),
+  psi_io: metric('psi_io', 'pct', 20, 10, 1, 100, 1),
   net_err: metric('net_err', 'pps', 10, 5, 0.1, 1000000, 0.1),
   net_drop: metric('net_drop', 'pps', 100, 5, 0.1, 1000000, 0.1),
   sec_updates_age: metric('sec_updates_age', 'days', 7, 1, 1, 365, 1),
@@ -78,7 +80,7 @@ export const METRICS: Record<ServerMetric, MetricInfo> = {
 
 /** Güvenlik grubu (kural editöründe ayrı başlık altında). */
 export const SECURITY_METRICS: ServerMetric[] = ['sec_updates_age', 'reboot_required', 'auth_failed', 'av_signature_age', 'av_off', 'firewall_off', 'wu_failed'];
-export const METRIC_ORDER: ServerMetric[] = ['offline', 'cpu', 'iowait', 'steal', 'mem', 'disk', 'swap', 'load', 'temp', 'net', 'container', 'reboot', 'disk_forecast', 'disk_fast', 'inode', 'zombies', 'failed_units', 'raid', 'clock', 'conntrack', 'tcp_retrans', 'net_err', 'net_drop', ...SECURITY_METRICS];
+export const METRIC_ORDER: ServerMetric[] = ['offline', 'cpu', 'iowait', 'steal', 'mem', 'disk', 'swap', 'load', 'temp', 'net', 'container', 'reboot', 'disk_forecast', 'disk_fast', 'inode', 'zombies', 'failed_units', 'raid', 'clock', 'conntrack', 'tcp_retrans', 'psi_mem', 'psi_io', 'net_err', 'net_drop', ...SECURITY_METRICS];
 /** Süre alanı kullanılmayan kurallar (kayıtta 1). */
 export const minutesUnused = (m: ServerMetric) => m === 'reboot' || m === 'disk_forecast' || (SECURITY_METRICS.includes(m) && m !== 'auth_failed');
 

@@ -1832,6 +1832,10 @@ export interface ServerStats {
   conntrack_pct?: number;
   conntrack?: number;
   tcp_retrans_pct?: number;
+  /** PSI baskısı %, some avg60 (ÜRÜN-117, Linux; yok: bilinmiyor). */
+  psi_cpu?: number;
+  psi_mem?: number;
+  psi_io?: number;
   /** Arayüz başına hata / düşürülen paket hızının en kötüsü, paket/sn (ÜRÜN-115; yok: bilinmiyor). */
   net_err_ps?: number;
   net_drop_ps?: number;
@@ -1868,6 +1872,8 @@ export type ServerMetric =
   | "clock"
   | "conntrack"
   | "tcp_retrans"
+  | "psi_mem"
+  | "psi_io"
   | "net_err"
   | "net_drop"
   | "mem"
