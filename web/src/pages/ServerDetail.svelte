@@ -503,7 +503,7 @@
         <div class="sub">{t('servers.detail.load515', { a: fmtDec(st.load5, 2), b: fmtDec(st.load15, 2) })}</div>
         <div class="sub">{threads ? t('servers.detail.perCore', { v: fmtDec(st.load1 / threads, 2) }) : ''}</div>
       </div>
-      <div class="card tile" class:fire={view.firing?.some((m) => m === 'net' || m === 'conntrack' || m === 'tcp_retrans')}>
+      <div class="card tile" class:fire={view.firing?.some((m) => m === 'net' || m === 'conntrack' || m === 'tcp_retrans' || m === 'net_err' || m === 'net_drop')}>
         <div class="label"><Icon name="arrows-lr" size={13} /> {metricLabel('net')}</div>
         <div class="value net"><span><Icon name="arrow-down" size={14} />{fmtRate(st.net_rx_bps)}</span></div>
         <div class="sub"><Icon name="arrow-up" size={12} /> {t('servers.detail.netOut', { rate: fmtRate(st.net_tx_bps) })}</div>
@@ -511,6 +511,9 @@
           <div class="sub" title={st.conntrack != null ? t('servers.detail.conntrackTitle', { n: fmtNum(st.conntrack) }) : undefined}>
             {[st.conntrack_pct != null ? t('servers.detail.conntrack', { v: fmtPctInt(st.conntrack_pct) }) : '', st.tcp_retrans_pct != null ? t('servers.detail.retrans', { v: fmtPct(st.tcp_retrans_pct) }) : ''].filter(Boolean).join(', ')}
           </div>
+        {/if}
+        {#if (st.net_err_ps ?? 0) > 0 || (st.net_drop_ps ?? 0) > 0}
+          <div class="sub c-pending">{t('servers.detail.netErr', { e: fmtDec(st.net_err_ps ?? 0, 1), d: fmtDec(st.net_drop_ps ?? 0, 1) })}</div>
         {/if}
       </div>
       {#if tempMax !== null}

@@ -1832,6 +1832,9 @@ export interface ServerStats {
   conntrack_pct?: number;
   conntrack?: number;
   tcp_retrans_pct?: number;
+  /** Arayüz başına hata / düşürülen paket hızının en kötüsü, paket/sn (ÜRÜN-115; yok: bilinmiyor). */
+  net_err_ps?: number;
+  net_drop_ps?: number;
   clock_unsync?: boolean;
   clock_err_ms?: number;
   /** Başarısız systemd birimleri (Linux; yok: bilinmiyor). */
@@ -1863,6 +1866,8 @@ export type ServerMetric =
   | "clock"
   | "conntrack"
   | "tcp_retrans"
+  | "net_err"
+  | "net_drop"
   | "mem"
   | "swap"
   | "disk"

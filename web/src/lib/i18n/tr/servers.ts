@@ -139,6 +139,8 @@ export default {
     zombies: { label: 'Zombi süreç', desc: 'Durumu Z olan (ana süreci tarafından toplanmamış) süreç sayısı (yalnız Linux)' },
     failed_units: { label: 'Başarısız systemd birimi', desc: 'Durumu failed olan systemd birimi sayısı; ad ya da kalıpla süzülebilir (yalnız Linux)' },
     conntrack: { label: 'conntrack tablosu', desc: 'Bağlantı izleme tablosunun doluluğu (nf_conntrack_max oranı); dolarsa yeni bağlantılar sessizce düşer (yalnız Linux)' },
+    net_err: { label: 'Ağ arayüzü hatası', desc: 'En kötü ağ arayüzünde saniyedeki giriş+çıkış hata sayısı (CRC, çerçeve, sürücü); kablo, port ya da sürücü sorununu gösterir' },
+    net_drop: { label: 'Düşürülen paket', desc: 'En kötü ağ arayüzünde saniyede düşürülen paket sayısı; dolan halka arabelleği ya da aşırı yük işaretidir' },
     tcp_retrans: { label: 'TCP yeniden iletim', desc: 'Giden TCP kesimlerinden yeniden gönderilenlerin payı; yüksekse ağda kayıp ya da tıkanma var (yalnız Linux)' },
     clock: { label: 'Saat eşitlenmemiş', desc: 'Sunucu saati NTP ile eşitlenmemişse ya da tahmini saat hatası bu kadar milisaniyeyi aşarsa uyarır; sertifika, 2FA ve kayıt zamanları bozulur' },
     sec_updates_age: { label: 'Bekleyen güvenlik güncellemesi', desc: 'En eski güvenlik güncellemesi bu kadar gündür kurulmadıysa uyarır' },
@@ -483,6 +485,7 @@ export default {
     net: 'Mbit/sn',
     count: 'deneme',
     procs: 'süreç',
+    pps: 'paket/sn',
   },
   fmt: {
     days: '{n} gün',
@@ -493,6 +496,7 @@ export default {
     count: '{n} deneme',
     ms: '{n} ms',
     procs: '{n} süreç',
+    pps: '{v} paket/sn',
   },
   states: {
     online: 'Çevrimiçi',
@@ -595,6 +599,7 @@ export default {
     conntrack: 'conntrack {v}',
     conntrackTitle: 'conntrack tablosunda {n} bağlantı',
     retrans: 'yeniden iletim {v}',
+    netErr: 'hata {e}/sn, düşürülen {d}/sn',
     swapPart: ' · swap {pct}',
     diskFree: '{mount} · {free} boş',
     load515: '5 dk {a} · 15 dk {b}',

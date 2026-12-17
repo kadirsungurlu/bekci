@@ -140,6 +140,8 @@ export default {
     zombies: { label: 'Zombie processes', desc: 'Number of processes in state Z (not reaped by their parent) (Linux only)' },
     failed_units: { label: 'Failed systemd units', desc: 'Number of systemd units in failed state; can be filtered by name or pattern (Linux only)' },
     conntrack: { label: 'conntrack table', desc: 'Fill level of the connection tracking table (share of nf_conntrack_max); when full, new connections are silently dropped (Linux only)' },
+    net_err: { label: 'Network interface errors', desc: 'Receive+transmit errors per second on the worst network interface (CRC, framing, driver); points at a cable, port or driver problem' },
+    net_drop: { label: 'Dropped packets', desc: 'Packets dropped per second on the worst network interface; a sign of a full ring buffer or overload' },
     tcp_retrans: { label: 'TCP retransmits', desc: 'Share of outgoing TCP segments that were retransmitted; high values mean packet loss or congestion (Linux only)' },
     clock: { label: 'Clock not synchronized', desc: 'Alerts when the server clock is not synchronized with NTP or its estimated error exceeds this many milliseconds; certificates, 2FA and log timestamps break' },
     sec_updates_age: { label: 'Pending security update', desc: 'Alerts when the oldest security update has not been installed for this many days' },
@@ -484,6 +486,7 @@ export default {
     net: 'Mbit/s',
     count: 'attempts',
     procs: 'processes',
+    pps: 'pkt/s',
   },
   fmt: {
     days: '{n} days',
@@ -494,6 +497,7 @@ export default {
     count: '{n} attempts',
     ms: '{n} ms',
     procs: '{n} processes',
+    pps: '{v} pkt/s',
   },
   states: {
     online: 'Online',
@@ -596,6 +600,7 @@ export default {
     conntrack: 'conntrack {v}',
     conntrackTitle: '{n} connections in the conntrack table',
     retrans: 'retransmits {v}',
+    netErr: 'errors {e}/s, dropped {d}/s',
     swapPart: ' · swap {pct}',
     diskFree: '{mount} · {free} free',
     load515: '5m {a} · 15m {b}',

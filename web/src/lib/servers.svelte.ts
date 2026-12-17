@@ -9,7 +9,7 @@ import { session } from './session.svelte';
 
 // Metrikler -----------------------------------------------------------------------------
 
-export type MetricUnit = 'pct' | 'load' | 'temp' | 'net' | 'days' | 'count' | 'procs' | 'ms' | 'none';
+export type MetricUnit = 'pct' | 'load' | 'temp' | 'net' | 'days' | 'count' | 'procs' | 'ms' | 'pps' | 'none';
 
 export interface MetricInfo {
   label: string;
@@ -63,6 +63,8 @@ export const METRICS: Record<ServerMetric, MetricInfo> = {
   clock: metric('clock', 'ms', 1000, 15, 1, 16000, 1),
   conntrack: metric('conntrack', 'pct', 80, 5, 1, 100, 1),
   tcp_retrans: metric('tcp_retrans', 'pct', 5, 10, 0.1, 100, 0.1),
+  net_err: metric('net_err', 'pps', 10, 5, 0.1, 1000000, 0.1),
+  net_drop: metric('net_drop', 'pps', 100, 5, 0.1, 1000000, 0.1),
   sec_updates_age: metric('sec_updates_age', 'days', 7, 1, 1, 365, 1),
   reboot_required: metric('reboot_required', 'days', 3, 1, 1, 365, 1),
   auth_failed: metric('auth_failed', 'count', 200, 60, 1, 1000000, 1),
@@ -75,7 +77,7 @@ export const METRICS: Record<ServerMetric, MetricInfo> = {
 
 /** Güvenlik grubu (kural editöründe ayrı başlık altında). */
 export const SECURITY_METRICS: ServerMetric[] = ['sec_updates_age', 'reboot_required', 'auth_failed', 'av_signature_age', 'av_off', 'firewall_off', 'wu_failed'];
-export const METRIC_ORDER: ServerMetric[] = ['offline', 'cpu', 'iowait', 'steal', 'mem', 'disk', 'swap', 'load', 'temp', 'net', 'container', 'reboot', 'disk_forecast', 'disk_fast', 'inode', 'zombies', 'failed_units', 'clock', 'conntrack', 'tcp_retrans', ...SECURITY_METRICS];
+export const METRIC_ORDER: ServerMetric[] = ['offline', 'cpu', 'iowait', 'steal', 'mem', 'disk', 'swap', 'load', 'temp', 'net', 'container', 'reboot', 'disk_forecast', 'disk_fast', 'inode', 'zombies', 'failed_units', 'clock', 'conntrack', 'tcp_retrans', 'net_err', 'net_drop', ...SECURITY_METRICS];
 /** Süre alanı kullanılmayan kurallar (kayıtta 1). */
 export const minutesUnused = (m: ServerMetric) => m === 'reboot' || m === 'disk_forecast' || (SECURITY_METRICS.includes(m) && m !== 'auth_failed');
 
@@ -97,6 +99,9 @@ export const UNIT_LABELS: Record<MetricUnit, string> = {
   },
   get net() {
     return t('servers.units.net');
+  },
+  get pps() {
+    return t('servers.units.pps');
   },
   get count() {
     return t('servers.units.count');
@@ -130,6 +135,8 @@ export function fmtMetric(m: ServerMetric, v: number): string {
       return t('servers.fmt.count', { n: Math.round(v).toLocaleString(intlLocale()) });
     case 'ms':
       return t('servers.fmt.ms', { n: Math.round(v).toLocaleString(intlLocale()) });
+    case 'pps':
+      return t('servers.fmt.pps', { v: fmtDec(v, v < 10 ? 1 : 0) });
     case 'procs':
       return t('servers.fmt.procs', { n: Math.round(v).toLocaleString(intlLocale()) });
     case 'net':
