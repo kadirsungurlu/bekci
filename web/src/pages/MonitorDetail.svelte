@@ -398,6 +398,8 @@
             <span class="muted">{t('monitors.detail.typeMonitor', { type: typeName(monitor.type) })}</span>
           {:else if isWebTarget(monitor.type) && /^https?:\/\//i.test(monitor.target)}
             <a href={monitor.target} target="_blank" rel="noopener noreferrer">{monitor.target}<Icon name="external" size={13} /></a>
+          {:else if monitor.type === 'manual'}
+            <span class="muted">{t('monitors.detail.manualHint')}</span>
           {:else if monitor.type === 'group'}
             <span class="muted">{t('monitors.detail.group')} · {groupTargetText}{groupMode ? ` · ${groupMode}` : ''}</span>
           {:else}
@@ -437,10 +439,6 @@
 
   {#if monitor.type === 'manual' && session.canEdit && monitor.active}
     <div class="card manual">
-      <div class="manual-head">
-        <Icon name="edit" size={16} />
-        <span>{t('monitors.detail.manualHint')}</span>
-      </div>
       <div class="manual-row">
         <input class="input" aria-label={t('monitors.detail.manualMsg')} placeholder={t('monitors.detail.manualMsg')}
           maxlength="500" bind:value={manualMsg} />
@@ -470,14 +468,14 @@
       <div class="value">{monitor.last_check_at ? fmtRelative(monitor.last_check_at, now) : '—'}</div>
       <div class="sub" title={monitor.last_message}>
         {#if monitor.last_message}
-          <span class:c-down={kind === 'down'} class:c-pending={kind === 'pending'}>{monitor.last_message}</span> ·
+          <span class:c-down={kind === 'down'} class:c-pending={kind === 'pending'}>{monitor.last_message}</span>{#if monitor.type !== 'manual'} ·{/if}
         {/if}
-        {t('monitors.detail.every', { interval: fmtInterval(monitor.interval) })}
+        {#if monitor.type !== 'manual'}{t('monitors.detail.every', { interval: fmtInterval(monitor.interval) })}{/if}
       </div>
     </div>
     {/if}
-    {#if monitor.type === 'incoming'}
-      <!-- gelen uyarıda yanıt süresi yok -->
+    {#if monitor.type === 'incoming' || monitor.type === 'manual'}
+      <!-- gelen uyarı ve elle izleyicide yanıt süresi yok -->
     {:else if monitor.type === 'group'}
       <div class="card stat">
         <div class="label">{t('monitors.detail.children')}</div>
@@ -669,8 +667,8 @@
   {/if}
 
   <!-- Grup monitörünün yanıt süresi yoktur (alt monitörlerin durumundan hesaplanır):
-       boş bir yanıt süresi grafiği yerine alt monitörler listelenir. -->
-  {#if monitor.type !== 'group'}
+       boş bir yanıt süresi grafiği yerine alt monitörler listelenir. Elle izleyicide ölçüm yok. -->
+  {#if monitor.type !== 'group' && monitor.type !== 'manual'}
   <div class="card block">
     <div class="chart-head">
       <h2 class="card-title">{t('monitors.detail.responseTime')}</h2>
@@ -843,16 +841,7 @@
     flex-wrap: wrap;
   }
   .manual {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
     margin-bottom: 16px;
-  }
-  .manual-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--text-2);
   }
   .manual-row {
     display: flex;
