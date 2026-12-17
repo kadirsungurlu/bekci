@@ -308,6 +308,9 @@ func (s *Store) DeleteUser(ctx context.Context, id int64) error {
 		if n, _ := res.RowsAffected(); n == 0 {
 			return ErrNotFound
 		}
+		if _, err := tx.ExecContext(ctx, "DELETE FROM settings WHERE key = ?", listViewsKey(id)); err != nil {
+			return err
+		}
 		return ensureAdminLeft(ctx, tx)
 	})
 }
