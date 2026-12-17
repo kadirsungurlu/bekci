@@ -173,6 +173,30 @@ Zaten olanlar: RDAP alan adı süresi, özel CSS, durum sayfası dili, gRPC/MQTT
 | 90 | İzleyici takvim ısı haritası (365 gün günlük uptime) | UptimeRobot (yıllık rapor), Better Stack (üretici iddiası) | yok | P1 |
 | 91 | GraphQL denetimi kolaylığı (200 + errors[] = kapalı, sorgu alanı) | Checkly, Better Stack | http + jsonpath ile elle | P1 |
 
+## 9. tur (2026-12-17, ÜRÜN-1)
+8. turdaki 89-91 yapıldı (89c, 90, 91 dahil). Envanter yeniden tarandı (gelistirme 2f3b165, grep):
+parola girişini kapatıp yalnız OIDC zorlama yok (api/oidc.go ve store'da oidc_only/disable_password 0 eşleşme); genel durum sayfası olayları
+yalnız pencere kadar gösterir (api/public_incidents.go IncidentsFor now-window, publicIncidentLimit), ayrı geçmiş arşivi yok;
+kanal listesinde Splunk On-Call (VictorOps) ve SIGNL4 yok (notify/kanal Register listesi, 28 tür); ajan en çok kaynak kullanan süreçleri
+göndermiyor (metrics'te top_proc/processes 0), başarısız systemd birimi uyarısı yok (inventory_linux.go cgroup tabanlı, durum yok);
+gelen uyarı yalnız Alertmanager v4 + Grafana (incoming.Parse), özel JSON alan eşlemesi yok; LDAP izleyicisi yok (internal/check'te ldap 0);
+elle durum verilen izleyici türü yok (monitorTypes.ts'te manual 0).
+Zaten olanlar: OAuth2 istemci kimliği (http_extras.go oauthCache), mTLS istemci sertifikası, Telegram konu kimliği, Google Chat/Mattermost/
+Rocket.Chat/Matrix/Opsgenie/PagerDuty, ağ/sıcaklık/swap/yük kuralları, tekrarlı bakım (cron), durum sayfasında uptime gizleme.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 92 | Yalnız SSO girişi: OIDC açıkken parola girişini kapat (kurtarma için ortam değişkeni ile geri açma, ilk kurulum hariç) | Better Stack (SSO enforce), Grafana, GitLab | yok (grep) | P0 |
+| 93 | Durum sayfası olay geçmişi arşivi (/durum/{slug}/gecmis: ay ay, sayfalı, elle + otomatik olaylar) | Statuspage (/history), Instatus, Better Stack | yalnız pencere kadar | P0 |
+| 94 | Splunk On-Call (VictorOps REST) ve SIGNL4 bildirim kanalları | Uptime Kuma, Better Stack | yok | P0 |
+| 95 | Başarısız systemd birimi uyarısı (failed units, ad süzgeci) | Netdata, Zabbix, HetrixTools (servis izleme) | yok | P0 |
+| 96 | Sunucu ayrıntısında en çok CPU/RAM kullanan 10 süreç (anlık) | HetrixTools, Netdata, Beszel | yok | P1 |
+| 97 | Genel gelen webhook: özel JSON için alan eşlemesi (durum, başlık, parmak izi; Zabbix/Sentry/Datadog) | Better Stack (incoming webhook), PagerDuty Events v2 | yalnız AM + Grafana | P1 (tasarım) |
+| 98 | LDAP izleyicisi (bind + arama, LDAPS/StartTLS) | Zabbix, PRTG | yok | P1 |
+| 99 | DNS yayılım denetimi (birden çok genel çözümleyicide aynı yanıt) | dnschecker türü araçlar, Site24x7 | tek sunucu + all_ns (yetkili) | P1 |
+| 100 | Prometheus/OpenMetrics hedefinden metrik eşiği (http türünde /metrics satırı seçimi) | Grafana Synthetic, Netdata | yok (jsonpath var) | P1 |
+| 101 | Elle izleyici türü (durumu kullanıcı yukarı/aşağı ayarlar; dış süreçlerin durumu için) | Uptime Kuma 2.0 (Manual) | yok; elle olay var | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
