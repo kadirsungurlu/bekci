@@ -631,6 +631,10 @@ export default {
       inode: 'Inode',
       inodeTitle: '{u} / {t} inode kullanılıyor',
     },
+    procs: {
+      title: 'En çok kaynak kullanan süreçler',
+      hint: 'Son örnek; CPU payı tüm çekirdeklere göre',
+    },
     containers: {
       title: 'Konteynerler',
       running: '{count} çalışıyor',

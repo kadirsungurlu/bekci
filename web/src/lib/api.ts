@@ -1815,9 +1815,20 @@ export interface ServerStats {
   zombies?: number;
   /** Başarısız systemd birimleri (Linux; yok: bilinmiyor). */
   failed_units?: string[];
+  /** En çok CPU/bellek kullanan süreçler (Linux, yalnız son örnekte). */
+  procs?: ProcInfo[] | null;
   disks?: DiskInfo[] | null;
   temps?: TempInfo[] | null;
   containers?: ContainerInfo[] | null;
+}
+
+export interface ProcInfo {
+  pid: number;
+  name: string;
+  /** Makinenin tüm çekirdeklerine göre pay (%). */
+  cpu: number;
+  /** Yerleşik bellek (RSS, bayt). */
+  mem: number;
 }
 
 /** online | offline | unavailable (ajan toplayamıyor) | waiting (hiç örnek yok) | disabled */

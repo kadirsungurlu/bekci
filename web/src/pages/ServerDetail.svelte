@@ -59,6 +59,7 @@
   import LineChart, { type ChartSeries } from '../components/LineChart.svelte';
   import UsageBar from '../components/UsageBar.svelte';
   import ContainerTable from '../components/ContainerTable.svelte';
+  import ProcTable from '../components/ProcTable.svelte';
   import AlertRulesEditor from '../components/AlertRulesEditor.svelte';
   import ServerSetupModal from '../components/ServerSetupModal.svelte';
   import ServerSettingsModal from '../components/ServerSettingsModal.svelte';
@@ -287,6 +288,7 @@
   const tempMax = $derived(view?.temp_max ?? (temps.length ? temps[0].c : null));
   const disks = $derived((st?.disks ?? []).slice().sort((a, b) => collator.compare(a.mount, b.mount)));
   const containers = $derived(st?.containers ?? []);
+  const procs = $derived(st?.procs ?? []);
   const firingRules = $derived((detail?.alerts ?? []).filter((r) => r.firing));
 
   function onAlertsSaved(rules: AlertRule[]) {
@@ -727,6 +729,16 @@
     </section>
   {:else if host && !host.docker && view.state === 'online'}
     <p class="help block">{t('servers.detail.containers.noDocker')}</p>
+  {/if}
+
+  {#if procs.length}
+    <section class="card block">
+      <div class="sec-h">
+        <h2 class="card-title">{t('servers.detail.procs.title')}</h2>
+        <span class="muted small">{t('servers.detail.procs.hint')}</span>
+      </div>
+      <ProcTable {procs} />
+    </section>
   {/if}
 
   <div class="two">

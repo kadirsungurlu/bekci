@@ -632,6 +632,10 @@ export default {
       inode: 'Inodes',
       inodeTitle: '{u} / {t} inodes used',
     },
+    procs: {
+      title: 'Top processes',
+      hint: 'Latest sample; CPU share of all cores',
+    },
     containers: {
       title: 'Containers',
       running: '{count} running',
