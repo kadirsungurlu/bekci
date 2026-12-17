@@ -30,6 +30,7 @@ type ServerSeriesRow struct {
 	SwapUsed, SwapTotal               float64
 	DiskRead, DiskWrite, NetRx, NetTx float64
 	Temp                              sql.NullFloat64
+	IOWait, Steal                     sql.NullFloat64 // ÜRÜN-103b; ajan göndermiyorsa boş
 	Disks                             []ServerSeriesDisk
 	Containers                        []ServerSeriesContainer
 }
@@ -99,6 +100,9 @@ func (s *Store) ServerSeries(ctx context.Context, probeID int64, res int, from, 
 		out = append(out, r)
 	}
 	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	if err := s.fillCPUSplit(ctx, out, at, probeID, res, from, to); err != nil {
 		return nil, err
 	}
 	dr, err := s.db.QueryContext(ctx, diskSQL(res), probeID, from, to)

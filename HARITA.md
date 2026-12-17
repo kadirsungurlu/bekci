@@ -92,6 +92,7 @@ alttaki otomatik bölüm `sh scripts/harita.sh` ile yenilenir (elle düzenleme).
 | Güvenlik: güncellemeler, yeniden başlatma (731) | tel metrics/security.go (Security, Sanitize, Hash), ajan metrics/security_collect.go + security_parse.go (apt/dnf/yum/zypper, reboot; testdata/sec/) + security_{linux,windows,other}.go; probe/security.go (security_interval 900, SECURITY=0 kapatır); store/security.go (migration 51: sec_state, sec_pkgs first_seen; SaveSecurity -> SecurityChange, SecSummaries); servers/security.go (IngestSecurity, CheckSecurity saatlik, kural sec_updates_age gün, konu = en eski paket; çizelge sec_updates_new/installed, reboot_required/cleared); api/security.go (POST /api/probe/security, GET /api/servers/{id}/security), liste/ayrıntıda View.security; web components/ServerSecurity, ServerDetail Güvenlik sekmesi, ServerList rozetleri. 733 Windows: metrics/security_windows.go (WMI Defender MSFT_MpComputerStatus/MpThreatDetection/MpThreat, MSFT_NetFirewallProfile + NetConnectionProfile, WTS oturumları; osSecExtras), saf eşleme security_win_map.go (+_test); tel Security.AV (SecAV, sig_updated), SecFirewall.Profiles; store sec_state av_ok/av_sig_age_h; web ServerSecurity Defender kartı + profiller (Windows'ta SSH kartı gizli). 734 Windows Update + 4625/4740: metrics/security_win_wu.go (COM, 6 sa önbellek), security_win_evt.go (wevtapi, imleç EventRecordID durum dosyasında), saf security_win_parse.go (+_test, testdata/sec/evt_*.xml); tel Security.WU, SecAuth.Locked; servers/security.go lockedEvents -> zaman çizelgesi account_locked; web ServerSecurity KB tablosu + başarısız güncellemeler + 4625 kartı. 735 kurallar: servers/security.go SecurityMetrics + secCheck (reboot_required, auth_failed, av_signature_age, av_off, firewall_off, wu_failed; hep uyarı), çizelge firewall_changed/av_changed; store/security.go migration 53 (varsayılan kurallar), LoadSecRuleState, SecAuthFailedSince; servers/alerts.go MinutesUnused; store/incident_kinds.go securityCause; web AlertRulesEditor Sistem/Güvenlik optgroup; test servers/security_rules_test.go. 736 filo özeti (ücretsiz): api/security_summary.go GET /api/security/summary (görünür sunucular; security_updates, reboot, firewall_off, av_problem >72 sa imza, stale_index >7 g; read anahtarı, /api/servers/{id}/security de read kapsamında), store SecSummary fw_active/av_ok/av_sig_age_h/index_time; web ServerList filo şeridi (istemci tarafı süzme) + güvenlik duvarı/Defender rozetleri; test api/security_summary_test.go. Belge (737): site 08-sunucu-ajani#guvenlik (dağıtım tablosu, yetki, Docker ajanı, sağlayıcı güvenlik duvarı, kurallar); e2e web/e2e/guvenlik.mjs (CI) |
 | Topoloji ilişkileri | monitör-sunucu bağı monitors.server_id (store/topology.go migration 50: ayrıca probes.role/region/provider/code, channel_last_send.error, channel_send_hourly; SetChannelSend, ChannelSendCounts, LastMonitorIncidents); api/monitor_server.go (doğrulama, POST /api/monitors/server-suggestion, tam eşleşme, mergeProbeLabels); Pro ic/internal/api/topology.go (errgroup ile paralel okuma, ?view=summary, gzip, causeOf izleyici temizliği, summarizeLocations); test api/monitor_server_test.go; engine/pinghist.go (son 30 değer bellekte); web MonitorForm "Çalıştığı sunucu", Probes ve ServerSettingsModal üst bilgi; ölçüm docs/TOPOLOJI-OLCEK.md, Pro ic/internal/api/topology_perf_test.go (BEKCI_PERF_TOPO) |
 | Mesh topoloji şeması | web components/MeshDiagram.svelte (elle SVG, lib/meshlayout.ts yerleşimi, ipucu + klavye odağı; MeshMatrix kartında ve IncidentDetail mesh kartında); GET /api/mesh links (yönlü: rtt_ms, loss_streak, last_ok_at; api/mesh_view.go meshLinkViews); olay kaydı nodes + ab/ba (api/incidents_mesh.go); i18n probes.topo; Tooltip focusin |
+| CPU iowait/steal serisi (ÜRÜN-103b) | store/server_cpu_split.go (migration 97 server_metrics.iowait/steal NULL olabilir; Timescale ayrı özetler server_cpu_10m/_1h/_1d, eski server_metrics_* özetlerine dokunulmaz; ServerSeries fillCPUSplit) + test; Go yolu servers/rollup.go Aggregate + view.go Point iowait/steal; web ServerDetail CPU grafiğinde kesik çizgi |
 | Inode + zombi (750, ücretsiz) | ajan metrics/filters.go diskUsage (inodes), source_linux.go usageBlocking statfs Files/Ffree + zombies() (/proc/<pid>/stat Z), collector.go zombieSource; tel Disk.Inodes/InodesUsed, Stats.Zombies (*int, yoksa kural değerlendirilmez); servers/alerts.go MetricInode (en dolu bölüm, diskRule) / MetricZombies; store/sys_alerts.go migration 56 (varsayılan kurallar); web ServerDetail disk tablosu Inode sütunu, servers.svelte.ts METRICS; test servers/sysmetrics_test.go |
 | Eklenti çıktı ayrıştırıcı (738) | internal/eklenti (saf): eklenti.go ortak Result/Metric/Status (G3, sınırlar), aralik.go Nagios aralığı (Range, Alert, birim çarpanı), nagios.go dönüş kodu + perfdata (çok satır), json.go bizim şema + düz biçim; tablolu + fuzz testleri eklenti_test.go |
 | Eklenti ajan tarafı (739, ücretsiz) | internal/eklentiajan: manifest.go (680 zarfı doğrulama, katı periyodik manifest mode/class/interval_*), config.go (/etc/bekci/eklenti.json trust+pins, root/izin denetimi), karar.go (Decide + red kodları), yurut.go (systemd-run kafesi, timeout(1) içeride), zamanlayici.go (Scheduler: jobs `checks` Handle, sırayla çalıştırma, kuyruk, POST /api/probe/checks, günlük özet), kayit.go (zincirli kayit.jsonl), komut.go (`uptime betik eklenti izin/kapat/anahtar/liste`, uygulama/main.go'da Pro komutlarından önce); probe Config.Checks (CheckRunner), jobsResponse.Checks; uygulama/probe.go newCheckRunner (PLUGINS=0); testler saldiri_test.go, systemd_test.go (BEKCI_TEST_SYSTEMD=1); Pro'da betik_test TestParseManifestEklentiRed; tasarım notu GUVENLIK-EKLENTI-730 B.1 |
@@ -131,6 +132,7 @@ mesh_view.go: GET /api/mesh
 metrics.go: GET /metrics
 mobile.go: GET /api/mobile/info | POST /api/mobile/login | POST /api/mobile/login/2fa | GET /api/mobile/devices | DELETE /api/mobile/devices/{id} | POST /api/mobile/devices/current/manage | POST /api/mobile/devices/current/key | PUT /api/mobile/devices/{id}/manage | GET /api/mobile/home | POST /api/mobile/maintenance | POST /api/mobile/push | DELETE /api/mobile/push | POST /api/mobile/push/test
 mobile_more.go: GET /api/mobile/more
+monitor_manual.go: POST /api/monitors/{id}/manual
 monitor_server.go: POST /api/monitors/server-suggestion
 monitor_sla.go: PUT /api/monitors/{id}/sla
 monitor_templates.go: GET /api/monitor-templates | POST /api/monitor-templates | PUT /api/monitor-templates/{id} | DELETE /api/monitor-templates/{id}
@@ -146,6 +148,7 @@ password_reset.go: POST /api/auth/email | POST /api/auth/forgot | POST /api/auth
 probes.go: GET /api/probes | POST /api/probes | PUT /api/probes/{id} | DELETE /api/probes/{id} | POST /api/probes/{id}/token | GET /api/monitors/{id}/locations | PUT /api/monitors/{id}/locations | GET /api/probe/jobs | GET /api/probe/binary | POST /api/probe/results
 probes_mesh.go: POST /api/probe/mesh | GET /api/probe/mesh/peers | GET /api/probe/mesh/channels | POST /api/probe/mesh/outbox
 public_feed.go: GET /api/public/pages/{slug}/feed.xml | GET /durum/{slug}/feed.xml
+public_history.go: GET /api/public/pages/{slug}/history
 public_ics.go: GET /api/public/pages/{slug}/bakim.ics | GET /durum/{slug}/bakim.ics
 public_statuspage.go: GET /durum/{slug}/api/v2/summary.json | GET /durum/{slug}/api/v2/status.json
 public_widget.go: GET /durum/{slug}/widget.js | GET /durum/{slug}/rozet.svg
@@ -182,7 +185,7 @@ sys_alerts.go 57: mobile.go 58: mobile.go 59: mobile_activity.go 60: oidc_mobile
 content.go 72: content.go 73: page_webhooks.go 74: incoming.go 75: pause_until.go 76: incident_templates.go 77: notifications.go 78: sla.go 
 79: pages_analytics.go 80: pages_i18n.go 81: announcements_i18n.go 82: subscribers.go 83: maintenance_tags.go 84: push_output.go 85: 
 runbook.go 86: ack_links.go 87: maint_notices.go 88: pages_members.go 89: monitor_templates.go 90: ack_links.go 91: incident_merge.go 92: 
-pages_members.go 93: user_invites.go 94: notifications.go
+pages_members.go 93: user_invites.go 94: notifications.go 95: failed_units.go 96: cpu_split.go 97: server_cpu_split.go
 ```
 
 ### Arayüz sayfaları / bileşenler / i18n ad alanları
@@ -191,12 +194,13 @@ pages: Announcements Auth ForcePassword ForceTwoFactor IncidentDetail Incidents 
 pages/settings: Account ApiKeys Audit Backup General InviteModal License Login Probes Tags TwoFactor UserForm Users
 components: AgentAutoUpdate AgentVersion AlertRulesEditor BadgeBuilder BulkEditModal CheckAddModal CheckEditModal CommandPalette 
 ConfigFields ConfirmDialog ConnectionDetails ContactSteps ContainerTable CopyButton DateTimeField DomainStatus EmptyState FilePick 
-HttpStepsEditor Icon ImportResult IncidentAck IncidentEditModal IncidentLinks IncidentNotes IncidentTable IncidentTemplateBar 
-IncidentUpdates IncomingAlerts IncomingConnection IncomingRoutesEditor LangSwitch LicenseBanner LineChart MdText MeshDiagram MeshMatrix 
-MobileDevices Modal MonitorMenu MonitorPicker MonitorRow MonitorTemplateBar NotificationForm OobFields PagePreviewPanel PageSubscribers 
-PageThumb PageWebhooks Pager PingChart PushDevices PushKeyCard PushOutputCard QuickMaintModal QuickNotifyModal QuickPageModal 
-QuickTagsModal RecoveryCodes RowMenu ServerChecks ServerInventory ServerPicker ServerSecurity ServerSettingsModal ServerSetupModal 
-ServerTimeline Sessions SlaCard Sparkline StateMark StatusIcon StatusView StepResults SubscribePanel TagChip TagDialog TagRulePicker 
-TelegramLink ThemeToggle Toasts Tooltip TypeBadge UpdateBanner UplinkBadge UptimeBars UsageBar
+HttpStepsEditor Icon ImportResult IncidentAck IncidentEditModal IncidentLinks IncidentNotes IncidentStatsBar IncidentTable 
+IncidentTemplateBar IncidentUpdates IncomingAlerts IncomingConnection IncomingRoutesEditor LangSwitch LicenseBanner LineChart MdText 
+MeshDiagram MeshMatrix MobileDevices Modal MonitorMenu MonitorPicker MonitorRow MonitorTemplateBar NotificationForm OobFields 
+PagePreviewPanel PageSubscribers PageThumb PageWebhooks Pager PingChart ProcTable PushDevices PushKeyCard PushOutputCard QuickMaintModal 
+QuickNotifyModal QuickPageModal QuickTagsModal RecoveryCodes RowMenu ServerChecks ServerInventory ServerPicker ServerSecurity 
+ServerSettingsModal ServerSetupModal ServerTimeline Sessions SlaCard Sparkline StateMark StatusIcon StatusView StepResults SubscribePanel 
+TagChip TagDialog TagRulePicker TelegramLink ThemeToggle Toasts Tooltip TypeBadge UpdateBanner UplinkBadge UptimeBars UptimeCalendar 
+UsageBar
 i18n: account ale.ts apiKeys audit auth backup common incide.ts license maintenance monitorTypes monitors nav notifications notifyTypes overview pages probes pub roles servers settings status tags topology users
 ```

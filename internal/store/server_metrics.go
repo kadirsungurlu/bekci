@@ -219,15 +219,15 @@ func (s *Store) writeServerMetrics(ctx context.Context, tx *Tx, probeID, t int64
 	}
 	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO server_metrics (probe_id, time, cpu, load1, load5, load15, mem_total, mem_used, mem_cache,
-			swap_total, swap_used, disk_read_bps, disk_write_bps, net_rx_bps, net_tx_bps, uptime, temp_max)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			swap_total, swap_used, disk_read_bps, disk_write_bps, net_rx_bps, net_tx_bps, uptime, temp_max, iowait, steal)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (probe_id, time) DO UPDATE SET cpu = excluded.cpu, load1 = excluded.load1, load5 = excluded.load5,
 			load15 = excluded.load15, mem_total = excluded.mem_total, mem_used = excluded.mem_used, mem_cache = excluded.mem_cache,
 			swap_total = excluded.swap_total, swap_used = excluded.swap_used, disk_read_bps = excluded.disk_read_bps,
 			disk_write_bps = excluded.disk_write_bps, net_rx_bps = excluded.net_rx_bps, net_tx_bps = excluded.net_tx_bps,
-			uptime = excluded.uptime, temp_max = excluded.temp_max`,
+			uptime = excluded.uptime, temp_max = excluded.temp_max, iowait = excluded.iowait, steal = excluded.steal`,
 		probeID, t, st.CPU, st.Load1, st.Load5, st.Load15, int64(st.MemTotal), int64(st.MemUsed), int64(st.MemCache),
-		int64(st.SwapTotal), int64(st.SwapUsed), st.DiskReadBps, st.DiskWriteBps, st.NetRxBps, st.NetTxBps, st.Uptime, temp); err != nil {
+		int64(st.SwapTotal), int64(st.SwapUsed), st.DiskReadBps, st.DiskWriteBps, st.NetRxBps, st.NetTxBps, st.Uptime, temp, optF(st.IOWait), optF(st.Steal)); err != nil {
 		return err
 	}
 	for _, d := range st.Disks {
@@ -251,4 +251,12 @@ func (s *Store) writeServerMetrics(ctx context.Context, tx *Tx, probeID, t int64
 		}
 	}
 	return nil
+}
+
+// optF boş işaretçiyi NULL'a çevirir.
+func optF(p *float64) any {
+	if p == nil {
+		return nil
+	}
+	return *p
 }

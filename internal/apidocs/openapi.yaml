@@ -1626,7 +1626,7 @@ paths:
       tags: [servers]
       summary: Metrik serisi
       parameters: [{ $ref: "#/components/parameters/id" }, { name: range, in: query, schema: { type: string, enum: [1h, 24h, 7d, 30d] } }, { name: lite, in: query, schema: { type: integer, enum: [0, 1] }, description: "1: mobil seyrek seri (en çok 96 nokta)" }]
-      responses: { "200": { description: "{range, res, from, to, interval, points[]}. lite=1: {range, from, to, interval (kova sn), points[] ({t, cpu, cpu_max, mem, mem_max (bellek %), disk, disk_max (en dolu bölüm %), load1, load1_max, net_rx_bps, net_rx_max, net_tx_bps, net_tx_max, temp, temp_max (yoksa null)}; kova başına ortalama + en büyük, boş kova yok)}" } }
+      responses: { "200": { description: "{range, res, from, to, interval, points[] (iowait, steal %: yalnız ajan gönderiyorsa)}. lite=1: {range, from, to, interval (kova sn), points[] ({t, cpu, cpu_max, mem, mem_max (bellek %), disk, disk_max (en dolu bölüm %), load1, load1_max, net_rx_bps, net_rx_max, net_tx_bps, net_tx_max, temp, temp_max (yoksa null)}; kova başına ortalama + en büyük, boş kova yok)}" } }
   /api/servers/{id}/inventory:
     get:
       tags: [servers]

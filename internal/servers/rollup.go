@@ -29,7 +29,14 @@ func Aggregate(in []metrics.Stats) metrics.Stats {
 		return out
 	}
 	var memTotal, memUsed, memCache, swapTotal, swapUsed float64
+	var ioSum, stealSum float64
+	nSplit := 0
 	for _, s := range in {
+		if s.IOWait != nil && s.Steal != nil {
+			ioSum += *s.IOWait
+			stealSum += *s.Steal
+			nSplit++
+		}
 		out.CPU += s.CPU
 		out.CPUMax = max(out.CPUMax, s.CPU, s.CPUMax)
 		out.Load1 += s.Load1
@@ -59,6 +66,10 @@ func Aggregate(in []metrics.Stats) metrics.Stats {
 	out.DiskWriteBps /= f
 	out.NetRxBps /= f
 	out.NetTxBps /= f
+	if nSplit > 0 { // iowait/steal yalnız gönderen örneklerin ortalaması
+		io, st := ioSum/float64(nSplit), stealSum/float64(nSplit)
+		out.IOWait, out.Steal = &io, &st
+	}
 
 	last := in[n-1]
 	out.Uptime = last.Uptime

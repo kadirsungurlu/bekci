@@ -2259,6 +2259,9 @@ export interface StatsPoint {
   /** Bölüm başına doluluk (%). */
   disks?: { mount: string; pct: number }[];
   temp?: number | null;
+  /** ÜRÜN-103b: CPU G/Ç bekleme ve steal (%); ajan göndermiyorsa yok. */
+  iowait?: number;
+  steal?: number;
   containers?: { name: string; cpu: number; mem: number }[] | null;
 }
 

@@ -263,6 +263,8 @@ type Point struct {
 	DiskPct      float64          `json:"disk_pct"`
 	Disks        []PointDisk      `json:"disks"` // bölüm başına doluluk
 	Temp         *float64         `json:"temp"`
+	IOWait       *float64         `json:"iowait,omitempty"` // ÜRÜN-103b; ajan göndermiyorsa yok
+	Steal        *float64         `json:"steal,omitempty"`
 	Containers   []PointContainer `json:"containers"`
 }
 
@@ -344,6 +346,10 @@ func pointFromRow(r *store.ServerSeriesRow) Point {
 		t := r2(r.Temp.Float64)
 		p.Temp = &t
 	}
+	if r.IOWait.Valid && r.Steal.Valid {
+		io, st := r2(r.IOWait.Float64), r2(r.Steal.Float64)
+		p.IOWait, p.Steal = &io, &st
+	}
 	for _, c := range r.Containers {
 		p.Containers = append(p.Containers, PointContainer{Name: c.Name, CPU: r2(c.CPU), Mem: uint64(c.Mem)})
 	}
@@ -371,6 +377,10 @@ func pointFrom(t int64, st *metrics.Stats) Point {
 	if t, ok := st.TempMax(); ok {
 		t = r2(t)
 		p.Temp = &t
+	}
+	if st.IOWait != nil && st.Steal != nil {
+		io, sl := r2(*st.IOWait), r2(*st.Steal)
+		p.IOWait, p.Steal = &io, &sl
 	}
 	for _, c := range st.Containers {
 		if !c.Running() {

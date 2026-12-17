@@ -235,6 +235,16 @@
       ? { label: t('servers.detail.charts.peak'), color: 'var(--chart-1)', lo: col('cpu'), hi: pts.map((p) => p.cpu_max ?? p.cpu) }
       : null,
   );
+  const cpuSeries = $derived<ChartSeries[]>([
+    { label: cpuBand ? t('status.chart.avg') : metricLabel('cpu'), color: 'var(--chart-1)', values: col('cpu'), fill: true },
+    // ÜRÜN-103b: ajan iowait/steal gönderiyorsa aynı grafikte kesik çizgi.
+    ...(pts.some((p) => p.iowait != null)
+      ? [
+          { label: metricLabel('iowait'), color: 'var(--chart-2)', values: col('iowait'), dashed: true },
+          { label: metricLabel('steal'), color: 'var(--chart-4)', values: col('steal'), dashed: true },
+        ]
+      : []),
+  ]);
   const memTop = $derived(Math.max(0, ...pts.map((p) => p.mem_total)) || undefined);
   const hasSwap = $derived(pts.some((p) => p.swap_total > 0));
   const memSeries = $derived<ChartSeries[]>([
@@ -553,7 +563,7 @@
           from={chartFrom}
           to={chartTo}
           interval={chartInterval}
-          series={[{ label: cpuBand ? t('status.chart.avg') : metricLabel('cpu'), color: 'var(--chart-1)', values: col('cpu'), fill: true }]}
+          series={cpuSeries}
           band={cpuBand}
           max={100}
           format={pctFmt}
