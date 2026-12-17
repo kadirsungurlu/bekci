@@ -360,6 +360,23 @@ func (s *systemSource) netStat() (ct, ctMax uint64, ctOK bool, outSegs, retrans 
 	return
 }
 
+// psi <proc>/pressure/{cpu,memory,io} "some avg60" değerleri (ÜRÜN-117).
+// PSI sistem geneli; Docker ajanında HOST_PROC ile host okunur. Çekirdek
+// psi=0 ile açılmışsa dosya yoktur ya da okuma hata verir.
+func (s *systemSource) psi() (cpu, mem, io float64, cpuOK, memOK, ioOK bool) {
+	rd := func(n string) (float64, bool) {
+		b, err := os.ReadFile(filepath.Join(s.proc, "pressure", n))
+		if err != nil {
+			return 0, false
+		}
+		return parsePSI(b)
+	}
+	cpu, cpuOK = rd("cpu")
+	mem, memOK = rd("memory")
+	io, ioOK = rd("io")
+	return
+}
+
 // procTicks tüm süreçlerin CPU tıkını ve RSS'ini okur (zombiler hariç).
 // Okunamayan (bu arada biten) süreç atlanır.
 func (s *systemSource) procTicks() (map[int32]procTick, error) {

@@ -207,6 +207,8 @@ var messages = map[string]Msg{
 	"metric.steal":                      {"CPU steal", "CPU steal"},
 	"metric.conntrack":                  {"conntrack tablosu", "conntrack table"},
 	"metric.tcp_retrans":                {"TCP yeniden iletim", "TCP retransmits"},
+	"metric.psi_mem":                    {"Bellek baskısı (PSI)", "Memory pressure (PSI)"},
+	"metric.psi_io":                     {"G/Ç baskısı (PSI)", "I/O pressure (PSI)"},
 	"metric.net_err":                    {"Ağ arayüzü hatası", "Network interface errors"},
 	"metric.net_drop":                   {"Düşürülen paket", "Dropped packets"},
 	"metric.clock":                      {"Saat eşitlenmemiş", "Clock not synchronized"},

@@ -101,6 +101,13 @@ type Stats struct {
 	Conntrack    *int64   `json:"conntrack,omitempty"`
 	TCPRetrans   *float64 `json:"tcp_retrans_pct,omitempty"`
 
+	// PSICPU, PSIMem, PSIIO kaynak baskısı: son 60 sn içinde en az bir
+	// görevin CPU/bellek/G/Ç beklediği sürenin payı (%, /proc/pressure/*
+	// "some avg60"; ÜRÜN-117, Linux 4.20+ ve psi açık). nil: bilinmiyor.
+	PSICPU *float64 `json:"psi_cpu,omitempty"`
+	PSIMem *float64 `json:"psi_mem,omitempty"`
+	PSIIO  *float64 `json:"psi_io,omitempty"`
+
 	// NetErrPS ve NetDropPS iki örnek arasında arayüz başına giriş+çıkış
 	// hata ve düşürülen paket hızının en kötüsü (paket/sn; ÜRÜN-115, Linux
 	// /proc/net/dev ve Windows GetIfEntry2). nil: bilinmiyor (eski ajan).
@@ -242,7 +249,7 @@ func (s *Sample) Sanitize() {
 	if st.Conntrack != nil && *st.Conntrack < 0 {
 		st.Conntrack = nil
 	}
-	for _, p := range []**float64{&st.IOWait, &st.Steal, &st.ConntrackPct, &st.TCPRetrans} {
+	for _, p := range []**float64{&st.IOWait, &st.Steal, &st.ConntrackPct, &st.TCPRetrans, &st.PSICPU, &st.PSIMem, &st.PSIIO} {
 		if *p != nil {
 			v := pctVal(**p)
 			*p = &v

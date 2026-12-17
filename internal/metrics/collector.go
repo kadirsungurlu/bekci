@@ -88,6 +88,12 @@ type clockSource interface {
 	clockSync() (unsync bool, errMs float64, err error)
 }
 
+// psiSource /proc/pressure baskı yüzdelerini verir (Linux, ÜRÜN-117).
+// Dosyası olmayan kaynak için ok=false; alan boş kalır.
+type psiSource interface {
+	psi() (cpu, mem, io float64, cpuOK, memOK, ioOK bool)
+}
+
 // cpuSplitSource son cpuTimes okumasındaki iowait ve steal sürelerini verir
 // (Linux). Kaynak bunu sağlamazsa Stats.IOWait/Steal boş kalır.
 type cpuSplitSource interface {
@@ -247,6 +253,18 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 			st.Conntrack, st.ConntrackPct = &n, &p
 		}
 		cur.tcpOK, cur.tcpOut, cur.tcpRe = tcpOK, out, re
+	}
+	if ps, ok := c.src.(psiSource); ok {
+		cpu, mem, io, cOK, mOK, iOK := ps.psi()
+		if cOK {
+			st.PSICPU = &cpu
+		}
+		if mOK {
+			st.PSIMem = &mem
+		}
+		if iOK {
+			st.PSIIO = &io
+		}
 	}
 	if cs, ok := c.src.(clockSource); ok {
 		if u, e, err := cs.clockSync(); err == nil {

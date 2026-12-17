@@ -1,0 +1,2 @@
+full avg10=1.00 avg60=3.40 avg300=2.20 total=1234
+some avg10=x
