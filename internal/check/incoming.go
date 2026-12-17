@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/kadirsungurlu/bekci/internal/incoming"
 )
 
 // TypeIncoming gelen uyarı monitörü (ÜRÜN-19, docs/GELEN-UYARI-TASARIM.md):
@@ -51,6 +53,33 @@ type IncomingConfig struct {
 	ServerLabel *string `json:"server_label"`
 	// Routes eşleme kuralları (en çok 20, sırayla).
 	Routes []IncomingRoute `json:"routes,omitempty"`
+	// Genel JSON alan eşlemesi (ÜRÜN-97): bir yol doluysa gövde AM/Grafana
+	// yerine bu yollarla çözülür (incoming.ParseMapped).
+	MapAlerts      string   `json:"map_alerts,omitempty"`
+	MapStatus      string   `json:"map_status,omitempty"`
+	MapResolved    []string `json:"map_resolved,omitempty"`
+	MapTitle       string   `json:"map_title,omitempty"`
+	MapMessage     string   `json:"map_message,omitempty"`
+	MapFingerprint string   `json:"map_fingerprint,omitempty"`
+	MapSeverity    string   `json:"map_severity,omitempty"`
+	MapURL         string   `json:"map_url,omitempty"`
+}
+
+// Mapping, yapılandırmadaki eşleme; Active() false ise AM/Grafana ayrıştırıcısı kullanılır.
+func (c IncomingConfig) Mapping() incoming.Mapping {
+	return incoming.Mapping{
+		Alerts: c.MapAlerts, Status: c.MapStatus, Resolved: c.MapResolved,
+		Title: c.MapTitle, Message: c.MapMessage, Fingerprint: c.MapFingerprint,
+		Severity: c.MapSeverity, URL: c.MapURL,
+	}
+}
+
+// ParseIncoming, gövdeyi eşleme varsa onunla, yoksa AM/Grafana olarak çözer.
+func (c IncomingConfig) ParseIncoming(body []byte) (*incoming.Payload, error) {
+	if m := c.Mapping(); m.Active() {
+		return incoming.ParseMapped(body, m)
+	}
+	return incoming.Parse(body)
 }
 
 // routeRe "~desen" değerinin derlenmiş hâli (tam eşleşme).
@@ -196,6 +225,30 @@ func (incomingChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 		return nil, err
 	}
 	c.Routes = routes
+	for _, p := range []*string{&c.MapAlerts, &c.MapStatus, &c.MapTitle, &c.MapMessage, &c.MapFingerprint, &c.MapSeverity, &c.MapURL} {
+		*p = strings.TrimSpace(*p)
+		if !incoming.ValidPath(*p) {
+			return nil, invalid("Geçersiz alan yolu: %s (nokta ayrımlı, boşluksuz, en çok %d karakter)", *p, incoming.MaxPathRunes)
+		}
+	}
+	res := []string{}
+	for _, v := range c.MapResolved {
+		v = strings.ToLower(strings.TrimSpace(v))
+		if v == "" {
+			continue
+		}
+		if len(v) > 64 {
+			return nil, invalid("Düzeldi değeri en çok 64 karakter olabilir")
+		}
+		res = append(res, v)
+	}
+	if len(res) > IncomingMaxSeverities {
+		return nil, invalid("En çok %d düzeldi değeri girilebilir", IncomingMaxSeverities)
+	}
+	c.MapResolved = res
+	if len(res) == 0 {
+		c.MapResolved = nil
+	}
 	return encode(c), nil
 }
 

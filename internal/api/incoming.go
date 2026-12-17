@@ -9,7 +9,6 @@ import (
 
 	"github.com/kadirsungurlu/bekci/internal/check"
 	"github.com/kadirsungurlu/bekci/internal/engine"
-	"github.com/kadirsungurlu/bekci/internal/incoming"
 	"github.com/kadirsungurlu/bekci/internal/store"
 )
 
@@ -87,7 +86,7 @@ func (s *Server) incoming(w http.ResponseWriter, r *http.Request) {
 		incomingFail(w, http.StatusBadRequest, "gövde okunamadı")
 		return
 	}
-	p, err := incoming.Parse(body)
+	p, err := cfg.ParseIncoming(body)
 	if err != nil {
 		incomingFail(w, http.StatusBadRequest, err.Error())
 		return
