@@ -291,7 +291,8 @@ func (s *Service) Ingest(ctx context.Context, p store.Probe, smp metrics.Sample)
 	}
 	s.mu.RUnlock()
 	s.remember(p.ID, t, *smp.Stats, host)
-	if ev := unitChanges(p.ID, last, pointOf(t, smp.Stats, host), now.Unix()); len(ev) > 0 {
+	next := pointOf(t, smp.Stats, host)
+	if ev := append(unitChanges(p.ID, last, next, now.Unix()), raidChanges(p.ID, last, next, now.Unix())...); len(ev) > 0 {
 		s.timeline(ctx, ev...)
 	}
 

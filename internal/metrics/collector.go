@@ -66,6 +66,11 @@ type source interface {
 	temps(ctx context.Context) ([]Temp, error)
 }
 
+// raidSource md/ZFS sağlığını okuyabilen kaynak (Linux, ÜRÜN-116).
+type raidSource interface {
+	raid(ctx context.Context) ([]RaidArray, error)
+}
+
 // failedUnitsSource başarısız systemd birimlerini listeleyebilen kaynak
 // (Linux). Hata: systemd yok ya da okunamadı; örnekte alan boş kalır.
 type failedUnitsSource interface {
@@ -251,6 +256,11 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	if f, ok := c.src.(failedUnitsSource); ok {
 		if u, err := f.failedUnits(ctx); err == nil {
 			st.FailedUnits = &u
+		}
+	}
+	if r, ok := c.src.(raidSource); ok {
+		if l, err := r.raid(ctx); err == nil {
+			st.Raid = &l
 		}
 	}
 	if ps, ok := c.src.(procSource); ok {

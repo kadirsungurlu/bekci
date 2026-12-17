@@ -118,6 +118,10 @@ type Stats struct {
 	// boş dizi: başarısız birim yok.
 	FailedUnits *[]string `json:"failed_units,omitempty"`
 
+	// Raid md dizileri ve ZFS havuzlarının sağlığı (ÜRÜN-116, Linux). nil:
+	// bilinmiyor (eski ajan, Windows, mdstat ve zpool yok); boş dizi: dizi yok.
+	Raid *[]RaidArray `json:"raid,omitempty"`
+
 	// Procs en çok CPU/bellek kullanan süreçler (Linux, anlık). Panel
 	// veritabanına yazmaz, yalnız son örnekte gösterir.
 	Procs []Proc `json:"procs,omitempty"`
@@ -257,6 +261,25 @@ func (s *Sample) Sanitize() {
 	if st.Zombies != nil && *st.Zombies < 0 {
 		z := 0
 		st.Zombies = &z
+	}
+	if st.Raid != nil {
+		r := *st.Raid
+		if len(r) > MaxRaid {
+			r = r[:MaxRaid]
+		}
+		out := make([]RaidArray, 0, len(r))
+		for _, a := range r {
+			a.Name, a.Kind, a.Detail = clip(strings.TrimSpace(a.Name)), clip(a.Kind), clip(a.Detail)
+			switch a.State {
+			case RaidOK, RaidDegraded, RaidRecovering, RaidResync, RaidFailed:
+			default:
+				a.State = RaidFailed
+			}
+			if a.Name != "" {
+				out = append(out, a)
+			}
+		}
+		st.Raid = &out
 	}
 	if st.FailedUnits != nil {
 		u := *st.FailedUnits

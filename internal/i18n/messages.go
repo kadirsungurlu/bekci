@@ -210,6 +210,7 @@ var messages = map[string]Msg{
 	"metric.net_err":                    {"Ağ arayüzü hatası", "Network interface errors"},
 	"metric.net_drop":                   {"Düşürülen paket", "Dropped packets"},
 	"metric.clock":                      {"Saat eşitlenmemiş", "Clock not synchronized"},
+	"metric.raid":                       {"Bozuk RAID/ZFS dizisi", "Degraded RAID/ZFS arrays"},
 	"metric.failed_units":               {"Başarısız systemd birimi", "Failed systemd units"},
 	"metric.check":                      {"Denetim", "Check"},
 	"notify.server.check":               {"%s: %s denetimi %s", "%s: check %s is %s"},

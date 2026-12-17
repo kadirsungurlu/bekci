@@ -301,7 +301,7 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 	for _, a := range in {
 		a.Metric = strings.TrimSpace(a.Metric)
 		if !servers.ValidMetric(a.Metric) {
-			return nil, errors.New("Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, zombies, failed_units, clock, conntrack, tcp_retrans, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
+			return nil, errors.New("Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, zombies, failed_units, raid, clock, conntrack, tcp_retrans, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
 		}
 		a.Mount = strings.TrimSpace(a.Mount)
 		switch {
@@ -313,6 +313,10 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 			if a.Mount != "" && !servers.UnitFilterValid(a.Mount) {
 				return nil, errors.New("Birim süzgeci systemd birim adı ya da * ? içeren kalıp olmalı, ör. nginx.service veya backup-*")
 			}
+		case a.Metric == servers.MetricRaid:
+			if a.Mount != "" && !servers.RaidFilterValid(a.Mount) {
+				return nil, errors.New("RAID süzgeci dizi ya da havuz adı olmalı, ör. md0 veya rpool")
+			}
 		case a.Metric != servers.MetricDisk:
 			a.Mount = "" // bölüm yalnızca disk (ve konteyner adı) kuralında anlamlı
 		case a.Mount != "" && (!diskMountRe.MatchString(a.Mount) || len([]rune(a.Mount)) > metrics.MaxText):
@@ -320,6 +324,8 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 		}
 		if key := a.Metric + "\x00" + a.Mount; seen[key] {
 			switch {
+			case a.Metric == servers.MetricRaid && a.Mount != "":
+				return nil, fmt.Errorf("%s dizisi için birden fazla RAID kuralı olamaz", a.Mount)
 			case a.Metric == servers.MetricFailedUnits && a.Mount != "":
 				return nil, fmt.Errorf("%s süzgeci için birden fazla birim kuralı olamaz", a.Mount)
 			case a.Metric == servers.MetricContainer && a.Mount != "":
