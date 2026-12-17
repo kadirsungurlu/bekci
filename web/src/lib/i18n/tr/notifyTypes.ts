@@ -207,6 +207,27 @@ export default {
       },
     },
   },
+  splunkoncall: {
+    help: 'Splunk On-Call’da (VictorOps) REST entegrasyonuyla olay açar ve düzelince kapatır.',
+    fields: {
+      url: { label: 'REST uç adresi', help: 'Entegrasyonlar › REST › Generic sayfasındaki adres; sonundaki “$routing_key” kısmı kendiliğinden atılır.' },
+      routing_key: { label: 'Yönlendirme anahtarı', help: 'Ayarlar › Routing Keys’te tanımlı anahtar.' },
+      level: {
+        label: 'Düzey',
+        help: 'SSL sertifikası ve diğer uyarılar en çok “WARNING” gönderilir.',
+        critical: 'Kritik (CRITICAL)',
+        warning: 'Uyarı (WARNING)',
+        info: 'Bilgi (INFO)',
+      },
+    },
+  },
+  signl4: {
+    help: 'SIGNL4’te ekip webhook’u ile sinyal açar ve düzelince çözer.',
+    fields: {
+      team_secret: { label: 'Ekip anahtarı', help: 'Takım ayarlarındaki “team secret” ya da tam webhook adresi.' },
+      service: { label: 'Servis (isteğe bağlı)', help: 'SIGNL4’teki kategori/servis adı (X-S4-Service).' },
+    },
+  },
   homeassistant: {
     help: 'Home Assistant notify servisi üzerinden bildirim gönderir (mobil uygulama vb.).',
     fields: {

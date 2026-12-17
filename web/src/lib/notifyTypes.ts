@@ -32,6 +32,8 @@ export const NOTIFY_LABELS: Record<NotificationType, string> = {
   signal: 'Signal',
   pagerduty: 'PagerDuty',
   opsgenie: 'Opsgenie',
+  splunkoncall: 'Splunk On-Call',
+  signl4: 'SIGNL4',
   github: 'GitHub Issues',
   jira: 'Jira',
   homeassistant: 'Home Assistant',
@@ -56,7 +58,7 @@ export const NOTIFY_GROUPS: { id: NotifyGroupId; types: NotificationType[] }[] =
   { id: 'messaging', types: ['whatsapp', 'telegram', 'discord', 'slack', 'teams', 'googlechat', 'mattermost', 'rocketchat', 'matrix', 'signal', 'line'] },
   { id: 'emailSms', types: ['email', 'netgsm', 'twilio'] },
   { id: 'mobile', types: ['ios', 'webpush', 'ntfy', 'gotify', 'pushover', 'pushbullet', 'bark', 'homeassistant'] },
-  { id: 'incident', types: ['pagerduty', 'opsgenie', 'github', 'jira'] },
+  { id: 'incident', types: ['pagerduty', 'opsgenie', 'splunkoncall', 'signl4', 'github', 'jira'] },
   { id: 'general', types: ['webhook', 'apprise'] },
 ];
 
@@ -79,6 +81,8 @@ export const NOTIFY_STYLE: Record<NotificationType, { color: string; icon: IconN
   signal: { color: 'var(--ch-signal)', icon: 'message-circle' },
   pagerduty: { color: 'var(--ch-pagerduty)', icon: 'siren' },
   opsgenie: { color: 'var(--ch-opsgenie)', icon: 'alert-circle' },
+  splunkoncall: { color: 'var(--ch-splunkoncall)', icon: 'siren' },
+  signl4: { color: 'var(--ch-signl4)', icon: 'bell-ring' },
   github: { color: 'var(--ch-github)', icon: 'code' },
   jira: { color: 'var(--ch-jira)', icon: 'list' },
   homeassistant: { color: 'var(--ch-homeassistant)', icon: 'home' },
@@ -953,6 +957,97 @@ export const NOTIFY_SCHEMAS: Record<NotificationType, NotifySchema> = {
             },
           },
         ],
+      },
+    ],
+  },
+  splunkoncall: {
+    get help() {
+      return t('notifyTypes.splunkoncall.help');
+    },
+    fields: [
+      {
+        key: 'url',
+        get label() {
+          return t('notifyTypes.splunkoncall.fields.url.label');
+        },
+        kind: 'secret',
+        placeholder: 'https://alert.victorops.com/integrations/generic/20131114/alert/…',
+        get help() {
+          return t('notifyTypes.splunkoncall.fields.url.help');
+        },
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'routing_key',
+        get label() {
+          return t('notifyTypes.splunkoncall.fields.routing_key.label');
+        },
+        kind: 'text',
+        get help() {
+          return t('notifyTypes.splunkoncall.fields.routing_key.help');
+        },
+        required: true,
+      },
+      {
+        key: 'level',
+        get label() {
+          return t('notifyTypes.splunkoncall.fields.level.label');
+        },
+        kind: 'select',
+        def: 'critical',
+        get help() {
+          return t('notifyTypes.splunkoncall.fields.level.help');
+        },
+        options: [
+          {
+            v: 'critical',
+            get l() {
+              return t('notifyTypes.splunkoncall.fields.level.critical');
+            },
+          },
+          {
+            v: 'warning',
+            get l() {
+              return t('notifyTypes.splunkoncall.fields.level.warning');
+            },
+          },
+          {
+            v: 'info',
+            get l() {
+              return t('notifyTypes.splunkoncall.fields.level.info');
+            },
+          },
+        ],
+      },
+    ],
+  },
+  signl4: {
+    get help() {
+      return t('notifyTypes.signl4.help');
+    },
+    fields: [
+      {
+        key: 'team_secret',
+        get label() {
+          return t('notifyTypes.signl4.fields.team_secret.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.signl4.fields.team_secret.help');
+        },
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'service',
+        get label() {
+          return t('notifyTypes.signl4.fields.service.label');
+        },
+        kind: 'text',
+        get help() {
+          return t('notifyTypes.signl4.fields.service.help');
+        },
       },
     ],
   },

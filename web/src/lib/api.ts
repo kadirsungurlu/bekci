@@ -1128,6 +1128,8 @@ export type NotificationType =
   | "signal"
   | "pagerduty"
   | "opsgenie"
+  | "splunkoncall"
+  | "signl4"
   | "github"
   | "jira"
   | "homeassistant"

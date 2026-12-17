@@ -204,6 +204,27 @@ export default {
       },
     },
   },
+  splunkoncall: {
+    help: 'Opens an incident in Splunk On-Call (VictorOps) via the REST integration and resolves it on recovery.',
+    fields: {
+      url: { label: 'REST endpoint URL', help: 'The URL on Integrations › REST › Generic; a trailing “$routing_key” is removed automatically.' },
+      routing_key: { label: 'Routing key', help: 'A key defined under Settings › Routing Keys.' },
+      level: {
+        label: 'Level',
+        help: 'SSL certificate and other warnings are sent as “WARNING” at most.',
+        critical: 'Critical (CRITICAL)',
+        warning: 'Warning (WARNING)',
+        info: 'Info (INFO)',
+      },
+    },
+  },
+  signl4: {
+    help: 'Raises a signal in SIGNL4 through the team webhook and resolves it on recovery.',
+    fields: {
+      team_secret: { label: 'Team secret', help: 'The team secret from the team settings, or the full webhook URL.' },
+      service: { label: 'Service (optional)', help: 'Category/service name in SIGNL4 (X-S4-Service).' },
+    },
+  },
   homeassistant: {
     help: 'Sends notifications through a Home Assistant notify service (mobile app, etc.).',
     fields: {
