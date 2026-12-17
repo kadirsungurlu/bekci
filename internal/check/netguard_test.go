@@ -41,6 +41,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"sip":            {"host": ip},
 		"sip-tcp":        {"host": ip, "transport": "tcp"},
 		"radius":         {"host": ip, "secret": "s"},
+		"ldap":           {"host": ip},
 		"gameserver":     {"host": ip},
 		"gameserver-a2s": {"host": ip, "protocol": "a2s"},
 		"mailrt":         {"smtp_host": ip, "imap_host": ip, "from": "a@b.co", "to": "c@d.co", "imap_user": "u", "imap_password": "p"},
