@@ -362,6 +362,18 @@ Kesinti sürerken hatırlatmaları kesmek için monitörü durdurmanız gerekmez
 
 Bir kanalın onayları da almasını istiyorsanız (ör. nöbet aracına "biri baktı" bilgisi gitsin) kanal kurallarında **Olay onayı** türünü seçin; bu tür yalnızca açıkça seçilen kanallara gider, süzgeçsiz kanallar almaz. Webhook'ta `event: "acked"` ve `ack: { by, note }` alanlarıyla gelir.
 
+### Olayları birleştirme {#olay-birlestirme}
+
+Aynı arıza birden çok izleyiciyi düşürdüğünde (ör. bir sunucudaki beş site) olayları tek olay altında toplayabilirsiniz. **Olaylar** sayfasında **Seç** ile seçim kipine geçin, ilgili olayları işaretleyin ve **Birleştir**'e basın; açılan pencerede **Ana olay**ı seçin. Seçilen olaylar ana olaya bağlanır; listede ana olayın altında katlanır (**+N bağlı**), ana olayın sayfasında **Bağlı olaylar** kartında görünür, bağlı olayın sayfasında da hangi olaya bağlı olduğu yazar.
+
+- **Onay ve susturma:** ana olayı onaylamak ya da susturmak bağlı açık olaylara da uygulanır; hatırlatma ve eskalasyon hepsinde durur. Birleştirme anında ana olay zaten onaylıysa bağlanan olaylar da onaylı olur.
+- **Bildirim:** birleştirme anında kanallara ileti gitmez; daha önce giden bildirimler geri alınmaz. Bağlı olay düzelince olağan "düzeldi" bildirimi gider.
+- **Süreler:** her olay kendi başlangıç, bitiş ve nedenini korur; kesinti süreleri ve çalışma süresi yüzdesi değişmez. Pro SLA raporunda bağlı olaylar kesinti süresine katılır, ana olay da raporda olduğu sürece **olay sayısına** ayrıca katılmaz.
+- **Kurallar:** yalnız tek düzey bağlantı vardır (bağlı bir olay ana olay olamaz, ana olay başka olaya bağlanamaz); elle açılan olay yalnız ana olay olabilir; tek seferde en çok 100 olay. Birleştirme editör ve yöneticilere açıktır, yalnız görebildiğiniz olaylar seçilebilir.
+- **Ayırma:** **Bağlı olaylar** kartındaki **Ayır** bağlantıyı kaldırır; olay onaylıysa onaylı kalır. Birleştirme ve ayırma olay geçmişine ve işlem kaydına yazılır.
+
+API: `POST /api/incidents/merge` (`{"parent_id": 12, "ids": [13, 14]}`), `POST /api/incidents/{id}/unmerge`, `GET /api/incidents/{id}/children`.
+
 ### Olay iç notları ve olay sonrası {#olay-notlari}
 
 Olay sayfasındaki **İç notlar** kartı ekip içi kayıt içindir ("ne denendi, kim bakıyor, sonraki adım"). Notları yalnızca editör ve yöneticiler görür ve yazar; durum sayfasına, bildirimlere ve RSS akışına çıkmaz. Not en çok 5000 karakterdir; yazan kişi ya da bir yönetici silebilir.

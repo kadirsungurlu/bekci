@@ -365,6 +365,18 @@ You no longer need to pause a monitor to stop reminders during an outage. **Ackn
 
 If a channel should also receive acknowledgements (e.g. so your on-call tool knows someone is looking), select the **Incident acknowledged** event in the channel rules; this event goes only to channels that select it explicitly, never to unfiltered channels. Webhooks receive it as `event: "acked"` with an `ack: { by, note }` object.
 
+### Merging incidents {#incident-merge}
+
+When one failure takes down several monitors (e.g. five sites on one server), you can group the incidents under a single incident. On the **Incidents** page, click **Select** to enter selection mode, tick the incidents and click **Merge**; in the dialog choose the **Main incident**. The selected incidents are linked to it: in the list they fold under the main incident (**+N linked**), the main incident's page shows them in the **Linked incidents** card, and each linked incident's page says which incident it belongs to.
+
+- **Acknowledge and snooze:** acknowledging or snoozing the main incident also applies to its open linked incidents, so reminders and escalation stop for all of them. If the main incident is already acknowledged when you merge, the linked incidents become acknowledged too.
+- **Notifications:** merging sends nothing to your channels, and notifications already sent are not taken back. When a linked incident recovers, the usual "resolved" notification is sent.
+- **Durations:** each incident keeps its own start, end and cause; outage durations and uptime percentages do not change. In the Pro SLA report, linked incidents count toward downtime but not toward the **incident count** as long as their main incident is also in the report.
+- **Rules:** links are one level deep (a linked incident cannot be a main incident, and a main incident cannot be linked to another); a manually created incident can only be a main incident; at most 100 incidents per merge. Merging is available to editors and admins, and only incidents you can see can be selected.
+- **Unlinking:** **Unlink** in the **Linked incidents** card removes the link; an acknowledged incident stays acknowledged. Merges and unlinks are written to the incident history and the audit log.
+
+API: `POST /api/incidents/merge` (`{"parent_id": 12, "ids": [13, 14]}`), `POST /api/incidents/{id}/unmerge`, `GET /api/incidents/{id}/children`.
+
 ### Internal incident notes and postmortem {#incident-notes}
 
 The **Internal notes** card on the incident page is for your team ("what was tried, who is on it, next step"). Only editors and admins see and write notes; they never appear on status pages, in notifications or in the RSS feed. A note is at most 5000 characters; its author or an admin can delete it.
