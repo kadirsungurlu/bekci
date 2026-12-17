@@ -38,13 +38,17 @@ type Incident struct {
 	AckedBy      string `json:"acked_by,omitempty"`
 	AckNote      string `json:"ack_note,omitempty"`
 	SnoozedUntil int64  `json:"snoozed_until"`
+
+	// ParentID olay elle başka bir olaya bağlıysa ebeveyn (migration 91,
+	// incident_merge.go); 0 = bağlı değil.
+	ParentID int64 `json:"parent_id,omitempty"`
 }
 
 // incidentCols olay listesi sütunları (incidents i, monitors m, probes p, status_pages sp).
 const incidentCols = `i.id, i.kind, COALESCE(i.monitor_id, 0), COALESCE(m.name, ''), COALESCE(i.server_id, 0),
 	COALESCE(p.name, ''), i.started_at, i.resolved_at, i.cause, i.data,
 	COALESCE(i.page_id, 0), COALESCE(sp.title, ''), i.title, i.severity, i.state, i.created_by,
-	i.acked_at, i.acked_by, i.ack_note, i.snoozed_until`
+	i.acked_at, i.acked_by, i.ack_note, i.snoozed_until, COALESCE(i.parent_id, 0)`
 
 const incidentFrom = ` FROM incidents i LEFT JOIN monitors m ON m.id = i.monitor_id
 	LEFT JOIN probes p ON p.id = i.server_id LEFT JOIN status_pages sp ON sp.id = i.page_id`
@@ -58,7 +62,7 @@ func scanIncident(r rowScanner) (Incident, error) {
 	err := r.Scan(&in.ID, &in.Kind, &in.MonitorID, &in.MonitorName, &in.ServerID, &in.ServerName,
 		&in.StartedAt, &resolved, &in.Cause, &data,
 		&in.PageID, &in.PageTitle, &in.Title, &in.Severity, &in.State, &in.CreatedBy,
-		&acked, &in.AckedBy, &in.AckNote, &snoozed)
+		&acked, &in.AckedBy, &in.AckNote, &snoozed, &in.ParentID)
 	in.ResolvedAt, in.AckedAt, in.SnoozedUntil = resolved.Int64, acked.Int64, snoozed.Int64
 	if data != "" {
 		in.Data = json.RawMessage(data)

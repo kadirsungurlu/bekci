@@ -50,12 +50,14 @@ func (s *Store) AckIncident(ctx context.Context, id int64, by, note string, now 
 		if err := requireOpenIncident(ctx, tx, id); err != nil {
 			return err
 		}
-		_, err := tx.ExecContext(ctx, "UPDATE incidents SET acked_at = ?, acked_by = ?, ack_note = ? WHERE id = ?", now, by, note, id)
-		if err != nil {
-			return err
-		}
-		return addEventTx(ctx, tx, id, IncidentEvent{Time: now, Kind: EventAck, Message: "Olay onaylandı",
-			Data: EventData(map[string]string{"user": by, "note": note})})
+		return withChildrenTx(ctx, tx, id, func(id int64) error {
+			_, err := tx.ExecContext(ctx, "UPDATE incidents SET acked_at = ?, acked_by = ?, ack_note = ? WHERE id = ?", now, by, note, id)
+			if err != nil {
+				return err
+			}
+			return addEventTx(ctx, tx, id, IncidentEvent{Time: now, Kind: EventAck, Message: "Olay onaylandı",
+				Data: EventData(map[string]string{"user": by, "note": note})})
+		})
 	})
 }
 
@@ -65,15 +67,17 @@ func (s *Store) UnackIncident(ctx context.Context, id int64, by string, now int6
 		if err := requireOpenIncident(ctx, tx, id); err != nil {
 			return err
 		}
-		res, err := tx.ExecContext(ctx, "UPDATE incidents SET acked_at = NULL, acked_by = '', ack_note = '' WHERE id = ? AND acked_at IS NOT NULL", id)
-		if err != nil {
-			return err
-		}
-		if n, _ := res.RowsAffected(); n == 0 {
-			return nil // zaten onaysız
-		}
-		return addEventTx(ctx, tx, id, IncidentEvent{Time: now, Kind: EventUnack, Message: "Olay onayı geri alındı",
-			Data: EventData(map[string]string{"user": by})})
+		return withChildrenTx(ctx, tx, id, func(id int64) error {
+			res, err := tx.ExecContext(ctx, "UPDATE incidents SET acked_at = NULL, acked_by = '', ack_note = '' WHERE id = ? AND acked_at IS NOT NULL", id)
+			if err != nil {
+				return err
+			}
+			if n, _ := res.RowsAffected(); n == 0 {
+				return nil // zaten onaysız
+			}
+			return addEventTx(ctx, tx, id, IncidentEvent{Time: now, Kind: EventUnack, Message: "Olay onayı geri alındı",
+				Data: EventData(map[string]string{"user": by})})
+		})
 	})
 }
 
@@ -83,11 +87,13 @@ func (s *Store) SnoozeIncident(ctx context.Context, id int64, until int64, by st
 		if err := requireOpenIncident(ctx, tx, id); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, "UPDATE incidents SET snoozed_until = ? WHERE id = ?", until, id); err != nil {
-			return err
-		}
-		return addEventTx(ctx, tx, id, IncidentEvent{Time: now, Kind: EventSnooze, Message: "Olay susturuldu",
-			Data: EventData(map[string]any{"user": by, "until": until})})
+		return withChildrenTx(ctx, tx, id, func(id int64) error {
+			if _, err := tx.ExecContext(ctx, "UPDATE incidents SET snoozed_until = ? WHERE id = ?", until, id); err != nil {
+				return err
+			}
+			return addEventTx(ctx, tx, id, IncidentEvent{Time: now, Kind: EventSnooze, Message: "Olay susturuldu",
+				Data: EventData(map[string]any{"user": by, "until": until})})
+		})
 	})
 }
 
@@ -97,15 +103,17 @@ func (s *Store) UnsnoozeIncident(ctx context.Context, id int64, by string, now i
 		if err := requireOpenIncident(ctx, tx, id); err != nil {
 			return err
 		}
-		res, err := tx.ExecContext(ctx, "UPDATE incidents SET snoozed_until = NULL WHERE id = ? AND snoozed_until IS NOT NULL", id)
-		if err != nil {
-			return err
-		}
-		if n, _ := res.RowsAffected(); n == 0 {
-			return nil
-		}
-		return addEventTx(ctx, tx, id, IncidentEvent{Time: now, Kind: EventUnsnooze, Message: "Olay susturması kaldırıldı",
-			Data: EventData(map[string]string{"user": by})})
+		return withChildrenTx(ctx, tx, id, func(id int64) error {
+			res, err := tx.ExecContext(ctx, "UPDATE incidents SET snoozed_until = NULL WHERE id = ? AND snoozed_until IS NOT NULL", id)
+			if err != nil {
+				return err
+			}
+			if n, _ := res.RowsAffected(); n == 0 {
+				return nil
+			}
+			return addEventTx(ctx, tx, id, IncidentEvent{Time: now, Kind: EventUnsnooze, Message: "Olay susturması kaldırıldı",
+				Data: EventData(map[string]string{"user": by})})
+		})
 	})
 }
 
@@ -156,4 +164,22 @@ func addEventTx(ctx context.Context, tx *Tx, incidentID int64, ev IncidentEvent)
 		"INSERT INTO incident_events (incident_id, time, kind, location, message, data) VALUES (?, ?, ?, ?, ?, ?)",
 		incidentID, ev.Time, ev.Kind, ev.Location, ev.Message, data)
 	return err
+}
+
+// withChildrenTx fn'i önce olayın kendisine, sonra açık çocuklarına uygular
+// (ÜRÜN-72: onay/susturma ebeveynden çocuklara yayılır).
+func withChildrenTx(ctx context.Context, tx *Tx, id int64, fn func(int64) error) error {
+	if err := fn(id); err != nil {
+		return err
+	}
+	kids, err := openChildrenTx(ctx, tx, id)
+	if err != nil {
+		return err
+	}
+	for _, k := range kids {
+		if err := fn(k); err != nil {
+			return err
+		}
+	}
+	return nil
 }

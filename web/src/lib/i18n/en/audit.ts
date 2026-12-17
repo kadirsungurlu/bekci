@@ -144,6 +144,8 @@ export default {
       unack: 'Acknowledgement withdrawn',
       snooze: 'Incident snoozed',
       unsnooze: 'Snooze ended',
+      merge: 'Incidents merged',
+      unmerge: 'Incident unmerged',
     },
     incident_template: {
       create: 'Incident template added',

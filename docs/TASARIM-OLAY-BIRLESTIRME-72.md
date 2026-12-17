@@ -1,6 +1,6 @@
 # ÜRÜN-72 tasarım notu: olay birleştirme (aynı kökten olayları tek olay altında)
 
-Durum: TASARIM NOTU (2026-12-17). Kod yok. Kaynak: docs/URUN-BOSLUK-2026-12.md 6. tur #72 (Better Stack, PagerDuty).
+Durum: 72a Go YAPILDI (2026-12-17: store/incident_merge.go migration 91, api/incidents_merge.go, GET .../children; dispatcher değişmedi: birleştirmede ebeveynin onay/susturması açık çocuklara kopyalanır, sonrakiler yayılır). 72b/72c bekliyor. Kaynak: docs/URUN-BOSLUK-2026-12.md 6. tur #72 (Better Stack, PagerDuty).
 
 ## Ne isteniyor
 Bir ağ/ortak bağımlılık düşünce 30 izleyici 30 ayrı olay açar. Nöbetçi bunları "tek olay" olarak görmek,

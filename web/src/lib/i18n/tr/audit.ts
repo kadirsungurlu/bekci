@@ -142,6 +142,8 @@ export default {
       unack: 'Olay onayı geri alındı',
       snooze: 'Olay susturuldu',
       unsnooze: 'Olay susturması kaldırıldı',
+      merge: 'Olaylar birleştirildi',
+      unmerge: 'Olay ayrıldı',
     },
     incident_template: {
       create: 'Olay şablonu eklendi',

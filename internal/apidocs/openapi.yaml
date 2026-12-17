@@ -1173,6 +1173,19 @@ paths:
       requestBody: { content: { application/json: { schema: { type: object, properties: { minutes: { type: integer, minimum: 1, maximum: 10080 } }, required: [minutes] } } } }
       responses: { "200": { description: Olay }, "409": { $ref: "#/components/responses/Error" } }
     delete: { tags: [incidents], summary: Susturmayı kaldır, responses: { "200": { description: Olay } } }
+  /api/incidents/merge:
+    post:
+      tags: [incidents]
+      summary: Olayları bir ebeveyn olayın altına bağla (ÜRÜN-72; editör+)
+      description: "Tek düzey: ebeveyn başka olaya bağlı olamaz, çocuk başka olayların ebeveyni olamaz, elle olay (manual) çocuk olamaz. Zaten bu ebeveyne bağlı olanlar atlanır. Ebeveynin onay/susturması açık çocuklara kopyalanır; sonraki onay/susturma ebeveynden açık çocuklara yayılır. Bildirim gönderilmez. İşlem kaydı incident.merge."
+      requestBody: { content: { application/json: { schema: { type: object, required: [parent_id, ids], properties: { parent_id: { type: integer, format: int64 }, ids: { type: array, maxItems: 100, items: { type: integer, format: int64 } } } } } } }
+      responses: { "200": { description: Ebeveyn olay }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" } }
+  /api/incidents/{id}/unmerge:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    post: { tags: [incidents], summary: "Olayı bağlı olduğu ebeveynden ayır (editör+; onay/susturma kalır; bağlı değilse 400; işlem kaydı incident.unmerge)", responses: { "200": { description: Olay }, "400": { $ref: "#/components/responses/Error" } } }
+  /api/incidents/{id}/children:
+    parameters: [{ $ref: "#/components/parameters/id" }]
+    get: { tags: [incidents], summary: "Ebeveyne bağlı olaylar (yeniden eskiye; her olayda parent_id)", responses: { "200": { description: Olay listesi } } }
   /api/notifications:
     get: { tags: [notifications], summary: Bildirim kanalları (editör+; gizli alanlar maskeli), responses: { "200": { description: Liste, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Notification" } } } } } } }
     post:
