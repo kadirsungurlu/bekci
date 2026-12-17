@@ -534,6 +534,16 @@ Bildirim, uygulama kapalıyken de gelir; tıklanınca ilgili olay sayfası açı
 
 Sınırlamalar: panel **HTTPS** ile açılmalı. **iPhone ve iPad**'de (iOS 16.4+) bildirimler yalnızca ana ekrana eklenen uygulamada çalışır; Safari sekmesinde çalışmaz — önce **Ana Ekrana Ekle**, sonra uygulamayı açıp bildirimleri açın. Android Chrome, masaüstü Chrome/Edge/Firefox ve macOS Safari 16+ doğrudan destekler. Tarayıcı "rahatsız etme" kipindeyse ya da pil tasarrufu arka plan bağlantısını kesiyorsa bildirim gecikebilir.
 
+## TV / duvar ekranı {#tv}
+
+Ofis ya da NOC ekranı için **İzleyiciler** sayfasının başlığındaki **TV ekranı** düğmesi (adres `#/tv`) kenar çubuğusuz, kendini canlı güncelleyen bir pano açar. Üstte genel durum cümlesi, sayaçlar ve saat; altında sorunlu izleyiciler büyük kartlarda (en yeni kesinti önce), geri kalanı sıkı ızgarada durur.
+
+- **Tek etiket:** `#/tv?tag=<etiket kimliği>` panoyu bir etikete daraltır (ör. yalnız müşteri ya da ekip izleyicileri).
+- **Otomatik sayfa çevirme:** Pano ekrana sığmıyorsa 12 saniyede bir bir ekran aşağı iner, sonda başa döner. Dokunma, fare tekerleği ya da tuşa basma bunu 60 saniye durdurur; `?scroll=0` tamamen kapatır (`#/tv?tag=3&scroll=0` gibi birleştirilebilir).
+- **Ekran kararmaz:** Tarayıcı destekliyorsa (Wake Lock) ekran açık tutulur; sağ üstteki düğme tam ekrana geçirir.
+
+Panoyu açık tutmak için salt görüntüleme yetkili (izleyici rolünde) ayrı bir kullanıcıyla giriş yapmanız önerilir.
+
 ## Canlı topoloji {#topoloji}
 
 **Canlı topoloji** Pro özelliğidir (lisans; eski **#/topology** bağlantısı Pro sayfasına gider, lisans yoksa sayfa kilitli görünür). Ücretsiz sürümde kontrol noktaları arasındaki bağlantı matrisi ve şeması **Ayarlar > Kontrol noktaları** sayfasında kalır.

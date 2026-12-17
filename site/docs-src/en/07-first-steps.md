@@ -537,6 +537,16 @@ Notifications arrive even when the app is closed; a tap opens the related incide
 
 Limitations: the panel must be opened over **HTTPS**. On **iPhone and iPad** (iOS 16.4+) notifications work only in the app added to the home screen, not in a Safari tab — **Add to Home Screen** first, then open the app and turn notifications on. Android Chrome, desktop Chrome/Edge/Firefox and macOS Safari 16+ are supported directly. Notifications may be delayed when the browser is in do-not-disturb mode or battery saving cuts the background connection.
 
+## TV / wall display {#tv}
+
+For an office or NOC screen, the **TV screen** button in the **Monitors** page header (address `#/tv`) opens a live, sidebar-free board. The top shows the overall status sentence, counters and a clock; below it, monitors with problems get large cards (newest outage first) and the rest sit in a compact grid.
+
+- **Single tag:** `#/tv?tag=<tag id>` narrows the board to one tag (for example one customer's or one team's monitors).
+- **Automatic paging:** If the board does not fit the screen, it moves down one screen every 12 seconds and returns to the top at the end. Touching, scrolling or pressing a key pauses this for 60 seconds; `?scroll=0` turns it off (combine as `#/tv?tag=3&scroll=0`).
+- **Screen stays on:** Where the browser supports it (Wake Lock) the screen is kept awake; the button in the top right switches to full screen.
+
+Logging the board in with a separate view-only (viewer role) user is recommended.
+
 ## Live topology {#topology}
 
 **Live topology** is a Pro feature (license; the old **#/topology** link opens the Pro page, and without a license the page shows as locked). In the free edition the connection matrix and diagram between check locations stay under **Settings > Check locations**.

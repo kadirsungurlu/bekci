@@ -2,6 +2,8 @@
   // TV / duvar ekranı kipi (ÜRÜN-109): kenar çubuğusuz, canlı akışla kendini güncelleyen
   // büyük durum ekranı. Sorunlu izleyiciler üstte büyük kartlarda, geri kalanı sıkı ızgarada.
   // Adres: #/tv, isteğe bağlı ?tag=<etiket kimliği> ile tek etikete daraltılır.
+  // Sayfa ekrana sığmıyorsa 12 sn'de bir bir ekran aşağı çevrilir, sonda başa döner
+  // (dokunma/kaydırma 60 sn duraklatır); ?scroll=0 kapatır.
   import { onMount } from 'svelte';
   import { live } from '../lib/live.svelte';
   import { servers } from '../lib/servers.svelte';
@@ -23,6 +25,8 @@
     const v = Number(new URLSearchParams(q).get('tag'));
     return Number.isInteger(v) && v > 0 ? v : 0;
   });
+
+  const autoScroll = $derived(new URLSearchParams(router.path.split('?')[1] ?? '').get('scroll') !== '0');
 
   const shown = $derived(
     tagId ? live.monitors.filter((m) => m.tags?.some((tg) => tg.id === tagId)) : live.monitors,
@@ -75,8 +79,24 @@
     ask();
     document.addEventListener('visibilitychange', ask);
     const prevTitle = document.title;
+    // Otomatik sayfa çevirme: kullanıcı etkileşimi son 60 sn içindeyse atla.
+    let touchedAt = 0;
+    const touched = () => (touchedAt = Date.now());
+    const evs = ['wheel', 'touchstart', 'keydown', 'mousedown'] as const;
+    for (const e of evs) window.addEventListener(e, touched, { passive: true });
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const flip = setInterval(() => {
+      if (!autoScroll || Date.now() - touchedAt < 60_000) return;
+      const el = document.scrollingElement ?? document.documentElement;
+      const max = el.scrollHeight - window.innerHeight;
+      if (max <= 8) return;
+      const top = el.scrollTop >= max - 4 ? 0 : Math.min(max, el.scrollTop + window.innerHeight * 0.85);
+      window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+    }, 12_000);
     return () => {
       clearInterval(tick);
+      clearInterval(flip);
+      for (const e of evs) window.removeEventListener(e, touched);
       document.removeEventListener('visibilitychange', ask);
       lock?.release().catch(() => {});
       document.title = prevTitle;
