@@ -34,6 +34,8 @@ export const NOTIFY_LABELS: Record<NotificationType, string> = {
   opsgenie: 'Opsgenie',
   splunkoncall: 'Splunk On-Call',
   signl4: 'SIGNL4',
+  webex: 'Webex',
+  sns: 'AWS SNS',
   github: 'GitHub Issues',
   jira: 'Jira',
   homeassistant: 'Home Assistant',
@@ -55,11 +57,11 @@ export type NotifyGroupId = 'messaging' | 'emailSms' | 'mobile' | 'incident' | '
 
 /** Tip seçicideki gruplar (sıra korunur). Etiket: t(`notifyTypes.groups.${id}`). */
 export const NOTIFY_GROUPS: { id: NotifyGroupId; types: NotificationType[] }[] = [
-  { id: 'messaging', types: ['whatsapp', 'telegram', 'discord', 'slack', 'teams', 'googlechat', 'mattermost', 'rocketchat', 'matrix', 'signal', 'line'] },
+  { id: 'messaging', types: ['whatsapp', 'telegram', 'discord', 'slack', 'teams', 'googlechat', 'mattermost', 'rocketchat', 'matrix', 'signal', 'line', 'webex'] },
   { id: 'emailSms', types: ['email', 'netgsm', 'twilio'] },
   { id: 'mobile', types: ['ios', 'webpush', 'ntfy', 'gotify', 'pushover', 'pushbullet', 'bark', 'homeassistant'] },
   { id: 'incident', types: ['pagerduty', 'opsgenie', 'splunkoncall', 'signl4', 'github', 'jira'] },
-  { id: 'general', types: ['webhook', 'apprise'] },
+  { id: 'general', types: ['webhook', 'apprise', 'sns'] },
 ];
 
 /** Liste simgeleri: tip başına ikon ve app.css'teki renk değişkeni. */
@@ -83,6 +85,8 @@ export const NOTIFY_STYLE: Record<NotificationType, { color: string; icon: IconN
   opsgenie: { color: 'var(--ch-opsgenie)', icon: 'alert-circle' },
   splunkoncall: { color: 'var(--ch-splunkoncall)', icon: 'siren' },
   signl4: { color: 'var(--ch-signl4)', icon: 'bell-ring' },
+  webex: { color: 'var(--ch-webex)', icon: 'message-circle' },
+  sns: { color: 'var(--ch-sns)', icon: 'send' },
   github: { color: 'var(--ch-github)', icon: 'code' },
   jira: { color: 'var(--ch-jira)', icon: 'list' },
   homeassistant: { color: 'var(--ch-homeassistant)', icon: 'home' },
@@ -1048,6 +1052,101 @@ export const NOTIFY_SCHEMAS: Record<NotificationType, NotifySchema> = {
         get help() {
           return t('notifyTypes.signl4.fields.service.help');
         },
+      },
+    ],
+  },
+  webex: {
+    get help() {
+      return t('notifyTypes.webex.help');
+    },
+    fields: [
+      {
+        key: 'bot_token',
+        get label() {
+          return t('notifyTypes.webex.fields.bot_token.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.webex.fields.bot_token.help');
+        },
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'room_id',
+        get label() {
+          return t('notifyTypes.webex.fields.room_id.label');
+        },
+        kind: 'text',
+        get help() {
+          return t('notifyTypes.webex.fields.room_id.help');
+        },
+        required: true,
+        wide: true,
+      },
+    ],
+  },
+  sns: {
+    get help() {
+      return t('notifyTypes.sns.help');
+    },
+    fields: [
+      {
+        key: 'topic_arn',
+        get label() {
+          return t('notifyTypes.sns.fields.topic_arn.label');
+        },
+        kind: 'text',
+        placeholder: 'arn:aws:sns:eu-central-1:123456789012:bekci',
+        get help() {
+          return t('notifyTypes.sns.fields.topic_arn.help');
+        },
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'region',
+        get label() {
+          return t('notifyTypes.sns.fields.region.label');
+        },
+        kind: 'text',
+        placeholder: 'eu-central-1',
+        get help() {
+          return t('notifyTypes.sns.fields.region.help');
+        },
+      },
+      {
+        key: 'access_key',
+        get label() {
+          return t('notifyTypes.sns.fields.access_key.label');
+        },
+        kind: 'text',
+        get help() {
+          return t('notifyTypes.sns.fields.access_key.help');
+        },
+        required: true,
+      },
+      {
+        key: 'secret_key',
+        get label() {
+          return t('notifyTypes.sns.fields.secret_key.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.sns.fields.secret_key.help');
+        },
+        required: true,
+      },
+      {
+        key: 'session_token',
+        get label() {
+          return t('notifyTypes.sns.fields.session_token.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.sns.fields.session_token.help');
+        },
+        wide: true,
       },
     ],
   },

@@ -228,6 +228,23 @@ export default {
       service: { label: 'Servis (isteğe bağlı)', help: 'SIGNL4’teki kategori/servis adı (X-S4-Service).' },
     },
   },
+  webex: {
+    help: 'Webex odasına bot ile Markdown ileti gönderir.',
+    fields: {
+      bot_token: { label: 'Bot token', help: 'developer.webex.com › My Apps › Bot oluşturunca verilen erişim belirteci.' },
+      room_id: { label: 'Oda kimliği (room ID)', help: 'Bot odaya eklenmiş olmalı; kimlik GET /v1/rooms yanıtında ya da oda bilgisinde görünür.' },
+    },
+  },
+  sns: {
+    help: 'Amazon SNS konusuna ileti yayınlar (e-posta, SMS, Lambda, SQS aboneleri).',
+    fields: {
+      topic_arn: { label: 'Konu ARN', help: 'SNS konusunun ARN değeri.' },
+      region: { label: 'Bölge (isteğe bağlı)', help: 'Boş bırakılırsa ARN içindeki bölge kullanılır.' },
+      access_key: { label: 'Erişim anahtarı (Access key ID)', help: 'Yalnız sns:Publish izni olan bir IAM kullanıcısı önerilir.' },
+      secret_key: { label: 'Gizli anahtar (Secret access key)', help: 'Kayıttan sonra gösterilmez.' },
+      session_token: { label: 'Oturum belirteci (isteğe bağlı)', help: 'Yalnız geçici kimlik bilgileri (STS) için.' },
+    },
+  },
   homeassistant: {
     help: 'Home Assistant notify servisi üzerinden bildirim gönderir (mobil uygulama vb.).',
     fields: {

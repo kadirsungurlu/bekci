@@ -1132,6 +1132,8 @@ export type NotificationType =
   | "opsgenie"
   | "splunkoncall"
   | "signl4"
+  | "webex"
+  | "sns"
   | "github"
   | "jira"
   | "homeassistant"

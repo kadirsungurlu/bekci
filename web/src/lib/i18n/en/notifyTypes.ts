@@ -225,6 +225,23 @@ export default {
       service: { label: 'Service (optional)', help: 'Category/service name in SIGNL4 (X-S4-Service).' },
     },
   },
+  webex: {
+    help: 'Posts a Markdown message to a Webex space through a bot.',
+    fields: {
+      bot_token: { label: 'Bot token', help: 'The access token shown when you create a bot under developer.webex.com › My Apps.' },
+      room_id: { label: 'Room ID', help: 'The bot must be a member of the space; the ID is in the GET /v1/rooms response or the space details.' },
+    },
+  },
+  sns: {
+    help: 'Publishes to an Amazon SNS topic (email, SMS, Lambda, SQS subscribers).',
+    fields: {
+      topic_arn: { label: 'Topic ARN', help: 'The ARN of the SNS topic.' },
+      region: { label: 'Region (optional)', help: 'If empty, the region in the ARN is used.' },
+      access_key: { label: 'Access key ID', help: 'An IAM user with only the sns:Publish permission is recommended.' },
+      secret_key: { label: 'Secret access key', help: 'Not shown again after saving.' },
+      session_token: { label: 'Session token (optional)', help: 'Only for temporary (STS) credentials.' },
+    },
+  },
   homeassistant: {
     help: 'Sends notifications through a Home Assistant notify service (mobile app, etc.).',
     fields: {
