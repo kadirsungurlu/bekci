@@ -501,6 +501,8 @@ export default {
     dnssecHelp: 'Sunucu yanıtı DNSSEC ile doğrulanmış (AD) olarak işaretlemezse çalışmıyor sayılır. Doğrulayan bir çözümleyici gerekir (ör. 1.1.1.1, 8.8.8.8).',
     dnsAllNS: 'Tüm yetkili sunuculara sor',
     dnsAllNSHelp: 'Alanın yetkili ad sunucularının (en çok 8) hepsine doğrudan sorulur; biri yanıt vermezse ya da yanıtlar farklıysa çalışmıyor sayılır.',
+    dnsResolvers: 'Yayılım denetimi çözümleyicileri',
+    dnsResolversHelp: 'Listedeki çözümleyicilerin (en çok 10; IP, ad ya da adres:port) hepsine de sorulur; biri yanıt vermezse ya da yanıtı yukarıdaki sunucununkinden farklıysa çalışmıyor sayılır. Beklenen değer doluysa her yanıtta o değer aranır (CDN gibi değişen yanıtlar için).',
     dnsChange: 'Kayıt değişince bildir',
     dnsChangeHelp: 'Yanıttaki kayıt kümesi önceki kontrolden farklıysa (sıra önemsiz) eski ve yeni değerle bir kez bildirim gider; monitör durumu değişmez. Değişmemesi gereken kayıtlar için: MX, NS, SPF, alan adı A kaydı.',
     pushInfo:

@@ -240,6 +240,7 @@
   let dnsExpected = $state('');
   let dnsSec = $state(false);
   let dnsAllNS = $state(false);
+  let dnsResolvers = $state('');
   let dnsChange = $state(false);
 
   // Grup
@@ -438,6 +439,7 @@
         dnsExpected = str(c, 'expected');
         dnsSec = c.dnssec === true;
         dnsAllNS = c.all_ns === true;
+        dnsResolvers = Array.isArray(c.resolvers) ? (c.resolvers as string[]).join(', ') : '';
         dnsChange = c.change_alert === true;
         break;
       case 'http_steps':
@@ -831,6 +833,7 @@
           expected: dnsExpected.trim(),
           dnssec: dnsSec,
           all_ns: dnsAllNS,
+          resolvers: dnsResolvers.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean),
           change_alert: dnsChange,
         };
       case 'http_steps':
@@ -1378,6 +1381,11 @@
           <input type="checkbox" bind:checked={dnsAllNS} />
           <span>{t('monitors.form.dnsAllNS')}<small>{t('monitors.form.dnsAllNSHelp')}</small></span>
         </label>
+        <div class="field">
+          <label for="dres">{t('monitors.form.dnsResolvers')} <span class="muted">{t('monitors.optionalParen')}</span></label>
+          <input id="dres" class="input" autocapitalize="none" spellcheck="false" bind:value={dnsResolvers} placeholder="1.1.1.1, 8.8.8.8, 9.9.9.9" />
+          <span class="help">{t('monitors.form.dnsResolversHelp')}</span>
+        </div>
         <label class="check">
           <input type="checkbox" bind:checked={dnsChange} />
           <span>{t('monitors.form.dnsChange')}<small>{t('monitors.form.dnsChangeHelp')}</small></span>

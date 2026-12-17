@@ -501,6 +501,8 @@ export default {
     dnssecHelp: 'Down if the server does not mark the answer as DNSSEC-authenticated (AD). Requires a validating resolver (e.g. 1.1.1.1, 8.8.8.8).',
     dnsAllNS: 'Query all authoritative servers',
     dnsAllNSHelp: "Every authoritative name server of the domain (up to 8) is queried directly; down if one does not answer or the answers differ.",
+    dnsResolvers: 'Propagation resolvers',
+    dnsResolversHelp: 'Every resolver in the list (up to 10; IP, name or address:port) is queried too; down if one does not answer or its answer differs from the server above. If an expected value is set, each answer must contain it instead (for varying answers such as CDNs).',
     dnsChange: 'Notify when the record changes',
     dnsChangeHelp: 'Sends one notification with the old and new values when the answer set differs from the previous check (order ignored); the monitor status does not change. For records that should not change: MX, NS, SPF, apex A record.',
     pushInfo:
