@@ -614,6 +614,8 @@ export default {
     maxRedirects: 'En fazla yönlendirme',
     maxRedirectsHelp: '0 = yönlendirmeleri takip etme.',
     ignoreTls: 'TLS/SSL hatalarını yok say',
+    cacheBust: 'Önbelleği atla',
+    cacheBustHelp: 'Her istekte adrese rastgele _bekci parametresi eklenir ve no-cache gönderilir; CDN ya da önbellek bayat yanıt veremez.',
     domainExpiry: 'Alan adı bitiş uyarısı',
     domainExpiryHelp:
       'Alan adı kaydının (RDAP) bitişi günde bir sorgulanır; Ayarlar → Genel’deki eşiklere girince bildirim gider. RDAP sunmayan uzantılarda sessiz kalır.',

@@ -614,6 +614,8 @@ export default {
     maxRedirects: 'Max redirects',
     maxRedirectsHelp: '0 = don’t follow redirects.',
     ignoreTls: 'Ignore TLS/SSL errors',
+    cacheBust: 'Bypass caches',
+    cacheBustHelp: 'Adds a random _bekci query parameter and sends no-cache on every request, so a CDN or cache cannot serve a stale response.',
     domainExpiry: 'Domain expiry alert',
     domainExpiryHelp:
       'The domain registration (RDAP) expiry is looked up once a day; a notification is sent when it reaches the thresholds in Settings → General. Stays silent for TLDs without RDAP.',

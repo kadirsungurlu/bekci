@@ -3,7 +3,9 @@ package check
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"crypto/tls"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -69,6 +71,11 @@ type HTTPConfig struct {
 
 	// IPFamily "" (auto) | "4" | "6": hedefe (vekil varsa vekile) bağlantı sürümü.
 	IPFamily string `json:"ip_family,omitempty"`
+
+	// CacheBust (ÜRÜN-111): her istekte adrese rastgele _bekci sorgu parametresi
+	// eklenir ve Cache-Control/Pragma no-cache gönderilir; CDN/önbellek arkasında
+	// bayat yanıtın "çalışıyor" göstermesini önler.
+	CacheBust bool `json:"cache_bust,omitempty"`
 
 	// Gelişmiş: proxy, istemci sertifikası (mTLS), OAuth2 (bkz. http_extras.go).
 	// Boşken kayıtlı ayara yazılmaz; eski kayıtlar olduğu gibi geçerli kalır.
@@ -281,6 +288,9 @@ func (httpChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 
 	resp, ping, err := doHTTP(client, req)
+	if err != nil && c.CacheBust {
+		err = redactURL(err) // rastgele _bekci iletiye girmesin (olay iletisi her turda değişmesin)
+	}
 	if errors.Is(err, errTooManyRedirects) {
 		return capture(down(fmt.Sprintf("Çok fazla yönlendirme (en fazla %d)", httpMaxRedirects(&c))), nil, nil, -1)
 	}
@@ -322,6 +332,9 @@ func buildHTTPRequest(ctx context.Context, c *HTTPConfig) (*http.Request, error)
 	if err != nil {
 		return nil, err
 	}
+	if c.CacheBust {
+		cacheBustURL(req.URL)
+	}
 	headers, _ := parseHeaders(c.Headers)
 	for _, h := range headers {
 		if strings.EqualFold(h[0], "Host") {
@@ -343,6 +356,14 @@ func buildHTTPRequest(ctx context.Context, c *HTTPConfig) (*http.Request, error)
 			req.Header.Set("Content-Type", "application/json")
 		} else {
 			req.Header.Set("Content-Type", "text/plain; charset=utf-8")
+		}
+	}
+	if c.CacheBust {
+		if req.Header.Get("Cache-Control") == "" {
+			req.Header.Set("Cache-Control", "no-cache")
+		}
+		if req.Header.Get("Pragma") == "" {
+			req.Header.Set("Pragma", "no-cache")
 		}
 	}
 	if c.AuthMethod != "ntlm" && (c.BasicUser != "" || c.BasicPass != "") {
@@ -630,4 +651,22 @@ func evalJSON(data []byte, path, op, expected string) (bool, string) {
 		return false, fail
 	}
 	return true, ""
+}
+
+// cacheBustURL adrese her istekte değişen _bekci sorgu parametresi ekler
+// (varsa değiştirir); diğer parametrelerin sırası ve yazımı korunur.
+func cacheBustURL(u *url.URL) {
+	var b [6]byte
+	_, _ = rand.Read(b[:])
+	v := "_bekci=" + hex.EncodeToString(b[:])
+	parts := []string{}
+	if u.RawQuery != "" {
+		for _, p := range strings.Split(u.RawQuery, "&") {
+			if p == "_bekci" || strings.HasPrefix(p, "_bekci=") {
+				continue
+			}
+			parts = append(parts, p)
+		}
+	}
+	u.RawQuery = strings.Join(append(parts, v), "&")
 }

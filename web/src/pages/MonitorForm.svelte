@@ -199,6 +199,7 @@
   let acceptedCodes = $state('200-399');
   let maxRedirects = $state<number | null>(10);
   let ignoreTls = $state(false);
+  let cacheBust = $state(false);
   let certExpiry = $state(true);
   // Alan adı bitiş uyarısı (RDAP; monitör düzeyinde, http/dns/tlscert).
   let domainExpiry = $state(true);
@@ -401,6 +402,7 @@
         acceptedCodes = codes.join(', ');
         maxRedirects = num(c, 'max_redirects', 10);
         ignoreTls = bool(c, 'ignore_tls', false);
+        cacheBust = bool(c, 'cache_bust', false);
         certExpiry = bool(c, 'cert_expiry', true);
         keyword = str(c, 'keyword');
         keywordInvert = bool(c, 'keyword_invert', false);
@@ -801,6 +803,7 @@
           accepted_codes: parseCodes().length ? parseCodes() : ['200-399'],
           max_redirects: maxRedirects ?? 10,
           ignore_tls: ignoreTls,
+          cache_bust: cacheBust,
           cert_expiry: certExpiry,
           keyword: contentMode === 'keyword' ? keyword : '',
           keyword_invert: contentMode === 'keyword' ? keywordInvert : false,
@@ -1942,6 +1945,10 @@
             <label class="check">
               <input type="checkbox" bind:checked={ignoreTls} />
               <span>{t('monitors.form.ignoreTls')}<small>{t('monitorTypes.f.ignoreTlsHelp')}</small></span>
+            </label>
+            <label class="check">
+              <input type="checkbox" bind:checked={cacheBust} />
+              <span>{t('monitors.form.cacheBust')}<small>{t('monitors.form.cacheBustHelp')}</small></span>
             </label>
             <label class="check">
               <input type="checkbox" bind:checked={certExpiry} />
