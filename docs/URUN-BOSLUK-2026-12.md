@@ -197,8 +197,37 @@ Rocket.Chat/Matrix/Opsgenie/PagerDuty, ağ/sıcaklık/swap/yük kuralları, tekr
 | 100 | Prometheus/OpenMetrics hedefinden metrik eşiği (http türünde /metrics satırı seçimi) | Grafana Synthetic, Netdata | yok (jsonpath var) | P1 |
 | 101 | Elle izleyici türü (durumu kullanıcı yukarı/aşağı ayarlar; dış süreçlerin durumu için) | Uptime Kuma 2.0 (Manual) | yok; elle olay var | P1 |
 
+## 10. tur (2026-12-17, ÜRÜN-1)
+9. turdaki 92-101 yapıldı (96w Windows süreçleri dahil). Envanter yeniden tarandı (gelistirme d923819, grep):
+izleyici türleri (internal/check: snmp, mqtt, grpc, redis, mongodb, websocket, smtp, docker, kafka, ldap, manual, statuspage, prom ...) ve
+kanallar (signal, whatsapp, gotify, pushover, teams, homeassistant, netgsm, twilio, signl4, splunkoncall, apprise, bark, line ...) geniş;
+kalan boşluklar sunucu tarafında ve küçük kanal/sayfa ayrıntılarında. Kanıtlar:
+sunucular (probes) rol/bölge/sağlayıcı alanı taşıyor (store/topology.go migration 50) ama pages/ServerList.svelte'de region/provider 0 eşleşme,
+süzgeç/gruplama yok; ajan /proc/stat'ta Iowait ve Steal okuyor (metrics/source_linux.go:136) ama göndermiyor (metrics/types.go 0, servers/alerts.go
+Metric listesinde yok); saat eşitleme durumu (adjtimex/timesync/ntp_offset) 0 eşleşme; durum sayfası kendi favicon'unu vermiyor
+(PublicStatus.svelte, spa_status.go favicon 0); kanal listesinde Webex, AWS SNS, DingTalk, WeCom, Zulip 0; SSH komut denetimi yok
+(check'te ssh yalnız sftp.go); kayıtlı süzgeç görünümü (saved_view/saved_filter) ve TV/duvar kipi (kiosk/wallboard) 0; conntrack ve TCP
+yeniden iletim 0; HTTP önbellek kırıcı (cache_bust) 0.
+Zaten olanlar: olay CSV (api/misc.go incidents csv), Docker konteyner kuralı (MetricContainer), disk okuma/yazma hızı (DiskReadBps),
+alan adı süresi (rdap), hatırlatma (KindReminder), azami yönlendirme (max_redirects).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 102 | Sunucu listesinde rol/bölge/sağlayıcı süzgeci ve gruplama (veri zaten var) | HetrixTools (gruplar), Netdata (rooms), Zabbix (host group) | alanlar var, liste kullanmıyor | P0 |
+| 103 | CPU iowait ve steal yüzdesi: tel alanı, ServerDetail grafiği, kural (iowait > N, steal > N) | Netdata, HetrixTools, Zabbix | okunuyor, gönderilmiyor | P0 |
+| 104 | Sunucu saati eşitlenmemiş uyarısı (adjtimex STA_UNSYNC + maxerror; Windows w32tm durumu) | Netdata (timex alarmı), Zabbix | yok | P0 |
+| 105 | Durum sayfası favicon'u sayfa logosundan (logo yoksa Bekci simgesi) | Statuspage, Instatus, Better Stack | yok | P0 |
+| 106 | Cisco Webex ve AWS SNS bildirim kanalları | Grafana alerting contact points | yok | P0 |
+| 107 | SSH komut izleyicisi (anahtarla bağlan, komut çıkış kodu/çıktı eşleşmesi, host key sabitleme) | Zabbix (ssh.run), PRTG, Checkmk | yok | P1 (güvenlik tasarımı) |
+| 108 | İzleyici listesinde kayıtlı süzgeç görünümleri (kullanıcı başına) | Better Stack, Grafana | yok | P1 |
+| 109 | TV / duvar ekranı kipi (kenar çubuğusuz, kendini yenileyen büyük durum ızgarası) | Better Stack (TV dashboard), Netdata | yok | P1 |
+| 110 | conntrack tablo doluluğu ve TCP yeniden iletim oranı metrikleri | Netdata | yok | P1 |
+| 111 | HTTP önbellek kırıcı sorgu parametresi | Uptime Kuma 2.x (sürüm notu, doğrulanmadı) | yok | P1 |
+| 112 | DingTalk, WeCom, Zulip kanalları (webhook/apprise ile kısmen karşılanıyor) | Grafana, Uptime Kuma | yok | P1 (düşük) |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
 - 7. tur: Statuspage third-party components https://support.atlassian.com/statuspage/docs/add-third-party-components/ , IsDown https://isdown.app (üretici sayfaları, bağımsız doğrulama yok)
+- 10. tur: Grafana contact points https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/ , Netdata timex/conntrack alarmları (health.d)
 - HetrixTools: https://hetrixtools.com/blacklist-monitor , https://hetrixtools.com/feature/server-monitor/
