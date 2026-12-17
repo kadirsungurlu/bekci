@@ -1839,6 +1839,8 @@ export interface ServerStats {
   clock_err_ms?: number;
   /** Başarısız systemd birimleri (Linux; yok: bilinmiyor). */
   failed_units?: string[];
+  /** RAID md dizileri ve ZFS havuzları (Linux; yok: bilinmiyor). */
+  raid?: { name: string; kind: string; state: 'ok' | 'degraded' | 'recovering' | 'resync' | 'failed'; detail?: string }[];
   /** En çok CPU/bellek kullanan süreçler (Linux, yalnız son örnekte). */
   procs?: ProcInfo[] | null;
   disks?: DiskInfo[] | null;
@@ -1882,6 +1884,7 @@ export type ServerMetric =
   | "inode"
   | "zombies"
   | "failed_units"
+  | "raid"
   | "sec_updates_age"
   | "reboot_required"
   | "auth_failed"

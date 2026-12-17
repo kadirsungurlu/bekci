@@ -137,6 +137,7 @@ export default {
     iowait: { label: 'CPU G/Ç beklemesi', desc: 'İşlemcinin disk/ağ G/Ç tamamlanmasını beklediği süre payı (yalnız Linux)' },
     steal: { label: 'CPU steal', desc: 'Sanal makinede hipervizörün başka konuklara verdiği süre payı; yüksekse sunucu kaynak sıkışıyor (yalnız Linux)' },
     zombies: { label: 'Zombi süreç', desc: 'Durumu Z olan (ana süreci tarafından toplanmamış) süreç sayısı (yalnız Linux)' },
+    raid: { label: 'Bozuk RAID/ZFS dizisi', desc: 'Bozulmuş, yeniden kurulan ya da devre dışı md dizisi ve ZFS havuzu sayısı; ada göre süzülebilir (yalnız Linux)' },
     failed_units: { label: 'Başarısız systemd birimi', desc: 'Durumu failed olan systemd birimi sayısı; ad ya da kalıpla süzülebilir (yalnız Linux)' },
     conntrack: { label: 'conntrack tablosu', desc: 'Bağlantı izleme tablosunun doluluğu (nf_conntrack_max oranı); dolarsa yeni bağlantılar sessizce düşer (yalnız Linux)' },
     net_err: { label: 'Ağ arayüzü hatası', desc: 'En kötü ağ arayüzünde saniyedeki giriş+çıkış hata sayısı (CRC, çerçeve, sürücü); kablo, port ya da sürücü sorununu gösterir' },
@@ -175,6 +176,8 @@ export default {
       oomUnknown: 'Bellek yetmedi, bir süreç kapatıldı',
       service_failed: '{subject} servisi çöktü',
       service_recovered: '{subject} servisi düzeldi',
+      raid_degraded: '{subject} RAID dizisi bozuldu',
+      raid_recovered: '{subject} RAID dizisi düzeldi',
       unit_failed: '{subject} birimi başarısız oldu',
       unit_recovered: '{subject} birimi düzeldi',
       service_stopped: '{subject} servisi durdu',
@@ -570,6 +573,16 @@ export default {
   detail: {
     clockUnsync: 'Saat eşitlenmemiş',
     clockUnsyncTitle: 'Sunucu saati NTP ile eşitlenmemiş (tahmini hata en çok {ms} ms). chrony ya da systemd-timesyncd çalışıyor mu bakın.',
+    raidBad: '{n} RAID dizisi bozuk',
+    raidBadTitle: 'Bozuk diziler: {list}',
+    raid: {
+      title: 'RAID ve ZFS',
+      name: 'Ad',
+      kind: 'Tür',
+      state: 'Durum',
+      detail: 'Ayrıntı',
+      states: { ok: 'Sağlıklı', degraded: 'Bozuk', recovering: 'Yeniden kuruluyor', resync: 'Eşleniyor', failed: 'Devre dışı' },
+    },
     failedUnits: '{n} birim başarısız',
     failedUnitsTitle: 'Başarısız systemd birimleri: {list}',
     ranges: {

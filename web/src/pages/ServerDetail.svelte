@@ -362,6 +362,8 @@
   const tabFromHash = new URLSearchParams(location.hash.split('?')[1] ?? '').get('tab') as PageTab | null;
   let pageTab = $state<PageTab>(tabFromHash && TABS.includes(tabFromHash) ? tabFromHash : 'overview');
   const fullText = (d: number) => (d < 1 ? t('servers.detail.disks.fullSoon') : t('servers.detail.disks.fullIn', { d: fmtDays(d) }));
+  const raidList = $derived(st?.raid ?? []);
+  const raidBad = $derived(raidList.filter((a) => a.state === 'degraded' || a.state === 'recovering' || a.state === 'failed'));
   const hasInodes = $derived(disks.some((d) => !!d.inodes));
   const forecastOf = (mount: string) => view?.disk_forecast?.find((f) => f.mount === mount) ?? null;
   const PILL = { up: 'up', warn: 'pending', down: 'down', muted: 'paused' } as const;
@@ -402,6 +404,9 @@
           {/if}
           {#if st?.clock_unsync}
             <span class="pill down maint-pill rb-pill" title={t('servers.detail.clockUnsyncTitle', { ms: Math.round(st.clock_err_ms ?? 0) })}><Icon name="alert-circle" size={12} /> {t('servers.detail.clockUnsync')}</span>
+          {/if}
+          {#if raidBad.length}
+            <button class="pill down maint-pill rb-pill" title={t('servers.detail.raidBadTitle', { list: raidBad.map((a) => a.name).join(', ') })} onclick={() => document.getElementById('raid-card')?.scrollIntoView({ behavior: 'smooth' })}><Icon name="alert-circle" size={12} /> {t('servers.detail.raidBad', { n: raidBad.length })}</button>
           {/if}
           {#if st?.failed_units?.length}
             <button class="pill down maint-pill rb-pill" title={t('servers.detail.failedUnitsTitle', { list: st.failed_units.join(', ') })} onclick={() => (pageTab = 'timeline')}><Icon name="alert-circle" size={12} /> {t('servers.detail.failedUnits', { n: st.failed_units.length })}</button>
@@ -723,6 +728,32 @@
     </section>
   {/if}
 
+  {#if raidList.length}
+    <section class="card block" id="raid-card">
+      <h2 class="card-title">{t('servers.detail.raid.title')}</h2>
+      <table class="table responsive">
+        <thead>
+          <tr>
+            <th>{t('servers.detail.raid.name')}</th>
+            <th>{t('servers.detail.raid.kind')}</th>
+            <th>{t('servers.detail.raid.state')}</th>
+            <th>{t('servers.detail.raid.detail')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each raidList as a (a.kind + '/' + a.name)}
+            <tr>
+              <td data-label={t('servers.detail.raid.name')} class="mono strong">{a.name}</td>
+              <td data-label={t('servers.detail.raid.kind')} class="muted small">{a.kind === 'zfs' ? 'ZFS' : 'md'}</td>
+              <td data-label={t('servers.detail.raid.state')} class="nowrap" class:c-down={a.state === 'degraded' || a.state === 'recovering' || a.state === 'failed'} class:c-pending={a.state === 'resync'}>{t(`servers.detail.raid.states.${a.state}`)}</td>
+              <td data-label={t('servers.detail.raid.detail')} class="mono small">{a.detail || ''}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </section>
+  {/if}
+
   {#if containers.length || view.container_count}
     <section class="card block">
       <div class="sec-h">
@@ -770,7 +801,7 @@
       {#if detail}
         <AlertRulesEditor
           serverId={id}
-          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'failed_units' || r.metric === 'conntrack' || r.metric === 'tcp_retrans')))}
+          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'conntrack' || r.metric === 'tcp_retrans')))}
           windows={isWindows}
           canEdit={session.canEdit}
           mounts={(detail.latest?.disks ?? []).map((d) => d.mount)}

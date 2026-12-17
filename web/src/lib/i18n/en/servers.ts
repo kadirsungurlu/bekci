@@ -138,6 +138,7 @@ export default {
     iowait: { label: 'CPU I/O wait', desc: 'Share of time the CPU waits for disk/network I/O to complete (Linux only)' },
     steal: { label: 'CPU steal', desc: 'Share of time the hypervisor gave to other guests; high values mean the host is oversubscribed (Linux only)' },
     zombies: { label: 'Zombie processes', desc: 'Number of processes in state Z (not reaped by their parent) (Linux only)' },
+    raid: { label: 'Degraded RAID/ZFS arrays', desc: 'Number of degraded, rebuilding or inactive md arrays and ZFS pools; can be filtered by name (Linux only)' },
     failed_units: { label: 'Failed systemd units', desc: 'Number of systemd units in failed state; can be filtered by name or pattern (Linux only)' },
     conntrack: { label: 'conntrack table', desc: 'Fill level of the connection tracking table (share of nf_conntrack_max); when full, new connections are silently dropped (Linux only)' },
     net_err: { label: 'Network interface errors', desc: 'Receive+transmit errors per second on the worst network interface (CRC, framing, driver); points at a cable, port or driver problem' },
@@ -176,6 +177,8 @@ export default {
       oomUnknown: 'Out of memory, a process was killed',
       service_failed: 'Service {subject} failed',
       service_recovered: 'Service {subject} recovered',
+      raid_degraded: 'RAID array {subject} degraded',
+      raid_recovered: 'RAID array {subject} recovered',
       unit_failed: 'Unit {subject} failed',
       unit_recovered: 'Unit {subject} recovered',
       service_stopped: 'Service {subject} stopped',
@@ -571,6 +574,16 @@ export default {
   detail: {
     clockUnsync: 'Clock not synced',
     clockUnsyncTitle: 'The server clock is not synchronized with NTP (estimated error up to {ms} ms). Check that chrony or systemd-timesyncd is running.',
+    raidBad: '{n} RAID arrays degraded',
+    raidBadTitle: 'Degraded arrays: {list}',
+    raid: {
+      title: 'RAID and ZFS',
+      name: 'Name',
+      kind: 'Type',
+      state: 'State',
+      detail: 'Details',
+      states: { ok: 'Healthy', degraded: 'Degraded', recovering: 'Rebuilding', resync: 'Resyncing', failed: 'Inactive' },
+    },
     failedUnits: '{n} failed units',
     failedUnitsTitle: 'Failed systemd units: {list}',
     ranges: {
