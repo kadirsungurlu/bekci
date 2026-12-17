@@ -93,6 +93,34 @@ curl -fsS "https://⟦bekci.ornek.com⟧/api/push/⟦TOKEN⟧/start"
 
 **Belirli saatlerde çalışan işler (cron).** Her gece 02:00'de çalışan bir yedek gibi işlerde **Zamanlama** alanından **Cron (belirli saatlerde)** seçin ve **Cron ifadesi** yazın (beş alan: dakika saat ayın-günü ay haftanın-günü; ör. `0 2 * * *`). **Saat dilimi** boşsa `Europe/Istanbul` kullanılır. Form sonraki beklenen zamanları gösterir. Her sinyalden sonra sıradaki cron zamanı + tolerans geçince monitör “sinyal gelmedi” der; bir çalıştırma kaçarsa bir sonraki zamana kadar çalışmıyor kalır.
 
+#### E-postadan sinyal {#eposta-sinyal}
+
+Yalnız e-posta gönderebilen cihaz ve yazılımlar (yedekleme yazılımı, NAS, yönlendirici, UPS) işi bitince bir adrese posta atar. Bekci gelen postayı kendisi okumaz; bir e-posta yönlendirme hizmeti postayı push adresine `POST` olarak iletir. Konu ya da gövdede hata sözcüğü varsa `?status=down` eklenir, gövde de **son çıktı** olarak saklanır (yukarıda).
+
+**Cloudflare Email Routing + Worker.** Alan adınız Cloudflare'deyse: **Email > Email Routing** açılır, **Email Workers** altında aşağıdaki Worker oluşturulur, push adresi Worker'a gizli değişken olarak verilir (`wrangler secret put PUSH_URL`, değer `https://⟦bekci.ornek.com⟧/api/push/⟦TOKEN⟧`), sonra **Routing rules** altında tahmin edilmesi zor bir adres (ör. `yedek-7f3k9@⟦ornek.com⟧`) bu Worker'a yönlendirilir. Cihazın bildirim adresine bu adresi yazın.
+
+```js
+export default {
+  async email(message, env) {
+    // İsteğe bağlı: yalnız bilinen göndericiden kabul et
+    // if (message.from !== "nas@ornek.com") return message.setReject("izin yok");
+    const konu = message.headers.get("subject") || "";
+    const govde = (await new Response(message.raw).text()).slice(0, 10000);
+    const hata = /fail|error|hata|başarısız|basarisiz/i.test(konu + "\n" + govde);
+    const url = new URL(env.PUSH_URL);
+    url.searchParams.set("msg", konu.slice(0, 200));
+    if (hata) url.searchParams.set("status", "down");
+    await fetch(url, { method: "POST", body: konu + "\n\n" + govde });
+  },
+};
+```
+
+Sözcük listesini cihazınızın ilettiği metne göre değiştirin (ör. yalnız konuya bakmak için `govde`yi düzenli ifadeden çıkarın). Başarı postası hiç gelmezse monitör push aralığı + tolerans dolunca "sinyal gelmedi" der; zamanlamayı cihazın gönderim saatine göre **Cron** ile kurmak en doğrusudur.
+
+**Mailgun Inbound (alternatif).** Mailgun'da alan adı için gelen posta açıksa **Receiving > Routes** altında iki kural kurun: önce öncelik 0 ile `match_header("subject", "(?i).*(fail|error|hata).*")` ifadesine `forward("https://⟦bekci.ornek.com⟧/api/push/⟦TOKEN⟧?status=down")` ve `stop()`, sonra öncelik 1 ile `match_recipient("yedek-7f3k9@⟦ornek.com⟧")` ifadesine `forward("https://⟦bekci.ornek.com⟧/api/push/⟦TOKEN⟧")`. Mailgun postayı form verisi olarak gönderir; son çıktı kartında ham form alanları görünür. SendGrid Inbound Parse da aynı yolla kullanılabilir, ancak orada tek adres tanımlanır; hata ayrımı gerekiyorsa Cloudflare Worker yolunu seçin.
+
+**Güvenlik.** E-postada gönderen adresi kolayca taklit edilir. Yönlendirme adresini belirteç gibi gizli tutun ve tahmin edilemez seçin; sahte bir "başarılı" posta gerçek bir hatayı gizleyebilir. Push belirteci sızarsa monitör formunda yenileyip Worker değişkenini güncelleyin.
+
 #### HTTP yanıt başlıkları ve süre sınırı {#http-baslik}
 
 HTTP(S) monitöründe **Gelişmiş ayarlar → Yanıt başlıkları ve süre** bölümünde en çok 10 başlık koşulu tanımlayabilirsiniz: başlık adı, koşul (**Var**, **Eşittir**, **İçerir**, **Düzenli ifade**) ve beklenen değer. Her koşul sağlanmalıdır; başlık yoksa ya da uymazsa monitör çalışmıyor sayılır. Örnek: `Strict-Transport-Security` için **Düzenli ifade** `max-age=\d{7,}` ile HSTS süresinin kısalmadığını izlersiniz.

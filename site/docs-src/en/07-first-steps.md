@@ -96,6 +96,34 @@ curl -fsS "https://⟦bekci.example.com⟧/api/push/⟦TOKEN⟧/start"
 
 **Jobs that run at set times (cron).** For jobs such as a backup that runs every night at 02:00, choose **Cron (at set times)** under **Schedule** and enter a **Cron expression** (five fields: minute hour day-of-month month day-of-week; e.g. `0 2 * * *`). If **Time zone** is empty, `Europe/Istanbul` is used. The form shows the next expected times. After each signal, once the next cron time plus the grace period has passed, the monitor reports “no signal”; if a run is missed it stays down until the next scheduled time.
 
+#### Signal by email {#email-signal}
+
+Devices and software that can only send email (backup software, NAS, routers, UPS) mail an address when a job finishes. Bekci does not read incoming mail itself; an email routing service forwards the message to the push URL as a `POST`. If the subject or body contains a failure word, `?status=down` is added, and the body is stored as the **last output** (see above).
+
+**Cloudflare Email Routing + Worker.** If your domain is on Cloudflare: enable **Email > Email Routing**, create the Worker below under **Email Workers**, give it the push URL as a secret (`wrangler secret put PUSH_URL`, value `https://⟦bekci.example.com⟧/api/push/⟦TOKEN⟧`), then under **Routing rules** route a hard-to-guess address (e.g. `backup-7f3k9@⟦example.com⟧`) to this Worker. Enter that address as the device's notification address.
+
+```js
+export default {
+  async email(message, env) {
+    // Optional: accept only a known sender
+    // if (message.from !== "nas@example.com") return message.setReject("not allowed");
+    const subject = message.headers.get("subject") || "";
+    const body = (await new Response(message.raw).text()).slice(0, 10000);
+    const failed = /fail|error|hata|başarısız|basarisiz/i.test(subject + "\n" + body);
+    const url = new URL(env.PUSH_URL);
+    url.searchParams.set("msg", subject.slice(0, 200));
+    if (failed) url.searchParams.set("status", "down");
+    await fetch(url, { method: "POST", body: subject + "\n\n" + body });
+  },
+};
+```
+
+Adjust the word list to the text your device sends (e.g. drop `body` from the regular expression to look at the subject only). If no success mail arrives, the monitor reports "no signal" once the push interval plus tolerance has passed; setting the schedule with **Cron** to match the device's send time works best.
+
+**Mailgun Inbound (alternative).** If inbound mail is enabled for the domain in Mailgun, create two rules under **Receiving > Routes**: first, with priority 0, `match_header("subject", "(?i).*(fail|error).*")` with `forward("https://⟦bekci.example.com⟧/api/push/⟦TOKEN⟧?status=down")` and `stop()`; then, with priority 1, `match_recipient("backup-7f3k9@⟦example.com⟧")` with `forward("https://⟦bekci.example.com⟧/api/push/⟦TOKEN⟧")`. Mailgun posts the message as form data, so the last output card shows the raw form fields. SendGrid Inbound Parse works the same way but only sends to a single URL; if you need to tell failures apart, use the Cloudflare Worker.
+
+**Security.** The sender address of an email is easy to forge. Keep the routing address as secret as a token and make it unguessable; a fake "success" mail could hide a real failure. If the push token leaks, regenerate it in the monitor form and update the Worker secret.
+
 #### HTTP response headers and time limit {#http-headers}
 
 In an HTTP(S) monitor, **Advanced settings → Response headers and time** lets you define up to 10 header conditions: header name, condition (**Exists**, **Equals**, **Contains**, **Regex**) and expected value. Every condition must hold; if a header is missing or does not match, the monitor is down. Example: **Regex** `max-age=\d{7,}` on `Strict-Transport-Security` makes sure your HSTS lifetime has not been shortened.
