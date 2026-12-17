@@ -45,6 +45,10 @@ type systemSource struct {
 	statfs      func(string, *syscall.Statfs_t) error
 	diskTimeout time.Duration
 
+	// cpuTimes'ın son okumasındaki iowait/steal (cpuSplit verir).
+	iowait, steal float64
+	splitOK       bool
+
 	oom     *oomWatch
 	oomOnce sync.Once
 
@@ -134,7 +138,13 @@ func (s *systemSource) cpuTimes(ctx context.Context) (total, busy float64, err e
 	t := ts[0]
 	// guest süreleri user/nice'ın içinde olduğu için ayrıca eklenmez.
 	total = t.User + t.Nice + t.System + t.Idle + t.Iowait + t.Irq + t.Softirq + t.Steal
+	s.iowait, s.steal, s.splitOK = t.Iowait, t.Steal, true
 	return total, total - t.Idle - t.Iowait, nil
+}
+
+// cpuSplit son cpuTimes okumasındaki iowait ve steal süreleri (saniye).
+func (s *systemSource) cpuSplit() (iowait, steal float64, ok bool) {
+	return s.iowait, s.steal, s.splitOK
 }
 
 func (s *systemSource) load(ctx context.Context) (l1, l5, l15 float64, err error) {

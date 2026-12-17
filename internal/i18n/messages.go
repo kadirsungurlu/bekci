@@ -203,6 +203,8 @@ var messages = map[string]Msg{
 	"metric.disk_fast":                  {"Hızlı disk dolumu", "Rapid disk growth"},
 	"metric.inode":                      {"Inode doluluğu", "Inode usage"},
 	"metric.zombies":                    {"Zombi süreç", "Zombie processes"},
+	"metric.iowait":                     {"CPU G/Ç beklemesi", "CPU I/O wait"},
+	"metric.steal":                      {"CPU steal", "CPU steal"},
 	"metric.failed_units":               {"Başarısız systemd birimi", "Failed systemd units"},
 	"metric.check":                      {"Denetim", "Check"},
 	"notify.server.check":               {"%s: %s denetimi %s", "%s: check %s is %s"},

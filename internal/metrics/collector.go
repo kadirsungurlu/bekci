@@ -78,6 +78,12 @@ type zombieSource interface {
 	zombies() (int, error)
 }
 
+// cpuSplitSource son cpuTimes okumasındaki iowait ve steal sürelerini verir
+// (Linux). Kaynak bunu sağlamazsa Stats.IOWait/Steal boş kalır.
+type cpuSplitSource interface {
+	cpuSplit() (iowait, steal float64, ok bool)
+}
+
 // ioFilter G/Ç anahtarlarını kendisi süzen kaynak (Windows: diskler sürücü
 // harfi, ağ arayüzleri kaynakta süzülür). Yoksa Linux aygıt/arayüz adlarına
 // göre süzülür (isPhysicalDisk, isVirtualNet).
@@ -104,6 +110,9 @@ type counters struct {
 	cpuOK    bool
 	cpuTotal float64
 	cpuBusy  float64
+	iowait   float64
+	steal    float64
+	splitOK  bool
 	disk     map[string]ioCounter
 	net      map[string]ioCounter
 	procs    map[int32]procTick
@@ -178,6 +187,9 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	cur := &counters{at: now}
 	if total, busy, err := c.src.cpuTimes(ctx); err == nil {
 		cur.cpuOK, cur.cpuTotal, cur.cpuBusy = true, total, busy
+		if cs, ok := c.src.(cpuSplitSource); ok {
+			cur.iowait, cur.steal, cur.splitOK = cs.cpuSplit()
+		}
 	}
 	if l1, l5, l15, err := c.src.load(ctx); err == nil {
 		st.Load1, st.Load5, st.Load15 = round2(l1), round2(l5), round2(l15)
@@ -236,6 +248,11 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	}
 	if prev.cpuOK && cur.cpuOK {
 		st.CPU = cpuPct(prev.cpuTotal, prev.cpuBusy, cur.cpuTotal, cur.cpuBusy)
+		if prev.splitOK && cur.splitOK {
+			io := cpuPct(prev.cpuTotal, prev.iowait, cur.cpuTotal, cur.iowait)
+			sl := cpuPct(prev.cpuTotal, prev.steal, cur.cpuTotal, cur.steal)
+			st.IOWait, st.Steal = &io, &sl
+		}
 	}
 	if cur.procs != nil && prev.cpuOK && cur.cpuOK {
 		st.Procs = topProcList(prev.procs, cur.procs, cur.cpuTotal-prev.cpuTotal)

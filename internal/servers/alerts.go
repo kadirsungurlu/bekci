@@ -33,10 +33,13 @@ const (
 	// Başarısız systemd birimi sayısı (ÜRÜN-95); mount = ad süzgeci ("" =
 	// herhangi biri; * ? içerirse kalıp, yoksa tam ad ya da ad.service).
 	MetricFailedUnits = "failed_units"
+	// CPU G/Ç beklemesi ve steal payı % (ÜRÜN-103, yalnız Linux ajanı).
+	MetricIOWait = "iowait"
+	MetricSteal  = "steal"
 )
 
 // Metrics geçerli uyarı metrikleri (arayüzdeki sırayla).
-var Metrics = []string{MetricOffline, MetricCPU, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricSecUpdatesAge,
+var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricSecUpdatesAge,
 	MetricRebootRequired, MetricAuthFailed, MetricAVSigAge, MetricAVOff, MetricFirewallOff, MetricWUFailed}
 
 // ValidMetric metriğin geçerli olup olmadığını söyler.
@@ -93,6 +96,8 @@ func DefaultRules() []store.ServerAlert {
 	return []store.ServerAlert{
 		{Metric: MetricOffline, Minutes: 3, Active: true},
 		{Metric: MetricCPU, Threshold: 90, Minutes: 10, Active: true},
+		{Metric: MetricIOWait, Threshold: 30, Minutes: 10, Active: false},
+		{Metric: MetricSteal, Threshold: 20, Minutes: 10, Active: false},
 		{Metric: MetricMem, Threshold: 90, Minutes: 10, Active: true},
 		{Metric: MetricDisk, Threshold: 85, Minutes: 1, Active: true},
 		{Metric: MetricReboot, Minutes: 1, Active: true},
@@ -124,7 +129,9 @@ type point struct {
 	hasInode                   bool               // en az bir bölümde inode bilgisi var
 	fullestInode               string             // inode'u en dolu bölüm
 	zombies                    float64
-	hasZombies                 bool     // ajan zombi sayısını gönderiyor
+	hasZombies                 bool // ajan zombi sayısını gönderiyor
+	iowait, steal              float64
+	hasCPUSplit                bool     // ajan iowait/steal gönderiyor
 	failed                     []string // başarısız systemd birimleri
 	hasFailed                  bool     // ajan birim listesini gönderiyor
 	// containers ad → durum ("running", "exited", "restarting"…; eski ajan: running).
@@ -159,6 +166,9 @@ func pointOf(t int64, st *metrics.Stats, host *metrics.Host) point {
 				p.inode, p.hasInode, p.fullestInode = iv, true, d.Mount
 			}
 		}
+	}
+	if st.IOWait != nil && st.Steal != nil {
+		p.iowait, p.steal, p.hasCPUSplit = *st.IOWait, *st.Steal, true
 	}
 	if st.Zombies != nil {
 		p.zombies, p.hasZombies = float64(*st.Zombies), true
@@ -205,6 +215,10 @@ func (p point) value(metric, mount string) (float64, bool) {
 		return p.inode, p.hasInode
 	case MetricZombies:
 		return p.zombies, p.hasZombies
+	case MetricIOWait:
+		return p.iowait, p.hasCPUSplit
+	case MetricSteal:
+		return p.steal, p.hasCPUSplit
 	case MetricFailedUnits:
 		return float64(len(matchUnits(p.failed, mount))), p.hasFailed
 	}

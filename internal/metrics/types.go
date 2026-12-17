@@ -87,6 +87,12 @@ type Stats struct {
 	// ajan, Windows); 0 geçerli değerdir.
 	Zombies *int `json:"zombies,omitempty"`
 
+	// IOWait ve Steal CPU süresinin disk G/Ç beklemesi ve sanallaştırma
+	// katmanınca çalınan payı (%, tüm çekirdekler; Linux /proc/stat).
+	// nil: bilinmiyor (eski ajan, Windows); panel kuralı değerlendirmez.
+	IOWait *float64 `json:"iowait_pct,omitempty"`
+	Steal  *float64 `json:"steal_pct,omitempty"`
+
 	// FailedUnits durumu failed olan systemd birimleri (systemctl list-units
 	// --state=failed). nil: bilinmiyor (eski ajan, Windows, systemd yok);
 	// boş dizi: başarısız birim yok.
@@ -209,6 +215,12 @@ func (s *Sample) Sanitize() {
 	}
 	st.MemUsed, st.SwapUsed = min(st.MemUsed, st.MemTotal), min(st.SwapUsed, st.SwapTotal)
 	st.Uptime = max(st.Uptime, 0)
+	for _, p := range []**float64{&st.IOWait, &st.Steal} {
+		if *p != nil {
+			v := pctVal(**p)
+			*p = &v
+		}
+	}
 	if st.Zombies != nil && *st.Zombies < 0 {
 		z := 0
 		st.Zombies = &z
