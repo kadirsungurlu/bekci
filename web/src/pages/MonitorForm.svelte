@@ -188,6 +188,10 @@
   let method = $state('GET');
   let headers = $state('');
   let body = $state('');
+  // GraphQL (ÜRÜN-91): sorgu doluysa istek POST {query, variables} olarak gider.
+  let bodyMode = $state<'raw' | 'graphql'>('raw');
+  let gqlQuery = $state('');
+  let gqlVars = $state('');
   let basicUser = $state('');
   let basicPass = $state('');
   let authMethod = $state<'' | 'ntlm'>('');
@@ -381,6 +385,9 @@
         method = str(c, 'method', 'GET') || 'GET';
         headers = str(c, 'headers');
         body = str(c, 'body');
+        gqlQuery = str(c, 'graphql_query');
+        gqlVars = str(c, 'graphql_variables');
+        bodyMode = gqlQuery ? 'graphql' : 'raw';
         basicUser = str(c, 'basic_user');
         basicPass = str(c, 'basic_pass');
         authMethod = str(c, 'auth_method') === 'ntlm' ? 'ntlm' : '';
@@ -675,7 +682,19 @@
           if (a.op !== 'exists' && !a.value) return { msg: t('monitors.form.v.hdrValue'), advanced: true, field: `ha-v${i}` };
         }
         if (contentMode === 'json' && !jsonPath.trim()) return { msg: t('monitors.form.v.jsonPathRequired'), advanced: true, field: 'jp' };
-        if (method === 'HEAD' && contentMode !== 'none')
+        if (bodyMode === 'graphql') {
+          if (!gqlQuery.trim()) return { msg: t('monitors.form.v.gqlQueryRequired'), advanced: true, field: 'gqlq' };
+          if (gqlVars.trim()) {
+            let v: unknown = null;
+            try {
+              v = JSON.parse(gqlVars);
+            } catch {
+              /* aşağıda */
+            }
+            if (!v || typeof v !== 'object' || Array.isArray(v)) return { msg: t('monitors.form.v.gqlVarsObject'), advanced: true, field: 'gqlv' };
+          }
+        }
+        if (method === 'HEAD' && contentMode !== 'none' && bodyMode !== 'graphql')
           return { msg: t('monitors.form.v.headNoBody'), advanced: true, field: 'method' };
         const xe = fieldError(HTTP_EXTRA_FIELDS, httpExtra);
         if (xe) return { msg: xe.msg, advanced: true, field: `hx-${xe.key}` };
@@ -756,9 +775,11 @@
         if (!x.tls_cert.trim() && x.tls_key === MASK) x.tls_key = '';
         return {
           url: url.trim(),
-          method,
+          method: bodyMode === 'graphql' ? 'POST' : method,
           headers,
-          body,
+          body: bodyMode === 'graphql' ? '' : body,
+          graphql_query: bodyMode === 'graphql' ? gqlQuery.trim() : '',
+          graphql_variables: bodyMode === 'graphql' ? gqlVars.trim() : '',
           basic_user: basicUser,
           basic_pass: basicPass,
           auth_method: authMethod,
@@ -1814,9 +1835,13 @@
             <div class="grid-2">
               <div class="field">
                 <label for="method">{t('monitors.form.method')}</label>
-                <select id="method" class="input" bind:value={method}>
-                  {#each METHODS as m (m)}<option value={m}>{m}</option>{/each}
-                </select>
+                {#if bodyMode === 'graphql'}
+                  <select id="method" class="input" disabled><option>POST</option></select>
+                {:else}
+                  <select id="method" class="input" bind:value={method}>
+                    {#each METHODS as m (m)}<option value={m}>{m}</option>{/each}
+                  </select>
+                {/if}
               </div>
               <div class="field">
                 <label for="codes">{t('monitors.form.codes')}</label>
@@ -1840,11 +1865,31 @@
                 >
               {/if}
             </div>
-            <div class="field">
-              <label for="body">{t('monitors.form.body')}</label>
-              <textarea id="body" class="input" rows="3" bind:value={body} placeholder={t('monitors.form.bodyPh')}></textarea>
-              <span class="help">{t('monitors.form.bodyHelp')}</span>
+            <div class="seg" role="radiogroup" aria-label={t('monitors.form.body')}>
+              <button type="button" role="radio" aria-checked={bodyMode === 'raw'} class:active={bodyMode === 'raw'} onclick={() => (bodyMode = 'raw')}
+                >{t('monitors.form.body')}</button
+              >
+              <button type="button" role="radio" aria-checked={bodyMode === 'graphql'} class:active={bodyMode === 'graphql'} onclick={() => (bodyMode = 'graphql')}
+                >GraphQL</button
+              >
             </div>
+            {#if bodyMode === 'graphql'}
+              <div class="field">
+                <label for="gqlq">{t('monitors.form.gqlQuery')}</label>
+                <textarea id="gqlq" class="input mono" rows="5" bind:value={gqlQuery} placeholder={'query {\n  health { status }\n}'}></textarea>
+                <span class="help">{t('monitors.form.gqlHelp')}</span>
+              </div>
+              <div class="field">
+                <label for="gqlv">{t('monitors.form.gqlVars')}</label>
+                <textarea id="gqlv" class="input mono" rows="2" bind:value={gqlVars} placeholder={'{"id": 1}'}></textarea>
+              </div>
+            {:else}
+              <div class="field">
+                <label for="body">{t('monitors.form.body')}</label>
+                <textarea id="body" class="input" rows="3" bind:value={body} placeholder={t('monitors.form.bodyPh')}></textarea>
+                <span class="help">{t('monitors.form.bodyHelp')}</span>
+              </div>
+            {/if}
             <div class="grid-2">
               <div class="field">
                 <label for="am">{t('monitors.form.authMethod')}</label>
