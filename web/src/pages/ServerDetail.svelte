@@ -464,11 +464,12 @@
   {:else}
   {#if st}
     <div class="tiles" class:dimmed={view.state === 'offline'}>
-      <div class="card tile" class:fire={view.firing?.includes('cpu')}>
+      <div class="card tile" class:fire={view.firing?.some((m) => m === 'cpu' || m === 'iowait' || m === 'steal')}>
         <div class="label"><Icon name="cpu" size={13} /> {metricLabel('cpu')}</div>
         <div class="value {lvl(st.cpu)}">{fmtPctInt(st.cpu)}</div>
         <UsageBar value={st.cpu} bare />
         <div class="sub">{threads ? t('servers.detail.threads', { count: threads }) : ' '}</div>
+        {#if st.iowait_pct != null && st.steal_pct != null}<div class="sub">{t('servers.detail.cpuSplit', { io: fmtPctInt(st.iowait_pct), steal: fmtPctInt(st.steal_pct) })}</div>{/if}
       </div>
       <div class="card tile" class:fire={view.firing?.includes('mem')}>
         <div class="label"><Icon name="memory" size={13} /> {metricLabel('mem')}</div>
@@ -747,7 +748,7 @@
       {#if detail}
         <AlertRulesEditor
           serverId={id}
-          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'failed_units')))}
+          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'failed_units')))}
           windows={isWindows}
           canEdit={session.canEdit}
           mounts={(detail.latest?.disks ?? []).map((d) => d.mount)}

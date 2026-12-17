@@ -1815,6 +1815,9 @@ export interface ServerStats {
   uptime: number;
   /** Zombi süreç sayısı (Linux; eski ajan ve Windows: yok). */
   zombies?: number;
+  /** CPU G/Ç beklemesi ve steal payı % (Linux; eski ajan ve Windows: yok). */
+  iowait_pct?: number;
+  steal_pct?: number;
   /** Başarısız systemd birimleri (Linux; yok: bilinmiyor). */
   failed_units?: string[];
   /** En çok CPU/bellek kullanan süreçler (Linux, yalnız son örnekte). */
@@ -1839,6 +1842,8 @@ export type ServerState =
 
 export type ServerMetric =
   | "cpu"
+  | "iowait"
+  | "steal"
   | "mem"
   | "swap"
   | "disk"
