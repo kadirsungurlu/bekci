@@ -150,8 +150,8 @@ func (s *Server) indexAnalyticsCSP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	slug := ""
-	if rest, ok := strings.CutPrefix(path.Clean("/"+r.URL.Path), "/durum/"); ok && !strings.Contains(rest, "/") {
-		slug = strings.ToLower(rest)
+	if sl, ok := durumPathSlug(path.Clean("/" + r.URL.Path)); ok {
+		slug = sl
 	} else if d, ok := s.domainPageFor(r); ok {
 		slug = d.slug
 	}
@@ -173,4 +173,3 @@ func (s *Server) indexAnalyticsCSP(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", csp)
 	}
 }
-

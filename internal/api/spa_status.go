@@ -28,8 +28,7 @@ func (s *Server) spaStatus(r *http.Request, p string) int {
 	if s.store == nil || s.pages == nil {
 		return http.StatusOK // yalnızca arayüz dosyalarıyla kurulmuş sunucu (testler)
 	}
-	if rest, ok := strings.CutPrefix(p, "/durum/"); ok && !strings.Contains(rest, "/") {
-		slug := strings.ToLower(rest)
+	if slug, ok := durumPathSlug(p); ok {
 		if !slugRe.MatchString(slug) {
 			return http.StatusNotFound
 		}
@@ -60,4 +59,18 @@ func serveIndexStatus(w http.ResponseWriter, r *http.Request, f fs.File, status 
 	if r.Method != http.MethodHead {
 		io.Copy(w, f)
 	}
+}
+
+// durumPathSlug /durum/<kısa-ad> ve /durum/<kısa-ad>/gecmis (olay geçmişi,
+// ÜRÜN-93) yollarının kısa adını küçük harfle döner.
+func durumPathSlug(p string) (string, bool) {
+	rest, ok := strings.CutPrefix(p, "/durum/")
+	if !ok {
+		return "", false
+	}
+	rest = strings.TrimSuffix(rest, "/gecmis")
+	if strings.Contains(rest, "/") {
+		return "", false
+	}
+	return strings.ToLower(rest), true
 }

@@ -66,6 +66,13 @@ func (s *Server) publicIncidents(ctx context.Context, p store.StatusPage, names 
 	if err != nil {
 		return nil, err
 	}
+	return s.buildPublicIncidents(ctx, incs, manual, names, publicIncidentLimit)
+}
+
+// buildPublicIncidents monitör kesintileri ve elle olaylardan herkese açık
+// listeyi kurar (güncellemeler, olay sonrası, etkilenen monitörler, D2
+// katlama), yeniden eskiye, en çok limit kayıt.
+func (s *Server) buildPublicIncidents(ctx context.Context, incs, manual []store.Incident, names map[int64]string, limit int) ([]publicIncident, error) {
 	var all []int64
 	for _, in := range incs {
 		all = append(all, in.ID)
@@ -125,8 +132,8 @@ func (s *Server) publicIncidents(ctx context.Context, p store.StatusPage, names 
 		out = append(out, pi)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].StartedAt > out[j].StartedAt })
-	if len(out) > publicIncidentLimit {
-		out = out[:publicIncidentLimit]
+	if len(out) > limit {
+		out = out[:limit]
 	}
 	return out, nil
 }
