@@ -256,7 +256,10 @@ func (s *Service) Ingest(ctx context.Context, p store.Probe, smp metrics.Sample)
 	}
 
 	t := now.Unix() - now.Unix()%60
-	data, err := json.Marshal(smp.Stats)
+	// Süreç listesi anlıktır: veritabanına yazılmaz, yalnız son örnekte kalır.
+	stored := *smp.Stats
+	stored.Procs = nil
+	data, err := json.Marshal(stored)
 	if err != nil {
 		return err
 	}

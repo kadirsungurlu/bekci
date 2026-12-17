@@ -106,6 +106,7 @@ type counters struct {
 	cpuBusy  float64
 	disk     map[string]ioCounter
 	net      map[string]ioCounter
+	procs    map[int32]procTick
 }
 
 // NewCollector gerçek sistemi okuyan toplayıcı. Host görünmüyorsa (konteynerde
@@ -214,6 +215,11 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 			st.FailedUnits = &u
 		}
 	}
+	if ps, ok := c.src.(procSource); ok {
+		if m, err := ps.procTicks(); err == nil {
+			cur.procs = m
+		}
+	}
 	st.Containers, host.Docker = c.containers(ctx, host.Threads, host.MemTotal)
 	if e, ok := c.src.(eventSource); ok {
 		s.Events = e.hostEvents(now) // ilk çağrı başlangıç noktasını kurar
@@ -230,6 +236,9 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	}
 	if prev.cpuOK && cur.cpuOK {
 		st.CPU = cpuPct(prev.cpuTotal, prev.cpuBusy, cur.cpuTotal, cur.cpuBusy)
+	}
+	if cur.procs != nil && prev.cpuOK && cur.cpuOK {
+		st.Procs = topProcList(prev.procs, cur.procs, cur.cpuTotal-prev.cpuTotal)
 	}
 	st.DiskReadBps, st.DiskWriteBps = rates(prev.disk, cur.disk, dt)
 	st.NetRxBps, st.NetTxBps = rates(prev.net, cur.net, dt)

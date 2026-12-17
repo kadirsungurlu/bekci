@@ -92,6 +92,10 @@ type Stats struct {
 	// boş dizi: başarısız birim yok.
 	FailedUnits *[]string `json:"failed_units,omitempty"`
 
+	// Procs en çok CPU/bellek kullanan süreçler (Linux, anlık). Panel
+	// veritabanına yazmaz, yalnız son örnekte gösterir.
+	Procs []Proc `json:"procs,omitempty"`
+
 	Disks      []Disk      `json:"disks,omitempty"`
 	Temps      []Temp      `json:"temps,omitempty"`
 	Containers []Container `json:"containers,omitempty"`
@@ -240,6 +244,13 @@ func (s *Sample) Sanitize() {
 		if t.C != t.C || t.C < -100 || t.C > 200 { // NaN veya anlamsız
 			t.C = 0
 		}
+	}
+	if len(st.Procs) > MaxProcs {
+		st.Procs = st.Procs[:MaxProcs]
+	}
+	for i := range st.Procs {
+		p := &st.Procs[i]
+		p.Name, p.CPU = clip(p.Name), pctVal(p.CPU)
 	}
 	if len(st.Containers) > MaxContainers {
 		st.Containers = st.Containers[:MaxContainers]

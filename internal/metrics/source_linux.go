@@ -310,6 +310,35 @@ func (s *systemSource) zombies() (int, error) {
 	return n, nil
 }
 
+// procTicks tüm süreçlerin CPU tıkını ve RSS'ini okur (zombiler hariç).
+// Okunamayan (bu arada biten) süreç atlanır.
+func (s *systemSource) procTicks() (map[int32]procTick, error) {
+	ents, err := os.ReadDir(s.proc)
+	if err != nil {
+		return nil, err
+	}
+	page := uint64(os.Getpagesize())
+	out := make(map[int32]procTick, len(ents))
+	for _, e := range ents {
+		name := e.Name()
+		if name == "" || name[0] < '0' || name[0] > '9' {
+			continue
+		}
+		pid, err := strconv.ParseInt(name, 10, 32)
+		if err != nil {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(s.proc, name, "stat"))
+		if err != nil {
+			continue
+		}
+		if t, ok := parseProcStat(b, page); ok {
+			out[int32(pid)] = t
+		}
+	}
+	return out, nil
+}
+
 // zombieStat /proc/<pid>/stat içeriğinde durum Z mi.
 func zombieStat(b []byte) bool {
 	i := bytes.LastIndexByte(b, ')')
