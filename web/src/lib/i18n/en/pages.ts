@@ -166,6 +166,8 @@ export default {
     newPassword: 'New password',
     emptyPublic: 'Leave empty to make the page public',
     membersOnly: 'Panel users only',
+    noIndex: 'Hide from search engines',
+    noIndexHelp: 'Google and similar engines do not show the page in search results (noindex). Anyone with the link can still open it; to restrict access, use a password or the panel users only option.',
     membersOnlyHelp: 'Only users signed in to the panel can see the page; if you also set a password, visitors who know it can open it too. Does not work on a custom domain; the embed widget, badge, calendar and RSS are turned off.',
     passwordHelp: 'Leave empty to make the page public. At least 4 characters, at most 72 bytes.',
     keepPassword: 'Keep current password',

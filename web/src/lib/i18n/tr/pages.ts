@@ -164,6 +164,8 @@ export default {
     newPassword: 'Yeni şifre',
     emptyPublic: 'Boş bırakırsanız sayfa herkese açıktır',
     membersOnly: 'Yalnız panel kullanıcıları',
+    noIndex: 'Arama motorlarından gizle',
+    noIndexHelp: 'Google ve benzerleri sayfayı arama sonuçlarında göstermez (noindex). Bağlantıyı bilen yine açabilir; erişimi kısıtlamak için şifre ya da yalnız panel kullanıcıları seçeneğini kullanın.',
     membersOnlyHelp: 'Sayfayı yalnız panele giriş yapmış kullanıcılar görür; şifre de koyarsanız şifreyi bilen ziyaretçi de açabilir. Özel alan adında çalışmaz; gömme bileşen, rozet, takvim ve RSS kapanır.',
     passwordHelp: 'Boş bırakırsanız sayfa herkese açıktır. En az 4 karakter, en fazla 72 bayt.',
     keepPassword: 'Mevcut şifreyi koru',

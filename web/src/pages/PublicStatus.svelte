@@ -201,6 +201,16 @@
       ? `webcal://${location.host}/durum/${page.slug}/bakim.ics`
       : '',
   );
+  // Arama motorlarından gizle (ÜRÜN-80): sunucu X-Robots-Tag da gönderir;
+  // meta etiketi yalnız başlığı okumayan tarayıcılar için.
+  $effect(() => {
+    if (isPreview || !page?.noindex) return;
+    const m = document.createElement('meta');
+    m.name = 'robots';
+    m.content = 'noindex, nofollow';
+    document.head.appendChild(m);
+    return () => m.remove();
+  });
   // Ziyaretçi analitiği (ÜRÜN-44): yalnız gerçek sayfada, bir kez. CSP bu
   // sayfanın index.html yanıtında sağlayıcıya açılır (api/pages_analytics.go);
   // GA4 inline betik gerektirmesin diye gtag kuyruğu buradan kurulur.

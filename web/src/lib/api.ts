@@ -1315,6 +1315,8 @@ export interface StatusPage {
   show_latency?: boolean;
   /** Yalnız oturumlu panel kullanıcıları görür (ÜRÜN-69; eski sunucuda gelmez: hayır). */
   members_only?: boolean;
+  /** Arama motorlarından gizle (ÜRÜN-80; eski sunucuda gelmez: kapalı). */
+  noindex?: boolean;
   /** Ziyaretçi analitiği (ÜRÜN-44; eski sunucuda gelmez: kapalı). */
   analytics?: PageAnalytics | null;
   /** Diğer dillerde başlık/açıklama/alt bilgi (ÜRÜN-49; eski sunucuda gelmez). */
@@ -1372,6 +1374,8 @@ export interface PageInput {
   show_latency?: boolean;
   /** Gönderilmezse değişmez (ÜRÜN-69). */
   members_only?: boolean;
+  /** Gönderilmezse değişmez (ÜRÜN-80). */
+  noindex?: boolean;
   /** Yok = değişmez; provider "" kapatır. */
   analytics?: PageAnalytics;
   /** Yok = değişmez; {} hepsini kaldırır (ÜRÜN-49). */
@@ -1632,6 +1636,8 @@ export interface PublicPage {
   show_latency?: boolean;
   /** Ziyaretçi analitiği betiği (yalnız gerçek sayfada yüklenir). */
   analytics?: { provider: AnalyticsProvider; src: string; site: string };
+  /** Arama motorlarından gizle (ÜRÜN-80): meta robots eklenir. */
+  noindex?: boolean;
   /** Sayfanın kendi dili dışındaki metinler (ÜRÜN-49); ziyaretçi diline göre seçilir. */
   translations?: Partial<Record<Locale, PageText>>;
   /** Sayfanın dili; sayfa bu dilde gösterilir (eski sunucuda gelmez: tr). */

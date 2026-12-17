@@ -81,6 +81,7 @@
   let showTargets = $state(false);
   let showLatency = $state(false);
   let membersOnly = $state(false);
+  let noIndex = $state(false);
   let anProvider = $state<AnalyticsProvider | ''>('');
   let anSite = $state('');
   let anHost = $state('');
@@ -140,6 +141,7 @@
     showTargets = p.show_targets;
     showLatency = p.show_latency ?? false;
     membersOnly = p.members_only ?? false;
+    noIndex = p.noindex ?? false;
     anProvider = p.analytics?.provider ?? '';
     anSite = p.analytics?.site ?? '';
     anHost = p.analytics?.host ?? '';
@@ -194,6 +196,7 @@
     showTargets,
     showLatency,
     membersOnly,
+    noIndex,
     layout: [layout.style, layout.width, layout.show_uptime, layout.columns ?? 0, layout.blocks.map((b) => (b.visible ? b.id : `-${b.id}`))],
     collapsible,
     barRange,
@@ -490,6 +493,7 @@
       show_targets: showTargets,
       show_latency: showLatency,
       members_only: membersOnly,
+      noindex: noIndex,
       translations: Object.fromEntries(
         otherLangs.map((l) => [l, { title: trans[l].title.trim(), description: trans[l].description.trim(), footer: trans[l].footer.trim() }]),
       ),
@@ -1184,6 +1188,14 @@
         <span>
           {t('pages.editor.membersOnly')}
           <small>{t('pages.editor.membersOnlyHelp')}</small>
+        </span>
+      </label>
+
+      <label class="check">
+        <input type="checkbox" bind:checked={noIndex} data-testid="noindex" />
+        <span>
+          {t('pages.editor.noIndex')}
+          <small>{t('pages.editor.noIndexHelp')}</small>
         </span>
       </label>
 
