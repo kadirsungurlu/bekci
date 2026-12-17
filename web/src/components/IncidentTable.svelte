@@ -153,6 +153,7 @@
     color: var(--muted);
   }
   .kind {
+    gap: 4px;
     margin-right: 6px;
   }
   .kind.upd {
