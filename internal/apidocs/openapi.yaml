@@ -1789,6 +1789,15 @@ paths:
     get: { tags: [users], summary: Kullanıcının bildirim yolları (yönetici; salt okunur), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { description: "{method, delay_min}[]" } } }
   /api/users/{id}/2fa/reset:
     post: { tags: [users], summary: Kullanıcının 2FA'sını sıfırla (yönetici), parameters: [{ $ref: "#/components/parameters/id" }], responses: { "428": { $ref: "#/components/responses/ConfirmRequired" }, "200": { $ref: "#/components/responses/OK" } } }
+  /api/users/invites:
+    get: { tags: [users], summary: "Bekleyen kullanıcı davetleri (yönetici; ÜRÜN-79)", responses: { "200": { description: "{id, email, role, display_name, invited_by, created_at, expires_at}[]" } } }
+    post: { tags: [users], summary: "Kullanıcı davet et (yönetici): 72 saatlik tek kullanımlık bağlantı; sistem e-postası ve dış adres varsa e-postayla gider (mailed), bağlantı her durumda yanıtta döner. Aynı e-postaya yeni davet eskisini geçersiz kılar", requestBody: { content: { application/json: { schema: { type: object, required: [email, role], properties: { email: { type: string }, role: { $ref: "#/components/schemas/Role" }, display_name: { type: string, maxLength: 100 } } } } } }, responses: { "201": { description: "{invite, link, mailed}" }, "400": { $ref: "#/components/responses/Error" }, "409": { $ref: "#/components/responses/Error" } } }
+  /api/users/invites/{id}:
+    delete: { tags: [users], summary: "Daveti geri al (yönetici)", parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { $ref: "#/components/responses/OK" }, "404": { $ref: "#/components/responses/Error" } } }
+  /api/invite/{token}:
+    get: { tags: [users], summary: "Davet bilgisi (kimliksiz; hatalı belirteç IP başına sınırlı)", security: [], parameters: [{ name: token, in: path, required: true, schema: { type: string } }], responses: { "200": { description: "{email, role, display_name, invited_by, expires_at}" }, "404": { description: "code=invite_invalid" }, "429": { $ref: "#/components/responses/Error" } } }
+  /api/invite/accept:
+    post: { tags: [users], summary: "Daveti kabul et (kimliksiz): hesabı davetteki rol ve e-postayla açar, şifre değişimi istenmez", security: [], requestBody: { content: { application/json: { schema: { type: object, required: [token, username, password], properties: { token: { type: string }, username: { type: string }, display_name: { type: string }, password: { type: string } } } } } }, responses: { "201": { description: "{ok, username}" }, "400": { $ref: "#/components/responses/Error" }, "404": { description: "code=invite_invalid" }, "409": { $ref: "#/components/responses/Error" } } }
   /api/api-keys:
     get: { tags: [auth], summary: API anahtarları (kendininkiler; yönetici hepsini), responses: { "200": { description: Liste, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/APIKey" } } } } } } }
     post:

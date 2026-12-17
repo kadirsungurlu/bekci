@@ -55,6 +55,13 @@ var messages = map[string]Msg{
 	"mail.reset.expires": {"Bağlantı %d dakika geçerlidir ve bir kez kullanılabilir.", "The link is valid for %d minutes and can be used once."},
 	"mail.reset.ignore":  {"Bu isteği siz yapmadıysanız bu e-postayı yok sayın; şifreniz değişmez.", "If you did not request this, ignore this email; your password stays the same."},
 	"mail.reset.button":  {"Yeni şifre belirle", "Set a new password"},
+	// Kullanıcı daveti e-postası (ÜRÜN-79; %s: davet eden, %d: saat)
+	"mail.invite.subject": {"Bekci paneline davet edildiniz", "You are invited to the Bekci panel"},
+	"mail.invite.status":  {"Davet", "Invitation"},
+	"mail.invite.intro":   {"Merhaba, %s sizi Bekci paneline davet etti. Hesabınızı açmak için aşağıdaki düğmeye tıklayıp kullanıcı adınızı ve şifrenizi seçin.", "Hello, %s invited you to the Bekci panel. Click the button below and choose your username and password to create your account."},
+	"mail.invite.expires": {"Bağlantı %d saat geçerlidir ve bir kez kullanılabilir.", "The link is valid for %d hours and can be used once."},
+	"mail.invite.ignore":  {"Bu daveti beklemiyorsanız e-postayı yok sayın; hesap açılmaz.", "If you were not expecting this, ignore this email; no account is created."},
+	"mail.invite.button":  {"Hesabımı aç", "Create my account"},
 	// Lisans uyarısı (yöneticilere; %d: kalan gün)
 	"license.warn.status":           {"Lisans", "License"},
 	"license.warn.expiring":         {"Pro lisansının bitmesine %d gün kaldı", "Pro license expires in %d days"},
