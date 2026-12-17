@@ -17,7 +17,7 @@ import (
 )
 
 // GUV-O4c: iç adres (loopback, özel ağ) hedefli izleyicide yanıt içeriği
-// denetimi (anahtar kelime, JSON yolu) yalnız yönetici. Editör bu alanlarla
+// denetimi (anahtar kelime, JSON yolu, GraphQL, Prometheus seçici) yalnız yönetici. Editör bu alanlarla
 // iç servislerin yanıt gövdesini (ör. yönetim uçları) dışarıdan
 // bilinemeyecek biçimde sorgulayıp bir harf harf "kâhin" olarak
 // kullanamasın. Denetim kayıt anında panelin çözücüsüyle yapılır; kontrol
@@ -29,7 +29,7 @@ var contentFields = map[string]struct {
 	target string
 	fields []string
 }{
-	"http":      {"url", []string{"keyword", "json_path", "graphql_query"}},
+	"http":      {"url", []string{"keyword", "json_path", "graphql_query", "prom_metric"}},
 	"websocket": {"url", []string{"keyword"}},
 	"mqtt":      {"broker_url", []string{"keyword", "json_path"}},
 }

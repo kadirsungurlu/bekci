@@ -142,6 +142,10 @@ If you fill in **Part to watch** with a regular expression, the first match (or 
 > [!WARNING]
 > On dynamic pages with clocks, session tokens, ads or random ids the whole body changes on every check and every check notifies. Select only the part you want to watch with an expression on such pages.
 
+#### Prometheus metric threshold {#prometheus}
+
+In an HTTP(S) monitor, choose **Prometheus** as the **Content check**: the URL must be a `/metrics` endpoint (Prometheus or OpenMetrics text format; node_exporter, your application's own endpoint, etc.). The **Metric selector** is a metric name with optional labels, e.g. `up{job="api"}`, `queue_depth`, `http_requests_total{code="500",path!="/health"}`; labels support only `=` and `!=`. Every series matching the selector must meet the condition (`==`, `!=`, `>`, `>=`, `<`, `<=` and a number); if none match or one fails, the monitor is down and the message says how many series failed (the value read is not shown). Counters (`_total`) only grow, so gauges suit threshold checks better. Only an admin can add a Prometheus check that targets an internal network address.
+
 #### GraphQL {#graphql}
 
 In an HTTP(S) monitor, choose **GraphQL** instead of the request body under **HTTP request**: the query and optional variables (a JSON object, e.g. `{"id": "api"}`) are sent as `POST` with a `{"query", "variables"}` JSON body, and the method is fixed to POST. GraphQL servers often return errors with HTTP 200, so even when the status code is accepted the monitor is down if `errors[]` is not empty (the first error is shown) or `data` is missing. You can also check the result with the **JSON** content check, e.g. `data.health.status` `==` `ok`. As with keyword and JSON checks, only an admin can add a GraphQL monitor that targets an internal network address.

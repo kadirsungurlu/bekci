@@ -139,6 +139,10 @@ HTTP(S) monitöründe **İçerik kontrolü** altındaki **Sayfa içeriği deği�
 > [!WARNING]
 > Saat, oturum belirteci, reklam ya da rastgele kimlik içeren dinamik sayfalarda tüm gövde her kontrolde değişir ve her seferinde bildirim gider. Bu sayfalarda yalnız izlemek istediğiniz kısmı ifadeyle seçin.
 
+#### Prometheus metrik eşiği {#prometheus}
+
+HTTP(S) monitöründe **İçerik kontrolü** olarak **Prometheus** seçilirse adres bir `/metrics` ucu olmalıdır (Prometheus ya da OpenMetrics metin biçimi; node_exporter, uygulamanızın kendi ucu vb.). **Metrik seçici** bir metrik adı ve isteğe bağlı etiketlerdir, ör. `up{job="api"}`, `queue_depth`, `http_requests_total{code="500",path!="/health"}`; etiketlerde yalnız `=` ve `!=` kullanılır. Seçiciye uyan her seri koşulu (`==`, `!=`, `>`, `>=`, `<`, `<=` ve sayı) sağlamalıdır; uyan seri yoksa ya da biri sağlamazsa monitör çalışmıyor sayılır ve iletide kaç serinin tutmadığı yazar (okunan değer iletiye yazılmaz). Sayaçlar (`_total`) sürekli arttığı için eşik denetimine göstergeler (gauge) daha uygundur. İç ağ adresine giden Prometheus denetimini yalnız yönetici ekleyebilir.
+
 #### GraphQL {#graphql}
 
 HTTP(S) monitöründe **HTTP isteği** altında gövde yerine **GraphQL** seçilirse sorgu ve isteğe bağlı değişkenler (JSON nesnesi, ör. `{"id": "api"}`) `POST` ve `{"query", "variables"}` JSON gövdesiyle gönderilir; metot POST'a sabitlenir. GraphQL sunucuları hatayı çoğu zaman HTTP 200 ile döndürdüğü için yanıt kabul edilen kodda olsa da `errors[]` doluysa (iletide ilk hata) ya da `data` yoksa monitör çalışmıyor sayılır. Sonucu ayrıca **JSON** içerik kontrolüyle denetleyebilirsiniz, ör. `data.health.status` `==` `ok`. İç ağ adresine giden GraphQL monitörünü, anahtar kelime ve JSON denetimi gibi, yalnız yönetici ekleyebilir.
