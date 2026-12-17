@@ -875,6 +875,21 @@ export interface ManualIncidentInput {
 }
 
 /** Olay listesi süzgeçleri. */
+export interface IncidentStats {
+  total: number;
+  open: number;
+  acked: number;
+  resolved: number;
+  mtta_sec: number;
+  mttr_sec: number;
+  top: { monitor_id: number; name: string; count: number; down_sec: number }[];
+}
+export interface IncidentStatsResp {
+  stats: IncidentStats;
+  from: number;
+  to: number;
+}
+
 export interface IncidentQuery {
   kind?: IncidentFilterKind;
   open?: boolean;
@@ -2686,6 +2701,19 @@ export const api = {
         to: f.to || undefined,
         q: f.q?.trim() || undefined,
         fold: f.fold ? 1 : undefined,
+      })}`,
+    ),
+  // Olay istatistikleri (ÜRÜN-89): listeyle aynı süzgeç; tarih yoksa son 30 gün.
+  incidentStats: (kind: IncidentFilterKind = "", open = false, f: IncidentQuery = {}) =>
+    get<IncidentStatsResp>(
+      `/api/incidents/stats${qs({
+        kind: kind || undefined,
+        open: open ? 1 : undefined,
+        monitor_id: f.monitor_id || undefined,
+        server_id: f.server_id || undefined,
+        from: f.from || undefined,
+        to: f.to || undefined,
+        q: f.q?.trim() || undefined,
       })}`,
     ),
   serverIncidents: (id: number) =>

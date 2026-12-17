@@ -70,6 +70,8 @@
   import IncidentEditModal from '../components/IncidentEditModal.svelte';
   import Icon from '../components/Icon.svelte';
   import Pager from '../components/Pager.svelte';
+  import IncidentStatsBar from '../components/IncidentStatsBar.svelte';
+  import type { IncidentStatsResp } from '../lib/api';
   import { t } from '../lib/i18n';
   import DateTimeField from '../components/DateTimeField.svelte';
   import Modal from '../components/Modal.svelte';
@@ -98,8 +100,23 @@
   let seq = 0;
   let restoreScroll = false;
 
+  // Olay istatistikleri (ÜRÜN-89): süzgece bağlı; hata listeyi bozmaz, şerit gizlenir.
+  let stats = $state<IncidentStatsResp | null>(null);
+  let statsKey = '';
+  function loadStats() {
+    const q = query();
+    const key = JSON.stringify([kind, filters.open, q]);
+    if (key === statsKey) return;
+    statsKey = key;
+    api.incidentStats(kind, filters.open, q).then(
+      (r) => { if (statsKey === key) stats = r; },
+      () => { if (statsKey === key) stats = null; },
+    );
+  }
+
   async function load() {
     const my = ++seq;
+    loadStats();
     try {
       const res = await api.incidentsPage((page - 1) * perPage, perPage, kind, filters.open, { ...query(), fold: !selecting });
       if (my !== seq) return;
@@ -218,7 +235,7 @@
 
   function reloadSoon(ms = 800) {
     clearTimeout(timer);
-    timer = setTimeout(load, ms);
+    timer = setTimeout(() => ((statsKey = ''), load()), ms);
   }
 
   onMount(() => {
@@ -389,6 +406,10 @@
       <button class="btn sm ghost clear" onclick={clearFilters}><Icon name="x" size={14} /> {t('incidents.filter.clear')}</button>
     {/if}
   </div>
+{/if}
+
+{#if stats && !selecting}
+  <IncidentStatsBar data={stats} ranged={filters.from !== '' || filters.to !== ''} />
 {/if}
 
 {#if selecting}

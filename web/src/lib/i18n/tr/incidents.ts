@@ -8,6 +8,20 @@ export default {
   exportCsv: 'CSV indir',
   exportCsvTitle: 'Seçili türdeki olayları (en fazla 10.000) CSV dosyası olarak indirir',
   /** Olay listesi süzgeci. */
+  stats: {
+    label: 'Olay istatistikleri',
+    last30: 'Son 30 gün',
+    range: 'Seçili aralık',
+    total: 'Olay',
+    open: 'Süren',
+    mtta: 'Ortalama onay',
+    mttr: 'Ortalama düzelme',
+    mttaHint: 'MTTA: olay başlangıcından onaya kadar geçen ortalama süre ({n} onaylı olay)',
+    mttrHint: 'MTTR: olay başlangıcından düzelmeye kadar geçen ortalama süre ({n} kapanan olay)',
+    none: '-',
+    top: 'En çok olay',
+    topRow: '{n} olay, toplam {d}',
+  },
   filter: {
     label: 'Olay türü',
     all: 'Tümü',
