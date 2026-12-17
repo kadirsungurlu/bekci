@@ -59,6 +59,7 @@ Bekci works with any **OpenID Connect** provider: Google Workspace, Microsoft En
 2. Create a **web application** client at your provider, register the redirect URI and obtain the **client ID** and **client secret**.
 3. In Bekci enter the **Issuer URL**, client ID and secret; **Test discovery** confirms that `/.well-known/openid-configuration` can be read. Scopes default to `openid profile email`.
 4. Choose the account mapping and tick **SSO sign-in enabled**. On save Bekci reads the issuer's discovery document (10 s at most): if the address cannot be reached, is not an OpenID Connect provider, or the issuer it reports does not match the one entered, the settings are not saved and the reason is shown (no discovery while SSO is disabled or when the issuer is unchanged). The sign-in screen now has a **"Sign in with …"** button. Optionally hide the password form (it stays reachable through a link, so admins are never locked out).
+5. To turn password sign-in off entirely, tick **SSO only**: password sign-in is refused on the web and in the mobile app, and the sign-in screen shows only the SSO button. It can only be saved once at least one admin has signed in with SSO (the account is linked to the provider); if that link goes away, password sign-in comes back on its own. If the provider is down, start the panel with the `BEKCI_PASSWORD_LOGIN=1` environment variable, sign in with a password, then remove the variable.
 
 ### Account mapping and roles {#sso-accounts}
 

@@ -59,6 +59,7 @@ Bekci her **OpenID Connect** sağlayıcısıyla çalışır: Google Workspace, M
 2. Sağlayıcınızda bir **web uygulaması** istemcisi (client) oluşturun, yönlendirme adresini kaydedin, **client ID** ve **client secret** alın.
 3. Bekci'de **Issuer adresi**, client ID ve secret'ı girin; **Keşfi dene** ile `/.well-known/openid-configuration` okunduğunu görün. Kapsamlar varsayılan `openid profile email`.
 4. Hesap eşlemesini seçin ve **SSO girişi açık** kutusunu işaretleyin. Kaydederken Bekci issuer'ın keşif belgesini okur (en fazla 10 sn): adrese ulaşılamıyorsa, adres bir OpenID Connect sağlayıcısı değilse ya da sağlayıcının bildirdiği issuer girilenle uyuşmuyorsa ayar kaydedilmez ve nedeni yazılır (SSO kapalıyken ya da issuer değişmeden yapılan düzenlemelerde keşif yapılmaz). Giriş ekranında artık **"… ile giriş"** düğmesi var. İsterseniz şifre formunu gizleyin (bir bağlantıyla yine açılır; yöneticiler kilitli kalmaz).
+5. Parola girişini tamamen kapatmak için **Yalnız SSO ile giriş** kutusunu işaretleyin: web ve mobil uygulamada parolayla giriş reddedilir, giriş ekranında yalnız SSO düğmesi kalır. Kutu ancak en az bir yönetici SSO ile giriş yapmışsa (hesabı sağlayıcıya bağlıysa) kaydedilir; bu bağ kalkarsa parola girişi kendiliğinden geri gelir. Sağlayıcı çökerse paneli `BEKCI_PASSWORD_LOGIN=1` ortam değişkeniyle başlatıp parolayla girin, sonra değişkeni kaldırın.
 
 ### Hesap eşlemesi ve roller {#sso-hesap}
 
