@@ -5,10 +5,11 @@
   // previewId verilirse yönetim panelinden önizleme olarak açılır (yayında/şifre yok sayılır).
   // Sayfanın gövdesi StatusView'dedir (düzenleyicideki canlı önizleme de onu kullanır).
   import { onDestroy, onMount, tick, untrack } from 'svelte';
-  import { api, ApiError, errorMessage, type PublicLocked, type PublicPage } from '../lib/api';
+  import { api, ApiError, errorMessage, type PublicHistory, type PublicLocked, type PublicPage } from '../lib/api';
+  import { publicHistoryFromPath } from '../lib/router.svelte';
   import { nowSec } from '../lib/format';
   import Icon from '../components/Icon.svelte';
-  import StatusView from '../components/StatusView.svelte';
+  import StatusView, { type HistoryView } from '../components/StatusView.svelte';
   import SubscribePanel from '../components/SubscribePanel.svelte';
   import { i18n, isLocale, setLocale, t, tIn, type Locale, type TKey, type TParams } from '../lib/i18n';
 
@@ -191,6 +192,58 @@
     const title = page?.title ?? locked?.title;
     document.title = notFound ? t('pub.notFoundDoc') : title ? t('pub.docTitle', { title }) : t('pub.docTitleDefault');
   });
+
+  // Olay geçmişi arşivi (ÜRÜN-93): /durum/<ad>/gecmis ya da özel alan adında /gecmis.
+  const historyMode = !isPreview && publicHistoryFromPath();
+  const basePath = isPreview ? '' : location.pathname.replace(/\/gecmis\/?$/, '').replace(/\/$/, '');
+  const historyUrl = $derived(!isPreview && page ? `${basePath}/gecmis` : '');
+  let hist = $state.raw<PublicHistory | null>(null);
+  let histMonth = $state(historyMode ? (new URLSearchParams(location.search).get('ay') ?? '') : '');
+  let histLoading = $state(false);
+  let histError = $state('');
+  let histSeq = 0;
+  async function loadHistory(month: string) {
+    const seq = ++histSeq;
+    histLoading = true;
+    histError = '';
+    try {
+      const h = await api.publicHistory(slug, month);
+      if (seq !== histSeq) return;
+      hist = h;
+      histMonth = h.month;
+    } catch (e) {
+      if (seq !== histSeq) return;
+      histError = `${t('pub.historyFailed')}: ${errorMessage(e)}`;
+    } finally {
+      if (seq === histSeq) histLoading = false;
+    }
+  }
+  function goMonth(m: string) {
+    const q = new URLSearchParams(location.search);
+    q.set('ay', m);
+    history.replaceState(history.state, '', `${location.pathname}?${q}`);
+    histMonth = m;
+    hist = hist ? { ...hist, month: m, incidents: [] } : null;
+    loadHistory(m);
+  }
+  // Sayfa (kilit açıldıktan sonra) yüklenince arşiv bir kez alınır.
+  $effect(() => {
+    if (historyMode && page && !hist && !histLoading && !histError) untrack(() => loadHistory(histMonth));
+  });
+  const historyView = $derived<HistoryView | null>(
+    historyMode
+      ? {
+          month: hist?.month ?? histMonth ?? '',
+          oldest: hist?.oldest,
+          incidents: hist?.incidents ?? [],
+          truncated: hist?.truncated,
+          loading: histLoading,
+          error: histError,
+          backUrl: basePath || '/',
+          onMonth: goMonth,
+        }
+      : null,
+  );
 
   // RSS akışı: gerçek sayfada (önizlemede değil); şifreli sayfanın akışı
   // okuyuculara açık olmadığından bağlantı gösterilmez.
@@ -402,7 +455,7 @@
       <div class="center"><span class="spinner"></span></div>
     {/if}
   {:else}
-    <StatusView {page} {logo} {light} lang={pageLang} foldKey="durum-kapali:{previewId ?? slug}" {feedUrl} {icsUrl} {live} {langLinks}>
+    <StatusView {page} {logo} {light} lang={pageLang} foldKey="durum-kapali:{previewId ?? slug}" {feedUrl} {icsUrl} {live} {langLinks} {historyUrl} history={historyView}>
       {#snippet actions()}
         {#if !isPreview && page?.subscribe}
           <SubscribePanel

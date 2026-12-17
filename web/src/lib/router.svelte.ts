@@ -154,11 +154,16 @@ export function navigate(path: string, replace = false, force = false) {
 
 /** /durum/<kısa-ad> yolundaysak kısa adı döner (geçersizse sunucu 404 verir). */
 export function publicSlugFromPath(pathname = location.pathname): string | null {
-  const m = pathname.match(/^\/durum\/([^/]*)\/?$/);
+  const m = pathname.match(/^\/durum\/([^/]*)(?:\/gecmis)?\/?$/);
   if (!m) return null;
   try {
     return decodeURIComponent(m[1]).toLowerCase();
   } catch {
     return m[1].toLowerCase();
   }
+}
+
+/** Durum sayfasının olay geçmişi arşivi mi (ÜRÜN-93): /durum/<ad>/gecmis ya da özel alan adında /gecmis. */
+export function publicHistoryFromPath(pathname = location.pathname): boolean {
+  return /^(?:\/durum\/[^/]*)?\/gecmis\/?$/.test(pathname);
 }

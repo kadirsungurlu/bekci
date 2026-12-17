@@ -1510,6 +1510,8 @@ paths:
     get: { tags: [public], summary: Sayfa logosu, security: [], parameters: [{ $ref: "#/components/parameters/slug" }], responses: { "200": { description: Görsel } } }
   /api/public/pages/{slug}/events:
     get: { tags: [public], summary: "Canlı sinyal akışı (SSE): sayfa değişince `data: {\"type\":\"update\"}`; olay verisi içermez, istemci sayfayı yeniden alır. IP başına 8, toplam 100 akış.", security: [], parameters: [{ $ref: "#/components/parameters/slug" }], responses: { "200": { description: Akış, content: { text/event-stream: {} } }, "401": { $ref: "#/components/responses/Error" }, "429": { $ref: "#/components/responses/Error" } } }
+  /api/public/pages/{slug}/history:
+    get: { tags: [public], summary: "Olay geçmişi arşivi (ÜRÜN-93): başlangıcı verilen aya (sunucu saat dilimi) düşen monitör kesintileri ve elle olaylar, sayfa olay penceresinden bağımsız; en çok 500 (truncated). Yanıt { month, oldest, incidents[], truncated }. Olaylar sayfada gizliyse 404, korumalı sayfa çerezsiz 401", security: [], parameters: [{ $ref: "#/components/parameters/slug" }, { name: month, in: query, schema: { type: string, example: "2026-11" }, description: "YYYY-MM; yoksa bu ay" }], responses: { "200": { description: Ay listesi }, "400": { $ref: "#/components/responses/Error" }, "401": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" } } }
   /api/public/pages/{slug}/feed.xml:
     get: { tags: [public], summary: RSS akışı (olaylar, duyurular, planlı bakım), security: [], parameters: [{ $ref: "#/components/parameters/slug" }], responses: { "200": { description: RSS 2.0, content: { application/rss+xml: {} } } } }
   /api/public/pages/{slug}/bakim.ics:

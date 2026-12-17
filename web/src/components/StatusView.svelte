@@ -2,6 +2,25 @@
   import type { PageBlockId, PageLayout } from '../lib/api';
   import { normalizeColumns } from '../lib/statusgrid';
 
+  /** Olay geçmişi arşivi görünümü (ÜRÜN-93); PublicStatus doldurur. */
+  export interface HistoryView {
+    month: string;
+    oldest?: string;
+    incidents: import('../lib/api').PublicIncident[];
+    truncated?: boolean;
+    loading: boolean;
+    error: string;
+    backUrl: string;
+    onMonth: (month: string) => void;
+  }
+
+  /** YYYY-MM ayını d ay kaydırır. */
+  export function shiftMonth(m: string, d: number): string {
+    const [y, mo] = m.split('-').map(Number);
+    const x = new Date(y, mo - 1 + d, 1);
+    return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`;
+  }
+
   /** Önceki sabit görünümün sırası (sunucudaki store.DefaultBlockOrder ile aynı). */
   export const BLOCK_ORDER: PageBlockId[] = ['overall', 'announcements', 'maintenance', 'groups', 'incidents'];
 
@@ -37,6 +56,7 @@
     OverallStatus,
     PublicBar,
     PublicMonitor,
+    PublicIncident,
     PublicMonitorStatus,
     PublicPage,
     Severity,
@@ -63,6 +83,8 @@
     live = false,
     langLinks = [],
     actions,
+    historyUrl = '',
+    history = null,
   }: {
     page: PublicPage;
     logo?: string;
@@ -83,7 +105,21 @@
     langLinks?: { code: Locale; href: string }[];
     /** Üst çubuğun sağındaki ek düğmeler (genel sayfada "Abone ol"). */
     actions?: Snippet;
+    /** Alt bilgideki "Olay geçmişi" bağlantısı (boş: gösterilmez). */
+    historyUrl?: string;
+    /** Doluysa gövde yerine olay geçmişi arşivi çizilir. */
+    history?: HistoryView | null;
   } = $props();
+
+  const thisMonth = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  };
+  function monthLabel(m: string): string {
+    const [y, mo] = m.split('-').map(Number);
+    if (!y || !mo) return m;
+    return new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' }).format(new Date(y, mo - 1, 1));
+  }
 
   const LANG_NAMES: Record<Locale, string> = { tr: 'Türkçe', en: 'English' };
 
@@ -346,6 +382,7 @@
   const winLabel = (w: string) => t(`pub.upWin.${w}` as TKey);
   const winOf = (m: PublicMonitor, w: string): number | null | undefined => m.uptimes?.[w];
   const incidentDays = $derived(page.incident_days ?? 14);
+  const showHistoryLink = $derived(!!historyUrl && !history && page.show_incidents !== false);
 
   // Dokunmatik ekranda çubuğa dokununca bilgisi çubukların altında gösterilir.
   let picked = $state<{ key: string; i: number } | null>(null);
@@ -399,6 +436,9 @@
   </header>
 
   <main class="wrap" bind:clientWidth={mainW}>
+    {#if history}
+      {@render historyBlock(history)}
+    {:else}
     {#each layout.blocks as b (b.id)}
       {#if b.visible}
         {#if b.id === 'overall'}
@@ -414,15 +454,19 @@
         {/if}
       {/if}
     {/each}
+    {/if}
   </main>
 
   <!-- Güncelleme zamanı üst çubukta; alt bilgi sayfanın kendi metni ve (varsa) RSS bağlantısı. -->
-  {#if page.footer || feedUrl || showIcs || langLinks.length}
+  {#if page.footer || feedUrl || showIcs || langLinks.length || showHistoryLink}
     <footer class="foot">
       <div class="wrap foot-in">
         {#if page.footer}<p class="foot-t">{page.footer}</p>{/if}
-        {#if feedUrl || showIcs || langLinks.length}
+        {#if feedUrl || showIcs || langLinks.length || showHistoryLink}
           <div class="foot-links">
+            {#if showHistoryLink}
+              <a class="foot-rss" href={historyUrl}><Icon name="clock" size={13} /> {t('pub.history')}</a>
+            {/if}
             {#if langLinks.length}
               <span class="foot-langs">
                 {#each langLinks as l (l.code)}
@@ -724,57 +768,87 @@
     {#if incidents.length === 0}
       <div class="no-inc"><Icon name="check-circle" size={18} /> {t('pub.noIncidents')}</div>
     {:else}
-      <ul>
-        {#each incidents as inc, i (i)}
-          {@const ongoing = inc.resolved_at === 0}
-          {@const manual = inc.kind === 'manual'}
-          {@const upd = inc.updates ?? []}
-          <li class:ongoing>
-            <span class="i-ic" aria-hidden="true"><Icon name={ongoing ? 'alert-circle' : 'check-circle'} size={18} /></span>
-            <div class="i-b">
-              <div class="i-t">
-                {manual ? inc.title : inc.monitor}
-                {#if manual && inc.severity}<span class="sev sev-{inc.severity}">{t(`pub.severity.${inc.severity}` as TKey)}</span>{/if}
-                {#if inc.state && (manual || upd.length)}<span class="st-badge st-{inc.state}">{t(`pub.state.${inc.state}` as TKey)}</span>{/if}
-              </div>
-              {#if manual && inc.monitors?.length}
-                <div class="i-aff">{t('pub.affected', { names: inc.monitors.join(', ') })}</div>
-              {/if}
-              {#if upd.length}
-                <ol class="i-upd">
-                  {#each upd as u, ui (ui)}
-                    <li>
-                      <span class="u-st st-{u.state}">{t(`pub.state.${u.state}` as TKey)}</span>
-                      <span class="u-time">{fmtDate(u.time)}</span>
-                      {#if u.body}<span class="u-body">{u.body}</span>{/if}
-                    </li>
-                  {/each}
-                </ol>
-              {/if}
-              {#if inc.postmortem}
-                <details class="i-pm">
-                  <summary><Icon name="chevron-right" size={14} /> {t('pub.postmortem')}</summary>
-                  <div class="pm-body"><MdText text={inc.postmortem} /></div>
-                </details>
-              {/if}
-              <div class="i-w">
-                <span>{t('pub.startedAt', { time: fmtDate(inc.started_at) })}</span>
-                {#if ongoing}
-                  <span class="i-d">{t('pub.lasting', { d: fmtDuration(clock.now - inc.started_at) })}</span>
-                {:else}
-                  <span class="i-d">{t('pub.duration', { d: fmtDuration(inc.resolved_at - inc.started_at) })}</span>
-                  <span class="i-res">{t('pub.resolvedAt', { time: fmtDate(inc.resolved_at) })}</span>
-                {/if}
-              </div>
-            </div>
+      {@render incidentItems(incidents)}
+    {/if}
+  </section>
+{/snippet}
+
+{#snippet incidentItems(list: PublicIncident[])}
+  <ul>
+    {#each list as inc, i (i)}
+      {@const ongoing = inc.resolved_at === 0}
+      {@const manual = inc.kind === 'manual'}
+      {@const upd = inc.updates ?? []}
+      <li class:ongoing>
+        <span class="i-ic" aria-hidden="true"><Icon name={ongoing ? 'alert-circle' : 'check-circle'} size={18} /></span>
+        <div class="i-b">
+          <div class="i-t">
+            {manual ? inc.title : inc.monitor}
+            {#if manual && inc.severity}<span class="sev sev-{inc.severity}">{t(`pub.severity.${inc.severity}` as TKey)}</span>{/if}
+            {#if inc.state && (manual || upd.length)}<span class="st-badge st-{inc.state}">{t(`pub.state.${inc.state}` as TKey)}</span>{/if}
+          </div>
+          {#if manual && inc.monitors?.length}
+            <div class="i-aff">{t('pub.affected', { names: inc.monitors.join(', ') })}</div>
+          {/if}
+          {#if upd.length}
+            <ol class="i-upd">
+              {#each upd as u, ui (ui)}
+                <li>
+                  <span class="u-st st-{u.state}">{t(`pub.state.${u.state}` as TKey)}</span>
+                  <span class="u-time">{fmtDate(u.time)}</span>
+                  {#if u.body}<span class="u-body">{u.body}</span>{/if}
+                </li>
+              {/each}
+            </ol>
+          {/if}
+          {#if inc.postmortem}
+            <details class="i-pm">
+              <summary><Icon name="chevron-right" size={14} /> {t('pub.postmortem')}</summary>
+              <div class="pm-body"><MdText text={inc.postmortem} /></div>
+            </details>
+          {/if}
+          <div class="i-w">
+            <span>{t('pub.startedAt', { time: fmtDate(inc.started_at) })}</span>
             {#if ongoing}
-              <span class="sb down i-badge"><span class="sb-dot" aria-hidden="true"></span>{t('pub.ongoing')}</span>
+              <span class="i-d">{t('pub.lasting', { d: fmtDuration(clock.now - inc.started_at) })}</span>
             {:else}
-              <span class="sb up i-badge"><span class="sb-dot" aria-hidden="true"></span>{t('pub.resolved')}</span>
+              <span class="i-d">{t('pub.duration', { d: fmtDuration(inc.resolved_at - inc.started_at) })}</span>
+              <span class="i-res">{t('pub.resolvedAt', { time: fmtDate(inc.resolved_at) })}</span>
             {/if}
-          </li>
-        {/each}
-      </ul>
+          </div>
+        </div>
+        {#if ongoing}
+          <span class="sb down i-badge"><span class="sb-dot" aria-hidden="true"></span>{t('pub.ongoing')}</span>
+        {:else}
+          <span class="sb up i-badge"><span class="sb-dot" aria-hidden="true"></span>{t('pub.resolved')}</span>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+{/snippet}
+
+{#snippet historyBlock(h: HistoryView)}
+  {@const prevOff = !h.oldest || h.month <= h.oldest}
+  {@const nextOff = h.month >= thisMonth()}
+  <a class="h-back" href={h.backUrl}><Icon name="chevron-left" size={16} /> {t('pub.historyBack')}</a>
+  <section class="panel inc" aria-busy={h.loading}>
+    <div class="inc-h h-head">
+      <h2>{t('pub.historyTitle')}<span class="h-month">{monthLabel(h.month)}</span></h2>
+      {#if h.incidents.length}<span class="g-count">{h.incidents.length}</span>{/if}
+      <div class="h-nav">
+        <button class="h-btn" type="button" disabled={prevOff || h.loading} onclick={() => h.onMonth(shiftMonth(h.month, -1))} aria-label={t('pub.historyPrev')} title={t('pub.historyPrev')}><Icon name="chevron-left" size={18} /></button>
+        <button class="h-btn" type="button" disabled={nextOff || h.loading} onclick={() => h.onMonth(shiftMonth(h.month, 1))} aria-label={t('pub.historyNext')} title={t('pub.historyNext')}><Icon name="chevron-right" size={18} /></button>
+      </div>
+    </div>
+    {#if h.error}
+      <div class="h-err" role="alert">{h.error}</div>
+    {:else if h.loading && !h.incidents.length}
+      <div class="h-load"><span class="spinner"></span></div>
+    {:else if h.incidents.length === 0}
+      <div class="no-inc"><Icon name="check-circle" size={18} /> {t('pub.historyEmpty')}</div>
+    {:else}
+      {@render incidentItems(h.incidents)}
+      {#if h.truncated}<p class="h-trunc">{t('pub.historyTruncated')}</p>{/if}
     {/if}
   </section>
 {/snippet}
@@ -1720,6 +1794,70 @@
   .inc {
     padding: 0;
     overflow: hidden;
+  }
+  .h-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    margin-bottom: 8px;
+    color: var(--text-2);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .h-back:hover {
+    color: var(--text);
+  }
+  .h-head h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+  }
+  .h-month {
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  .h-nav {
+    margin-left: auto;
+    display: inline-flex;
+    gap: 6px;
+  }
+  .h-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .h-btn:hover:not(:disabled) {
+    background: var(--card-2);
+  }
+  .h-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .h-btn:focus-visible {
+    outline: 2px solid var(--accent, currentColor);
+    outline-offset: 2px;
+  }
+  .h-err,
+  .h-load,
+  .h-trunc {
+    padding: 16px 20px;
+    color: var(--text-2);
+  }
+  .h-err {
+    color: var(--down);
+    font-weight: 600;
+  }
+  .h-trunc {
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
   }
   .inc-h {
     display: flex;

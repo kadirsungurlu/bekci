@@ -1601,6 +1601,14 @@ export const UPTIME_WINDOWS: UptimeWindow[] = ["24h", "7d", "30d", "90d"];
 export const INCIDENT_DAY_OPTIONS = [7, 14, 30, 90] as const;
 
 /** Herkese açık sayfadaki olay: monitör kesintisi ya da elle açılan olay (title/severity dolu). */
+/** Durum sayfası olay geçmişi arşivinin bir ayı (ÜRÜN-93). */
+export interface PublicHistory {
+  month: string;
+  oldest?: string;
+  incidents: PublicIncident[];
+  truncated?: boolean;
+}
+
 export interface PublicIncident {
   id?: number;
   kind?: "monitor" | "manual";
@@ -2894,6 +2902,11 @@ export const api = {
   publicPage: (slug: string, fresh = false) =>
     get<PublicPage>(
       `/api/public/pages/${encodeURIComponent(slug)}${fresh ? `?t=${Date.now()}` : ""}`,
+    ),
+  /** Olay geçmişi arşivi (ÜRÜN-93): month YYYY-MM, boşsa bu ay. */
+  publicHistory: (slug: string, month = "") =>
+    get<PublicHistory>(
+      `/api/public/pages/${encodeURIComponent(slug)}/history${month ? `?month=${encodeURIComponent(month)}` : ""}`,
     ),
   publicUnlock: (slug: string, password: string) =>
     post<{ ok: boolean }>(
