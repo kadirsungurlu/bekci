@@ -205,7 +205,7 @@ export interface AuthState {
   /** "Şifremi unuttum" kullanılabilir (sistem e-postası ayarlı). Eski sunucuda gelmez. */
   password_reset?: boolean;
   /** SSO düğmesi; local_login false ise şifre formu bağlantıyla açılır. */
-  oidc?: { enabled: boolean; name: string; local_login: boolean };
+  oidc?: { enabled: boolean; name: string; local_login: boolean; password_login?: boolean };
   /** Ana sunucu konum adı (yalnız oturum açıkken; boş: varsayılan). */
   local_location_name?: string;
   /** Boşta zaman aşımı (dakika, 0 kapalı); yalnız oturumla. */
@@ -230,6 +230,8 @@ export interface OIDCSettings {
   editor_values: string;
   viewer_values: string;
   local_login: boolean;
+  /** ÜRÜN-92: parola girişi tamamen kapalı (bağlı yönetici şartı sunucuda). */
+  oidc_only: boolean;
 }
 
 export interface Bucket {

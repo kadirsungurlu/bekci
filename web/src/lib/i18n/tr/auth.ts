@@ -45,6 +45,7 @@ export default {
   sso: '{name} ile giriş',
   ssoOr: 'ya da',
   ssoLocal: 'Şifre ile giriş',
+  ssoOnly: 'Bu panelde yalnız SSO ile giriş yapılabilir.',
   ssoError: {
     disabled: 'SSO girişi kapalı.',
     state: 'Giriş oturumu doğrulanamadı (süre doldu ya da çerez yok). Yeniden deneyin.',

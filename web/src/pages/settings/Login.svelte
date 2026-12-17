@@ -1,7 +1,7 @@
 <script lang="ts">
   // Ayarlar › Giriş ve SSO: sistem e-postası (şifre sıfırlama) ve OpenID Connect.
   import { onMount } from 'svelte';
-  import { api, errorMessage, MASK, type AppSettings, type NotificationChannel, type OIDCSettings, type Role } from '../../lib/api';
+  import { api, ApiError, errorMessage, MASK, type AppSettings, type NotificationChannel, type OIDCSettings, type Role } from '../../lib/api';
   import { ROLE_LABELS } from '../../lib/session.svelte';
   import { toast } from '../../lib/ui.svelte';
   import { guardUnsaved, snapshot } from '../../lib/forms';
@@ -38,6 +38,7 @@
     editor_values: '',
     viewer_values: '',
     local_login: true,
+    oidc_only: false,
   };
   let o = $state<OIDCSettings>({ ...EMPTY });
   let redirectUri = $state('');
@@ -97,7 +98,7 @@
       baseline = current();
       toast.success(t('settings.login.saved'));
     } catch (err) {
-      oError = errorMessage(err);
+      oError = err instanceof ApiError && err.code === 'oidc_admin_required' ? t('settings.login.oidcOnlyNeedsAdmin') : errorMessage(err);
     } finally {
       oBusy = false;
     }
@@ -205,6 +206,10 @@
       <label class="check">
         <input type="checkbox" bind:checked={o.local_login} />
         <span>{t('settings.login.localLogin')}<small>{t('settings.login.localLoginHelp')}</small></span>
+      </label>
+      <label class="check">
+        <input type="checkbox" bind:checked={o.oidc_only} />
+        <span>{t('settings.login.oidcOnly')}<small>{t('settings.login.oidcOnlyHelp')}</small></span>
       </label>
       <div class="field half">
         <label for="o-role">{t('settings.login.defaultRole')}</label>

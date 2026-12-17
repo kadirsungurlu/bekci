@@ -81,6 +81,10 @@ type OIDCSettings struct {
 	ViewerValues string `json:"viewer_values"` //
 	// LocalLogin kapalıysa giriş ekranında şifre formu gizlenir (bağlantıyla açılır).
 	LocalLogin bool `json:"local_login"`
+	// OIDCOnly (ÜRÜN-92): parola girişi tamamen kapalı (web, mobil, kurulum
+	// sonrası her hesap). Yalnız SSO açıkken ve en az bir yönetici SSO ile
+	// bağlıyken uygulanır (passwordLoginDisabled); kurtarma BEKCI_PASSWORD_LOGIN=1.
+	OIDCOnly bool `json:"oidc_only"`
 }
 
 var oidcNameRe = regexp.MustCompile(`^[^\x00-\x1f]{0,60}$`)
@@ -197,18 +201,21 @@ type oidcPublic struct {
 	Enabled    bool   `json:"enabled"`
 	Name       string `json:"name"`
 	LocalLogin bool   `json:"local_login"`
+	// PasswordLogin false: parola girişi kapalı (ÜRÜN-92); arayüz formu hiç göstermez.
+	PasswordLogin bool `json:"password_login"`
 }
 
 func (s *Server) oidcPublic(ctx context.Context) oidcPublic {
 	o, err := s.loadOIDC(ctx)
 	if err != nil || !o.Enabled {
-		return oidcPublic{LocalLogin: true}
+		return oidcPublic{LocalLogin: true, PasswordLogin: true}
 	}
 	name := o.Name
 	if name == "" {
 		name = "SSO"
 	}
-	return oidcPublic{Enabled: true, Name: name, LocalLogin: o.LocalLogin}
+	pw := !s.passwordLoginDisabledFor(ctx, o)
+	return oidcPublic{Enabled: true, Name: name, LocalLogin: o.LocalLogin, PasswordLogin: pw}
 }
 
 func init() {
@@ -266,6 +273,24 @@ func (s *Server) putOIDCSettings(w http.ResponseWriter, r *http.Request) {
 	} else if in.Enabled {
 		in.Issuer = old.Issuer
 	}
+	if !in.Enabled {
+		in.OIDCOnly = false
+	}
+	if in.OIDCOnly && !old.OIDCOnly {
+		// Kendini kilitlemeye karşı: SSO ile en az bir kez girmiş (bağlı) bir
+		// yönetici yoksa parola girişi kapatılamaz.
+		n, err := s.store.CountOIDCAdmins(r.Context())
+		if err != nil {
+			s.dbError(w, err)
+			return
+		}
+		if n == 0 {
+			writeJSON(w, http.StatusBadRequest, map[string]string{
+				"error": "Parola girişini kapatmadan önce en az bir yönetici SSO ile giriş yapmalı", "code": "oidc_admin_required",
+			})
+			return
+		}
+	}
 	if err := s.saveOIDC(r.Context(), in); err != nil {
 		s.dbError(w, err)
 		return
@@ -274,6 +299,9 @@ func (s *Server) putOIDCSettings(w http.ResponseWriter, r *http.Request) {
 	detail := "kapalı"
 	if in.Enabled {
 		detail = "açık; issuer: " + in.Issuer
+		if in.OIDCOnly {
+			detail += "; yalnız SSO (parola girişi kapalı)"
+		}
 	}
 	s.audit(r, store.User{}, "settings.oidc", "settings", 0, "", detail)
 	writeJSON(w, http.StatusOK, map[string]any{"settings": in.masked(), "redirect_uri": s.oidcRedirectURL(r)})

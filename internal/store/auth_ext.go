@@ -192,6 +192,15 @@ func (s *Store) TouchOIDC(ctx context.Context, issuer, subject string, now int64
 	return err
 }
 
+// CountOIDCAdmins SSO kimliğine bağlı, etkin yönetici sayısı (ÜRÜN-92).
+func (s *Store) CountOIDCAdmins(ctx context.Context) (int, error) {
+	var n int
+	err := s.db.QueryRowContext(ctx, `
+		SELECT COUNT(DISTINCT u.id) FROM users u JOIN oidc_identities o ON o.user_id = u.id
+		WHERE u.role = ? AND u.disabled = 0`, RoleAdmin).Scan(&n)
+	return n, err
+}
+
 // UnlinkOIDC kullanıcının tüm sağlayıcı bağlarını kaldırır (yönetici).
 func (s *Store) UnlinkOIDC(ctx context.Context, userID int64) error {
 	_, err := s.db.ExecContext(ctx, "DELETE FROM oidc_identities WHERE user_id = ?", userID)

@@ -46,6 +46,7 @@ export default {
   sso: 'Sign in with {name}',
   ssoOr: 'or',
   ssoLocal: 'Sign in with password',
+  ssoOnly: 'This panel only allows signing in with SSO.',
   ssoError: {
     disabled: 'SSO sign-in is disabled.',
     state: 'The sign-in session could not be verified (expired or no cookie). Try again.',

@@ -433,6 +433,9 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 // sınırı, doğrulama, hatalı deneme sayacı, devre dışı hesap. Başarısızsa yanıtı
 // yazar ve false döner; 2FA açıksa çağıran ikinci adımı başlatır.
 func (s *Server) passwordLogin(w http.ResponseWriter, r *http.Request, in credentials) (store.User, bool) {
+	if s.denyPasswordLogin(w, r) {
+		return store.User{}, false
+	}
 	in.Username = strings.TrimSpace(in.Username)
 	ip := clientIP(r)
 	if ok, wait := s.limiter.allow(ip, in.Username, s.now()); !ok {

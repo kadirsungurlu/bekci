@@ -76,7 +76,7 @@ func (s *Server) mobileInfo(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"app": "bekci", "version": shortVersion(s.version), "panel_id": panelID, "push_mode": pushMode,
-		"oidc_start": oidcStart, "oidc_name": oidcName, "local_login": oidc.LocalLogin,
+		"oidc_start": oidcStart, "oidc_name": oidcName, "local_login": oidc.LocalLogin, "password_login": oidc.PasswordLogin,
 		"mobile_api": mobileAPIVersion, "min_app_api": mobileMinAppAPI,
 		"features": map[string]bool{
 			"two_factor": true, "oidc": oidc.Enabled, "oidc_mobile": oidc.Enabled,

@@ -65,7 +65,9 @@
   const sso = $derived(info.oidc?.enabled ? info.oidc : null);
   // SSO açık ve şifre formu gizliyse form bağlantıyla açılır.
   // svelte-ignore state_referenced_locally
-  let showLocal = $state(!(info.oidc?.enabled && info.oidc.local_login === false));
+  let showLocal = $state(!(info.oidc?.enabled && (info.oidc.local_login === false || info.oidc.password_login === false)));
+  // ÜRÜN-92: parola girişi kapalıysa form ve bağlantısı hiç gösterilmez.
+  const passwordOff = $derived(info.oidc?.enabled === true && info.oidc.password_login === false);
   const ssoHref = '/api/auth/oidc/start';
 
   async function submitForgot(e: SubmitEvent) {
@@ -355,7 +357,11 @@
         <a class="btn big sso" href={ssoHref} data-sveltekit-reload><Icon name="log-in" size={17} /> {t('auth.sso', { name: sso.name })}</a>
         {#if !showLocal}
           {#if error}<div class="alert error" role="alert">{error}</div>{/if}
-          <button type="button" class="linkbtn toggle local" onclick={() => (showLocal = true)}>{t('auth.ssoLocal')}</button>
+          {#if passwordOff}
+            <p class="muted small">{t('auth.ssoOnly')}</p>
+          {:else}
+            <button type="button" class="linkbtn toggle local" onclick={() => (showLocal = true)}>{t('auth.ssoLocal')}</button>
+          {/if}
         {:else}
           <div class="or"><span>{t('auth.ssoOr')}</span></div>
         {/if}
