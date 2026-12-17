@@ -2309,6 +2309,118 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
           return t("monitorTypes.f.incoming.serverLabelHelp");
         },
       },
+      {
+        key: "map_alerts",
+        get label() {
+          return t("monitorTypes.f.incoming.mapAlerts");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: "data.alerts",
+        get help() {
+          return t("monitorTypes.f.incoming.mapAlertsHelp");
+        },
+      },
+      {
+        key: "map_status",
+        get label() {
+          return t("monitorTypes.f.incoming.mapStatus");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: "event.status",
+        get help() {
+          return t("monitorTypes.f.incoming.mapStatusHelp");
+        },
+      },
+      {
+        key: "map_resolved",
+        get label() {
+          return t("monitorTypes.f.incoming.mapResolved");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: "resolved, ok, 0",
+        get help() {
+          return t("monitorTypes.f.incoming.mapResolvedHelp");
+        },
+      },
+      {
+        key: "map_title",
+        get label() {
+          return t("monitorTypes.f.incoming.mapTitle");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: "trigger.name",
+        get help() {
+          return t("monitorTypes.f.incoming.mapTitleHelp");
+        },
+      },
+      {
+        key: "map_message",
+        get label() {
+          return t("monitorTypes.f.incoming.mapMessage");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: "trigger.description",
+        get help() {
+          return t("monitorTypes.f.incoming.mapMessageHelp");
+        },
+      },
+      {
+        key: "map_fingerprint",
+        get label() {
+          return t("monitorTypes.f.incoming.mapFingerprint");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: "event.id",
+        get help() {
+          return t("monitorTypes.f.incoming.mapFingerprintHelp");
+        },
+      },
+      {
+        key: "map_severity",
+        get label() {
+          return t("monitorTypes.f.incoming.mapSeverity");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: "event.severity",
+        get help() {
+          return t("monitorTypes.f.incoming.mapSeverityHelp");
+        },
+      },
+      {
+        key: "map_url",
+        get label() {
+          return t("monitorTypes.f.incoming.mapUrl");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: "event.url",
+        get help() {
+          return t("monitorTypes.f.incoming.mapUrlHelp");
+        },
+      },
     ],
   },
   {

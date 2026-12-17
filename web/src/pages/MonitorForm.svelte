@@ -857,6 +857,7 @@
           ...c,
           down_severities: list(c.down_severities),
           allow_ips: list(c.allow_ips),
+          map_resolved: list(c.map_resolved),
           ...(routes.length ? { routes } : {}),
         };
       }

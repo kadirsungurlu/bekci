@@ -343,6 +343,8 @@ Nasıl çalışır:
 - Sınırlar: istek gövdesi en çok 1 MiB, istekte en çok 500 uyarı, IP başına dakikada 120, monitör başına dakikada 600 istek. Bir monitörde aynı anda en çok 1000 açık uyarı tutulur; fazlası tek bir "kota doldu" olayında toplanır, uyarı sessizce kaybolmaz. Duraklatılmış monitör istekleri kabul eder ama olay açmaz.
 - Yanıtlar: başarıda 200 ve açılan/kapanan/güncellenen sayıları; biçim hatası 400 (Alertmanager yeniden denemez), veritabanı sorunu 503 (yeniden dener), yanlış belirteç 404. Eski Grafana uyarı biçimi (`evalMatches`) desteklenmez, birleşik uyarıları (Grafana 9 ve sonrası) kullanın.
 
+**Diğer kaynaklar (alan eşlemesi)**. Zabbix, Sentry, Datadog ya da kendi betiğiniz gibi Alertmanager/Grafana biçiminde göndermeyen kaynaklar için formun gelişmiş ayarlarındaki **Eşleme** alanlarını doldurun; biri doluysa gövde bu yollarla okunur. Yollar nokta ayrımlıdır, sayı dizi indisidir (`data.alerts`, `items.0.title`). **Uyarı listesi yolu** boşsa kök kullanılır: dizi ise her öğe ayrı uyarı, nesne ise tek uyarıdır. **Durum alanı** **Düzeldi değerleri**nden birine eşitse (varsayılan `resolved, ok, recovered, resolve, closed, up, normal, 0`) uyarı kapanır, değilse açılır; durum alanı yoksa her istek açılış sayılır, kapanış için **Otomatik kapanma** kullanılır. **Kimlik alanı** aynı uyarının açılış ve kapanışını eşleştirir (boşsa başlıktan türetilir). Uyarının skaler alanları (`host`, `event.id` gibi) etiket olur; eşleme kuralları ve sunucu etiketi bunlarla çalışır. Zabbix örneği: durum `event.value`, düzeldi değeri `0`, başlık `trigger.name`, kimlik `event.id`, şiddet `event.severity`.
+
 Mobil uygulamada bu tip düzenlenmez; olaylar uygulamada da görünür ve onaylanabilir.
 
 ### Yıllık takvim {#yillik-takvim}
