@@ -74,7 +74,7 @@ alttaki otomatik bölüm `sh scripts/harita.sh` ile yenilenir (elle düzenleme).
 | Durum sayfası (genel) | api/public.go, public_feed.go, public_incidents.go, public_live.go; web pages/PublicStatus.svelte, lib/statusgrid.ts |
 | Durum sayfası e-posta aboneliği | api/subscribers.go (uçlar, belirteçler), subscribers_notify.go (birleştirme, hız sınırı, e-posta); store/subscribers.go; notify Dispatcher.SetObserver, SendMailHeaders |
 | Bakım / duyurular | api/maintenance.go; store/maintenance.go; internal/maintenance; web pages/Maintenance*, Announcements |
-| Sunucu ajanları | api/servers.go, metrics*.go; internal/servers; store/servers*.go |
+| Sunucu ajanları | api/servers.go, metrics*.go; internal/servers; store/servers*.go; liste web pages/ServerList (rol/bölge/sağlayıcı süzgeci ?role=&region=&provider=, gruplama localStorage uptime.servers.group; ÜRÜN-102) |
 | Sunucu envanteri | metrics/inventory.go (tipler, Sanitize, Hash, MaskSecrets), inventory_collect.go (Docker, yerel + port sertifikaları), inventory_linux.go (systemd/cgroup, /proc/net); probe/inventory.go (panel inventory_interval verirse toplar, 300 sn, değişince ya da 12 turda bir POST /api/probe/inventory; alan yoksa hiç çalışmaz); store/inventory.go (migration 45, SaveInventory, inv_cert_alerts); servers/inventory.go (IngestInventory, sertifika eşikleri, saatlik CheckCerts; olay kind=server_alert metric=cert, alert_id = -inv_cert_alerts.id); api/inventory.go; ayar server_cert_days; web components/ServerInventory, ServerDetail sayfa sekmesi; e2e envanter.mjs (CI); belge 08-sunucu-ajani#envanter |
 | Yedek / içe aktarma | api/backup.go, importer.go; internal/backup |
 | Ayarlar | api/misc.go (settings); store/settings.go; web pages/Settings + settings/* |

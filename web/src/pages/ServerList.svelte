@@ -5,6 +5,7 @@
   import { clock, confirmDialog, toast } from '../lib/ui.svelte';
   import { fmtDec, fmtPctInt, fmtRate, fmtRelative, fmtTemp, fmtUptime } from '../lib/format';
   import { t } from '../lib/i18n';
+  import { navigate } from '../lib/router.svelte';
   import {
     STATE_LABELS,
     diskPct,
@@ -45,9 +46,60 @@
       .map((k) => ({ k, n: servers.list.filter(secMatch[k]).length }))
       .filter((x) => x.n > 0 || x.k === secFilter),
   );
-  const shown = $derived(secFilter ? servers.sorted.filter(secMatch[secFilter]) : servers.sorted);
+  // Rol / bölge / sağlayıcı süzgeci ve gruplama (ÜRÜN-102). Süzgeç adreste
+  // (#/servers?region=Istanbul), gruplama tarayıcıda hatırlanır.
+  type LabelKey = 'role' | 'region' | 'provider';
+  const LABEL_KEYS: readonly LabelKey[] = ['role', 'region', 'provider'];
+  const GROUP_KEY = 'uptime.servers.group';
+  const labelOf = (s: ServerView, k: LabelKey) => (s[k] ?? '').trim();
+  const qp = new URLSearchParams(location.hash.split('?')[1] ?? '');
+  let lf = $state<Record<LabelKey, string>>({ role: qp.get('role') ?? '', region: qp.get('region') ?? '', provider: qp.get('provider') ?? '' });
+  const readGroup = (): '' | LabelKey => {
+    try {
+      const v = localStorage.getItem(GROUP_KEY) ?? '';
+      return (LABEL_KEYS as readonly string[]).includes(v) ? (v as LabelKey) : '';
+    } catch {
+      return '';
+    }
+  };
+  let groupBy = $state<'' | LabelKey>(readGroup());
+  $effect(() => {
+    try {
+      if (groupBy) localStorage.setItem(GROUP_KEY, groupBy);
+      else localStorage.removeItem(GROUP_KEY);
+    } catch {
+      /* özel kipte yazılamaz */
+    }
+  });
+  $effect(() => {
+    const q = new URLSearchParams();
+    for (const k of LABEL_KEYS) if (lf[k]) q.set(k, lf[k]);
+    const path = '/servers' + (q.size ? `?${q}` : '');
+    if (location.hash !== '#' + path) navigate(path, true);
+  });
+  const labelOpts = $derived(
+    Object.fromEntries(
+      LABEL_KEYS.map((k) => [k, [...new Set(servers.list.map((s) => labelOf(s, k)).filter(Boolean))].sort((a, b) => a.localeCompare(b))]),
+    ) as Record<LabelKey, string[]>,
+  );
+  const labelKeysShown = $derived(LABEL_KEYS.filter((k) => labelOpts[k].length > 0 || !!lf[k]));
+  const labelActive = $derived(LABEL_KEYS.some((k) => !!lf[k]));
+  const labelMatch = (s: ServerView) => LABEL_KEYS.every((k) => !lf[k] || labelOf(s, k) === lf[k]);
+  const clearLabels = () => (lf = { role: '', region: '', provider: '' });
+  const shown = $derived(servers.sorted.filter((s) => (!secFilter || secMatch[secFilter](s)) && labelMatch(s)));
   const active = $derived(shown.filter((s) => !isInactive(s)));
   const inactive = $derived(shown.filter(isInactive));
+  const groups = $derived.by(() => {
+    if (!groupBy) return [{ key: '', label: '', items: active }];
+    const m = new Map<string, ServerView[]>();
+    for (const s of active) {
+      const v = labelOf(s, groupBy);
+      m.set(v, [...(m.get(v) ?? []), s]);
+    }
+    return [...m.keys()]
+      .sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b)))
+      .map((k) => ({ key: k || '\u0000', label: k || t('servers.list.labels.none'), items: m.get(k)! }));
+  });
   const counts = $derived.by(() => {
     let online = 0,
       offline = 0,
@@ -247,10 +299,28 @@
       {#if secFilter}<button class="fl-clear" onclick={() => (secFilter = null)}><Icon name="x" size={12} /> {t('servers.security.fleet.clear')}</button>{/if}
     </div>
   {/if}
-  {#if secFilter && !shown.length}
+  {#if labelKeysShown.length}
+    <div class="lbar" role="group" aria-label={t('servers.list.labels.label')}>
+      {#each labelKeysShown as k (k)}
+        <select class="input sel" class:on={!!lf[k]} bind:value={lf[k]} aria-label={t(`servers.list.labels.${k}`)}>
+          <option value="">{t(`servers.list.labels.all_${k}`)}</option>
+          {#each labelOpts[k] as v (v)}<option value={v}>{v}</option>{/each}
+          {#if lf[k] && !labelOpts[k].includes(lf[k])}<option value={lf[k]}>{lf[k]}</option>{/if}
+        </select>
+      {/each}
+      <select class="input sel" class:on={!!groupBy} bind:value={groupBy} aria-label={t('servers.list.labels.group')}>
+        <option value="">{t('servers.list.labels.groupNone')}</option>
+        {#each LABEL_KEYS as k (k)}{#if labelOpts[k].length}<option value={k}>{t(`servers.list.labels.group_${k}`)}</option>{/if}{/each}
+      </select>
+      {#if labelActive}<button class="fl-clear" onclick={clearLabels}><Icon name="x" size={12} /> {t('servers.security.fleet.clear')}</button>{/if}
+    </div>
+  {/if}
+  {#if (secFilter || labelActive) && !shown.length}
     <div class="card empty"><p>{t('servers.security.fleet.empty')}</p></div>
   {/if}
-  {#if active.length}
+  {#each groups as g (g.key)}
+  {#if g.items.length}
+    {#if groupBy}<h2 class="grp">{g.label} <span class="grp-n">{g.items.length}</span></h2>{/if}
     <div class="card list">
       <div class="lhead" aria-hidden="true">
         <span class="a-nm">{t('servers.list.cols.server')}</span>
@@ -266,7 +336,7 @@
         <span class="a-up">{t('servers.list.cols.uptime')}</span>
         <span class="a-agent">{t('overview.servers.cols.agent')}</span>
       </div>
-      {#each active as s (s.id)}
+      {#each g.items as s (s.id)}
         {@const tone = serverTone(s)}
         {@const st = s.latest}
         {@const bl = badgeList(s, firingLabels(s))}
@@ -379,6 +449,7 @@
       {/each}
     </div>
   {/if}
+  {/each}
 
   {#if inactive.length}
     <h2 class="sect">{t('servers.list.inactiveTitle')}</h2>
@@ -445,6 +516,45 @@
     border-radius: var(--radius);
     background: var(--card);
     font-size: 0.86rem;
+  }
+  .lbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+  }
+  .lbar .sel {
+    width: auto;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 240px;
+  }
+  .lbar .sel.on {
+    border-color: var(--accent-border);
+  }
+  @media (max-width: 640px) {
+    .lbar .sel {
+      flex: 1 1 calc(50% - 4px);
+      max-width: none;
+    }
+  }
+  .grp {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.95rem;
+    font-weight: 650;
+    margin: 22px 0 8px 2px;
+  }
+  .lbar + .grp,
+  .fleet + .grp {
+    margin-top: 0;
+  }
+  .grp-n {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--muted);
   }
   .fl-lbl {
     display: inline-flex;
