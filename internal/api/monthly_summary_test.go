@@ -108,3 +108,82 @@ func TestMonthlySummary(t *testing.T) {
 		t.Fatal("deneme e-postası gitmeli")
 	}
 }
+
+func TestWeeklyDue(t *testing.T) {
+	loc := time.UTC
+	// 2026-12-14 pazartesi
+	cases := []struct {
+		now  time.Time
+		last string
+		want string
+		due  bool
+	}{
+		{time.Date(2026, 12, 14, 7, 0, 0, 0, loc), "", "", false},
+		{time.Date(2026, 12, 14, 8, 30, 0, 0, loc), "", "2026-12-07", true},
+		{time.Date(2026, 12, 16, 23, 0, 0, 0, loc), "", "2026-12-07", true},
+		{time.Date(2026, 12, 16, 23, 0, 0, 0, loc), "2026-12-07", "2026-12-07", false},
+		{time.Date(2026, 12, 17, 9, 0, 0, 0, loc), "", "", false},
+		{time.Date(2026, 12, 20, 9, 0, 0, 0, loc), "", "", false}, // pazar
+	}
+	for _, c := range cases {
+		p, due := weeklyDue(c.now, c.last)
+		if p != c.want || due != c.due {
+			t.Errorf("%v: %q %v, beklenen %q %v", c.now, p, due, c.want, c.due)
+		}
+	}
+	from, to := prevWeek(time.Date(2026, 12, 20, 12, 0, 0, 0, loc))
+	if from.Format("2006-01-02") != "2026-12-07" || to.Format("2006-01-02") != "2026-12-14" {
+		t.Fatalf("prevWeek pazar: %v %v", from, to)
+	}
+	for _, c := range []struct{ from, want string }{
+		{"2026-12-07", "7-13 Aralık 2026"},
+		{"2026-11-30", "30 Kasım - 6 Aralık 2026"},
+		{"2026-12-28", "28 Aralık 2026 - 3 Ocak 2027"},
+	} {
+		f, _ := time.Parse("2006-01-02", c.from)
+		if got := weekLabel("tr", f, f.AddDate(0, 0, 7)); got != c.want {
+			t.Errorf("weekLabel %s: %q, beklenen %q", c.from, got, c.want)
+		}
+	}
+}
+
+func TestWeeklySummary(t *testing.T) {
+	mail := newFakeMail()
+	var srv *Server
+	e := newEnv(t, func(s *Server) { s.mailer = mail.send; srv = s })
+	e.mustDo("POST", "/api/auth/setup", map[string]string{"username": "kadir", "password": "cok-gizli-sifre"}, nil, 200)
+	var smtp store.Notification
+	e.mustDo("POST", "/api/notifications", map[string]any{"name": "Posta", "type": "email", "config": map[string]any{"host": "smtp.example.com", "from": "bekci@ornek.com", "to": "ops@ornek.com", "password": "x", "username": "u"}}, &smtp, 201)
+	var settings store.AppSettings
+	e.mustDo("GET", "/api/settings", nil, &settings, 200)
+	settings.SystemMailChannelID = smtp.ID
+	settings.WeeklySummary = true
+	e.mustDo("PUT", "/api/settings", settings, nil, 200)
+	e.mustDo("POST", "/api/auth/email", map[string]string{"password": "cok-gizli-sifre", "email": "kadir@ornek.com"}, nil, 200)
+	var a store.Monitor
+	e.mustDo("POST", "/api/monitors", map[string]any{"name": "Web", "type": "push", "interval": 60, "config": map[string]any{}}, &a, 201)
+	ctx := context.Background()
+	e.mustDo("POST", fmt.Sprintf("/api/monitors/%d/pause", a.ID), nil, nil, 200)
+	_, _ = srv.store.ResolveIncident(ctx, a.ID, time.Now().Unix())
+	now := time.Now()
+	off := (int(now.Weekday()) + 6) % 7
+	monday := time.Date(now.Year(), now.Month(), now.Day()-off, 9, 0, 0, 0, now.Location())
+	from, _ := prevWeek(monday)
+	for i := int64(0); i < 4; i++ {
+		_ = srv.store.RecordBeat(ctx, store.BeatUpdate{Beat: store.Beat{MonitorID: a.ID, Time: from.Add(24*time.Hour).Unix() + i*60, Status: 1}})
+	}
+	// Aylık kapalı: ayın 1-3'ü olsa da yalnız haftalık gider; aynı hafta bir kez.
+	srv.monthlyTick(ctx, monday)
+	srv.monthlyTick(ctx, monday.Add(24*time.Hour))
+	if mail.count() != 1 {
+		t.Fatalf("haftalık özet bir kez gitmeli, giden %d", mail.count())
+	}
+	m := mail.sent[0]
+	if !strings.Contains(m.subject, weekLabel("tr", from, from.AddDate(0, 0, 7))) || !strings.Contains(m.text, "Bu hafta hiç kesinti olmadı") || !strings.Contains(m.text, "Haftalık uptime özeti") {
+		t.Fatalf("haftalık metin:\n%s\n%s", m.subject, m.text)
+	}
+	e.mustDo("POST", "/api/settings/monthly-summary/test?period=week", nil, nil, 200)
+	if mail.count() != 2 || !strings.Contains(mail.sent[1].text, "Haftalık") {
+		t.Fatal("haftalık deneme e-postası gitmeli")
+	}
+}

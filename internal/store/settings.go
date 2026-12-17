@@ -60,6 +60,9 @@ type AppSettings struct {
 	// MonthlySummary (ÜRÜN-39): her ayın ilk günlerinde yöneticilere geçen
 	// ayın uptime özeti e-postası (sistem e-posta kanalıyla). Varsayılan kapalı.
 	MonthlySummary bool `json:"monthly_summary"`
+	// WeeklySummary (ÜRÜN-71): pazartesi 08:00'den sonra geçen haftanın aynı
+	// özeti. Aylıktan bağımsız; varsayılan kapalı.
+	WeeklySummary bool `json:"weekly_summary"`
 	// Require2FA (ÜRÜN-54): iki adımlı doğrulama zorunluluğu: "" kapalı,
 	// "admins" yöneticiler, "all" herkes. 2FA'sı kapalı kullanıcının oturumu
 	// yalnız 2FA kurulum uçlarına açılır; OIDC hesapları ve API anahtarları muaf.

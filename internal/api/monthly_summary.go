@@ -22,7 +22,12 @@ import (
 // Gönderim ayın ilk 3 gününde, yerel saatle 08:00'den sonra, geçen ay için
 // bir kez yapılır (settings anahtarı aylik_ozet_son = "YYYY-MM").
 //
+// Haftalık özet (ÜRÜN-71, ücretsiz): aynı içerik, geçen hafta (pazartesi-
+// pazartesi, yerel saat) için pazartesi 08:00 ile çarşamba arasında bir kez
+// (haftalik_ozet_son = haftanın pazartesisi "YYYY-MM-DD"). Aylıktan bağımsız açılır.
+//
 //	POST /api/settings/monthly-summary/test  geçen ayın özetini isteyen yöneticiye gönderir
+//	  (?period=week: geçen haftanın özeti)
 
 const (
 	monthlyKey      = "aylik_ozet_son"
@@ -30,6 +35,8 @@ const (
 	monthlyLastDay  = 3
 	monthlyHour     = 8
 	monthlyWorstMax = 10
+	weeklyKey       = "haftalik_ozet_son"
+	weeklyLastDay   = 3 // pazartesi, salı, çarşamba
 )
 
 func init() {
@@ -58,6 +65,24 @@ func prevMonth(now time.Time) (from, to time.Time) {
 	return to.AddDate(0, -1, 0), to
 }
 
+// prevWeek now'dan önceki takvim haftasının (pazartesi başlar) [from, to) sınırları.
+func prevWeek(now time.Time) (from, to time.Time) {
+	off := (int(now.Weekday()) + 6) % 7 // pazartesi 0
+	to = time.Date(now.Year(), now.Month(), now.Day()-off, 0, 0, 0, 0, now.Location())
+	return to.AddDate(0, 0, -7), to
+}
+
+// weeklyDue haftalık gönderim zamanı mı ve hangi hafta için?
+func weeklyDue(now time.Time, last string) (string, bool) {
+	off := (int(now.Weekday()) + 6) % 7
+	if off >= weeklyLastDay || (off == 0 && now.Hour() < monthlyHour) {
+		return "", false
+	}
+	from, _ := prevWeek(now)
+	period := from.Format("2006-01-02")
+	return period, period != last
+}
+
 // monthlyDue gönderim zamanı mı ve hangi dönem için?
 func monthlyDue(now time.Time, last string) (string, bool) {
 	if now.Day() > monthlyLastDay || (now.Day() == 1 && now.Hour() < monthlyHour) {
@@ -70,15 +95,28 @@ func monthlyDue(now time.Time, last string) (string, bool) {
 
 func (s *Server) monthlyTick(ctx context.Context, now time.Time) {
 	st, err := s.store.LoadSettings(ctx)
-	if err != nil || !st.MonthlySummary {
+	if err != nil || (!st.MonthlySummary && !st.WeeklySummary) {
 		return
 	}
-	last, _, err := s.store.GetSetting(ctx, monthlyKey)
+	if st.MonthlySummary {
+		s.summaryTick(ctx, st, now, false)
+	}
+	if st.WeeklySummary {
+		s.summaryTick(ctx, st, now, true)
+	}
+}
+
+func (s *Server) summaryTick(ctx context.Context, st store.AppSettings, now time.Time, weekly bool) {
+	key, due, prev := monthlyKey, monthlyDue, prevMonth
+	if weekly {
+		key, due, prev = weeklyKey, weeklyDue, prevWeek
+	}
+	last, _, err := s.store.GetSetting(ctx, key)
 	if err != nil {
 		return
 	}
-	period, due := monthlyDue(now, last)
-	if !due {
+	period, ok := due(now, last)
+	if !ok {
 		return
 	}
 	ch, ok := s.systemMailer(ctx)
@@ -89,32 +127,32 @@ func (s *Server) monthlyTick(ctx context.Context, now time.Time) {
 	if err != nil {
 		return
 	}
-	from, to := prevMonth(now)
+	from, to := prev(now)
 	sent := 0
 	for _, u := range users {
 		if u.Role != store.RoleAdmin || u.Disabled || u.Email == "" {
 			continue
 		}
 		lang := monthlyLang(u, st)
-		subject, text, html, err := s.monthlyMail(ctx, lang, from, to)
+		subject, text, html, err := s.monthlyMail(ctx, lang, from, to, weekly)
 		if err != nil {
-			s.log.Error("aylık özet hazırlanamadı", "hata", err)
+			s.log.Error("uptime özeti hazırlanamadı", "hata", err)
 			return
 		}
 		sctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 		err = s.mailer(sctx, ch.Config, u.Email, subject, text, html)
 		cancel()
 		if err != nil {
-			s.log.Error("aylık özet gönderilemedi", "kullanıcı", u.Username, "hata", notify.SanitizeSendError("email", ch.Config, err))
+			s.log.Error("uptime özeti gönderilemedi", "kullanıcı", u.Username, "hata", notify.SanitizeSendError("email", ch.Config, err))
 			continue
 		}
 		sent++
 	}
-	// Alıcıya ulaşılamasa da dönem kapanır: aynı ay için tekrar tekrar deneme yok.
-	if err := s.store.SetSettings(ctx, map[string]string{monthlyKey: period}); err != nil {
-		s.log.Warn("aylık özet durumu kaydedilemedi", "hata", err)
+	// Alıcıya ulaşılamasa da dönem kapanır: aynı dönem için tekrar tekrar deneme yok.
+	if err := s.store.SetSettings(ctx, map[string]string{key: period}); err != nil {
+		s.log.Warn("uptime özeti durumu kaydedilemedi", "hata", err)
 	}
-	s.log.Info("aylık uptime özeti", "dönem", period, "alıcı", sent)
+	s.log.Info("uptime özeti", "dönem", period, "haftalık", weekly, "alıcı", sent)
 }
 
 func monthlyLang(u store.User, st store.AppSettings) string {
@@ -141,8 +179,12 @@ func (s *Server) monthlySummaryTest(w http.ResponseWriter, r *http.Request) {
 		s.dbError(w, err)
 		return
 	}
+	weekly := r.URL.Query().Get("period") == "week"
 	from, to := prevMonth(time.Now())
-	subject, text, html, err := s.monthlyMail(r.Context(), monthlyLang(u, st), from, to)
+	if weekly {
+		from, to = prevWeek(time.Now())
+	}
+	subject, text, html, err := s.monthlyMail(r.Context(), monthlyLang(u, st), from, to, weekly)
 	if err != nil {
 		s.dbError(w, err)
 		return
@@ -169,6 +211,22 @@ func monthLabel(lang string, t time.Time) string {
 	return fmt.Sprintf("%s %d", n[t.Month()-1], t.Year())
 }
 
+// weekLabel "8-14 Aralık 2026" / "8-14 December 2026"; ay ya da yıl aşınca iki uç da tam.
+func weekLabel(lang string, from, to time.Time) string {
+	n, ok := monthNames[lang]
+	if !ok {
+		n = monthNames["tr"]
+	}
+	last := to.AddDate(0, 0, -1)
+	switch {
+	case from.Year() != last.Year():
+		return fmt.Sprintf("%d %s %d - %d %s %d", from.Day(), n[from.Month()-1], from.Year(), last.Day(), n[last.Month()-1], last.Year())
+	case from.Month() != last.Month():
+		return fmt.Sprintf("%d %s - %d %s %d", from.Day(), n[from.Month()-1], last.Day(), n[last.Month()-1], last.Year())
+	}
+	return fmt.Sprintf("%d-%d %s %d", from.Day(), last.Day(), n[last.Month()-1], last.Year())
+}
+
 func pctText(lang string, p float64) string {
 	v := fmt.Sprintf("%.3f", p)
 	v = strings.TrimRight(strings.TrimRight(v, "0"), ".")
@@ -180,7 +238,8 @@ func pctText(lang string, p float64) string {
 
 // monthlyMail dönemin özet e-postası: genel uptime (tüm kontrollerin oranı),
 // kesinti sayısı ve süresi, en düşük uptime'lı en çok 10 izleyici.
-func (s *Server) monthlyMail(ctx context.Context, lang string, from, to time.Time) (subject, text, html string, err error) {
+// weekly: haftalık özet (başlık, "bu hafta" metni, kapatma notu farklı).
+func (s *Server) monthlyMail(ctx context.Context, lang string, from, to time.Time, weekly bool) (subject, text, html string, err error) {
 	mons, err := s.store.ListMonitors(ctx)
 	if err != nil {
 		return
@@ -211,7 +270,10 @@ func (s *Server) monthlyMail(ctx context.Context, lang string, from, to time.Tim
 		downSec += st.DownSec
 		lines = append(lines, line{m.Name, 100 * float64(st.Up) / float64(st.Up+st.Down), st})
 	}
-	label := monthLabel(lang, from)
+	label, kind := monthLabel(lang, from), "mail.monthly."
+	if weekly {
+		label, kind = weekLabel(lang, from, to), "mail.weekly."
+	}
 	subject = i18n.T(lang, "mail.monthly.subject", brand.Name, label)
 	heading := i18n.T(lang, "mail.monthly.heading", label)
 	var notes []string
@@ -221,7 +283,7 @@ func (s *Server) monthlyMail(ctx context.Context, lang string, from, to time.Tim
 	} else {
 		notes = append(notes, i18n.T(lang, "mail.monthly.overall", pctText(lang, 100*float64(up)/float64(up+down)), len(lines)))
 		if inc == 0 && downSec == 0 {
-			notes = append(notes, i18n.T(lang, "mail.monthly.clean"))
+			notes = append(notes, i18n.T(lang, kind+"clean"))
 		} else {
 			notes = append(notes, i18n.T(lang, "mail.monthly.incidents", inc, i18n.Duration(lang, time.Duration(downSec)*time.Second)))
 		}
@@ -234,7 +296,7 @@ func (s *Server) monthlyMail(ctx context.Context, lang string, from, to time.Tim
 				pctText(lang, l.pct), l.st.Incidents, i18n.Duration(lang, time.Duration(l.st.DownSec)*time.Second))})
 		}
 	}
-	notes = append(notes, i18n.T(lang, "mail.monthly.off"))
+	notes = append(notes, i18n.T(lang, kind+"off"))
 	link := s.backgroundBase(ctx)
 	var b strings.Builder
 	b.WriteString(heading + "\n\n")
@@ -255,7 +317,7 @@ func (s *Server) monthlyMail(ctx context.Context, lang string, from, to time.Tim
 	if link != "" {
 		open = i18n.T(lang, "mail.monthly.open")
 	}
-	html = notify.RenderMail(lang, i18n.T(lang, "mail.monthly.status"), heading, notes, rows, link, open)
+	html = notify.RenderMail(lang, i18n.T(lang, kind+"status"), heading, notes, rows, link, open)
 	return subject, b.String(), html, nil
 }
 
