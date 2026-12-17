@@ -57,6 +57,11 @@ type HTTPConfig struct {
 	JSONOp       string `json:"json_op"`
 	JSONExpected string `json:"json_expected"`
 
+	// Prometheus/OpenMetrics metrik eşiği (ÜRÜN-100, prom.go).
+	PromMetric string `json:"prom_metric,omitempty"`
+	PromOp     string `json:"prom_op,omitempty"`
+	PromValue  string `json:"prom_value,omitempty"`
+
 	// Yanıt başlığı doğrulamaları ve süre sınırı (ÜRÜN-5). MaxMs, yavaş uyarısından
 	// (SlowMs) ayrıdır: aşılınca monitör çalışmıyor sayılır. 0 = sınır yok.
 	HeaderAsserts []HeaderAssert `json:"header_asserts,omitempty"`
@@ -155,6 +160,9 @@ func (httpChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	} else {
 		c.JSONOp, c.JSONExpected = "", ""
 	}
+	if err := normalizePrometheus(&c); err != nil {
+		return nil, err
+	}
 	if err := normalizeGraphQL(&c); err != nil {
 		return nil, err
 	}
@@ -179,7 +187,7 @@ func (httpChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if c.Method == "HEAD" && c.ContentChange {
 		return nil, invalid("HEAD isteği gövde döndürmez; içerik değişikliği için GET kullanın")
 	}
-	if c.Method == "HEAD" && (c.Keyword != "" || c.JSONPath != "") {
+	if c.Method == "HEAD" && (c.Keyword != "" || c.JSONPath != "" || c.PromMetric != "") {
 		return nil, invalid("HEAD isteği gövde döndürmez; kelime/JSON kontrolü için GET kullanın")
 	}
 	if err := normalizeHTTPExtras(&c); err != nil {
@@ -431,7 +439,7 @@ func assertResponse(ctx context.Context, resp *http.Response, ping int64, c *HTT
 		return res, nil, -1, false
 	}
 
-	if c.Keyword == "" && c.JSONPath == "" && !c.ContentChange && c.GraphQLQuery == "" {
+	if c.Keyword == "" && c.JSONPath == "" && c.PromMetric == "" && !c.ContentChange && c.GraphQLQuery == "" {
 		io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
 		res.Up = true
 		return res, nil, -1, true
@@ -473,6 +481,13 @@ func assertResponse(ctx context.Context, resp *http.Response, ping int64, c *HTT
 	if c.JSONPath != "" {
 		ok, msg := evalJSON(body, c.JSONPath, c.JSONOp, c.JSONExpected)
 		if !ok {
+			res.Message = msg
+			return res, head, size, false
+		}
+	}
+
+	if c.PromMetric != "" {
+		if ok, msg := evalProm(body, c.PromMetric, c.PromOp, c.PromValue); !ok {
 			res.Message = msg
 			return res, head, size, false
 		}
