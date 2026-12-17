@@ -139,6 +139,10 @@ HTTP(S) monitöründe **İçerik kontrolü** altındaki **Sayfa içeriği deği�
 > [!WARNING]
 > Saat, oturum belirteci, reklam ya da rastgele kimlik içeren dinamik sayfalarda tüm gövde her kontrolde değişir ve her seferinde bildirim gider. Bu sayfalarda yalnız izlemek istediğiniz kısmı ifadeyle seçin.
 
+#### GraphQL {#graphql}
+
+HTTP(S) monitöründe **HTTP isteği** altında gövde yerine **GraphQL** seçilirse sorgu ve isteğe bağlı değişkenler (JSON nesnesi, ör. `{"id": "api"}`) `POST` ve `{"query", "variables"}` JSON gövdesiyle gönderilir; metot POST'a sabitlenir. GraphQL sunucuları hatayı çoğu zaman HTTP 200 ile döndürdüğü için yanıt kabul edilen kodda olsa da `errors[]` doluysa (iletide ilk hata) ya da `data` yoksa monitör çalışmıyor sayılır. Sonucu ayrıca **JSON** içerik kontrolüyle denetleyebilirsiniz, ör. `data.health.status` `==` `ok`. İç ağ adresine giden GraphQL monitörünü, anahtar kelime ve JSON denetimi gibi, yalnız yönetici ekleyebilir.
+
 #### HTTP (çok adımlı) {#http-adimli}
 
 Giriş yapıp belirteç alan, sonra bu belirteçle korumalı bir uca giden API akışlarını tek monitörde denetler. **Monitör tipi** olarak **HTTP (çok adımlı)** seçin ve en çok 10 adım ekleyin. Adımlar sırayla, aynı bağlantı ve çerezlerle çalışır; ilk başarısız adımda durulur. Her adımın kendi yöntemi, adresi, başlıkları, gövdesi ve **Doğrulama** bölümü (kabul edilen kodlar, aranacak metin, JSON sorgusu, yanıt başlığı koşulları, süre sınırı) vardır.

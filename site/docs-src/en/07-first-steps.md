@@ -142,6 +142,10 @@ If you fill in **Part to watch** with a regular expression, the first match (or 
 > [!WARNING]
 > On dynamic pages with clocks, session tokens, ads or random ids the whole body changes on every check and every check notifies. Select only the part you want to watch with an expression on such pages.
 
+#### GraphQL {#graphql}
+
+In an HTTP(S) monitor, choose **GraphQL** instead of the request body under **HTTP request**: the query and optional variables (a JSON object, e.g. `{"id": "api"}`) are sent as `POST` with a `{"query", "variables"}` JSON body, and the method is fixed to POST. GraphQL servers often return errors with HTTP 200, so even when the status code is accepted the monitor is down if `errors[]` is not empty (the first error is shown) or `data` is missing. You can also check the result with the **JSON** content check, e.g. `data.health.status` `==` `ok`. As with keyword and JSON checks, only an admin can add a GraphQL monitor that targets an internal network address.
+
 #### HTTP (multi-step) {#http-steps}
 
 Checks API flows that log in, get a token and then call a protected endpoint with it, as one monitor. Pick **HTTP (multi-step)** as **Monitor type** and add up to 10 steps. Steps run in order over the same connection and cookies and stop at the first failure. Each step has its own method, URL, headers, body and **Validation** section (accepted codes, text to find, JSON query, response header conditions, time limit).

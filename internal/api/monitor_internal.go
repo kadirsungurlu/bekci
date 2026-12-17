@@ -29,7 +29,7 @@ var contentFields = map[string]struct {
 	target string
 	fields []string
 }{
-	"http":      {"url", []string{"keyword", "json_path"}},
+	"http":      {"url", []string{"keyword", "json_path", "graphql_query"}},
 	"websocket": {"url", []string{"keyword"}},
 	"mqtt":      {"broker_url", []string{"keyword", "json_path"}},
 }
