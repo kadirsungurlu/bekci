@@ -364,7 +364,7 @@ To avoid a separate notification for every site behind a router or uplink that g
 
 ## 3. Add a notification channel {#notifications}
 
-Add at least one channel so you hear about it when a monitor goes down. There are 36 channels, including WhatsApp, Telegram, email, Slack, Discord, Microsoft Teams, Webex, AWS SNS, ntfy, PagerDuty, Opsgenie, Splunk On-Call, SIGNL4 and webhooks.
+Add at least one channel so you hear about it when a monitor goes down. There are 39 channels, including WhatsApp, Telegram, email, Slack, Discord, Microsoft Teams, Webex, Zulip, DingTalk, WeCom, AWS SNS, ntfy, PagerDuty, Opsgenie, Splunk On-Call, SIGNL4 and webhooks.
 
 1. On the **Notifications** page, click **New channel**.
 2. Pick the channel under **Type** and fill in the details it asks for (e.g. **Bot token** and **Chat ID** for Telegram).

@@ -36,6 +36,9 @@ export const NOTIFY_LABELS: Record<NotificationType, string> = {
   signl4: 'SIGNL4',
   webex: 'Webex',
   sns: 'AWS SNS',
+  dingtalk: 'DingTalk',
+  wecom: 'WeCom',
+  zulip: 'Zulip',
   github: 'GitHub Issues',
   jira: 'Jira',
   homeassistant: 'Home Assistant',
@@ -57,7 +60,7 @@ export type NotifyGroupId = 'messaging' | 'emailSms' | 'mobile' | 'incident' | '
 
 /** Tip seçicideki gruplar (sıra korunur). Etiket: t(`notifyTypes.groups.${id}`). */
 export const NOTIFY_GROUPS: { id: NotifyGroupId; types: NotificationType[] }[] = [
-  { id: 'messaging', types: ['whatsapp', 'telegram', 'discord', 'slack', 'teams', 'googlechat', 'mattermost', 'rocketchat', 'matrix', 'signal', 'line', 'webex'] },
+  { id: 'messaging', types: ['whatsapp', 'telegram', 'discord', 'slack', 'teams', 'googlechat', 'mattermost', 'rocketchat', 'matrix', 'signal', 'line', 'webex', 'zulip', 'dingtalk', 'wecom'] },
   { id: 'emailSms', types: ['email', 'netgsm', 'twilio'] },
   { id: 'mobile', types: ['ios', 'webpush', 'ntfy', 'gotify', 'pushover', 'pushbullet', 'bark', 'homeassistant'] },
   { id: 'incident', types: ['pagerduty', 'opsgenie', 'splunkoncall', 'signl4', 'github', 'jira'] },
@@ -87,6 +90,9 @@ export const NOTIFY_STYLE: Record<NotificationType, { color: string; icon: IconN
   signl4: { color: 'var(--ch-signl4)', icon: 'bell-ring' },
   webex: { color: 'var(--ch-webex)', icon: 'message-circle' },
   sns: { color: 'var(--ch-sns)', icon: 'send' },
+  dingtalk: { color: 'var(--ch-dingtalk)', icon: 'message-dots' },
+  wecom: { color: 'var(--ch-wecom)', icon: 'message-dots' },
+  zulip: { color: 'var(--ch-zulip)', icon: 'message-circle' },
   github: { color: 'var(--ch-github)', icon: 'code' },
   jira: { color: 'var(--ch-jira)', icon: 'list' },
   homeassistant: { color: 'var(--ch-homeassistant)', icon: 'home' },
@@ -1145,6 +1151,126 @@ export const NOTIFY_SCHEMAS: Record<NotificationType, NotifySchema> = {
         kind: 'secret',
         get help() {
           return t('notifyTypes.sns.fields.session_token.help');
+        },
+        wide: true,
+      },
+    ],
+  },
+  dingtalk: {
+    get help() {
+      return t('notifyTypes.dingtalk.help');
+    },
+    fields: [
+      {
+        key: 'webhook_url',
+        get label() {
+          return t('notifyTypes.dingtalk.fields.webhook_url.label');
+        },
+        kind: 'secret',
+        placeholder: 'https://oapi.dingtalk.com/robot/send?access_token=...',
+        get help() {
+          return t('notifyTypes.dingtalk.fields.webhook_url.help');
+        },
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'secret',
+        get label() {
+          return t('notifyTypes.dingtalk.fields.secret.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.dingtalk.fields.secret.help');
+        },
+        wide: true,
+      },
+    ],
+  },
+  wecom: {
+    get help() {
+      return t('notifyTypes.wecom.help');
+    },
+    fields: [
+      {
+        key: 'webhook_url',
+        get label() {
+          return t('notifyTypes.wecom.fields.webhook_url.label');
+        },
+        kind: 'secret',
+        placeholder: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=...',
+        get help() {
+          return t('notifyTypes.wecom.fields.webhook_url.help');
+        },
+        required: true,
+        wide: true,
+      },
+    ],
+  },
+  zulip: {
+    get help() {
+      return t('notifyTypes.zulip.help');
+    },
+    fields: [
+      {
+        key: 'url',
+        get label() {
+          return t('notifyTypes.zulip.fields.url.label');
+        },
+        kind: 'url',
+        placeholder: 'https://ornek.zulipchat.com',
+        get help() {
+          return t('notifyTypes.zulip.fields.url.help');
+        },
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'bot_email',
+        get label() {
+          return t('notifyTypes.zulip.fields.bot_email.label');
+        },
+        kind: 'text',
+        placeholder: 'bekci-bot@ornek.zulipchat.com',
+        get help() {
+          return t('notifyTypes.zulip.fields.bot_email.help');
+        },
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'api_key',
+        get label() {
+          return t('notifyTypes.zulip.fields.api_key.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.zulip.fields.api_key.help');
+        },
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'stream',
+        get label() {
+          return t('notifyTypes.zulip.fields.stream.label');
+        },
+        kind: 'text',
+        placeholder: 'izleme',
+        get help() {
+          return t('notifyTypes.zulip.fields.stream.help');
+        },
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'topic',
+        get label() {
+          return t('notifyTypes.zulip.fields.topic.label');
+        },
+        kind: 'text',
+        get help() {
+          return t('notifyTypes.zulip.fields.topic.help');
         },
         wide: true,
       },

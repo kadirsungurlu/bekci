@@ -245,6 +245,29 @@ export default {
       session_token: { label: 'Oturum belirteci (isteğe bağlı)', help: 'Yalnız geçici kimlik bilgileri (STS) için.' },
     },
   },
+  dingtalk: {
+    help: 'DingTalk grup robotuna Markdown ileti gönderir.',
+    fields: {
+      webhook_url: { label: 'Webhook adresi', help: 'Grup ayarları › Robotlar › Özel robot eklenince verilen access_token içeren adres.' },
+      secret: { label: 'İmza anahtarı (isteğe bağlı)', help: 'Robotta “imza” güvenlik ayarı seçildiyse SEC ile başlayan anahtar.' },
+    },
+  },
+  wecom: {
+    help: 'WeCom (WeChat Work) grup robotuna Markdown ileti gönderir.',
+    fields: {
+      webhook_url: { label: 'Webhook adresi', help: 'Grup sohbeti › Grup robotu ekle sonrası verilen key içeren adres.' },
+    },
+  },
+  zulip: {
+    help: 'Zulip kanalına (stream) bot hesabıyla ileti gönderir.',
+    fields: {
+      url: { label: 'Zulip adresi', help: 'Kuruluşunuzun Zulip adresi.' },
+      bot_email: { label: 'Bot e-postası', help: 'Kişisel ayarlar › Botlar altında oluşturulan “gelen webhook” ya da “genel” botun e-postası.' },
+      api_key: { label: 'API anahtarı', help: 'Botun API anahtarı; kayıttan sonra gösterilmez.' },
+      stream: { label: 'Kanal (stream)', help: 'Bot bu kanala yazabilmeli.' },
+      topic: { label: 'Konu (isteğe bağlı)', help: 'Boş bırakılırsa her izleyici kendi adıyla ayrı konuya yazar.' },
+    },
+  },
   homeassistant: {
     help: 'Home Assistant notify servisi üzerinden bildirim gönderir (mobil uygulama vb.).',
     fields: {

@@ -361,7 +361,7 @@ Bir yönlendirici ya da ana bağlantı düşünce arkasındaki her site için ay
 
 ## 3. Bildirim kanalı ekleyin {#bildirim}
 
-Bir monitör çalışmadığında haberiniz olsun diye en az bir kanal ekleyin. WhatsApp, Telegram, e-posta, Slack, Discord, Microsoft Teams, Webex, ntfy, PagerDuty, Opsgenie, Splunk On-Call, SIGNL4, AWS SNS, webhook ve diğerleri dahil 36 kanal vardır.
+Bir monitör çalışmadığında haberiniz olsun diye en az bir kanal ekleyin. WhatsApp, Telegram, e-posta, Slack, Discord, Microsoft Teams, Webex, Zulip, DingTalk, WeCom, ntfy, PagerDuty, Opsgenie, Splunk On-Call, SIGNL4, AWS SNS, webhook ve diğerleri dahil 39 kanal vardır.
 
 1. **Bildirimler** sayfasında **Yeni kanal** düğmesine basın.
 2. **Tip** listesinden kanalı seçin ve istenen bilgileri girin (ör. Telegram için **Bot token’ı** ve **Sohbet kimliği (chat ID)**).

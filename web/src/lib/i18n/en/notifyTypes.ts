@@ -242,6 +242,29 @@ export default {
       session_token: { label: 'Session token (optional)', help: 'Only for temporary (STS) credentials.' },
     },
   },
+  dingtalk: {
+    help: 'Sends a Markdown message to a DingTalk group robot.',
+    fields: {
+      webhook_url: { label: 'Webhook URL', help: 'The URL with access_token shown after adding a custom robot under group settings › Robots.' },
+      secret: { label: 'Signing secret (optional)', help: 'The key starting with SEC if the robot uses the “signature” security setting.' },
+    },
+  },
+  wecom: {
+    help: 'Sends a Markdown message to a WeCom (WeChat Work) group robot.',
+    fields: {
+      webhook_url: { label: 'Webhook URL', help: 'The URL with key shown after adding a group robot to the chat.' },
+    },
+  },
+  zulip: {
+    help: 'Posts to a Zulip stream with a bot account.',
+    fields: {
+      url: { label: 'Zulip URL', help: 'Your organization’s Zulip address.' },
+      bot_email: { label: 'Bot email', help: 'Email of an “incoming webhook” or “generic” bot created under Personal settings › Bots.' },
+      api_key: { label: 'API key', help: 'The bot’s API key; not shown again after saving.' },
+      stream: { label: 'Stream', help: 'The bot must be allowed to post in this stream.' },
+      topic: { label: 'Topic (optional)', help: 'If empty, each monitor posts to its own topic named after it.' },
+    },
+  },
   homeassistant: {
     help: 'Sends notifications through a Home Assistant notify service (mobile app, etc.).',
     fields: {
