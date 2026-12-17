@@ -144,10 +144,11 @@ func analyticsCSP(a *store.PageAnalytics) string {
 
 // indexAnalyticsCSP index.html yanıtı bir durum sayfasına aitse sayfa
 // başlıklarını kurar: analitik açıksa CSP genişler, "arama motorlarından
-// gizle" açıksa X-Robots-Tag (ÜRÜN-80).
-func (s *Server) indexAnalyticsCSP(w http.ResponseWriter, r *http.Request) {
+// gizle" açıksa X-Robots-Tag (ÜRÜN-80). Sayfanın logosu varsa adresini
+// döner: index.html'deki favicon onunla değiştirilir (ÜRÜN-105).
+func (s *Server) indexAnalyticsCSP(w http.ResponseWriter, r *http.Request) (favicon string) {
 	if s.store == nil || s.pages == nil {
-		return
+		return ""
 	}
 	slug := ""
 	if sl, ok := durumPathSlug(path.Clean("/" + r.URL.Path)); ok {
@@ -156,20 +157,22 @@ func (s *Server) indexAnalyticsCSP(w http.ResponseWriter, r *http.Request) {
 		slug = d.slug
 	}
 	if slug == "" || !slugRe.MatchString(slug) {
-		return
+		return ""
 	}
 	e, err := s.publicEntry(r.Context(), slug)
 	if err != nil || e == nil || !e.page.Published {
-		return
+		return ""
 	}
 	if e.page.NoIndex {
 		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	}
-	a := e.page.Analytics
-	if a == nil {
-		return
+	if u := logoURL(e.page); u != nil {
+		favicon = *u
 	}
-	if csp := analyticsCSP(a); csp != "" {
-		w.Header().Set("Content-Security-Policy", csp)
+	if a := e.page.Analytics; a != nil {
+		if csp := analyticsCSP(a); csp != "" {
+			w.Header().Set("Content-Security-Policy", csp)
+		}
 	}
+	return favicon
 }

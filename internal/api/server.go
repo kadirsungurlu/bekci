@@ -3,6 +3,7 @@
 package api
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"github.com/kadirsungurlu/bekci/internal/lisansyonet"
@@ -429,7 +430,16 @@ func (s *Server) serveStatic(w http.ResponseWriter, r *http.Request) {
 			serveIndexStatus(w, r, f, code)
 			return
 		}
-		s.indexAnalyticsCSP(w, r)
+		if fav := s.indexAnalyticsCSP(w, r); fav != "" {
+			// Durum sayfasının logosu sekme simgesi olur (ÜRÜN-105); sunucu
+			// tarafında yazılır ki arama motorları ve paylaşım önizlemeleri de görsün.
+			if b, err := io.ReadAll(f); err == nil {
+				w.Header().Set("Cache-Control", "no-cache")
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				http.ServeContent(w, r, name, st.ModTime(), bytes.NewReader(withFavicon(b, fav)))
+				return
+			}
+		}
 	}
 	if strings.HasPrefix(name, "assets/") {
 		// Vite dosya adlarına içerik özeti ekler; sonsuza kadar önbelleğe alınabilir.

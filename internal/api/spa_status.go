@@ -1,10 +1,13 @@
 package api
 
 import (
+	"bytes"
 	"errors"
+	"html"
 	"io"
 	"io/fs"
 	"net/http"
+	"regexp"
 	"strings"
 
 	"github.com/kadirsungurlu/bekci/internal/store"
@@ -73,4 +76,23 @@ func durumPathSlug(p string) (string, bool) {
 		return "", false
 	}
 	return strings.ToLower(rest), true
+}
+
+// faviconRe index.html'deki simge bağlantısı (rel="icon"; apple-touch-icon değil).
+var faviconRe = regexp.MustCompile(`<link rel="icon"[^>]*>`)
+
+// withFavicon index.html'deki favicon bağlantısını verilen adresle değiştirir
+// (ÜRÜN-105: durum sayfası logosu). Bağlantı yoksa </head> (yoksa <title>) önüne eklenir.
+// Logo SVG olamaz (pages.go), türü tarayıcı içerikten anlar.
+func withFavicon(b []byte, href string) []byte {
+	tag := []byte(`<link rel="icon" href="` + html.EscapeString(href) + `" />`)
+	if faviconRe.Match(b) {
+		return faviconRe.ReplaceAllLiteral(b, tag)
+	}
+	for _, at := range []string{"</head>", "<title"} {
+		if i := bytes.Index(b, []byte(at)); i >= 0 {
+			return append(append(append([]byte{}, b[:i]...), tag...), b[i:]...)
+		}
+	}
+	return b
 }

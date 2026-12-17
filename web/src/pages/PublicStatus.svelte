@@ -309,6 +309,21 @@
     return p.logo_url ?? '';
   });
 
+  // Sekme simgesi (ÜRÜN-105): logo varsa favicon olur. Sunucu index.html'de
+  // zaten yazar; bu, uygulama içi geçişte ve logo sonradan yüklenince de doğru olsun diye.
+  $effect(() => {
+    if (isPreview || !logo) return;
+    const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!link) return;
+    const prev = { href: link.getAttribute('href'), type: link.getAttribute('type') };
+    link.removeAttribute('type');
+    link.href = logo;
+    return () => {
+      if (prev.href) link.setAttribute('href', prev.href);
+      if (prev.type) link.setAttribute('type', prev.type);
+    };
+  });
+
   // E-posta aboneliği: e-postadaki onay/çıkış bağlantısı (?abonelik=onay|cik&t=)
   // sayfa açılınca işlenir, sonuç üstte şerit olarak gösterilir ve parametreler
   // adresten temizlenir (yenilemede tekrar gönderilmesin).
