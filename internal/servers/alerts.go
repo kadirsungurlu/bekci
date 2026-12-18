@@ -91,7 +91,7 @@ const (
 const clockUnsyncMs = 16000
 
 // Metrics geçerli uyarı metrikleri (arayüzdeki sırayla).
-var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricRoFS, MetricKernelErr, MetricZombies, MetricFailedUnits, MetricRaid, MetricSmart, MetricUPS, MetricLVMThin, MetricIPMI, MetricClock, MetricConntrack, MetricTCPRetrans, MetricTCPEstab, MetricTCPTimeWait, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricContainerHealth, MetricContainerRestart, MetricPortListen, MetricNetLink, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
+var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricRoFS, MetricKernelErr, MetricZombies, MetricFailedUnits, MetricRaid, MetricSmart, MetricUPS, MetricLVMThin, MetricIPMI, MetricWGPeer, MetricClock, MetricConntrack, MetricTCPRetrans, MetricTCPEstab, MetricTCPTimeWait, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricContainerHealth, MetricContainerRestart, MetricPortListen, MetricNetLink, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
 	MetricRebootRequired, MetricAuthFailed, MetricAVSigAge, MetricAVOff, MetricFirewallOff, MetricWUFailed}
 
 // ValidMetric metriğin geçerli olup olmadığını söyler.
@@ -183,6 +183,7 @@ func DefaultRules() []store.ServerAlert {
 		{Metric: MetricUPS, Threshold: 1, Minutes: 1, Active: true},
 		{Metric: MetricLVMThin, Threshold: 90, Minutes: 5, Active: true},
 		{Metric: MetricIPMI, Threshold: 1, Minutes: 2, Active: true},
+		{Metric: MetricWGPeer, Threshold: 10, Minutes: 2, Active: false},
 		{Metric: MetricClock, Threshold: 1000, Minutes: 15, Active: true},
 		{Metric: MetricConntrack, Threshold: 80, Minutes: 5, Active: false},
 		{Metric: MetricTCPRetrans, Threshold: 5, Minutes: 10, Active: false},
@@ -256,6 +257,8 @@ type point struct {
 	hasLVM                     bool // ajan thin pool doluluğunu gönderiyor
 	ipmi                       []metrics.IPMISensor
 	hasIPMI                    bool // ajan BMC sensörlerini gönderiyor
+	wg                         []metrics.WGPeer
+	hasWG                      bool // ajan WireGuard eşlerini gönderiyor
 	links                      []metrics.NetLink
 	hasLinks                   bool // ajan arayüz bağlantı durumunu gönderiyor
 	roMounts                   []string
@@ -356,6 +359,9 @@ func pointOf(t int64, st *metrics.Stats, host *metrics.Host) point {
 	}
 	if st.IPMI != nil {
 		p.ipmi, p.hasIPMI = *st.IPMI, true
+	}
+	if st.WireGuard != nil {
+		p.wg, p.hasWG = *st.WireGuard, true
 	}
 	if st.NetLinks != nil {
 		p.links, p.hasLinks = *st.NetLinks, true
@@ -503,6 +509,9 @@ func (p point) value(metric, mount string) (float64, bool) {
 		return float64(len(badUPS(p.ups, mount))), p.hasUPS
 	case MetricIPMI:
 		return float64(len(badIPMI(p.ipmi, mount))), p.hasIPMI
+	case MetricWGPeer:
+		_, v, _ := stalestWG(p.wg, mount)
+		return v, p.hasWG
 	case MetricLVMThin:
 		_, v, _ := worstThin(p.lvm, mount)
 		return v, p.hasLVM
@@ -890,6 +899,15 @@ func alertMount(h []point, a *store.ServerAlert) string {
 		}
 		return unitList(badSmart(h[len(h)-1].smart, ""))
 	}
+	if a.Metric == MetricWGPeer {
+		if len(h) == 0 {
+			return a.Mount
+		}
+		if n, _, ok := stalestWG(h[len(h)-1].wg, a.Mount); ok {
+			return n
+		}
+		return a.Mount
+	}
 	if a.Metric == MetricIPMI {
 		if a.Mount != "" || len(h) == 0 {
 			return a.Mount
@@ -1040,7 +1058,7 @@ func diskRule(m string) bool {
 
 // alertMountFiring tetiklenmiş kuralın olaydaki bölümü (disk) ya da kuralın bölümü.
 func alertMountFiring(ctx context.Context, s *Service, a *store.ServerAlert) string {
-	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || a.Metric == MetricSmart || a.Metric == MetricUPS || a.Metric == MetricLVMThin || a.Metric == MetricIPMI || a.Metric == MetricContainerHealth || a.Metric == MetricContainerRestart || a.Metric == MetricNetLink || a.Metric == MetricRoFS || SecurityMetric(a.Metric)) && a.Mount == "" {
+	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || a.Metric == MetricSmart || a.Metric == MetricUPS || a.Metric == MetricLVMThin || a.Metric == MetricIPMI || a.Metric == MetricWGPeer || a.Metric == MetricContainerHealth || a.Metric == MetricContainerRestart || a.Metric == MetricNetLink || a.Metric == MetricRoFS || SecurityMetric(a.Metric)) && a.Mount == "" {
 		if m, err := s.store.OpenServerAlertMount(ctx, a.ID); err == nil {
 			return m
 		}
@@ -1054,7 +1072,7 @@ func alertMountFiring(ctx context.Context, s *Service, a *store.ServerAlert) str
 // sunucuda olay kapanır ama bildirim gitmez.
 func (s *Service) resolve(ctx context.Context, p store.Probe, host *metrics.Host, a *store.ServerAlert, v float64, now time.Time, detail func(*notify.Event)) {
 	mount := a.Mount
-	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricContainer || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || a.Metric == MetricSmart || a.Metric == MetricUPS || a.Metric == MetricLVMThin || a.Metric == MetricIPMI || a.Metric == MetricContainerHealth || a.Metric == MetricContainerRestart || a.Metric == MetricNetLink || a.Metric == MetricRoFS || SecurityMetric(a.Metric)) && mount == "" {
+	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricContainer || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || a.Metric == MetricSmart || a.Metric == MetricUPS || a.Metric == MetricLVMThin || a.Metric == MetricIPMI || a.Metric == MetricWGPeer || a.Metric == MetricContainerHealth || a.Metric == MetricContainerRestart || a.Metric == MetricNetLink || a.Metric == MetricRoFS || SecurityMetric(a.Metric)) && mount == "" {
 		var err error
 		if mount, err = s.store.OpenServerAlertMount(ctx, a.ID); err != nil {
 			s.log.Error("sunucu uyarısının bölümü okunamadı", "sunucu", p.Name, "hata", err)
