@@ -97,6 +97,8 @@
   // Push: beklenen aralığın üstüne eklenen tolerans (sn); 0 = yok.
   let pushGrace = $state<number | null>(0);
   let pushMaxRuntime = $state<number | null>(0);
+  let pushKwDown = $state('');
+  let pushKwUp = $state('');
   // Push zamanlaması: aralık (son sinyalden itibaren) ya da cron (beklenen zamanlar).
   let pushMode = $state<'interval' | 'cron'>('interval');
   let pushCron = $state('');
@@ -388,6 +390,8 @@
     origConfig = c;
     pushGrace = num(c, 'grace_sec', 0);
     pushMaxRuntime = num(c, 'max_runtime_sec', 0);
+    pushKwDown = str(c, 'body_keyword_down');
+    pushKwUp = str(c, 'body_keyword_up');
     ipFamily = c.ip_family === '4' || c.ip_family === '6' ? c.ip_family : '';
     pushCron = str(c, 'cron');
     pushTz = str(c, 'tz', 'Europe/Istanbul') || 'Europe/Istanbul';
@@ -867,6 +871,8 @@
         return {
           ...(pushGrace ? { grace_sec: pushGrace } : {}),
           ...(pushMaxRuntime ? { max_runtime_sec: pushMaxRuntime } : {}),
+          ...(pushKwDown.trim() ? { body_keyword_down: pushKwDown.trim() } : {}),
+          ...(pushKwUp.trim() ? { body_keyword_up: pushKwUp.trim() } : {}),
           ...(pushMode === 'cron' ? { cron: pushCron.trim(), tz: pushTz.trim() || 'Europe/Istanbul' } : {}),
         };
       case 'incoming': {
@@ -1580,6 +1586,16 @@
           <label for="pmaxrun">{t('monitors.form.pushMaxRuntime')}</label>
           <input id="pmaxrun" class="input" type="number" min="0" max="86400" step="1" bind:value={pushMaxRuntime} />
           <span class="help">{t('monitors.form.pushMaxRuntimeHelp')}</span>
+        </div>
+        <div class="field grace">
+          <label for="pkwdown">{t('monitors.form.pushKwDown')}</label>
+          <input id="pkwdown" class="input mono" type="text" maxlength="200" placeholder="ERROR" bind:value={pushKwDown} />
+          <span class="help">{t('monitors.form.pushKwDownHelp')}</span>
+        </div>
+        <div class="field grace">
+          <label for="pkwup">{t('monitors.form.pushKwUp')}</label>
+          <input id="pkwup" class="input mono" type="text" maxlength="200" placeholder="backup ok" bind:value={pushKwUp} />
+          <span class="help">{t('monitors.form.pushKwUpHelp')}</span>
         </div>
       {/if}
     </section>

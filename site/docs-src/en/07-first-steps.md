@@ -100,6 +100,8 @@ curl -fsS "https://⟦bekci.example.com⟧/api/push/⟦TOKEN⟧/start"
 ./backup.sh > /tmp/backup.log 2>&1; curl -fsS -m 10 --data-binary @/tmp/backup.log "https://⟦bekci.example.com⟧/api/push/⟦TOKEN⟧/$?"
 ```
 
+**Keywords in the output.** If **Error keyword in body** (`body_keyword_down`) is set in the monitor form and the `POST` body of a success signal contains it, the signal counts as a failure (e.g. the script exited 0 but its output contains `ERROR`). If **Expected keyword in body** (`body_keyword_up`) is set, the body must contain it; if it does not, or the signal arrived without a body (`GET`), it counts as a failure. Matching is case-insensitive and looks at the first 10 KB of the body; a failure signal (`/fail`, non-zero exit code) is always a failure.
+
 **Jobs that run at set times (cron).** For jobs such as a backup that runs every night at 02:00, choose **Cron (at set times)** under **Schedule** and enter a **Cron expression** (five fields: minute hour day-of-month month day-of-week; e.g. `0 2 * * *`). If **Time zone** is empty, `Europe/Istanbul` is used. The form shows the next expected times. After each signal, once the next cron time plus the grace period has passed, the monitor reports “no signal”; if a run is missed it stays down until the next scheduled time.
 
 #### Signal by email {#email-signal}

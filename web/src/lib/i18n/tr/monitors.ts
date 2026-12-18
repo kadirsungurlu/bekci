@@ -545,6 +545,10 @@ export default {
       'Beklenen aralığın üstüne eklenen ek süre: iş bazen gecikiyorsa (ör. 30 dk’lık yedek bazen 40 dk sürüyorsa) bu süre dolmadan “sinyal gelmedi” sayılmaz. 0 = tolerans yok.',
     pushMaxRuntime: 'En uzun çalışma süresi (sn)',
     pushMaxRuntimeHelp: '/start sinyalinden sonra bu sürede bitti sinyali gelmezse monitör “iş bitmedi” ile çalışmıyor olur. 0 = sınır yok.',
+    pushKwDown: 'Gövdede hata sözcüğü',
+    pushKwDownHelp: 'POST gövdesi (iş çıktısı) bu sözcüğü içeriyorsa başarılı sinyal de hata sayılır. Büyük/küçük harf fark etmez. Boş = kapalı.',
+    pushKwUp: 'Gövdede beklenen sözcük',
+    pushKwUpHelp: 'Doluysa başarılı sinyalin POST gövdesi bu sözcüğü içermeli; içermiyorsa ya da gövde yoksa hata sayılır. Boş = kapalı.',
     intervalHelp: 'Hedef bu sıklıkla kontrol edilir. En az 5 saniye, en fazla 24 saat.',
     noChannels:
       'Henüz bildirim kanalı yok. {link} sayfasından WhatsApp, Telegram, e-posta gibi bir kanal ekleyebilirsiniz.',

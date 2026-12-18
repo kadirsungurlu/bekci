@@ -97,6 +97,8 @@ curl -fsS "https://⟦bekci.ornek.com⟧/api/push/⟦TOKEN⟧/start"
 ./yedek.sh > /tmp/yedek.log 2>&1; curl -fsS -m 10 --data-binary @/tmp/yedek.log "https://⟦bekci.ornek.com⟧/api/push/⟦TOKEN⟧/$?"
 ```
 
+**Çıktıda anahtar sözcük.** Monitör formundaki **Gövdede hata sözcüğü** (`body_keyword_down`) doluysa ve başarılı sinyalin `POST` gövdesi bu sözcüğü içeriyorsa sinyal hata sayılır (ör. betik 0 ile çıksa da çıktıda `ERROR` varsa). **Gövdede beklenen sözcük** (`body_keyword_up`) doluysa gövde bu sözcüğü içermeli; içermiyorsa ya da sinyal gövdesiz (`GET`) geldiyse hata sayılır. Arama büyük/küçük harfe duyarsızdır ve gövdenin ilk 10 KB'ında yapılır; hata sinyali (`/fail`, sıfırdan farklı çıkış kodu) her durumda hatadır.
+
 **Belirli saatlerde çalışan işler (cron).** Her gece 02:00'de çalışan bir yedek gibi işlerde **Zamanlama** alanından **Cron (belirli saatlerde)** seçin ve **Cron ifadesi** yazın (beş alan: dakika saat ayın-günü ay haftanın-günü; ör. `0 2 * * *`). **Saat dilimi** boşsa `Europe/Istanbul` kullanılır. Form sonraki beklenen zamanları gösterir. Her sinyalden sonra sıradaki cron zamanı + tolerans geçince monitör “sinyal gelmedi” der; bir çalıştırma kaçarsa bir sonraki zamana kadar çalışmıyor kalır.
 
 #### E-postadan sinyal {#eposta-sinyal}

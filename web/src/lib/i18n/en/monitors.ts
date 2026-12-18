@@ -545,6 +545,10 @@ export default {
       'Extra time added on top of the expected interval: if the job is sometimes late (e.g. a 30-minute backup that occasionally takes 40), it is not counted as “no signal” before this runs out. 0 = no grace period.',
     pushMaxRuntime: 'Maximum run time (sec)',
     pushMaxRuntimeHelp: 'If no finish signal arrives within this time after /start, the monitor goes down with “did not finish”. 0 = no limit.',
+    pushKwDown: 'Error keyword in body',
+    pushKwDownHelp: 'If the POST body (job output) contains this keyword, even a success signal counts as a failure. Case-insensitive. Empty = off.',
+    pushKwUp: 'Expected keyword in body',
+    pushKwUpHelp: 'If set, the POST body of a success signal must contain this keyword; otherwise, or if there is no body, it counts as a failure. Empty = off.',
     intervalHelp: 'How often the target is checked. At least 5 seconds, at most 24 hours.',
     noChannels:
       'No notification channels yet. You can add one (WhatsApp, Telegram, email and more) on the {link} page.',

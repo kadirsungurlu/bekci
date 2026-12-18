@@ -1575,7 +1575,7 @@ paths:
     post:
       tags: [public]
       summary: Push sinyali (POST)
-      description: "Gövde (ör. cron çıktısı) varsa ilk 10 KB'ı metin olarak izleyicinin son çıktısı olur (GET /api/monitors/{id} push_output); down sinyalinde olay kaydına da girer. Saklama retention_capture_days."
+      description: "Gövde (ör. cron çıktısı) varsa ilk 10 KB'ı metin olarak izleyicinin son çıktısı olur (GET /api/monitors/{id} push_output); down sinyalinde olay kaydına da girer. Saklama retention_capture_days. config.body_keyword_down doluysa ve gövde içeriyorsa başarılı sinyal DOWN olur; config.body_keyword_up doluysa gövde içermeli (gövdesiz sinyal de DOWN). Büyük/küçük harf duyarsız."
       security: []
       parameters: [{ name: token, in: path, required: true, schema: { type: string } }]
       requestBody: { required: false, content: { text/plain: { schema: { type: string, maxLength: 10240 } } } }
