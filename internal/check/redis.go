@@ -34,6 +34,13 @@ type RedisConfig struct {
 	// olmalı ve öğe sayısı bunu aşarsa down (kuyruk birikmesi, ÜRÜN-156).
 	// Anahtar yoksa uzunluk 0 sayılır.
 	MaxLen int64 `json:"max_len,omitempty"`
+	// ClusterCheck: CLUSTER INFO cluster_state ok ve cluster_slots_fail 0
+	// olmalı (ÜRÜN-181). Kümede yalnız veritabanı 0 vardır.
+	ClusterCheck bool `json:"cluster_check,omitempty"`
+	// SentinelMaster doluysa adres bir Sentinel'dir: SENTINEL MASTER <ad>
+	// ile asıl sunucu s_down/o_down değil ve Sentinel sayısı quorum'a
+	// yetiyor olmalı. Anahtar, rol, bellek ve küme denetimleri yok sayılır.
+	SentinelMaster string `json:"sentinel_master,omitempty"`
 }
 
 // redisMaxLen öğe sayısı sınırının üst ucu.
@@ -88,6 +95,17 @@ func (redisChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 		return nil, invalid("Uzunluk sınırı 0-1000000000 arasında olmalı")
 	}
 	c.Username = strings.TrimSpace(c.Username)
+	c.SentinelMaster = strings.TrimSpace(c.SentinelMaster)
+	if c.SentinelMaster != "" {
+		if len(c.SentinelMaster) > 128 || strings.ContainsAny(c.SentinelMaster, " \t\r\n") {
+			return nil, invalid("Sentinel asıl adı boşluksuz ve en çok 128 karakter olmalı")
+		}
+		c.DB, c.Key, c.Expected, c.Role, c.MaxMemoryPct, c.MaxLen, c.ClusterCheck = 0, "", "", "", 0, 0, false
+		return encode(c), nil
+	}
+	if c.ClusterCheck && c.DB != 0 {
+		return nil, invalid("Küme denetiminde veritabanı indeksi 0 olmalı")
+	}
 	c.Key = strings.TrimSpace(c.Key)
 	if c.MaxLen > 0 && c.Key == "" {
 		return nil, invalid("Uzunluk sınırı için anahtar gerekli")
@@ -129,6 +147,9 @@ func (redisChecker) Check(ctx context.Context, raw json.RawMessage) (res Result)
 	if c.TLS {
 		opts.TLSConfig = &tls.Config{ServerName: c.Host}
 	}
+	if c.SentinelMaster != "" {
+		return redisSentinelCheck(ctx, c, opts, dg)
+	}
 	client := redis.NewClient(opts)
 	defer client.Close()
 
@@ -164,6 +185,28 @@ func (redisChecker) Check(ctx context.Context, raw json.RawMessage) (res Result)
 			return r
 		}
 		extra = "; " + msg
+	}
+	if c.ClusterCheck {
+		txt, err := client.ClusterInfo(ctx).Result()
+		if err != nil {
+			dg.fail(ctx, PhaseQuery, err)
+			low := strings.ToLower(err.Error())
+			switch {
+			case strings.Contains(low, "noperm"):
+				return down("CLUSTER INFO okunamadı: ACL kullanıcısına +cluster|info izni verin")
+			case strings.Contains(low, "cluster support disabled"):
+				return down("Sunucu küme kipinde değil (cluster-enabled no)")
+			}
+			return down(fmt.Sprintf("CLUSTER INFO okunamadı: %s", describeErr(ctx, err)))
+		}
+		msg, ok := redisClusterVerdict(parseRedisInfo(txt))
+		if !ok {
+			dg.failClass(PhaseResponse, ClassMismatch)
+			r := down(msg)
+			r.PingMs = ping
+			return r
+		}
+		extra += "; " + msg
 	}
 
 	if c.Key == "" {
@@ -303,4 +346,96 @@ func redisLenVerdict(c RedisConfig, typ string, n int64) (string, bool) {
 		return fmt.Sprintf("%s uzunluğu %d (sınır %d)", c.Key, n, c.MaxLen), false
 	}
 	return fmt.Sprintf("%s uzunluğu %d (sınır %d)", c.Key, n, c.MaxLen), true
+}
+
+// redisClusterVerdict CLUSTER INFO çıktısını değerlendirir (saf).
+func redisClusterVerdict(info map[string]string) (string, bool) {
+	st := info["cluster_state"]
+	if st == "" {
+		return "Küme durumu okunamadı (CLUSTER INFO)", false
+	}
+	fail, _ := strconv.Atoi(info["cluster_slots_fail"])
+	pfail, _ := strconv.Atoi(info["cluster_slots_pfail"])
+	ok, _ := strconv.Atoi(info["cluster_slots_ok"])
+	nodes, _ := strconv.Atoi(info["cluster_known_nodes"])
+	if st != "ok" {
+		return fmt.Sprintf("Küme durumu %s (başarısız slot %d, şüpheli %d)", st, fail, pfail), false
+	}
+	if fail > 0 {
+		return fmt.Sprintf("Kümede %d başarısız slot", fail), false
+	}
+	msg := fmt.Sprintf("küme ok, %d düğüm, %d slot", nodes, ok)
+	if pfail > 0 {
+		msg += fmt.Sprintf(", %d şüpheli slot", pfail)
+	}
+	return msg, true
+}
+
+// redisSentinelCheck adresteki Sentinel'e asıl sunucunun durumunu sorar.
+func redisSentinelCheck(ctx context.Context, c RedisConfig, opts *redis.Options, dg *diagRun) Result {
+	opts.DB = 0
+	sc := redis.NewSentinelClient(opts)
+	defer sc.Close()
+	start := time.Now()
+	if _, err := sc.Ping(ctx).Result(); err != nil {
+		dg.failConn(ctx, err)
+		return down(describeErr(ctx, err))
+	}
+	ping := msSince(start)
+	m, err := sc.Master(ctx, c.SentinelMaster).Result()
+	if err != nil {
+		dg.fail(ctx, PhaseQuery, err)
+		low := strings.ToLower(err.Error())
+		switch {
+		case strings.Contains(low, "no such master"):
+			r := down(fmt.Sprintf("Sentinel bu asıl adı izlemiyor: %s", c.SentinelMaster))
+			r.PingMs = ping
+			return r
+		case strings.Contains(low, "unknown command"):
+			return down("Adres bir Sentinel değil (SENTINEL komutu yok)")
+		}
+		return down(fmt.Sprintf("SENTINEL MASTER okunamadı: %s", describeErr(ctx, err)))
+	}
+	msg, ok := redisSentinelVerdict(c.SentinelMaster, m)
+	if !ok {
+		dg.failClass(PhaseResponse, ClassMismatch)
+		r := down(msg)
+		r.PingMs = ping
+		return r
+	}
+	return Result{Up: true, PingMs: ping, Message: msg}
+}
+
+// redisSentinelVerdict SENTINEL MASTER yanıtını değerlendirir (saf).
+func redisSentinelVerdict(name string, m map[string]string) (string, bool) {
+	flags := map[string]bool{}
+	for _, f := range strings.Split(m["flags"], ",") {
+		flags[strings.TrimSpace(f)] = true
+	}
+	addr := net.JoinHostPort(m["ip"], m["port"])
+	if m["ip"] == "" {
+		addr = "?"
+	}
+	switch {
+	case flags["o_down"]:
+		return fmt.Sprintf("%s asıl sunucusu %s nesnel olarak çalışmıyor (o_down)", name, addr), false
+	case flags["s_down"]:
+		return fmt.Sprintf("%s asıl sunucusu %s bu Sentinel'e göre çalışmıyor (s_down)", name, addr), false
+	case flags["disconnected"]:
+		return fmt.Sprintf("Sentinel %s asıl sunucusuna %s bağlanamıyor", name, addr), false
+	}
+	q, err := strconv.Atoi(m["quorum"])
+	if err != nil {
+		return "Sentinel quorum değeri okunamadı", false
+	}
+	others, _ := strconv.Atoi(m["num-other-sentinels"])
+	if others+1 < q {
+		return fmt.Sprintf("%s için %d Sentinel görünüyor, quorum %d: failover yapılamaz", name, others+1, q), false
+	}
+	reps, _ := strconv.Atoi(m["num-slaves"])
+	msg := fmt.Sprintf("%s asıl sunucusu %s, %d replika, %d Sentinel (quorum %d)", name, addr, reps, others+1, q)
+	if flags["failover_in_progress"] {
+		msg += ", failover sürüyor"
+	}
+	return msg, true
 }

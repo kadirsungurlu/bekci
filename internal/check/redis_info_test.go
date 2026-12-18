@@ -87,3 +87,75 @@ func TestRedisNormalizeMaxLen(t *testing.T) {
 		}
 	}
 }
+
+func TestRedisClusterVerdict(t *testing.T) {
+	cases := []struct {
+		txt string
+		ok  bool
+		msg string
+	}{
+		{"cluster_state:ok\r\ncluster_slots_ok:16384\r\ncluster_slots_pfail:0\r\ncluster_slots_fail:0\r\ncluster_known_nodes:6\r\n", true, "küme ok, 6 düğüm, 16384 slot"},
+		{"cluster_state:ok\r\ncluster_slots_ok:16000\r\ncluster_slots_pfail:384\r\ncluster_slots_fail:0\r\ncluster_known_nodes:6\r\n", true, "küme ok, 6 düğüm, 16000 slot, 384 şüpheli slot"},
+		{"cluster_state:fail\r\ncluster_slots_ok:0\r\ncluster_slots_fail:0\r\ncluster_known_nodes:1\r\n", false, "Küme durumu fail (başarısız slot 0, şüpheli 0)"},
+		{"cluster_state:ok\r\ncluster_slots_fail:12\r\n", false, "Kümede 12 başarısız slot"},
+		{"", false, "Küme durumu okunamadı (CLUSTER INFO)"},
+	}
+	for _, tc := range cases {
+		msg, ok := redisClusterVerdict(parseRedisInfo(tc.txt))
+		if ok != tc.ok || msg != tc.msg {
+			t.Errorf("%q: (%q,%v), beklenen (%q,%v)", tc.txt, msg, ok, tc.msg, tc.ok)
+		}
+	}
+}
+
+func TestRedisSentinelVerdict(t *testing.T) {
+	base := func(kv ...string) map[string]string {
+		m := map[string]string{"ip": "10.0.0.5", "port": "6379", "flags": "master", "quorum": "2", "num-other-sentinels": "2", "num-slaves": "2"}
+		for i := 0; i+1 < len(kv); i += 2 {
+			m[kv[i]] = kv[i+1]
+		}
+		return m
+	}
+	cases := []struct {
+		name string
+		m    map[string]string
+		ok   bool
+		msg  string
+	}{
+		{"ok", base(), true, "mymaster asıl sunucusu 10.0.0.5:6379, 2 replika, 3 Sentinel (quorum 2)"},
+		{"failover", base("flags", "master,failover_in_progress"), true, "mymaster asıl sunucusu 10.0.0.5:6379, 2 replika, 3 Sentinel (quorum 2), failover sürüyor"},
+		{"sdown", base("flags", "s_down,master"), false, "mymaster asıl sunucusu 10.0.0.5:6379 bu Sentinel'e göre çalışmıyor (s_down)"},
+		{"odown", base("flags", "s_down,o_down,master"), false, "mymaster asıl sunucusu 10.0.0.5:6379 nesnel olarak çalışmıyor (o_down)"},
+		{"disconnected", base("flags", "master,disconnected"), false, "Sentinel mymaster asıl sunucusuna 10.0.0.5:6379 bağlanamıyor"},
+		{"quorum", base("num-other-sentinels", "0"), false, "mymaster için 1 Sentinel görünüyor, quorum 2: failover yapılamaz"},
+		{"no quorum", base("quorum", ""), false, "Sentinel quorum değeri okunamadı"},
+	}
+	for _, tc := range cases {
+		msg, ok := redisSentinelVerdict("mymaster", tc.m)
+		if ok != tc.ok || msg != tc.msg {
+			t.Errorf("%s: (%q,%v), beklenen (%q,%v)", tc.name, msg, ok, tc.msg, tc.ok)
+		}
+	}
+}
+
+func TestRedisNormalizeClusterSentinel(t *testing.T) {
+	c, _ := Get("redis")
+	if _, err := c.Normalize(json.RawMessage(`{"host":"r","cluster_check":true,"db":2}`)); err == nil {
+		t.Fatal("küme + db 2 kabul edildi")
+	}
+	if _, err := c.Normalize(json.RawMessage(`{"host":"r","sentinel_master":"a b"}`)); err == nil {
+		t.Fatal("boşluklu asıl adı kabul edildi")
+	}
+	out, err := c.Normalize(json.RawMessage(`{"host":"r","port":26379,"sentinel_master":" mymaster ","db":3,"key":"k","role":"master","max_memory_pct":50,"cluster_check":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got RedisConfig
+	json.Unmarshal(out, &got)
+	if got.SentinelMaster != "mymaster" || got.DB != 0 || got.Key != "" || got.Role != "" || got.MaxMemoryPct != 0 || got.ClusterCheck {
+		t.Fatalf("sentinel kipi temizlenmedi: %+v", got)
+	}
+	if strings.Contains(string(out), "cluster_check") {
+		t.Fatalf("boş alan yazıldı: %s", out)
+	}
+}
