@@ -1872,6 +1872,8 @@ export interface ServerStats {
   failed_units?: string[];
   /** RAID md dizileri ve ZFS havuzları (Linux; yok: bilinmiyor). */
   /** SMART disk sağlığı (Linux, smartctl 7+; yok: bilinmiyor). */
+  /** LVM thin pool doluluğu (Linux, lvs; yok: bilinmiyor). */
+  lvm_thin?: { name: string; size?: number; data: number; meta: number }[];
   /** UPS durumu (ajan yerel NUT/apcupsd'ye sorar; yok: bilinmiyor). */
   ups?: { name: string; source: string; status?: string; on_battery?: boolean; low_battery?: boolean; charge?: number; runtime_min?: number; load?: number; model?: string }[];
   /** SMART disk sağlığı (Linux, smartctl 7+; yok: bilinmiyor). */
@@ -1938,6 +1940,7 @@ export type ServerMetric =
   | "raid"
   | "smart"
   | "ups"
+  | "lvm_thin"
   | "net_link"
   | "sec_updates_age"
   | "reboot_required"

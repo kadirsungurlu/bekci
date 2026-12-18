@@ -368,6 +368,7 @@
   const upsBad = $derived(upsList.filter((u) => u.on_battery || u.low_battery));
   const smartBad = $derived(smartList.filter((d) => d.state !== 'ok'));
   const raidList = $derived(st?.raid ?? []);
+  const thinList = $derived(st?.lvm_thin ?? []);
   const raidBad = $derived(raidList.filter((a) => a.state === 'degraded' || a.state === 'recovering' || a.state === 'failed'));
   const hasInodes = $derived(disks.some((d) => !!d.inodes));
   const forecastOf = (mount: string) => view?.disk_forecast?.find((f) => f.mount === mount) ?? null;
@@ -833,6 +834,32 @@
     </section>
   {/if}
 
+  {#if thinList.length}
+    <section class="card block" id="thin-card">
+      <h2 class="card-title">{t('servers.detail.thin.title')}</h2>
+      <table class="table responsive">
+        <thead>
+          <tr>
+            <th>{t('servers.detail.thin.name')}</th>
+            <th>{t('servers.detail.thin.size')}</th>
+            <th>{t('servers.detail.thin.data')}</th>
+            <th>{t('servers.detail.thin.meta')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each thinList as p (p.name)}
+            <tr>
+              <td data-label={t('servers.detail.thin.name')} class="mono strong">{p.name}</td>
+              <td data-label={t('servers.detail.thin.size')} class="nowrap">{p.size ? fmtBytes(p.size) : ''}</td>
+              <td data-label={t('servers.detail.thin.data')} class="nowrap" class:c-down={p.data >= 90} class:c-pending={p.data >= 80 && p.data < 90}>{fmtPctInt(p.data)}</td>
+              <td data-label={t('servers.detail.thin.meta')} class="nowrap" class:c-down={p.meta >= 90} class:c-pending={p.meta >= 80 && p.meta < 90}>{fmtPctInt(p.meta)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </section>
+  {/if}
+
   {#if containers.length || view.container_count}
     <section class="card block">
       <div class="sec-h">
@@ -880,7 +907,7 @@
       {#if detail}
         <AlertRulesEditor
           serverId={id}
-          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'tcp_estab' || r.metric === 'tcp_timewait' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io' || r.metric === 'disk_busy' || r.metric === 'disk_await')))}
+          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'lvm_thin' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'tcp_estab' || r.metric === 'tcp_timewait' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io' || r.metric === 'disk_busy' || r.metric === 'disk_await')))}
           windows={isWindows}
           canEdit={session.canEdit}
           mounts={(detail.latest?.disks ?? []).map((d) => d.mount)}

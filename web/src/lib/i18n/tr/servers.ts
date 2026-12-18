@@ -137,6 +137,7 @@ export default {
     iowait: { label: 'CPU G/Ç beklemesi', desc: 'İşlemcinin disk/ağ G/Ç tamamlanmasını beklediği süre payı (yalnız Linux)' },
     steal: { label: 'CPU steal', desc: 'Sanal makinede hipervizörün başka konuklara verdiği süre payı; yüksekse sunucu kaynak sıkışıyor (yalnız Linux)' },
     zombies: { label: 'Zombi süreç', desc: 'Durumu Z olan (ana süreci tarafından toplanmamış) süreç sayısı (yalnız Linux)' },
+    lvm_thin: { label: 'LVM thin pool doluluğu', desc: 'En dolu thin pool\'un veri ya da metadata doluluğu; dolunca ince birimlere yazma durur (Proxmox local-lvm gibi, yalnız Linux, lvs)' },
     ups: { label: 'Akü modundaki UPS', desc: 'Şebeke kesildiği için aküden çalışan ya da aküsü zayıf UPS sayısı; ajan yerel NUT (upsd, 3493) ya da apcupsd (3551) sunucusuna sorar' },
     smart: { label: 'SMART sorunlu disk', desc: 'Sağlık testi başarısız ya da bekleyen/düzeltilemeyen sektör, NVMe ortam hatası, aşınma %90 üstü olan disk sayısı; smartctl (smartmontools 7+) ve root gerekir (yalnız Linux)' },
     raid: { label: 'Bozuk RAID/ZFS dizisi', desc: 'Bozulmuş, yeniden kurulan ya da devre dışı md dizisi ve ZFS havuzu sayısı; ada göre süzülebilir (yalnız Linux)' },
@@ -617,6 +618,7 @@ export default {
     smartBad: '{n} diskte SMART sorunu',
     smartBadTitle: 'SMART sorunlu diskler: {list}',
     smart: { title: 'Disk sağlığı (SMART)', name: 'Disk', model: 'Model', state: 'Durum', temp: 'Sıcaklık', detail: 'Ayrıntı', states: { ok: 'Sağlıklı', warning: 'Uyarı', failed: 'Başarısız' } },
+    thin: { title: 'LVM thin pool', name: 'Havuz', size: 'Boyut', data: 'Veri', meta: 'Metadata' },
     raidBad: '{n} RAID dizisi bozuk',
     raidBadTitle: 'Bozuk diziler: {list}',
     raid: {

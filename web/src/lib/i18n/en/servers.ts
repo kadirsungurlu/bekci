@@ -138,6 +138,7 @@ export default {
     iowait: { label: 'CPU I/O wait', desc: 'Share of time the CPU waits for disk/network I/O to complete (Linux only)' },
     steal: { label: 'CPU steal', desc: 'Share of time the hypervisor gave to other guests; high values mean the host is oversubscribed (Linux only)' },
     zombies: { label: 'Zombie processes', desc: 'Number of processes in state Z (not reaped by their parent) (Linux only)' },
+    lvm_thin: { label: 'LVM thin pool usage', desc: 'Data or metadata usage of the fullest thin pool; when full, writes to thin volumes stop (e.g. Proxmox local-lvm, Linux only, lvs)' },
     ups: { label: 'UPS on battery', desc: 'Number of UPS units running on battery because mains power failed, or with a low battery; the agent asks the local NUT (upsd, 3493) or apcupsd (3551) server' },
     smart: { label: 'Disks with SMART problems', desc: 'Number of disks with a failed health check, pending/uncorrectable sectors, NVMe media errors or wear above 90%; needs smartctl (smartmontools 7+) and root (Linux only)' },
     raid: { label: 'Degraded RAID/ZFS arrays', desc: 'Number of degraded, rebuilding or inactive md arrays and ZFS pools; can be filtered by name (Linux only)' },
@@ -618,6 +619,7 @@ export default {
     smartBad: '{n} disks with SMART problems',
     smartBadTitle: 'Disks with SMART problems: {list}',
     smart: { title: 'Disk health (SMART)', name: 'Disk', model: 'Model', state: 'State', temp: 'Temperature', detail: 'Details', states: { ok: 'Healthy', warning: 'Warning', failed: 'Failed' } },
+    thin: { title: 'LVM thin pools', name: 'Pool', size: 'Size', data: 'Data', meta: 'Metadata' },
     raidBad: '{n} RAID arrays degraded',
     raidBadTitle: 'Degraded arrays: {list}',
     raid: {
