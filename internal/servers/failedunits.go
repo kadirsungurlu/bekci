@@ -17,7 +17,8 @@ const (
 )
 
 // UnitFilterValid kural süzgecinde kullanılabilen karakterler: systemd birim
-// adı karakterleri ile * ? kalıp işaretleri.
+// adı karakterleri, Windows hizmet adlarındaki $ (MSSQL$SQLEXPRESS) ile * ?
+// kalıp işaretleri.
 func UnitFilterValid(f string) bool {
 	if f == "" || len([]rune(f)) > metrics.MaxText {
 		return false
@@ -25,7 +26,7 @@ func UnitFilterValid(f string) bool {
 	for _, r := range f {
 		switch {
 		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9':
-		case strings.ContainsRune("@._:-\\*?", r):
+		case strings.ContainsRune("@._:-\\*?$", r):
 		default:
 			return false
 		}

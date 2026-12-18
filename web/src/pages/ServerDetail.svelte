@@ -809,7 +809,7 @@
       {#if detail}
         <AlertRulesEditor
           serverId={id}
-          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io' || r.metric === 'disk_busy' || r.metric === 'disk_await')))}
+          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'raid' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io' || r.metric === 'disk_busy' || r.metric === 'disk_await')))}
           windows={isWindows}
           canEdit={session.canEdit}
           mounts={(detail.latest?.disks ?? []).map((d) => d.mount)}

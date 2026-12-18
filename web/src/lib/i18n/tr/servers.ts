@@ -138,7 +138,7 @@ export default {
     steal: { label: 'CPU steal', desc: 'Sanal makinede hipervizörün başka konuklara verdiği süre payı; yüksekse sunucu kaynak sıkışıyor (yalnız Linux)' },
     zombies: { label: 'Zombi süreç', desc: 'Durumu Z olan (ana süreci tarafından toplanmamış) süreç sayısı (yalnız Linux)' },
     raid: { label: 'Bozuk RAID/ZFS dizisi', desc: 'Bozulmuş, yeniden kurulan ya da devre dışı md dizisi ve ZFS havuzu sayısı; ada göre süzülebilir (yalnız Linux)' },
-    failed_units: { label: 'Başarısız systemd birimi', desc: 'Durumu failed olan systemd birimi sayısı; ad ya da kalıpla süzülebilir (yalnız Linux)' },
+    failed_units: { label: 'Başarısız birim / hizmet', desc: 'Linux: durumu failed olan systemd birimi; Windows: otomatik başlaması gerekip durmuş hizmet (tetiklemeli hizmetler hariç). Ad ya da kalıpla süzülebilir' },
     conntrack: { label: 'conntrack tablosu', desc: 'Bağlantı izleme tablosunun doluluğu (nf_conntrack_max oranı); dolarsa yeni bağlantılar sessizce düşer (yalnız Linux)' },
     fd: { label: 'Açık dosya tanıtıcısı', desc: 'Sistem genelinde açık dosya tanıtıcısı sayısının fs.file-max sınırına oranı; dolunca yeni bağlantı ve dosya açılamaz ("Too many open files") (yalnız Linux)' },
     swap_io: { label: 'Swap giriş/çıkış', desc: 'Saniyede swap alanından okunan ve swap alanına yazılan sayfa sayısı (4 KB); sürekli yüksekse bellek yetmiyor, sistem yavaşlar (yalnız Linux)' },
@@ -592,7 +592,7 @@ export default {
       states: { ok: 'Sağlıklı', degraded: 'Bozuk', recovering: 'Yeniden kuruluyor', resync: 'Eşleniyor', failed: 'Devre dışı' },
     },
     failedUnits: '{n} birim başarısız',
-    failedUnitsTitle: 'Başarısız systemd birimleri: {list}',
+    failedUnitsTitle: 'Başarısız birimler / durmuş otomatik hizmetler: {list}',
     ranges: {
       '1h': '1 sa',
       '24h': '24 sa',

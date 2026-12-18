@@ -337,7 +337,7 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 			}
 		case a.Metric == servers.MetricFailedUnits:
 			if a.Mount != "" && !servers.UnitFilterValid(a.Mount) {
-				return nil, errors.New("Birim süzgeci systemd birim adı ya da * ? içeren kalıp olmalı, ör. nginx.service veya backup-*")
+				return nil, errors.New("Birim süzgeci systemd birim ya da Windows hizmet adı veya * ? içeren kalıp olmalı, ör. nginx.service, backup-* veya MSSQL$SQLEXPRESS")
 			}
 		case a.Metric == servers.MetricRaid:
 			if a.Mount != "" && !servers.RaidFilterValid(a.Mount) {

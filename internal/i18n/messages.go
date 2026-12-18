@@ -217,7 +217,7 @@ var messages = map[string]Msg{
 	"metric.net_drop":                   {"Düşürülen paket", "Dropped packets"},
 	"metric.clock":                      {"Saat eşitlenmemiş", "Clock not synchronized"},
 	"metric.raid":                       {"Bozuk RAID/ZFS dizisi", "Degraded RAID/ZFS arrays"},
-	"metric.failed_units":               {"Başarısız systemd birimi", "Failed systemd units"},
+	"metric.failed_units":               {"Başarısız birim / hizmet", "Failed units / services"},
 	"metric.check":                      {"Denetim", "Check"},
 	"notify.server.check":               {"%s: %s denetimi %s", "%s: check %s is %s"},
 	"notify.server.check_metric":        {"%s: %s eşiği aştı (%s)", "%s: %s crossed its threshold (%s)"},

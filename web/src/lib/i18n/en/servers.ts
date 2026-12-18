@@ -139,7 +139,7 @@ export default {
     steal: { label: 'CPU steal', desc: 'Share of time the hypervisor gave to other guests; high values mean the host is oversubscribed (Linux only)' },
     zombies: { label: 'Zombie processes', desc: 'Number of processes in state Z (not reaped by their parent) (Linux only)' },
     raid: { label: 'Degraded RAID/ZFS arrays', desc: 'Number of degraded, rebuilding or inactive md arrays and ZFS pools; can be filtered by name (Linux only)' },
-    failed_units: { label: 'Failed systemd units', desc: 'Number of systemd units in failed state; can be filtered by name or pattern (Linux only)' },
+    failed_units: { label: 'Failed units / services', desc: 'Linux: systemd units in failed state; Windows: automatic services that are stopped (trigger-start services excluded). Can be filtered by name or pattern' },
     conntrack: { label: 'conntrack table', desc: 'Fill level of the connection tracking table (share of nf_conntrack_max); when full, new connections are silently dropped (Linux only)' },
     fd: { label: 'Open file handles', desc: 'System-wide open file handles as a share of the fs.file-max limit; when full, new connections and files cannot be opened ("Too many open files") (Linux only)' },
     swap_io: { label: 'Swap in/out', desc: 'Pages (4 KB) read from and written to swap per second; if it stays high the server is short on memory and slows down (Linux only)' },
@@ -593,7 +593,7 @@ export default {
       states: { ok: 'Healthy', degraded: 'Degraded', recovering: 'Rebuilding', resync: 'Resyncing', failed: 'Inactive' },
     },
     failedUnits: '{n} failed units',
-    failedUnitsTitle: 'Failed systemd units: {list}',
+    failedUnitsTitle: 'Failed units / stopped automatic services: {list}',
     ranges: {
       '1h': '1h',
       '24h': '24h',

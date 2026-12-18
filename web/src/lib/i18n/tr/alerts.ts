@@ -60,7 +60,7 @@ export default {
     dupContainer: '{name} için zaten bir konteyner kuralı var',
     containerName: 'Konteyner adı harf, rakam, alt çizgi, nokta ve tireden oluşmalı',
     raidName: 'Dizi ya da havuz adı olmalı, ör. md0 veya rpool',
-    unitName: 'Birim adı ya da * ? içeren kalıp olmalı, ör. nginx.service veya backup-*',
+    unitName: 'Birim ya da hizmet adı veya * ? içeren kalıp olmalı, ör. nginx.service, backup-* veya MSSQL$SQLEXPRESS',
     warn: 'Uyarı eşiği kritik eşikten küçük ve en düşük değerden büyük olmalı',
     dup: 'Bu metrik için zaten bir kural var',
     pct: 'Eşik %1-100 arasında olmalı',

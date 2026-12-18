@@ -39,7 +39,7 @@
     active: boolean;
   }
 
-  const LINUX_ONLY: ServerMetric[] = ['iowait', 'steal', 'inode', 'zombies', 'failed_units', 'raid', 'conntrack', 'tcp_retrans', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await'];
+  const LINUX_ONLY: ServerMetric[] = ['iowait', 'steal', 'inode', 'zombies', 'raid', 'conntrack', 'tcp_retrans', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await'];
   let seq = 0;
   const toRows = (list: AlertRule[]): Row[] =>
     sortRules(list).map((r) => ({
@@ -156,7 +156,7 @@
     }
     if (r.metric === 'container' && r.mount && !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(r.mount)) return { field: 'name', msg: t('alerts.err.containerName') };
     if (r.metric === 'raid' && r.mount.trim() && !/^[A-Za-z0-9._:\/-]{1,64}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.raidName') };
-    if (r.metric === 'failed_units' && r.mount.trim() && !/^[A-Za-z0-9@._:\\*?-]{1,128}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.unitName') };
+    if (r.metric === 'failed_units' && r.mount.trim() && !/^[A-Za-z0-9@._:\\*?$-]{1,128}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.unitName') };
     if (thresholdless(r.metric)) return null;
     const v = Number(r.threshold);
     const w = Number(r.warn);
