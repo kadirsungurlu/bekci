@@ -76,12 +76,23 @@ func alertSubject(metric, mount string) string {
 	return metric
 }
 
+// hostEventLevel ajan olaylarının beyaz listesi ve çizelge düzeyi.
+var hostEventLevel = map[string]string{
+	metrics.HostEventOOM:      store.EventError,
+	metrics.HostEventIOError:  store.EventError,
+	metrics.HostEventFSError:  store.EventError,
+	metrics.HostEventMCE:      store.EventError,
+	metrics.HostEventHungTask: store.EventWarning,
+	metrics.HostEventSegfault: store.EventWarning,
+}
+
 // hostEvents ajanın bildirdiği olayları kayda çevirir: tür beyaz listede,
 // olmayan zaman (saat kayması, eski kuyruk) panel saatine çekilir.
 func hostEvents(id int64, list []metrics.HostEvent, now time.Time) []store.TimelineEvent {
 	var out []store.TimelineEvent
 	for _, e := range list {
-		if e.Kind != metrics.HostEventOOM {
+		level, ok := hostEventLevel[e.Kind]
+		if !ok {
 			continue
 		}
 		t := e.Time
@@ -92,7 +103,10 @@ func hostEvents(id int64, list []metrics.HostEvent, now time.Time) []store.Timel
 		if e.PID > 0 {
 			d["pid"] = e.PID
 		}
-		out = append(out, timelineEvent(id, t, EventOOM, e.Subject, store.EventError, d))
+		if e.Text != "" {
+			d["text"] = e.Text
+		}
+		out = append(out, timelineEvent(id, t, e.Kind, e.Subject, level, d))
 	}
 	return out
 }

@@ -260,6 +260,8 @@ The **Events** tab on the server page lists, in time order: reboots, processes k
 
 For OOM the agent watches the `/proc/vmstat` counter and reads the process name from `/dev/kmsg`. If the kernel log cannot be read the event is still stored, without a process name. Service, container and port events come from the inventory round (every 5 minutes).
 
+**Kernel error lines.** From the same `/dev/kmsg` stream the Linux agent also picks up and records on the Events tab: disk I/O errors (`I/O error, dev sda`, `Buffer I/O error`), file system errors (`EXT4-fs error`, XFS corruption or metadata I/O errors, `BTRFS error`), processes hung waiting for I/O (`blocked for more than ... seconds`), hardware errors (Machine Check) and processes crashing with a segfault (`segfault at`). Lines for the same disk or process in one round are counted in a single record whose detail is the first line itself. Lines logged before the agent started are not read. On an unprivileged Docker agent `/dev/kmsg` is not available and these records do not appear.
+
 **Disk forecast:** the panel derives each partition's growth rate from the last 7 days of hourly usage. The Disks table on the server page shows days left and daily growth; the Servers list flags partitions with under 30 days left. A forecast needs at least 12 hours of data, until then it reads "Collecting data". If usage is not growing it reads "Stable".
 
 Two alert rules are on by default for every server; change the thresholds in the server's Settings dialog:

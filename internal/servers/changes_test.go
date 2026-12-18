@@ -87,4 +87,11 @@ func TestHostEvents(t *testing.T) {
 	if len(l) != 2 || l[0].Time != now.Unix()-30 || l[1].Time != now.Unix() {
 		t.Fatalf("%+v", l)
 	}
+	k := hostEvents(1, []metrics.HostEvent{
+		{Time: now.Unix(), Kind: metrics.HostEventIOError, Subject: "sda", Count: 3, Text: "I/O error, dev sda"},
+		{Time: now.Unix(), Kind: metrics.HostEventSegfault, Subject: "nginx"},
+	}, now)
+	if len(k) != 2 || k[0].Kind != "io_error" || k[0].Level != store.EventError || k[1].Level != store.EventWarning {
+		t.Fatalf("%+v", k)
+	}
 }

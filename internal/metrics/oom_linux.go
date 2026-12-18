@@ -36,13 +36,14 @@ func newOOMWatch(proc string) *oomWatch {
 	return w
 }
 
-// readLog son okumadan beri yazılan kayıtlardaki öldürmeler. Halka tampon
-// taşarsa EPIPE gelir, okuma kaldığı yerden sürer.
-func (w *oomWatch) readLog() []oomProc {
+// readLog son okumadan beri yazılan kayıtlardaki öldürmeler ve çekirdek hata
+// satırları. Halka tampon taşarsa EPIPE gelir, okuma kaldığı yerden sürer.
+func (w *oomWatch) readLog() ([]oomProc, []kernelHit) {
 	if w.fd < 0 {
-		return nil
+		return nil, nil
 	}
 	var out []oomProc
+	var kerr []kernelHit
 	buf := make([]byte, 8192)
 	for range 4096 {
 		n, err := unix.Read(w.fd, buf)
@@ -52,15 +53,20 @@ func (w *oomWatch) readLog() []oomProc {
 		if err != nil || n <= 0 {
 			break
 		}
-		if p, ok := parseOOMLine(string(buf[:n])); ok && len(out) < MaxEvents {
-			out = append(out, p)
+		rec := string(buf[:n])
+		if p, ok := parseOOMLine(rec); ok {
+			if len(out) < MaxEvents {
+				out = append(out, p)
+			}
+		} else if h, ok := parseKernelLine(rec); ok && len(kerr) < 4*MaxEvents {
+			kerr = append(kerr, h)
 		}
 	}
-	return out
+	return out, kerr
 }
 
 func (w *oomWatch) poll(now time.Time) []HostEvent {
-	procs := w.readLog()
+	procs, kerr := w.readLog()
 	var delta uint64
 	if b, err := os.ReadFile(w.vmstat); err == nil {
 		if n, ok := parseOOMCount(string(b)); ok {
@@ -70,7 +76,11 @@ func (w *oomWatch) poll(now time.Time) []HostEvent {
 			w.last, w.ready = n, true
 		}
 	}
-	return oomEvents(procs, delta, now)
+	out := append(oomEvents(procs, delta, now), kernelEvents(kerr, now)...)
+	if len(out) > MaxEvents {
+		out = out[:MaxEvents]
+	}
+	return out
 }
 
 func (s *systemSource) hostEvents(now time.Time) []HostEvent {

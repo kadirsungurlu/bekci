@@ -260,6 +260,8 @@ Sunucu sayfasındaki **Olaylar** sekmesi şunları tarih sırasıyla gösterir: 
 
 OOM için ajan `/proc/vmstat` sayacını izler; süreç adını `/dev/kmsg` satırından alır. Çekirdek günlüğü okunamıyorsa olay yine kaydedilir, süreç adı boş kalır. Servis, konteyner ve port olayları envanter turuyla (5 dakikada bir) yakalanır.
 
+**Çekirdek hata satırları.** Linux ajanı aynı `/dev/kmsg` akışında şu satırları da yakalar ve Olaylar sekmesine yazar: disk G/Ç hatası (`I/O error, dev sda`, `Buffer I/O error`), dosya sistemi hatası (`EXT4-fs error`, XFS bozulma ya da metadata G/Ç hatası, `BTRFS error`), G/Ç beklerken takılan süreç (`blocked for more than ... seconds`), donanım hatası (Machine Check) ve bellek hatasıyla çöken süreç (`segfault at`). Aynı turda aynı disk ya da süreç için gelen satırlar tek kayıtta sayılır; kaydın ayrıntısı ilk satırın kendisidir. Ajan başlamadan önceki satırlar okunmaz. Ayrıcalıksız Docker ajanında `/dev/kmsg` kapalıdır, bu kayıtlar gelmez.
+
 **Disk tahmini:** panel her bölümün son 7 günlük saatlik doluluğundan büyüme hızını hesaplar. Sunucu sayfasının Diskler tablosunda kalan gün ve günlük büyüme, Sunucular listesinde 30 günden kısa kalan bölüm için uyarı görünür. Tahmin için en az 12 saatlik veri gerekir; o zamana kadar "Veri toplanıyor" yazar. Doluluk artmıyorsa "Sabit" yazar.
 
 İki uyarı kuralı her sunucuda varsayılan olarak açıktır, eşikleri sunucunun Ayarlar penceresinden değiştirilir:

@@ -37,10 +37,11 @@ const HostEventOOM = "oom"
 // HostEvent ajanın sunucuda gördüğü anlık olay.
 type HostEvent struct {
 	Time    int64  `json:"time"`              // unix saniye (ajan saati)
-	Kind    string `json:"kind"`              // HostEventOOM
+	Kind    string `json:"kind"`              // HostEventOOM ya da KernelEventKinds
 	Subject string `json:"subject,omitempty"` // süreç adı ("" : ad okunamadı, yalnız sayaç arttı)
 	PID     int    `json:"pid,omitempty"`
 	Count   int    `json:"count,omitempty"` // aynı turda aynı konuda kaç kez
+	Text    string `json:"text,omitempty"`  // çekirdek hata satırı: ilk satırın kendisi
 }
 
 // Host sunucunun sabit (nadiren değişen) bilgileri.
@@ -266,7 +267,7 @@ func (s *Sample) Sanitize() {
 	}
 	for i := range s.Events {
 		e := &s.Events[i]
-		e.Kind, e.Subject = clip(e.Kind), clip(e.Subject)
+		e.Kind, e.Subject, e.Text = clip(e.Kind), clip(e.Subject), clip(e.Text)
 		e.PID, e.Count = max(e.PID, 0), max(e.Count, 1)
 	}
 	if h := s.Host; h != nil {

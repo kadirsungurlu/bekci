@@ -185,6 +185,11 @@ export default {
     restarts: 'toplam {n} yeniden başlama',
     morePkgs: 've {n} paket daha',
     kinds: {
+      io_error: '{subject} diskinde G/Ç hatası',
+      fs_error: '{subject} dosya sisteminde hata',
+      mce: 'Donanım hatası (Machine Check)',
+      hung_task: '{subject} süreci G/Ç beklerken takıldı',
+      segfault: '{subject} süreci bellek hatasıyla çöktü',
       reboot: 'Sunucu yeniden başlatıldı',
       oom: 'Bellek yetmedi, {subject} süreci kapatıldı',
       oomUnknown: 'Bellek yetmedi, bir süreç kapatıldı',

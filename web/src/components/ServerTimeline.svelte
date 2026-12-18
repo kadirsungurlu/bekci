@@ -9,7 +9,7 @@
   let { id }: { id: number } = $props();
 
   // Sorunlar süzgeci: yalnızca dikkat isteyen olay türleri.
-  const PROBLEMS = ['oom', 'reboot', 'service_failed', 'unit_failed', 'raid_degraded', 'fs_readonly', 'smart_bad', 'smart_realloc', 'net_link_down', 'service_stopped', 'container_stopped', 'container_restarted', 'container_unhealthy', 'alert', 'sec_updates_new', 'reboot_required', 'account_locked', 'firewall_changed', 'av_changed'];
+  const PROBLEMS = ['oom', 'io_error', 'fs_error', 'mce', 'hung_task', 'segfault', 'reboot', 'service_failed', 'unit_failed', 'raid_degraded', 'fs_readonly', 'smart_bad', 'smart_realloc', 'net_link_down', 'service_stopped', 'container_stopped', 'container_restarted', 'container_unhealthy', 'alert', 'sec_updates_new', 'reboot_required', 'account_locked', 'firewall_changed', 'av_changed'];
   const KNOWN = new Set([
     ...PROBLEMS,
     'service_recovered',
@@ -70,6 +70,7 @@
     if (e.kind === 'firewall_changed') return t(d.active ? 'servers.timeline.kinds.firewall_on' : 'servers.timeline.kinds.firewall_off');
     if (e.kind === 'av_changed') return t(d.ok ? 'servers.timeline.kinds.av_on' : 'servers.timeline.kinds.av_off');
     if (e.kind === 'oom' && !e.subject) return t('servers.timeline.kinds.oomUnknown');
+    if (e.kind === 'mce') return t('servers.timeline.kinds.mce');
     return KNOWN.has(e.kind) ? t(`servers.timeline.kinds.${e.kind}` as TKey, { subject: e.subject }) : e.kind;
   }
 
@@ -87,6 +88,15 @@
         if (d.pid) parts.push(t('servers.timeline.pid', { n: Number(d.pid) }));
         if (n > 1) parts.push(t('servers.timeline.times', { n }));
         return parts.join(' · ');
+      }
+      case 'io_error':
+      case 'fs_error':
+      case 'mce':
+      case 'hung_task':
+      case 'segfault': {
+        const n = Number(d.count ?? 1);
+        const txt = String(d.text ?? '');
+        return (n > 1 ? t('servers.timeline.times', { n }) + (txt ? ' · ' : '') : '') + txt;
       }
       case 'net_link_up':
       case 'net_link_speed':

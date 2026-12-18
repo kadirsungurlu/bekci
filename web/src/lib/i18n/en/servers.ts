@@ -186,6 +186,11 @@ export default {
     restarts: '{n} restarts in total',
     morePkgs: 'and {n} more',
     kinds: {
+      io_error: 'I/O error on disk {subject}',
+      fs_error: 'File system error on {subject}',
+      mce: 'Hardware error (Machine Check)',
+      hung_task: 'Process {subject} hung waiting for I/O',
+      segfault: 'Process {subject} crashed with a segfault',
       reboot: 'Server rebooted',
       oom: 'Out of memory, process {subject} was killed',
       oomUnknown: 'Out of memory, a process was killed',
