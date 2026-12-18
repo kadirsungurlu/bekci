@@ -39,6 +39,7 @@ var monitorSecrets = map[string][]string{
 	"rabbitmq":      {"password"},
 	"elasticsearch": {"password", "api_key"},
 	"haproxy":       {"password"},
+	"proxmox":       {"token_secret"},
 	"s3":            {"secret_key"},
 	"kafka":         {"password"},
 	"snds":          {"key"},
@@ -94,6 +95,7 @@ var monitorSecretBound = map[string][]string{
 	"rabbitmq":      {"username", "vhost", "queue", "ignore_tls"},
 	"elasticsearch": {"username", "ignore_tls"},
 	"haproxy":       {"username", "ignore_tls"},
+	"proxmox":       {"token_id", "ignore_tls"},
 	"s3":            {"endpoint", "region", "bucket", "access_key", "path_style", "ignore_tls"},
 	"kafka":         {"brokers", "username", "sasl", "tls", "ignore_tls"},
 }
