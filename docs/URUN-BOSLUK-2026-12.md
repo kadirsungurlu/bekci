@@ -320,6 +320,28 @@ S3 nesne tazeliği 0 (sigv4 yalnız notify/kanal/sns.go).
 | 152 | WireGuard eş tazeliği: son el sıkışma > N dk (ajan, wg show) | Netdata (wireguard) | yok | P1 |
 | 153 | HAProxy arka uç durumu (stats CSV: DOWN sunucu sayısı) | Netdata (haproxy), Zabbix | yok | P1 |
 
+## 15. tur (2026-12-18, ÜRÜN-1)
+14. turun yapılabilir maddeleri bitti (144-147, 149, 151-153); 148 MySQL bağlantı % ve 150 php-fpm karar olarak P1'de. Envanter yeniden tarandı (gelistirme 6d05a01, grep):
+sunucu kuralları 40+ (servers/alerts.go: ... container_restart, port_listen, wg_peer, temp dahil); izleyici türleri internal/check altında 55 (s3, haproxy, memcached, elasticsearch dahil).
+Kanıtlar: MongoDB izleyici yalnız ping (check/mongodb.go RunCommand ping; hello/replSetGetStatus yok);
+proxmox/ceph/kubernetes/etcd/keepalived/vrrp internal altında 0 (proxmox yalnız metrics/filters.go arayüz adı süzgecinde);
+Redis izleyici yalnız key + expected değer, rol, bellek (check/redis.go; LLEN/XLEN uzunluk eşiği yok);
+mailauth'ta MTA-STS/TLS-RPT 0; Kafka izleyici el yazımı protokol, tüketici grubu gecikmesi yok (check/kafka.go alanları brokers/topic/produce);
+SSH yalnız SFTP içinde giriş ile host_key sabitleme (kimliksiz anahtar değişimi izleyicisi yok); Docker Swarm 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 154 | MongoDB izleyicide replika seti: hello ile birincil var mı / beklenen rol, replSetGetStatus ile sağlıksız üye sayısı ve en büyük gecikme sn | Zabbix MongoDB şablonu, Netdata (mongodb) | yalnız ping | P0 |
+| 155 | Proxmox VE izleyici türü (API belirteci): düğüm çevrimiçi, seçili VM/CT çalışıyor mu, depolama doluluğu % | Zabbix Proxmox şablonu, Netdata (proxmox) | yok | P0 |
+| 156 | Redis izleyicide kuyruk uzunluğu eşiği: anahtar türüne göre LLEN/XLEN/ZCARD/SCARD > N (Sidekiq/Celery/BullMQ kuyrukları) | Netdata (redis), Sidekiq/Celery izleme araçları | yok | P0 |
+| 157 | E-posta alan adı denetiminde MTA-STS (_mta-sts TXT + https://mta-sts.<alan>/.well-known/mta-sts.txt, mode, mx eşleşmesi) ve TLS-RPT (_smtp._tls) | MXToolbox, Hardenize | yok | P0 |
+| 158 | Kafka tüketici grubu gecikmesi (OffsetFetch + ListOffsets, bölüm toplamı > N) (el yazımı protokole iki istek) | Burrow, Netdata, Zabbix | yok | P1 |
+| 159 | Keepalived/VRRP kayan IP: VIP hangi sunucuda (ajan arayüz adresleri), yer değiştirdi çizelge olayı, hiçbir yerde yok -> olay (karar: filo düzeyi kural) | Zabbix keepalived şablonu | yok | P1 |
+| 160 | Ceph küme sağlığı (HEALTH_WARN/ERR, OSD down sayısı; ajan ceph -s -f json ya da mgr REST) | Netdata (ceph), Zabbix | yok | P1 |
+| 161 | Kubernetes düğüm NotReady / pod CrashLoopBackOff (API belirteci) (karar: kapsam, ayrı ajan mı) | Better Stack, Datadog, Netdata | yok | P1 |
+| 162 | SSH host anahtarı değişti izleyicisi (kimliksiz el sıkışma, parmak izi sabitleme, banner) | Zabbix (ssh.run), Nagios check_ssh | yalnız SFTP içinde girişle | P1 |
+| 163 | Docker Swarm servis kopyaları (çalışan < istenen -> olay) | Netdata (docker swarm), Portainer | yok | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -330,3 +352,4 @@ S3 nesne tazeliği 0 (sigv4 yalnız notify/kanal/sns.go).
 - HetrixTools: https://hetrixtools.com/blacklist-monitor , https://hetrixtools.com/feature/server-monitor/
 - 13. tur: Zabbix Linux/PostgreSQL/MySQL/Redis şablonları (read-only fs, replication lag), Netdata collectors (nut, apcupsd, lvm, freeipmi)
 - 14. tur: Zabbix Docker/PostgreSQL/Elasticsearch şablonları (net.tcp.listen), Netdata collectors (docker, wireguard, haproxy, phpfpm, memcached)
+- 15. tur: Zabbix MongoDB/Proxmox/keepalived şablonları, Netdata collectors (mongodb, proxmox, ceph, redis), RFC 8461 MTA-STS, RFC 8460 TLS-RPT, Burrow (Kafka lag)
