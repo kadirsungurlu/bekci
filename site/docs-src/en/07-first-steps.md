@@ -68,7 +68,7 @@ The **Monitor type** picker offers 34 types in four groups:
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
-| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer, etcd, NATS | Connects to the database and runs a simple query |
+| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer, etcd, NATS, ClickHouse | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
@@ -413,6 +413,13 @@ Reads `/healthz` on the server monitoring port: when the answer is not `ok` (Jet
 
 - **Connection usage limit (%)**: down when `connections` in `/varz` reaches this percentage of `max_connections` (0: not checked).
 - **Alert on new slow consumers**: down when the `slow_consumers` counter grows between two checks; a slow consumer means the server is dropping messages it cannot deliver. The first check only records the counter; the counter resets when the server restarts and that drop is not counted as an outage.
+
+#### ClickHouse {#clickhouse}
+
+Reads the `/ping` endpoint on the HTTP interface; if it does not return `Ok.` the monitor is down. This step needs no credentials. The **HTTP address** is only scheme, host and port (e.g. `http://ch.example.com:8123`, usually 8443 with TLS); it is not the native client port 9000. Add a separate monitor for each server in a cluster.
+
+- **Check replicas**: reads `system.replicas` in a single query (user name and password are sent as `X-ClickHouse-User` / `X-ClickHouse-Key` headers; the password is stored as a secret). A read-only replica or one whose ClickHouse Keeper / ZooKeeper session expired makes it down, and the message names the first affected table. A server with no replicated tables also counts as down. The user needs `GRANT SELECT ON system.replicas TO <user>`; without it the message says so.
+- **Replica delay limit (s)**: down when the most lagging replica's `absolute_delay` exceeds this (0: not checked; setting it turns the replica check on).
 
 #### Consul {#consul}
 
