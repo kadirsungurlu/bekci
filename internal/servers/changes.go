@@ -173,8 +173,12 @@ func inventoryChanges(id int64, prev store.ServerInventory, next metrics.Invento
 				add(EventContainerStopped, n.Name, store.EventWarning, map[string]any{"state": n.State})
 			case o.State != "running" && n.State == "running":
 				add(EventContainerStarted, n.Name, store.EventInfo, nil)
-			case n.RestartCount > o.RestartCount:
-				add(EventContainerRestarted, n.Name, store.EventWarning, map[string]any{"count": n.RestartCount})
+			}
+			// Durum geçişinden bağımsız: yeniden başlama döngüsündeki konteyner
+			// iki envanter arasında "restarting" görünebilir. delta,
+			// container_restart kuralının pencere toplamıdır (ÜRÜN-144).
+			if n.RestartCount > o.RestartCount {
+				add(EventContainerRestarted, n.Name, store.EventWarning, map[string]any{"count": n.RestartCount, "delta": n.RestartCount - o.RestartCount})
 			}
 		}
 		for _, o := range prev.Containers {

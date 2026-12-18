@@ -251,10 +251,10 @@ func TestValidateAlertsMessageListsNet(t *testing.T) {
 		t.Fatalf("net geçerli: %v", err)
 	}
 	_, err := validateAlerts([]alertInput{{Metric: "bogus", Minutes: 1}})
-	if err == nil || !strings.Contains(err.Error(), "temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, ups, lvm_thin, ipmi, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed") {
+	if err == nil || !strings.Contains(err.Error(), "temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, ups, lvm_thin, ipmi, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, container_restart, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed") {
 		t.Fatalf("hata mesajı: %v", err)
 	}
-	if en := i18n.Error(i18n.EN, err.Error()); !strings.Contains(en, "temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, ups, lvm_thin, ipmi, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off or wu_failed") {
+	if en := i18n.Error(i18n.EN, err.Error()); !strings.Contains(en, "temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, ups, lvm_thin, ipmi, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, container_restart, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off or wu_failed") {
 		t.Fatalf("İngilizce hata: %q", en)
 	}
 }
