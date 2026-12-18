@@ -48,3 +48,42 @@ func TestRedisNormalizeRole(t *testing.T) {
 		}
 	}
 }
+
+func TestRedisLenVerdict(t *testing.T) {
+	c := RedisConfig{Key: "q", MaxLen: 100}
+	cases := []struct {
+		typ  string
+		n    int64
+		ok   bool
+		want string
+	}{
+		{"none", 0, true, "Anahtar yok, uzunluk 0: q"},
+		{"list", 100, true, "q uzunluğu 100 (sınır 100)"},
+		{"stream", 101, false, "q uzunluğu 101 (sınır 100)"},
+		{"string", 0, false, "Anahtar türü string, uzunluk ölçülemez (list, stream, zset, set, hash): q"},
+	}
+	for _, tc := range cases {
+		msg, ok := redisLenVerdict(c, tc.typ, tc.n)
+		if ok != tc.ok || msg != tc.want {
+			t.Errorf("%s/%d: %q %v", tc.typ, tc.n, msg, ok)
+		}
+	}
+	for typ, cmd := range map[string]string{"list": "LLEN", "stream": "XLEN", "zset": "ZCARD", "set": "SCARD", "hash": "HLEN", "string": "", "none": ""} {
+		if got := redisLenCmd(typ); got != cmd {
+			t.Errorf("%s: %q", typ, got)
+		}
+	}
+}
+
+func TestRedisNormalizeMaxLen(t *testing.T) {
+	var c redisChecker
+	out, err := c.Normalize(json.RawMessage(`{"host":"r","key":" q ","expected":"x","max_len":5}`))
+	if err != nil || !strings.Contains(string(out), `"max_len":5`) || !strings.Contains(string(out), `"expected":""`) || !strings.Contains(string(out), `"key":"q"`) {
+		t.Fatalf("%s %v", out, err)
+	}
+	for _, bad := range []string{`{"host":"r","max_len":5}`, `{"host":"r","key":"q","max_len":-1}`, `{"host":"r","key":"q","max_len":1000000001}`} {
+		if _, err := c.Normalize(json.RawMessage(bad)); err == nil {
+			t.Errorf("geçmeliydi: %s", bad)
+		}
+	}
+}

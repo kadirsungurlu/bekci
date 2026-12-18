@@ -30,7 +30,14 @@ type RedisConfig struct {
 	// MaxMemoryPct 0 kapalı; used_memory / maxmemory (sınır yoksa
 	// total_system_memory) yüzdesi bunu aşarsa down.
 	MaxMemoryPct int `json:"max_memory_pct,omitempty"`
+	// MaxLen 0 kapalı; doluysa Key bir liste/akış/sıralı küme/küme/hash
+	// olmalı ve öğe sayısı bunu aşarsa down (kuyruk birikmesi, ÜRÜN-156).
+	// Anahtar yoksa uzunluk 0 sayılır.
+	MaxLen int64 `json:"max_len,omitempty"`
 }
+
+// redisMaxLen öğe sayısı sınırının üst ucu.
+const redisMaxLen = 1_000_000_000
 
 type redisChecker struct{}
 
@@ -77,9 +84,15 @@ func (redisChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if c.MaxMemoryPct < 0 || c.MaxMemoryPct > 100 {
 		return nil, invalid("Bellek eşiği 0-100 arasında olmalı")
 	}
+	if c.MaxLen < 0 || c.MaxLen > redisMaxLen {
+		return nil, invalid("Uzunluk sınırı 0-1000000000 arasında olmalı")
+	}
 	c.Username = strings.TrimSpace(c.Username)
 	c.Key = strings.TrimSpace(c.Key)
-	if c.Key == "" {
+	if c.MaxLen > 0 && c.Key == "" {
+		return nil, invalid("Uzunluk sınırı için anahtar gerekli")
+	}
+	if c.Key == "" || c.MaxLen > 0 {
 		c.Expected = ""
 	}
 	return encode(c), nil
@@ -155,6 +168,29 @@ func (redisChecker) Check(ctx context.Context, raw json.RawMessage) (res Result)
 
 	if c.Key == "" {
 		return Result{Up: true, PingMs: ping, Message: "PONG" + extra}
+	}
+	if c.MaxLen > 0 {
+		typ, err := client.Type(ctx, c.Key).Result()
+		if err != nil {
+			dg.fail(ctx, PhaseQuery, err)
+			return down(describeErr(ctx, err))
+		}
+		var n int64
+		if cmd := redisLenCmd(typ); cmd != "" {
+			n, err = client.Do(ctx, cmd, c.Key).Int64()
+			if err != nil {
+				dg.fail(ctx, PhaseQuery, err)
+				return down(describeErr(ctx, err))
+			}
+		}
+		msg, ok := redisLenVerdict(c, typ, n)
+		if !ok {
+			dg.failClass(PhaseResponse, ClassMismatch)
+			r := down(msg)
+			r.PingMs = ping
+			return r
+		}
+		return Result{Up: true, PingMs: ping, Message: msg + extra}
 	}
 
 	val, err := client.Get(ctx, c.Key).Result()
@@ -235,4 +271,36 @@ func redisInfoVerdict(c RedisConfig, info map[string]string) (string, bool) {
 		parts = append(parts, fmt.Sprintf("bellek %%%.0f", pct))
 	}
 	return strings.Join(parts, "; "), true
+}
+
+// redisLenCmd anahtar türüne göre öğe sayısı komutu; none ve desteklenmeyen
+// türde boş.
+func redisLenCmd(typ string) string {
+	switch typ {
+	case "list":
+		return "LLEN"
+	case "stream":
+		return "XLEN"
+	case "zset":
+		return "ZCARD"
+	case "set":
+		return "SCARD"
+	case "hash":
+		return "HLEN"
+	}
+	return ""
+}
+
+// redisLenVerdict öğe sayısı sınırını değerlendirir (saf).
+func redisLenVerdict(c RedisConfig, typ string, n int64) (string, bool) {
+	if typ == "none" {
+		return fmt.Sprintf("Anahtar yok, uzunluk 0: %s", c.Key), true
+	}
+	if redisLenCmd(typ) == "" {
+		return fmt.Sprintf("Anahtar türü %s, uzunluk ölçülemez (list, stream, zset, set, hash): %s", typ, c.Key), false
+	}
+	if n > c.MaxLen {
+		return fmt.Sprintf("%s uzunluğu %d (sınır %d)", c.Key, n, c.MaxLen), false
+	}
+	return fmt.Sprintf("%s uzunluğu %d (sınır %d)", c.Key, n, c.MaxLen), true
 }

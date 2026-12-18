@@ -6,9 +6,12 @@ import (
 	"errors"
 	"net"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/redis/go-redis/v9"
 )
 
 func TestRedisNormalize(t *testing.T) {
@@ -89,5 +92,42 @@ func TestRedisLive(t *testing.T) {
 	r := c.Check(ctx, norm)
 	if !r.Up || r.Message != "PONG" {
 		t.Errorf("canlı Redis kontrolü başarısız: %+v", r)
+	}
+}
+
+// TestRedisLiveMaxLen canlı Redis'te liste uzunluğu sınırı (ÜRÜN-156).
+func TestRedisLiveMaxLen(t *testing.T) {
+	dsn := os.Getenv("UPTIME_IT_REDIS")
+	if dsn == "" {
+		t.Skip("UPTIME_IT_REDIS ayarlı değil, canlı test atlanıyor")
+	}
+	_, pass, host, port := splitUserPassHostPort(t, dsn)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	cl := redis.NewClient(&redis.Options{Addr: net.JoinHostPort(host, port), Password: pass})
+	defer cl.Close()
+	cl.Del(ctx, "bekci_q", "bekci_s")
+	cl.RPush(ctx, "bekci_q", 1, 2, 3)
+	cl.Set(ctx, "bekci_s", "x", 0)
+	defer cl.Del(ctx, "bekci_q", "bekci_s")
+	c, _ := Get("redis")
+	run := func(key string, max int) Result {
+		norm, err := c.Normalize(json.RawMessage(`{"host":"` + host + `","port":` + port + `,"password":"` + pass + `","key":"` + key + `","max_len":` + strconv.Itoa(max) + `}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return c.Check(ctx, norm)
+	}
+	if r := run("bekci_q", 3); !r.Up {
+		t.Errorf("3<=3 açık olmalı: %+v", r)
+	}
+	if r := run("bekci_q", 2); r.Up {
+		t.Errorf("3>2 kapalı olmalı: %+v", r)
+	}
+	if r := run("bekci_yok", 1); !r.Up {
+		t.Errorf("anahtar yok = 0: %+v", r)
+	}
+	if r := run("bekci_s", 1); r.Up {
+		t.Errorf("string ölçülemez: %+v", r)
 	}
 }
