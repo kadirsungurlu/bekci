@@ -39,7 +39,7 @@
     active: boolean;
   }
 
-  const LINUX_ONLY: ServerMetric[] = ['iowait', 'steal', 'inode', 'ro_fs', 'zombies', 'raid', 'smart', 'conntrack', 'tcp_retrans', 'tcp_estab', 'tcp_timewait', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await'];
+  const LINUX_ONLY: ServerMetric[] = ['iowait', 'steal', 'inode', 'ro_fs', 'kernel_err', 'zombies', 'raid', 'smart', 'conntrack', 'tcp_retrans', 'tcp_estab', 'tcp_timewait', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await'];
   let seq = 0;
   const toRows = (list: AlertRule[]): Row[] =>
     sortRules(list).map((r) => ({
@@ -56,6 +56,10 @@
       .slice()
       .sort((a, b) => METRIC_ORDER.indexOf(a.metric) - METRIC_ORDER.indexOf(b.metric) || (a.mount ?? '').localeCompare(b.mount ?? ''));
   // Kural metrik + bölümle tanınır (disk bölüm başına ayrı kural olabilir).
+  // Çekirdek hata kuralı tür süzgeci (sunucu sabit sıraya çevirir; '' = ciddi türler).
+  const KERNEL_FILTERS = ['', 'hung_task,segfault', 'io_error', 'fs_error', 'mce', 'hung_task', 'segfault', 'io_error,fs_error,hung_task,mce,segfault'];
+  const kernelLabel = (f: string) =>
+    f === '' ? t('alerts.kernel.severe') : f === 'hung_task,segfault' ? t('alerts.kernel.soft') : f.split(',').length === 5 ? t('alerts.kernel.all') : f.split(',').map((k) => t(`alerts.kernel.kinds.${k as 'io_error' | 'fs_error' | 'mce' | 'hung_task' | 'segfault'}`)).join(', ');
   const ruleKey = (r: { metric: ServerMetric; mount?: string }) => `${r.metric}\u0000${r.mount ?? ''}`;
   const mountLabel = (m: string) => m || t('alerts.fullest');
 
@@ -194,7 +198,7 @@
     try {
       const body: AlertRuleInput[] = rows.map((r) => ({
         metric: r.metric,
-        mount: r.metric === 'disk' || isCt(r.metric) || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'net_link' || r.metric === 'ro_fs' ? r.mount.trim() : '',
+        mount: r.metric === 'disk' || isCt(r.metric) || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'net_link' || r.metric === 'ro_fs' || r.metric === 'kernel_err' ? r.mount.trim() : '',
         threshold: thresholdless(r.metric) ? 0 : Number(r.threshold),
         warn_threshold: thresholdless(r.metric) ? 0 : Number(r.warn) || 0,
         minutes: minutesUnused(r.metric) ? 1 : Number(r.minutes),
@@ -224,6 +228,7 @@
     if (r.metric === 'reboot') return t('alerts.sentReboot');
     if (r.metric === 'container') return t('alerts.sentContainer', { n: r.minutes, name: r.mount || t('alerts.anyContainer') });
     if (r.metric === 'smart') return t('alerts.sentSmart', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anySmart') });
+    if (r.metric === 'kernel_err') return t('alerts.sentKernel', { n: r.minutes, v: r.threshold, name: kernelLabel(r.mount ?? '') });
     if (r.metric === 'ro_fs') return t('alerts.sentRo', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anyRo') });
     if (r.metric === 'raid') return t('alerts.sentRaid', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anyRaid') });
     if (r.metric === 'net_link') return t('alerts.sentLink', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anyLink') });
@@ -251,7 +256,7 @@
     <ul class="ro">
       {#each sortRules(rules) as r (r.id)}
         <li class:firing={r.firing} class:off={!r.active}>
-          <span class="rm">{metricLabel(r.metric)}{#if r.metric === 'disk'}<span class="mnt" class:path={!!r.mount}>{mountLabel(r.mount ?? '')}</span>{:else if isCt(r.metric)}<span class="mnt path">{r.mount || ctAny(r.metric)}</span>{:else if r.metric === 'failed_units'}<span class="mnt path">{r.mount || t('alerts.anyUnit')}</span>{:else if r.metric === 'raid'}<span class="mnt path">{r.mount || t('alerts.anyRaid')}</span>{:else if r.metric === 'ro_fs'}<span class="mnt path">{r.mount || t('alerts.anyRo')}</span>{:else if r.metric === 'smart'}<span class="mnt path">{r.mount || t('alerts.anySmart')}</span>{:else if r.metric === 'net_link'}<span class="mnt path">{r.mount || t('alerts.anyLink')}</span>{/if}</span>
+          <span class="rm">{metricLabel(r.metric)}{#if r.metric === 'disk'}<span class="mnt" class:path={!!r.mount}>{mountLabel(r.mount ?? '')}</span>{:else if isCt(r.metric)}<span class="mnt path">{r.mount || ctAny(r.metric)}</span>{:else if r.metric === 'failed_units'}<span class="mnt path">{r.mount || t('alerts.anyUnit')}</span>{:else if r.metric === 'raid'}<span class="mnt path">{r.mount || t('alerts.anyRaid')}</span>{:else if r.metric === 'ro_fs'}<span class="mnt path">{r.mount || t('alerts.anyRo')}</span>{:else if r.metric === 'kernel_err'}<span class="mnt">{kernelLabel(r.mount ?? '')}</span>{:else if r.metric === 'smart'}<span class="mnt path">{r.mount || t('alerts.anySmart')}</span>{:else if r.metric === 'net_link'}<span class="mnt path">{r.mount || t('alerts.anyLink')}</span>{/if}</span>
           <span class="rs">{sentence(r)}</span>
           {#if r.firing}
             <span class="badge {r.level === 'warning' ? 'pending' : 'down'}">{t('alerts.firing')}{levelBadge(r) ? ` · ${levelBadge(r)}` : ''}{r.fired_at ? ` · ${fmtRelative(r.fired_at, clock.now)}` : ''}</span>
@@ -306,6 +311,12 @@
             <datalist id="ct-names-{serverId}">
               {#each containerOptions.filter(Boolean) as co (co)}<option value={co}></option>{/each}
             </datalist>
+          {:else if r.metric === 'kernel_err'}
+            <select class="input msel mount" aria-label={t('alerts.aria.kernel', { ctx })} bind:value={r.mount}>
+              {#each KERNEL_FILTERS.includes(r.mount) ? KERNEL_FILTERS : [...KERNEL_FILTERS, r.mount] as kf (kf)}
+                <option value={kf} disabled={kf !== r.mount && used.has(ruleKey({ metric: 'kernel_err', mount: kf }))}>{kernelLabel(kf)}</option>
+              {/each}
+            </select>
           {:else if r.metric === 'ro_fs'}
             <input
               class="input msel mount"

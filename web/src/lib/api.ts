@@ -1929,6 +1929,7 @@ export type ServerMetric =
   | "disk_fast"
   | "inode"
   | "ro_fs"
+  | "kernel_err"
   | "zombies"
   | "failed_units"
   | "raid"
