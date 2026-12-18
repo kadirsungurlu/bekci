@@ -68,7 +68,7 @@ The **Monitor type** picker offers 34 types in four groups:
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
-| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul | Connects to the database and runs a simple query |
+| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
@@ -405,6 +405,15 @@ First reads `/v1/status/leader`: an empty answer means the cluster has no leader
 - **Services**: comma separated service names; when empty all critical checks are counted, node checks (e.g. `serfHealth`) included.
 - **Critical check limit**: the monitor is down when the number of critical checks exceeds this limit (0: a single critical check is enough). The message lists the first five as `service@node`.
 - **ACL token**: sent in the `X-Consul-Token` header when ACLs are enabled; a token with `node:read` and `service:read` is enough. The token is stored as a secret and not shown on the edit screen.
+
+#### PgBouncer {#pgbouncer}
+
+Connects to the PgBouncer admin console (the virtual `pgbouncer` database, usually port 6432) and runs `SHOW POOLS`. The user must be listed in `stats_users` (read only) or `admin_users` in `pgbouncer.ini`; otherwise the message says so.
+
+- **Pools**: comma separated database names; when empty all pools except the admin console are counted. A listed pool that does not exist in PgBouncer makes the monitor down.
+- **Waiting client limit**: the monitor is down when the total of clients waiting for a server connection (`cl_waiting`) exceeds this limit (0: off).
+- **Longest wait limit**: the monitor is down when the longest time a client has waited (`maxwait`) exceeds this many seconds (0: off, default 5 s). The message names the `database/user` pool with the longest wait.
+- The password is stored as a secret; it must be entered again when the user name or SSL mode changes.
 
 #### S3 backup freshness {#s3}
 

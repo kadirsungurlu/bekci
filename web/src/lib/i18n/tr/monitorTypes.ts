@@ -135,6 +135,10 @@ export default {
       desc: 'Alertmanager ve Grafana uyarılarını webhook ile alıp olay açar',
       about: 'Bekci bir şeyi denetlemez: Alertmanager ya da Grafana uyarıyı bu monitörün adresine gönderir. Her uyarı ayrı bir olay açar, resolved gelince kapanır. Seçilen şiddetlerden açık uyarı varsa monitör çalışmıyor görünür. Kaydettikten sonra ayrıntı sayfasında bağlantı bilgileri ve belirteç yer alır.',
     },
+    pgbouncer: {
+      desc: 'PgBouncer havuzlarında bekleyen istemcilere ve bekleme süresine bakar',
+      about: 'Yönetim konsoluna (pgbouncer veritabanı) bağlanıp SHOW POOLS çalıştırır. Havuzlardaki bekleyen istemci (cl_waiting) toplamı ya da en uzun bekleme (maxwait) sınırı aşarsa çalışmıyor sayılır. Kullanıcı pgbouncer.ini dosyasında stats_users ya da admin_users içinde olmalı.',
+    },
     consul: {
       desc: 'Consul kümesinin lideri ve kritik sağlık denetimlerine bakar',
       about: 'Önce /v1/status/leader ucunu okur: lider yoksa (Raft çoğunluğu kaybolmuş) çalışmıyor sayılır. Sonra /v1/health/state/critical ile kritik durumdaki sağlık denetimlerini sayar; sayı sınırı aşarsa çalışmıyor sayılır. Servis adı verilirse yalnız o servislerin denetimleri sayılır. ACL açık kümede okuma yetkili belirteç gerekir.',
@@ -225,6 +229,7 @@ export default {
     zookeeperHost: 'zk1.ornek.com',
     redisHost: 'redis.ornek.com',
     dbUser: 'izleme',
+    pgbUser: 'stats',
     wsUrl: 'wss://ornek.com/ws',
     grpcTarget: 'api.ornek.com:50051',
     mqttBroker: 'tcp://broker.ornek.com:1883',
@@ -467,6 +472,14 @@ export default {
       mapSeverityHelp: 'Değeri yukarıdaki şiddet listesiyle karşılaştırılır. Boşsa critical. Uyarının diğer alanları etiket olur (ör. host), yönlendirme kuralları ve sunucu etiketi bunları kullanabilir.',
       mapUrl: 'Eşleme: bağlantı alanı',
       mapUrlHelp: 'Kaynaktaki uyarıya bağlantı (http/https).',
+    },
+    pgbouncer: {
+      pools: 'Havuzlar',
+      poolsHelp: 'Virgülle ayrılmış veritabanı adları. Boşsa yönetim konsolu dışındaki tüm havuzlar sayılır; listedeki bir havuz yoksa çalışmıyor sayılır.',
+      maxWaiting: 'Bekleyen istemci sınırı',
+      maxWaitingHelp: '0 = kapalı. Havuzlarda bekleyen istemci toplamı bunu aşarsa çalışmıyor sayılır.',
+      maxWait: 'En uzun bekleme sınırı (sn)',
+      maxWaitHelp: '0 = kapalı. Bir istemcinin sunucu bağlantısı için beklediği en uzun süre bunu aşarsa çalışmıyor sayılır.',
     },
     consul: {
       url: 'Consul adresi',

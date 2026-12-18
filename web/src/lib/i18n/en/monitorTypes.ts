@@ -136,6 +136,10 @@ export default {
       desc: 'Receives Alertmanager and Grafana alerts via webhook and opens incidents',
       about: 'Bekci does not check anything itself: Alertmanager or Grafana sends alerts to this monitor\'s URL. Each alert opens its own incident and closes when resolved arrives. The monitor shows as down while an alert with one of the selected severities is open. After saving, the detail page shows the connection details and the token.',
     },
+    pgbouncer: {
+      desc: 'Checks waiting clients and wait time in PgBouncer pools',
+      about: 'Connects to the admin console (pgbouncer database) and runs SHOW POOLS. The monitor is down when the total of waiting clients (cl_waiting) or the longest wait (maxwait) exceeds its limit. The user must be listed in stats_users or admin_users in pgbouncer.ini.',
+    },
     consul: {
       desc: 'Checks the leader and critical health checks of a Consul cluster',
       about: 'First reads /v1/status/leader: with no leader (Raft quorum lost) the monitor is down. Then counts health checks in critical state via /v1/health/state/critical; above the limit the monitor is down. With service names given, only the checks of those services are counted. A read token is needed when ACLs are enabled.',
@@ -222,6 +226,7 @@ export default {
     zookeeperHost: 'zk1.example.com',
     redisHost: 'redis.example.com',
     dbUser: 'monitor',
+    pgbUser: 'stats',
     wsUrl: 'wss://example.com/ws',
     grpcTarget: 'api.example.com:50051',
     mqttBroker: 'tcp://broker.example.com:1883',
@@ -464,6 +469,14 @@ export default {
       mapSeverityHelp: 'Its value is compared with the severity list above. If empty, critical. Other fields of the alert become labels (e.g. host) that routing rules and the server label can use.',
       mapUrl: 'Mapping: link field',
       mapUrlHelp: 'Link to the alert at the source (http/https).',
+    },
+    pgbouncer: {
+      pools: 'Pools',
+      poolsHelp: 'Comma separated database names. When empty all pools except the admin console are counted; a listed pool that does not exist makes the monitor down.',
+      maxWaiting: 'Waiting client limit',
+      maxWaitingHelp: '0 = off. Down when the total of waiting clients in the pools exceeds this.',
+      maxWait: 'Longest wait limit (s)',
+      maxWaitHelp: '0 = off. Down when the longest time a client has waited for a server connection exceeds this.',
     },
     consul: {
       url: 'Consul address',

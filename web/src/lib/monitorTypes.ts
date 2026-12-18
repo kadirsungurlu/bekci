@@ -2832,6 +2832,84 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "pgbouncer",
+    label: "PgBouncer",
+    badge: "PGB",
+    get desc() {
+      return t("monitorTypes.types.pgbouncer.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.pgbouncer.about");
+    },
+    icon: "elephant",
+    category: "database",
+    keywords: "pgbouncer postgresql postgres pool havuz bağlantı havuzu connection pooler show pools cl_waiting maxwait",
+    fields: [
+      host(),
+      port(6432),
+      username({ required: true, placeholder: "monitorTypes.ph.pgbUser" }),
+      password(),
+      {
+        key: "pools",
+        get label() {
+          return t("monitorTypes.f.pgbouncer.pools");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        wide: true,
+        placeholder: "app,web",
+        get help() {
+          return t("monitorTypes.f.pgbouncer.poolsHelp");
+        },
+      },
+      {
+        key: "max_waiting",
+        get label() {
+          return t("monitorTypes.f.pgbouncer.maxWaiting");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.pgbouncer.maxWaitingHelp");
+        },
+      },
+      {
+        key: "max_wait_sec",
+        get label() {
+          return t("monitorTypes.f.pgbouncer.maxWait");
+        },
+        kind: "number",
+        def: 5,
+        min: 0,
+        max: 86400,
+        get help() {
+          return t("monitorTypes.f.pgbouncer.maxWaitHelp");
+        },
+      },
+      {
+        key: "sslmode",
+        get label() {
+          return t("monitorTypes.f.postgres.sslmode");
+        },
+        kind: "select",
+        def: "prefer",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.postgres.sslmodeHelp");
+        },
+        options: [
+          { v: "prefer", l: "prefer" },
+          { v: "disable", l: "disable" },
+          { v: "require", l: "require" },
+          { v: "verify-full", l: "verify-full" },
+        ],
+      },
+    ],
+  },
+  {
     key: "mssql",
     label: "Microsoft SQL Server",
     badge: "MSSQL",

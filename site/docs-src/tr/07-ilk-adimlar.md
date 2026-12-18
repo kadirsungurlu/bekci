@@ -65,7 +65,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
-| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul | Veritabanına bağlanıp basit bir sorgu çalıştırır |
+| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
@@ -402,6 +402,15 @@ Düğümün kimliksiz sağlık ucunu (`/v1/sys/health`) okur; belirteç gerekmez
 - **Servisler**: virgülle ayrılmış servis adları; boşsa tüm kritik denetimler, düğüm denetimleri (ör. `serfHealth`) dahil sayılır.
 - **Kritik denetim sınırı**: kritik denetim sayısı bu sınırı aşarsa çalışmıyor sayılır (0: tek bir kritik denetim yeter). İleti ilk beş servisi `servis@düğüm` biçiminde gösterir.
 - **ACL belirteci**: ACL açık kümede `X-Consul-Token` başlığıyla gönderilir; `node:read` ve `service:read` yetkili bir belirteç yeterlidir. Belirteç gizli alan olarak saklanır, düzenleme ekranında gösterilmez.
+
+#### PgBouncer {#pgbouncer}
+
+PgBouncer'ın yönetim konsoluna (sanal `pgbouncer` veritabanı, genelde 6432 portu) bağlanır ve `SHOW POOLS` çalıştırır. Kullanıcı `pgbouncer.ini` dosyasında `stats_users` (yalnız okuma) ya da `admin_users` içinde olmalıdır; değilse ileti bunu söyler.
+
+- **Havuzlar**: virgülle ayrılmış veritabanı adları; boşsa yönetim konsolu dışındaki tüm havuzlar sayılır. Listedeki bir havuz PgBouncer'da yoksa monitör çalışmıyor sayılır.
+- **Bekleyen istemci sınırı**: havuzlarda sunucu bağlantısı bekleyen istemci (`cl_waiting`) toplamı bu sınırı aşarsa çalışmıyor sayılır (0: kapalı).
+- **En uzun bekleme sınırı**: bir istemcinin beklediği en uzun süre (`maxwait`) bu kadar saniyeyi aşarsa çalışmıyor sayılır (0: kapalı, varsayılan 5 sn). İleti en uzun bekleyen `veritabanı/kullanıcı` havuzunu gösterir.
+- Parola gizli alan olarak saklanır; kullanıcı adı ya da SSL modu değişirse yeniden girilmelidir.
 
 #### S3 yedek tazeliği {#s3}
 
