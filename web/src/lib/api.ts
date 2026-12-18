@@ -1881,6 +1881,8 @@ export interface ServerStats {
   /** LVM thin pool doluluğu (Linux, lvs; yok: bilinmiyor). */
   lvm_thin?: { name: string; size?: number; data: number; meta: number }[];
   /** WireGuard eşleri (Linux, wg show; yok: bilinmiyor). age sn. */
+  /** Docker Swarm servisleri (yalnız yönetici; yok: bilinmiyor). */
+  swarm?: { name: string; mode?: string; desired: number; running: number }[];
   wireguard?: { iface: string; peer: string; allowed?: string; age: number; never?: boolean; keepalive?: number; rx?: number; tx?: number }[];
   /** BMC sensörleri (Linux, ipmitool; yok: bilinmiyor). */
   ipmi?: { name: string; value?: number; unit?: string; status: 'ok' | 'nc' | 'cr' | 'nr' }[];
@@ -1955,6 +1957,7 @@ export type ServerMetric =
   | "lvm_thin"
   | "ipmi"
   | "wg_peer"
+  | "swarm_replicas"
   | "net_link"
   | "sec_updates_age"
   | "reboot_required"

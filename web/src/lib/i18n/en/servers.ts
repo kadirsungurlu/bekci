@@ -139,6 +139,7 @@ export default {
     steal: { label: 'CPU steal', desc: 'Share of time the hypervisor gave to other guests; high values mean the host is oversubscribed (Linux only)' },
     zombies: { label: 'Zombie processes', desc: 'Number of processes in state Z (not reaped by their parent) (Linux only)' },
     lvm_thin: { label: 'LVM thin pool usage', desc: 'Data or metadata usage of the fullest thin pool; when full, writes to thin volumes stop (e.g. Proxmox local-lvm, Linux only, lvs)' },
+    swarm_replicas: { label: 'Swarm service missing replicas', desc: 'Desired minus running tasks of a Docker Swarm service (the one missing the most); only the agent on a Swarm manager reports it, needs the Docker socket' },
     wg_peer: { label: 'WireGuard peer not handshaking', desc: 'Minutes since the latest handshake of the stalest WireGuard peer; a peer that never connected only counts when persistent-keepalive is on or the filter selects it (Linux only, needs wg and root)' },
     ipmi: { label: 'Critical BMC sensors', desc: 'Number of fan, temperature, voltage or power supply sensors read over IPMI that are at a critical threshold (physical servers, Linux only, ipmitool)' },
     ups: { label: 'UPS on battery', desc: 'Number of UPS units running on battery because mains power failed, or with a low battery; the agent asks the local NUT (upsd, 3493) or apcupsd (3551) server' },
