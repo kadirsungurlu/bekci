@@ -375,6 +375,23 @@ Kanıt (internal altında grep, test hariç dosya sayısı): vault 0, consul 0, 
 | 178 | BIMI kaydı denetimi mailauth içinde (default._bimi TXT, l= SVG ve a= VMC adresi erişilebilir) | MXToolbox, EasyDMARC | yok (dkim var, bimi 0) | P1 |
 | 179 | Cassandra izleyici türü (CQL yerel protokol, düğüm durumu) (karar: protokol kütüphanesi) | Zabbix Cassandra şablonu | yok | P1 |
 
+## 18. tur (2026-12-19, ÜRÜN-1)
+17. turun yapılabilir maddeleri bitti (170-175, 178); 176/177/179 karar olarak P1'de. Envanter yeniden tarandı (gelistirme b532a17, grep): izleyici dosyaları internal/check altında 71 (test hariç), bildirim kanalı dosyası notify/kanal altında 58.
+Kanıt (internal altında grep, test hariç dosya sayısı): wsrep 0, galera 0, patroni 0, datfrozenxid 0, cluster_state 0, "api/v1/targets" 0, traefik 0 (yalnız metrics/inventory_collect.go içinde ad), pdns/powerdns 0, restic 0, borg 0, zenduty 0, ilert 0, influx 0. Redis Sentinel yok (auth.go eşleşmesi Go hata sabiti). Docker kapsayıcı sağlığı (docker.go unhealthy) zaten var.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 180 | MySQL/MariaDB izleyicide Galera küme denetimi (wsrep_ready ON, wsrep_local_state_comment Synced, wsrep_cluster_size alt sınırı, wsrep_cluster_status Primary) | Zabbix MySQL/Galera şablonu, Netdata mysql | yok (wsrep 0) | P0 |
+| 181 | Redis izleyicide küme ve Sentinel: CLUSTER INFO cluster_state ok + başarısız slot; Sentinel kipi SENTINEL masters (asıl adı, odd/sdown, quorum) | Zabbix Redis şablonu, Netdata redis | yok (cluster_state 0) | P0 |
+| 182 | PostgreSQL izleyicide işlem kimliği sarması yaşı (en büyük age(datfrozenxid), 2^31 sınırına %; autovacuum çalışmıyor uyarısı) | Zabbix PostgreSQL şablonu (pgsql.db.age), Netdata postgres | yok (datfrozenxid 0) | P0 |
+| 183 | Patroni izleyici türü (REST /cluster: lider var mı, üye durumu running/streaming, en büyük gecikme MB, isteğe bağlı Basic) | Zabbix Patroni şablonu, Netdata | yok (patroni 0) | P0 |
+| 184 | Prometheus hedef sağlığı izleyici türü (/api/v1/targets?state=active: health down hedef sayısı, iş süzgeci) | Grafana, Netdata | yok (prom_metric yalnız tek metrik) | P1 |
+| 185 | Traefik izleyici türü (/ping, /api/overview routers/services errors ve warnings) | Netdata traefik, Zabbix | yok | P1 |
+| 186 | PowerDNS (Authoritative/Recursor) izleyici türü (/api/v1/servers/localhost/statistics, X-API-Key: servfail oranı, gecikme) | Zabbix PowerDNS şablonu, Netdata | yok | P1 |
+| 187 | restic/borg yedek tazeliği sunucu kuralı (son anlık görüntü yaşı) (karar: depo parolasının ajanda tutulması) | Netdata (restic yok, borg eklentisi), HetrixTools yok | yok | P1 |
+| 188 | Zenduty ve ilert bildirim kanalları (gelen olay uçları, çözülme anahtarı) | Grafana (ilert), Better Stack (entegrasyonlar) | yok | P1 |
+| 189 | InfluxDB izleyici türü (/health pass, v2 belirteç, isteğe bağlı Flux sorgusu boş mu) (karar: genel HTTP JSON yeterli mi) | Zabbix InfluxDB şablonu | yok (http_asserts ile kısmen) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -388,3 +405,4 @@ Kanıt (internal altında grep, test hariç dosya sayısı): vault 0, consul 0, 
 - 15. tur: Zabbix MongoDB/Proxmox/keepalived şablonları, Netdata collectors (mongodb, proxmox, ceph, redis), RFC 8461 MTA-STS, RFC 8460 TLS-RPT, Burrow (Kafka lag)
 - 16. tur: Netdata health.d (ram.conf oom_kill), Zabbix Linux/ZooKeeper şablonları, Apprise (Nextcloud Talk), incident.io Alert Events API
 - 17. tur: Zabbix HashiCorp Vault/Consul/PgBouncer/etcd/ClickHouse şablonları, Netdata collectors (nats, fail2ban, crowdsec), Vault sys/health API belgesi, BIMI taslağı (draft-brand-indicators-for-message-identification)
+- 18. tur: Zabbix MySQL (Galera wsrep), Redis, PostgreSQL (pgsql.db.age), Patroni, PowerDNS şablonları, Netdata collectors (traefik, prometheus), Grafana contact points (ilert)
