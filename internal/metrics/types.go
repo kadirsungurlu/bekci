@@ -146,6 +146,10 @@ type Stats struct {
 	// bilinmiyor (eski ajan, Windows, mdstat ve zpool yok); boş dizi: dizi yok.
 	Raid *[]RaidArray `json:"raid,omitempty"`
 
+	// NetLinks fiziksel ve yönetimsel açık arayüzlerin bağlantı durumu ve
+	// hızı (ÜRÜN-130, Linux sysfs). nil: bilinmiyor (eski ajan, Windows).
+	NetLinks *[]NetLink `json:"net_links,omitempty"`
+
 	// Procs en çok CPU/bellek kullanan süreçler (Linux, anlık). Panel
 	// veritabanına yazmaz, yalnız son örnekte gösterir.
 	Procs []Proc `json:"procs,omitempty"`
@@ -291,6 +295,21 @@ func (s *Sample) Sanitize() {
 	if st.Zombies != nil && *st.Zombies < 0 {
 		z := 0
 		st.Zombies = &z
+	}
+	if st.NetLinks != nil {
+		l := *st.NetLinks
+		if len(l) > MaxNetLinks {
+			l = l[:MaxNetLinks]
+		}
+		out := make([]NetLink, 0, len(l))
+		for _, n := range l {
+			n.Name = clip(strings.TrimSpace(n.Name))
+			n.SpeedMbps = min(max(n.SpeedMbps, 0), 1000000)
+			if n.Name != "" {
+				out = append(out, n)
+			}
+		}
+		st.NetLinks = &out
 	}
 	if st.Raid != nil {
 		r := *st.Raid

@@ -43,7 +43,9 @@ func TestRaidRule(t *testing.T) {
 	md := func(state string) metrics.RaidArray {
 		return metrics.RaidArray{Name: "md1", Kind: "md", State: state, Detail: "raid1 [2/1] [U_]"}
 	}
-	zfs := func(state string) metrics.RaidArray { return metrics.RaidArray{Name: "rpool", Kind: "zfs", State: state} }
+	zfs := func(state string) metrics.RaidArray {
+		return metrics.RaidArray{Name: "rpool", Kind: "zfs", State: state}
+	}
 	e.send(cpu(1))
 	if evs := e.notif.take(); len(evs) != 0 {
 		t.Fatalf("eski ajanda bildirim olmamalı: %+v", evs)

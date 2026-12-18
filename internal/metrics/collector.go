@@ -291,6 +291,11 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 			st.FailedUnits = &u
 		}
 	}
+	if ls, ok := c.src.(linkSource); ok {
+		if l, err := ls.links(); err == nil {
+			st.NetLinks = &l
+		}
+	}
 	if r, ok := c.src.(raidSource); ok {
 		if l, err := r.raid(ctx); err == nil {
 			st.Raid = &l

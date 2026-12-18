@@ -80,7 +80,7 @@ func MetricValue(lang, metric string, v float64) string {
 		return Decimal(lang, v, 2)
 	case "temp":
 		return fmt.Sprintf("%.0f °C", v)
-	case "auth_failed", "wu_failed", "zombies", "failed_units", "raid":
+	case "auth_failed", "wu_failed", "zombies", "failed_units", "raid", "net_link", "container_health":
 		return fmt.Sprintf("%.0f", v)
 	case "clock":
 		return fmt.Sprintf("%.0f ms", v)
