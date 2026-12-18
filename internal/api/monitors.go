@@ -42,6 +42,7 @@ var monitorSecrets = map[string][]string{
 	"haproxy":       {"password"},
 	"proxmox":       {"token_secret"},
 	"consul":        {"token"},
+	"etcd":          {"tls_key"},
 	"s3":            {"secret_key"},
 	"kafka":         {"password"},
 	"snds":          {"key"},
@@ -100,6 +101,7 @@ var monitorSecretBound = map[string][]string{
 	"haproxy":       {"username", "ignore_tls"},
 	"proxmox":       {"token_id", "ignore_tls"},
 	"consul":        {"ignore_tls"},
+	"etcd":          {"tls_ca", "tls_cert", "ignore_tls"},
 	"s3":            {"endpoint", "region", "bucket", "access_key", "path_style", "ignore_tls"},
 	"kafka":         {"brokers", "username", "sasl", "tls", "ignore_tls"},
 }

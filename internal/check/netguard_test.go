@@ -30,6 +30,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"haproxy":        {"url": "http://" + ip + ":8404/stats"},
 		"vault":          {"url": "http://" + ip + ":8200"},
 		"consul":         {"url": "http://" + ip + ":8500"},
+		"etcd":           {"url": "http://" + ip + ":2379"},
 		"proxmox":        {"url": "https://" + ip + ":8006", "token_id": "a@pve!b", "token_secret": "x"},
 		"s3":             {"endpoint": "http://" + ip + ":9000", "bucket": "b", "path_style": true, "max_age_h": 1},
 		"mysql":          {"host": ip, "port": 3306, "username": "u"},
