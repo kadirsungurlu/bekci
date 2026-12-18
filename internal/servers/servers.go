@@ -294,6 +294,7 @@ func (s *Service) Ingest(ctx context.Context, p store.Probe, smp metrics.Sample)
 	next := pointOf(t, smp.Stats, host)
 	ev := append(unitChanges(p.ID, last, next, now.Unix()), raidChanges(p.ID, last, next, now.Unix())...)
 	ev = append(ev, smartChanges(p.ID, last, next, now.Unix())...)
+	ev = append(ev, upsChanges(p.ID, last, next, now.Unix())...)
 	ev = append(ev, linkChanges(p.ID, last, next, now.Unix())...)
 	ev = append(ev, roChanges(p.ID, last, next, now.Unix())...)
 	if ev = append(ev, healthChanges(p.ID, last, next, now.Unix())...); len(ev) > 0 {

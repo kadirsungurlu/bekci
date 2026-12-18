@@ -327,7 +327,7 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 	for _, a := range in {
 		a.Metric = strings.TrimSpace(a.Metric)
 		if !servers.ValidMetric(a.Metric) {
-			return nil, errors.New("Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
+			return nil, errors.New("Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, ups, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
 		}
 		a.Mount = strings.TrimSpace(a.Mount)
 		switch {
@@ -346,6 +346,10 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 		case a.Metric == servers.MetricSmart:
 			if a.Mount != "" && !servers.RaidFilterValid(a.Mount) {
 				return nil, errors.New("SMART süzgeci disk adı olmalı, ör. sda veya nvme0")
+			}
+		case a.Metric == servers.MetricUPS:
+			if a.Mount != "" && !servers.RaidFilterValid(a.Mount) {
+				return nil, errors.New("UPS süzgeci UPS adı olmalı, ör. ups veya rack-ups")
 			}
 		case a.Metric == servers.MetricNetLink:
 			if a.Mount != "" && !servers.LinkFilterValid(a.Mount) {
@@ -372,6 +376,8 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 				return nil, fmt.Errorf("%s dizisi için birden fazla RAID kuralı olamaz", a.Mount)
 			case a.Metric == servers.MetricSmart && a.Mount != "":
 				return nil, fmt.Errorf("%s diski için birden fazla SMART kuralı olamaz", a.Mount)
+			case a.Metric == servers.MetricUPS && a.Mount != "":
+				return nil, fmt.Errorf("%s için birden fazla UPS kuralı olamaz", a.Mount)
 			case a.Metric == servers.MetricKernelErr:
 				return nil, errors.New("Aynı tür süzgeci için birden fazla çekirdek hata kuralı olamaz")
 			case a.Metric == servers.MetricRoFS && a.Mount != "":

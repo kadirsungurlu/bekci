@@ -87,7 +87,7 @@ const (
 const clockUnsyncMs = 16000
 
 // Metrics geçerli uyarı metrikleri (arayüzdeki sırayla).
-var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricRoFS, MetricKernelErr, MetricZombies, MetricFailedUnits, MetricRaid, MetricSmart, MetricClock, MetricConntrack, MetricTCPRetrans, MetricTCPEstab, MetricTCPTimeWait, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricContainerHealth, MetricNetLink, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
+var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricRoFS, MetricKernelErr, MetricZombies, MetricFailedUnits, MetricRaid, MetricSmart, MetricUPS, MetricClock, MetricConntrack, MetricTCPRetrans, MetricTCPEstab, MetricTCPTimeWait, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricContainerHealth, MetricNetLink, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
 	MetricRebootRequired, MetricAuthFailed, MetricAVSigAge, MetricAVOff, MetricFirewallOff, MetricWUFailed}
 
 // ValidMetric metriğin geçerli olup olmadığını söyler.
@@ -136,7 +136,7 @@ func ThresholdRange(metric string) (lo, hi float64) {
 		return 1, 100000
 	case MetricFailedUnits:
 		return 1, 1000
-	case MetricRaid, MetricSmart, MetricContainerHealth, MetricNetLink, MetricRoFS:
+	case MetricRaid, MetricSmart, MetricUPS, MetricContainerHealth, MetricNetLink, MetricRoFS:
 		return 1, 100
 	case MetricClock:
 		return 1, clockUnsyncMs
@@ -172,6 +172,7 @@ func DefaultRules() []store.ServerAlert {
 		{Metric: MetricFailedUnits, Threshold: 1, Minutes: 5, Active: true},
 		{Metric: MetricRaid, Threshold: 1, Minutes: 2, Active: true},
 		{Metric: MetricSmart, Threshold: 1, Minutes: 5, Active: true},
+		{Metric: MetricUPS, Threshold: 1, Minutes: 1, Active: true},
 		{Metric: MetricClock, Threshold: 1000, Minutes: 15, Active: true},
 		{Metric: MetricConntrack, Threshold: 80, Minutes: 5, Active: false},
 		{Metric: MetricTCPRetrans, Threshold: 5, Minutes: 10, Active: false},
@@ -238,6 +239,8 @@ type point struct {
 	hasRaid                    bool // ajan RAID/ZFS durumunu gönderiyor
 	smart                      []metrics.SmartDisk
 	hasSmart                   bool // ajan SMART durumunu gönderiyor
+	ups                        []metrics.UPS
+	hasUPS                     bool // ajan UPS durumunu gönderiyor
 	links                      []metrics.NetLink
 	hasLinks                   bool // ajan arayüz bağlantı durumunu gönderiyor
 	roMounts                   []string
@@ -329,6 +332,9 @@ func pointOf(t int64, st *metrics.Stats, host *metrics.Host) point {
 	}
 	if st.Smart != nil {
 		p.smart, p.hasSmart = *st.Smart, true
+	}
+	if st.UPS != nil {
+		p.ups, p.hasUPS = *st.UPS, true
 	}
 	if st.NetLinks != nil {
 		p.links, p.hasLinks = *st.NetLinks, true
@@ -472,6 +478,8 @@ func (p point) value(metric, mount string) (float64, bool) {
 		return float64(len(badRaid(p.raid, mount))), p.hasRaid
 	case MetricSmart:
 		return float64(len(badSmart(p.smart, mount))), p.hasSmart
+	case MetricUPS:
+		return float64(len(badUPS(p.ups, mount))), p.hasUPS
 	case MetricNetLink:
 		return float64(len(downLinks(p.links, mount))), p.hasLinks
 	case MetricRoFS:
@@ -848,6 +856,12 @@ func alertMount(h []point, a *store.ServerAlert) string {
 		}
 		return unitList(badSmart(h[len(h)-1].smart, ""))
 	}
+	if a.Metric == MetricUPS {
+		if a.Mount != "" || len(h) == 0 {
+			return a.Mount
+		}
+		return unitList(badUPS(h[len(h)-1].ups, ""))
+	}
 	if a.Metric == MetricRaid {
 		if a.Mount != "" || len(h) == 0 {
 			return a.Mount
@@ -979,7 +993,7 @@ func diskRule(m string) bool {
 
 // alertMountFiring tetiklenmiş kuralın olaydaki bölümü (disk) ya da kuralın bölümü.
 func alertMountFiring(ctx context.Context, s *Service, a *store.ServerAlert) string {
-	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || a.Metric == MetricSmart || a.Metric == MetricContainerHealth || a.Metric == MetricNetLink || a.Metric == MetricRoFS || SecurityMetric(a.Metric)) && a.Mount == "" {
+	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || a.Metric == MetricSmart || a.Metric == MetricUPS || a.Metric == MetricContainerHealth || a.Metric == MetricNetLink || a.Metric == MetricRoFS || SecurityMetric(a.Metric)) && a.Mount == "" {
 		if m, err := s.store.OpenServerAlertMount(ctx, a.ID); err == nil {
 			return m
 		}
@@ -993,7 +1007,7 @@ func alertMountFiring(ctx context.Context, s *Service, a *store.ServerAlert) str
 // sunucuda olay kapanır ama bildirim gitmez.
 func (s *Service) resolve(ctx context.Context, p store.Probe, host *metrics.Host, a *store.ServerAlert, v float64, now time.Time, detail func(*notify.Event)) {
 	mount := a.Mount
-	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricContainer || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || a.Metric == MetricSmart || a.Metric == MetricContainerHealth || a.Metric == MetricNetLink || a.Metric == MetricRoFS || SecurityMetric(a.Metric)) && mount == "" {
+	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricContainer || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || a.Metric == MetricSmart || a.Metric == MetricUPS || a.Metric == MetricContainerHealth || a.Metric == MetricNetLink || a.Metric == MetricRoFS || SecurityMetric(a.Metric)) && mount == "" {
 		var err error
 		if mount, err = s.store.OpenServerAlertMount(ctx, a.ID); err != nil {
 			s.log.Error("sunucu uyarısının bölümü okunamadı", "sunucu", p.Name, "hata", err)
