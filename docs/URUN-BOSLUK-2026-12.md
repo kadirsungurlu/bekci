@@ -275,6 +275,29 @@ konteyner Health envanterde toplanıyor (metrics/inventory_collect.go:130) ama u
 | 132 | Yerleşik SMART disk sağlığı (smartctl -H, yeniden ayrılmış sektör; HOST_ROOT chroot) | Netdata, Checkmk | yalnız eklenti örneği | P1 |
 | 133 | TLS sertifikası beklenmeden değişti (parmak izi / düzenleyici değişimi) bildirimi | (doğrulanmadı; CT izleme #38 kısmen) | yok | P1 |
 
+## 13. tur (2026-12-18, ÜRÜN-1)
+12. turun tamamı yapıldı (124-133; 130w Windows dahil). 122 Tailscale, 123 OS EOL P1 kaldı. Envanter yeniden tarandı (gelistirme f60a3be, grep):
+sunucu kuralları servers/alerts.go'da 40+ metrik (cpu..container_cpu, smart, net_link, tcp_*, disk_busy/await, güvenlik kuralları);
+izleyici türleri 50+ (alan adı süresi, yavaş yanıt, NTP, oyun sunucusu, ters kip zaten var).
+Kanıtlar: salt okunur yeniden bağlanan dosya sistemi 0 (internal/metrics ve servers içinde remount/readonly eşleşmesi yok; disk kuralı yalnız doluluk);
+çekirdek hata satırları 0 (oom_linux.go /dev/kmsg'yi yalnız OOM için okuyor; "I/O error", "EXT4-fs error", "blocked for more", "segfault" eşleşmesi yok);
+veritabanı replikasyon gecikmesi 0 (check/postgres.go, mysql.go, sql_common.go alanları host/port/db/query/expected/tls; pg_stat_replication, Seconds_Behind yok);
+Redis rol/master_link/maxmemory 0 (check/redis.go); UPS (upsc/apcaccess) 0; LVM thin pool (lvs) 0; ipmitool 0;
+başarılı SSH girişi bildirimi 0 (security yalnız başarısız sayıyor; testdata'da Accepted satırları var); sunucu genel IP değişimi 0 (public_ip yok).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 134 | Dosya sistemi salt okunura düştü (ro yeniden bağlama; /proc/mounts seçenekleri, izlenen bölümlerde) -> çizelge + kural | Zabbix (Linux şablonu "Filesystem has become read-only"), Netdata | yok | P0 |
+| 135 | Çekirdek hata satırları: /dev/kmsg'de G/Ç hatası, dosya sistemi hatası, hung task, MCE, segfault sayısı -> HostEvent + kural kernel_err | Checkmk (logwatch), Netdata (systemd-journal) | yalnız OOM | P0 |
+| 136 | PostgreSQL izleyicide replikasyon: yedekte gecikme sn (pg_last_xact_replay_timestamp), birincilde bağlı yedek sayısı alt sınırı | Zabbix PostgreSQL şablonu, Netdata, Datadog | yok | P0 |
+| 137 | MySQL/MariaDB izleyicide replika: SHOW REPLICA STATUS IO/SQL çalışıyor + Seconds_Behind_Source eşiği | Zabbix MySQL şablonu, Netdata | yok | P0 |
+| 138 | Redis izleyicide rol beklentisi + master_link_status + used_memory/maxmemory % eşiği | Netdata, Zabbix Redis | yok | P1 |
+| 139 | UPS durumu (NUT upsc / apcupsd apcaccess): akü modunda, şarj %, kalan dk -> kural | Netdata (nut, apcupsd), Zabbix | yok | P1 |
+| 140 | LVM thin pool veri/metadata doluluğu (lvs data_percent/metadata_percent, HOST_ROOT chroot) -> kural | Netdata (lvm) | yok | P1 |
+| 141 | Başarılı SSH girişi bildirimi (root ya da yeni IP; karar: gürültü, isteğe bağlı) | HetrixTools (doğrulanmadı), Wazuh | yalnız başarısız giriş sayısı | P1 |
+| 142 | IPMI/BMC sensörleri (ipmitool sdr: fan, PSU, sıcaklık) | Netdata (freeipmi), Checkmk | yok | P1 |
+| 143 | Sunucu genel IP adresi değişti (karar: dış hizmete sorma, gizlilik) | HetrixTools (doğrulanmadı) | yok | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -283,3 +306,4 @@ konteyner Health envanterde toplanıyor (metrics/inventory_collect.go:130) ama u
 - 11. tur: Better Stack recovery period (betterstack.com/docs/uptime), Netdata health.d (net drops, pressure, mdstat, zfs), Grafana contact points (Alertmanager)
 - 12. tur: Netdata health.d (disk util/await, cgroups, net operstate, tcp), Healthchecks.io belge (ping body keyword filter), Zabbix Windows şablonu (service.discovery)
 - HetrixTools: https://hetrixtools.com/blacklist-monitor , https://hetrixtools.com/feature/server-monitor/
+- 13. tur: Zabbix Linux/PostgreSQL/MySQL/Redis şablonları (read-only fs, replication lag), Netdata collectors (nut, apcupsd, lvm, freeipmi)
