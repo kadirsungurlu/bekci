@@ -342,6 +342,22 @@ SSH yalnız SFTP içinde giriş ile host_key sabitleme (kimliksiz anahtar deği�
 | 162 | SSH host anahtarı değişti izleyicisi (kimliksiz el sıkışma, parmak izi sabitleme, banner) | Zabbix (ssh.run), Nagios check_ssh | yalnız SFTP içinde girişle | P1 |
 | 163 | Docker Swarm servis kopyaları (çalışan < istenen -> olay) | Netdata (docker swarm), Portainer | yok | P1 |
 
+## 16. tur (2026-12-18, ÜRÜN-1)
+15. turun yapılabilir maddeleri bitti (154-158, 160, 162, 163); 159 keepalived ve 161 Kubernetes karar olarak P1'de. Envanter yeniden tarandı (gelistirme 4dd46a3 sonrası, grep):
+sunucu kuralları 50 (servers/alerts.go Metrics; ceph, swarm_replicas dahil), izleyici türleri internal/check altında 57 (ssh, proxmox dahil), bildirim kanalı 39 (notify/kanal Register).
+Kanıtlar: OOM kaydı ajan tarafından toplanıyor ve zaman çizelgesine yazılıyor (metrics/oom.go, servers/changes.go EventOOM) ama hiçbir kural saymıyor (servers/alerts.go Metrics içinde oom yok; kernel_err süzgeci oom'u reddeder, kernelerr_test);
+PostgreSQL/MySQL çoğaltma gecikmesi, ping kayıp % zaten var (postgres.go replica_max_lag_sec, mysql.go replica_check, ping.go max_loss_pct);
+ZooKeeper, Nextcloud Talk, incident.io, Squadcast/Rootly, SMS sağlayıcısı (ClickSend/Vonage) internal altında 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 164 | OOM kuralı oom: pencerede bellek yetmediği için öldürülen süreç sayısı, süzgeç süreç adı, konu en çok öldürülen süreç | Netdata (oom_kill alarmı), Zabbix Linux şablonu | kayıt var, kural yok | P0 |
+| 165 | Nextcloud Talk bildirim kanalı (bot, HMAC-SHA256 imzalı istek) | Apprise, Uptime Kuma | yok | P1 |
+| 166 | incident.io bildirim kanalı (Alert Events HTTP API, deduplication_key ile çözülme) | Grafana, Better Stack | yok | P1 |
+| 167 | ZooKeeper izleyici türü (ruok/mntr: zk_server_state, bekleyen istek, takipçi sayısı) | Zabbix ZooKeeper şablonu, Netdata | yok | P1 |
+| 168 | Squadcast / Rootly bildirim kanalları (gelen webhook olay uçları) | Uptime Kuma (Squadcast), Grafana | yok | P1 |
+| 169 | SMS sağlayıcısı (ClickSend/Vonage) (karar: hangi sağlayıcı, ücretli) | Uptime Kuma, Better Stack | yalnız Twilio, NetGSM | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -353,3 +369,4 @@ SSH yalnız SFTP içinde giriş ile host_key sabitleme (kimliksiz anahtar deği�
 - 13. tur: Zabbix Linux/PostgreSQL/MySQL/Redis şablonları (read-only fs, replication lag), Netdata collectors (nut, apcupsd, lvm, freeipmi)
 - 14. tur: Zabbix Docker/PostgreSQL/Elasticsearch şablonları (net.tcp.listen), Netdata collectors (docker, wireguard, haproxy, phpfpm, memcached)
 - 15. tur: Zabbix MongoDB/Proxmox/keepalived şablonları, Netdata collectors (mongodb, proxmox, ceph, redis), RFC 8461 MTA-STS, RFC 8460 TLS-RPT, Burrow (Kafka lag)
+- 16. tur: Netdata health.d (ram.conf oom_kill), Zabbix Linux/ZooKeeper şablonları, Apprise (Nextcloud Talk), incident.io Alert Events API

@@ -264,6 +264,8 @@ OOM için ajan `/proc/vmstat` sayacını izler; süreç adını `/dev/kmsg` sat�
 
 **Çekirdek hata kuralı.** Uyarı kurallarında "Çekirdek hata satırı" metriği (`kernel_err`) bu kayıtları sayar: seçilen pencerede (dakika) seçilen türlerdeki satır sayısı eşiğe ulaşınca olay açılır, pencerede eşiğin altına inince kapanır. Tür süzgeci varsayılan olarak ciddi türlerdir (disk G/Ç, dosya sistemi, donanım); takılan süreç ve segfault için ayrı bir kural seçilir. Yeni sunucularda ciddi türler kuralı 10 dakikada 1 satırla açık, takılan süreç + segfault kuralı kapalı gelir; bu sürümden önce eklenmiş sunucularda ciddi türler kuralı kapalı eklenir. Olay konusu en sık görülen disk ya da süreçtir.
 
+**OOM kuralı.** "Bellek yetmedi (OOM)" metriği (`oom`) zaman çizelgesindeki OOM kayıtlarını sayar: seçilen pencerede (dakika) çekirdeğin bellek yetmediği için öldürdüğü süreç sayısı eşiğe ulaşınca olay açılır, olayın konusu en çok öldürülen süreçtir; pencerede eşiğin altına inince kapanır. Süzgece süreç adı yazılırsa (ör. `java`, büyük/küçük harf duyarsız) yalnız o süreç sayılır. Yeni sunucularda 10 dk içinde 1 öldürme ile açık gelir; yükseltmede var olan sunuculara kapalı eklenir, Uyarı kuralları ekranından açılır. Yalnız Linux.
+
 **Disk tahmini:** panel her bölümün son 7 günlük saatlik doluluğundan büyüme hızını hesaplar. Sunucu sayfasının Diskler tablosunda kalan gün ve günlük büyüme, Sunucular listesinde 30 günden kısa kalan bölüm için uyarı görünür. Tahmin için en az 12 saatlik veri gerekir; o zamana kadar "Veri toplanıyor" yazar. Doluluk artmıyorsa "Sabit" yazar.
 
 İki uyarı kuralı her sunucuda varsayılan olarak açıktır, eşikleri sunucunun Ayarlar penceresinden değiştirilir:

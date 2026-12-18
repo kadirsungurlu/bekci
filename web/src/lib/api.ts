@@ -1951,6 +1951,7 @@ export type ServerMetric =
   | "inode"
   | "ro_fs"
   | "kernel_err"
+  | "oom"
   | "zombies"
   | "failed_units"
   | "raid"

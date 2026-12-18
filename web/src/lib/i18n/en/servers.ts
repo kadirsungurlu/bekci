@@ -140,6 +140,7 @@ export default {
     zombies: { label: 'Zombie processes', desc: 'Number of processes in state Z (not reaped by their parent) (Linux only)' },
     lvm_thin: { label: 'LVM thin pool usage', desc: 'Data or metadata usage of the fullest thin pool; when full, writes to thin volumes stop (e.g. Proxmox local-lvm, Linux only, lvs)' },
     ceph: { label: 'Ceph cluster health', desc: 'Ceph health status (threshold 1 = HEALTH_WARN, 2 = HEALTH_ERR) or number of OSDs not up; only on Linux servers with /etc/ceph/ceph.conf, via ceph status every 5 min' },
+    oom: { label: 'Out of memory kills (OOM)', desc: 'Number of processes the kernel killed for lack of memory within the window (OOM killer); with a filter only that process, the incident subject is the most killed process. Linux' },
     swarm_replicas: { label: 'Swarm service missing replicas', desc: 'Desired minus running tasks of a Docker Swarm service (the one missing the most); only the agent on a Swarm manager reports it, needs the Docker socket' },
     wg_peer: { label: 'WireGuard peer not handshaking', desc: 'Minutes since the latest handshake of the stalest WireGuard peer; a peer that never connected only counts when persistent-keepalive is on or the filter selects it (Linux only, needs wg and root)' },
     ipmi: { label: 'Critical BMC sensors', desc: 'Number of fan, temperature, voltage or power supply sensors read over IPMI that are at a critical threshold (physical servers, Linux only, ipmitool)' },

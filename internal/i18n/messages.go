@@ -225,6 +225,7 @@ var messages = map[string]Msg{
 	"metric.port_listen":                {"Dinlemeyen port", "Ports not listening"},
 	"metric.container_restart":          {"Konteyner yeniden başlama", "Container restarts"},
 	"metric.kernel_err":                 {"Çekirdek hata satırı", "Kernel error lines"},
+	"metric.oom":                        {"Bellek yetmedi (OOM)", "Out of memory kills (OOM)"},
 	"metric.net_link":                   {"Bağlantısı düşen arayüz", "Network links down"},
 	"metric.net_err":                    {"Ağ arayüzü hatası", "Network interface errors"},
 	"metric.net_drop":                   {"Düşürülen paket", "Dropped packets"},

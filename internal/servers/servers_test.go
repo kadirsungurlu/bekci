@@ -264,8 +264,12 @@ func TestAlerts(t *testing.T) {
 	// İlk örnek varsayılan kuralları ve kanalları ekler.
 	e.send(cpu(10))
 	r := e.rules()
-	// kernel_err iki varsayılan kuralı (ciddi türler + hung_task/segfault) haritada tek anahtar.
-	if len(r) != len(DefaultRules())-1 || r["disk_forecast"].Threshold != 7 || r["disk_fast"].Minutes != 60 || r["offline"].Minutes != 3 || r["cpu"].Threshold != 90 || r["cpu"].Minutes != 10 ||
+	// Aynı metriğin birden çok varsayılan kuralı (kernel_err, ceph) haritada tek anahtar.
+	distinct := map[string]bool{}
+	for _, d := range DefaultRules() {
+		distinct[d.Metric] = true
+	}
+	if len(r) != len(distinct) || r["disk_forecast"].Threshold != 7 || r["disk_fast"].Minutes != 60 || r["offline"].Minutes != 3 || r["cpu"].Threshold != 90 || r["cpu"].Minutes != 10 ||
 		r["mem"].Threshold != 90 || r["disk"].Threshold != 85 || r["disk"].Minutes != 1 || !r["reboot"].Active {
 		t.Fatalf("varsayılan kurallar: %+v", r)
 	}

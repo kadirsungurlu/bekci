@@ -327,7 +327,7 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 	for _, a := range in {
 		a.Metric = strings.TrimSpace(a.Metric)
 		if !servers.ValidMetric(a.Metric) {
-			return nil, errors.New("Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, ups, lvm_thin, ipmi, wg_peer, swarm_replicas, ceph, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, container_restart, port_listen, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
+			return nil, errors.New("Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, oom, zombies, failed_units, raid, smart, ups, lvm_thin, ipmi, wg_peer, swarm_replicas, ceph, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, container_restart, port_listen, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
 		}
 		a.Mount = strings.TrimSpace(a.Mount)
 		switch {
@@ -375,6 +375,10 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 			if a.Mount != "" && !servers.LinkFilterValid(a.Mount) {
 				return nil, errors.New("Arayüz adı en çok 64 karakter; harf, rakam, boşluk, nokta, alt çizgi, tire ve parantezden oluşmalı, ör. eth0 veya Ethernet 2")
 			}
+		case a.Metric == servers.MetricOOM:
+			if !servers.OOMFilterValid(a.Mount) {
+				return nil, errors.New("OOM süzgeci boşluksuz süreç adı olmalı (en çok 64 karakter), ör. java veya mysqld")
+			}
 		case a.Metric == servers.MetricKernelErr:
 			f, ok := servers.NormalizeKernelErrFilter(a.Mount)
 			if !ok {
@@ -416,6 +420,8 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 				return nil, fmt.Errorf("%s için birden fazla UPS kuralı olamaz", a.Mount)
 			case a.Metric == servers.MetricPortListen:
 				return nil, fmt.Errorf("%s portları için birden fazla kural olamaz", a.Mount)
+			case a.Metric == servers.MetricOOM && a.Mount != "":
+				return nil, fmt.Errorf("%s süreci için birden fazla OOM kuralı olamaz", a.Mount)
 			case a.Metric == servers.MetricKernelErr:
 				return nil, errors.New("Aynı tür süzgeci için birden fazla çekirdek hata kuralı olamaz")
 			case a.Metric == servers.MetricRoFS && a.Mount != "":

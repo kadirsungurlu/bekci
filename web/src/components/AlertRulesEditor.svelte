@@ -39,7 +39,7 @@
     active: boolean;
   }
 
-  const LINUX_ONLY: ServerMetric[] = ['iowait', 'steal', 'inode', 'ro_fs', 'kernel_err', 'ceph', 'port_listen', 'zombies', 'raid', 'smart', 'conntrack', 'tcp_retrans', 'tcp_estab', 'tcp_timewait', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await'];
+  const LINUX_ONLY: ServerMetric[] = ['iowait', 'steal', 'inode', 'ro_fs', 'kernel_err', 'oom', 'ceph', 'port_listen', 'zombies', 'raid', 'smart', 'conntrack', 'tcp_retrans', 'tcp_estab', 'tcp_timewait', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await'];
   let seq = 0;
   const toRows = (list: AlertRule[]): Row[] =>
     sortRules(list).map((r) => ({
@@ -166,6 +166,7 @@
       };
     }
     if (isCt(r.metric) && r.mount && !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(r.mount)) return { field: 'name', msg: t('alerts.err.containerName') };
+    if (r.metric === 'oom' && r.mount.trim() && !/^\S{1,64}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.oomName') };
     if (r.metric === 'wg_peer' && r.mount.trim() && !/^[A-Za-z0-9._:\/+=-]{1,64}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.wgName') };
     if (r.metric === 'swarm_replicas' && r.mount.trim() && !/^[A-Za-z0-9._-]{1,63}\*?$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.swarmName') };
     if (r.metric === 'ipmi' && r.mount.trim() && !/^[A-Za-z0-9 ._:\/+#-]{1,64}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.ipmiName') };
@@ -207,7 +208,7 @@
     try {
       const body: AlertRuleInput[] = rows.map((r) => ({
         metric: r.metric,
-        mount: r.metric === 'disk' || isCt(r.metric) || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'ups' || r.metric === 'wg_peer' || r.metric === 'swarm_replicas' || r.metric === 'ceph' || r.metric === 'lvm_thin' || r.metric === 'ipmi' || r.metric === 'net_link' || r.metric === 'ro_fs' || r.metric === 'kernel_err' || r.metric === 'port_listen' ? r.mount.trim() : '',
+        mount: r.metric === 'disk' || isCt(r.metric) || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'ups' || r.metric === 'wg_peer' || r.metric === 'oom' || r.metric === 'swarm_replicas' || r.metric === 'ceph' || r.metric === 'lvm_thin' || r.metric === 'ipmi' || r.metric === 'net_link' || r.metric === 'ro_fs' || r.metric === 'kernel_err' || r.metric === 'port_listen' ? r.mount.trim() : '',
         threshold: thresholdless(r.metric) ? 0 : Number(r.threshold),
         warn_threshold: thresholdless(r.metric) ? 0 : Number(r.warn) || 0,
         minutes: minutesUnused(r.metric) ? 1 : Number(r.minutes),
@@ -236,6 +237,7 @@
     if (r.metric === 'offline') return t('alerts.sentOffline', { n: r.minutes });
     if (r.metric === 'reboot') return t('alerts.sentReboot');
     if (r.metric === 'container') return t('alerts.sentContainer', { n: r.minutes, name: r.mount || t('alerts.anyContainer') });
+    if (r.metric === 'oom') return t('alerts.sentOom', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anyOom') });
     if (r.metric === 'wg_peer') return t('alerts.sentWg', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anyWg') });
     if (r.metric === 'ceph') return r.mount === 'osd_down' ? t('alerts.sentCephOsd', { n: r.minutes, v: r.threshold }) : t('alerts.sentCeph', { n: r.minutes, lvl: Number(r.threshold) >= 2 ? 'HEALTH_ERR' : 'HEALTH_WARN' });
     if (r.metric === 'swarm_replicas') return t('alerts.sentSwarm', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anySwarm') });
@@ -280,7 +282,7 @@
     <ul class="ro">
       {#each sortRules(rules) as r (r.id)}
         <li class:firing={r.firing} class:off={!r.active}>
-          <span class="rm">{metricLabel(r.metric)}{#if r.metric === 'disk'}<span class="mnt" class:path={!!r.mount}>{mountLabel(r.mount ?? '')}</span>{:else if isCt(r.metric)}<span class="mnt path">{r.mount || ctAny(r.metric)}</span>{:else if r.metric === 'failed_units'}<span class="mnt path">{r.mount || t('alerts.anyUnit')}</span>{:else if r.metric === 'raid'}<span class="mnt path">{r.mount || t('alerts.anyRaid')}</span>{:else if r.metric === 'ro_fs'}<span class="mnt path">{r.mount || t('alerts.anyRo')}</span>{:else if r.metric === 'port_listen'}<span class="mnt path">{r.mount}</span>{:else if r.metric === 'kernel_err'}<span class="mnt">{kernelLabel(r.mount ?? '')}</span>{:else if r.metric === 'smart'}<span class="mnt path">{r.mount || t('alerts.anySmart')}</span>{:else if r.metric === 'ups'}<span class="mnt path">{r.mount || t('alerts.anyUps')}</span>{:else if r.metric === 'lvm_thin'}<span class="mnt path">{r.mount || t('alerts.anyThin')}</span>{:else if r.metric === 'wg_peer'}<span class="mnt path">{r.mount || t('alerts.anyWg')}</span>{:else if r.metric === 'swarm_replicas'}<span class="mnt path">{r.mount || t('alerts.anySwarm')}</span>{:else if r.metric === 'ceph'}<span class="mnt">{cephLabel(r.mount ?? '')}</span>{:else if r.metric === 'ipmi'}<span class="mnt path">{r.mount || t('alerts.anyIpmi')}</span>{:else if r.metric === 'net_link'}<span class="mnt path">{r.mount || t('alerts.anyLink')}</span>{/if}</span>
+          <span class="rm">{metricLabel(r.metric)}{#if r.metric === 'disk'}<span class="mnt" class:path={!!r.mount}>{mountLabel(r.mount ?? '')}</span>{:else if isCt(r.metric)}<span class="mnt path">{r.mount || ctAny(r.metric)}</span>{:else if r.metric === 'failed_units'}<span class="mnt path">{r.mount || t('alerts.anyUnit')}</span>{:else if r.metric === 'raid'}<span class="mnt path">{r.mount || t('alerts.anyRaid')}</span>{:else if r.metric === 'ro_fs'}<span class="mnt path">{r.mount || t('alerts.anyRo')}</span>{:else if r.metric === 'port_listen'}<span class="mnt path">{r.mount}</span>{:else if r.metric === 'kernel_err'}<span class="mnt">{kernelLabel(r.mount ?? '')}</span>{:else if r.metric === 'smart'}<span class="mnt path">{r.mount || t('alerts.anySmart')}</span>{:else if r.metric === 'ups'}<span class="mnt path">{r.mount || t('alerts.anyUps')}</span>{:else if r.metric === 'lvm_thin'}<span class="mnt path">{r.mount || t('alerts.anyThin')}</span>{:else if r.metric === 'wg_peer'}<span class="mnt path">{r.mount || t('alerts.anyWg')}</span>{:else if r.metric === 'oom'}<span class="mnt path">{r.mount || t('alerts.anyOom')}</span>{:else if r.metric === 'swarm_replicas'}<span class="mnt path">{r.mount || t('alerts.anySwarm')}</span>{:else if r.metric === 'ceph'}<span class="mnt">{cephLabel(r.mount ?? '')}</span>{:else if r.metric === 'ipmi'}<span class="mnt path">{r.mount || t('alerts.anyIpmi')}</span>{:else if r.metric === 'net_link'}<span class="mnt path">{r.mount || t('alerts.anyLink')}</span>{/if}</span>
           <span class="rs">{sentence(r)}</span>
           {#if r.firing}
             <span class="badge {r.level === 'warning' ? 'pending' : 'down'}">{t('alerts.firing')}{levelBadge(r) ? ` · ${levelBadge(r)}` : ''}{r.fired_at ? ` · ${fmtRelative(r.fired_at, clock.now)}` : ''}</span>
@@ -408,6 +410,16 @@
               class:invalid={err?.field === 'name'}
               placeholder={t('alerts.anyWg')}
               aria-label={t('alerts.aria.wg', { ctx })}
+              bind:value={r.mount}
+              autocapitalize="none"
+              spellcheck="false"
+            />
+          {:else if r.metric === 'oom'}
+            <input
+              class="input msel mount"
+              class:invalid={err?.field === 'name'}
+              placeholder={t('alerts.anyOom')}
+              aria-label={t('alerts.aria.oom', { ctx })}
               bind:value={r.mount}
               autocapitalize="none"
               spellcheck="false"

@@ -89,8 +89,13 @@ func TestOOMEventStored(t *testing.T) {
 	if err := e.svc.Ingest(context.Background(), e.getProbe(), smp); err != nil { // ajanın yeniden gönderimi
 		t.Fatal(err)
 	}
-	l, err := e.st.TimelineEvents(context.Background(), store.TimelineFilter{ProbeIDs: []int64{e.probe.ID}, Limit: 5})
+	l, err := e.st.TimelineEvents(context.Background(), store.TimelineFilter{ProbeIDs: []int64{e.probe.ID}, Kinds: []string{EventOOM}, Limit: 5})
 	if err != nil || len(l) != 1 || l[0].Kind != EventOOM || l[0].Subject != "java" {
 		t.Fatalf("%+v %v", l, err)
+	}
+	// oom kuralı (ÜRÜN-164, varsayılan 1 / 10 dk) tek olay açar, konu süreç adı.
+	a, err := e.st.TimelineEvents(context.Background(), store.TimelineFilter{ProbeIDs: []int64{e.probe.ID}, Kinds: []string{"alert"}, Limit: 5})
+	if err != nil || len(a) != 1 || a[0].Subject != "oom:java" {
+		t.Fatalf("oom olayı: %+v %v", a, err)
 	}
 }
