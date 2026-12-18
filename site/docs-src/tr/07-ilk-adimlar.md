@@ -206,6 +206,13 @@ PostgreSQL izleyicisinin gelişmiş ayarlarında iki replikasyon denetimi vardı
 - **Replika gecikme sınırı (sn)**: izlenen sunucu replika olmalıdır. Gecikme `now() - pg_last_xact_replay_timestamp()` ile ölçülür; alınan ve oynatılan WAL aynıysa (birincilde yazma yoksa) gecikme 0 sayılır. Sınır aşılırsa, sunucu birincile yükseltilmişse ya da replika henüz hiç işlem oynatmadıysa izleyici çalışmıyor olur. İleti gecikmeyi gösterir (`Sorgu başarılı (1 satır); replika gecikmesi 2 sn`).
 - **En az akıştaki replika**: izlenen sunucu birincil olmalı ve `pg_stat_replication` içinde en az bu kadar `streaming` durumunda replika bulunmalıdır. Bu görünüm durumu yalnız yetkili kullanıcıya gösterir; izleme kullanıcısına `GRANT pg_monitor TO <kullanıcı>;` verin (verilmezse ileti bunu söyler).
 
+#### PostgreSQL bağlantı ve uzun işlem {#pg-baglanti}
+
+Gelişmiş ayarlardaki iki eşik replikasyon denetimiyle birlikte de kullanılabilir (0 = kapalı):
+
+- **Bağlantı yüzdesi sınırı (%)**: `pg_stat_activity` içindeki istemci bağlantılarının `max_connections` değerine oranı bu yüzdeyi aşarsa izleyici çalışmıyor olur. İleti sayıyı gösterir (`bağlantı 42/100 (%42)`).
+- **En uzun açık işlem sınırı (sn)**: izleyicinin kendi bağlantısı dışındaki en eski açık işlem (`idle in transaction` dahil) bu süreyi aşarsa izleyici çalışmıyor olur. Uzun açık işlem VACUUM'u durdurur ve kilit tutar. Başka kullanıcıların işlemlerini görmek için izleme kullanıcısına `GRANT pg_monitor TO <kullanıcı>;` verin; görünmeyen bağlantı varsa ileti bunu söyler.
+
 #### Redis rolü ve bellek {#redis-rol}
 
 Redis izleyicisinin gelişmiş ayarlarındaki **Replikasyon ve bellek** bölümünde:

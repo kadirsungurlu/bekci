@@ -2180,6 +2180,42 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
           return t("monitorTypes.f.postgres.minReplicasHelp");
         },
       },
+      {
+        key: "max_conn_pct",
+        get label() {
+          return t("monitorTypes.f.postgres.maxConnPct");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        pattern: /^\d{1,3}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.postgres.maxConnPctMsg");
+        },
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.postgres.maxConnPctHelp");
+        },
+      },
+      {
+        key: "max_xact_sec",
+        get label() {
+          return t("monitorTypes.f.postgres.maxXact");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 86400,
+        pattern: /^\d{1,5}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.postgres.replicaLagMsg");
+        },
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.postgres.maxXactHelp");
+        },
+      },
     ],
   },
   {

@@ -466,6 +466,11 @@ export default {
       minReplicas: 'Minimum streaming replicas',
       minReplicasMsg: 'Whole number between 0 and 100',
       minReplicasHelp: '0 = off. When set, the server must be a primary with at least this many streaming replicas (the user needs pg_monitor)',
+      maxConnPct: 'Connection percentage limit (%)',
+      maxConnPctMsg: 'Whole number between 0 and 100',
+      maxConnPctHelp: '0 = off. Down when client connections exceed this percentage of max_connections',
+      maxXact: 'Longest open transaction limit (s)',
+      maxXactHelp: '0 = off. Down when an open transaction on another connection (idle in transaction included) exceeds this many seconds; seeing other users\' transactions needs pg_monitor',
     },
     mssql: {
       encrypt: 'Encrypt connection',

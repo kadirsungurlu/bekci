@@ -209,6 +209,13 @@ The PostgreSQL monitor has two replication checks under advanced settings (they 
 - **Replica lag limit (s)**: the monitored server must be a replica. Lag is measured as `now() - pg_last_xact_replay_timestamp()`; when received and replayed WAL are equal (no writes on the primary) lag counts as 0. The monitor goes down when the limit is exceeded, when the server was promoted to primary, or when the replica has not replayed any transaction yet. The message shows the lag (`Query successful (1 row); replica lag 2 s`).
 - **Minimum streaming replicas**: the monitored server must be a primary with at least this many replicas in `streaming` state in `pg_stat_replication`. That view only shows the state to privileged users; run `GRANT pg_monitor TO <user>;` for the monitoring user (the message tells you if it is missing).
 
+#### PostgreSQL connections and long transactions {#pg-connections}
+
+Two thresholds under advanced settings, usable together with the replication checks (0 = off):
+
+- **Connection percentage limit (%)**: the monitor goes down when client connections in `pg_stat_activity` exceed this percentage of `max_connections`. The message shows the count (`connections 42/100 (42%)`).
+- **Longest open transaction limit (s)**: the monitor goes down when the oldest open transaction on any other connection (`idle in transaction` included) is older than this. Long open transactions block VACUUM and hold locks. To see other users' transactions, run `GRANT pg_monitor TO <user>;` for the monitoring user; the message tells you when connections are hidden.
+
 #### Redis role and memory {#redis-role}
 
 Under **Replication and memory** in the advanced settings of the Redis monitor:

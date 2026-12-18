@@ -469,6 +469,11 @@ export default {
       minReplicas: 'En az akıştaki replika',
       minReplicasMsg: '0-100 arası tam sayı',
       minReplicasHelp: '0 = kapalı. Doluysa sunucu birincil olmalı ve en az bu kadar replika akışta bağlı olmalı (kullanıcıya pg_monitor yetkisi gerekir)',
+      maxConnPct: 'Bağlantı yüzdesi sınırı (%)',
+      maxConnPctMsg: '0-100 arası tam sayı',
+      maxConnPctHelp: '0 = kapalı. İstemci bağlantılarının max_connections değerine oranı bu yüzdeyi aşarsa çalışmıyor sayılır',
+      maxXact: 'En uzun açık işlem sınırı (sn)',
+      maxXactHelp: '0 = kapalı. Başka bir bağlantıdaki açık işlem (idle in transaction dahil) bu kadar saniyeyi aşarsa çalışmıyor sayılır; diğer kullanıcıların işlemlerini görmek için pg_monitor yetkisi gerekir',
     },
     mssql: {
       encrypt: 'Bağlantıyı şifrele',
