@@ -177,6 +177,10 @@ type Stats struct {
 	// düğüm Swarm yöneticisi değil, eski ajan); boş: servis yok.
 	Swarm *[]SwarmService `json:"swarm,omitempty"`
 
+	// Ceph küme sağlığı (ÜRÜN-160). nil: bilinmiyor (ceph.conf yok, ceph
+	// yok, monitörlere ulaşılamadı, eski ajan).
+	Ceph *Ceph `json:"ceph,omitempty"`
+
 	IPMI *[]IPMISensor `json:"ipmi,omitempty"`
 
 	// RoMounts yazılabilir olması beklenirken salt okunura düşmüş bölümler
@@ -435,6 +439,27 @@ func (s *Sample) Sanitize() {
 			}
 		}
 		st.WireGuard = &out
+	}
+	if st.Ceph != nil {
+		v := *st.Ceph
+		v.Health, v.Summary = clip(strings.TrimSpace(v.Health)), clip(strings.TrimSpace(v.Summary))
+		v.OSDs, v.OSDUp, v.OSDIn = max(0, v.OSDs), max(0, v.OSDUp), max(0, v.OSDIn)
+		v.OSDUp, v.OSDIn = min(v.OSDUp, v.OSDs), min(v.OSDIn, v.OSDs)
+		if len(v.Checks) > MaxCephChecks {
+			v.Checks = v.Checks[:MaxCephChecks]
+		}
+		checks := make([]string, 0, len(v.Checks))
+		for _, k := range v.Checks {
+			if k = clip(strings.TrimSpace(k)); k != "" {
+				checks = append(checks, k)
+			}
+		}
+		v.Checks = checks
+		if v.Health == "" {
+			st.Ceph = nil
+		} else {
+			st.Ceph = &v
+		}
 	}
 	if st.Swarm != nil {
 		r := *st.Swarm

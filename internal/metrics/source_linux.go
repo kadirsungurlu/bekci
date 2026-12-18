@@ -61,6 +61,7 @@ type systemSource struct {
 	smartC smartCache // son SMART okuması (ÜRÜN-132)
 	lvmC   lvmCache   // son lvs okuması (ÜRÜN-140)
 	ipmiC  ipmiCache  // son ipmitool okuması (ÜRÜN-142)
+	cephC  cephCache  // son ceph status okuması (ÜRÜN-160)
 	wgC    wgState    // WireGuard ilk görülme (ÜRÜN-152)
 }
 

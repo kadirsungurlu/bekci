@@ -327,7 +327,7 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 	for _, a := range in {
 		a.Metric = strings.TrimSpace(a.Metric)
 		if !servers.ValidMetric(a.Metric) {
-			return nil, errors.New("Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, ups, lvm_thin, ipmi, wg_peer, swarm_replicas, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, container_restart, port_listen, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
+			return nil, errors.New("Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, ups, lvm_thin, ipmi, wg_peer, swarm_replicas, ceph, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, container_restart, port_listen, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
 		}
 		a.Mount = strings.TrimSpace(a.Mount)
 		switch {
@@ -350,6 +350,10 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 		case a.Metric == servers.MetricIPMI:
 			if a.Mount != "" && !servers.IPMIFilterValid(a.Mount) {
 				return nil, errors.New("IPMI süzgeci sensör adı ya da parçası olmalı, ör. FAN1 veya PS")
+			}
+		case a.Metric == servers.MetricCeph:
+			if !servers.CephFilterValid(a.Mount) {
+				return nil, errors.New("Ceph kuralı süzgeci boş (sağlık) ya da osd_down olmalı")
 			}
 		case a.Metric == servers.MetricSwarm:
 			if a.Mount != "" && !servers.SwarmFilterValid(a.Mount) {
@@ -400,6 +404,8 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 				return nil, fmt.Errorf("%s diski için birden fazla SMART kuralı olamaz", a.Mount)
 			case a.Metric == servers.MetricIPMI && a.Mount != "":
 				return nil, fmt.Errorf("%s sensörü için birden fazla IPMI kuralı olamaz", a.Mount)
+			case a.Metric == servers.MetricCeph:
+				return nil, errors.New("Aynı Ceph kuralı birden fazla olamaz")
 			case a.Metric == servers.MetricSwarm && a.Mount != "":
 				return nil, fmt.Errorf("%s için birden fazla Swarm kuralı olamaz", a.Mount)
 			case a.Metric == servers.MetricWGPeer && a.Mount != "":

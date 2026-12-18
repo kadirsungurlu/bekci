@@ -89,6 +89,11 @@ type lvmSource interface {
 	lvmThin(ctx context.Context) ([]LVMThin, error)
 }
 
+// cephSource Ceph küme sağlığını okuyabilen kaynak (Linux, ÜRÜN-160).
+type cephSource interface {
+	ceph(ctx context.Context) (Ceph, error)
+}
+
 // wgSource WireGuard eş tazeliğini okuyabilen kaynak (Linux, ÜRÜN-152).
 type wgSource interface {
 	wireguard(ctx context.Context) ([]WGPeer, error)
@@ -352,6 +357,11 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	if r, ok := c.src.(lvmSource); ok {
 		if l, err := r.lvmThin(ctx); err == nil {
 			st.LVMThin = &l
+		}
+	}
+	if r, ok := c.src.(cephSource); ok {
+		if v, err := r.ceph(ctx); err == nil {
+			st.Ceph = &v
 		}
 	}
 	if r, ok := c.src.(wgSource); ok {
