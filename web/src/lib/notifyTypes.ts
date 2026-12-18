@@ -40,6 +40,9 @@ export const NOTIFY_LABELS: Record<NotificationType, string> = {
   dingtalk: 'DingTalk',
   wecom: 'WeCom',
   zulip: 'Zulip',
+  feishu: 'Feishu / Lark',
+  threema: 'Threema',
+  pagertree: 'PagerTree',
   github: 'GitHub Issues',
   jira: 'Jira',
   homeassistant: 'Home Assistant',
@@ -61,10 +64,10 @@ export type NotifyGroupId = 'messaging' | 'emailSms' | 'mobile' | 'incident' | '
 
 /** Tip seçicideki gruplar (sıra korunur). Etiket: t(`notifyTypes.groups.${id}`). */
 export const NOTIFY_GROUPS: { id: NotifyGroupId; types: NotificationType[] }[] = [
-  { id: 'messaging', types: ['whatsapp', 'telegram', 'discord', 'slack', 'teams', 'googlechat', 'mattermost', 'rocketchat', 'matrix', 'signal', 'line', 'webex', 'zulip', 'dingtalk', 'wecom'] },
+  { id: 'messaging', types: ['whatsapp', 'telegram', 'discord', 'slack', 'teams', 'googlechat', 'mattermost', 'rocketchat', 'matrix', 'signal', 'line', 'webex', 'zulip', 'dingtalk', 'wecom', 'feishu', 'threema'] },
   { id: 'emailSms', types: ['email', 'netgsm', 'twilio'] },
   { id: 'mobile', types: ['ios', 'webpush', 'ntfy', 'gotify', 'pushover', 'pushbullet', 'bark', 'homeassistant'] },
-  { id: 'incident', types: ['pagerduty', 'opsgenie', 'splunkoncall', 'signl4', 'alertmanager', 'github', 'jira'] },
+  { id: 'incident', types: ['pagerduty', 'opsgenie', 'splunkoncall', 'signl4', 'alertmanager', 'pagertree', 'github', 'jira'] },
   { id: 'general', types: ['webhook', 'apprise', 'sns'] },
 ];
 
@@ -95,6 +98,9 @@ export const NOTIFY_STYLE: Record<NotificationType, { color: string; icon: IconN
   dingtalk: { color: 'var(--ch-dingtalk)', icon: 'message-dots' },
   wecom: { color: 'var(--ch-wecom)', icon: 'message-dots' },
   zulip: { color: 'var(--ch-zulip)', icon: 'message-circle' },
+  feishu: { color: 'var(--ch-feishu)', icon: 'message-dots' },
+  threema: { color: 'var(--ch-threema)', icon: 'message-circle' },
+  pagertree: { color: 'var(--ch-pagertree)', icon: 'siren' },
   github: { color: 'var(--ch-github)', icon: 'code' },
   jira: { color: 'var(--ch-jira)', icon: 'list' },
   homeassistant: { color: 'var(--ch-homeassistant)', icon: 'home' },
@@ -1227,6 +1233,180 @@ export const NOTIFY_SCHEMAS: Record<NotificationType, NotifySchema> = {
         kind: 'secret',
         get help() {
           return t('notifyTypes.sns.fields.session_token.help');
+        },
+        wide: true,
+      },
+    ],
+  },
+  feishu: {
+    get help() {
+      return t('notifyTypes.feishu.help');
+    },
+    fields: [
+      {
+        key: 'webhook_url',
+        get label() {
+          return t('notifyTypes.feishu.fields.webhook_url.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.feishu.fields.webhook_url.help');
+        },
+        placeholder: 'https://open.feishu.cn/open-apis/bot/v2/hook/...',
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'secret',
+        get label() {
+          return t('notifyTypes.feishu.fields.secret.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.feishu.fields.secret.help');
+        },
+        wide: true,
+      },
+    ],
+  },
+  threema: {
+    get help() {
+      return t('notifyTypes.threema.help');
+    },
+    fields: [
+      {
+        key: 'gateway_id',
+        get label() {
+          return t('notifyTypes.threema.fields.gateway_id.label');
+        },
+        kind: 'text',
+        get help() {
+          return t('notifyTypes.threema.fields.gateway_id.help');
+        },
+        placeholder: '*ABCDEFG',
+        required: true,
+      },
+      {
+        key: 'secret',
+        get label() {
+          return t('notifyTypes.threema.fields.secret.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.threema.fields.secret.help');
+        },
+        required: true,
+      },
+      {
+        key: 'recipient_type',
+        get label() {
+          return t('notifyTypes.threema.fields.recipient_type.label');
+        },
+        kind: 'select',
+        def: 'identity',
+        options: [
+          {
+            v: 'identity',
+            get l() {
+              return t('notifyTypes.threema.fields.recipient_type.identity');
+            },
+          },
+          {
+            v: 'phone',
+            get l() {
+              return t('notifyTypes.threema.fields.recipient_type.phone');
+            },
+          },
+          {
+            v: 'email',
+            get l() {
+              return t('notifyTypes.threema.fields.recipient_type.email');
+            },
+          },
+        ],
+      },
+      {
+        key: 'recipient',
+        get label() {
+          return t('notifyTypes.threema.fields.recipient.label');
+        },
+        kind: 'text',
+        get help() {
+          return t('notifyTypes.threema.fields.recipient.help');
+        },
+        required: true,
+      },
+    ],
+  },
+  pagertree: {
+    get help() {
+      return t('notifyTypes.pagertree.help');
+    },
+    fields: [
+      {
+        key: 'integration_url',
+        get label() {
+          return t('notifyTypes.pagertree.fields.integration_url.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.pagertree.fields.integration_url.help');
+        },
+        placeholder: 'https://api.pagertree.com/integration/int_...',
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'urgency',
+        get label() {
+          return t('notifyTypes.pagertree.fields.urgency.label');
+        },
+        kind: 'select',
+        get help() {
+          return t('notifyTypes.pagertree.fields.urgency.help');
+        },
+        def: 'high',
+        options: [
+          {
+            v: 'silent',
+            get l() {
+              return t('notifyTypes.pagertree.fields.urgency.silent');
+            },
+          },
+          {
+            v: 'low',
+            get l() {
+              return t('notifyTypes.pagertree.fields.urgency.low');
+            },
+          },
+          {
+            v: 'medium',
+            get l() {
+              return t('notifyTypes.pagertree.fields.urgency.medium');
+            },
+          },
+          {
+            v: 'high',
+            get l() {
+              return t('notifyTypes.pagertree.fields.urgency.high');
+            },
+          },
+          {
+            v: 'critical',
+            get l() {
+              return t('notifyTypes.pagertree.fields.urgency.critical');
+            },
+          },
+        ],
+      },
+      {
+        key: 'keep_open',
+        get label() {
+          return t('notifyTypes.pagertree.fields.keep_open.label');
+        },
+        kind: 'bool',
+        get help() {
+          return t('notifyTypes.pagertree.fields.keep_open.help');
         },
         wide: true,
       },

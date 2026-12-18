@@ -276,6 +276,38 @@ export default {
       topic: { label: 'Topic (optional)', help: 'If empty, each monitor posts to its own topic named after it.' },
     },
   },
+  feishu: {
+    help: 'Sends a text message to a custom bot in a Feishu or Lark group.',
+    fields: {
+      webhook_url: { label: 'Webhook URL', help: 'The URL shown after adding a custom bot under group settings › Bots (open.feishu.cn or open.larksuite.com).' },
+      secret: { label: 'Signing secret (optional)', help: 'The key shown if “signature verification” is on in the bot’s security settings.' },
+    },
+  },
+  threema: {
+    help: 'Sends a Threema message through Threema Gateway (basic mode); each message uses Gateway credits.',
+    fields: {
+      gateway_id: { label: 'Gateway ID', help: 'The 8-character ID starting with * from gateway.threema.ch.' },
+      secret: { label: 'Gateway secret', help: 'The API secret of the Gateway ID; not shown again after saving.' },
+      recipient_type: { label: 'Recipient type', identity: 'Threema ID', phone: 'Phone number', email: 'Email address' },
+      recipient: { label: 'Recipient', help: 'A Threema ID (8 characters), a phone number with country code (15551234567) or the email linked to the recipient’s Threema.' },
+    },
+  },
+  pagertree: {
+    help: 'Opens an alert in PagerTree and resolves it on recovery.',
+    fields: {
+      integration_url: { label: 'Integration URL', help: 'The URL shown after creating a “Webhook” integration in PagerTree.' },
+      urgency: {
+        label: 'Urgency',
+        help: 'Warning-level events are sent as “medium” at most.',
+        silent: 'Silent',
+        low: 'Low',
+        medium: 'Medium',
+        high: 'High',
+        critical: 'Critical',
+      },
+      keep_open: { label: 'Leave open on recovery', help: 'If on, the PagerTree alert is not resolved when the monitor recovers; close it by hand.' },
+    },
+  },
   homeassistant: {
     help: 'Sends notifications through a Home Assistant notify service (mobile app, etc.).',
     fields: {

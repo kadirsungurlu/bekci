@@ -279,6 +279,38 @@ export default {
       topic: { label: 'Konu (isteğe bağlı)', help: 'Boş bırakılırsa her izleyici kendi adıyla ayrı konuya yazar.' },
     },
   },
+  feishu: {
+    help: 'Feishu ya da Lark grubundaki özel robota metin iletisi gönderir.',
+    fields: {
+      webhook_url: { label: 'Webhook adresi', help: 'Grup ayarları › Botlar › Özel bot eklenince verilen adres (open.feishu.cn ya da open.larksuite.com).' },
+      secret: { label: 'İmza anahtarı (isteğe bağlı)', help: 'Bot güvenlik ayarında “imza doğrulama” açıksa verilen anahtar.' },
+    },
+  },
+  threema: {
+    help: 'Threema Gateway (temel kip) ile Threema iletisi gönderir; ileti başına Gateway kredisi harcanır.',
+    fields: {
+      gateway_id: { label: 'Gateway kimliği', help: 'gateway.threema.ch’de alınan, * ile başlayan 8 karakterlik kimlik.' },
+      secret: { label: 'Gateway anahtarı', help: 'Gateway kimliğinin API anahtarı (secret); kayıttan sonra gösterilmez.' },
+      recipient_type: { label: 'Alıcı türü', identity: 'Threema kimliği', phone: 'Telefon numarası', email: 'E-posta adresi' },
+      recipient: { label: 'Alıcı', help: 'Threema kimliği (8 karakter), ülke koduyla telefon (905321234567) ya da alıcının Threema’ya bağlı e-postası.' },
+    },
+  },
+  pagertree: {
+    help: 'PagerTree’de uyarı açar ve düzelince çözer.',
+    fields: {
+      integration_url: { label: 'Entegrasyon adresi', help: 'PagerTree’de “Webhook” türünde entegrasyon oluşturunca verilen adres.' },
+      urgency: {
+        label: 'Aciliyet',
+        help: 'Uyarı düzeyindeki olaylar en çok “orta” gönderilir.',
+        silent: 'Sessiz (silent)',
+        low: 'Düşük (low)',
+        medium: 'Orta (medium)',
+        high: 'Yüksek (high)',
+        critical: 'Kritik (critical)',
+      },
+      keep_open: { label: 'Düzelince açık bırak', help: 'Açıksa izleyici düzelince PagerTree uyarısı çözülmez; elle kapatılır.' },
+    },
+  },
   homeassistant: {
     help: 'Home Assistant notify servisi üzerinden bildirim gönderir (mobil uygulama vb.).',
     fields: {
