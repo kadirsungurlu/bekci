@@ -222,6 +222,16 @@ Redis izleyicisinin gelişmiş ayarlarındaki **Replikasyon ve bellek** bölüm�
 
 ACL kullanıcısı kullanıyorsanız `INFO` için `+info` izni verin.
 
+#### MongoDB replika seti {#mongo-replika}
+
+MongoDB izleyicisinin gelişmiş ayarlarındaki **Replika seti** bölümünde:
+
+- **Beklenen rol**: Birincil ya da İkincil. `hello` ile bağlanılan sunucunun rolü farklıysa (ör. seçim sonrası birincil değişti) ya da sunucu bir replika setinde değilse izleyici çalışmıyor olur. Tek bir üyeyi izlemek için URI'ye `directConnection=true` ekleyin (`mongodb://izleme:parola@db2:27017/?directConnection=true`).
+- **Üye sağlığı denetimi**: `replSetGetStatus` ile birincil olmalı; erişilemeyen ya da PRIMARY/SECONDARY/ARBITER dışındaki (RECOVERING, STARTUP2 gibi) üye sayısı **Sağlıksız üye sınırı**nı aşarsa izleyici çalışmıyor olur. İleti sorunlu üyeleri adlarıyla gösterir.
+- **Replika gecikme sınırı (sn)**: birincil ile en geri ikincil arasındaki `optimeDate` farkı bu sınırı aşarsa izleyici çalışmıyor olur; üye sağlığı denetimini de açar. İleti özeti gösterir (`Ping başarılı; primary; 3 üye, 0 sağlıksız, gecikme 0 sn`).
+
+İzleme kullanıcısına durum okuma yetkisi verin: `db.getSiblingDB("admin").grantRolesToUser("izleme", ["clusterMonitor"])`.
+
 #### MySQL/MariaDB replikasyonu {#mysql-replikasyon}
 
 MySQL / MariaDB izleyicisinin gelişmiş ayarlarında:

@@ -216,6 +216,16 @@ Two thresholds under advanced settings, usable together with the replication che
 - **Connection percentage limit (%)**: the monitor goes down when client connections in `pg_stat_activity` exceed this percentage of `max_connections`. The message shows the count (`connections 42/100 (42%)`).
 - **Longest open transaction limit (s)**: the monitor goes down when the oldest open transaction on any other connection (`idle in transaction` included) is older than this. Long open transactions block VACUUM and hold locks. To see other users' transactions, run `GRANT pg_monitor TO <user>;` for the monitoring user; the message tells you when connections are hidden.
 
+#### MongoDB replica set {#mongo-replica}
+
+Under **Replica set** in the advanced settings of the MongoDB monitor:
+
+- **Expected role**: Primary or Secondary. The monitor goes down when the role reported by `hello` differs (for example the primary changed after an election) or the server is not in a replica set. To watch a single member add `directConnection=true` to the URI (`mongodb://monitor:password@db2:27017/?directConnection=true`).
+- **Member health check**: `replSetGetStatus` must show a primary; the monitor goes down when the number of members that are unreachable or in a state other than PRIMARY/SECONDARY/ARBITER (such as RECOVERING or STARTUP2) exceeds the **Unhealthy member limit**. The message names the affected members.
+- **Replica lag limit (s)**: the monitor goes down when the `optimeDate` gap between the primary and the furthest secondary exceeds this limit; it also turns on the member health check. The message shows a summary (`Ping successful; primary; 3 members, 0 unhealthy, lag 0 s`).
+
+Grant the monitoring user status access: `db.getSiblingDB("admin").grantRolesToUser("monitor", ["clusterMonitor"])`.
+
 #### Redis role and memory {#redis-role}
 
 Under **Replication and memory** in the advanced settings of the Redis monitor:

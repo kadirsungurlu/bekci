@@ -2747,6 +2747,76 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
           return t("monitorTypes.f.mongo.dbHelp");
         },
       },
+      {
+        key: "role",
+        get label() {
+          return t("monitorTypes.f.mongo.role");
+        },
+        kind: "select",
+        def: "",
+        advanced: true,
+        options: [
+          opt("", "monitorTypes.f.mongo.roleAny"),
+          opt("primary", "monitorTypes.f.mongo.rolePrimary"),
+          opt("secondary", "monitorTypes.f.mongo.roleSecondary"),
+        ],
+        get section() {
+          return t("monitorTypes.f.mongo.rsSection");
+        },
+        get sectionHelp() {
+          return t("monitorTypes.f.mongo.rsSectionHelp");
+        },
+        get help() {
+          return t("monitorTypes.f.mongo.roleHelp");
+        },
+      },
+      {
+        key: "replset_check",
+        get label() {
+          return t("monitorTypes.f.mongo.rsCheck");
+        },
+        kind: "bool",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.mongo.rsCheckHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.mongo.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 50,
+        pattern: /^\d{1,2}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.mongo.maxUnhealthyMsg");
+        },
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.mongo.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "max_lag_sec",
+        get label() {
+          return t("monitorTypes.f.mongo.maxLag");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 86400,
+        pattern: /^\d{1,5}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.mongo.maxLagMsg");
+        },
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.mongo.maxLagHelp");
+        },
+      },
     ],
   },
 
