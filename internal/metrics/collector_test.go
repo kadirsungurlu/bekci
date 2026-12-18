@@ -230,11 +230,11 @@ func TestParseMountinfo(t *testing.T) {
 bozuk satır`
 	got := parseMountinfo(host, "")
 	want := []mount{
-		{"8:1", "/", "/", "ext4", "/dev/sda1"},
-		{"0:5", "/", "/dev", "devtmpfs", "devtmpfs"},
-		{"8:15", "/", "/boot/efi", "vfat", "/dev/sda15"},
-		{"8:1", "/var/lib/docker/volumes/x", "/srv/x", "ext4", "/dev/sda1"},
-		{"8:17", "/", "/mnt/my disk", "xfs", "/dev/sdb1"},
+		{"8:1", "/", "/", "ext4", "/dev/sda1", false},
+		{"0:5", "/", "/dev", "devtmpfs", "devtmpfs", false},
+		{"8:15", "/", "/boot/efi", "vfat", "/dev/sda15", false},
+		{"8:1", "/var/lib/docker/volumes/x", "/srv/x", "ext4", "/dev/sda1", false},
+		{"8:17", "/", "/mnt/my disk", "xfs", "/dev/sdb1", false},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("%+v", got)
@@ -254,22 +254,22 @@ bozuk satır`
 
 func TestSelectDisks(t *testing.T) {
 	ms := []mount{
-		{"8:1", "/", "/", "ext4", "/dev/sda1"},
-		{"8:1", "/var/lib/docker/volumes/x", "/srv/x", "ext4", "/dev/sda1"}, // bind: aynı aygıt
-		{"8:1", "/", "/var/lib/docker/overlay2/abc/merged", "ext4", "/dev/sda1"},
-		{"8:1", "/containers/abc/hostname", "/etc/hostname", "ext4", "/dev/sda1"},
-		{"0:5", "/", "/dev", "devtmpfs", "devtmpfs"},
-		{"0:30", "/", "/run", "tmpfs", "tmpfs"},
-		{"0:40", "/", "/var/lib/docker/overlay2/x/merged", "overlay", "overlay"},
-		{"7:0", "/", "/snap/core/1", "squashfs", "/dev/loop0"},
-		{"0:130", "/", "/data/backups", "cifs", "//box/share"},
-		{"0:131", "/", "/home/u/g", "fuse.sshfs", "u@h:/"},
-		{"8:15", "/", "/boot/efi", "vfat", "/dev/sda15"},
-		{"8:17", "/", "/data", "xfs", "/dev/sdb1"},
-		{"8:17", "/", "/data2", "xfs", "/dev/sdb1"},  // aynı aygıt iki kez: kısa olan kalır
-		{"8:33", "/", "/empty", "ext4", "/dev/sdc1"}, // boyut 0
-		{"8:49", "/", "/gone", "ext4", "/dev/sdd1"},  // görünmüyor
-		{"0:77", "/", "/tank", "zfs", "tank"},
+		{"8:1", "/", "/", "ext4", "/dev/sda1", false},
+		{"8:1", "/var/lib/docker/volumes/x", "/srv/x", "ext4", "/dev/sda1", false}, // bind: aynı aygıt
+		{"8:1", "/", "/var/lib/docker/overlay2/abc/merged", "ext4", "/dev/sda1", false},
+		{"8:1", "/containers/abc/hostname", "/etc/hostname", "ext4", "/dev/sda1", false},
+		{"0:5", "/", "/dev", "devtmpfs", "devtmpfs", false},
+		{"0:30", "/", "/run", "tmpfs", "tmpfs", false},
+		{"0:40", "/", "/var/lib/docker/overlay2/x/merged", "overlay", "overlay", false},
+		{"7:0", "/", "/snap/core/1", "squashfs", "/dev/loop0", false},
+		{"0:130", "/", "/data/backups", "cifs", "//box/share", false},
+		{"0:131", "/", "/home/u/g", "fuse.sshfs", "u@h:/", false},
+		{"8:15", "/", "/boot/efi", "vfat", "/dev/sda15", false},
+		{"8:17", "/", "/data", "xfs", "/dev/sdb1", false},
+		{"8:17", "/", "/data2", "xfs", "/dev/sdb1", false},  // aynı aygıt iki kez: kısa olan kalır
+		{"8:33", "/", "/empty", "ext4", "/dev/sdc1", false}, // boyut 0
+		{"8:49", "/", "/gone", "ext4", "/dev/sdd1", false},  // görünmüyor
+		{"0:77", "/", "/tank", "zfs", "tank", false},
 	}
 	sizes := map[string][2]uint64{
 		"/": {100, 40}, "/boot/efi": {10, 1}, "/data": {500, 600}, "/data2": {500, 1}, "/empty": {0, 0}, "/tank": {50, 5},

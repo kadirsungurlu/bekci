@@ -155,6 +155,11 @@ type Stats struct {
 	// nil: bilinmiyor (smartctl yok, yetki yok, ilk okuma sürüyor).
 	Smart *[]SmartDisk `json:"smart,omitempty"`
 
+	// RoMounts yazılabilir olması beklenirken salt okunura düşmüş bölümler
+	// (ÜRÜN-134, Linux): bu ajan çalışırken rw görülmüş ya da fstab'da rw.
+	// nil: bilinmiyor (eski ajan, Windows); boş dizi: sorun yok.
+	RoMounts *[]string `json:"ro_mounts,omitempty"`
+
 	// NetLinks fiziksel ve yönetimsel açık arayüzlerin bağlantı durumu ve
 	// hızı (ÜRÜN-130, Linux sysfs). nil: bilinmiyor (eski ajan, Windows).
 	NetLinks *[]NetLink `json:"net_links,omitempty"`
@@ -179,6 +184,8 @@ type Disk struct {
 	// dinamik inode'lu dosya sistemlerinde boş: inode kuralı değerlendirilmez.
 	Inodes     uint64 `json:"inodes,omitempty"`
 	InodesUsed uint64 `json:"inodes_used,omitempty"`
+	// ReadOnly bölüm salt okunur bağlı (Linux mountinfo; ÜRÜN-134).
+	ReadOnly bool `json:"ro,omitempty"`
 }
 
 // InodePct bölümün inode doluluğu %; bilgi yoksa ok=false.
@@ -309,6 +316,19 @@ func (s *Sample) Sanitize() {
 	if st.Zombies != nil && *st.Zombies < 0 {
 		z := 0
 		st.Zombies = &z
+	}
+	if st.RoMounts != nil {
+		r := *st.RoMounts
+		if len(r) > MaxDisks {
+			r = r[:MaxDisks]
+		}
+		out := make([]string, 0, len(r))
+		for _, m := range r {
+			if m = clip(strings.TrimSpace(m)); m != "" {
+				out = append(out, m)
+			}
+		}
+		st.RoMounts = &out
 	}
 	if st.NetLinks != nil {
 		l := *st.NetLinks

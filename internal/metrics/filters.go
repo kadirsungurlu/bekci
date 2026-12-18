@@ -18,6 +18,7 @@ type mount struct {
 	Point  string // host'taki bağlama noktası
 	FS     string // "ext4"
 	Source string // "/dev/sda1"
+	RO     bool   // bağlama ya da üst blok salt okunur (ÜRÜN-134)
 }
 
 // parseMountinfo mountinfo içeriğini çözer. hostRoot boş değilse satırlar
@@ -36,6 +37,11 @@ func parseMountinfo(data, hostRoot string) []mount {
 			continue
 		}
 		m := mount{Dev: f[2], Root: unescapeMount(f[3]), Point: unescapeMount(f[4]), FS: g[0], Source: unescapeMount(g[1])}
+		// Bağlama seçenekleri (6. alan) ya da üst blok seçenekleri: ext4
+		// errors=remount-ro hata verince üst blok "ro" olur. Ajanın kendi ad
+		// alanında (hostRoot) bağlama "ro" konteynerin -v /:/host:ro'sudur:
+		// yalnız üst bloğa bakılır.
+		m.RO = len(g) > 2 && firstOpt(g[2]) == "ro" || hostRoot == "" && len(f) > 5 && firstOpt(f[5]) == "ro"
 		if hostRoot != "" {
 			switch {
 			case m.Point == hostRoot:
@@ -139,7 +145,7 @@ func selectDisks(ms []mount, usage func(mount) diskUsage) []Disk {
 		if !u.ok || u.total == 0 {
 			continue
 		}
-		d := Disk{Mount: m.Point, Device: m.Source, FS: m.FS, Total: u.total, Used: min(u.used, u.total)}
+		d := Disk{Mount: m.Point, Device: m.Source, FS: m.FS, Total: u.total, Used: min(u.used, u.total), ReadOnly: m.RO}
 		if u.inodes > 0 { // btrfs/xfs dinamik inode, FAT, Windows: 0 -> alan yok
 			d.Inodes, d.InodesUsed = u.inodes, min(u.inodesUsed, u.inodes)
 		}

@@ -41,6 +41,9 @@ const (
 	// MetricNetLink bağlantısı düşmüş fiziksel arayüz sayısı (ad süzgeci = o
 	// arayüz; olayın konusu adlar; ÜRÜN-130, Linux).
 	MetricNetLink = "net_link"
+	// MetricRoFS salt okunura düşmüş bölüm sayısı (ÜRÜN-134, Linux); mount =
+	// bölüm süzgeci ("" = herhangi biri), olayın konusu bölümler.
+	MetricRoFS = "ro_fs"
 	// CPU G/Ç beklemesi ve steal payı % (ÜRÜN-103, yalnız Linux ajanı).
 	MetricIOWait = "iowait"
 	MetricSteal  = "steal"
@@ -84,7 +87,7 @@ const (
 const clockUnsyncMs = 16000
 
 // Metrics geçerli uyarı metrikleri (arayüzdeki sırayla).
-var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricRaid, MetricSmart, MetricClock, MetricConntrack, MetricTCPRetrans, MetricTCPEstab, MetricTCPTimeWait, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricContainerHealth, MetricNetLink, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
+var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricRoFS, MetricZombies, MetricFailedUnits, MetricRaid, MetricSmart, MetricClock, MetricConntrack, MetricTCPRetrans, MetricTCPEstab, MetricTCPTimeWait, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricContainerHealth, MetricNetLink, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
 	MetricRebootRequired, MetricAuthFailed, MetricAVSigAge, MetricAVOff, MetricFirewallOff, MetricWUFailed}
 
 // ValidMetric metriğin geçerli olup olmadığını söyler.
@@ -131,7 +134,7 @@ func ThresholdRange(metric string) (lo, hi float64) {
 		return 1, 100000
 	case MetricFailedUnits:
 		return 1, 1000
-	case MetricRaid, MetricSmart, MetricContainerHealth, MetricNetLink:
+	case MetricRaid, MetricSmart, MetricContainerHealth, MetricNetLink, MetricRoFS:
 		return 1, 100
 	case MetricClock:
 		return 1, clockUnsyncMs
@@ -182,6 +185,7 @@ func DefaultRules() []store.ServerAlert {
 		{Metric: MetricContainerCPU, Threshold: 90, Minutes: 10, Active: false},
 		{Metric: MetricContainerHealth, Threshold: 1, Minutes: 3, Active: true},
 		{Metric: MetricNetLink, Threshold: 1, Minutes: 2, Active: false},
+		{Metric: MetricRoFS, Threshold: 1, Minutes: 1, Active: true},
 		{Metric: MetricNetErr, Threshold: 10, Minutes: 5, Active: false},
 		{Metric: MetricNetDrop, Threshold: 100, Minutes: 5, Active: false},
 		{Metric: MetricSecUpdatesAge, Threshold: 7, Minutes: 1, Active: true},
@@ -232,6 +236,8 @@ type point struct {
 	hasSmart                   bool // ajan SMART durumunu gönderiyor
 	links                      []metrics.NetLink
 	hasLinks                   bool // ajan arayüz bağlantı durumunu gönderiyor
+	roMounts                   []string
+	hasRO                      bool // ajan salt okunur bölümleri gönderiyor (ÜRÜN-134)
 	// containers ad → durum ("running", "exited", "restarting"…; eski ajan: running).
 	// docker: ajan Docker'a erişiyor (false ise konteyner kuralı değerlendirilmez).
 	containers map[string]string
@@ -322,6 +328,9 @@ func pointOf(t int64, st *metrics.Stats, host *metrics.Host) point {
 	}
 	if st.NetLinks != nil {
 		p.links, p.hasLinks = *st.NetLinks, true
+	}
+	if st.RoMounts != nil {
+		p.roMounts, p.hasRO = *st.RoMounts, true
 	}
 	if len(st.Containers) > 0 {
 		p.containers = make(map[string]string, len(st.Containers))
@@ -461,6 +470,8 @@ func (p point) value(metric, mount string) (float64, bool) {
 		return float64(len(badSmart(p.smart, mount))), p.hasSmart
 	case MetricNetLink:
 		return float64(len(downLinks(p.links, mount))), p.hasLinks
+	case MetricRoFS:
+		return float64(len(roOf(p.roMounts, mount))), p.hasRO
 	case MetricContainerHealth:
 		return float64(len(unhealthyOf(p.unhealthy, mount))), p.docker
 	}
@@ -835,6 +846,12 @@ func alertMount(h []point, a *store.ServerAlert) string {
 		}
 		return unitList(badRaid(h[len(h)-1].raid, ""))
 	}
+	if a.Metric == MetricRoFS {
+		if a.Mount != "" || len(h) == 0 {
+			return a.Mount
+		}
+		return unitList(roOf(h[len(h)-1].roMounts, ""))
+	}
 	if a.Metric == MetricNetLink {
 		if a.Mount != "" || len(h) == 0 {
 			return a.Mount
@@ -954,7 +971,7 @@ func diskRule(m string) bool {
 
 // alertMountFiring tetiklenmiş kuralın olaydaki bölümü (disk) ya da kuralın bölümü.
 func alertMountFiring(ctx context.Context, s *Service, a *store.ServerAlert) string {
-	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || a.Metric == MetricSmart || a.Metric == MetricContainerHealth || a.Metric == MetricNetLink || SecurityMetric(a.Metric)) && a.Mount == "" {
+	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || a.Metric == MetricSmart || a.Metric == MetricContainerHealth || a.Metric == MetricNetLink || a.Metric == MetricRoFS || SecurityMetric(a.Metric)) && a.Mount == "" {
 		if m, err := s.store.OpenServerAlertMount(ctx, a.ID); err == nil {
 			return m
 		}
@@ -968,7 +985,7 @@ func alertMountFiring(ctx context.Context, s *Service, a *store.ServerAlert) str
 // sunucuda olay kapanır ama bildirim gitmez.
 func (s *Service) resolve(ctx context.Context, p store.Probe, host *metrics.Host, a *store.ServerAlert, v float64, now time.Time, detail func(*notify.Event)) {
 	mount := a.Mount
-	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricContainer || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || a.Metric == MetricSmart || a.Metric == MetricContainerHealth || a.Metric == MetricNetLink || SecurityMetric(a.Metric)) && mount == "" {
+	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricContainer || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || a.Metric == MetricSmart || a.Metric == MetricContainerHealth || a.Metric == MetricNetLink || a.Metric == MetricRoFS || SecurityMetric(a.Metric)) && mount == "" {
 		var err error
 		if mount, err = s.store.OpenServerAlertMount(ctx, a.ID); err != nil {
 			s.log.Error("sunucu uyarısının bölümü okunamadı", "sunucu", p.Name, "hata", err)

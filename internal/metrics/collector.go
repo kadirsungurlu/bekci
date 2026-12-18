@@ -44,6 +44,7 @@ type Collector struct {
 	prevCont  map[string]contCounters
 	dockerErr string // son Docker hatası (log tekrarını önler)
 	dockerOK  bool
+	seenRW    map[string]bool // bu ajan çalışırken yazılabilir görülen bölümler (ÜRÜN-134)
 
 	tlsMu    sync.Mutex
 	tlsCache map[string]tlsCached // envanter: port başına son TLS sonucu
@@ -64,6 +65,12 @@ type source interface {
 	diskIO(ctx context.Context) (map[string]ioCounter, error) // aygıt → okunan/yazılan bayt
 	netIO(ctx context.Context) (map[string]ioCounter, error)  // arayüz → alınan/gönderilen bayt
 	temps(ctx context.Context) ([]Temp, error)
+}
+
+// fstabSource fstab'da yazılabilir tanımlı bağlama noktalarını okuyabilen
+// kaynak (Linux, ÜRÜN-134).
+type fstabSource interface {
+	fstabRW() map[string]bool
 }
 
 // raidSource md/ZFS sağlığını okuyabilen kaynak (Linux, ÜRÜN-116).
@@ -239,6 +246,10 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	}
 	if ms, err := c.src.mounts(ctx); err == nil {
 		st.Disks = selectDisks(ms, c.src.usage)
+		if f, ok := c.src.(fstabSource); ok {
+			ro := c.roMounts(st.Disks, f.fstabRW())
+			st.RoMounts = &ro
+		}
 	}
 	keepDisk, keepNet := isPhysicalDisk, func(n string) bool { return !isVirtualNet(n) }
 	if f, ok := c.src.(ioFilter); ok {
