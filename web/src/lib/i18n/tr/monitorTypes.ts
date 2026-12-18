@@ -135,6 +135,10 @@ export default {
       desc: 'Alertmanager ve Grafana uyarılarını webhook ile alıp olay açar',
       about: 'Bekci bir şeyi denetlemez: Alertmanager ya da Grafana uyarıyı bu monitörün adresine gönderir. Her uyarı ayrı bir olay açar, resolved gelince kapanır. Seçilen şiddetlerden açık uyarı varsa monitör çalışmıyor görünür. Kaydettikten sonra ayrıntı sayfasında bağlantı bilgileri ve belirteç yer alır.',
     },
+    vault: {
+      desc: 'HashiCorp Vault ya da OpenBao sunucusunun mühür ve rol durumuna bakar',
+      about: 'Kimliksiz /v1/sys/health ucunu okur; belirteç gerekmez. Başlatılmamış ya da mühürlü (sealed) sunucu çalışmıyor sayılır. Yedek (standby) düğümler varsayılan olarak çalışıyor sayılır; etkin düğüm şartı seçilirse yedek, başarım yedeği ve DR ikincil de çalışmıyor sayılır.',
+    },
     elasticsearch: {
       desc: 'Elasticsearch ya da OpenSearch küme sağlığına bakar',
       about: 'Kümenin /_cluster/health ucunu okur. Durum kırmızıysa çalışmıyor sayılır; sarı (kopya parçalar yerleşmemiş) da seçilmedikçe çalışmıyor sayılır. İsteğe bağlı olarak atanmamış parça sayısı sınırı ve en az düğüm sayısı denetlenir. Kullanıcı adı + parola ya da API anahtarı kullanılabilir; yalnız monitor küme yetkisi yeterlidir.',
@@ -459,6 +463,13 @@ export default {
       mapSeverityHelp: 'Değeri yukarıdaki şiddet listesiyle karşılaştırılır. Boşsa critical. Uyarının diğer alanları etiket olur (ör. host), yönlendirme kuralları ve sunucu etiketi bunları kullanabilir.',
       mapUrl: 'Eşleme: bağlantı alanı',
       mapUrlHelp: 'Kaynaktaki uyarıya bağlantı (http/https).',
+    },
+    vault: {
+      url: 'Vault adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, yol içermemeli.',
+      urlHelp: 'Düğümün API adresi, genelde 8200 portu (ör. https://vault.example.com:8200). Kümede her düğüm için ayrı monitör açılabilir.',
+      requireActive: 'Etkin düğüm olmalı',
+      requireActiveHelp: 'Yük dengeleyici adresi izleniyorsa açın: yanıt veren düğüm yedekse çalışmıyor sayılır. Tek tek düğüm izlerken kapalı bırakın.',
     },
     elasticsearch: {
       url: 'Küme adresi',

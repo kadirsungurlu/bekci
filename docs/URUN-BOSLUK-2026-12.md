@@ -358,6 +358,23 @@ ZooKeeper, Nextcloud Talk, incident.io, Squadcast/Rootly, SMS sağlayıcısı (C
 | 168 | Squadcast / Rootly bildirim kanalları (gelen webhook olay uçları) | Uptime Kuma (Squadcast), Grafana | yok | P1 |
 | 169 | SMS sağlayıcısı (ClickSend/Vonage) (karar: hangi sağlayıcı, ücretli) | Uptime Kuma, Better Stack | yalnız Twilio, NetGSM | P1 |
 
+## 17. tur (2026-12-18, ÜRÜN-1)
+16. turun yapılabilir maddeleri bitti (164-168); 169 SMS sağlayıcısı karar olarak P1'de. Envanter yeniden tarandı (gelistirme 484551e, grep): sunucu kuralları 50, izleyici türleri internal/check altında 58, bildirim kanalı 41 dosya.
+Kanıt (internal altında grep, test hariç dosya sayısı): vault 0, consul 0, etcd 0, nats 0, clickhouse 0, pgbouncer 0, fail2ban 0, crowdsec 0, cassandra 0, bimi 0. Genel HTTP + JSON denetimi var (http_asserts) ama Vault 429/503 kodlarını yedek/mühürlü anlamında kullanır; genel HTTP izleyicisi yedeği çalışmıyor, mühürlü sunucuyu yalnız kodla görür.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 170 | HashiCorp Vault / OpenBao izleyici türü (sys/health: başlatılmamış, mühürlü, yedek, etkin düğüm şartı) | Zabbix HashiCorp Vault şablonu, Netdata | yok | P0 |
+| 171 | Consul izleyici türü (status/leader lider var mı, health/state/critical kritik denetim sayısı, ACL belirteci) | Zabbix Consul şablonu, Netdata | yok | P0 |
+| 172 | PgBouncer izleyici türü (yönetim konsolu SHOW POOLS: cl_waiting, maxwait, havuz süzgeci) | Zabbix PgBouncer şablonu, Netdata | yok | P0 |
+| 173 | etcd izleyici türü (/health, /metrics has_leader, leader_changes, db boyutu %) | Zabbix etcd şablonu, Netdata | yok | P0 |
+| 174 | NATS izleyici türü (/healthz, /varz slow_consumers, bağlantı sınırı %) | Netdata nats, Zabbix | yok | P1 |
+| 175 | ClickHouse izleyici türü (/ping, /replicas_status gecikmesi) | Zabbix ClickHouse şablonu, Netdata | yok | P1 |
+| 176 | fail2ban sunucu kuralı (jail başına yasaklı IP sayısı; ajan fail2ban-client) | Netdata fail2ban | yok | P1 |
+| 177 | CrowdSec sunucu kuralı (etkin karar sayısı, bouncer bağlı mı) (karar: yerel API kimliği) | Netdata crowdsec | yok | P1 |
+| 178 | BIMI kaydı denetimi mailauth içinde (default._bimi TXT, l= SVG ve a= VMC adresi erişilebilir) | MXToolbox, EasyDMARC | yok (dkim var, bimi 0) | P1 |
+| 179 | Cassandra izleyici türü (CQL yerel protokol, düğüm durumu) (karar: protokol kütüphanesi) | Zabbix Cassandra şablonu | yok | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -370,3 +387,4 @@ ZooKeeper, Nextcloud Talk, incident.io, Squadcast/Rootly, SMS sağlayıcısı (C
 - 14. tur: Zabbix Docker/PostgreSQL/Elasticsearch şablonları (net.tcp.listen), Netdata collectors (docker, wireguard, haproxy, phpfpm, memcached)
 - 15. tur: Zabbix MongoDB/Proxmox/keepalived şablonları, Netdata collectors (mongodb, proxmox, ceph, redis), RFC 8461 MTA-STS, RFC 8460 TLS-RPT, Burrow (Kafka lag)
 - 16. tur: Netdata health.d (ram.conf oom_kill), Zabbix Linux/ZooKeeper şablonları, Apprise (Nextcloud Talk), incident.io Alert Events API
+- 17. tur: Zabbix HashiCorp Vault/Consul/PgBouncer/etcd/ClickHouse şablonları, Netdata collectors (nats, fail2ban, crowdsec), Vault sys/health API belgesi, BIMI taslağı (draft-brand-indicators-for-message-identification)

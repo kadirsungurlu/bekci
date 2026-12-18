@@ -68,7 +68,7 @@ The **Monitor type** picker offers 34 types in four groups:
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
-| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper | Connects to the database and runs a simple query |
+| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
@@ -389,6 +389,14 @@ Connects to the server over TCP (default port 2181) and sends the four letter `m
 - **Expected role**: `leader`, `follower` or `standalone`; down when the role differs (follower also accepts observer). Do not expect leadership to stay on one node; for an ensemble, a monitor per node with an empty role is more robust.
 - **Max outstanding requests**: `zk_outstanding_requests` (`Outstanding` in srvr).
 - **Min followers (on leader)**: `zk_synced_followers` when the server is the leader; if `mntr` is not allowed this threshold reports down. To allow it, add `4lw.commands.whitelist=srvr,mntr,ruok` to `zoo.cfg`.
+
+#### HashiCorp Vault / OpenBao {#vault}
+
+Reads the unauthenticated health endpoint of the node (`/v1/sys/health`); no token is needed. **Vault address** is only the scheme, host and port (e.g. `https://vault.example.com:8200`). Vault also reports its state with the HTTP code (429 standby, 503 sealed, 501 not initialized); Bekci decides from the response body:
+
+- An uninitialized or sealed server is always down. The message shows the version and role.
+- Standby, performance standby and DR secondary nodes are up by default.
+- With **Must be the active node** on, the monitor is down when the answering node is not active. Turn it on for a load balancer address; leave it off when monitoring individual nodes.
 
 #### S3 backup freshness {#s3}
 

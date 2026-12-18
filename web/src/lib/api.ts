@@ -51,6 +51,7 @@ export type MonitorType =
   | "redis"
   | "memcached"
   | "zookeeper"
+  | "vault"
   | "mongodb"
   | "docker"
   | "push"

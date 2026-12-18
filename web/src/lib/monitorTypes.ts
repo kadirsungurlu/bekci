@@ -1885,6 +1885,52 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "vault",
+    label: "Vault",
+    badge: "VLT",
+    get desc() {
+      return t("monitorTypes.types.vault.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.vault.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "vault hashicorp openbao seal sealed mühür unseal secret sır standby yedek",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.vault.url");
+        },
+        kind: "text",
+        placeholder: "https://vault.example.com:8200",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.vault.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.vault.urlHelp");
+        },
+      },
+      {
+        key: "require_active",
+        get label() {
+          return t("monitorTypes.f.vault.requireActive");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.vault.requireActiveHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "s3",
     label: "S3",
     badge: "S3",

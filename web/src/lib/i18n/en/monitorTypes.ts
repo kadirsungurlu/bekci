@@ -136,6 +136,10 @@ export default {
       desc: 'Receives Alertmanager and Grafana alerts via webhook and opens incidents',
       about: 'Bekci does not check anything itself: Alertmanager or Grafana sends alerts to this monitor\'s URL. Each alert opens its own incident and closes when resolved arrives. The monitor shows as down while an alert with one of the selected severities is open. After saving, the detail page shows the connection details and the token.',
     },
+    vault: {
+      desc: 'Checks the seal state and role of a HashiCorp Vault or OpenBao server',
+      about: 'Reads the unauthenticated /v1/sys/health endpoint; no token is needed. An uninitialized or sealed server is down. Standby nodes are up by default; when an active node is required, standby, performance standby and DR secondary are down too.',
+    },
     elasticsearch: {
       desc: 'Checks Elasticsearch or OpenSearch cluster health',
       about: 'Reads the cluster /_cluster/health endpoint. A red status marks the monitor down; yellow (replica shards not allocated) does too unless allowed. Optionally an unassigned shard limit and a minimum node count are checked. Username + password or an API key can be used; the monitor cluster privilege alone is enough.',
@@ -456,6 +460,13 @@ export default {
       mapSeverityHelp: 'Its value is compared with the severity list above. If empty, critical. Other fields of the alert become labels (e.g. host) that routing rules and the server label can use.',
       mapUrl: 'Mapping: link field',
       mapUrlHelp: 'Link to the alert at the source (http/https).',
+    },
+    vault: {
+      url: 'Vault address',
+      urlMsg: 'The address must start with http:// or https:// and contain no path.',
+      urlHelp: 'The API address of the node, usually port 8200 (e.g. https://vault.example.com:8200). In a cluster you can add a monitor per node.',
+      requireActive: 'Must be the active node',
+      requireActiveHelp: 'Turn on when monitoring a load balancer address: down when the answering node is a standby. Leave off when monitoring individual nodes.',
     },
     elasticsearch: {
       url: 'Cluster address',
