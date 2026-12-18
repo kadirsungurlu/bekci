@@ -45,6 +45,7 @@ export type MonitorType =
   | "postgres"
   | "mssql"
   | "redis"
+  | "memcached"
   | "mongodb"
   | "docker"
   | "push"

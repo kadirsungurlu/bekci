@@ -65,7 +65,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
-| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB, Elasticsearch / OpenSearch | Veritabanına bağlanıp basit bir sorgu çalıştırır |
+| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
@@ -348,6 +348,16 @@ curl -u elastic -X POST "https://es.ornek.com:9200/_security/api_key" \
 ```
 
 Yanıttaki `encoded` değerini **API anahtarı** alanına yazın. OpenSearch'te güvenlik eklentisiyle `cluster_monitor` yetkili bir kullanıcı yeterlidir. Kimlik yanlışsa ya da yetki eksikse ileti bunu ayrıca belirtir.
+
+#### Memcached {#memcached}
+
+Sunucuya TCP ile bağlanır (varsayılan port 11211) ve düz metin `stats` komutunu gönderir; yanıt gelmezse ya da memcached protokolüne uymazsa monitör çalışmıyor olur. İletide sürüm, açık bağlantı sayısı ve isabet oranı görünür. Gelişmiş ayarlarda üç isteğe bağlı eşik vardır (0 denetlemez):
+
+- **En az isabet oranı (%)**: iki denetim arasındaki `get_hits / (get_hits + get_misses)`; en az 100 istek yoksa açılıştan beri olan değer kullanılır, o da 100'ün altındaysa denetlenmez.
+- **Dakikada en çok çıkarma**: bellek dolduğu için çıkarılan nesne (`evictions`) artışı; ilk denetimde ve memcached yeniden başladıktan sonraki ilk denetimde değerlendirilmez.
+- **En çok bağlantı doluluğu (%)**: `curr_connections / max_connections`.
+
+Kimlik doğrulama (SASL, ikili protokol) desteklenmez; memcached'i yalnız iç ağda dinletin ve Bekci'yi ya da ajanı o ağdan bağlayın.
 
 #### Kafka {#kafka}
 

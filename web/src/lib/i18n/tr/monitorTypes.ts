@@ -149,6 +149,10 @@ export default {
     },
     /** MySQL, PostgreSQL ve MSSQL ortak açıklaması. */
     sql: { desc: 'Veritabanına bağlanıp sorgu çalıştırır' },
+    memcached: {
+      desc: 'Memcached sunucusunun stats çıktısına bakar',
+      about: 'Sunucuya bağlanıp stats komutunu gönderir; yanıt gelmezse çalışmıyor sayılır. İsteğe bağlı olarak isabet oranı alt sınırı, dakikalık bellekten çıkarma (evictions) sınırı ve bağlantı doluluğu denetlenir. Oran ve hız iki denetim arasındaki farktan hesaplanır. Kimlik doğrulama (SASL) desteklenmez.',
+    },
     redis: { desc: 'PING gönderir, isteğe bağlı anahtar kontrolü yapar' },
     mongodb: { desc: 'Bağlanıp ping komutu çalıştırır' },
     docker: { label: 'Docker konteyner', desc: 'Konteynerin çalışıp sağlıklı olduğunu kontrol eder' },
@@ -188,6 +192,7 @@ export default {
     fileHost: 'dosya.ornek.com',
     anonymous: 'anonymous',
     mailHost: 'mail.ornek.com',
+    memcachedHost: 'cache.ornek.com',
     redisHost: 'redis.ornek.com',
     dbUser: 'izleme',
     wsUrl: 'wss://ornek.com/ws',
@@ -496,6 +501,14 @@ export default {
       encrypt: 'Bağlantıyı şifrele',
       encryptHelp:
         'Açıksa bağlantı şifrelenir; sunucu sertifikası doğrulanmaz (iç ağdaki kendinden imzalı sertifikalar için)',
+    },
+    memcached: {
+      minHit: 'En az isabet oranı (%)',
+      minHitHelp: 'İki denetim arasındaki get isteklerinde isabet oranı bunun altına düşerse çalışmıyor sayılır; en az 100 istek gerekir (0 = denetlenmez).',
+      maxEvict: 'Dakikada en çok çıkarma',
+      maxEvictHelp: 'Bellek dolduğu için çıkarılan nesne sayısı dakikada bunu aşarsa çalışmıyor sayılır (0 = denetlenmez).',
+      maxConn: 'En çok bağlantı doluluğu (%)',
+      maxConnHelp: 'Açık bağlantılar max_connections sınırının bu yüzdesini aşarsa çalışmıyor sayılır (0 = denetlenmez).',
     },
     redis: {
       username: 'Kullanıcı adı (ACL, isteğe bağlı)',

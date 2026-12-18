@@ -2449,6 +2449,69 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "memcached",
+    label: "Memcached",
+    badge: "MEMC",
+    get desc() {
+      return t("monitorTypes.types.memcached.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.memcached.about");
+    },
+    icon: "memory",
+    category: "database",
+    keywords: "memcached cache önbellek stats evictions isabet hit",
+    fields: [
+      host(() => t("monitorTypes.ph.memcachedHost")),
+      port(11211),
+      {
+        key: "min_hit_pct",
+        get label() {
+          return t("monitorTypes.f.memcached.minHit");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        pattern: /^\d{1,3}$/,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.memcached.minHitHelp");
+        },
+      },
+      {
+        key: "max_evictions_per_min",
+        get label() {
+          return t("monitorTypes.f.memcached.maxEvict");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000000,
+        pattern: /^\d{1,8}$/,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.memcached.maxEvictHelp");
+        },
+      },
+      {
+        key: "max_conn_pct",
+        get label() {
+          return t("monitorTypes.f.memcached.maxConn");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        pattern: /^\d{1,3}$/,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.memcached.maxConnHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "mongodb",
     label: "MongoDB",
     badge: "MONGO",

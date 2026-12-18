@@ -149,6 +149,10 @@ export default {
       about: 'Reads an OID value from a network device via SNMP.',
     },
     sql: { desc: 'Connects to the database and runs a query' },
+    memcached: {
+      desc: 'Checks the stats output of a Memcached server',
+      about: 'Connects to the server and sends the stats command; no answer marks the monitor down. Optionally a minimum hit ratio, an evictions per minute limit and connection usage are checked. Ratio and rate are computed from the difference between two checks. Authentication (SASL) is not supported.',
+    },
     redis: { desc: 'Sends PING, optionally checks a key' },
     mongodb: { desc: 'Connects and runs the ping command' },
     docker: { label: 'Docker container', desc: 'Checks that a container is running and healthy' },
@@ -185,6 +189,7 @@ export default {
     fileHost: 'files.example.com',
     anonymous: 'anonymous',
     mailHost: 'mail.example.com',
+    memcachedHost: 'cache.example.com',
     redisHost: 'redis.example.com',
     dbUser: 'monitor',
     wsUrl: 'wss://example.com/ws',
@@ -493,6 +498,14 @@ export default {
       encrypt: 'Encrypt connection',
       encryptHelp:
         'Encrypts the connection without verifying the server certificate (for self-signed certificates on internal networks)',
+    },
+    memcached: {
+      minHit: 'Minimum hit ratio (%)',
+      minHitHelp: 'Down when the hit ratio of get requests between two checks drops below this; needs at least 100 requests (0 = not checked).',
+      maxEvict: 'Max evictions per minute',
+      maxEvictHelp: 'Down when items evicted because memory is full exceed this per minute (0 = not checked).',
+      maxConn: 'Max connection usage (%)',
+      maxConnHelp: 'Down when open connections exceed this percentage of max_connections (0 = not checked).',
     },
     redis: {
       username: 'Username (ACL, optional)',
