@@ -35,6 +35,8 @@ type KafkaConfig struct {
 	Username  string `json:"username"`
 	Password  string `json:"password"`
 	Produce   bool   `json:"produce"` // konunun 0. bölümüne deneme iletisi yaz (acks=1)
+	Group     string `json:"group"`   // tüketici grubu: konudaki toplam gecikme (lag)
+	MaxLag    int64  `json:"max_lag"` // 0 = yalnız iletide; aşarsa down
 }
 
 type kafkaChecker struct{}
@@ -97,6 +99,19 @@ func (kafkaChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	}
 	if c.Produce && c.Topic == "" {
 		return nil, invalid("Deneme iletisi için konu gerekli")
+	}
+	c.Group = strings.TrimSpace(c.Group)
+	if len(c.Group) > 255 {
+		return nil, invalid("Tüketici grubu adı en çok 255 karakter olabilir")
+	}
+	if c.Group != "" && c.Topic == "" {
+		return nil, invalid("Tüketici grubu gecikmesi için konu gerekli")
+	}
+	if c.MaxLag < 0 || c.MaxLag > 1e15 {
+		return nil, invalid("Gecikme sınırı 0 ile 1000000000000000 arasında olmalı")
+	}
+	if c.Group == "" {
+		c.MaxLag = 0
 	}
 	return encode(c), nil
 }
@@ -172,14 +187,31 @@ func (kafkaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if md.underRepl > 0 {
 		msg = fmt.Sprintf("%d bölüm, %d bölümde eksik eşleme (%d broker)", md.partitions, md.underRepl, md.brokers)
 	}
-	if !c.Produce {
+	if c.Produce {
+		ms, err := kafkaProduceLeader(ctx, c, k, vers, used, md)
+		if err != nil {
+			return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Deneme iletisi yazılamadı: %s", kafkaMsg(ctx, err))}
+		}
+		msg = fmt.Sprintf("%s; deneme iletisi yazıldı (bölüm 0, %d ms)", msg, ms)
+	}
+	if c.Group == "" {
 		return Result{Up: true, PingMs: ping, Message: msg}
 	}
-	ms, err := kafkaProduceLeader(ctx, c, k, vers, used, md)
+	lag, err := kafkaGroupLag(ctx, c, k, vers, used, md)
 	if err != nil {
-		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Deneme iletisi yazılamadı: %s", kafkaMsg(ctx, err))}
+		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Tüketici grubu gecikmesi alınamadı (%s): %s", c.Group, kafkaMsg(ctx, err))}
 	}
-	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("%s; deneme iletisi yazıldı (bölüm 0, %d ms)", msg, ms)}
+	if lag.committed == 0 {
+		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Tüketici grubu bu konuda ofset kaydetmemiş: %s", c.Group)}
+	}
+	lmsg := fmt.Sprintf("%s; grup %s gecikmesi %d", msg, c.Group, lag.total)
+	if lag.uncommitted > 0 {
+		lmsg = fmt.Sprintf("%s (%d bölümde kayıtlı ofset yok)", lmsg, lag.uncommitted)
+	}
+	if c.MaxLag > 0 && lag.total > c.MaxLag {
+		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Tüketici grubu gecikmesi %d > %d (%s, en geri bölüm %d: %d)", lag.total, c.MaxLag, c.Group, lag.worstPart, lag.worst)}
+	}
+	return Result{Up: true, PingMs: ping, Message: lmsg}
 }
 
 // kafkaDial broker'a bağlanır (TLS seçiliyse el sıkışır), süre sınırını koyar.
@@ -446,6 +478,7 @@ var errKafkaAuth = kafkaErr{"Kimlik doğrulama başarısız (kullanıcı adı ya
 
 type kafkaMeta struct {
 	addrs                map[int32]string // node id -> host:port
+	leaders              map[int32]int32  // konunun bölümü -> lider
 	leader0              int32            // konunun 0. bölümünün lideri
 	brokers, controller  int
 	topicFound           bool
@@ -481,7 +514,7 @@ func (k *kafkaConn) metadata(v kafkaVersions, topic string) (kafkaMeta, error) {
 		r.i32() // throttle
 	}
 	md.brokers = r.arr()
-	md.addrs, md.leader0 = map[int32]string{}, -1
+	md.addrs, md.leader0, md.leaders = map[int32]string{}, -1, map[int32]int32{}
 	for i := 0; i < md.brokers && !r.bad; i++ {
 		id := r.i32()
 		host := r.str()
@@ -507,8 +540,11 @@ func (k *kafkaConn) metadata(v kafkaVersions, topic string) (kafkaMeta, error) {
 			perr := r.i16()
 			idx := r.i32()
 			leader := r.i32()
-			if mine && idx == 0 {
-				md.leader0 = leader
+			if mine {
+				md.leaders[idx] = leader
+				if idx == 0 {
+					md.leader0 = leader
+				}
 			}
 			if ver >= 7 {
 				r.i32() // leader epoch

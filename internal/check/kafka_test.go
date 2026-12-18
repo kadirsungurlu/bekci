@@ -34,6 +34,10 @@ type sahteKafka struct {
 	prodErr int16
 	port    int32 // Metadata'da broker 1'in ilan ettiği port (0 = 9092)
 	gotRec  string
+	grpVer  int16           // >0 ise FindCoordinator/OffsetFetch/ListOffsets destekli
+	commits map[int32]int64 // kayıtlı ofset (yoksa -1)
+	ends    map[int32]int64 // son ofset
+	grpErr  int16           // OffsetFetch üst hata kodu
 }
 
 func (s *sahteKafka) serve(t *testing.T) string {
@@ -81,6 +85,9 @@ func (s *sahteKafka) handle(c net.Conn) {
 			apis := [][3]int16{{3, 0, s.metaVer}, {17, 0, 1}, {36, 0, 2}}
 			if s.prodVer > 0 {
 				apis = append(apis, [3]int16{0, 0, s.prodVer})
+			}
+			if s.grpVer > 0 {
+				apis = append(apis, [3]int16{10, 0, s.grpVer}, [3]int16{9, 0, s.grpVer}, [3]int16{2, 0, s.grpVer})
 			}
 			w.i32(int32(len(apis)))
 			for _, k := range apis {
@@ -227,6 +234,78 @@ func (s *sahteKafka) handle(c net.Conn) {
 				w.i16(-1)
 			}
 			w.i32(0) // throttle
+		case 10:
+			r.str()
+			if ver >= 1 {
+				w.i32(0)
+			}
+			w.i16(0)
+			if ver >= 1 {
+				w.i16(-1)
+			}
+			w.i32(1)
+			w.str("127.0.0.1")
+			w.i32(s.port)
+		case 9:
+			r.str() // grup
+			r.arr()
+			tp := r.str()
+			var ps []int32
+			for i, n := 0, r.arr(); i < n; i++ {
+				ps = append(ps, r.i32())
+			}
+			if ver >= 3 {
+				w.i32(0)
+			}
+			w.i32(1)
+			w.str(tp)
+			w.i32(int32(len(ps)))
+			for _, p := range ps {
+				off, ok := s.commits[p]
+				if !ok {
+					off = -1
+				}
+				w.i32(p)
+				w.b = binary.BigEndian.AppendUint64(w.b, uint64(off))
+				if ver >= 5 {
+					w.i32(-1)
+				}
+				w.str("")
+				w.i16(0)
+			}
+			if ver >= 2 {
+				w.i16(s.grpErr)
+			}
+		case 2:
+			r.i32()
+			if ver >= 2 {
+				r.take(1)
+			}
+			r.arr()
+			tp := r.str()
+			var ps []int32
+			for i, n := 0, r.arr(); i < n; i++ {
+				ps = append(ps, r.i32())
+				if ver >= 4 {
+					r.i32()
+				}
+				r.i64()
+			}
+			if ver >= 2 {
+				w.i32(0)
+			}
+			w.i32(1)
+			w.str(tp)
+			w.i32(int32(len(ps)))
+			for _, p := range ps {
+				w.i32(p)
+				w.i16(0)
+				w.b = binary.BigEndian.AppendUint64(w.b, ^uint64(0))
+				w.b = binary.BigEndian.AppendUint64(w.b, uint64(s.ends[p]))
+				if ver >= 4 {
+					w.i32(0)
+				}
+			}
 		default:
 			return
 		}
@@ -437,5 +516,55 @@ func TestKafkaProduce(t *testing.T) {
 	}
 	if _, err := (kafkaChecker{}).Normalize([]byte(`{"brokers":"a:1","produce":true}`)); err == nil {
 		t.Error("konusuz produce kabul edildi")
+	}
+}
+
+func TestKafkaGroupLag(t *testing.T) {
+	for _, gv := range []int16{1, 2, 3, 5} {
+		s := &sahteKafka{metaVer: 8, leaders: []int32{1, 1, 1}, isr: 2, grpVer: gv,
+			commits: map[int32]int64{0: 100, 1: 50}, ends: map[int32]int64{0: 130, 1: 50, 2: 7}}
+		addr := s.serve(t)
+		_, p, _ := net.SplitHostPort(addr)
+		n, _ := strconv.Atoi(p)
+		s.port = int32(n)
+		r := kafkaRun(t, map[string]any{"brokers": "localhost:" + p, "topic": "olaylar", "group": "isciler"})
+		if !r.Up || r.Message != "3 bölüm, hepsinin lideri var (2 broker); grup isciler gecikmesi 30 (1 bölümde kayıtlı ofset yok)" {
+			t.Fatalf("v%d: %+v", gv, r)
+		}
+		assertEnglish(t, r.Message)
+		r = kafkaRun(t, map[string]any{"brokers": addr, "topic": "olaylar", "group": "isciler", "max_lag": 29})
+		if r.Up || r.Message != "Tüketici grubu gecikmesi 30 > 29 (isciler, en geri bölüm 0: 30)" {
+			t.Fatalf("v%d sınır: %+v", gv, r)
+		}
+		assertEnglish(t, r.Message)
+		s.commits = nil
+		r = kafkaRun(t, map[string]any{"brokers": addr, "topic": "olaylar", "group": "yok"})
+		if r.Up || r.Message != "Tüketici grubu bu konuda ofset kaydetmemiş: yok" {
+			t.Fatalf("v%d kayıtsız: %+v", gv, r)
+		}
+		assertEnglish(t, r.Message)
+		if gv >= 2 {
+			s.grpErr = 30
+			r = kafkaRun(t, map[string]any{"brokers": addr, "topic": "olaylar", "group": "isciler"})
+			if r.Up || r.Message != "Tüketici grubu gecikmesi alınamadı (isciler): Tüketici grubuna erişim yetkisi yok" {
+				t.Fatalf("v%d yetki: %+v", gv, r)
+			}
+			assertEnglish(t, r.Message)
+		}
+	}
+	// FindCoordinator desteklenmiyor
+	s := &sahteKafka{metaVer: 8, leaders: []int32{1}, isr: 2}
+	r := kafkaRun(t, map[string]any{"brokers": s.serve(t), "topic": "olaylar", "group": "g"})
+	if r.Up || !strings.HasSuffix(r.Message, "Broker'ın FindCoordinator sürümü desteklenmiyor") {
+		t.Errorf("sürüm yok: %+v", r)
+	}
+	for _, bad := range []string{`{"brokers":"a:1","group":"g"}`, `{"brokers":"a:1","topic":"t","group":"g","max_lag":-1}`} {
+		if _, err := (kafkaChecker{}).Normalize([]byte(bad)); err == nil {
+			t.Errorf("kabul edildi: %s", bad)
+		}
+	}
+	out, _ := (kafkaChecker{}).Normalize([]byte(`{"brokers":"a:1","topic":"t","max_lag":5}`))
+	if strings.Contains(string(out), `"max_lag":5`) {
+		t.Errorf("grupsuz max_lag kaldı: %s", out)
 	}
 }
