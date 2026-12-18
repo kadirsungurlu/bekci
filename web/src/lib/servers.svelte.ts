@@ -9,7 +9,7 @@ import { session } from './session.svelte';
 
 // Metrikler -----------------------------------------------------------------------------
 
-export type MetricUnit = 'pct' | 'load' | 'temp' | 'net' | 'days' | 'count' | 'procs' | 'conns' | 'ms' | 'pps' | 'pgs' | 'none';
+export type MetricUnit = 'pct' | 'load' | 'temp' | 'net' | 'days' | 'count' | 'procs' | 'conns' | 'ms' | 'pps' | 'pgs' | 'mins' | 'none';
 
 export interface MetricInfo {
   label: string;
@@ -64,6 +64,7 @@ export const METRICS: Record<ServerMetric, MetricInfo> = {
   smart: metric('smart', 'count', 1, 5, 1, 100, 1),
   ups: metric('ups', 'count', 1, 1, 1, 100, 1),
   ipmi: metric('ipmi', 'count', 1, 2, 1, 100, 1),
+  wg_peer: metric('wg_peer', 'mins', 10, 2, 1, 10080, 1),
   lvm_thin: metric('lvm_thin', 'pct', 90, 5, 1, 100, 1),
   net_link: metric('net_link', 'count', 1, 2, 1, 100, 1),
   ro_fs: metric('ro_fs', 'count', 1, 1, 1, 100, 1),
@@ -98,7 +99,7 @@ export const METRICS: Record<ServerMetric, MetricInfo> = {
 
 /** Güvenlik grubu (kural editöründe ayrı başlık altında). */
 export const SECURITY_METRICS: ServerMetric[] = ['sec_updates_age', 'reboot_required', 'auth_failed', 'av_signature_age', 'av_off', 'firewall_off', 'wu_failed'];
-export const METRIC_ORDER: ServerMetric[] = ['offline', 'cpu', 'iowait', 'steal', 'mem', 'disk', 'swap', 'load', 'temp', 'net', 'container', 'reboot', 'disk_forecast', 'disk_fast', 'inode', 'ro_fs', 'kernel_err', 'zombies', 'failed_units', 'raid', 'smart', 'ups', 'lvm_thin', 'ipmi', 'clock', 'conntrack', 'tcp_retrans', 'tcp_estab', 'tcp_timewait', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await', 'container_mem', 'container_cpu', 'container_health', 'container_restart', 'port_listen', 'net_link', 'net_err', 'net_drop', ...SECURITY_METRICS];
+export const METRIC_ORDER: ServerMetric[] = ['offline', 'cpu', 'iowait', 'steal', 'mem', 'disk', 'swap', 'load', 'temp', 'net', 'container', 'reboot', 'disk_forecast', 'disk_fast', 'inode', 'ro_fs', 'kernel_err', 'zombies', 'failed_units', 'raid', 'smart', 'ups', 'lvm_thin', 'ipmi', 'wg_peer', 'clock', 'conntrack', 'tcp_retrans', 'tcp_estab', 'tcp_timewait', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await', 'container_mem', 'container_cpu', 'container_health', 'container_restart', 'port_listen', 'net_link', 'net_err', 'net_drop', ...SECURITY_METRICS];
 /** Süre alanı kullanılmayan kurallar (kayıtta 1). */
 export const minutesUnused = (m: ServerMetric) => m === 'reboot' || m === 'disk_forecast' || (SECURITY_METRICS.includes(m) && m !== 'auth_failed');
 
@@ -126,6 +127,9 @@ export const UNIT_LABELS: Record<MetricUnit, string> = {
   },
   get pgs() {
     return t('servers.units.pgs');
+  },
+  get mins() {
+    return t('servers.units.mins');
   },
   get count() {
     return t('servers.units.count');
@@ -164,6 +168,8 @@ export function fmtMetric(m: ServerMetric, v: number): string {
       return t('servers.fmt.ms', { n: Math.round(v).toLocaleString(intlLocale()) });
     case 'pps':
       return t('servers.fmt.pps', { v: fmtDec(v, v < 10 ? 1 : 0) });
+    case 'mins':
+      return t('servers.fmt.mins', { n: Math.round(v).toLocaleString(intlLocale()) });
     case 'pgs':
       return t('servers.fmt.pgs', { v: Math.round(v).toLocaleString(intlLocale()) });
     case 'procs':

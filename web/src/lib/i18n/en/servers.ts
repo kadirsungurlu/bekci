@@ -139,6 +139,7 @@ export default {
     steal: { label: 'CPU steal', desc: 'Share of time the hypervisor gave to other guests; high values mean the host is oversubscribed (Linux only)' },
     zombies: { label: 'Zombie processes', desc: 'Number of processes in state Z (not reaped by their parent) (Linux only)' },
     lvm_thin: { label: 'LVM thin pool usage', desc: 'Data or metadata usage of the fullest thin pool; when full, writes to thin volumes stop (e.g. Proxmox local-lvm, Linux only, lvs)' },
+    wg_peer: { label: 'WireGuard peer not handshaking', desc: 'Minutes since the latest handshake of the stalest WireGuard peer; a peer that never connected only counts when persistent-keepalive is on or the filter selects it (Linux only, needs wg and root)' },
     ipmi: { label: 'Critical BMC sensors', desc: 'Number of fan, temperature, voltage or power supply sensors read over IPMI that are at a critical threshold (physical servers, Linux only, ipmitool)' },
     ups: { label: 'UPS on battery', desc: 'Number of UPS units running on battery because mains power failed, or with a low battery; the agent asks the local NUT (upsd, 3493) or apcupsd (3551) server' },
     smart: { label: 'Disks with SMART problems', desc: 'Number of disks with a failed health check, pending/uncorrectable sectors, NVMe media errors or wear above 90%; needs smartctl (smartmontools 7+) and root (Linux only)' },
@@ -529,6 +530,7 @@ export default {
     conns: 'connections',
     pps: 'pkt/s',
     pgs: 'pages/s',
+    mins: 'min',
   },
   fmt: {
     days: '{n} days',
@@ -542,6 +544,7 @@ export default {
     conns: '{n} connections',
     pps: '{v} pkt/s',
     pgs: '{v} pages/s',
+    mins: '{n} min',
   },
   states: {
     online: 'Online',
@@ -623,6 +626,7 @@ export default {
     smartBadTitle: 'Disks with SMART problems: {list}',
     smart: { title: 'Disk health (SMART)', name: 'Disk', model: 'Model', state: 'State', temp: 'Temperature', detail: 'Details', states: { ok: 'Healthy', warning: 'Warning', failed: 'Failed' } },
     thin: { title: 'LVM thin pools', name: 'Pool', size: 'Size', data: 'Data', meta: 'Metadata' },
+    wg: { title: 'WireGuard peers', peer: 'Peer', allowed: 'Allowed IPs', handshake: 'Latest handshake', traffic: 'Received / sent', never: 'Never', ago: '{d} ago' },
     ipmi: { title: 'IPMI sensors', name: 'Sensor', value: 'Value', status: 'Status', summary: '{n} sensors; {cr} critical, {nc} warning', allOk: '{n} sensors, all normal', all: 'All sensors', st: { ok: 'normal', nc: 'warning', cr: 'critical', nr: 'non-recoverable' } },
     raidBad: '{n} RAID arrays degraded',
     raidBadTitle: 'Degraded arrays: {list}',

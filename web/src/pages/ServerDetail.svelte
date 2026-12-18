@@ -369,6 +369,7 @@
   const smartBad = $derived(smartList.filter((d) => d.state !== 'ok'));
   const raidList = $derived(st?.raid ?? []);
   const thinList = $derived(st?.lvm_thin ?? []);
+  const wgList = $derived([...(st?.wireguard ?? [])].sort((a, b) => b.age - a.age));
   const ipmiRank = { nr: 0, cr: 1, nc: 2, ok: 3 } as const;
   const ipmiList = $derived([...(st?.ipmi ?? [])].sort((a, b) => ipmiRank[a.status] - ipmiRank[b.status] || a.name.localeCompare(b.name)));
   const ipmiBad = $derived(ipmiList.filter((s) => s.status !== 'ok'));
@@ -876,6 +877,32 @@
     </section>
   {/if}
 
+  {#if wgList.length}
+    <section class="card block" id="wg-card">
+      <h2 class="card-title">{t('servers.detail.wg.title')}</h2>
+      <table class="table responsive">
+        <thead>
+          <tr>
+            <th>{t('servers.detail.wg.peer')}</th>
+            <th>{t('servers.detail.wg.allowed')}</th>
+            <th>{t('servers.detail.wg.handshake')}</th>
+            <th>{t('servers.detail.wg.traffic')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each wgList as p (p.iface + '/' + p.peer)}
+            <tr>
+              <td data-label={t('servers.detail.wg.peer')} class="mono strong">{p.iface}/{p.peer}</td>
+              <td data-label={t('servers.detail.wg.allowed')} class="mono small">{p.allowed ?? ''}</td>
+              <td data-label={t('servers.detail.wg.handshake')} class="nowrap" class:c-pending={!p.never && p.age >= 600}>{p.never ? t('servers.detail.wg.never') : t('servers.detail.wg.ago', { d: fmtDuration(p.age) })}</td>
+              <td data-label={t('servers.detail.wg.traffic')} class="nowrap">{fmtBytes(p.rx ?? 0)} / {fmtBytes(p.tx ?? 0)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </section>
+  {/if}
+
   {#if thinList.length}
     <section class="card block" id="thin-card">
       <h2 class="card-title">{t('servers.detail.thin.title')}</h2>
@@ -949,7 +976,7 @@
       {#if detail}
         <AlertRulesEditor
           serverId={id}
-          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'lvm_thin' || r.metric === 'ipmi' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'tcp_estab' || r.metric === 'tcp_timewait' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io' || r.metric === 'disk_busy' || r.metric === 'disk_await')))}
+          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'lvm_thin' || r.metric === 'ipmi' || r.metric === 'wg_peer' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'tcp_estab' || r.metric === 'tcp_timewait' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io' || r.metric === 'disk_busy' || r.metric === 'disk_await')))}
           windows={isWindows}
           canEdit={session.canEdit}
           mounts={(detail.latest?.disks ?? []).map((d) => d.mount)}

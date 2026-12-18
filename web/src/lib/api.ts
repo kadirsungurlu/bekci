@@ -1878,6 +1878,8 @@ export interface ServerStats {
   /** SMART disk sağlığı (Linux, smartctl 7+; yok: bilinmiyor). */
   /** LVM thin pool doluluğu (Linux, lvs; yok: bilinmiyor). */
   lvm_thin?: { name: string; size?: number; data: number; meta: number }[];
+  /** WireGuard eşleri (Linux, wg show; yok: bilinmiyor). age sn. */
+  wireguard?: { iface: string; peer: string; allowed?: string; age: number; never?: boolean; keepalive?: number; rx?: number; tx?: number }[];
   /** BMC sensörleri (Linux, ipmitool; yok: bilinmiyor). */
   ipmi?: { name: string; value?: number; unit?: string; status: 'ok' | 'nc' | 'cr' | 'nr' }[];
   /** UPS durumu (ajan yerel NUT/apcupsd'ye sorar; yok: bilinmiyor). */
@@ -1950,6 +1952,7 @@ export type ServerMetric =
   | "ups"
   | "lvm_thin"
   | "ipmi"
+  | "wg_peer"
   | "net_link"
   | "sec_updates_age"
   | "reboot_required"

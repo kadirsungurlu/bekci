@@ -138,6 +138,7 @@ export default {
     steal: { label: 'CPU steal', desc: 'Sanal makinede hipervizörün başka konuklara verdiği süre payı; yüksekse sunucu kaynak sıkışıyor (yalnız Linux)' },
     zombies: { label: 'Zombi süreç', desc: 'Durumu Z olan (ana süreci tarafından toplanmamış) süreç sayısı (yalnız Linux)' },
     lvm_thin: { label: 'LVM thin pool doluluğu', desc: 'En dolu thin pool\'un veri ya da metadata doluluğu; dolunca ince birimlere yazma durur (Proxmox local-lvm gibi, yalnız Linux, lvs)' },
+    wg_peer: { label: 'WireGuard eşi el sıkışmıyor', desc: 'En bayat WireGuard eşinin son el sıkışmasından beri geçen dakika; hiç bağlanmamış eş yalnız persistent-keepalive açıksa ya da süzgeçle seçilmişse sayılır (yalnız Linux, wg ve root)' },
     ipmi: { label: 'Kritik BMC sensörü', desc: 'IPMI ile okunan fan, sıcaklık, gerilim ya da güç kaynağı sensörlerinden kritik eşikte olanların sayısı (fiziksel sunucu, yalnız Linux, ipmitool)' },
     ups: { label: 'Akü modundaki UPS', desc: 'Şebeke kesildiği için aküden çalışan ya da aküsü zayıf UPS sayısı; ajan yerel NUT (upsd, 3493) ya da apcupsd (3551) sunucusuna sorar' },
     smart: { label: 'SMART sorunlu disk', desc: 'Sağlık testi başarısız ya da bekleyen/düzeltilemeyen sektör, NVMe ortam hatası, aşınma %90 üstü olan disk sayısı; smartctl (smartmontools 7+) ve root gerekir (yalnız Linux)' },
@@ -528,6 +529,7 @@ export default {
     conns: 'bağlantı',
     pps: 'paket/sn',
     pgs: 'sayfa/sn',
+    mins: 'dk',
   },
   fmt: {
     days: '{n} gün',
@@ -541,6 +543,7 @@ export default {
     conns: '{n} bağlantı',
     pps: '{v} paket/sn',
     pgs: '{v} sayfa/sn',
+    mins: '{n} dk',
   },
   states: {
     online: 'Çevrimiçi',
@@ -622,6 +625,7 @@ export default {
     smartBadTitle: 'SMART sorunlu diskler: {list}',
     smart: { title: 'Disk sağlığı (SMART)', name: 'Disk', model: 'Model', state: 'Durum', temp: 'Sıcaklık', detail: 'Ayrıntı', states: { ok: 'Sağlıklı', warning: 'Uyarı', failed: 'Başarısız' } },
     thin: { title: 'LVM thin pool', name: 'Havuz', size: 'Boyut', data: 'Veri', meta: 'Metadata' },
+    wg: { title: 'WireGuard eşleri', peer: 'Eş', allowed: 'İzinli IP', handshake: 'Son el sıkışma', traffic: 'Alınan / gönderilen', never: 'Hiç', ago: '{d} önce' },
     ipmi: { title: 'IPMI sensörleri', name: 'Sensör', value: 'Değer', status: 'Durum', summary: '{n} sensör; {cr} kritik, {nc} uyarı', allOk: '{n} sensör, tümü normal', all: 'Tüm sensörler', st: { ok: 'normal', nc: 'uyarı', cr: 'kritik', nr: 'kurtarılamaz' } },
     raidBad: '{n} RAID dizisi bozuk',
     raidBadTitle: 'Bozuk diziler: {list}',
