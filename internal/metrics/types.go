@@ -173,6 +173,10 @@ type Stats struct {
 	// bilinmiyor (eski ajan, Windows, wg yok ya da yetki yok); boş: eş yok.
 	WireGuard *[]WGPeer `json:"wireguard,omitempty"`
 
+	// Docker Swarm servis kopyaları (ÜRÜN-163). nil: bilinmiyor (Docker yok,
+	// düğüm Swarm yöneticisi değil, eski ajan); boş: servis yok.
+	Swarm *[]SwarmService `json:"swarm,omitempty"`
+
 	IPMI *[]IPMISensor `json:"ipmi,omitempty"`
 
 	// RoMounts yazılabilir olması beklenirken salt okunura düşmüş bölümler
@@ -431,6 +435,21 @@ func (s *Sample) Sanitize() {
 			}
 		}
 		st.WireGuard = &out
+	}
+	if st.Swarm != nil {
+		r := *st.Swarm
+		if len(r) > MaxSwarmServices {
+			r = r[:MaxSwarmServices]
+		}
+		out := make([]SwarmService, 0, len(r))
+		for _, v := range r {
+			v.Name, v.Mode = clip(strings.TrimSpace(v.Name)), clip(strings.TrimSpace(v.Mode))
+			v.Desired, v.Running = max(0, v.Desired), max(0, v.Running)
+			if v.Name != "" {
+				out = append(out, v)
+			}
+		}
+		st.Swarm = &out
 	}
 	if st.IPMI != nil {
 		r := *st.IPMI

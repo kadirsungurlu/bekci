@@ -42,7 +42,8 @@ type Collector struct {
 	hostAt    time.Time
 	prev      *counters
 	prevCont  map[string]contCounters
-	dockerErr string // son Docker hatası (log tekrarını önler)
+	dockerErr string    // son Docker hatası (log tekrarını önler)
+	swarmNext time.Time // Swarm servisleri en erken bu anda yeniden sorulur (ÜRÜN-163)
 	dockerOK  bool
 	seenRW    map[string]bool // bu ajan çalışırken yazılabilir görülen bölümler (ÜRÜN-134)
 
@@ -379,6 +380,9 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 		}
 	}
 	st.Containers, host.Docker = c.containers(ctx, host.Threads, host.MemTotal)
+	if host.Docker {
+		st.Swarm = c.swarmServices(ctx, now)
+	}
 	if e, ok := c.src.(eventSource); ok {
 		s.Events = e.hostEvents(now) // ilk çağrı başlangıç noktasını kurar
 	}

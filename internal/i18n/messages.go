@@ -230,6 +230,7 @@ var messages = map[string]Msg{
 	"metric.net_drop":                   {"Düşürülen paket", "Dropped packets"},
 	"metric.clock":                      {"Saat eşitlenmemiş", "Clock not synchronized"},
 	"metric.ipmi":                       {"Kritik BMC sensörü", "Critical BMC sensors"},
+	"metric.swarm_replicas":             {"Swarm servisinde eksik kopya", "Swarm service missing replicas"},
 	"metric.wg_peer":                    {"WireGuard eşi el sıkışmıyor", "WireGuard peer not handshaking"},
 	"metric.lvm_thin":                   {"LVM thin pool doluluğu", "LVM thin pool usage"},
 	"metric.ups":                        {"Akü modundaki UPS", "UPS on battery"},
