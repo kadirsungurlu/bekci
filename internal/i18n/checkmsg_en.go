@@ -688,6 +688,17 @@ var checkEN = map[string]string{
 	"etcd sağlıklı, lider var; %d lider değişimi":                         "etcd healthy, leader present; %d leader changes",
 	"etcd sağlıklı, lider var; veritabanı %%%.1f dolu":                    "etcd healthy, leader present; database %.1f%% full",
 	"etcd sağlıklı, lider var":                                            "etcd healthy, leader present",
+	// NATS
+	"NATS izleme adresi gerekli":                                    "NATS monitoring address is required",
+	"NATS izleme adresi http:// ya da https:// ile başlamalı":       "NATS monitoring address must start with http:// or https://",
+	"NATS izleme adresi yalnız şema, ad ve bağlantı noktası olmalı": "NATS monitoring address must be only scheme, host and port",
+	"Bağlantı doluluğu sınırı 0-100 arasında olmalı":                "Connection usage limit must be between 0 and 100",
+	"Yanıt NATS izleme ucu gibi görünmüyor (HTTP %d)":               "Response does not look like the NATS monitoring endpoint (HTTP %d)",
+	"NATS sağlıklı değil (HTTP %d): %s":                             "NATS is not healthy (HTTP %d): %s",
+	"NATS /varz yanıtı okunamadı (HTTP %d)":                         "Could not read the NATS /varz response (HTTP %d)",
+	"NATS %s: son denetimden beri %d yavaş tüketici (toplam %d)":    "NATS %s: %d slow consumers since the last check (total %d)",
+	"NATS %s: bağlantı doluluğu %%%d (%d/%d, sınır %%%d)":           "NATS %s: connection usage %d%% (%d/%d, limit %d%%)",
+	"NATS %s %s sağlıklı; %d bağlantı":                              "NATS %s %s healthy; %d connections",
 	// PgBouncer
 	"PgBouncer kullanıcı adı gerekli":                                                  "PgBouncer user name is required",
 	"En çok 50 havuz adı girilebilir":                                                  "At most 50 pool names can be entered",

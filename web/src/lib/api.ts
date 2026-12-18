@@ -54,6 +54,7 @@ export type MonitorType =
   | "vault"
   | "consul"
   | "etcd"
+  | "nats"
   | "pgbouncer"
   | "mongodb"
   | "docker"
