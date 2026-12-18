@@ -138,6 +138,7 @@ export default {
     steal: { label: 'CPU steal', desc: 'Sanal makinede hipervizörün başka konuklara verdiği süre payı; yüksekse sunucu kaynak sıkışıyor (yalnız Linux)' },
     zombies: { label: 'Zombi süreç', desc: 'Durumu Z olan (ana süreci tarafından toplanmamış) süreç sayısı (yalnız Linux)' },
     lvm_thin: { label: 'LVM thin pool doluluğu', desc: 'En dolu thin pool\'un veri ya da metadata doluluğu; dolunca ince birimlere yazma durur (Proxmox local-lvm gibi, yalnız Linux, lvs)' },
+    ceph: { label: 'Ceph küme sağlığı', desc: 'Ceph sağlık durumu (eşik 1 = HEALTH_WARN, 2 = HEALTH_ERR) ya da ayakta olmayan OSD sayısı; yalnız /etc/ceph/ceph.conf olan Linux sunucuda, ceph status ile 5 dk arayla' },
     swarm_replicas: { label: 'Swarm servisinde eksik kopya', desc: 'Docker Swarm servisinde istenen ile çalışan görev farkı (en çok eksiği olan servis); yalnız Swarm yöneticisi olan sunucunun ajanı gönderir, Docker soketi gerekir' },
     wg_peer: { label: 'WireGuard eşi el sıkışmıyor', desc: 'En bayat WireGuard eşinin son el sıkışmasından beri geçen dakika; hiç bağlanmamış eş yalnız persistent-keepalive açıksa ya da süzgeçle seçilmişse sayılır (yalnız Linux, wg ve root)' },
     ipmi: { label: 'Kritik BMC sensörü', desc: 'IPMI ile okunan fan, sıcaklık, gerilim ya da güç kaynağı sensörlerinden kritik eşikte olanların sayısı (fiziksel sunucu, yalnız Linux, ipmitool)' },
