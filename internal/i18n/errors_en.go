@@ -250,6 +250,8 @@ var errorsEN = map[string]string{
 	"Geçersiz TLS modu: %s (false, true, skip-verify)":                                                     "Invalid TLS mode: %s (false, true, skip-verify)",
 	"Geçersiz sslmode: %s (prefer, disable, require, verify-full)":                                         "Invalid sslmode: %s (prefer, disable, require, verify-full)",
 	"Replika gecikme sınırı 0-86400 sn arasında olmalı":                                                    "Replica lag limit must be between 0 and 86400 s",
+	"Rol primary ya da secondary olmalı":                                                                   "Role must be primary or secondary",
+	"Sağlıksız üye sınırı 0-50 arasında olmalı":                                                            "Unhealthy member limit must be between 0 and 50",
 	"En az replika sayısı 0-100 arasında olmalı":                                                           "Minimum replica count must be between 0 and 100",
 	"Replika gecikmesi ve birincil replika sayısı birlikte seçilemez":                                      "Replica lag and primary replica count cannot be used together",
 	"Bağlantı yüzdesi sınırı 0-100 arasında olmalı":                                                        "Connection percentage limit must be between 0 and 100",
