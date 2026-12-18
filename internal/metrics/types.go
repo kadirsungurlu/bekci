@@ -151,6 +151,10 @@ type Stats struct {
 	// bilinmiyor (eski ajan, Windows, mdstat ve zpool yok); boş dizi: dizi yok.
 	Raid *[]RaidArray `json:"raid,omitempty"`
 
+	// Smart disklerin SMART sağlık özeti (ÜRÜN-132, Linux, smartctl 7+).
+	// nil: bilinmiyor (smartctl yok, yetki yok, ilk okuma sürüyor).
+	Smart *[]SmartDisk `json:"smart,omitempty"`
+
 	// NetLinks fiziksel ve yönetimsel açık arayüzlerin bağlantı durumu ve
 	// hızı (ÜRÜN-130, Linux sysfs). nil: bilinmiyor (eski ajan, Windows).
 	NetLinks *[]NetLink `json:"net_links,omitempty"`
@@ -339,6 +343,25 @@ func (s *Sample) Sanitize() {
 			}
 		}
 		st.Raid = &out
+	}
+	if st.Smart != nil {
+		r := *st.Smart
+		if len(r) > MaxSmart {
+			r = r[:MaxSmart]
+		}
+		out := make([]SmartDisk, 0, len(r))
+		for _, d := range r {
+			d.Name, d.Model, d.Detail = clip(strings.TrimSpace(d.Name)), clip(d.Model), clip(d.Detail)
+			switch d.State {
+			case SmartOK, SmartWarning, SmartFailed:
+			default:
+				d.State = SmartWarning
+			}
+			if d.Name != "" {
+				out = append(out, d)
+			}
+		}
+		st.Smart = &out
 	}
 	if st.FailedUnits != nil {
 		u := *st.FailedUnits

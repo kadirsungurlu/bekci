@@ -57,6 +57,8 @@ type systemSource struct {
 	// goroutine (ve çekirdekte takılı bir iş parçacığı) açılmaz.
 	mu       sync.Mutex
 	inflight map[string]bool
+
+	smartC smartCache // son SMART okuması (ÜRÜN-132)
 }
 
 func newSystemSource(getenv func(string) string) (source, string) {

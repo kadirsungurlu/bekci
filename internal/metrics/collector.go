@@ -71,6 +71,11 @@ type raidSource interface {
 	raid(ctx context.Context) ([]RaidArray, error)
 }
 
+// smartSource SMART disk sağlığını okuyabilen kaynak (Linux, ÜRÜN-132).
+type smartSource interface {
+	smart(ctx context.Context) ([]SmartDisk, error)
+}
+
 // failedUnitsSource başarısız systemd birimlerini listeleyebilen kaynak
 // (Linux). Hata: systemd yok ya da okunamadı; örnekte alan boş kalır.
 type failedUnitsSource interface {
@@ -310,6 +315,11 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	if r, ok := c.src.(raidSource); ok {
 		if l, err := r.raid(ctx); err == nil {
 			st.Raid = &l
+		}
+	}
+	if r, ok := c.src.(smartSource); ok {
+		if l, err := r.smart(ctx); err == nil {
+			st.Smart = &l
 		}
 	}
 	if ps, ok := c.src.(procSource); ok {
