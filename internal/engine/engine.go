@@ -363,6 +363,15 @@ func (e *Engine) PushOutput(ctx context.Context, token string, up bool, msg stri
 			msg = "Push: hata bildirildi"
 		}
 	}
+	if up {
+		body := ""
+		if out != nil {
+			body = out.Body
+		}
+		if ok, why := check.PushBodyVerdict(r.m.Config, body, out != nil); !ok {
+			up, msg = false, why
+		}
+	}
 	res := check.Result{Up: up, PingMs: pingMs, Message: msg}
 	if out != nil {
 		out.Time, out.Up = e.now().Unix(), up

@@ -3,7 +3,9 @@ package check
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/robfig/cron/v3"
 )
@@ -31,7 +33,16 @@ type PushConfig struct {
 	// (bitti/hata sinyali gelmezse) monitör "iş bitmedi" ile DOWN olur.
 	// 0: sınır yok.
 	MaxRuntimeSec int `json:"max_runtime_sec,omitempty"`
+	// BodyKeywordDown "bitti" sinyalinin POST gövdesi bu sözcüğü içeriyorsa
+	// sinyal hata sayılır (ör. "ERROR"); BodyKeywordUp doluysa gövde bunu
+	// içermiyorsa (ya da gövde yoksa) hata sayılır (ör. "backup ok").
+	// Büyük/küçük harf duyarsız; ÜRÜN-128.
+	BodyKeywordDown string `json:"body_keyword_down,omitempty"`
+	BodyKeywordUp   string `json:"body_keyword_up,omitempty"`
 }
+
+// PushKeywordMax anahtar sözcüğün en uzun hali (karakter).
+const PushKeywordMax = 200
 
 // PushGraceMax toleransın üst sınırı (saniye; 24 saat).
 const PushGraceMax = 86400
@@ -46,6 +57,11 @@ func (pushChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	}
 	if c.MaxRuntimeSec < 0 || c.MaxRuntimeSec > PushGraceMax {
 		return nil, invalid("En uzun çalışma süresi 0-86400 saniye arasında olmalı")
+	}
+	c.BodyKeywordDown = strings.TrimSpace(c.BodyKeywordDown)
+	c.BodyKeywordUp = strings.TrimSpace(c.BodyKeywordUp)
+	if utf8.RuneCountInString(c.BodyKeywordDown) > PushKeywordMax || utf8.RuneCountInString(c.BodyKeywordUp) > PushKeywordMax {
+		return nil, invalid("Anahtar sözcük en çok 200 karakter olabilir")
 	}
 	c.Cron = strings.Join(strings.Fields(c.Cron), " ")
 	c.TZ = strings.TrimSpace(c.TZ)
@@ -92,6 +108,29 @@ func PushSchedule(raw json.RawMessage) cron.Schedule {
 		return nil
 	}
 	return s
+}
+
+// PushBodyVerdict başarılı push sinyalinin gövdesini ayardaki anahtar
+// sözcüklerle denetler (ÜRÜN-128). hasBody false ise gövde gelmemiştir.
+// Sinyal hata sayılmalıysa ok false ve kullanıcıya gösterilecek ileti döner.
+func PushBodyVerdict(raw json.RawMessage, body string, hasBody bool) (ok bool, msg string) {
+	var c PushConfig
+	if len(raw) == 0 || json.Unmarshal(raw, &c) != nil {
+		return true, ""
+	}
+	low := strings.ToLower(body)
+	if k := c.BodyKeywordDown; k != "" && hasBody && strings.Contains(low, strings.ToLower(k)) {
+		return false, fmt.Sprintf("Push gövdesinde hata sözcüğü bulundu: %q", k)
+	}
+	if k := c.BodyKeywordUp; k != "" {
+		if !hasBody {
+			return false, fmt.Sprintf("Push gövdesi boş; beklenen sözcük aranamadı: %q", k)
+		}
+		if !strings.Contains(low, strings.ToLower(k)) {
+			return false, fmt.Sprintf("Push gövdesinde beklenen sözcük yok: %q", k)
+		}
+	}
+	return true, ""
 }
 
 func (pushChecker) Target(json.RawMessage) string { return "Push" }

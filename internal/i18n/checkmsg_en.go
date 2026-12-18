@@ -265,12 +265,15 @@ var checkEN = map[string]string{
 	"Push alındı":                                                             "Push received",
 	"Açık uyarı yok":                                                          "No open alerts",
 	"%d uyarı açık (%s)":                                                      "%d alerts open (%s)",
+	"Push gövdesinde hata sözcüğü bulundu: %q":                                "Error keyword found in push body: %q",
+	"Push gövdesi boş; beklenen sözcük aranamadı: %q":                         "Push body is empty; expected keyword could not be checked: %q",
+	"Push gövdesinde beklenen sözcük yok: %q":                                 "Expected keyword not found in push body: %q",
 	"Push: hata bildirildi":                                                   "Push: failure reported",
 	"Push alındı, çalışma süresi %d sn":                                       "Push received, run time %d s",
 	"Çıkış kodu %d":                                                           "Exit code %d",
 	"%s (çıkış kodu %d)":                                                      "%s (exit code %d)",
-	"İş bitmedi: başlangıçtan sonra %d sn içinde bitti sinyali gelmedi": "Job did not finish: no completion signal within %d s of start",
-	"En uzun çalışma süresi 0-86400 saniye arasında olmalı":             "Maximum run time must be between 0 and 86400 seconds",
+	"İş bitmedi: başlangıçtan sonra %d sn içinde bitti sinyali gelmedi":       "Job did not finish: no completion signal within %d s of start",
+	"En uzun çalışma süresi 0-86400 saniye arasında olmalı":                   "Maximum run time must be between 0 and 86400 seconds",
 
 	// ---------------------------------------------------------------------
 	// Gelen uyarı (incoming)

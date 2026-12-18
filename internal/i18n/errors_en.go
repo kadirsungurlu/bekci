@@ -150,6 +150,7 @@ var errorsEN = map[string]string{
 	"Runbook adresi http:// ya da https:// ile başlayan geçerli bir adres olmalı (en çok 500 karakter)": "Runbook must be a valid address starting with http:// or https:// (at most 500 characters)",
 	"Geçersiz monitör tipi":                                                                         "Invalid monitor type",
 	"Kontrol aralığı 20 saniye ile 24 saat arasında olmalı":                                         "Check interval must be between 20 seconds and 24 hours",
+	"Anahtar sözcük en çok 200 karakter olabilir":                                                   "Keyword can be at most 200 characters",
 	"Tolerans 0-86400 saniye arasında olmalı":                                                       "Grace period must be between 0 and 86400 seconds",
 	"Saat dilimini ifadeye değil saat dilimi alanına yazın":                                         "Put the time zone in the time zone field, not in the expression",
 	"Yanıt süresi eşiği 0-600000 ms arasında olmalı":                                                "Response-time threshold must be between 0 and 600000 ms",
