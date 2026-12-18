@@ -39,6 +39,9 @@ type PostgresConfig struct {
 	// MaxXactSec > 0: en uzun açık işlem (idle in transaction dahil) bu kadar
 	// saniyeyi aşarsa DOWN (ÜRÜN-146).
 	MaxXactSec int `json:"max_xact_sec,omitempty"`
+	// MaxXIDAgePct > 0: en yaşlı veritabanının age(datfrozenxid) değeri
+	// 2^31 (sarma sınırı) değerinin bu yüzdesini aşarsa DOWN (ÜRÜN-182).
+	MaxXIDAgePct int `json:"max_xid_age_pct,omitempty"`
 }
 
 // prefer: mümkünse TLS kullanılır, sunucu desteklemiyorsa düz bağlantıya
@@ -92,6 +95,9 @@ func (postgresChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	}
 	if c.MaxXactSec < 0 || c.MaxXactSec > 86400 {
 		return nil, invalid("Açık işlem süresi sınırı 0-86400 sn arasında olmalı")
+	}
+	if c.MaxXIDAgePct < 0 || c.MaxXIDAgePct > 100 {
+		return nil, invalid("XID yaşı sınırı 0-100 arasında olmalı")
 	}
 	return encode(c), nil
 }
@@ -147,7 +153,43 @@ func (postgresChecker) Check(ctx context.Context, raw json.RawMessage) (res Resu
 		}
 		res.Message += "; " + msg
 	}
+	if c.MaxXIDAgePct > 0 {
+		msg, ok := pgXIDAge(ctx, db, c)
+		if !ok {
+			dg.failClass(PhaseResponse, ClassMismatch)
+			return down(msg)
+		}
+		res.Message += "; " + msg
+	}
 	return res
+}
+
+// pgXIDWrap işlem kimliği sarma sınırı (2^31).
+const pgXIDWrap = 1 << 31
+
+// pgXIDAgeSQL en yaşlı (age(datfrozenxid) en büyük) veritabanını okur;
+// pg_database herkese okunur, ek yetki gerekmez.
+const pgXIDAgeSQL = `SELECT datname, age(datfrozenxid)::bigint FROM pg_database ORDER BY 2 DESC LIMIT 1`
+
+// pgXIDAgeVerdict saf karar: yaşın sarma sınırına oranı.
+func pgXIDAgeVerdict(c PostgresConfig, name string, age int64) (string, bool) {
+	if age < 0 {
+		age = 0
+	}
+	pct := float64(age) * 100 / pgXIDWrap
+	if pct > float64(c.MaxXIDAgePct) {
+		return fmt.Sprintf("XID yaşı %%%.1f (%s: %d, sınır %%%d); VACUUM FREEZE gerekli", pct, name, age, c.MaxXIDAgePct), false
+	}
+	return fmt.Sprintf("XID yaşı %%%.1f (%s)", pct, name), true
+}
+
+func pgXIDAge(ctx context.Context, db *sql.DB, c PostgresConfig) (string, bool) {
+	var name string
+	var age int64
+	if err := db.QueryRowContext(ctx, pgXIDAgeSQL).Scan(&name, &age); err != nil {
+		return "XID yaşı okunamadı: " + describeErr(ctx, err), false
+	}
+	return pgXIDAgeVerdict(c, name, age)
 }
 
 // pgLoadSQL istemci bağlantı sayısını, max_connections değerini, bu bağlantı

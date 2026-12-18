@@ -3125,6 +3125,24 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
           return t("monitorTypes.f.postgres.maxXactHelp");
         },
       },
+      {
+        key: "max_xid_age_pct",
+        get label() {
+          return t("monitorTypes.f.postgres.maxXidAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        pattern: /^\d{1,3}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.postgres.maxConnPctMsg");
+        },
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.postgres.maxXidAgeHelp");
+        },
+      },
     ],
   },
   {

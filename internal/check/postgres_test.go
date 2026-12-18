@@ -160,6 +160,8 @@ func TestPostgresLoadNormalize(t *testing.T) {
 		`{"host":"x","max_conn_pct":-1}`,
 		`{"host":"x","max_conn_pct":101}`,
 		`{"host":"x","max_xact_sec":90000}`,
+		`{"host":"x","max_xid_age_pct":-1}`,
+		`{"host":"x","max_xid_age_pct":101}`,
 	} {
 		if _, err := c.Normalize(json.RawMessage(b)); err == nil {
 			t.Errorf("%s: hata bekleniyordu", b)
@@ -209,13 +211,33 @@ func TestPostgresLoadLive(t *testing.T) {
 	}
 	user, pass, host, port := splitUserPassHostPort(t, dsn)
 	c, _ := Get("postgres")
-	norm, err := c.Normalize(json.RawMessage(`{"host":"` + host + `","port":` + port + `,"username":"` + user + `","password":"` + pass + `","sslmode":"disable","max_conn_pct":100,"max_xact_sec":86400}`))
+	norm, err := c.Normalize(json.RawMessage(`{"host":"` + host + `","port":` + port + `,"username":"` + user + `","password":"` + pass + `","sslmode":"disable","max_conn_pct":100,"max_xact_sec":86400,"max_xid_age_pct":100}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	if r := c.Check(ctx, norm); !r.Up || !strings.Contains(r.Message, "bağlantı ") || !strings.Contains(r.Message, "en uzun işlem") {
+	if r := c.Check(ctx, norm); !r.Up || !strings.Contains(r.Message, "bağlantı ") || !strings.Contains(r.Message, "en uzun işlem") || !strings.Contains(r.Message, "XID yaşı %") {
 		t.Errorf("canlı: %+v", r)
+	}
+}
+
+func TestPostgresXIDAgeVerdict(t *testing.T) {
+	c := PostgresConfig{MaxXIDAgePct: 50}
+	cases := []struct {
+		age int64
+		ok  bool
+		sub string
+	}{
+		{0, true, "XID yaşı %0.0 (app)"},
+		{1 << 30, true, "%50.0"},
+		{1<<30 + 1<<24, false, "XID yaşı %50.8 (app: 1090519040, sınır %50); VACUUM FREEZE"},
+		{-5, true, "%0.0"},
+	}
+	for i, k := range cases {
+		msg, ok := pgXIDAgeVerdict(c, "app", k.age)
+		if ok != k.ok || !strings.Contains(msg, k.sub) {
+			t.Errorf("%d: %v %q", i, ok, msg)
+		}
 	}
 }

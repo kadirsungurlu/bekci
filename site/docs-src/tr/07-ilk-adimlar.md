@@ -208,10 +208,11 @@ PostgreSQL izleyicisinin gelişmiş ayarlarında iki replikasyon denetimi vardı
 
 #### PostgreSQL bağlantı ve uzun işlem {#pg-baglanti}
 
-Gelişmiş ayarlardaki iki eşik replikasyon denetimiyle birlikte de kullanılabilir (0 = kapalı):
+Gelişmiş ayarlardaki eşikler replikasyon denetimiyle birlikte de kullanılabilir (0 = kapalı):
 
 - **Bağlantı yüzdesi sınırı (%)**: `pg_stat_activity` içindeki istemci bağlantılarının `max_connections` değerine oranı bu yüzdeyi aşarsa izleyici çalışmıyor olur. İleti sayıyı gösterir (`bağlantı 42/100 (%42)`).
 - **En uzun açık işlem sınırı (sn)**: izleyicinin kendi bağlantısı dışındaki en eski açık işlem (`idle in transaction` dahil) bu süreyi aşarsa izleyici çalışmıyor olur. Uzun açık işlem VACUUM'u durdurur ve kilit tutar. Başka kullanıcıların işlemlerini görmek için izleme kullanıcısına `GRANT pg_monitor TO <kullanıcı>;` verin; görünmeyen bağlantı varsa ileti bunu söyler.
+- **XID yaşı sınırı (%)**: en yaşlı veritabanının `age(datfrozenxid)` değeri işlem kimliği sarma sınırının (2^31, yaklaşık 2,1 milyar) bu yüzdesini aşarsa izleyici çalışmıyor olur. Sınıra yaklaşan PostgreSQL yazmayı durdurur; autovacuum geride kaldığında erken uyarı verir. İleti yüzdeyi ve veritabanı adını gösterir (`XID yaşı %12.4 (app)`); ek yetki gerekmez. Başlangıç için 50 önerilir.
 
 #### Redis rolü ve bellek {#redis-rol}
 

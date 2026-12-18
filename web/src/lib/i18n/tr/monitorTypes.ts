@@ -668,6 +668,8 @@ export default {
       maxConnPctMsg: '0-100 arası tam sayı',
       maxConnPctHelp: '0 = kapalı. İstemci bağlantılarının max_connections değerine oranı bu yüzdeyi aşarsa çalışmıyor sayılır',
       maxXact: 'En uzun açık işlem sınırı (sn)',
+      maxXidAge: 'XID yaşı sınırı (%)',
+      maxXidAgeHelp: '0 = kapalı. En yaşlı veritabanının age(datfrozenxid) değeri sarma sınırının (2^31) bu yüzdesini aşarsa çalışmıyor sayılır; önerilen 50',
       maxXactHelp: '0 = kapalı. Başka bir bağlantıdaki açık işlem (idle in transaction dahil) bu kadar saniyeyi aşarsa çalışmıyor sayılır; diğer kullanıcıların işlemlerini görmek için pg_monitor yetkisi gerekir',
     },
     mssql: {

@@ -211,10 +211,11 @@ The PostgreSQL monitor has two replication checks under advanced settings (they 
 
 #### PostgreSQL connections and long transactions {#pg-connections}
 
-Two thresholds under advanced settings, usable together with the replication checks (0 = off):
+Thresholds under advanced settings, usable together with the replication checks (0 = off):
 
 - **Connection percentage limit (%)**: the monitor goes down when client connections in `pg_stat_activity` exceed this percentage of `max_connections`. The message shows the count (`connections 42/100 (42%)`).
 - **Longest open transaction limit (s)**: the monitor goes down when the oldest open transaction on any other connection (`idle in transaction` included) is older than this. Long open transactions block VACUUM and hold locks. To see other users' transactions, run `GRANT pg_monitor TO <user>;` for the monitoring user; the message tells you when connections are hidden.
+- **XID age limit (%)**: the monitor goes down when the oldest database's `age(datfrozenxid)` exceeds this percentage of the transaction ID wraparound limit (2^31, about 2.1 billion). A PostgreSQL server close to the limit stops accepting writes; this warns you early when autovacuum falls behind. The message shows the percentage and the database name (`XID age 12.4% (app)`); no extra privileges are needed. 50 is a good starting point.
 
 #### MongoDB replica set {#mongo-replica}
 

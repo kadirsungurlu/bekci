@@ -665,6 +665,8 @@ export default {
       maxConnPctMsg: 'Whole number between 0 and 100',
       maxConnPctHelp: '0 = off. Down when client connections exceed this percentage of max_connections',
       maxXact: 'Longest open transaction limit (s)',
+      maxXidAge: 'XID age limit (%)',
+      maxXidAgeHelp: '0 = off. Down when the oldest database\'s age(datfrozenxid) exceeds this percentage of the wraparound limit (2^31); 50 is a good start',
       maxXactHelp: '0 = off. Down when an open transaction on another connection (idle in transaction included) exceeds this many seconds; seeing other users\' transactions needs pg_monitor',
     },
     mssql: {
