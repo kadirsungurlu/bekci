@@ -67,7 +67,7 @@ The **Monitor type** picker offers 33 types in four groups:
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -193,6 +193,17 @@ Watches whether your mail server's IP address is listed on DNS blacklists (DNSBL
 
 > [!WARNING]
 > Spamhaus does not answer queries from public resolvers such as 1.1.1.1 or 8.8.8.8; the result is then “could not be queried”, never a false clean. Leave **DNS resolver** empty (the server's own resolver) or enter your own. Because list operators block frequent queries, the check interval is at least 1 hour.
+
+#### Email domain (SPF/DMARC/DKIM) {#mailauth}
+
+Watches the authentication records of your sending domain; it sends no mail and only reads DNS. Enter `example.com` in **Domain**. Checked:
+
+- **SPF**: there must be a single `v=spf1` record; the `include` and `redirect` chain is followed, and more than 10 DNS lookups (include, a, mx, ptr, exists, redirect) is a problem (receivers then treat SPF as an error). `+all` allows anyone and is a problem; loops and includes without an SPF record are caught too.
+- **DMARC**: a single `v=DMARC1` record at `_dmarc.example.com` with a valid `p=` policy. With **Mark down when DMARC is p=none** on, monitoring mode counts as a problem too; when off it only appears in the message.
+- **DKIM**: for each selector in **DKIM selectors**, a non-empty `p=` key at `<selector>._domainkey.example.com` (an empty `p=` is a revoked key). The selector is the `s=` value in the `DKIM-Signature` header of a received message (Google Workspace `google`, Microsoft 365 `selector1`/`selector2`).
+- **MX**: at least one MX record; turn this off with **Sending only** for sending subdomains that do not receive mail.
+
+If anything is wrong the monitor goes down and the message lists every finding (`SPF exceeds the 10 DNS lookup limit (12); No DMARC record`). Records change rarely, so the check interval is at least 1 hour.
 
 #### Certificate transparency {#ct}
 

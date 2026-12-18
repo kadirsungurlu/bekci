@@ -522,6 +522,9 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		if in.Type == "snds" {
 			in.Interval = check.SNDSMinInterval
 		}
+		if in.Type == "mailauth" {
+			in.Interval = check.MailAuthMinInterval
+		}
 		if in.Type == "ct" {
 			in.Interval = check.CTMinInterval
 		}
@@ -569,6 +572,8 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		return store.Monitor{}, errors.New("Zaman aşımı 1-300 saniye olmalı")
 	case in.Type == "rbl" && (in.Interval < check.RBLMinInterval || in.RetryInterval < check.RBLMinInterval):
 		return store.Monitor{}, errors.New("RBL izleyicisinde kontrol aralığı en az 1 saat olmalı")
+	case in.Type == "mailauth" && (in.Interval < check.MailAuthMinInterval || in.RetryInterval < check.MailAuthMinInterval):
+		return store.Monitor{}, errors.New("E-posta alan adı izleyicisinde kontrol aralığı en az 1 saat olmalı")
 	case in.Type == "snds" && (in.Interval < check.SNDSMinInterval || in.RetryInterval < check.SNDSMinInterval):
 		return store.Monitor{}, errors.New("SNDS izleyicisinde kontrol aralığı en az 1 saat olmalı")
 	case in.Type == "ct" && (in.Interval < check.CTMinInterval || in.RetryInterval < check.CTMinInterval):

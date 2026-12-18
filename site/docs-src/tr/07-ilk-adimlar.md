@@ -64,7 +64,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -190,6 +190,17 @@ Posta sunucunuzun IP adresinin DNS kara listelerine (DNSBL) girip girmediğini i
 
 > [!WARNING]
 > Spamhaus, 1.1.1.1 ya da 8.8.8.8 gibi açık çözücülerden gelen sorguları yanıtlamaz; bu durumda sonuç “sorgulanamadı” olur, yanlışlıkla temiz sayılmaz. **DNS çözücü** alanını boş bırakın (sunucunun kendi çözücüsü) ya da kendi çözücünüzü yazın. Liste işletmecileri sık sorguyu engellediği için kontrol aralığı en az 1 saattir.
+
+#### E-posta alan adı (SPF/DMARC/DKIM) {#mailauth}
+
+Posta gönderen alan adınızın kimlik doğrulama kayıtlarını izler; posta göndermez, yalnız DNS okur. **Alan adı** alanına `ornek.com` yazın. Denetlenenler:
+
+- **SPF**: tek bir `v=spf1` kaydı olmalı; `include` ve `redirect` zinciri izlenir ve DNS arama sayısı (include, a, mx, ptr, exists, redirect) 10'u geçerse sorun sayılır (alıcılar o zaman SPF'yi hata kabul eder). `+all` herkese izin verdiği için sorundur; döngü ve SPF kaydı olmayan include da yakalanır.
+- **DMARC**: `_dmarc.ornek.com` altında tek bir `v=DMARC1` kaydı ve geçerli `p=` politikası. **DMARC p=none ise çalışmıyor say** açıksa izleme kipi de sorun sayılır; kapalıyken yalnız iletide görünür.
+- **DKIM**: **DKIM seçicileri** alanına yazılan her seçici için `<seçici>._domainkey.ornek.com` kaydında dolu bir `p=` anahtarı (boş `p=` iptal edilmiş anahtardır). Seçici adı gelen bir postanın `DKIM-Signature` başlığındaki `s=` değeridir (Google Workspace `google`, Microsoft 365 `selector1`/`selector2`).
+- **MX**: en az bir MX kaydı; posta almayan gönderim alt alan adlarında **Yalnız gönderim** ile kapatılır.
+
+Bir sorun bulunursa monitör çalışmıyor olur ve ileti tüm bulguları sayar (`SPF 10 DNS arama sınırını aşıyor (12); DMARC kaydı yok`). Kayıtlar seyrek değiştiği için kontrol aralığı en az 1 saattir.
 
 #### Sertifika şeffaflığı {#ct}
 

@@ -37,6 +37,11 @@ export default {
       desc: 'Outlook.com engelini ve gönderen IP itibarını izler',
       about: 'Microsoft SNDS otomatik erişim anahtarıyla IP engel durumunu ve son günün süzgeç sonucunu okur. Outlook.com bir IP aralığını engellerse ya da süzgeç sonucu kırmızıysa çalışmıyor sayılır; sarı iletide gösterilir. Veriler günde bir yenilendiği için aralık en az 1 saattir.',
     },
+    mailauth: {
+      label: 'E-posta alan adı (SPF/DMARC/DKIM)',
+      desc: 'Alan adının SPF, DMARC, DKIM ve MX kayıtlarını denetler',
+      about: 'Alan adının DNS kayıtlarını okur: tek SPF kaydı, 10 DNS arama sınırı ve +all; DMARC kaydı ve politikası; verilen DKIM seçicilerinde anahtar; MX kaydı. Bir sorun bulunursa çalışmıyor sayılır, ileti tüm bulguları sayar. Posta gönderilmez. Aralık en az 1 saattir.',
+    },
     rbl: {
       label: 'RBL kara liste',
       desc: 'IP ya da posta alan adının DNS kara listelerinde olup olmadığına bakar',
@@ -251,6 +256,17 @@ export default {
       ipsHelp: 'Satır başına IPv4 adresi ya da aralığı (203.0.113.0/24). Boşsa anahtardaki tüm IP\'ler. İletide [şikayet oranı / tuzak isabeti] gösterilir.',
       yellowDown: 'Sarı sonuçta çalışmıyor say',
       yellowDownHelp: 'Kapalıyken sarı (orta düzey spam) yalnız iletide görünür.',
+    },
+    mailauth: {
+      host: 'Alan adı',
+      hostHelp: 'Posta gönderen alan adı (örnek.com). DMARC _dmarc.<alan adı> altında aranır.',
+      selectors: 'DKIM seçicileri',
+      selectorsHelp: 'Her satıra bir seçici (google, selector1, k1). Boşsa DKIM denetlenmez; seçici adı DKIM-Signature başlığındaki s= değeridir.',
+      dmarc_none: 'DMARC p=none ise çalışmıyor say',
+      dmarc_noneHelp: 'Kapalıyken p=none yalnız iletide görünür (izleme kipi, sahte postayı durdurmaz).',
+      no_mx: 'Yalnız gönderim (MX arama)',
+      no_mxHelp: 'Posta almayan alan adlarında (ör. gönderim alt alan adı) MX kaydı aranmaz.',
+      serverHelp: 'Boşsa sunucunun kendi çözücüsü.',
     },
     rbl: {
       host: 'IP adresi ya da alan adı',

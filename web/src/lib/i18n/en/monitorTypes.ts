@@ -38,6 +38,11 @@ export default {
       desc: 'Watches Outlook.com blocks and sending IP reputation',
       about: 'Reads IP block status and the last day’s filter result with a Microsoft SNDS automated access key. Down when Outlook.com blocks an IP range or the filter result is red; yellow is shown in the message. Data refreshes daily, so the interval is at least 1 hour.',
     },
+    mailauth: {
+      label: 'Email domain (SPF/DMARC/DKIM)',
+      desc: 'Checks the SPF, DMARC, DKIM and MX records of a domain',
+      about: 'Reads the domain\'s DNS records: a single SPF record, the 10 DNS lookup limit and +all; the DMARC record and policy; a key at each given DKIM selector; an MX record. Any problem marks it down and the message lists every finding. No mail is sent. The interval is at least 1 hour.',
+    },
     rbl: {
       label: 'RBL blacklist',
       desc: 'Checks whether an IP or mail domain is on DNS blacklists',
@@ -248,6 +253,17 @@ export default {
       ipsHelp: 'One IPv4 address or range per line (203.0.113.0/24). If empty, all IPs on the key. The message shows [complaint rate / trap hits].',
       yellowDown: 'Treat yellow as down',
       yellowDownHelp: 'When off, yellow (moderate spam) only appears in the message.',
+    },
+    mailauth: {
+      host: 'Domain',
+      hostHelp: 'The sending domain (example.com). DMARC is looked up at _dmarc.<domain>.',
+      selectors: 'DKIM selectors',
+      selectorsHelp: 'One selector per line (google, selector1, k1). Empty skips DKIM; the selector is the s= value in the DKIM-Signature header.',
+      dmarc_none: 'Mark down when DMARC is p=none',
+      dmarc_noneHelp: 'When off, p=none only appears in the message (monitoring mode, does not stop spoofed mail).',
+      no_mx: 'Sending only (skip MX)',
+      no_mxHelp: 'For domains that do not receive mail (e.g. a sending subdomain) no MX record is required.',
+      serverHelp: 'Empty uses the server\'s own resolver.',
     },
     rbl: {
       host: 'IP address or domain',

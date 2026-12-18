@@ -610,6 +610,84 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "mailauth",
+    get label() {
+      return t("monitorTypes.types.mailauth.label");
+    },
+    badge: "SPF",
+    get desc() {
+      return t("monitorTypes.types.mailauth.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.mailauth.about");
+    },
+    icon: "mail",
+    category: "network",
+    keywords: "spf dmarc dkim mx email posta e-posta domain alan adı",
+    fields: [
+      {
+        key: "host",
+        get label() {
+          return t("monitorTypes.f.mailauth.host");
+        },
+        kind: "text",
+        placeholder: "example.com",
+        required: true,
+        suggestName: true,
+        get help() {
+          return t("monitorTypes.f.mailauth.hostHelp");
+        },
+      },
+      {
+        key: "selectors",
+        get label() {
+          return t("monitorTypes.f.mailauth.selectors");
+        },
+        kind: "textarea",
+        optional: true,
+        mono: true,
+        placeholder: "google",
+        get help() {
+          return t("monitorTypes.f.mailauth.selectorsHelp");
+        },
+      },
+      {
+        key: "dmarc_none",
+        get label() {
+          return t("monitorTypes.f.mailauth.dmarc_none");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.mailauth.dmarc_noneHelp");
+        },
+      },
+      {
+        key: "no_mx",
+        get label() {
+          return t("monitorTypes.f.mailauth.no_mx");
+        },
+        kind: "bool",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.mailauth.no_mxHelp");
+        },
+      },
+      {
+        key: "server",
+        get label() {
+          return t("monitorTypes.f.rbl.server");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.mailauth.serverHelp");
+        },
+      },
+      port(53, { advanced: true }),
+    ],
+  },
+  {
     key: "ct",
     get label() {
       return t("monitorTypes.types.ct.label");

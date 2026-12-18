@@ -274,6 +274,7 @@ var errorsEN = map[string]string{
 	"Geçersiz liste adı: %s":                                                                               "Invalid list name: %s",
 	"Yalnız IPv4 adresleri denetlenebilir":                                                                 "Only IPv4 addresses can be checked",
 	"RBL izleyicisinde kontrol aralığı en az 1 saat olmalı":                                                "Check interval for an RBL monitor must be at least 1 hour",
+	"E-posta alan adı izleyicisinde kontrol aralığı en az 1 saat olmalı":                                   "Check interval for an email domain monitor must be at least 1 hour",
 	"Sertifika şeffaflığı izleyicisinde kontrol aralığı en az 1 saat olmalı":                               "Check interval for a certificate transparency monitor must be at least 1 hour",
 	"Geçerli bir alan adı girin (ör. ornek.com)":                                                           "Enter a valid domain name (e.g. example.com)",
 	"En çok %d sağlayıcı girilebilir":                                                                      "At most %d issuers can be entered",
