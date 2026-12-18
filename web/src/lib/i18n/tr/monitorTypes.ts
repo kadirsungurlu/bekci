@@ -138,6 +138,10 @@ export default {
       desc: 'S3 uyumlu depoda en yeni yedeğin yaşına ve boyutuna bakar',
       about: 'Kovadaki (isteğe bağlı önek altındaki) nesneleri listeler ve en yenisine bakar. En yeni nesne belirlenen saatten eskiyse ya da en küçük boyutun altındaysa çalışmıyor sayılır; önek altında nesne yoksa da çalışmıyor. AWS S3, Cloudflare R2, MinIO, Backblaze B2, Wasabi ve diğer S3 uyumlu depolarla çalışır. Yalnız listeleme (s3:ListBucket) izni yeterlidir; nesne içeriği okunmaz.',
     },
+    proxmox: {
+      desc: 'Proxmox VE düğümlerine, VM/CT durumuna ve depolama doluluğuna bakar',
+      about: 'Proxmox VE API\'sinden (cluster/resources) tek istekle düğüm, VM/CT ve depolama bilgisini okur. Seçili (boşsa tüm) düğümlerden biri çevrimiçi değilse, listelenen VM/CT bulunamazsa ya da çalışmıyorsa, depolama doluluğu sınırı aşarsa çalışmıyor sayılır. Salt okunur bir API belirteci (PVEAuditor rolü) yeterlidir.',
+    },
     haproxy: {
       desc: 'HAProxy arka uçlarında çalışmayan sunuculara bakar',
       about: 'HAProxy istatistik sayfasının CSV çıktısını okur. Bir arka ucun tamamı çalışmıyorsa ya da arka uçta çalışmayan sunucu sayısı izin verilen sınırı aşarsa çalışmıyor sayılır. Bakımdaki (MAINT), boşaltılan (DRAIN) ve denetimsiz sunucular sayılmaz. Arka uç süzgeci boşsa tüm arka uçlara bakılır.',
@@ -460,6 +464,20 @@ export default {
       maxAgeHelp: 'Günlük yedek için 26 önerilir: yedek bir gün atlanırsa olay açılır.',
       minSize: 'En küçük boyut (KB)',
       minSizeHelp: 'En yeni nesne bundan küçükse (yarım kalmış ya da boş yedek) çalışmıyor sayılır; 0 = denetlenmez.',
+    },
+    proxmox: {
+      url: 'Proxmox adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, yol içermemeli (ör. https://pve:8006).',
+      tokenId: 'API belirteci kimliği',
+      tokenIdMsg: 'Biçim: kullanici@realm!belirtec',
+      tokenIdHelp: 'Datacenter > Permissions > API Tokens; belirtece PVEAuditor rolü verin.',
+      tokenSecret: 'API belirteci sırrı',
+      nodes: 'Düğümler',
+      nodesHelp: 'Virgülle ayrılmış düğüm adları; boşsa kümedeki tüm düğümler çevrimiçi olmalı.',
+      vmids: 'Çalışması gereken VM/CT',
+      vmidsHelp: 'Virgülle ayrılmış VM/CT numaraları; biri çalışmıyorsa ya da bulunamazsa sorun sayılır. Boşsa bakılmaz.',
+      maxStorage: 'Depolama doluluk sınırı (%)',
+      maxStorageHelp: 'Seçili düğümlerdeki etkin depolamalardan biri bu oranı aşarsa çalışmıyor; 0 = denetlenmez.',
     },
     haproxy: {
       url: 'İstatistik sayfası adresi',

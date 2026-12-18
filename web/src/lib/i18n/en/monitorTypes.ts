@@ -139,6 +139,10 @@ export default {
       desc: 'Checks the age and size of the newest backup in S3-compatible storage',
       about: 'Lists the objects in the bucket (optionally under a prefix) and looks at the newest one. The monitor is down when the newest object is older than the given hours or smaller than the minimum size, or when there are no objects under the prefix. Works with AWS S3, Cloudflare R2, MinIO, Backblaze B2, Wasabi and other S3-compatible storage. Only list permission (s3:ListBucket) is needed; object contents are not read.',
     },
+    proxmox: {
+      desc: 'Checks Proxmox VE nodes, VM/CT state and storage usage',
+      about: 'Reads nodes, VMs/CTs and storage from the Proxmox VE API (cluster/resources) in a single request. The monitor is down when a selected (or, if empty, any) node is not online, a listed VM/CT is missing or not running, or storage usage exceeds the limit. A read-only API token (PVEAuditor role) is enough.',
+    },
     haproxy: {
       desc: 'Checks HAProxy backends for down servers',
       about: 'Reads the CSV output of the HAProxy stats page. The monitor is down when a whole backend is down or when the number of down servers in a backend exceeds the allowed limit. Servers in maintenance (MAINT), draining (DRAIN) or without health checks are not counted. With an empty backend filter all backends are checked.',
@@ -457,6 +461,20 @@ export default {
       maxAgeHelp: 'For daily backups 26 is recommended: an incident opens when a backup is skipped for a day.',
       minSize: 'Minimum size (KB)',
       minSizeHelp: 'When the newest object is smaller (truncated or empty backup) the monitor is down; 0 disables the check.',
+    },
+    proxmox: {
+      url: 'Proxmox address',
+      urlMsg: 'Address must start with http:// or https:// and contain no path (e.g. https://pve:8006).',
+      tokenId: 'API token ID',
+      tokenIdMsg: 'Format: user@realm!tokenid',
+      tokenIdHelp: 'Datacenter > Permissions > API Tokens; grant the PVEAuditor role to the token.',
+      tokenSecret: 'API token secret',
+      nodes: 'Nodes',
+      nodesHelp: 'Comma-separated node names; empty means every node in the cluster must be online.',
+      vmids: 'VMs/CTs that must run',
+      vmidsHelp: 'Comma-separated VM/CT IDs; one that is not running or missing is a problem. Empty means not checked.',
+      maxStorage: 'Storage usage limit (%)',
+      maxStorageHelp: 'The monitor is down when an active storage on the selected nodes exceeds this; 0 = not checked.',
     },
     haproxy: {
       url: 'Stats page address',

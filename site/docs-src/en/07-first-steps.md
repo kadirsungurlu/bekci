@@ -398,6 +398,26 @@ frontend stats
 
 A fully down backend (BACKEND row DOWN) always marks the monitor down. Otherwise servers in DOWN state are counted per backend; when the count exceeds **Allowed down servers** (default 0) the monitor is down and the message lists the backend and server names. Servers in maintenance (MAINT), draining (DRAIN), without health checks, and transitional states such as "UP 1/3" are not counted. If **Backends** lists comma-separated names, only those are checked; a listed name missing from the output (wrong name or changed configuration) marks the monitor down. When empty, all backends with servers are checked. If you use `stats auth`, enter the username and password; wrong credentials are reported separately in the message.
 
+#### Proxmox VE {#proxmox}
+
+Reads nodes, VMs/CTs and storage from the Proxmox VE API in a single request (`/api2/json/cluster/resources`). The **Proxmox address** is only scheme, host and port (e.g. `https://pve.example.com:8006`); the address of any node in the cluster is enough. Turn on **Ignore TLS errors** for a self-signed certificate.
+
+Create a read-only API token (Datacenter > Permissions > API Tokens) and grant the token the **PVEAuditor** role on `/`; with privilege separation on, the role must be granted to the token itself, not the user. From the command line:
+
+```
+pveum user add bekci@pve
+pveum user token add bekci@pve izle --privsep 1
+pveum acl modify / --tokens 'bekci@pve!izle' --roles PVEAuditor
+```
+
+The **API token ID** is `bekci@pve!izle`, the **API token secret** is the value the command prints (stored hidden in the panel). The check:
+
+- With **Nodes** empty every node in the cluster must be online, otherwise only the listed ones; a listed node that does not exist marks the monitor down.
+- Every ID in **VMs/CTs that must run** must exist and be `running`; the message shows the ID, name and state of those that are not.
+- With **Storage usage limit** above 0, no active storage on the selected nodes may exceed it. Shared storage (NFS, Ceph) is counted once.
+
+A wrong token and missing permissions are reported with separate messages.
+
 #### Kafka {#kafka}
 
 Connects with the Kafka wire protocol, without an external library, to the first reachable broker in **Broker addresses** (comma separated `host:port`, at most 10; port 9092 if omitted) and reads the cluster metadata. The message shows the broker count and the controller. Works with Kafka 2.x/3.x/4.x (including KRaft) and Redpanda.

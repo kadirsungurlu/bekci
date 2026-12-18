@@ -395,6 +395,26 @@ frontend stats
 
 Bir arka ucun tamamı çalışmıyorsa (BACKEND satırı DOWN) monitör her zaman çalışmıyor olur. Bunun dışında her arka uçta DOWN durumundaki sunucular sayılır; sayı **İzin verilen çalışmayan sunucu** değerini (varsayılan 0) aşarsa monitör çalışmıyor olur ve ileti arka ucu ve sunucu adlarını gösterir. Bakımdaki (MAINT), boşaltılan (DRAIN), denetimsiz sunucular ile "UP 1/3" gibi geçiş durumları sayılmaz. **Arka uçlar** alanına virgülle ad yazılırsa yalnız onlara bakılır; yazılan ad çıktıda yoksa (yanlış ad ya da yapılandırma değişti) monitör çalışmıyor olur. Boşsa sunucusu olan tüm arka uçlara bakılır. `stats auth` kullanıyorsanız kullanıcı adı ve parolayı girin; yanlışsa ileti bunu ayrıca belirtir.
 
+#### Proxmox VE {#proxmox}
+
+Proxmox VE API'sinden tek istekle (`/api2/json/cluster/resources`) düğüm, VM/CT ve depolama bilgisini okur. **Proxmox adresi** yalnız şema, ad ve bağlantı noktasıdır (ör. `https://pve.example.com:8006`); kümede herhangi bir düğümün adresi yeterlidir. Kendi imzalı sertifikada **TLS hatalarını yok say** seçeneğini açın.
+
+Salt okunur bir API belirteci oluşturun (Datacenter > Permissions > API Tokens) ve belirtece `/` yolunda **PVEAuditor** rolü verin; ayrıcalık ayrımı (Privilege Separation) açıksa rol kullanıcıya değil belirtecin kendisine verilmelidir. Komut satırından:
+
+```
+pveum user add bekci@pve
+pveum user token add bekci@pve izle --privsep 1
+pveum acl modify / --tokens 'bekci@pve!izle' --roles PVEAuditor
+```
+
+**API belirteci kimliği** `bekci@pve!izle`, **API belirteci sırrı** komutun verdiği değerdir (panelde gizli saklanır). Denetim:
+
+- **Düğümler** boşsa kümedeki tüm düğümler, doluysa yalnız yazılanlar çevrimiçi olmalı; yazılan düğüm yoksa monitör çalışmıyor olur.
+- **Çalışması gereken VM/CT** alanındaki her numara bulunmalı ve `running` durumunda olmalı; ileti çalışmayanların numarasını, adını ve durumunu gösterir.
+- **Depolama doluluk sınırı** 0'dan büyükse seçili düğümlerdeki etkin depolamaların doluluğu bu oranı aşmamalı. Paylaşılan depolama (NFS, Ceph) bir kez sayılır.
+
+Yanlış belirteç ve yetki eksikliği ayrı iletiyle bildirilir.
+
 #### Kafka {#kafka}
 
 Dış kütüphane kullanmadan Kafka tel protokolüyle **Broker adresleri** listesindeki ilk erişilen broker'a bağlanır (virgülle ayrılmış `host:port`, en çok 10; port yazılmazsa 9092) ve küme bilgisini alır. İletide broker sayısı ve denetleyici görünür. Kafka 2.x/3.x/4.x (KRaft dahil) ve Redpanda ile uyumludur.

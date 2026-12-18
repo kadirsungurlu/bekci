@@ -2001,6 +2001,106 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "proxmox",
+    label: "Proxmox VE",
+    badge: "PVE",
+    get desc() {
+      return t("monitorTypes.types.proxmox.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.proxmox.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "proxmox pve sanallaştırma virtualization hypervisor vm lxc ct düğüm node depolama storage",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.proxmox.url");
+        },
+        kind: "text",
+        placeholder: "https://pve.example.com:8006",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.proxmox.urlMsg");
+        },
+      },
+      {
+        key: "token_id",
+        get label() {
+          return t("monitorTypes.f.proxmox.tokenId");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "bekci@pve!izle",
+        pattern: /^[^\s!@]+@[A-Za-z0-9._-]+![A-Za-z][A-Za-z0-9._-]*$/,
+        get patternMsg() {
+          return t("monitorTypes.f.proxmox.tokenIdMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.proxmox.tokenIdHelp");
+        },
+      },
+      {
+        key: "token_secret",
+        get label() {
+          return t("monitorTypes.f.proxmox.tokenSecret");
+        },
+        kind: "secret",
+        required: true,
+        mono: true,
+      },
+      {
+        key: "nodes",
+        get label() {
+          return t("monitorTypes.f.proxmox.nodes");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "pve1,pve2",
+        get help() {
+          return t("monitorTypes.f.proxmox.nodesHelp");
+        },
+      },
+      {
+        key: "vmids",
+        get label() {
+          return t("monitorTypes.f.proxmox.vmids");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "100,101,205",
+        pattern: /^[\d,\s]*$/,
+        get help() {
+          return t("monitorTypes.f.proxmox.vmidsHelp");
+        },
+      },
+      {
+        key: "max_storage_pct",
+        get label() {
+          return t("monitorTypes.f.proxmox.maxStorage");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        pattern: /^\d{1,3}$/,
+        get help() {
+          return t("monitorTypes.f.proxmox.maxStorageHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "kafka",
     label: "Kafka",
     badge: "KAFKA",

@@ -36,6 +36,7 @@ export type MonitorType =
   | "rabbitmq"
   | "elasticsearch"
   | "haproxy"
+  | "proxmox"
   | "s3"
   | "http_steps"
   | "kafka"
