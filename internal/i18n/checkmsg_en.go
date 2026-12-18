@@ -668,6 +668,17 @@ var checkEN = map[string]string{
 	"Consul lider %s; kritik denetim yok":                                       "Consul leader %s; no critical checks",
 	"Consul: %d kritik denetim (sınır %d): %s":                                  "Consul: %d critical checks (limit %d): %s",
 	"Consul lider %s; %d kritik denetim, sınır içinde: %s":                      "Consul leader %s; %d critical checks, within limit: %s",
+	// PgBouncer
+	"PgBouncer kullanıcı adı gerekli":                                                  "PgBouncer user name is required",
+	"En çok 50 havuz adı girilebilir":                                                  "At most 50 pool names can be entered",
+	"Bekleyen istemci sınırı 0-100000 arasında olmalı":                                 "Waiting client limit must be between 0 and 100000",
+	"En uzun bekleme sınırı 0-86400 sn arasında olmalı":                                "Longest wait limit must be between 0 and 86400 s",
+	"SHOW POOLS çalışmadı (kullanıcı admin_users ya da stats_users içinde olmalı): %s": "SHOW POOLS failed (the user must be in admin_users or stats_users): %s",
+	"cl_waiting sütunu yok":                                                            "cl_waiting column is missing",
+	"PgBouncer havuzu bulunamadı: %s":                                                  "PgBouncer pool not found: %s",
+	"PgBouncer: %d bekleyen istemci (sınır %d)":                                        "PgBouncer: %d waiting clients (limit %d)",
+	"PgBouncer: en uzun bekleme %.1f sn (sınır %d sn): %s":                             "PgBouncer: longest wait %.1f s (limit %d s): %s",
+	"PgBouncer: %d havuz, %d bekleyen istemci, en uzun bekleme %.1f sn":                "PgBouncer: %d pools, %d waiting clients, longest wait %.1f s",
 	// Elasticsearch / OpenSearch
 	"Küme adresi gerekli":                                                   "Cluster address is required",
 	"Küme adresi http:// ya da https:// ile başlamalı":                      "Cluster address must start with http:// or https://",

@@ -34,6 +34,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"s3":             {"endpoint": "http://" + ip + ":9000", "bucket": "b", "path_style": true, "max_age_h": 1},
 		"mysql":          {"host": ip, "port": 3306, "username": "u"},
 		"postgres":       {"host": ip, "port": 5432, "username": "u"},
+		"pgbouncer":      {"host": ip, "port": 6432, "username": "u"},
 		"mssql":          {"host": ip, "port": 1433, "username": "u"},
 		"mongodb":        {"uri": "mongodb://" + ip + ":27017"},
 		"grpc":           {"target": ip + ":50051"},

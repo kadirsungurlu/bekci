@@ -24,6 +24,7 @@ var monitorSecrets = map[string][]string{
 	"http":          {"basic_pass", "proxy_pass", "tls_key", "oauth_client_secret", "headers"},
 	"mysql":         {"password"},
 	"postgres":      {"password"},
+	"pgbouncer":     {"password"},
 	"mssql":         {"password"},
 	"redis":         {"password"},
 	"mongodb":       {"uri"},
@@ -78,6 +79,7 @@ func maskMonitorConfig(typ string, cfg json.RawMessage) json.RawMessage {
 var monitorSecretBound = map[string][]string{
 	"http":          {"basic_user", "proxy_user", "oauth_client_id", "oauth_scopes", "method", "body", "ignore_tls", "tls_ca", "max_redirects"},
 	"postgres":      {"username", "database", "query", "expected", "sslmode"},
+	"pgbouncer":     {"username", "sslmode"},
 	"mysql":         {"username", "database", "query", "expected", "tls"},
 	"mssql":         {"username", "database", "query", "expected", "encrypt"},
 	"redis":         {"username", "db", "tls", "key", "expected"},
