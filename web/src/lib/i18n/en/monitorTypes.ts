@@ -455,6 +455,12 @@ export default {
     postgres: {
       sslmode: 'SSL mode',
       sslmodeHelp: 'prefer: TLS when available; verify-full: certificate and host name fully verified',
+      replicaLag: 'Replica lag limit (s)',
+      replicaLagMsg: 'Whole number between 0 and 86400',
+      replicaLagHelp: '0 = off. When set, the server must be a replica and its replay lag must not exceed this many seconds; a primary counts as down',
+      minReplicas: 'Minimum streaming replicas',
+      minReplicasMsg: 'Whole number between 0 and 100',
+      minReplicasHelp: '0 = off. When set, the server must be a primary with at least this many streaming replicas (the user needs pg_monitor)',
     },
     mssql: {
       encrypt: 'Encrypt connection',

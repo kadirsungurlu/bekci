@@ -202,6 +202,13 @@ Watches whether your mail server's IP address is listed on DNS blacklists (DNSBL
 > [!WARNING]
 > Spamhaus does not answer queries from public resolvers such as 1.1.1.1 or 8.8.8.8; the result is then “could not be queried”, never a false clean. Leave **DNS resolver** empty (the server's own resolver) or enter your own. Because list operators block frequent queries, the check interval is at least 1 hour.
 
+#### PostgreSQL replication {#pg-replication}
+
+The PostgreSQL monitor has two replication checks under advanced settings (they cannot be combined, 0 = off):
+
+- **Replica lag limit (s)**: the monitored server must be a replica. Lag is measured as `now() - pg_last_xact_replay_timestamp()`; when received and replayed WAL are equal (no writes on the primary) lag counts as 0. The monitor goes down when the limit is exceeded, when the server was promoted to primary, or when the replica has not replayed any transaction yet. The message shows the lag (`Query successful (1 row); replica lag 2 s`).
+- **Minimum streaming replicas**: the monitored server must be a primary with at least this many replicas in `streaming` state in `pg_stat_replication`. That view only shows the state to privileged users; run `GRANT pg_monitor TO <user>;` for the monitoring user (the message tells you if it is missing).
+
 #### Email domain (SPF/DMARC/DKIM) {#mailauth}
 
 Watches the authentication records of your sending domain; it sends no mail and only reads DNS. Enter `example.com` in **Domain**. Checked:

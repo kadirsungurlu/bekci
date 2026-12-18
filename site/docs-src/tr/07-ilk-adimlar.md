@@ -199,6 +199,13 @@ Posta sunucunuzun IP adresinin DNS kara listelerine (DNSBL) girip girmediğini i
 > [!WARNING]
 > Spamhaus, 1.1.1.1 ya da 8.8.8.8 gibi açık çözücülerden gelen sorguları yanıtlamaz; bu durumda sonuç “sorgulanamadı” olur, yanlışlıkla temiz sayılmaz. **DNS çözücü** alanını boş bırakın (sunucunun kendi çözücüsü) ya da kendi çözücünüzü yazın. Liste işletmecileri sık sorguyu engellediği için kontrol aralığı en az 1 saattir.
 
+#### PostgreSQL replikasyonu {#pg-replikasyon}
+
+PostgreSQL izleyicisinin gelişmiş ayarlarında iki replikasyon denetimi vardır (ikisi birlikte seçilemez, 0 = kapalı):
+
+- **Replika gecikme sınırı (sn)**: izlenen sunucu replika olmalıdır. Gecikme `now() - pg_last_xact_replay_timestamp()` ile ölçülür; alınan ve oynatılan WAL aynıysa (birincilde yazma yoksa) gecikme 0 sayılır. Sınır aşılırsa, sunucu birincile yükseltilmişse ya da replika henüz hiç işlem oynatmadıysa izleyici çalışmıyor olur. İleti gecikmeyi gösterir (`Sorgu başarılı (1 satır); replika gecikmesi 2 sn`).
+- **En az akıştaki replika**: izlenen sunucu birincil olmalı ve `pg_stat_replication` içinde en az bu kadar `streaming` durumunda replika bulunmalıdır. Bu görünüm durumu yalnız yetkili kullanıcıya gösterir; izleme kullanıcısına `GRANT pg_monitor TO <kullanıcı>;` verin (verilmezse ileti bunu söyler).
+
 #### E-posta alan adı (SPF/DMARC/DKIM) {#mailauth}
 
 Posta gönderen alan adınızın kimlik doğrulama kayıtlarını izler; posta göndermez, yalnız DNS okur. **Alan adı** alanına `ornek.com` yazın. Denetlenenler:

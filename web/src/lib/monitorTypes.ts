@@ -2093,25 +2093,63 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     },
     icon: "elephant",
     category: "database",
-    keywords: "postgresql psql sql",
-    fields: sqlFields(5432, {
-      key: "sslmode",
-      get label() {
-        return t("monitorTypes.f.postgres.sslmode");
+    keywords: "postgresql psql sql replica replikasyon",
+    fields: [
+      ...sqlFields(5432, {
+        key: "sslmode",
+        get label() {
+          return t("monitorTypes.f.postgres.sslmode");
+        },
+        kind: "select",
+        def: "prefer",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.postgres.sslmodeHelp");
+        },
+        options: [
+          { v: "prefer", l: "prefer" },
+          { v: "disable", l: "disable" },
+          { v: "require", l: "require" },
+          { v: "verify-full", l: "verify-full" },
+        ],
+      }),
+      {
+        key: "replica_max_lag_sec",
+        get label() {
+          return t("monitorTypes.f.postgres.replicaLag");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 86400,
+        pattern: /^\d{1,5}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.postgres.replicaLagMsg");
+        },
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.postgres.replicaLagHelp");
+        },
       },
-      kind: "select",
-      def: "prefer",
-      advanced: true,
-      get help() {
-        return t("monitorTypes.f.postgres.sslmodeHelp");
+      {
+        key: "primary_min_replicas",
+        get label() {
+          return t("monitorTypes.f.postgres.minReplicas");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        pattern: /^\d{1,3}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.postgres.minReplicasMsg");
+        },
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.postgres.minReplicasHelp");
+        },
       },
-      options: [
-        { v: "prefer", l: "prefer" },
-        { v: "disable", l: "disable" },
-        { v: "require", l: "require" },
-        { v: "verify-full", l: "verify-full" },
-      ],
-    }),
+    ],
   },
   {
     key: "mssql",

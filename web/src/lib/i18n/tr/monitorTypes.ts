@@ -458,6 +458,12 @@ export default {
     postgres: {
       sslmode: 'SSL modu',
       sslmodeHelp: 'prefer: mümkünse TLS; verify-full: sertifika ve sunucu adı tam doğrulanır',
+      replicaLag: 'Replika gecikme sınırı (sn)',
+      replicaLagMsg: '0-86400 arası tam sayı',
+      replicaLagHelp: '0 = kapalı. Doluysa sunucu replika olmalı ve yeniden oynatma gecikmesi bu kadar saniyeyi aşmamalı; sunucu birincilse çalışmıyor sayılır',
+      minReplicas: 'En az akıştaki replika',
+      minReplicasMsg: '0-100 arası tam sayı',
+      minReplicasHelp: '0 = kapalı. Doluysa sunucu birincil olmalı ve en az bu kadar replika akışta bağlı olmalı (kullanıcıya pg_monitor yetkisi gerekir)',
     },
     mssql: {
       encrypt: 'Bağlantıyı şifrele',
