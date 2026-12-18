@@ -1799,6 +1799,7 @@ export interface DiskInfo {
   /** Inode toplamı ve kullanılanı (Linux; eski ajan, Windows, btrfs: yok). */
   inodes?: number;
   inodes_used?: number;
+  ro?: boolean;
 }
 
 export interface TempInfo {
@@ -1927,6 +1928,7 @@ export type ServerMetric =
   | "disk_forecast"
   | "disk_fast"
   | "inode"
+  | "ro_fs"
   | "zombies"
   | "failed_units"
   | "raid"

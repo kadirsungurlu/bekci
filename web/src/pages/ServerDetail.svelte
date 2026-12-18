@@ -712,7 +712,7 @@
         <tbody>
           {#each disks as d (d.mount)}
             <tr>
-              <td data-label={t('servers.detail.disks.mount')} class="mono strong">{d.mount}</td>
+              <td data-label={t('servers.detail.disks.mount')} class="mono strong">{d.mount}{#if d.ro}<span class="pill down ro-pill" title={t('servers.detail.disks.readOnlyTitle')}>{t('servers.detail.disks.readOnly')}</span>{/if}</td>
               <td data-label={t('servers.detail.disks.device')} class="muted small">{d.device}{d.fs ? ` · ${d.fs}` : ''}</td>
               <td data-label={t('servers.detail.disks.usage')} class="w-bar">
                 <UsageBar value={d.total ? (100 * d.used) / d.total : null} detail="{fmtBytes(d.used)} / {fmtBytes(d.total)}" />
@@ -1303,6 +1303,11 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
+  }
+  .ro-pill {
+    margin-left: 8px;
+    font-family: var(--font);
+    vertical-align: middle;
   }
   .rb-pill {
     border: none;
