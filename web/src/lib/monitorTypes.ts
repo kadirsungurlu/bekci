@@ -1718,6 +1718,95 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "elasticsearch",
+    label: "Elasticsearch",
+    badge: "ES",
+    get desc() {
+      return t("monitorTypes.types.elasticsearch.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.elasticsearch.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "elasticsearch opensearch elastic küme cluster health shard parça arama search",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.elasticsearch.url");
+        },
+        kind: "text",
+        placeholder: "https://es.example.com:9200",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s?#@]+$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.elasticsearch.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.elasticsearch.urlHelp");
+        },
+      },
+      username({ optional: true }),
+      password({ optional: true }),
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.elasticsearch.apiKey");
+        },
+        kind: "secret",
+        optional: true,
+        mono: true,
+        showIf: (v) => !v.username,
+        get help() {
+          return t("monitorTypes.f.elasticsearch.apiKeyHelp");
+        },
+      },
+      {
+        key: "yellow_ok",
+        get label() {
+          return t("monitorTypes.f.elasticsearch.yellowOk");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.elasticsearch.yellowOkHelp");
+        },
+      },
+      {
+        key: "max_unassigned",
+        get label() {
+          return t("monitorTypes.f.elasticsearch.maxUnassigned");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        pattern: /^\d{1,7}$/,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.elasticsearch.maxUnassignedHelp");
+        },
+      },
+      {
+        key: "min_nodes",
+        get label() {
+          return t("monitorTypes.f.elasticsearch.minNodes");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        pattern: /^\d{1,5}$/,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.elasticsearch.minNodesHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "kafka",
     label: "Kafka",
     badge: "KAFKA",

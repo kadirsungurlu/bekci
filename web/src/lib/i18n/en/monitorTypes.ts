@@ -131,6 +131,10 @@ export default {
       desc: 'Receives Alertmanager and Grafana alerts via webhook and opens incidents',
       about: 'Bekci does not check anything itself: Alertmanager or Grafana sends alerts to this monitor\'s URL. Each alert opens its own incident and closes when resolved arrives. The monitor shows as down while an alert with one of the selected severities is open. After saving, the detail page shows the connection details and the token.',
     },
+    elasticsearch: {
+      desc: 'Checks Elasticsearch or OpenSearch cluster health',
+      about: 'Reads the cluster /_cluster/health endpoint. A red status marks the monitor down; yellow (replica shards not allocated) does too unless allowed. Optionally an unassigned shard limit and a minimum node count are checked. Username + password or an API key can be used; the monitor cluster privilege alone is enough.',
+    },
     rabbitmq: {
       label: 'RabbitMQ',
       desc: 'Checks alarms and queue state through the RabbitMQ management API',
@@ -408,6 +412,19 @@ export default {
       mapSeverityHelp: 'Its value is compared with the severity list above. If empty, critical. Other fields of the alert become labels (e.g. host) that routing rules and the server label can use.',
       mapUrl: 'Mapping: link field',
       mapUrlHelp: 'Link to the alert at the source (http/https).',
+    },
+    elasticsearch: {
+      url: 'Cluster address',
+      urlMsg: 'Address must start with http:// or https://.',
+      urlHelp: 'HTTP address of any node, usually port 9200. Elasticsearch 8 uses HTTPS by default.',
+      apiKey: 'API key',
+      apiKeyHelp: 'Encoded API key; used instead of a username.',
+      yellowOk: 'Accept yellow status',
+      yellowOkHelp: 'On single-node clusters replica shards are never allocated; yellow counts as up too. Red is always a problem.',
+      maxUnassigned: 'Max unassigned shards',
+      maxUnassignedHelp: 'Down when the unassigned shard count exceeds this (0 = not checked).',
+      minNodes: 'Minimum nodes',
+      minNodesHelp: 'Down when the cluster node count drops below this (0 = not checked).',
     },
     rabbitmq: {
       url: 'Management URL',

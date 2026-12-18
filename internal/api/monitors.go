@@ -21,26 +21,27 @@ import (
 
 // monitorSecrets monitör ayarlarında maskelenecek alanlar.
 var monitorSecrets = map[string][]string{
-	"http":      {"basic_pass", "proxy_pass", "tls_key", "oauth_client_secret", "headers"},
-	"mysql":     {"password"},
-	"postgres":  {"password"},
-	"mssql":     {"password"},
-	"redis":     {"password"},
-	"mongodb":   {"uri"},
-	"mqtt":      {"password"},
-	"snmp":      {"community", "auth_password", "priv_password"},
-	"sftp":      {"password", "private_key", "passphrase"},
-	"ftp":       {"password"},
-	"imap":      {"password"},
-	"pop3":      {"password"},
-	"radius":    {"secret", "password"},
-	"ldap":      {"password"},
-	"mailrt":    {"smtp_password", "imap_password"},
-	"rabbitmq":  {"password"},
-	"kafka":     {"password"},
-	"snds":      {"key"},
-	"grpc":      {"metadata"}, // genelde yetkilendirme başlığı taşır
-	"websocket": {"headers"},  // genelde yetkilendirme başlığı taşır
+	"http":          {"basic_pass", "proxy_pass", "tls_key", "oauth_client_secret", "headers"},
+	"mysql":         {"password"},
+	"postgres":      {"password"},
+	"mssql":         {"password"},
+	"redis":         {"password"},
+	"mongodb":       {"uri"},
+	"mqtt":          {"password"},
+	"snmp":          {"community", "auth_password", "priv_password"},
+	"sftp":          {"password", "private_key", "passphrase"},
+	"ftp":           {"password"},
+	"imap":          {"password"},
+	"pop3":          {"password"},
+	"radius":        {"secret", "password"},
+	"ldap":          {"password"},
+	"mailrt":        {"smtp_password", "imap_password"},
+	"rabbitmq":      {"password"},
+	"elasticsearch": {"password", "api_key"},
+	"kafka":         {"password"},
+	"snds":          {"key"},
+	"grpc":          {"metadata"}, // genelde yetkilendirme başlığı taşır
+	"websocket":     {"headers"},  // genelde yetkilendirme başlığı taşır
 }
 
 func maskMonitorConfig(typ string, cfg json.RawMessage) json.RawMessage {
@@ -71,25 +72,26 @@ func maskMonitorConfig(typ string, cfg json.RawMessage) json.RawMessage {
 // şifreyi açık ağda göndermeyi engeller. Değişiklik gerekiyorsa gizli alan
 // yeniden girilmelidir.
 var monitorSecretBound = map[string][]string{
-	"http":      {"basic_user", "proxy_user", "oauth_client_id", "oauth_scopes", "method", "body", "ignore_tls", "tls_ca", "max_redirects"},
-	"postgres":  {"username", "database", "query", "expected", "sslmode"},
-	"mysql":     {"username", "database", "query", "expected", "tls"},
-	"mssql":     {"username", "database", "query", "expected", "encrypt"},
-	"redis":     {"username", "db", "tls", "key", "expected"},
-	"mongodb":   {"database"},
-	"mqtt":      {"username", "topic", "ignore_tls", "keyword", "json_path", "json_op", "json_expected"},
-	"snmp":      {"version", "oid", "condition", "expected", "username", "auth_protocol", "priv_protocol"},
-	"grpc":      {"service", "tls", "ignore_tls"},
-	"websocket": {"send", "keyword", "ignore_tls"},
-	"sftp":      {"username", "host_key"},
-	"ftp":       {"username", "security", "ignore_tls"},
-	"imap":      {"username", "security", "ignore_tls"},
-	"pop3":      {"username", "security", "ignore_tls"},
-	"radius":    {"username", "nas_identifier"},
-	"ldap":      {"bind_dn", "security", "ignore_tls"},
-	"mailrt":    {"smtp_host", "smtp_port", "smtp_security", "smtp_user", "imap_host", "imap_port", "imap_security", "imap_user", "ignore_tls"},
-	"rabbitmq":  {"username", "vhost", "queue", "ignore_tls"},
-	"kafka":     {"brokers", "username", "sasl", "tls", "ignore_tls"},
+	"http":          {"basic_user", "proxy_user", "oauth_client_id", "oauth_scopes", "method", "body", "ignore_tls", "tls_ca", "max_redirects"},
+	"postgres":      {"username", "database", "query", "expected", "sslmode"},
+	"mysql":         {"username", "database", "query", "expected", "tls"},
+	"mssql":         {"username", "database", "query", "expected", "encrypt"},
+	"redis":         {"username", "db", "tls", "key", "expected"},
+	"mongodb":       {"database"},
+	"mqtt":          {"username", "topic", "ignore_tls", "keyword", "json_path", "json_op", "json_expected"},
+	"snmp":          {"version", "oid", "condition", "expected", "username", "auth_protocol", "priv_protocol"},
+	"grpc":          {"service", "tls", "ignore_tls"},
+	"websocket":     {"send", "keyword", "ignore_tls"},
+	"sftp":          {"username", "host_key"},
+	"ftp":           {"username", "security", "ignore_tls"},
+	"imap":          {"username", "security", "ignore_tls"},
+	"pop3":          {"username", "security", "ignore_tls"},
+	"radius":        {"username", "nas_identifier"},
+	"ldap":          {"bind_dn", "security", "ignore_tls"},
+	"mailrt":        {"smtp_host", "smtp_port", "smtp_security", "smtp_user", "imap_host", "imap_port", "imap_security", "imap_user", "ignore_tls"},
+	"rabbitmq":      {"username", "vhost", "queue", "ignore_tls"},
+	"elasticsearch": {"username", "ignore_tls"},
+	"kafka":         {"brokers", "username", "sasl", "tls", "ignore_tls"},
 }
 
 func mergeMonitorSecrets(typ string, newCfg, oldCfg json.RawMessage) (json.RawMessage, error) {

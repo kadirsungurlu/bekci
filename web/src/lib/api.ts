@@ -34,6 +34,7 @@ export type MonitorType =
   | "imap"
   | "pop3"
   | "rabbitmq"
+  | "elasticsearch"
   | "http_steps"
   | "kafka"
   | "websocket"

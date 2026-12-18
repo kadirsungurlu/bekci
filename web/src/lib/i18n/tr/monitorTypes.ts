@@ -130,6 +130,10 @@ export default {
       desc: 'Alertmanager ve Grafana uyarılarını webhook ile alıp olay açar',
       about: 'Bekci bir şeyi denetlemez: Alertmanager ya da Grafana uyarıyı bu monitörün adresine gönderir. Her uyarı ayrı bir olay açar, resolved gelince kapanır. Seçilen şiddetlerden açık uyarı varsa monitör çalışmıyor görünür. Kaydettikten sonra ayrıntı sayfasında bağlantı bilgileri ve belirteç yer alır.',
     },
+    elasticsearch: {
+      desc: 'Elasticsearch ya da OpenSearch küme sağlığına bakar',
+      about: 'Kümenin /_cluster/health ucunu okur. Durum kırmızıysa çalışmıyor sayılır; sarı (kopya parçalar yerleşmemiş) da seçilmedikçe çalışmıyor sayılır. İsteğe bağlı olarak atanmamış parça sayısı sınırı ve en az düğüm sayısı denetlenir. Kullanıcı adı + parola ya da API anahtarı kullanılabilir; yalnız monitor küme yetkisi yeterlidir.',
+    },
     rabbitmq: {
       label: 'RabbitMQ',
       desc: 'RabbitMQ yönetim API\'sinden alarm ve kuyruk durumuna bakar',
@@ -411,6 +415,19 @@ export default {
       mapSeverityHelp: 'Değeri yukarıdaki şiddet listesiyle karşılaştırılır. Boşsa critical. Uyarının diğer alanları etiket olur (ör. host), yönlendirme kuralları ve sunucu etiketi bunları kullanabilir.',
       mapUrl: 'Eşleme: bağlantı alanı',
       mapUrlHelp: 'Kaynaktaki uyarıya bağlantı (http/https).',
+    },
+    elasticsearch: {
+      url: 'Küme adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı.',
+      urlHelp: 'Herhangi bir düğümün HTTP adresi, genelde 9200 portu. Elasticsearch 8 varsayılan olarak HTTPS kullanır.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'Kodlanmış (encoded) API anahtarı; kullanıcı adı yerine kullanılır.',
+      yellowOk: 'Sarı durumu kabul et',
+      yellowOkHelp: 'Tek düğümlü kümelerde kopya parçalar hiç yerleşmez; sarı da çalışıyor sayılır. Kırmızı her zaman sorundur.',
+      maxUnassigned: 'En çok atanmamış parça',
+      maxUnassignedHelp: 'Atanmamış parça sayısı bunu aşarsa çalışmıyor sayılır (0 = denetlenmez).',
+      minNodes: 'En az düğüm',
+      minNodesHelp: 'Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetlenmez).',
     },
     rabbitmq: {
       url: 'Yönetim adresi',
