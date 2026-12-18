@@ -91,7 +91,7 @@ const (
 const clockUnsyncMs = 16000
 
 // Metrics geçerli uyarı metrikleri (arayüzdeki sırayla).
-var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricRoFS, MetricKernelErr, MetricZombies, MetricFailedUnits, MetricRaid, MetricSmart, MetricUPS, MetricLVMThin, MetricIPMI, MetricClock, MetricConntrack, MetricTCPRetrans, MetricTCPEstab, MetricTCPTimeWait, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricContainerHealth, MetricContainerRestart, MetricNetLink, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
+var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricRoFS, MetricKernelErr, MetricZombies, MetricFailedUnits, MetricRaid, MetricSmart, MetricUPS, MetricLVMThin, MetricIPMI, MetricClock, MetricConntrack, MetricTCPRetrans, MetricTCPEstab, MetricTCPTimeWait, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricContainerHealth, MetricContainerRestart, MetricPortListen, MetricNetLink, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
 	MetricRebootRequired, MetricAuthFailed, MetricAVSigAge, MetricAVOff, MetricFirewallOff, MetricWUFailed}
 
 // ValidMetric metriğin geçerli olup olmadığını söyler.
@@ -140,6 +140,8 @@ func ThresholdRange(metric string) (lo, hi float64) {
 		return 1, 100000
 	case MetricContainerRestart:
 		return 1, 1000
+	case MetricPortListen:
+		return 1, MaxListenPorts
 	case MetricFailedUnits:
 		return 1, 1000
 	case MetricRaid, MetricSmart, MetricUPS, MetricContainerHealth, MetricNetLink, MetricRoFS:
@@ -707,6 +709,10 @@ func (s *Service) evaluate(ctx context.Context, p store.Probe, host *metrics.Hos
 		}
 		if a.Metric == MetricContainerRestart {
 			s.evaluateContainerRestart(ctx, p, host, a, now)
+			continue
+		}
+		if a.Metric == MetricPortListen {
+			s.evaluatePortListen(ctx, p, host, a, now)
 			continue
 		}
 		if a.Metric == MetricDiskForecast || a.Metric == MetricDiskFast {

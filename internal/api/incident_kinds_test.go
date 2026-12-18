@@ -251,10 +251,25 @@ func TestValidateAlertsMessageListsNet(t *testing.T) {
 		t.Fatalf("net geçerli: %v", err)
 	}
 	_, err := validateAlerts([]alertInput{{Metric: "bogus", Minutes: 1}})
-	if err == nil || !strings.Contains(err.Error(), "temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, ups, lvm_thin, ipmi, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, container_restart, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed") {
+	if err == nil || !strings.Contains(err.Error(), "temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, ups, lvm_thin, ipmi, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, container_restart, port_listen, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed") {
 		t.Fatalf("hata mesajı: %v", err)
 	}
-	if en := i18n.Error(i18n.EN, err.Error()); !strings.Contains(en, "temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, ups, lvm_thin, ipmi, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, container_restart, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off or wu_failed") {
+	if en := i18n.Error(i18n.EN, err.Error()); !strings.Contains(en, "temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, ups, lvm_thin, ipmi, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, container_restart, port_listen, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off or wu_failed") {
 		t.Fatalf("İngilizce hata: %q", en)
+	}
+}
+
+func TestValidateAlertsPortListen(t *testing.T) {
+	out, err := validateAlerts([]alertInput{{Metric: "port_listen", Mount: " 3306, 443/tcp ,53/UDP", Threshold: 1, Minutes: 5}})
+	if err != nil || len(out) != 1 || out[0].Mount != "53/udp,443,3306" {
+		t.Fatalf("port listesi: %+v %v", out, err)
+	}
+	for _, m := range []string{"", "abc", "70000", "22/sctp"} {
+		if _, err := validateAlerts([]alertInput{{Metric: "port_listen", Mount: m, Threshold: 1, Minutes: 5}}); err == nil {
+			t.Fatalf("%q geçersiz olmalıydı", m)
+		}
+	}
+	if _, err := validateAlerts([]alertInput{{Metric: "port_listen", Mount: "443", Threshold: 1, Minutes: 5}, {Metric: "port_listen", Mount: "443/tcp", Threshold: 1, Minutes: 5}}); err == nil {
+		t.Fatal("aynı liste iki kez olmamalı")
 	}
 }

@@ -222,6 +222,7 @@ var messages = map[string]Msg{
 	"metric.container_cpu":              {"Konteyner CPU", "Container CPU"},
 	"metric.container_health":           {"Sağlıksız konteyner", "Unhealthy containers"},
 	"metric.ro_fs":                      {"Salt okunur dosya sistemi", "Read-only file systems"},
+	"metric.port_listen":                {"Dinlemeyen port", "Ports not listening"},
 	"metric.container_restart":          {"Konteyner yeniden başlama", "Container restarts"},
 	"metric.kernel_err":                 {"Çekirdek hata satırı", "Kernel error lines"},
 	"metric.net_link":                   {"Bağlantısı düşen arayüz", "Network links down"},

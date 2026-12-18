@@ -327,7 +327,7 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 	for _, a := range in {
 		a.Metric = strings.TrimSpace(a.Metric)
 		if !servers.ValidMetric(a.Metric) {
-			return nil, errors.New("Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, ups, lvm_thin, ipmi, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, container_restart, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
+			return nil, errors.New("Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, ups, lvm_thin, ipmi, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, container_restart, port_listen, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
 		}
 		a.Mount = strings.TrimSpace(a.Mount)
 		switch {
@@ -369,6 +369,12 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 				return nil, errors.New("Çekirdek hata süzgeci io_error, fs_error, mce, hung_task ve segfault türlerinin virgüllü listesi olmalı")
 			}
 			a.Mount = f
+		case a.Metric == servers.MetricPortListen:
+			f, ok := servers.NormalizePortList(a.Mount)
+			if !ok {
+				return nil, fmt.Errorf("Port listesi 1-65535 arası en çok %d port olmalı, isteğe bağlı /tcp ya da /udp ile, ör. 443,3306 veya 53/udp", servers.MaxListenPorts)
+			}
+			a.Mount = f
 		case a.Metric == servers.MetricRoFS:
 			if a.Mount != "" && (!diskMountRe.MatchString(a.Mount) || len([]rune(a.Mount)) > metrics.MaxText) {
 				return nil, errors.New("Disk bölümü / ile ya da sürücü harfiyle başlamalı, ör. /home veya D:")
@@ -390,6 +396,8 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 				return nil, fmt.Errorf("%s havuzu için birden fazla thin pool kuralı olamaz", a.Mount)
 			case a.Metric == servers.MetricUPS && a.Mount != "":
 				return nil, fmt.Errorf("%s için birden fazla UPS kuralı olamaz", a.Mount)
+			case a.Metric == servers.MetricPortListen:
+				return nil, fmt.Errorf("%s portları için birden fazla kural olamaz", a.Mount)
 			case a.Metric == servers.MetricKernelErr:
 				return nil, errors.New("Aynı tür süzgeci için birden fazla çekirdek hata kuralı olamaz")
 			case a.Metric == servers.MetricRoFS && a.Mount != "":
