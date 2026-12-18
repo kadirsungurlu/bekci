@@ -463,8 +463,8 @@ func (s *Store) InitServerDefaults(ctx context.Context, probeID int64, rules []S
 		if n == 0 {
 			for _, r := range rules {
 				if _, err := tx.ExecContext(ctx, `
-					INSERT INTO server_alerts (probe_id, metric, threshold, minutes, active, firing)
-					VALUES (?, ?, ?, ?, ?, 0)`, probeID, r.Metric, r.Threshold, r.Minutes, boolInt(r.Active)); err != nil {
+					INSERT INTO server_alerts (probe_id, metric, mount, threshold, minutes, active, firing)
+					VALUES (?, ?, ?, ?, ?, ?, 0)`, probeID, r.Metric, r.Mount, r.Threshold, r.Minutes, boolInt(r.Active)); err != nil {
 					return err
 				}
 			}

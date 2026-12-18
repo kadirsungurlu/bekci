@@ -353,12 +353,16 @@ var errorsEN = map[string]string{
 	"Sonuç zamanı geçersiz veya çok eski":                          "Result time is invalid or too old",
 
 	// Sunucular
-	"Sunuculara erişim yetkiniz yok":                                       "You don't have access to servers",
-	"Aralık 1h, 24h, 7d veya 30d olmalı":                                   "Range must be 1h, 24h, 7d or 30d",
-	"Örnekte stats veya unavailable alanı olmalı":                          "The sample must include a stats or unavailable field",
-	"örnekte stats veya unavailable alanı olmalı":                          "the sample must include a stats or unavailable field",
-	"En fazla %d kural olabilir":                                           "There can be at most %d rules",
-	"Geçersiz olay türü":                                                   "Invalid incident kind",
+	"Sunuculara erişim yetkiniz yok":              "You don't have access to servers",
+	"Aralık 1h, 24h, 7d veya 30d olmalı":          "Range must be 1h, 24h, 7d or 30d",
+	"Örnekte stats veya unavailable alanı olmalı": "The sample must include a stats or unavailable field",
+	"örnekte stats veya unavailable alanı olmalı": "the sample must include a stats or unavailable field",
+	"En fazla %d kural olabilir":                  "There can be at most %d rules",
+	"Geçersiz olay türü":                          "Invalid incident kind",
+
+	"Çekirdek hata süzgeci io_error, fs_error, mce, hung_task ve segfault türlerinin virgüllü listesi olmalı": "Kernel error filter must be a comma-separated list of io_error, fs_error, mce, hung_task and segfault",
+	"Aynı tür süzgeci için birden fazla çekirdek hata kuralı olamaz":                                          "There cannot be more than one kernel error rule for the same kind filter",
+
 	"Metrik cpu, mem, swap, disk, load, temp, net veya offline olmalı":     "Metric must be cpu, iowait, steal, mem, swap, disk, load, temp, net or offline",
 	"Disk bölümü / ile ya da sürücü harfiyle başlamalı, ör. /home veya D:": "Disk volume must start with / or a drive letter, e.g. /home or D:",
 	"%s bölümü için birden fazla disk kuralı olamaz":                       "There can't be more than one disk rule for volume %s",
@@ -470,7 +474,7 @@ var errorsEN = map[string]string{
 	"En fazla %d etiket seçilebilir":                                          "You can select at most %d tags",
 	"Seçilen etiketlerden biri bulunamadı":                                    "One of the selected tags was not found",
 	"En fazla %d sunucu seçilebilir":                                          "You can select at most %d servers",
-	"Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, zombies, failed_units, raid, smart, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı": "Metric must be cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, zombies, failed_units, raid, smart, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off or wu_failed",
+	"Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı": "Metric must be cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off or wu_failed",
 	"Başarısız giriş penceresi 60-1440 dakika olmalı":                 "Failed login window must be 60-1440 minutes",
 	"Konteyner adı harf, rakam, alt çizgi, nokta ve tireden oluşmalı": "Container name may contain letters, digits, underscores, dots and hyphens",
 	"%s konteyneri için birden fazla kural olamaz":                    "There can't be more than one rule for container %s",

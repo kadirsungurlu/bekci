@@ -315,7 +315,7 @@ var diskMountRe = regexp.MustCompile(`^(/|[A-Za-z]:(\\|$))[^\x00-\x1f]*$`)
 var containerNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$`)
 
 // maxAlertRules bir sunucudaki en fazla kural (disk kuralları bölüm başına ayrıdır).
-const maxAlertRules = 40
+const maxAlertRules = 80
 
 // validateAlerts kuralları doğrular ve kayıt biçimine çevirir.
 func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
@@ -327,7 +327,7 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 	for _, a := range in {
 		a.Metric = strings.TrimSpace(a.Metric)
 		if !servers.ValidMetric(a.Metric) {
-			return nil, errors.New("Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, zombies, failed_units, raid, smart, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
+			return nil, errors.New("Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, ro_fs, kernel_err, zombies, failed_units, raid, smart, clock, conntrack, tcp_retrans, tcp_estab, tcp_timewait, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, container_health, net_link, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
 		}
 		a.Mount = strings.TrimSpace(a.Mount)
 		switch {
@@ -351,6 +351,12 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 			if a.Mount != "" && !servers.LinkFilterValid(a.Mount) {
 				return nil, errors.New("Arayüz adı en çok 64 karakter; harf, rakam, boşluk, nokta, alt çizgi, tire ve parantezden oluşmalı, ör. eth0 veya Ethernet 2")
 			}
+		case a.Metric == servers.MetricKernelErr:
+			f, ok := servers.NormalizeKernelErrFilter(a.Mount)
+			if !ok {
+				return nil, errors.New("Çekirdek hata süzgeci io_error, fs_error, mce, hung_task ve segfault türlerinin virgüllü listesi olmalı")
+			}
+			a.Mount = f
 		case a.Metric == servers.MetricRoFS:
 			if a.Mount != "" && (!diskMountRe.MatchString(a.Mount) || len([]rune(a.Mount)) > metrics.MaxText) {
 				return nil, errors.New("Disk bölümü / ile ya da sürücü harfiyle başlamalı, ör. /home veya D:")
@@ -366,6 +372,8 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 				return nil, fmt.Errorf("%s dizisi için birden fazla RAID kuralı olamaz", a.Mount)
 			case a.Metric == servers.MetricSmart && a.Mount != "":
 				return nil, fmt.Errorf("%s diski için birden fazla SMART kuralı olamaz", a.Mount)
+			case a.Metric == servers.MetricKernelErr:
+				return nil, errors.New("Aynı tür süzgeci için birden fazla çekirdek hata kuralı olamaz")
 			case a.Metric == servers.MetricRoFS && a.Mount != "":
 				return nil, fmt.Errorf("%s bölümü için birden fazla salt okunur kuralı olamaz", a.Mount)
 			case a.Metric == servers.MetricNetLink && a.Mount != "":

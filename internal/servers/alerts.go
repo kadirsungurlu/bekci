@@ -87,7 +87,7 @@ const (
 const clockUnsyncMs = 16000
 
 // Metrics geçerli uyarı metrikleri (arayüzdeki sırayla).
-var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricRoFS, MetricZombies, MetricFailedUnits, MetricRaid, MetricSmart, MetricClock, MetricConntrack, MetricTCPRetrans, MetricTCPEstab, MetricTCPTimeWait, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricContainerHealth, MetricNetLink, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
+var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricRoFS, MetricKernelErr, MetricZombies, MetricFailedUnits, MetricRaid, MetricSmart, MetricClock, MetricConntrack, MetricTCPRetrans, MetricTCPEstab, MetricTCPTimeWait, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricContainerHealth, MetricNetLink, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
 	MetricRebootRequired, MetricAuthFailed, MetricAVSigAge, MetricAVOff, MetricFirewallOff, MetricWUFailed}
 
 // ValidMetric metriğin geçerli olup olmadığını söyler.
@@ -131,6 +131,8 @@ func ThresholdRange(metric string) (lo, hi float64) {
 	case MetricAuthFailed:
 		return 1, 1000000
 	case MetricZombies:
+		return 1, 100000
+	case MetricKernelErr:
 		return 1, 100000
 	case MetricFailedUnits:
 		return 1, 1000
@@ -186,6 +188,8 @@ func DefaultRules() []store.ServerAlert {
 		{Metric: MetricContainerHealth, Threshold: 1, Minutes: 3, Active: true},
 		{Metric: MetricNetLink, Threshold: 1, Minutes: 2, Active: false},
 		{Metric: MetricRoFS, Threshold: 1, Minutes: 1, Active: true},
+		{Metric: MetricKernelErr, Threshold: 1, Minutes: 10, Active: true},
+		{Metric: MetricKernelErr, Mount: "hung_task,segfault", Threshold: 1, Minutes: 10, Active: false},
 		{Metric: MetricNetErr, Threshold: 10, Minutes: 5, Active: false},
 		{Metric: MetricNetDrop, Threshold: 100, Minutes: 5, Active: false},
 		{Metric: MetricSecUpdatesAge, Threshold: 7, Minutes: 1, Active: true},
@@ -663,6 +667,10 @@ func (s *Service) evaluate(ctx context.Context, p store.Probe, host *metrics.Hos
 		}
 		if a.Metric == MetricContainer {
 			s.evaluateContainer(ctx, p, host, a, h, t, now)
+			continue
+		}
+		if a.Metric == MetricKernelErr {
+			s.evaluateKernelErr(ctx, p, host, a, now)
 			continue
 		}
 		if a.Metric == MetricDiskForecast || a.Metric == MetricDiskFast {
