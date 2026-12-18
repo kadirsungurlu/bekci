@@ -70,6 +70,21 @@ type dockerListItem struct {
 	ID    string   `json:"Id"`
 	Names []string `json:"Names"`
 	State string   `json:"State"` // running | restarting | exited | paused | dead | created
+	// Status insan okunur durum: "Up 2 hours (unhealthy)", "Up 5 seconds (health: starting)".
+	Status string `json:"Status"`
+}
+
+// HealthOf liste yanıtındaki Status metninden healthcheck durumu (ÜRÜN-129).
+func HealthOf(status string) string {
+	switch {
+	case strings.Contains(status, "(unhealthy)"):
+		return "unhealthy"
+	case strings.Contains(status, "(healthy)"):
+		return "healthy"
+	case strings.Contains(status, "(health: starting)"):
+		return "starting"
+	}
+	return ""
 }
 
 type dockerStats struct {
@@ -191,7 +206,7 @@ func (c *Collector) containers(ctx context.Context, threads int, hostMem uint64)
 	cur := make(map[string]contCounters, len(list))
 	out := make([]Container, 0, len(list))
 	for i, it := range list {
-		ct := Container{ID: shortID(it.ID), Name: it.Names[0], State: "running"}
+		ct := Container{ID: shortID(it.ID), Name: it.Names[0], State: "running", Health: HealthOf(it.Status)}
 		prev, hasPrev := c.prevCont[it.ID]
 		s := stats[i]
 		if s == nil {

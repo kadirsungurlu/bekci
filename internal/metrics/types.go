@@ -195,6 +195,9 @@ type Container struct {
 	NetRxBps float64 `json:"net_rx_bps"`
 	NetTxBps float64 `json:"net_tx_bps"`
 	State    string  `json:"state,omitempty"`
+	// Health Docker healthcheck durumu: healthy | unhealthy | starting;
+	// healthcheck tanımlı değilse boş (ÜRÜN-129).
+	Health string `json:"health,omitempty"`
 }
 
 // Running konteyner çalışıyor mu (State boşsa eski ajan: listede olan çalışır).

@@ -532,7 +532,7 @@ func (webhook) Send(ctx context.Context, raw json.RawMessage, ev Event) error {
 	if ev.ProbeID != 0 {
 		p.Server = &WebhookServer{ID: ev.ProbeID, Name: ev.MonitorName, Metric: ev.Metric,
 			Value: ev.Value, Threshold: ev.Threshold, Minutes: ev.Minutes, Level: ev.Level}
-		if ev.Metric == "container" || ev.Metric == "container_mem" || ev.Metric == "container_cpu" {
+		if ev.Metric == "container" || ev.Metric == "container_mem" || ev.Metric == "container_cpu" || ev.Metric == "container_health" {
 			p.Server.Container = ev.Mount
 		}
 		if !ev.BootTime.IsZero() {

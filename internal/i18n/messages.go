@@ -215,6 +215,7 @@ var messages = map[string]Msg{
 	"metric.disk_await":                 {"Disk bekleme süresi", "Disk await"},
 	"metric.container_mem":              {"Konteyner belleği", "Container memory"},
 	"metric.container_cpu":              {"Konteyner CPU", "Container CPU"},
+	"metric.container_health":           {"Sağlıksız konteyner", "Unhealthy containers"},
 	"metric.net_err":                    {"Ağ arayüzü hatası", "Network interface errors"},
 	"metric.net_drop":                   {"Düşürülen paket", "Dropped packets"},
 	"metric.clock":                      {"Saat eşitlenmemiş", "Clock not synchronized"},

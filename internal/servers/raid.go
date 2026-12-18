@@ -64,3 +64,36 @@ func raidChanges(id int64, prev, next point, t int64) []store.TimelineEvent {
 	}
 	return out
 }
+
+// Zaman çizelgesi: konteyner healthcheck'i sağlıksız oldu / düzeldi (ÜRÜN-129).
+const (
+	EventContainerUnhealthy = "container_unhealthy"
+	EventContainerHealthy   = "container_healthy"
+)
+
+// healthChanges iki örnek arasında sağlıksız olan ve düzelen konteynerler.
+// Önceki örnek bilinmiyorsa ya da Docker'a erişilemiyorsa olay üretilmez;
+// duran ya da kaybolan konteyner "düzeldi" sayılmaz (durma ayrı olaydır).
+func healthChanges(id int64, prev, next point, t int64) []store.TimelineEvent {
+	if !prev.docker || !next.docker || prev.containers == nil {
+		return nil
+	}
+	was := map[string]bool{}
+	for _, n := range prev.unhealthy {
+		was[n] = true
+	}
+	now := map[string]bool{}
+	var out []store.TimelineEvent
+	for _, n := range next.unhealthy {
+		now[n] = true
+		if !was[n] {
+			out = append(out, timelineEvent(id, t, EventContainerUnhealthy, n, store.EventError, nil))
+		}
+	}
+	for _, n := range prev.unhealthy {
+		if !now[n] && next.containers[n] == "running" {
+			out = append(out, timelineEvent(id, t, EventContainerHealthy, n, store.EventInfo, nil))
+		}
+	}
+	return out
+}

@@ -65,7 +65,10 @@ const (
 	// (tüm host'a göre). Kuraldaki ad (Mount) o konteyner, boşsa en yüklüsü;
 	// olayın konusu konteyner adı (ÜRÜN-126).
 	MetricContainerMem = "container_mem"
-	MetricContainerCPU = "container_cpu"
+	// MetricContainerHealth Docker healthcheck "unhealthy" olan çalışan
+	// konteyner sayısı (ad süzgeci = o konteyner; olayın konusu adlar; ÜRÜN-129).
+	MetricContainerHealth = "container_health"
+	MetricContainerCPU    = "container_cpu"
 )
 
 // clockUnsyncMs eşitlenmemiş saatin kural değeri (çekirdeğin maxerror üst
@@ -73,7 +76,7 @@ const (
 const clockUnsyncMs = 16000
 
 // Metrics geçerli uyarı metrikleri (arayüzdeki sırayla).
-var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricRaid, MetricClock, MetricConntrack, MetricTCPRetrans, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
+var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricRaid, MetricClock, MetricConntrack, MetricTCPRetrans, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricContainerHealth, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
 	MetricRebootRequired, MetricAuthFailed, MetricAVSigAge, MetricAVOff, MetricFirewallOff, MetricWUFailed}
 
 // ValidMetric metriğin geçerli olup olmadığını söyler.
@@ -120,7 +123,7 @@ func ThresholdRange(metric string) (lo, hi float64) {
 		return 1, 100000
 	case MetricFailedUnits:
 		return 1, 1000
-	case MetricRaid:
+	case MetricRaid, MetricContainerHealth:
 		return 1, 100
 	case MetricClock:
 		return 1, clockUnsyncMs
@@ -164,6 +167,7 @@ func DefaultRules() []store.ServerAlert {
 		{Metric: MetricDiskAwait, Threshold: 100, Minutes: 10, Active: false},
 		{Metric: MetricContainerMem, Threshold: 90, Minutes: 5, Active: false},
 		{Metric: MetricContainerCPU, Threshold: 90, Minutes: 10, Active: false},
+		{Metric: MetricContainerHealth, Threshold: 1, Minutes: 3, Active: true},
 		{Metric: MetricNetErr, Threshold: 10, Minutes: 5, Active: false},
 		{Metric: MetricNetDrop, Threshold: 100, Minutes: 5, Active: false},
 		{Metric: MetricSecUpdatesAge, Threshold: 7, Minutes: 1, Active: true},
@@ -214,6 +218,8 @@ type point struct {
 	docker     bool
 	// ÜRÜN-126: çalışan konteynerlerin bellek % ve CPU % değeri (ad → değer).
 	cmem, ccpu map[string]float64
+	// ÜRÜN-129: healthcheck durumu "unhealthy" olan çalışan konteynerler.
+	unhealthy []string
 }
 
 func pointOf(t int64, st *metrics.Stats, host *metrics.Host) point {
@@ -306,6 +312,9 @@ func pointOf(t int64, st *metrics.Stats, host *metrics.Host) point {
 			}
 			p.cmem[c.Name] = containerPct(c.Mem, limit)
 			p.ccpu[c.Name] = c.CPU
+			if c.Health == "unhealthy" {
+				p.unhealthy = append(p.unhealthy, c.Name)
+			}
 		}
 	}
 	return p
@@ -328,6 +337,19 @@ func containerValue(vals map[string]float64, name string) (string, float64, bool
 		}
 	}
 	return best, bv, found
+}
+
+// unhealthyOf süzgece uyan sağlıksız konteyner adları (süzgeç boşsa hepsi).
+func unhealthyOf(names []string, filter string) []string {
+	if filter == "" {
+		return names
+	}
+	for _, n := range names {
+		if n == filter {
+			return []string{n}
+		}
+	}
+	return nil
 }
 
 func containerPct(used, total uint64) float64 {
@@ -399,6 +421,8 @@ func (p point) value(metric, mount string) (float64, bool) {
 		return float64(len(matchUnits(p.failed, mount))), p.hasFailed
 	case MetricRaid:
 		return float64(len(badRaid(p.raid, mount))), p.hasRaid
+	case MetricContainerHealth:
+		return float64(len(unhealthyOf(p.unhealthy, mount))), p.docker
 	}
 	return 0, false
 }
@@ -765,6 +789,12 @@ func alertMount(h []point, a *store.ServerAlert) string {
 		}
 		return unitList(badRaid(h[len(h)-1].raid, ""))
 	}
+	if a.Metric == MetricContainerHealth {
+		if a.Mount != "" || len(h) == 0 {
+			return a.Mount
+		}
+		return unitList(h[len(h)-1].unhealthy)
+	}
 	if containerRule(a.Metric) {
 		if a.Mount != "" || len(h) == 0 {
 			return a.Mount
@@ -872,7 +902,7 @@ func diskRule(m string) bool {
 
 // alertMountFiring tetiklenmiş kuralın olaydaki bölümü (disk) ya da kuralın bölümü.
 func alertMountFiring(ctx context.Context, s *Service, a *store.ServerAlert) string {
-	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || SecurityMetric(a.Metric)) && a.Mount == "" {
+	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || a.Metric == MetricContainerHealth || SecurityMetric(a.Metric)) && a.Mount == "" {
 		if m, err := s.store.OpenServerAlertMount(ctx, a.ID); err == nil {
 			return m
 		}
@@ -886,7 +916,7 @@ func alertMountFiring(ctx context.Context, s *Service, a *store.ServerAlert) str
 // sunucuda olay kapanır ama bildirim gitmez.
 func (s *Service) resolve(ctx context.Context, p store.Probe, host *metrics.Host, a *store.ServerAlert, v float64, now time.Time, detail func(*notify.Event)) {
 	mount := a.Mount
-	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricContainer || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || SecurityMetric(a.Metric)) && mount == "" {
+	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricContainer || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || a.Metric == MetricContainerHealth || SecurityMetric(a.Metric)) && mount == "" {
 		var err error
 		if mount, err = s.store.OpenServerAlertMount(ctx, a.ID); err != nil {
 			s.log.Error("sunucu uyarısının bölümü okunamadı", "sunucu", p.Name, "hata", err)
