@@ -1846,6 +1846,9 @@ export interface ServerStats {
   conntrack_pct?: number;
   conntrack?: number;
   tcp_retrans_pct?: number;
+  /** Kurulu (CurrEstab) ve TIME_WAIT TCP bağlantı sayısı (ÜRÜN-131, Linux; yok: bilinmiyor). */
+  tcp_estab?: number;
+  tcp_timewait?: number;
   /** PSI baskısı %, some avg60 (ÜRÜN-117, Linux; yok: bilinmiyor). */
   psi_cpu?: number;
   psi_mem?: number;
@@ -1897,6 +1900,8 @@ export type ServerMetric =
   | "clock"
   | "conntrack"
   | "tcp_retrans"
+  | "tcp_estab"
+  | "tcp_timewait"
   | "psi_mem"
   | "psi_io"
   | "fd"

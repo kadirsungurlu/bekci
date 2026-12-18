@@ -261,6 +261,17 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 		}
 		cur.tcpOK, cur.tcpOut, cur.tcpRe = tcpOK, out, re
 	}
+	if ts, ok := c.src.(tcpStateSource); ok {
+		estab, tw, eOK, twOK := ts.tcpStates()
+		if eOK {
+			n := int64(min(estab, 1<<62))
+			st.TCPEstab = &n
+		}
+		if twOK {
+			n := int64(min(tw, 1<<62))
+			st.TCPTimeWait = &n
+		}
+	}
 	if fs, ok := c.src.(fdSwapSource); ok {
 		used, fdMax, fdOK, in, out, swOK := fs.fdSwap()
 		if fdOK {

@@ -39,7 +39,7 @@
     active: boolean;
   }
 
-  const LINUX_ONLY: ServerMetric[] = ['iowait', 'steal', 'inode', 'zombies', 'raid', 'net_link', 'conntrack', 'tcp_retrans', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await'];
+  const LINUX_ONLY: ServerMetric[] = ['iowait', 'steal', 'inode', 'zombies', 'raid', 'net_link', 'conntrack', 'tcp_retrans', 'tcp_estab', 'tcp_timewait', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await'];
   let seq = 0;
   const toRows = (list: AlertRule[]): Row[] =>
     sortRules(list).map((r) => ({

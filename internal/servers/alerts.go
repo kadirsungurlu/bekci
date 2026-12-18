@@ -56,6 +56,9 @@ const (
 	MetricFD         = "fd"
 	MetricSwapIO     = "swap_io"
 	MetricTCPRetrans = "tcp_retrans"
+	// Kurulu ve TIME_WAIT TCP bağlantı sayısı (ÜRÜN-131, yalnız Linux ajanı).
+	MetricTCPEstab    = "tcp_estab"
+	MetricTCPTimeWait = "tcp_timewait"
 	// Ağ arayüzü hata ve düşürülen paket hızı, paket/sn, en kötü arayüz
 	// (ÜRÜN-115, Linux + Windows ajanı).
 	MetricNetErr  = "net_err"
@@ -79,7 +82,7 @@ const (
 const clockUnsyncMs = 16000
 
 // Metrics geçerli uyarı metrikleri (arayüzdeki sırayla).
-var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricRaid, MetricClock, MetricConntrack, MetricTCPRetrans, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricContainerHealth, MetricNetLink, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
+var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricRaid, MetricClock, MetricConntrack, MetricTCPRetrans, MetricTCPEstab, MetricTCPTimeWait, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricContainerHealth, MetricNetLink, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
 	MetricRebootRequired, MetricAuthFailed, MetricAVSigAge, MetricAVOff, MetricFirewallOff, MetricWUFailed}
 
 // ValidMetric metriğin geçerli olup olmadığını söyler.
@@ -132,6 +135,8 @@ func ThresholdRange(metric string) (lo, hi float64) {
 		return 1, clockUnsyncMs
 	case MetricTCPRetrans:
 		return 0.1, 100
+	case MetricTCPEstab, MetricTCPTimeWait:
+		return 1, 10000000
 	case MetricNetErr, MetricNetDrop:
 		return 0.1, 1000000
 	case MetricSwapIO:
@@ -166,6 +171,8 @@ func DefaultRules() []store.ServerAlert {
 		{Metric: MetricPSIIO, Threshold: 20, Minutes: 10, Active: false},
 		{Metric: MetricFD, Threshold: 80, Minutes: 5, Active: false},
 		{Metric: MetricSwapIO, Threshold: 1000, Minutes: 10, Active: false},
+		{Metric: MetricTCPEstab, Threshold: 20000, Minutes: 10, Active: false},
+		{Metric: MetricTCPTimeWait, Threshold: 30000, Minutes: 10, Active: false},
 		{Metric: MetricDiskBusy, Threshold: 90, Minutes: 10, Active: false},
 		{Metric: MetricDiskAwait, Threshold: 100, Minutes: 10, Active: false},
 		{Metric: MetricContainerMem, Threshold: 90, Minutes: 5, Active: false},
@@ -206,6 +213,8 @@ type point struct {
 	hasPSIMem, hasPSIIO        bool // ajan PSI bellek / G/Ç gönderiyor
 	fd, swapIO                 float64
 	hasFD, hasSwapIO           bool // ajan file-nr / vmstat swap gönderiyor
+	tcpEstab, tcpTW            float64
+	hasTCPEstab, hasTCPTW      bool // ajan TCP durum sayılarını gönderiyor
 	diskBusy, diskAwait        float64
 	hasDiskBusy                bool // ajan diskstats meşguliyetini gönderiyor
 	netErr, netDrop            float64
@@ -287,6 +296,12 @@ func pointOf(t int64, st *metrics.Stats, host *metrics.Host) point {
 		if *st.ClockUnsync {
 			p.clockMs = max(p.clockMs, clockUnsyncMs)
 		}
+	}
+	if st.TCPEstab != nil {
+		p.tcpEstab, p.hasTCPEstab = float64(*st.TCPEstab), true
+	}
+	if st.TCPTimeWait != nil {
+		p.tcpTW, p.hasTCPTW = float64(*st.TCPTimeWait), true
 	}
 	if st.Zombies != nil {
 		p.zombies, p.hasZombies = float64(*st.Zombies), true
@@ -408,6 +423,10 @@ func (p point) value(metric, mount string) (float64, bool) {
 		return p.fd, p.hasFD
 	case MetricSwapIO:
 		return p.swapIO, p.hasSwapIO
+	case MetricTCPEstab:
+		return p.tcpEstab, p.hasTCPEstab
+	case MetricTCPTimeWait:
+		return p.tcpTW, p.hasTCPTW
 	case MetricDiskBusy:
 		return p.diskBusy, p.hasDiskBusy
 	case MetricDiskAwait:

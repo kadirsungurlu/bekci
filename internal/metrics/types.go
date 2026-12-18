@@ -100,6 +100,11 @@ type Stats struct {
 	ConntrackPct *float64 `json:"conntrack_pct,omitempty"`
 	Conntrack    *int64   `json:"conntrack,omitempty"`
 	TCPRetrans   *float64 `json:"tcp_retrans_pct,omitempty"`
+	// TCPEstab kurulu TCP bağlantısı (snmp CurrEstab: ESTABLISHED +
+	// CLOSE_WAIT), TCPTimeWait TIME_WAIT bağlantı sayısı (sockstat tw).
+	// ÜRÜN-131, Linux; nil: bilinmiyor.
+	TCPEstab    *int64 `json:"tcp_estab,omitempty"`
+	TCPTimeWait *int64 `json:"tcp_timewait,omitempty"`
 
 	// PSICPU, PSIMem, PSIIO kaynak baskısı: son 60 sn içinde en az bir
 	// görevin CPU/bellek/G/Ç beklediği sürenin payı (%, /proc/pressure/*
@@ -291,6 +296,11 @@ func (s *Sample) Sanitize() {
 	if st.ClockErrMs != nil {
 		v := min(max(*st.ClockErrMs, 0), 1e6)
 		st.ClockErrMs = &v
+	}
+	for _, p := range []**int64{&st.TCPEstab, &st.TCPTimeWait} {
+		if *p != nil && **p < 0 {
+			*p = nil
+		}
 	}
 	if st.Zombies != nil && *st.Zombies < 0 {
 		z := 0

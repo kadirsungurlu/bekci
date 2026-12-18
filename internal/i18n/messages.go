@@ -207,6 +207,8 @@ var messages = map[string]Msg{
 	"metric.steal":                      {"CPU steal", "CPU steal"},
 	"metric.conntrack":                  {"conntrack tablosu", "conntrack table"},
 	"metric.tcp_retrans":                {"TCP yeniden iletim", "TCP retransmits"},
+	"metric.tcp_estab":                  {"kurulu TCP bağlantısı", "established TCP connections"},
+	"metric.tcp_timewait":               {"TIME_WAIT bağlantısı", "TIME_WAIT connections"},
 	"metric.psi_mem":                    {"Bellek baskısı (PSI)", "Memory pressure (PSI)"},
 	"metric.psi_io":                     {"G/Ç baskısı (PSI)", "I/O pressure (PSI)"},
 	"metric.fd":                         {"Açık dosya tanıtıcısı", "Open file handles"},

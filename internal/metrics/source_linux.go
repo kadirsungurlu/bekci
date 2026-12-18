@@ -350,6 +350,18 @@ func (s *systemSource) zombies() (int, error) {
 	return n, nil
 }
 
+// tcpStates kurulu (CurrEstab) ve TIME_WAIT TCP bağlantı sayıları
+// (ÜRÜN-131). Host ağ ad alanı için <proc>/1/net okunur.
+func (s *systemSource) tcpStates() (estab, timeWait uint64, estabOK, twOK bool) {
+	if b, err := os.ReadFile(filepath.Join(s.proc, "1", "net", "snmp")); err == nil {
+		estab, estabOK = parseTCPCurrEstab(b)
+	}
+	if b, err := os.ReadFile(filepath.Join(s.proc, "1", "net", "sockstat")); err == nil {
+		timeWait, twOK = parseSockstatTW(b)
+	}
+	return
+}
+
 // netStat conntrack girdi sayısı/üst sınırı ve TCP giden/yeniden iletilen
 // kesim sayaçları (ÜRÜN-110). Host ağ ad alanı için <proc>/1/net okunur
 // (Docker ajanında HOST_PROC=/host/proc). conntrack modülü yüklü değilse

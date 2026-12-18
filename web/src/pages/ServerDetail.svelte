@@ -514,7 +514,7 @@
         <div class="sub">{threads ? t('servers.detail.perCore', { v: fmtDec(st.load1 / threads, 2) }) : ''}</div>
         {#if st.fd_pct != null}<div class="sub" title={t('servers.detail.fdTitle', { n: (st.fd_used ?? 0).toLocaleString(intlLocale()) })}>{t('servers.detail.fd', { v: fmtPctInt(st.fd_pct) })}</div>{/if}
       </div>
-      <div class="card tile" class:fire={view.firing?.some((m) => m === 'net' || m === 'conntrack' || m === 'tcp_retrans' || m === 'net_err' || m === 'net_drop')}>
+      <div class="card tile" class:fire={view.firing?.some((m) => m === 'net' || m === 'conntrack' || m === 'tcp_retrans' || m === 'tcp_estab' || m === 'tcp_timewait' || m === 'net_err' || m === 'net_drop')}>
         <div class="label"><Icon name="arrows-lr" size={13} /> {metricLabel('net')}</div>
         <div class="value net"><span><Icon name="arrow-down" size={14} />{fmtRate(st.net_rx_bps)}</span></div>
         <div class="sub"><Icon name="arrow-up" size={12} /> {t('servers.detail.netOut', { rate: fmtRate(st.net_tx_bps) })}</div>
@@ -522,6 +522,9 @@
           <div class="sub" title={st.conntrack != null ? t('servers.detail.conntrackTitle', { n: fmtNum(st.conntrack) }) : undefined}>
             {[st.conntrack_pct != null ? t('servers.detail.conntrack', { v: fmtPctInt(st.conntrack_pct) }) : '', st.tcp_retrans_pct != null ? t('servers.detail.retrans', { v: fmtPct(st.tcp_retrans_pct) }) : ''].filter(Boolean).join(', ')}
           </div>
+        {/if}
+        {#if st.tcp_estab != null && st.tcp_timewait != null}
+          <div class="sub">{t('servers.detail.tcpStates', { e: fmtNum(st.tcp_estab), w: fmtNum(st.tcp_timewait) })}</div>
         {/if}
         {#if (st.net_err_ps ?? 0) > 0 || (st.net_drop_ps ?? 0) > 0}
           <div class="sub c-pending">{t('servers.detail.netErr', { e: fmtDec(st.net_err_ps ?? 0, 1), d: fmtDec(st.net_drop_ps ?? 0, 1) })}</div>
@@ -809,7 +812,7 @@
       {#if detail}
         <AlertRulesEditor
           serverId={id}
-          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'raid' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io' || r.metric === 'disk_busy' || r.metric === 'disk_await')))}
+          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'raid' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'tcp_estab' || r.metric === 'tcp_timewait' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io' || r.metric === 'disk_busy' || r.metric === 'disk_await')))}
           windows={isWindows}
           canEdit={session.canEdit}
           mounts={(detail.latest?.disks ?? []).map((d) => d.mount)}

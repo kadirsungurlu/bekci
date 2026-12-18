@@ -9,7 +9,7 @@ import { session } from './session.svelte';
 
 // Metrikler -----------------------------------------------------------------------------
 
-export type MetricUnit = 'pct' | 'load' | 'temp' | 'net' | 'days' | 'count' | 'procs' | 'ms' | 'pps' | 'pgs' | 'none';
+export type MetricUnit = 'pct' | 'load' | 'temp' | 'net' | 'days' | 'count' | 'procs' | 'conns' | 'ms' | 'pps' | 'pgs' | 'none';
 
 export interface MetricInfo {
   label: string;
@@ -65,6 +65,8 @@ export const METRICS: Record<ServerMetric, MetricInfo> = {
   clock: metric('clock', 'ms', 1000, 15, 1, 16000, 1),
   conntrack: metric('conntrack', 'pct', 80, 5, 1, 100, 1),
   tcp_retrans: metric('tcp_retrans', 'pct', 5, 10, 0.1, 100, 0.1),
+  tcp_estab: metric('tcp_estab', 'conns', 20000, 10, 1, 10000000, 100),
+  tcp_timewait: metric('tcp_timewait', 'conns', 30000, 10, 1, 10000000, 100),
   psi_mem: metric('psi_mem', 'pct', 10, 10, 1, 100, 1),
   psi_io: metric('psi_io', 'pct', 20, 10, 1, 100, 1),
   fd: metric('fd', 'pct', 80, 5, 1, 100, 1),
@@ -88,7 +90,7 @@ export const METRICS: Record<ServerMetric, MetricInfo> = {
 
 /** Güvenlik grubu (kural editöründe ayrı başlık altında). */
 export const SECURITY_METRICS: ServerMetric[] = ['sec_updates_age', 'reboot_required', 'auth_failed', 'av_signature_age', 'av_off', 'firewall_off', 'wu_failed'];
-export const METRIC_ORDER: ServerMetric[] = ['offline', 'cpu', 'iowait', 'steal', 'mem', 'disk', 'swap', 'load', 'temp', 'net', 'container', 'reboot', 'disk_forecast', 'disk_fast', 'inode', 'zombies', 'failed_units', 'raid', 'clock', 'conntrack', 'tcp_retrans', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await', 'container_mem', 'container_cpu', 'container_health', 'net_link', 'net_err', 'net_drop', ...SECURITY_METRICS];
+export const METRIC_ORDER: ServerMetric[] = ['offline', 'cpu', 'iowait', 'steal', 'mem', 'disk', 'swap', 'load', 'temp', 'net', 'container', 'reboot', 'disk_forecast', 'disk_fast', 'inode', 'zombies', 'failed_units', 'raid', 'clock', 'conntrack', 'tcp_retrans', 'tcp_estab', 'tcp_timewait', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await', 'container_mem', 'container_cpu', 'container_health', 'net_link', 'net_err', 'net_drop', ...SECURITY_METRICS];
 /** Süre alanı kullanılmayan kurallar (kayıtta 1). */
 export const minutesUnused = (m: ServerMetric) => m === 'reboot' || m === 'disk_forecast' || (SECURITY_METRICS.includes(m) && m !== 'auth_failed');
 
@@ -123,6 +125,9 @@ export const UNIT_LABELS: Record<MetricUnit, string> = {
   get procs() {
     return t('servers.units.procs');
   },
+  get conns() {
+    return t('servers.units.conns');
+  },
   none: '',
 };
 
@@ -155,6 +160,8 @@ export function fmtMetric(m: ServerMetric, v: number): string {
       return t('servers.fmt.pgs', { v: Math.round(v).toLocaleString(intlLocale()) });
     case 'procs':
       return t('servers.fmt.procs', { n: Math.round(v).toLocaleString(intlLocale()) });
+    case 'conns':
+      return t('servers.fmt.conns', { n: Math.round(v).toLocaleString(intlLocale()) });
     case 'net':
       return v >= 1000 ? t('servers.fmt.gbit', { v: fmtDec(v / 1000, 2) }) : t('servers.fmt.mbit', { v: Math.round(v) });
     default:
