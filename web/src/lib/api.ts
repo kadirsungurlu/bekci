@@ -1816,6 +1816,8 @@ export interface ContainerInfo {
   net_tx_bps: number;
   /** running | restarting | exited | paused | dead | created (eski ajan: yok = çalışıyor). */
   state?: string;
+  /** Docker healthcheck: healthy | unhealthy | starting (tanımlı değilse yok; ÜRÜN-129). */
+  health?: string;
 }
 
 export interface ServerStats {
@@ -1901,6 +1903,7 @@ export type ServerMetric =
   | "disk_await"
   | "container_mem"
   | "container_cpu"
+  | "container_health"
   | "net_err"
   | "net_drop"
   | "mem"

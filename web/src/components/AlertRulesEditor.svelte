@@ -94,11 +94,11 @@
   const freeMount = $derived(mountOptions.find((m) => !used.has(ruleKey({ metric: 'disk', mount: m }))));
   // Konteyner kuralı: "herhangi biri" ve sunucudaki konteyner adları (kuralı olanlar dahil).
   const containerOptions = $derived(['', ...new Set([...containers, ...rows.filter((r) => isCt(r.metric)).map((r) => r.mount)].filter(Boolean))]);
-  const CT_METRICS: ServerMetric[] = ['container', 'container_mem', 'container_cpu'];
+  const CT_METRICS: ServerMetric[] = ['container', 'container_mem', 'container_cpu', 'container_health'];
   const isCt = (m: ServerMetric) => CT_METRICS.includes(m);
   const freeCt = (m: ServerMetric) => containerOptions.find((c) => !used.has(ruleKey({ metric: m, mount: c })));
   const freeContainer = $derived(freeCt('container'));
-  const ctAny = (m: ServerMetric) => (m === 'container' ? t('alerts.anyContainer') : t('alerts.busiestContainer'));
+  const ctAny = (m: ServerMetric) => (m === 'container' || m === 'container_health' ? t('alerts.anyContainer') : t('alerts.busiestContainer'));
   const free = $derived(
     METRIC_ORDER.filter((m) => !(windows && LINUX_ONLY.includes(m))).filter((m) =>
       m === 'disk' ? freeMount !== undefined : isCt(m) ? (m === 'container' ? freeContainer : freeCt(m)) !== undefined : !used.has(ruleKey({ metric: m, mount: '' })),

@@ -75,7 +75,7 @@
     <div class="crow" role="row" class:stopped>
       <span class="c-name" role="cell" title={c.name}>
         {c.name}
-        {#if stopped}<span class="badge {c.state === 'restarting' ? 'pending' : 'down'} st">{tOr(`servers.containerStates.${c.state}`, c.state ?? '')}</span>{/if}
+        {#if stopped}<span class="badge {c.state === 'restarting' ? 'pending' : 'down'} st">{tOr(`servers.containerStates.${c.state}`, c.state ?? '')}</span>{:else if c.health === 'unhealthy'}<span class="badge down st">{t('servers.containerStates.unhealthy')}</span>{/if}
       </span>
       <span class="c-cpu" role="cell"><span class="ml">{metricLabel('cpu')}</span>{fmtPct1(c.cpu)}</span>
       <span class="c-mem" role="cell">
