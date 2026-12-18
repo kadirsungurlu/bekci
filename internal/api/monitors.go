@@ -38,6 +38,7 @@ var monitorSecrets = map[string][]string{
 	"mailrt":        {"smtp_password", "imap_password"},
 	"rabbitmq":      {"password"},
 	"elasticsearch": {"password", "api_key"},
+	"haproxy":       {"password"},
 	"kafka":         {"password"},
 	"snds":          {"key"},
 	"grpc":          {"metadata"}, // genelde yetkilendirme başlığı taşır
@@ -91,6 +92,7 @@ var monitorSecretBound = map[string][]string{
 	"mailrt":        {"smtp_host", "smtp_port", "smtp_security", "smtp_user", "imap_host", "imap_port", "imap_security", "imap_user", "ignore_tls"},
 	"rabbitmq":      {"username", "vhost", "queue", "ignore_tls"},
 	"elasticsearch": {"username", "ignore_tls"},
+	"haproxy":       {"username", "ignore_tls"},
 	"kafka":         {"brokers", "username", "sasl", "tls", "ignore_tls"},
 }
 
