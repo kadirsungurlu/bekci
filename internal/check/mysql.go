@@ -31,6 +31,11 @@ type MySQLConfig struct {
 	// ReplicaMaxLagSec > 0: Seconds_Behind_Source bu kadar saniyeyi aşarsa
 	// ya da NULL ise DOWN.
 	ReplicaMaxLagSec int `json:"replica_max_lag_sec,omitempty"`
+	// GaleraCheck: Galera düğümü birincil bileşende, hazır ve Synced
+	// olmalı (ÜRÜN-180). GaleraMinSize > 0 da bunu açar.
+	GaleraCheck bool `json:"galera_check,omitempty"`
+	// GaleraMinSize > 0: wsrep_cluster_size bundan küçükse DOWN.
+	GaleraMinSize int `json:"galera_min_size,omitempty"`
 }
 
 var mysqlTLSModes = map[string]bool{"false": true, "true": true, "skip-verify": true}
@@ -72,6 +77,12 @@ func (mysqlChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	}
 	if c.ReplicaMaxLagSec > 0 {
 		c.ReplicaCheck = true
+	}
+	if c.GaleraMinSize < 0 || c.GaleraMinSize > 100 {
+		return nil, invalid("Galera küme boyutu alt sınırı 0-100 arasında olmalı")
+	}
+	if c.GaleraMinSize > 0 {
+		c.GaleraCheck = true
 	}
 	return encode(c), nil
 }
@@ -117,16 +128,79 @@ func (mysqlChecker) Check(ctx context.Context, raw json.RawMessage) (res Result)
 		return down(describeErr(ctx, err))
 	}
 	res = runSQLQuery(ctx, dg, db, start, c.Query, c.Expected)
-	if !res.Up || (!c.ReplicaCheck && c.ReplicaMaxLagSec <= 0) {
+	if !res.Up {
 		return res
 	}
-	msg, ok := mysqlReplication(ctx, db, c)
-	if !ok {
-		dg.failClass(PhaseResponse, ClassMismatch)
-		return down(msg)
+	if c.ReplicaCheck || c.ReplicaMaxLagSec > 0 {
+		msg, ok := mysqlReplication(ctx, db, c)
+		if !ok {
+			dg.failClass(PhaseResponse, ClassMismatch)
+			return down(msg)
+		}
+		res.Message += "; " + msg
 	}
-	res.Message += "; " + msg
+	if c.GaleraCheck || c.GaleraMinSize > 0 {
+		msg, ok := mysqlGalera(ctx, db, c)
+		if !ok {
+			dg.failClass(PhaseResponse, ClassMismatch)
+			return down(msg)
+		}
+		res.Message += "; " + msg
+	}
 	return res
+}
+
+// mysqlGaleraVerdict saf karar: SHOW GLOBAL STATUS LIKE 'wsrep_%'
+// değerleri (anahtarlar küçük harf) üzerinden (ÜRÜN-180).
+func mysqlGaleraVerdict(c MySQLConfig, st map[string]string) (string, bool) {
+	ready, ok := st["wsrep_ready"]
+	if !ok || len(st) == 0 {
+		return "Sunucu Galera kümesinde değil (wsrep durumu yok)", false
+	}
+	if cs := st["wsrep_cluster_status"]; !strings.EqualFold(cs, "Primary") {
+		if cs == "" {
+			cs = "?"
+		}
+		return fmt.Sprintf("Galera düğümü birincil bileşende değil (%s)", cs), false
+	}
+	if !strings.EqualFold(ready, "ON") {
+		return fmt.Sprintf("Galera düğümü hazır değil (wsrep_ready %s)", ready), false
+	}
+	if ls := st["wsrep_local_state_comment"]; !strings.EqualFold(ls, "Synced") {
+		if ls == "" {
+			ls = "?"
+		}
+		return fmt.Sprintf("Galera düğümü eşitlenmemiş (%s)", ls), false
+	}
+	size, err := strconv.Atoi(strings.TrimSpace(st["wsrep_cluster_size"]))
+	if err != nil {
+		return "Galera küme boyutu okunamadı", false
+	}
+	if c.GaleraMinSize > 0 && size < c.GaleraMinSize {
+		return fmt.Sprintf("Galera küme boyutu %d (en az %d)", size, c.GaleraMinSize), false
+	}
+	return fmt.Sprintf("Galera eşitlenmiş, küme boyutu %d", size), true
+}
+
+func mysqlGalera(ctx context.Context, db *sql.DB, c MySQLConfig) (string, bool) {
+	rows, err := db.QueryContext(ctx, "SHOW GLOBAL STATUS LIKE 'wsrep\\_%'")
+	if err != nil {
+		return "Galera durumu okunamadı: " + describeErr(ctx, err), false
+	}
+	defer rows.Close()
+	st := map[string]string{}
+	for rows.Next() {
+		var k string
+		var v sql.NullString
+		if err := rows.Scan(&k, &v); err != nil {
+			return "Galera durumu okunamadı: " + describeErr(ctx, err), false
+		}
+		st[strings.ToLower(k)] = v.String
+	}
+	if err := rows.Err(); err != nil {
+		return "Galera durumu okunamadı: " + describeErr(ctx, err), false
+	}
+	return mysqlGaleraVerdict(c, st)
 }
 
 // mysqlReplica SHOW REPLICA/SLAVE STATUS satırının gereken alanları.

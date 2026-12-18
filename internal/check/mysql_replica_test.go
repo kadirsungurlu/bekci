@@ -48,3 +48,46 @@ func TestMySQLReplicaNormalize(t *testing.T) {
 		t.Fatal("sınır dışı kabul edildi")
 	}
 }
+
+func TestMySQLGaleraVerdict(t *testing.T) {
+	synced := func(size string) map[string]string {
+		return map[string]string{"wsrep_ready": "ON", "wsrep_cluster_status": "Primary", "wsrep_local_state_comment": "Synced", "wsrep_cluster_size": size}
+	}
+	cases := []struct {
+		name string
+		cfg  MySQLConfig
+		st   map[string]string
+		up   bool
+		want string
+	}{
+		{"galera değil", MySQLConfig{GaleraCheck: true}, map[string]string{}, false, "Galera kümesinde değil"},
+		{"sağlam", MySQLConfig{GaleraCheck: true}, synced("3"), true, "küme boyutu 3"},
+		{"boyut sınırda", MySQLConfig{GaleraCheck: true, GaleraMinSize: 3}, synced("3"), true, "küme boyutu 3"},
+		{"boyut az", MySQLConfig{GaleraCheck: true, GaleraMinSize: 3}, synced("2"), false, "küme boyutu 2 (en az 3)"},
+		{"non-primary", MySQLConfig{GaleraCheck: true}, map[string]string{"wsrep_ready": "OFF", "wsrep_cluster_status": "non-Primary"}, false, "birincil bileşende değil (non-Primary)"},
+		{"hazır değil", MySQLConfig{GaleraCheck: true}, map[string]string{"wsrep_ready": "OFF", "wsrep_cluster_status": "Primary"}, false, "wsrep_ready OFF"},
+		{"donor", MySQLConfig{GaleraCheck: true}, map[string]string{"wsrep_ready": "ON", "wsrep_cluster_status": "Primary", "wsrep_local_state_comment": "Donor/Desynced"}, false, "eşitlenmemiş (Donor/Desynced)"},
+		{"boyut yok", MySQLConfig{GaleraCheck: true}, map[string]string{"wsrep_ready": "ON", "wsrep_cluster_status": "Primary", "wsrep_local_state_comment": "Synced"}, false, "okunamadı"},
+	}
+	for _, c := range cases {
+		msg, up := mysqlGaleraVerdict(c.cfg, c.st)
+		if up != c.up || !strings.Contains(msg, c.want) {
+			t.Errorf("%s: %v %q", c.name, up, msg)
+		}
+	}
+}
+
+func TestMySQLGaleraNormalize(t *testing.T) {
+	out, err := mysqlChecker{}.Normalize(json.RawMessage(`{"host":"db","galera_min_size":3}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var c MySQLConfig
+	json.Unmarshal(out, &c)
+	if !c.GaleraCheck || c.GaleraMinSize != 3 {
+		t.Fatalf("%+v", c)
+	}
+	if _, err := (mysqlChecker{}).Normalize(json.RawMessage(`{"host":"db","galera_min_size":101}`)); err == nil {
+		t.Fatal("101 kabul edildi")
+	}
+}

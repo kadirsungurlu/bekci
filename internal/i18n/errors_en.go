@@ -251,6 +251,7 @@ var errorsEN = map[string]string{
 	"Kelime kontrolü için bir konu (topic) belirtin":                                                       "Specify a topic for the keyword check",
 	"Geçersiz TLS modu: %s (false, true, skip-verify)":                                                     "Invalid TLS mode: %s (false, true, skip-verify)",
 	"Geçersiz sslmode: %s (prefer, disable, require, verify-full)":                                         "Invalid sslmode: %s (prefer, disable, require, verify-full)",
+	"Galera küme boyutu alt sınırı 0-100 arasında olmalı":                                                  "Galera cluster size minimum must be between 0 and 100",
 	"Replika gecikme sınırı 0-86400 sn arasında olmalı":                                                    "Replica lag limit must be between 0 and 86400 s",
 	"Rol primary ya da secondary olmalı":                                                                   "Role must be primary or secondary",
 	"Sağlıksız üye sınırı 0-50 arasında olmalı":                                                            "Unhealthy member limit must be between 0 and 50",
