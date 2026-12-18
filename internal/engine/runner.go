@@ -18,20 +18,23 @@ import (
 const unknown = -1
 
 type runner struct {
-	e       *Engine
-	m       store.Monitor
-	content *store.MonitorContent // son içerik özeti (ÜRÜN-26; nil = henüz okunmadı)
-	checker check.Checker
-	cancel  context.CancelFunc
-	done    chan struct{}
-	pushCh  chan check.Result
-	startCh chan struct{}    // push /start geldi: çalışma süresi sınırı yeniden kurulur
-	incCh   chan incomingReq // gelen uyarı isteği (incoming.go)
+	e *Engine
+	m store.Monitor
+	// certSeen son görülen sertifikalar (ÜRÜN-133; certLoaded false = okunmadı).
+	certSeen   []store.CertSeen
+	certLoaded bool
+	content    *store.MonitorContent // son içerik özeti (ÜRÜN-26; nil = henüz okunmadı)
+	checker    check.Checker
+	cancel     context.CancelFunc
+	done       chan struct{}
+	pushCh     chan check.Result
+	startCh    chan struct{}    // push /start geldi: çalışma süresi sınırı yeniden kurulur
+	incCh      chan incomingReq // gelen uyarı isteği (incoming.go)
 
-	retries   int // art arda başarısız deneme (PENDING'de)
-	recovers  int // DOWN'dayken art arda başarılı kontrol (düzelme onayı, ÜRÜN-113)
-	confirmed int // son onaylanmış durum: StatusUp, StatusDown veya unknown
-	downBeats int // DOWN'dayken art arda kontrol sayısı (hatırlatma için)
+	retries   int       // art arda başarısız deneme (PENDING'de)
+	recovers  int       // DOWN'dayken art arda başarılı kontrol (düzelme onayı, ÜRÜN-113)
+	confirmed int       // son onaylanmış durum: StatusUp, StatusDown veya unknown
+	downBeats int       // DOWN'dayken art arda kontrol sayısı (hatırlatma için)
 	flap      flapState // kararsızlık algılama (flapping.go)
 
 	locs *locationSet // nil: tek konumlu (yalnızca ana sunucu); bkz. locations.go
@@ -673,6 +676,7 @@ func (r *runner) handleCert(ctx context.Context, now time.Time, cert *check.Cert
 		}
 		r.m.CertExpiresAt, r.m.CertIssuer = notAfter, cert.Issuer
 	}
+	r.certChangeStep(ctx, now, cert)
 	// Sertifika uyarısını açip kapatabilen tipler CertExpiryChecker'ı uygular;
 	// uygulamayan tipler için uyarı her zaman açık kabul edilir.
 	if ce, ok := r.checker.(check.CertExpiryChecker); ok && !ce.CertExpiryEnabled(r.m.Config) {

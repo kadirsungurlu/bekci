@@ -110,9 +110,12 @@ type Event struct {
 	DomainRegistrar string
 	DomainCritical  int
 	// content_change: eski ve yeni içeriğin kısa özeti.
-	ContentOld string
-	ContentNew string
-	URL        string // monitörün arayüzdeki adresi (varsa)
+	// CertChanged KindContentChange olayı sertifika değişikliğidir (ÜRÜN-133):
+	// ContentOld/ContentNew sertifika özetleri.
+	CertChanged bool `json:",omitempty"`
+	ContentOld  string
+	ContentNew  string
+	URL         string // monitörün arayüzdeki adresi (varsa)
 	// Note monitörün açıklaması, Runbook çözüm adımlarının adresi (ÜRÜN-58):
 	// kesinti, hatırlatma ve konum kesintisi bildiriminin gövdesine yazılır.
 	Note    string
@@ -394,6 +397,9 @@ func (e Event) Title() string {
 		}
 		return i18n.TN(l, "notify.domain.expiring", e.DomainDays, e.MonitorName, e.Domain, e.DomainDays)
 	case KindContentChange:
+		if e.CertChanged {
+			return i18n.T(l, "notify.content_change.cert_title", e.MonitorName)
+		}
 		if e.MonitorType == "dns" {
 			return i18n.T(l, "notify.content_change.dns_title", e.MonitorName)
 		}
@@ -549,6 +555,11 @@ func (e Event) Rows() []Row {
 		add("expires", i18n.DateTimeMin(l, e.CertExpires.Local()))
 		add("issuer", e.CertIssuer)
 	case KindContentChange:
+		if e.CertChanged {
+			add("cert_old", e.ContentOld)
+			add("cert_new", e.ContentNew)
+			break
+		}
 		add("content_old", e.ContentOld)
 		add("content_new", e.ContentNew)
 	case KindDomain:

@@ -147,6 +147,12 @@ HTTP(S) monitöründe **İçerik kontrolü** altındaki **Sayfa içeriği deği�
 > [!WARNING]
 > Saat, oturum belirteci, reklam ya da rastgele kimlik içeren dinamik sayfalarda tüm gövde her kontrolde değişir ve her seferinde bildirim gider. Bu sayfalarda yalnız izlemek istediğiniz kısmı ifadeyle seçin.
 
+#### SSL sertifikası değişti {#sertifika-degisti}
+
+HTTP(S) monitöründe **Sertifika değişince** seçimiyle sunucunun sunduğu sertifikanın SHA-256 parmak izi izlenir. **Yalnız beklenmeyen değişiklikte** seçilirse yeni sertifikayı veren kuruluş öncekinden farklıysa ya da eski sertifikanın bitmesine 30 günden çok varken değiştiyse bildirim gider; olağan yenileme (aynı veren, bitişe 30 günden az) sessiz kalır. **Her yeni sertifikada** yenilemeler de bildirilir. Bildirimde önceki ve yeni sertifikanın vereni, bitiş tarihi ve parmak izinin başı yer alır; kanal süzgecinde tür **Sayfa içeriği değişti** ile birlikte seçilir.
+
+İlk görülen sertifika taban olur. Son 5 sertifika saklanır: CDN'in farklı kenarları farklı sertifika sunarsa bunlardan biri yeniden geldiğinde bildirim gitmez. Değişiklik yalnız ana sunucunun kendi kontrolünde denetlenir (kontrol noktaları parmak izi göndermez); bakım sırasında denetlenmez.
+
 #### Prometheus metrik eşiği {#prometheus}
 
 HTTP(S) monitöründe **İçerik kontrolü** olarak **Prometheus** seçilirse adres bir `/metrics` ucu olmalıdır (Prometheus ya da OpenMetrics metin biçimi; node_exporter, uygulamanızın kendi ucu vb.). **Metrik seçici** bir metrik adı ve isteğe bağlı etiketlerdir, ör. `up{job="api"}`, `queue_depth`, `http_requests_total{code="500",path!="/health"}`; etiketlerde yalnız `=` ve `!=` kullanılır. Seçiciye uyan her seri koşulu (`==`, `!=`, `>`, `>=`, `<`, `<=` ve sayı) sağlamalıdır; uyan seri yoksa ya da biri sağlamazsa monitör çalışmıyor sayılır ve iletide kaç serinin tutmadığı yazar (okunan değer iletiye yazılmaz). Sayaçlar (`_total`) sürekli arttığı için eşik denetimine göstergeler (gauge) daha uygundur. İç ağ adresine giden Prometheus denetimini yalnız yönetici ekleyebilir.

@@ -40,6 +40,8 @@ type HTTPConfig struct {
 	MaxRedirects  *int     `json:"max_redirects"`
 	IgnoreTLS     bool     `json:"ignore_tls"`
 	CertExpiry    *bool    `json:"cert_expiry"` // SSL bitiş uyarısı
+	// CertChange sertifika değişince bildirim (ÜRÜN-133, CertChangeMode).
+	CertChange string `json:"cert_change,omitempty"`
 
 	Keyword       string `json:"keyword"`
 	KeywordInvert bool   `json:"keyword_invert"` // kelime VARSA hata
@@ -151,6 +153,11 @@ func (httpChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	}
 	if *c.MaxRedirects < 0 || *c.MaxRedirects > 30 {
 		return nil, invalid("Yönlendirme sayısı 0-30 arasında olmalı")
+	}
+	switch c.CertChange {
+	case "", "unexpected", "any":
+	default:
+		return nil, invalid("Sertifika değişikliği seçimi '', unexpected ya da any olmalı")
 	}
 	if c.CertExpiry == nil {
 		t := true
@@ -438,7 +445,7 @@ func assertResponse(ctx context.Context, resp *http.Response, ping int64, c *HTT
 	res = Result{PingMs: ping, Message: statusLine(resp.StatusCode)}
 	if resp.TLS != nil && len(resp.TLS.PeerCertificates) > 0 {
 		leaf := resp.TLS.PeerCertificates[0]
-		res.Cert = &CertInfo{NotAfter: leaf.NotAfter, Issuer: issuerName(leaf.Issuer.Organization, leaf.Issuer.CommonName), Subject: leaf.Subject.CommonName}
+		res.Cert = &CertInfo{NotAfter: leaf.NotAfter, Issuer: issuerName(leaf.Issuer.Organization, leaf.Issuer.CommonName), Subject: leaf.Subject.CommonName, FP: certFP(leaf.Raw)}
 	}
 
 	if !codeAccepted(resp.StatusCode, c.AcceptedCodes) {

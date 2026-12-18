@@ -206,6 +206,8 @@
   let ignoreTls = $state(false);
   let cacheBust = $state(false);
   let certExpiry = $state(true);
+  // ÜRÜN-133: '' kapalı | 'unexpected' | 'any'
+  let certChange = $state('');
   // Alan adı bitiş uyarısı (RDAP; monitör düzeyinde, http/dns/tlscert).
   let domainExpiry = $state(true);
   const hasDomainExpiry = (ty: string) => ty === 'http' || ty === 'dns' || ty === 'tlscert';
@@ -414,6 +416,7 @@
         ignoreTls = bool(c, 'ignore_tls', false);
         cacheBust = bool(c, 'cache_bust', false);
         certExpiry = bool(c, 'cert_expiry', true);
+        certChange = str(c, 'cert_change');
         keyword = str(c, 'keyword');
         keywordInvert = bool(c, 'keyword_invert', false);
         keywordCase = bool(c, 'keyword_case', false);
@@ -827,6 +830,7 @@
           ignore_tls: ignoreTls,
           cache_bust: cacheBust,
           cert_expiry: certExpiry,
+          cert_change: certChange,
           keyword: contentMode === 'keyword' ? keyword : '',
           keyword_invert: contentMode === 'keyword' ? keywordInvert : false,
           keyword_case: contentMode === 'keyword' ? keywordCase : false,
@@ -2009,6 +2013,15 @@
               <input type="checkbox" bind:checked={certExpiry} />
               <span>{t('monitors.form.certExpiry')}<small>{t('monitors.form.certExpiryHelp')}</small></span>
             </label>
+            <div class="field">
+              <label for="certchg">{t('monitors.form.certChange')}</label>
+              <select id="certchg" class="input" bind:value={certChange}>
+                <option value="">{t('monitors.form.certChangeOff')}</option>
+                <option value="unexpected">{t('monitors.form.certChangeUnexpected')}</option>
+                <option value="any">{t('monitors.form.certChangeAny')}</option>
+              </select>
+              <span class="help">{t('monitors.form.certChangeHelp')}</span>
+            </div>
 
             <div class="divider"></div>
             <h3>{t('monitors.form.content')}</h3>

@@ -150,6 +150,12 @@ If you fill in **Part to watch** with a regular expression, the first match (or 
 > [!WARNING]
 > On dynamic pages with clocks, session tokens, ads or random ids the whole body changes on every check and every check notifies. Select only the part you want to watch with an expression on such pages.
 
+#### SSL certificate changed {#cert-change}
+
+On an HTTP(S) monitor, **When the certificate changes** tracks the SHA-256 fingerprint of the certificate the server presents. With **Only on unexpected changes**, a notification is sent when the new certificate comes from a different issuer, or when the old certificate still had more than 30 days left; a routine renewal (same issuer, less than 30 days left) stays silent. **On every new certificate** also reports renewals. The notification shows the issuer, expiry date and the start of the fingerprint of the previous and new certificate; in channel filters it is selected together with **Page content changed**.
+
+The first certificate seen becomes the baseline. The last 5 certificates are kept: if different CDN edges serve different certificates, one of them coming back does not notify. The change is only checked on the main server's own check (probes do not send fingerprints), and not during maintenance.
+
 #### Prometheus metric threshold {#prometheus}
 
 In an HTTP(S) monitor, choose **Prometheus** as the **Content check**: the URL must be a `/metrics` endpoint (Prometheus or OpenMetrics text format; node_exporter, your application's own endpoint, etc.). The **Metric selector** is a metric name with optional labels, e.g. `up{job="api"}`, `queue_depth`, `http_requests_total{code="500",path!="/health"}`; labels support only `=` and `!=`. Every series matching the selector must meet the condition (`==`, `!=`, `>`, `>=`, `<`, `<=` and a number); if none match or one fails, the monitor is down and the message says how many series failed (the value read is not shown). Counters (`_total`) only grow, so gauges suit threshold checks better. Only an admin can add a Prometheus check that targets an internal network address.

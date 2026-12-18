@@ -23,7 +23,29 @@ type CertInfo struct {
 	NotAfter time.Time
 	Issuer   string
 	Subject  string
+	// FP yaprak sertifikanın SHA-256 parmak izi (hex; ÜRÜN-133). Uzak
+	// kontrol noktası sonuçlarında boştur: değişiklik denetimi yapılmaz.
+	FP string
 }
+
+// CertChangeMode kayıtlı ayardaki cert_change seçimi (ÜRÜN-133): "" kapalı,
+// "unexpected" yalnız beklenmeyen (veren değişti ya da eski sertifikanın
+// bitmesine CertRenewDays'den çok vardı), "any" her yeni sertifika.
+func CertChangeMode(raw json.RawMessage) string {
+	var c struct {
+		CertChange string `json:"cert_change"`
+	}
+	json.Unmarshal(raw, &c)
+	switch c.CertChange {
+	case "unexpected", "any":
+		return c.CertChange
+	}
+	return ""
+}
+
+// CertRenewDays olağan yenileme penceresi: eski sertifikanın bitmesine bundan
+// az kalmışken aynı verenden gelen yeni sertifika beklenen yenilemedir.
+const CertRenewDays = 30
 
 // Result tek kontrolün sonucu. PingMs < 0 "ölçüm yok" demektir.
 type Result struct {

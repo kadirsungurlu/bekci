@@ -3,8 +3,10 @@ package check
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -222,7 +224,13 @@ func dialTLSCert(ctx context.Context, network, addr string, tlsCfg *tls.Config) 
 		return nil, nil
 	}
 	leaf := state.PeerCertificates[0]
-	return &CertInfo{NotAfter: leaf.NotAfter, Issuer: issuerName(leaf.Issuer.Organization, leaf.Issuer.CommonName), Subject: leaf.Subject.CommonName}, nil
+	return &CertInfo{NotAfter: leaf.NotAfter, Issuer: issuerName(leaf.Issuer.Organization, leaf.Issuer.CommonName), Subject: leaf.Subject.CommonName, FP: certFP(leaf.Raw)}, nil
+}
+
+// certFP DER sertifikanın SHA-256 parmak izi (hex).
+func certFP(der []byte) string {
+	sum := sha256.Sum256(der)
+	return hex.EncodeToString(sum[:])
 }
 
 // certInfoFromState var olan bir TLS bağlantısından (ör. SMTP STARTTLS
@@ -232,7 +240,7 @@ func certInfoFromState(state tls.ConnectionState) *CertInfo {
 		return nil
 	}
 	leaf := state.PeerCertificates[0]
-	return &CertInfo{NotAfter: leaf.NotAfter, Issuer: issuerName(leaf.Issuer.Organization, leaf.Issuer.CommonName), Subject: leaf.Subject.CommonName}
+	return &CertInfo{NotAfter: leaf.NotAfter, Issuer: issuerName(leaf.Issuer.Organization, leaf.Issuer.CommonName), Subject: leaf.Subject.CommonName, FP: certFP(leaf.Raw)}
 }
 
 // TLSCertConfigOf kayıtlı ayarı çözer (alan adı bitiş sorgusu için).

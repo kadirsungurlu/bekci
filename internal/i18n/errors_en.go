@@ -204,6 +204,7 @@ var errorsEN = map[string]string{
 	"Prometheus seçicisi geçersiz (ör. up{job=\"api\"})":                  "Invalid Prometheus selector (e.g. up{job=\"api\"})",
 	"Geçersiz Prometheus karşılaştırması: %s":                             "Invalid Prometheus comparison: %s",
 	"Prometheus eşik değeri sayı olmalı":                                  "Prometheus threshold must be a number",
+	"Sertifika değişikliği seçimi '', unexpected ya da any olmalı": "Certificate change option must be '', unexpected or any",
 	"Yönlendirme sayısı 0-30 arasında olmalı":                             "Max redirects must be between 0 and 30",
 	"Yanıt süresi sınırı 0-300000 ms arasında olmalı":                     "Response time limit must be between 0 and 300000 ms",
 	"En fazla %d başlık doğrulaması eklenebilir":                          "At most %d header assertions can be added",
