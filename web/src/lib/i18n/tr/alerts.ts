@@ -15,6 +15,7 @@ export default {
   mountUsage: '{mount} bölümünün doluluğu',
   anyContainer: 'Herhangi bir konteyner',
   busiestContainer: 'En yüklü konteyner',
+  mostRestarts: 'En çok yeniden başlayan',
   anyUnit: 'Herhangi bir birim',
   anySmart: 'Herhangi bir disk',
   anyUps: 'Herhangi bir UPS',

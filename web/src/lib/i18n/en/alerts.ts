@@ -17,6 +17,7 @@ export default {
   mountUsage: 'Usage of {mount}',
   anyContainer: 'Any container',
   busiestContainer: 'Busiest container',
+  mostRestarts: 'Most restarted container',
   anyUnit: 'Any unit',
   anySmart: 'Any disk',
   anyUps: 'Any UPS',

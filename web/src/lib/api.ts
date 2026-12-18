@@ -1921,6 +1921,7 @@ export type ServerMetric =
   | "container_mem"
   | "container_cpu"
   | "container_health"
+  | "container_restart"
   | "net_err"
   | "net_drop"
   | "mem"
