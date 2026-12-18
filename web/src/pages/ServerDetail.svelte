@@ -500,11 +500,12 @@
         {#if st.psi_mem != null}<div class="sub" title={t('servers.detail.psiTitle')}>{t('servers.detail.psiMem', { v: fmtPctInt(st.psi_mem) })}</div>{/if}
         {#if (st.swap_in_ps ?? 0) >= 1 || (st.swap_out_ps ?? 0) >= 1}<div class="sub c-pending" title={t('servers.detail.swapIOTitle')}>{t('servers.detail.swapIO', { i: Math.round(st.swap_in_ps ?? 0).toLocaleString(intlLocale()), o: Math.round(st.swap_out_ps ?? 0).toLocaleString(intlLocale()) })}</div>{/if}
       </div>
-      <div class="card tile" class:fire={view.firing?.includes('disk')}>
+      <div class="card tile" class:fire={view.firing?.some((m) => m === 'disk' || m === 'disk_busy' || m === 'disk_await')}>
         <div class="label"><Icon name="database" size={13} /> {metricLabel('disk')}</div>
         <div class="value {lvl(diskPct(st))}">{fmtPctInt(diskPct(st))}</div>
         <UsageBar value={diskPct(st)} bare />
         <div class="sub">{worstDisk ? t('servers.detail.diskFree', { mount: worstDisk.mount, free: fmtBytes(worstDisk.total - worstDisk.used) }) : '—'}</div>
+        {#if st.disk_busy_pct != null}<div class="sub" class:c-pending={st.disk_busy_pct >= 50 || (st.disk_await_ms ?? 0) >= 50} title={t('servers.detail.diskBusyTitle')}>{t('servers.detail.diskBusy', { v: fmtPctInt(st.disk_busy_pct), dev: st.disk_busy_dev ?? '', ms: fmtDec(st.disk_await_ms ?? 0, 1) })}</div>{/if}
       </div>
       <div class="card tile" class:fire={view.firing?.some((m) => m === 'load' || m === 'fd')}>
         <div class="label"><Icon name="activity" size={13} /> {metricLabel('load')}</div>
@@ -808,7 +809,7 @@
       {#if detail}
         <AlertRulesEditor
           serverId={id}
-          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io')))}
+          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io' || r.metric === 'disk_busy' || r.metric === 'disk_await')))}
           windows={isWindows}
           canEdit={session.canEdit}
           mounts={(detail.latest?.disks ?? []).map((d) => d.mount)}

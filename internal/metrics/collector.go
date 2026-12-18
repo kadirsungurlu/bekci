@@ -121,9 +121,13 @@ type eventSource interface {
 // ioCounter iki kümülatif sayaç: disklerde okunan/yazılan, ağda alınan/gönderilen bayt.
 // Ağda ayrıca E (giriş+çıkış hata) ve D (giriş+çıkış düşürülen paket);
 // ED bu iki sayacın okunabildiğini söyler (ÜRÜN-115).
+// Diskte ayrıca T (io_ticks ms), W (okuma+yazma süresi ms) ve N (tamamlanan
+// okuma+yazma); TW bunların okunabildiğini söyler (ÜRÜN-124).
 type ioCounter struct {
 	A, B, E, D uint64
 	ED         bool
+	T, W, N    uint64
+	TW         bool
 }
 
 type counters struct {
@@ -335,6 +339,7 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	st.DiskReadBps, st.DiskWriteBps = rates(prev.disk, cur.disk, dt)
 	st.NetRxBps, st.NetTxBps = rates(prev.net, cur.net, dt)
 	st.NetErrPS, st.NetDropPS = errRates(prev.net, cur.net, dt)
+	st.DiskBusyPct, st.DiskBusyDev, st.DiskAwaitMs = diskBusy(prev.disk, cur.disk, dt)
 	s.Host, s.Stats = &host, st
 	return s, true
 }
@@ -392,6 +397,38 @@ func rates(prev, cur map[string]ioCounter, dt float64) (a, b float64) {
 		}
 	}
 	return math.Round(a / dt), math.Round(b / dt)
+}
+
+// diskBusy disk başına meşguliyetin (io_ticks farkı / geçen süre, en çok
+// %100) en yükseğini ve o diskin adını, ayrıca ortalama G/Ç bekleme süresinin
+// (okuma+yazma ms farkı / işlem farkı) en kötüsünü verir (ÜRÜN-124). Sayaç
+// okunamayan ya da önceki örnekte olmayan disk atlanır; hiçbiri yoksa nil.
+// Geri giden sayaç (aygıt yeniden eklendi) o diski bu turda atlar.
+func diskBusy(prev, cur map[string]ioCounter, dt float64) (busy *float64, dev string, await *float64) {
+	if dt <= 0 {
+		return nil, "", nil
+	}
+	var b, a float64
+	seen := false
+	for k, c := range cur {
+		p, ok := prev[k]
+		if !ok || !c.TW || !p.TW || c.T < p.T || c.W < p.W || c.N < p.N {
+			continue
+		}
+		pct := min(float64(c.T-p.T)/(dt*1000)*100, 100)
+		if !seen || pct > b || (pct == b && k < dev) {
+			b, dev = pct, k
+		}
+		seen = true
+		if n := c.N - p.N; n > 0 {
+			a = max(a, float64(c.W-p.W)/float64(n))
+		}
+	}
+	if !seen {
+		return nil, "", nil
+	}
+	b, a = round2(b), round2(a)
+	return &b, dev, &a
 }
 
 // errRates arayüz başına hata ve düşürme hızının (paket/sn) en kötüsünü

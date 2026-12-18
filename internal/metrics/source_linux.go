@@ -265,10 +265,28 @@ func (s *systemSource) diskIO(context.Context) (map[string]ioCounter, error) {
 		r, err1 := strconv.ParseUint(fl[5], 10, 64)
 		w, err2 := strconv.ParseUint(fl[9], 10, 64)
 		if err1 == nil && err2 == nil {
-			out[fl[2]] = ioCounter{A: r * 512, B: w * 512}
+			out[fl[2]] = diskTicks(fl, ioCounter{A: r * 512, B: w * 512})
 		}
 	}
 	return out, sc.Err()
+}
+
+// diskTicks /proc/diskstats satırından meşguliyet sayaçlarını ekler
+// (ÜRÜN-124): alan 3 okuma, 6 okuma ms, 7 yazma, 10 yazma ms, 12 io_ticks ms.
+func diskTicks(fl []string, c ioCounter) ioCounter {
+	if len(fl) < 13 {
+		return c
+	}
+	var v [5]uint64
+	for i, idx := range []int{3, 6, 7, 10, 12} {
+		n, err := strconv.ParseUint(fl[idx], 10, 64)
+		if err != nil {
+			return c
+		}
+		v[i] = n
+	}
+	c.N, c.W, c.T, c.TW = v[0]+v[2], v[1]+v[3], v[4], true
+	return c
 }
 
 func (s *systemSource) netIO(ctx context.Context) (map[string]ioCounter, error) {

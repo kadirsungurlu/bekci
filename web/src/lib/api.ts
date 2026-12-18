@@ -1852,6 +1852,10 @@ export interface ServerStats {
   fd_used?: number;
   swap_in_ps?: number;
   swap_out_ps?: number;
+  /** En meşgul fiziksel disk %, adı ve en kötü ortalama G/Ç bekleme ms (ÜRÜN-124, Linux; yok: bilinmiyor). */
+  disk_busy_pct?: number;
+  disk_busy_dev?: string;
+  disk_await_ms?: number;
   /** Arayüz başına hata / düşürülen paket hızının en kötüsü, paket/sn (ÜRÜN-115; yok: bilinmiyor). */
   net_err_ps?: number;
   net_drop_ps?: number;
@@ -1892,6 +1896,8 @@ export type ServerMetric =
   | "psi_io"
   | "fd"
   | "swap_io"
+  | "disk_busy"
+  | "disk_await"
   | "net_err"
   | "net_drop"
   | "mem"

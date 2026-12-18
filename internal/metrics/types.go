@@ -123,6 +123,14 @@ type Stats struct {
 	SwapInPS  *float64 `json:"swap_in_ps,omitempty"`
 	SwapOutPS *float64 `json:"swap_out_ps,omitempty"`
 
+	// DiskBusyPct iki örnek arasında en meşgul fiziksel diskin meşguliyeti
+	// (% , /proc/diskstats io_ticks), DiskBusyDev o diskin adı; DiskAwaitMs
+	// disk başına ortalama G/Ç bekleme süresinin en kötüsü (ms, okuma+yazma
+	// süresi / işlem sayısı; işlem yoksa 0). ÜRÜN-124, Linux. nil: bilinmiyor.
+	DiskBusyPct *float64 `json:"disk_busy_pct,omitempty"`
+	DiskBusyDev string   `json:"disk_busy_dev,omitempty"`
+	DiskAwaitMs *float64 `json:"disk_await_ms,omitempty"`
+
 	// ClockUnsync çekirdek saati NTP ile eşitlenmemiş (adjtimex STA_UNSYNC
 	// ya da TIME_ERROR); ClockErrMs çekirdeğin tahmini en büyük saat hatası
 	// (maxerror, ms). nil: bilinmiyor (eski ajan, Windows).
@@ -261,13 +269,13 @@ func (s *Sample) Sanitize() {
 	if st.FDUsed != nil && *st.FDUsed < 0 {
 		st.FDUsed = nil
 	}
-	for _, p := range []**float64{&st.IOWait, &st.Steal, &st.ConntrackPct, &st.TCPRetrans, &st.PSICPU, &st.PSIMem, &st.PSIIO, &st.FDPct} {
+	for _, p := range []**float64{&st.IOWait, &st.Steal, &st.ConntrackPct, &st.TCPRetrans, &st.PSICPU, &st.PSIMem, &st.PSIIO, &st.FDPct, &st.DiskBusyPct} {
 		if *p != nil {
 			v := pctVal(**p)
 			*p = &v
 		}
 	}
-	for _, p := range []**float64{&st.NetErrPS, &st.NetDropPS, &st.SwapInPS, &st.SwapOutPS} {
+	for _, p := range []**float64{&st.NetErrPS, &st.NetDropPS, &st.SwapInPS, &st.SwapOutPS, &st.DiskAwaitMs} {
 		if *p != nil {
 			v := nonNeg(**p)
 			*p = &v

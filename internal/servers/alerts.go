@@ -57,6 +57,10 @@ const (
 	// (ÜRÜN-115, Linux + Windows ajanı).
 	MetricNetErr  = "net_err"
 	MetricNetDrop = "net_drop"
+	// Disk meşguliyeti % ve ortalama G/Ç bekleme ms, en kötü fiziksel disk
+	// (ÜRÜN-124, yalnız Linux ajanı).
+	MetricDiskBusy  = "disk_busy"
+	MetricDiskAwait = "disk_await"
 )
 
 // clockUnsyncMs eşitlenmemiş saatin kural değeri (çekirdeğin maxerror üst
@@ -64,7 +68,7 @@ const (
 const clockUnsyncMs = 16000
 
 // Metrics geçerli uyarı metrikleri (arayüzdeki sırayla).
-var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricRaid, MetricClock, MetricConntrack, MetricTCPRetrans, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
+var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricRaid, MetricClock, MetricConntrack, MetricTCPRetrans, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
 	MetricRebootRequired, MetricAuthFailed, MetricAVSigAge, MetricAVOff, MetricFirewallOff, MetricWUFailed}
 
 // ValidMetric metriğin geçerli olup olmadığını söyler.
@@ -121,6 +125,8 @@ func ThresholdRange(metric string) (lo, hi float64) {
 		return 0.1, 1000000
 	case MetricSwapIO:
 		return 1, 10000000
+	case MetricDiskAwait:
+		return 1, 100000
 	}
 	return 1, 100
 }
@@ -149,6 +155,8 @@ func DefaultRules() []store.ServerAlert {
 		{Metric: MetricPSIIO, Threshold: 20, Minutes: 10, Active: false},
 		{Metric: MetricFD, Threshold: 80, Minutes: 5, Active: false},
 		{Metric: MetricSwapIO, Threshold: 1000, Minutes: 10, Active: false},
+		{Metric: MetricDiskBusy, Threshold: 90, Minutes: 10, Active: false},
+		{Metric: MetricDiskAwait, Threshold: 100, Minutes: 10, Active: false},
 		{Metric: MetricNetErr, Threshold: 10, Minutes: 5, Active: false},
 		{Metric: MetricNetDrop, Threshold: 100, Minutes: 5, Active: false},
 		{Metric: MetricSecUpdatesAge, Threshold: 7, Minutes: 1, Active: true},
@@ -183,6 +191,8 @@ type point struct {
 	hasPSIMem, hasPSIIO        bool // ajan PSI bellek / G/Ç gönderiyor
 	fd, swapIO                 float64
 	hasFD, hasSwapIO           bool // ajan file-nr / vmstat swap gönderiyor
+	diskBusy, diskAwait        float64
+	hasDiskBusy                bool // ajan diskstats meşguliyetini gönderiyor
 	netErr, netDrop            float64
 	hasNetErr                  bool // ajan arayüz hata/düşürme hızını gönderiyor
 	clockMs                    float64
@@ -232,6 +242,9 @@ func pointOf(t int64, st *metrics.Stats, host *metrics.Host) point {
 	}
 	if st.FDPct != nil {
 		p.fd, p.hasFD = *st.FDPct, true
+	}
+	if st.DiskBusyPct != nil && st.DiskAwaitMs != nil {
+		p.diskBusy, p.diskAwait, p.hasDiskBusy = *st.DiskBusyPct, *st.DiskAwaitMs, true
 	}
 	if st.SwapInPS != nil && st.SwapOutPS != nil {
 		p.swapIO, p.hasSwapIO = *st.SwapInPS+*st.SwapOutPS, true
@@ -316,6 +329,10 @@ func (p point) value(metric, mount string) (float64, bool) {
 		return p.fd, p.hasFD
 	case MetricSwapIO:
 		return p.swapIO, p.hasSwapIO
+	case MetricDiskBusy:
+		return p.diskBusy, p.hasDiskBusy
+	case MetricDiskAwait:
+		return p.diskAwait, p.hasDiskBusy
 	case MetricPSIMem:
 		return p.psiMem, p.hasPSIMem
 	case MetricPSIIO:
