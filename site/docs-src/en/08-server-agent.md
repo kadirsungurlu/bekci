@@ -269,6 +269,10 @@ Two alert rules are on by default for every server; change the thresholds in the
 
 Older panels ignore the `events` field; older agents send no events, but inventory-based events and the forecast still work.
 
+## Monthly traffic {#traffic}
+
+The **Monthly traffic** card on the server detail page shows total inbound and outbound data for the selected month and the 95th percentile (the "burstable" measure on hosting bills, in Mbit/s); the last 12 months can be selected. Values come from the chart rollups: 10-minute averages for the last 4 weeks, hourly averages for older months. Short bursts are therefore smoothed and the result can be slightly lower than a provider's 5-minute measurement. Time when the agent sent no data is not counted; the "time with measurements" ratio under the card shows this. The 95th percentile is computed from the larger of inbound and outbound in each bucket; inbound and outbound are also listed separately. The same summary is available from the API: `GET /api/servers/{id}/traffic?month=2026-12` (a read-only key is enough).
+
 ## Processes and failed services {#processes}
 
 **Top resource-consuming processes.** On every sample the Linux agent reads `/proc/<pid>/stat` and sends the union of the 10 processes using the most CPU and the 10 using the most memory (RSS), at most 20 processes. The CPU share is usage between two samples relative to all cores of the machine, the same scale as the CPU value on the server page. The list appears in the **Top resource-consuming processes** card on the server page. The panel does not store it in the database, only the latest sample is kept; past process usage cannot be queried. To see host processes from the Docker agent, mount the host `/proc` and set `HOST_PROC`; otherwise only the container's own processes are visible. The Windows agent builds the same list from process CPU time and working set; protected processes it is not allowed to open are left out.

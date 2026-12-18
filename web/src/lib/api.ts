@@ -2384,6 +2384,23 @@ export interface ServerInventory {
   disks: InvDisk[];
 }
 
+/** Aylık ağ trafiği (ÜRÜN-119); hızlar bayt/sn. */
+export interface ServerTraffic {
+  month: string;
+  from: number;
+  to: number;
+  res: number;
+  buckets: number;
+  coverage: number;
+  rx_bytes: number;
+  tx_bytes: number;
+  rx_p95_bps: number;
+  tx_p95_bps: number;
+  p95_bps: number;
+  rx_max_bps: number;
+  tx_max_bps: number;
+}
+
 export interface StatsSeries {
   range: StatsRange;
   /** Çözünürlük (dakika): 1, 10 veya 60. */
@@ -3111,6 +3128,8 @@ export const api = {
   getServer: (id: number) => get<ServerDetail>(`/api/servers/${id}`),
   getServerStats: (id: number, range: StatsRange) =>
     get<StatsSeries>(`/api/servers/${id}/stats?range=${range}`),
+  getServerTraffic: (id: number, month: string) =>
+    get<ServerTraffic>(`/api/servers/${id}/traffic?month=${encodeURIComponent(month)}`),
   getServerInventory: (id: number) => get<ServerInventory>(`/api/servers/${id}/inventory`),
   getServerSecurity: (id: number) => get<ServerSecurity>(`/api/servers/${id}/security`),
   getServerChecks: (id: number) => get<ServerChecks>(`/api/servers/${id}/checks`),

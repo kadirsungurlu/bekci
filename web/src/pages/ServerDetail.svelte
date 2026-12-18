@@ -18,6 +18,7 @@
   import ServerInventory from '../components/ServerInventory.svelte';
   import ServerSecurity from '../components/ServerSecurity.svelte';
   import ServerChecks from '../components/ServerChecks.svelte';
+  import ServerTraffic from '../components/ServerTraffic.svelte';
   import ServerTimeline from '../components/ServerTimeline.svelte';
   import { live } from '../lib/live.svelte';
   import { session } from '../lib/session.svelte';
@@ -682,6 +683,8 @@
       {/if}
     </div>
   {/if}
+
+  <ServerTraffic {id} />
 
   {#if disks.length}
     <section class="card block">

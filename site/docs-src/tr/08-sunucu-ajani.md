@@ -269,6 +269,10 @@ OOM için ajan `/proc/vmstat` sayacını izler; süreç adını `/dev/kmsg` sat�
 
 Eski panel `events` alanını yok sayar; eski ajan olay göndermez, envanterden gelen olaylar ve tahmin yine çalışır.
 
+## Aylık trafik {#trafik}
+
+Sunucu ayrıntısındaki **Aylık trafik** kartı seçilen ayda gelen ve giden toplam veriyi ve 95. yüzdeliği (barındırma faturalarındaki "burstable" ölçüsü, Mbit/sn) gösterir; son 12 ay seçilebilir. Değerler grafik özetlerinden hesaplanır: son 4 hafta 10 dakikalık, daha eski aylar saatlik ortalamalar. Bu yüzden kısa tepeler yumuşar ve sonuç sağlayıcının 5 dakikalık ölçümünden biraz düşük çıkabilir. Ajanın veri göndermediği süre toplama girmez; kartın altındaki "ölçüm olan süre" oranı bunu gösterir. 95. yüzdelik her kovada gelen ve giden içinde büyük olandan hesaplanır; gelen ve giden ayrı ayrı da yazılır. Aynı özet API'den alınabilir: `GET /api/servers/{id}/traffic?month=2026-12` (salt okunur anahtar yeterli).
+
 ## Süreçler ve başarısız servisler {#surecler}
 
 **En çok kaynak kullanan süreçler.** Ajan her örnekte (Linux) `/proc/<pid>/stat` okumasından en çok CPU kullanan 10 ve en çok bellek (RSS) kullanan 10 sürecin birleşimini (en çok 20 süreç) gönderir. CPU payı iki örnek arasındaki kullanımın makinenin tüm çekirdeklerine oranıdır; sunucu sayfasındaki CPU değeriyle aynı ölçektedir. Liste sunucu sayfasındaki **En çok kaynak kullanan süreçler** kartında görünür. Panel bu listeyi veritabanına yazmaz, yalnız son örneği tutar; geçmiş süreç kullanımı sorgulanamaz. Docker ajanında ana makinenin süreçlerini görmek için `/proc` ana makineden `HOST_PROC` ile bağlanmalıdır; bağlı değilse yalnız konteynerin süreçleri görünür. Windows ajanı aynı listeyi süreç CPU süresi ve çalışma kümesinden (working set) çıkarır; yetki verilmeyen korumalı süreçler listede yer almaz.
