@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/kadirsungurlu/bekci/internal/brand"
 	"github.com/kadirsungurlu/bekci/internal/metrics"
@@ -36,6 +37,7 @@ func init() {
 		mux.Handle("POST /api/servers", s.admin(s.createServer))
 		mux.Handle("GET /api/servers/{id}", s.auth(s.serversOnly(s.getServer)))
 		mux.Handle("GET /api/servers/{id}/stats", s.auth(s.serversOnly(s.serverStats)))
+		mux.Handle("GET /api/servers/{id}/traffic", s.auth(s.serversOnly(s.serverTraffic)))
 		mux.Handle("GET /api/servers/{id}/timeline", s.auth(s.serversOnly(s.serverTimeline)))
 		mux.Handle("GET /api/servers/{id}/events", s.auth(s.serversOnly(s.serverEvents)))
 		mux.Handle("PUT /api/servers/{id}/alerts", s.editor(s.putServerAlerts))
@@ -149,6 +151,30 @@ func (s *Server) getServer(w http.ResponseWriter, r *http.Request) {
 	}
 	// Denetim kuralları (metric=check) kendi uçlarında yönetilir (checks.go).
 	writeJSON(w, http.StatusOK, serverDetail{View: v, Alerts: withoutCheckRules(rules), NotificationIDs: ids, Bindings: bindings})
+}
+
+// serverTraffic aylık ağ trafiği toplamı ve 95. yüzdelik (ÜRÜN-119);
+// ?month=YYYY-AA, boşsa bu ay.
+func (s *Server) serverTraffic(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	if _, err := s.serverProbe(r, id); err != nil {
+		s.dbError(w, err)
+		return
+	}
+	m, ok := servers.ParseMonth(r.URL.Query().Get("month"), time.Now())
+	if !ok {
+		writeError(w, http.StatusBadRequest, "Ay YYYY-AA biçiminde ve gelecekte olmamalı")
+		return
+	}
+	t, err := s.servers.Traffic(r.Context(), id, m)
+	if err != nil {
+		s.dbError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, t)
 }
 
 func (s *Server) serverStats(w http.ResponseWriter, r *http.Request) {

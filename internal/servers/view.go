@@ -296,31 +296,39 @@ func (s *Service) Series(ctx context.Context, id int64, rng string) (Series, boo
 		return Series{}, false, nil
 	}
 	now := s.now().Unix()
-	out := Series{Range: rng, Res: r.Res, From: now - int64(r.Span/time.Second), To: now, Interval: r.Res * 60, Points: []Point{}}
-	// Sütunlu özetler varsa onlardan; dönüşümden eski dönem server_stats'tan.
-	cols, err := s.store.ServerSeries(ctx, id, r.Res, out.From, now+1)
+	out := Series{Range: rng, Res: r.Res, From: now - int64(r.Span/time.Second), To: now, Interval: r.Res * 60}
+	pts, err := s.points(ctx, id, r.Res, out.From, now+1)
+	out.Points = pts
+	return out, true, err
+}
+
+// points [from, to) aralığındaki res çözünürlüklü noktalar: sütunlu özetler
+// varsa onlardan; dönüşümden eski dönem server_stats'tan.
+func (s *Service) points(ctx context.Context, id int64, res int, from, to int64) ([]Point, error) {
+	out := []Point{}
+	cols, err := s.store.ServerSeries(ctx, id, res, from, to)
 	if err != nil {
-		return out, true, err
+		return out, err
 	}
-	until := now + 1
+	until := to
 	if len(cols) > 0 {
 		until = cols[0].T
 	}
-	rows, err := s.store.ServerStats(ctx, id, r.Res, out.From, until)
+	rows, err := s.store.ServerStats(ctx, id, res, from, until)
 	if err != nil {
-		return out, true, err
+		return out, err
 	}
 	for _, row := range rows {
 		var st metrics.Stats
 		if json.Unmarshal(row.Data, &st) != nil {
 			continue
 		}
-		out.Points = append(out.Points, pointFrom(row.Time, &st))
+		out = append(out, pointFrom(row.Time, &st))
 	}
 	for i := range cols {
-		out.Points = append(out.Points, pointFromRow(&cols[i]))
+		out = append(out, pointFromRow(&cols[i]))
 	}
-	return out, true, nil
+	return out, nil
 }
 
 // pointFromRow sütunlu kovayı grafik noktasına çevirir.

@@ -1654,6 +1654,13 @@ paths:
       summary: Metrik serisi
       parameters: [{ $ref: "#/components/parameters/id" }, { name: range, in: query, schema: { type: string, enum: [1h, 24h, 7d, 30d] } }, { name: lite, in: query, schema: { type: integer, enum: [0, 1] }, description: "1: mobil seyrek seri (en çok 96 nokta)" }]
       responses: { "200": { description: "{range, res, from, to, interval, points[] (iowait, steal %: yalnız ajan gönderiyorsa)}. lite=1: {range, from, to, interval (kova sn), points[] ({t, cpu, cpu_max, mem, mem_max (bellek %), disk, disk_max (en dolu bölüm %), load1, load1_max, net_rx_bps, net_rx_max, net_tx_bps, net_tx_max, temp, temp_max (yoksa null)}; kova başına ortalama + en büyük, boş kova yok)}" } }
+  /api/servers/{id}/traffic:
+    get:
+      tags: [servers]
+      summary: Aylık ağ trafiği toplamı ve 95. yüzdelik
+      description: "Grafik özetlerinden: son 4 hafta 10 dk, eski aylar saatlik kova (res). Toplam = kova ortalaması x kova süresi; ajanın veri göndermediği kovalar sayılmaz (coverage: veri olan süre / geçen süre). Hızlar bayt/sn; p95_bps kova başına max(alınan, gönderilen) değerlerinin 95. yüzdeliği (en yakın sıra). Salt okunur anahtarla okunabilir."
+      parameters: [{ $ref: "#/components/parameters/id" }, { name: month, in: query, schema: { type: string, example: "2026-12" }, description: "YYYY-AA (panel saat dilimi); boşsa bu ay, gelecek ay 400" }]
+      responses: { "200": { description: "{month, from, to, res, buckets, coverage, rx_bytes, tx_bytes, rx_p95_bps, tx_p95_bps, p95_bps, rx_max_bps, tx_max_bps}" } }
   /api/servers/{id}/inventory:
     get:
       tags: [servers]
