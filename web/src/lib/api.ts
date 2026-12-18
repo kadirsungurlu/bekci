@@ -55,6 +55,7 @@ export type MonitorType =
   | "consul"
   | "patroni"
   | "prom_targets"
+  | "traefik"
   | "etcd"
   | "nats"
   | "clickhouse"

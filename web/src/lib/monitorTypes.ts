@@ -2367,6 +2367,104 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "traefik",
+    label: "Traefik",
+    badge: "TRF",
+    get desc() {
+      return t("monitorTypes.types.traefik.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.traefik.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "traefik proxy vekil ingress router yönlendirici service middleware ping dashboard api overview",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.traefik.url");
+        },
+        kind: "text",
+        placeholder: "http://traefik.example.com:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.traefik.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.traefik.urlHelp");
+        },
+      },
+      {
+        key: "mode",
+        get label() {
+          return t("monitorTypes.f.traefik.mode");
+        },
+        kind: "select",
+        def: "api",
+        wide: true,
+        options: [
+          opt("api", "monitorTypes.f.traefik.modeApi"),
+          opt("api_ping", "monitorTypes.f.traefik.modeApiPing"),
+          opt("ping", "monitorTypes.f.traefik.modePing"),
+        ],
+        get help() {
+          return t("monitorTypes.f.traefik.modeHelp");
+        },
+      },
+      {
+        key: "max_errors",
+        get label() {
+          return t("monitorTypes.f.traefik.maxErrors");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => (v.mode ?? "api") !== "ping",
+        get help() {
+          return t("monitorTypes.f.traefik.maxErrorsHelp");
+        },
+      },
+      {
+        key: "count_warnings",
+        get label() {
+          return t("monitorTypes.f.traefik.countWarnings");
+        },
+        kind: "bool",
+        showIf: (v) => (v.mode ?? "api") !== "ping",
+        get help() {
+          return t("monitorTypes.f.traefik.countWarningsHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.traefik.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.traefik.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.traefik.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "patroni",
     label: "Patroni",
     badge: "PTR",
