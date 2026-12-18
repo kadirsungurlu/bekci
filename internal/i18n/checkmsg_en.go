@@ -558,6 +558,15 @@ var checkEN = map[string]string{
 	"Küme %s: %d düğüm, en az %d gerekli":                                   "Cluster %s: %d nodes, at least %d required",
 	"Küme %s sarı: %d düğüm, %d atanmamış parça":                            "Cluster %s yellow: %d nodes, %d unassigned shards",
 	"Küme %s yeşil: %d düğüm, %d atanmamış parça":                           "Cluster %s green: %d nodes, %d unassigned shards",
+	// Memcached
+	"Yüzde eşikleri 0-100 arasında olmalı":                "Percentage thresholds must be between 0 and 100",
+	"Dakikalık çıkarma eşiği 0-10000000 arasında olmalı":  "Evictions per minute threshold must be between 0 and 10000000",
+	"Yanıt memcached protokolüne uymuyor":                 "The response does not match the memcached protocol",
+	"Bağlantı doluluğu %%%.0f (%d / %d), sınır %%%d":      "Connection usage %.0f%% (%d / %d), limit %d%%",
+	"İsabet oranı %%%.1f, en az %%%d gerekli":             "Hit ratio %.1f%%, at least %d%% required",
+	"Dakikada %.0f nesne bellekten çıkarılıyor, sınır %d": "%.0f items evicted per minute, limit %d",
+	"Memcached %s: %d bağlantı, isabet %%%.1f":            "Memcached %s: %d connections, hit ratio %.1f%%",
+	"Memcached %s: %d bağlantı":                           "Memcached %s: %d connections",
 	// Kafka
 	"En az bir broker adresi gerekli":                     "At least one broker address is required",
 	"Yanıt Kafka protokolüne uymuyor":                     "The response does not match the Kafka protocol",

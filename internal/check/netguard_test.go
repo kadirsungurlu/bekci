@@ -25,6 +25,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"tcp":            {"host": ip, "port": 80},
 		"dns":            {"host": "example.com", "server": ip, "port": 53, "record_type": "A"},
 		"redis":          {"host": ip, "port": 6379},
+		"memcached":      {"host": ip, "port": 11211},
 		"mysql":          {"host": ip, "port": 3306, "username": "u"},
 		"postgres":       {"host": ip, "port": 5432, "username": "u"},
 		"mssql":          {"host": ip, "port": 1433, "username": "u"},
