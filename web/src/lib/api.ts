@@ -1872,6 +1872,9 @@ export interface ServerStats {
   failed_units?: string[];
   /** RAID md dizileri ve ZFS havuzları (Linux; yok: bilinmiyor). */
   /** SMART disk sağlığı (Linux, smartctl 7+; yok: bilinmiyor). */
+  /** UPS durumu (ajan yerel NUT/apcupsd'ye sorar; yok: bilinmiyor). */
+  ups?: { name: string; source: string; status?: string; on_battery?: boolean; low_battery?: boolean; charge?: number; runtime_min?: number; load?: number; model?: string }[];
+  /** SMART disk sağlığı (Linux, smartctl 7+; yok: bilinmiyor). */
   smart?: { name: string; model?: string; state: 'ok' | 'warning' | 'failed'; temp_c?: number; reallocated?: number; pending?: number; uncorrectable?: number; media_errors?: number; used_pct?: number; detail?: string }[];
   raid?: { name: string; kind: string; state: 'ok' | 'degraded' | 'recovering' | 'resync' | 'failed'; detail?: string }[];
   /** Fiziksel arayüzlerin bağlantı durumu ve hızı (Mbit/sn; Linux; yok: bilinmiyor). */
@@ -1934,6 +1937,7 @@ export type ServerMetric =
   | "failed_units"
   | "raid"
   | "smart"
+  | "ups"
   | "net_link"
   | "sec_updates_age"
   | "reboot_required"

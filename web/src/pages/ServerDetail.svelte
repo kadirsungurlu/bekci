@@ -364,6 +364,8 @@
   let pageTab = $state<PageTab>(tabFromHash && TABS.includes(tabFromHash) ? tabFromHash : 'overview');
   const fullText = (d: number) => (d < 1 ? t('servers.detail.disks.fullSoon') : t('servers.detail.disks.fullIn', { d: fmtDays(d) }));
   const smartList = $derived(st?.smart ?? []);
+  const upsList = $derived(st?.ups ?? []);
+  const upsBad = $derived(upsList.filter((u) => u.on_battery || u.low_battery));
   const smartBad = $derived(smartList.filter((d) => d.state !== 'ok'));
   const raidList = $derived(st?.raid ?? []);
   const raidBad = $derived(raidList.filter((a) => a.state === 'degraded' || a.state === 'recovering' || a.state === 'failed'));
@@ -407,6 +409,9 @@
           {/if}
           {#if st?.clock_unsync}
             <span class="pill down maint-pill rb-pill" title={t('servers.detail.clockUnsyncTitle', { ms: Math.round(st.clock_err_ms ?? 0) })}><Icon name="alert-circle" size={12} /> {t('servers.detail.clockUnsync')}</span>
+          {/if}
+          {#if upsBad.length}
+            <button class="pill down maint-pill rb-pill" title={t('servers.detail.upsBadTitle', { list: upsBad.map((u) => u.name).join(', ') })} onclick={() => document.getElementById('ups-card')?.scrollIntoView({ behavior: 'smooth' })}><Icon name="alert-circle" size={12} /> {t('servers.detail.upsBad', { n: upsBad.length })}</button>
           {/if}
           {#if smartBad.length}
             <button class="pill down maint-pill rb-pill" title={t('servers.detail.smartBadTitle', { list: smartBad.map((d) => d.name).join(', ') })} onclick={() => document.getElementById('smart-card')?.scrollIntoView({ behavior: 'smooth' })}><Icon name="alert-circle" size={12} /> {t('servers.detail.smartBad', { n: smartBad.length })}</button>
@@ -737,6 +742,36 @@
                   <span class="muted small">{forecastOf(d.mount)?.status === 'flat' ? t('servers.detail.disks.stable') : t('servers.detail.disks.learning')}</span>
                 {/if}
               </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </section>
+  {/if}
+
+  {#if upsList.length}
+    <section class="card block" id="ups-card">
+      <h2 class="card-title">{t('servers.detail.ups.title')}</h2>
+      <table class="table responsive">
+        <thead>
+          <tr>
+            <th>{t('servers.detail.ups.name')}</th>
+            <th>{t('servers.detail.ups.model')}</th>
+            <th>{t('servers.detail.ups.state')}</th>
+            <th class="num">{t('servers.detail.ups.charge')}</th>
+            <th class="num">{t('servers.detail.ups.runtime')}</th>
+            <th class="num">{t('servers.detail.ups.load')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each upsList as u (u.source + u.name)}
+            <tr>
+              <td data-label={t('servers.detail.ups.name')} class="mono strong">{u.name}</td>
+              <td data-label={t('servers.detail.ups.model')} class="muted small">{u.model || ''}</td>
+              <td data-label={t('servers.detail.ups.state')} class="nowrap" class:c-down={u.low_battery} class:c-pending={u.on_battery && !u.low_battery} title={u.status || ''}>{t(`servers.detail.ups.states.${u.low_battery ? 'low' : u.on_battery ? 'battery' : 'online'}`)}</td>
+              <td data-label={t('servers.detail.ups.charge')} class="num nowrap">{u.charge != null ? fmtPctInt(u.charge) : ''}</td>
+              <td data-label={t('servers.detail.ups.runtime')} class="num nowrap">{u.runtime_min != null ? t('servers.detail.ups.min', { n: Math.round(u.runtime_min) }) : ''}</td>
+              <td data-label={t('servers.detail.ups.load')} class="num nowrap">{u.load != null ? fmtPctInt(u.load) : ''}</td>
             </tr>
           {/each}
         </tbody>

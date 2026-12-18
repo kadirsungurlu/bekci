@@ -9,7 +9,7 @@
   let { id }: { id: number } = $props();
 
   // Sorunlar süzgeci: yalnızca dikkat isteyen olay türleri.
-  const PROBLEMS = ['oom', 'io_error', 'fs_error', 'mce', 'hung_task', 'segfault', 'reboot', 'service_failed', 'unit_failed', 'raid_degraded', 'fs_readonly', 'smart_bad', 'smart_realloc', 'net_link_down', 'service_stopped', 'container_stopped', 'container_restarted', 'container_unhealthy', 'alert', 'sec_updates_new', 'reboot_required', 'account_locked', 'firewall_changed', 'av_changed'];
+  const PROBLEMS = ['oom', 'io_error', 'fs_error', 'mce', 'hung_task', 'segfault', 'reboot', 'service_failed', 'unit_failed', 'raid_degraded', 'fs_readonly', 'smart_bad', 'smart_realloc', 'ups_battery', 'net_link_down', 'service_stopped', 'container_stopped', 'container_restarted', 'container_unhealthy', 'alert', 'sec_updates_new', 'reboot_required', 'account_locked', 'firewall_changed', 'av_changed'];
   const KNOWN = new Set([
     ...PROBLEMS,
     'service_recovered',

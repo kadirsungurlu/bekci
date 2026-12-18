@@ -163,6 +163,7 @@
       };
     }
     if (isCt(r.metric) && r.mount && !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(r.mount)) return { field: 'name', msg: t('alerts.err.containerName') };
+    if (r.metric === 'ups' && r.mount.trim() && !/^[A-Za-z0-9._:\/-]{1,64}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.upsName') };
     if (r.metric === 'smart' && r.mount.trim() && !/^[A-Za-z0-9._:\/-]{1,64}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.smartName') };
     if (r.metric === 'ro_fs' && r.mount.trim() && !/^\/\S{0,127}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.roName') };
     if (r.metric === 'raid' && r.mount.trim() && !/^[A-Za-z0-9._:\/-]{1,64}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.raidName') };
@@ -198,7 +199,7 @@
     try {
       const body: AlertRuleInput[] = rows.map((r) => ({
         metric: r.metric,
-        mount: r.metric === 'disk' || isCt(r.metric) || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'net_link' || r.metric === 'ro_fs' || r.metric === 'kernel_err' ? r.mount.trim() : '',
+        mount: r.metric === 'disk' || isCt(r.metric) || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'ups' || r.metric === 'net_link' || r.metric === 'ro_fs' || r.metric === 'kernel_err' ? r.mount.trim() : '',
         threshold: thresholdless(r.metric) ? 0 : Number(r.threshold),
         warn_threshold: thresholdless(r.metric) ? 0 : Number(r.warn) || 0,
         minutes: minutesUnused(r.metric) ? 1 : Number(r.minutes),
@@ -227,6 +228,7 @@
     if (r.metric === 'offline') return t('alerts.sentOffline', { n: r.minutes });
     if (r.metric === 'reboot') return t('alerts.sentReboot');
     if (r.metric === 'container') return t('alerts.sentContainer', { n: r.minutes, name: r.mount || t('alerts.anyContainer') });
+    if (r.metric === 'ups') return t('alerts.sentUps', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anyUps') });
     if (r.metric === 'smart') return t('alerts.sentSmart', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anySmart') });
     if (r.metric === 'kernel_err') return t('alerts.sentKernel', { n: r.minutes, v: r.threshold, name: kernelLabel(r.mount ?? '') });
     if (r.metric === 'ro_fs') return t('alerts.sentRo', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anyRo') });
@@ -256,7 +258,7 @@
     <ul class="ro">
       {#each sortRules(rules) as r (r.id)}
         <li class:firing={r.firing} class:off={!r.active}>
-          <span class="rm">{metricLabel(r.metric)}{#if r.metric === 'disk'}<span class="mnt" class:path={!!r.mount}>{mountLabel(r.mount ?? '')}</span>{:else if isCt(r.metric)}<span class="mnt path">{r.mount || ctAny(r.metric)}</span>{:else if r.metric === 'failed_units'}<span class="mnt path">{r.mount || t('alerts.anyUnit')}</span>{:else if r.metric === 'raid'}<span class="mnt path">{r.mount || t('alerts.anyRaid')}</span>{:else if r.metric === 'ro_fs'}<span class="mnt path">{r.mount || t('alerts.anyRo')}</span>{:else if r.metric === 'kernel_err'}<span class="mnt">{kernelLabel(r.mount ?? '')}</span>{:else if r.metric === 'smart'}<span class="mnt path">{r.mount || t('alerts.anySmart')}</span>{:else if r.metric === 'net_link'}<span class="mnt path">{r.mount || t('alerts.anyLink')}</span>{/if}</span>
+          <span class="rm">{metricLabel(r.metric)}{#if r.metric === 'disk'}<span class="mnt" class:path={!!r.mount}>{mountLabel(r.mount ?? '')}</span>{:else if isCt(r.metric)}<span class="mnt path">{r.mount || ctAny(r.metric)}</span>{:else if r.metric === 'failed_units'}<span class="mnt path">{r.mount || t('alerts.anyUnit')}</span>{:else if r.metric === 'raid'}<span class="mnt path">{r.mount || t('alerts.anyRaid')}</span>{:else if r.metric === 'ro_fs'}<span class="mnt path">{r.mount || t('alerts.anyRo')}</span>{:else if r.metric === 'kernel_err'}<span class="mnt">{kernelLabel(r.mount ?? '')}</span>{:else if r.metric === 'smart'}<span class="mnt path">{r.mount || t('alerts.anySmart')}</span>{:else if r.metric === 'ups'}<span class="mnt path">{r.mount || t('alerts.anyUps')}</span>{:else if r.metric === 'net_link'}<span class="mnt path">{r.mount || t('alerts.anyLink')}</span>{/if}</span>
           <span class="rs">{sentence(r)}</span>
           {#if r.firing}
             <span class="badge {r.level === 'warning' ? 'pending' : 'down'}">{t('alerts.firing')}{levelBadge(r) ? ` · ${levelBadge(r)}` : ''}{r.fired_at ? ` · ${fmtRelative(r.fired_at, clock.now)}` : ''}</span>
@@ -347,6 +349,16 @@
               class:invalid={err?.field === 'name'}
               placeholder={t('alerts.anySmart')}
               aria-label={t('alerts.aria.smart', { ctx })}
+              bind:value={r.mount}
+              autocapitalize="none"
+              spellcheck="false"
+            />
+          {:else if r.metric === 'ups'}
+            <input
+              class="input msel mount"
+              class:invalid={err?.field === 'name'}
+              placeholder={t('alerts.anyUps')}
+              aria-label={t('alerts.aria.ups', { ctx })}
               bind:value={r.mount}
               autocapitalize="none"
               spellcheck="false"
