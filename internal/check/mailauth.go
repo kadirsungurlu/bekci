@@ -28,12 +28,15 @@ const (
 )
 
 type MailAuthConfig struct {
-	Host      string `json:"host"`       // alan adı
-	Selectors string `json:"selectors"`  // DKIM seçicileri (satır/virgül)
-	DmarcNone bool   `json:"dmarc_none"` // p=none çalışmıyor sayılsın
-	NoMX      bool   `json:"no_mx"`      // yalnız gönderim: MX aranmaz
-	Server    string `json:"server"`     // DNS çözücü; boşsa sistem
-	Port      int    `json:"port"`
+	Host       string `json:"host"`        // alan adı
+	Selectors  string `json:"selectors"`   // DKIM seçicileri (satır/virgül)
+	DmarcNone  bool   `json:"dmarc_none"`  // p=none çalışmıyor sayılsın
+	NoMX       bool   `json:"no_mx"`       // yalnız gönderim: MX aranmaz
+	MtaSts     bool   `json:"mta_sts"`     // ÜRÜN-157: MTA-STS kaydı + politika dosyası
+	StsEnforce bool   `json:"sts_enforce"` // mode testing/none çalışmıyor sayılsın
+	TlsRpt     bool   `json:"tls_rpt"`     // ÜRÜN-157: _smtp._tls TLS-RPT kaydı
+	Server     string `json:"server"`      // DNS çözücü; boşsa sistem
+	Port       int    `json:"port"`
 }
 
 type mailAuthChecker struct{}
@@ -282,12 +285,14 @@ func (mailAuthChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 
 	// MX
+	var mxHosts []string
 	if !c.NoMX {
 		mx, err := q.ask(ctx, c.Host, dns.TypeMX)
 		n := 0
 		for _, rr := range mx {
 			if m, isMX := rr.(*dns.MX); isMX && m.Mx != "." {
 				n++
+				mxHosts = append(mxHosts, strings.ToLower(strings.TrimSuffix(m.Mx, ".")))
 			}
 		}
 		switch {
@@ -298,6 +303,13 @@ func (mailAuthChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		default:
 			ok = append(ok, fmt.Sprintf("MX %d", n))
 		}
+	}
+
+	if c.MtaSts {
+		bad, ok = mtaStsCheck(ctx, q, c, mxHosts, bad, ok)
+	}
+	if c.TlsRpt {
+		bad, ok = tlsRptCheck(ctx, q, c.Host, bad, ok)
 	}
 
 	ms := max(time.Since(start).Milliseconds(), 1)
