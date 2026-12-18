@@ -135,6 +135,10 @@ export default {
       desc: 'Checks Elasticsearch or OpenSearch cluster health',
       about: 'Reads the cluster /_cluster/health endpoint. A red status marks the monitor down; yellow (replica shards not allocated) does too unless allowed. Optionally an unassigned shard limit and a minimum node count are checked. Username + password or an API key can be used; the monitor cluster privilege alone is enough.',
     },
+    haproxy: {
+      desc: 'Checks HAProxy backends for down servers',
+      about: 'Reads the CSV output of the HAProxy stats page. The monitor is down when a whole backend is down or when the number of down servers in a backend exceeds the allowed limit. Servers in maintenance (MAINT), draining (DRAIN) or without health checks are not counted. With an empty backend filter all backends are checked.',
+    },
     rabbitmq: {
       label: 'RabbitMQ',
       desc: 'Checks alarms and queue state through the RabbitMQ management API',
@@ -430,6 +434,15 @@ export default {
       maxUnassignedHelp: 'Down when the unassigned shard count exceeds this (0 = not checked).',
       minNodes: 'Minimum nodes',
       minNodesHelp: 'Down when the cluster node count drops below this (0 = not checked).',
+    },
+    haproxy: {
+      url: 'Stats page address',
+      urlMsg: 'Address must start with http:// or https://.',
+      urlHelp: 'The stats uri address from the HAProxy configuration; ;csv is appended automatically.',
+      backends: 'Backends',
+      backendsHelp: 'Comma-separated backend names; empty means all. A listed backend missing from the output marks the monitor down.',
+      maxDown: 'Allowed down servers',
+      maxDownHelp: 'Up to this many down servers in a backend is not a problem; more marks the monitor down. A fully down backend is always a problem.',
     },
     rabbitmq: {
       url: 'Management URL',

@@ -362,6 +362,20 @@ Connects to the server over TCP (default port 11211) and sends the plain text `s
 
 Authentication (SASL, binary protocol) is not supported; keep memcached listening on an internal network only and reach it from Bekci or an agent on that network.
 
+#### HAProxy {#haproxy}
+
+Reads the CSV output of the HAProxy stats page (`<stats uri>;csv`; `;csv` is appended automatically). **Stats page address** is the `stats uri` address from the configuration:
+
+```
+frontend stats
+  bind 127.0.0.1:8404
+  stats enable
+  stats uri /stats
+  stats auth bekci:secret-password
+```
+
+A fully down backend (BACKEND row DOWN) always marks the monitor down. Otherwise servers in DOWN state are counted per backend; when the count exceeds **Allowed down servers** (default 0) the monitor is down and the message lists the backend and server names. Servers in maintenance (MAINT), draining (DRAIN), without health checks, and transitional states such as "UP 1/3" are not counted. If **Backends** lists comma-separated names, only those are checked; a listed name missing from the output (wrong name or changed configuration) marks the monitor down. When empty, all backends with servers are checked. If you use `stats auth`, enter the username and password; wrong credentials are reported separately in the message.
+
 #### Kafka {#kafka}
 
 Connects with the Kafka wire protocol, without an external library, to the first reachable broker in **Broker addresses** (comma separated `host:port`, at most 10; port 9092 if omitted) and reads the cluster metadata. The message shows the broker count and the controller. Works with Kafka 2.x/3.x/4.x (including KRaft) and Redpanda.

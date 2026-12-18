@@ -134,6 +134,10 @@ export default {
       desc: 'Elasticsearch ya da OpenSearch küme sağlığına bakar',
       about: 'Kümenin /_cluster/health ucunu okur. Durum kırmızıysa çalışmıyor sayılır; sarı (kopya parçalar yerleşmemiş) da seçilmedikçe çalışmıyor sayılır. İsteğe bağlı olarak atanmamış parça sayısı sınırı ve en az düğüm sayısı denetlenir. Kullanıcı adı + parola ya da API anahtarı kullanılabilir; yalnız monitor küme yetkisi yeterlidir.',
     },
+    haproxy: {
+      desc: 'HAProxy arka uçlarında çalışmayan sunuculara bakar',
+      about: 'HAProxy istatistik sayfasının CSV çıktısını okur. Bir arka ucun tamamı çalışmıyorsa ya da arka uçta çalışmayan sunucu sayısı izin verilen sınırı aşarsa çalışmıyor sayılır. Bakımdaki (MAINT), boşaltılan (DRAIN) ve denetimsiz sunucular sayılmaz. Arka uç süzgeci boşsa tüm arka uçlara bakılır.',
+    },
     rabbitmq: {
       label: 'RabbitMQ',
       desc: 'RabbitMQ yönetim API\'sinden alarm ve kuyruk durumuna bakar',
@@ -433,6 +437,15 @@ export default {
       maxUnassignedHelp: 'Atanmamış parça sayısı bunu aşarsa çalışmıyor sayılır (0 = denetlenmez).',
       minNodes: 'En az düğüm',
       minNodesHelp: 'Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetlenmez).',
+    },
+    haproxy: {
+      url: 'İstatistik sayfası adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı.',
+      urlHelp: 'HAProxy yapılandırmasındaki stats uri adresi; sonuna ;csv kendiliğinden eklenir.',
+      backends: 'Arka uçlar',
+      backendsHelp: 'Virgülle ayrılmış arka uç (backend) adları; boşsa tümü. Adı yazılan arka uç çıktıda yoksa çalışmıyor sayılır.',
+      maxDown: 'İzin verilen çalışmayan sunucu',
+      maxDownHelp: 'Bir arka uçta bu kadar sunucu çalışmıyorsa sorun sayılmaz; aşarsa çalışmıyor. Arka ucun tamamı çalışmıyorsa her zaman sorundur.',
     },
     rabbitmq: {
       url: 'Yönetim adresi',

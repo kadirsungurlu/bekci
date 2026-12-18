@@ -359,6 +359,20 @@ Sunucuya TCP ile bağlanır (varsayılan port 11211) ve düz metin `stats` komut
 
 Kimlik doğrulama (SASL, ikili protokol) desteklenmez; memcached'i yalnız iç ağda dinletin ve Bekci'yi ya da ajanı o ağdan bağlayın.
 
+#### HAProxy {#haproxy}
+
+HAProxy istatistik sayfasının CSV çıktısını okur (`<stats uri>;csv`; `;csv` kendiliğinden eklenir). **İstatistik sayfası adresi** yapılandırmadaki `stats uri` adresidir:
+
+```
+frontend stats
+  bind 127.0.0.1:8404
+  stats enable
+  stats uri /stats
+  stats auth bekci:gizli-parola
+```
+
+Bir arka ucun tamamı çalışmıyorsa (BACKEND satırı DOWN) monitör her zaman çalışmıyor olur. Bunun dışında her arka uçta DOWN durumundaki sunucular sayılır; sayı **İzin verilen çalışmayan sunucu** değerini (varsayılan 0) aşarsa monitör çalışmıyor olur ve ileti arka ucu ve sunucu adlarını gösterir. Bakımdaki (MAINT), boşaltılan (DRAIN), denetimsiz sunucular ile "UP 1/3" gibi geçiş durumları sayılmaz. **Arka uçlar** alanına virgülle ad yazılırsa yalnız onlara bakılır; yazılan ad çıktıda yoksa (yanlış ad ya da yapılandırma değişti) monitör çalışmıyor olur. Boşsa sunucusu olan tüm arka uçlara bakılır. `stats auth` kullanıyorsanız kullanıcı adı ve parolayı girin; yanlışsa ileti bunu ayrıca belirtir.
+
 #### Kafka {#kafka}
 
 Dış kütüphane kullanmadan Kafka tel protokolüyle **Broker adresleri** listesindeki ilk erişilen broker'a bağlanır (virgülle ayrılmış `host:port`, en çok 10; port yazılmazsa 9092) ve küme bilgisini alır. İletide broker sayısı ve denetleyici görünür. Kafka 2.x/3.x/4.x (KRaft dahil) ve Redpanda ile uyumludur.

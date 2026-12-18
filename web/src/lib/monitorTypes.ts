@@ -1807,6 +1807,71 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "haproxy",
+    label: "HAProxy",
+    badge: "HAP",
+    get desc() {
+      return t("monitorTypes.types.haproxy.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.haproxy.about");
+    },
+    icon: "layers",
+    category: "web",
+    keywords: "haproxy yük dengeleyici load balancer backend arka uç stats csv",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.haproxy.url");
+        },
+        kind: "text",
+        placeholder: "http://lb.example.com:8404/stats",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s?#@]+$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.haproxy.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.haproxy.urlHelp");
+        },
+      },
+      username({ optional: true }),
+      password({ optional: true }),
+      {
+        key: "backends",
+        get label() {
+          return t("monitorTypes.f.haproxy.backends");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "web,api",
+        get help() {
+          return t("monitorTypes.f.haproxy.backendsHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.haproxy.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        pattern: /^\d{1,4}$/,
+        get help() {
+          return t("monitorTypes.f.haproxy.maxDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "kafka",
     label: "Kafka",
     badge: "KAFKA",
