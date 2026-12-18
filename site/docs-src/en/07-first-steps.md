@@ -209,6 +209,13 @@ The PostgreSQL monitor has two replication checks under advanced settings (they 
 - **Replica lag limit (s)**: the monitored server must be a replica. Lag is measured as `now() - pg_last_xact_replay_timestamp()`; when received and replayed WAL are equal (no writes on the primary) lag counts as 0. The monitor goes down when the limit is exceeded, when the server was promoted to primary, or when the replica has not replayed any transaction yet. The message shows the lag (`Query successful (1 row); replica lag 2 s`).
 - **Minimum streaming replicas**: the monitored server must be a primary with at least this many replicas in `streaming` state in `pg_stat_replication`. That view only shows the state to privileged users; run `GRANT pg_monitor TO <user>;` for the monitoring user (the message tells you if it is missing).
 
+#### MySQL/MariaDB replication {#mysql-replication}
+
+Under the advanced settings of the MySQL / MariaDB monitor:
+
+- **Replica check**: the monitored server must be a replica. The monitor goes down when `SHOW REPLICA STATUS` (`SHOW SLAVE STATUS` on older versions) is empty, or when the IO or SQL thread of any channel is not `Yes`; `Last_IO_Error` / `Last_SQL_Error` is added to the message. Grant the monitoring user `GRANT REPLICATION CLIENT ON *.* TO '<user>'@'%';` (MariaDB 10.5+: `REPLICA MONITOR`).
+- **Replica lag limit (s)**: when set, the replica check is turned on too; the monitor goes down when `Seconds_Behind_Source` exceeds the limit or is `NULL` (connection broken). The message shows the lag (`Query successful (1 row); replica lag 0 s`).
+
 #### Email domain (SPF/DMARC/DKIM) {#mailauth}
 
 Watches the authentication records of your sending domain; it sends no mail and only reads DNS. Enter `example.com` in **Domain**. Checked:

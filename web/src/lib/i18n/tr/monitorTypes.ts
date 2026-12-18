@@ -454,6 +454,11 @@ export default {
     mysql: {
       tlsTrue: 'Açık, sertifika doğrulanır',
       tlsSkip: 'Açık, sertifika doğrulanmaz',
+      replicaCheck: 'Replika denetimi',
+      replicaCheckHelp: 'Sunucu replika olmalı; SHOW REPLICA STATUS içinde IO ve SQL iş parçacıkları çalışmıyorsa çalışmıyor sayılır (kullanıcıya REPLICATION CLIENT yetkisi gerekir)',
+      replicaLag: 'Replika gecikme sınırı (sn)',
+      replicaLagMsg: '0-86400 arası tam sayı',
+      replicaLagHelp: '0 = kapalı. Doluysa replika denetimi de açılır; Seconds_Behind_Source bu kadar saniyeyi aşarsa ya da bilinmiyorsa çalışmıyor sayılır',
     },
     postgres: {
       sslmode: 'SSL modu',

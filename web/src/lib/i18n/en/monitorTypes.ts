@@ -451,6 +451,11 @@ export default {
     mysql: {
       tlsTrue: 'On, certificate verified',
       tlsSkip: 'On, certificate not verified',
+      replicaCheck: 'Replica check',
+      replicaCheckHelp: 'The server must be a replica; down when the IO or SQL thread in SHOW REPLICA STATUS is not running (the user needs REPLICATION CLIENT)',
+      replicaLag: 'Replica lag limit (s)',
+      replicaLagMsg: 'Whole number between 0 and 86400',
+      replicaLagHelp: '0 = off. When set, the replica check is turned on too; down when Seconds_Behind_Source exceeds this many seconds or is unknown',
     },
     postgres: {
       sslmode: 'SSL mode',

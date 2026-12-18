@@ -206,6 +206,13 @@ PostgreSQL izleyicisinin gelişmiş ayarlarında iki replikasyon denetimi vardı
 - **Replika gecikme sınırı (sn)**: izlenen sunucu replika olmalıdır. Gecikme `now() - pg_last_xact_replay_timestamp()` ile ölçülür; alınan ve oynatılan WAL aynıysa (birincilde yazma yoksa) gecikme 0 sayılır. Sınır aşılırsa, sunucu birincile yükseltilmişse ya da replika henüz hiç işlem oynatmadıysa izleyici çalışmıyor olur. İleti gecikmeyi gösterir (`Sorgu başarılı (1 satır); replika gecikmesi 2 sn`).
 - **En az akıştaki replika**: izlenen sunucu birincil olmalı ve `pg_stat_replication` içinde en az bu kadar `streaming` durumunda replika bulunmalıdır. Bu görünüm durumu yalnız yetkili kullanıcıya gösterir; izleme kullanıcısına `GRANT pg_monitor TO <kullanıcı>;` verin (verilmezse ileti bunu söyler).
 
+#### MySQL/MariaDB replikasyonu {#mysql-replikasyon}
+
+MySQL / MariaDB izleyicisinin gelişmiş ayarlarında:
+
+- **Replika denetimi**: izlenen sunucu replika olmalıdır. `SHOW REPLICA STATUS` (eski sürümlerde `SHOW SLAVE STATUS`) boşsa, ya da herhangi bir kanalda IO veya SQL iş parçacığı `Yes` değilse izleyici çalışmıyor olur; `Last_IO_Error` / `Last_SQL_Error` iletiye eklenir. İzleme kullanıcısına `GRANT REPLICATION CLIENT ON *.* TO '<kullanıcı>'@'%';` verin (MariaDB 10.5+: `REPLICA MONITOR`).
+- **Replika gecikme sınırı (sn)**: doluysa replika denetimi de açılır; `Seconds_Behind_Source` bu sınırı aşarsa ya da `NULL` ise (bağlantı kopuk) izleyici çalışmıyor olur. İleti gecikmeyi gösterir (`Sorgu başarılı (1 satır); replika gecikmesi 0 sn`).
+
 #### E-posta alan adı (SPF/DMARC/DKIM) {#mailauth}
 
 Posta gönderen alan adınızın kimlik doğrulama kayıtlarını izler; posta göndermez, yalnız DNS okur. **Alan adı** alanına `ornek.com` yazın. Denetlenenler:

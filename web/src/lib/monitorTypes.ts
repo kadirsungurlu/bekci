@@ -2070,19 +2070,50 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     },
     icon: "database",
     category: "database",
-    keywords: "mariadb sql",
-    fields: sqlFields(3306, {
-      key: "tls",
-      label: "TLS",
-      kind: "select",
-      def: "false",
-      advanced: true,
-      options: [
-        opt("false", "common.off"),
-        opt("true", "monitorTypes.f.mysql.tlsTrue"),
-        opt("skip-verify", "monitorTypes.f.mysql.tlsSkip"),
-      ],
-    }),
+    keywords: "mariadb sql replica replikasyon",
+    fields: [
+      ...sqlFields(3306, {
+        key: "tls",
+        label: "TLS",
+        kind: "select",
+        def: "false",
+        advanced: true,
+        options: [
+          opt("false", "common.off"),
+          opt("true", "monitorTypes.f.mysql.tlsTrue"),
+          opt("skip-verify", "monitorTypes.f.mysql.tlsSkip"),
+        ],
+      }),
+      {
+        key: "replica_check",
+        get label() {
+          return t("monitorTypes.f.mysql.replicaCheck");
+        },
+        kind: "bool",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.mysql.replicaCheckHelp");
+        },
+      },
+      {
+        key: "replica_max_lag_sec",
+        get label() {
+          return t("monitorTypes.f.mysql.replicaLag");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 86400,
+        pattern: /^\d{1,5}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.mysql.replicaLagMsg");
+        },
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.mysql.replicaLagHelp");
+        },
+      },
+    ],
   },
   {
     key: "postgres",
