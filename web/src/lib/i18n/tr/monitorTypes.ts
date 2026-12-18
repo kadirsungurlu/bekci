@@ -139,6 +139,10 @@ export default {
       desc: 'PgBouncer havuzlarında bekleyen istemcilere ve bekleme süresine bakar',
       about: 'Yönetim konsoluna (pgbouncer veritabanı) bağlanıp SHOW POOLS çalıştırır. Havuzlardaki bekleyen istemci (cl_waiting) toplamı ya da en uzun bekleme (maxwait) sınırı aşarsa çalışmıyor sayılır. Kullanıcı pgbouncer.ini dosyasında stats_users ya da admin_users içinde olmalı.',
     },
+    nats: {
+      desc: 'NATS sunucusunun sağlığına, bağlantı doluluğuna ve yavaş tüketicilere bakar',
+      about: 'Sunucunun izleme portundaki (http_port, genelde 8222) /healthz ucunu okur: ok değilse (JetStream hazır değil, sunucu kapanıyor) çalışmıyor sayılır. Sonra /varz ile bağlantı sayısını max_connections sınırıyla karşılaştırır; istenirse iki denetim arasında yeni yavaş tüketici (slow consumer) görülünce de çalışmıyor sayılır. İzleme portu nats-server -m 8222 ya da yapılandırmada http_port ile açılır.',
+    },
     etcd: {
       desc: 'etcd üyesinin sağlığına, liderine ve veritabanı kotasına bakar',
       about: '/health ucunu okur: health true değilse (lider yok, alarm) çalışmıyor sayılır. Metrikler açıksa /metrics ucundan etcd_server_has_leader, iki denetim arasındaki lider değişimi sayısı ve veritabanı boyutunun kotaya oranı da denetlenir. İstemci sertifikası isteyen kümede sertifika ve özel anahtar gelişmiş ayarlarda girilir.',
@@ -484,6 +488,15 @@ export default {
       maxWaitingHelp: '0 = kapalı. Havuzlarda bekleyen istemci toplamı bunu aşarsa çalışmıyor sayılır.',
       maxWait: 'En uzun bekleme sınırı (sn)',
       maxWaitHelp: '0 = kapalı. Bir istemcinin sunucu bağlantısı için beklediği en uzun süre bunu aşarsa çalışmıyor sayılır.',
+    },
+    nats: {
+      url: 'İzleme adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, yol içermemeli.',
+      urlHelp: 'NATS izleme portunun adresi, genelde 8222 (ör. http://nats.example.com:8222). İstemci portu 4222 değildir.',
+      maxConnPct: 'Bağlantı doluluğu sınırı (%)',
+      maxConnPctHelp: 'Bağlantı sayısı max_connections değerinin bu yüzdesine ulaşırsa çalışmıyor sayılır. 0: denetlenmez.',
+      slow: 'Yeni yavaş tüketici olursa uyar',
+      slowHelp: 'slow_consumers sayacı iki denetim arasında artarsa çalışmıyor sayılır; yavaş tüketici iletilerin düştüğü anlamına gelir.',
     },
     etcd: {
       url: 'etcd adresi',

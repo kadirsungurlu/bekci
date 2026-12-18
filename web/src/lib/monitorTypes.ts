@@ -2116,6 +2116,65 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "nats",
+    label: "NATS",
+    badge: "NAT",
+    get desc() {
+      return t("monitorTypes.types.nats.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.nats.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "nats jetstream mesaj kuyruğu message queue broker healthz varz slow consumer yavaş tüketici",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.nats.url");
+        },
+        kind: "text",
+        placeholder: "http://nats.example.com:8222",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.nats.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.nats.urlHelp");
+        },
+      },
+      {
+        key: "max_conn_pct",
+        get label() {
+          return t("monitorTypes.f.nats.maxConnPct");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.nats.maxConnPctHelp");
+        },
+      },
+      {
+        key: "slow_consumers",
+        get label() {
+          return t("monitorTypes.f.nats.slow");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.nats.slowHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "s3",
     label: "S3",
     badge: "S3",

@@ -140,6 +140,10 @@ export default {
       desc: 'Checks waiting clients and wait time in PgBouncer pools',
       about: 'Connects to the admin console (pgbouncer database) and runs SHOW POOLS. The monitor is down when the total of waiting clients (cl_waiting) or the longest wait (maxwait) exceeds its limit. The user must be listed in stats_users or admin_users in pgbouncer.ini.',
     },
+    nats: {
+      desc: 'Checks the health, connection usage and slow consumers of a NATS server',
+      about: 'Reads /healthz on the server monitoring port (http_port, usually 8222): when it is not ok (JetStream not ready, server shutting down) the monitor is down. It then reads /varz and compares the connection count with max_connections; optionally a new slow consumer between two checks also marks it down. The monitoring port is enabled with nats-server -m 8222 or http_port in the configuration.',
+    },
     etcd: {
       desc: 'Checks the health, leader and database quota of an etcd member',
       about: 'Reads /health: when health is not true (no leader, alarm) the monitor is down. With metrics enabled, /metrics is also read for etcd_server_has_leader, the number of leader changes between checks and the database size relative to the quota. For clusters that require client certificates, enter the certificate and private key in the advanced settings.',
@@ -481,6 +485,15 @@ export default {
       maxWaitingHelp: '0 = off. Down when the total of waiting clients in the pools exceeds this.',
       maxWait: 'Longest wait limit (s)',
       maxWaitHelp: '0 = off. Down when the longest time a client has waited for a server connection exceeds this.',
+    },
+    nats: {
+      url: 'Monitoring address',
+      urlMsg: 'The address must start with http:// or https:// and have no path.',
+      urlHelp: 'Address of the NATS monitoring port, usually 8222 (e.g. http://nats.example.com:8222). Not the client port 4222.',
+      maxConnPct: 'Connection usage limit (%)',
+      maxConnPctHelp: 'Down when the connection count reaches this percentage of max_connections. 0: not checked.',
+      slow: 'Alert on new slow consumers',
+      slowHelp: 'Down when the slow_consumers counter grows between two checks; slow consumers mean messages are being dropped.',
     },
     etcd: {
       url: 'etcd address',

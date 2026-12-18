@@ -65,7 +65,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
-| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer, etcd | Veritabanına bağlanıp basit bir sorgu çalıştırır |
+| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer, etcd, NATS | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
@@ -403,6 +403,13 @@ Düğümün kimliksiz sağlık ucunu (`/v1/sys/health`) okur; belirteç gerekmez
 - **Lider değişimi sınırı**: iki denetim arasında `etcd_server_leader_changes_seen_total` bu sınırdan çok artarsa çalışmıyor sayılır (0: denetlenmez). Sayaç üye yeniden başlayınca sıfırlanır; bu düşüş kesinti sayılmaz.
 - **Veritabanı doluluk sınırı (%)**: `etcd_mvcc_db_total_size_in_bytes` boyutu `etcd_server_quota_backend_bytes` kotasının bu yüzdesini aşarsa çalışmıyor sayılır (0: denetlenmez). Kota dolunca etcd yazmayı durdurur; bu sınır sıkıştırma ve birleştirme (defrag) için önceden uyarır.
 - **İstemci sertifikası**: `--client-cert-auth` açık kümede gelişmiş ayarlarda istemci sertifikası, özel anahtar ve gerekirse kök sertifika (CA) girilir. Özel anahtar gizli alan olarak saklanır.
+
+#### NATS {#nats}
+
+Sunucunun izleme portundaki `/healthz` ucunu okur: yanıt `ok` değilse (JetStream meta lideriyle bağ kurmamış, sunucu kapanıyor) monitör çalışmıyor sayılır ve ileti NATS'in bildirdiği sebebi gösterir. `/healthz` olmayan eski sürümlerde (2.7 öncesi) yalnız `/varz` okunur. **İzleme adresi** yalnız şema, ad ve bağlantı noktasıdır (ör. `http://nats.example.com:8222`); istemci portu 4222 değil, `nats-server -m 8222` ya da yapılandırmadaki `http_port` ile açılan izleme portu girilir. Kümede her sunucu için ayrı monitör açın.
+
+- **Bağlantı doluluğu sınırı (%)**: `/varz` içindeki `connections` değeri `max_connections` değerinin bu yüzdesine ulaşırsa çalışmıyor sayılır (0: denetlenmez).
+- **Yeni yavaş tüketici olursa uyar**: `slow_consumers` sayacı iki denetim arasında artarsa çalışmıyor sayılır; yavaş tüketici, sunucunun ona gönderemediği iletileri düşürdüğü anlamına gelir. İlk denetim yalnız sayacı kaydeder; sunucu yeniden başlayınca sayaç sıfırlanır ve bu düşüş kesinti sayılmaz.
 
 #### Consul {#consul}
 
