@@ -65,7 +65,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
-| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer, etcd, NATS, ClickHouse | Veritabanına bağlanıp basit bir sorgu çalıştırır |
+| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer, etcd, NATS, ClickHouse, Patroni | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
@@ -423,6 +423,15 @@ HTTP arayüzündeki `/ping` ucunu okur; `Ok.` dönmezse monitör çalışmıyor 
 
 - **Replikaları denetle**: `system.replicas` tablosu tek sorguyla okunur (kullanıcı adı ve parola `X-ClickHouse-User` / `X-ClickHouse-Key` başlıklarıyla gider, parola gizli saklanır). Salt okunur ya da ClickHouse Keeper / ZooKeeper oturumu düşmüş replika varsa çalışmıyor sayılır ve ileti ilk sorunlu tabloyu gösterir. Sunucuda replikalı tablo yoksa da çalışmıyor sayılır. Kullanıcının `GRANT SELECT ON system.replicas TO <kullanıcı>` izni olmalı; izin yoksa ileti bunu söyler.
 - **Replika gecikme sınırı (sn)**: en geri replikanın `absolute_delay` değeri bunu aşarsa çalışmıyor sayılır (0: denetlenmez; girilince replika denetimi kendiliğinden açılır).
+
+#### Patroni {#patroni}
+
+Bir üyenin Patroni REST API ucundan (genelde 8008, PostgreSQL portu 5432 değil) `/cluster` okunur; kümedeki her üye tek yanıtta gelir, bu yüzden tek monitör yeter (o üye düşerse başka üye için ikinci monitör açılabilir). **Patroni adresi** yalnız şema, ad ve bağlantı noktasıdır (ör. `http://pg1.example.com:8008`).
+
+- Çalışan lider (`leader`, bekleme kümesinde `standby_leader`) yoksa çalışmıyor sayılır; `pause` açıksa iletide "bakım kipi açık" yazar.
+- **Sağlıksız üye sınırı**: `running` ya da `streaming` dışındaki üyeler (ör. `stopped`, `starting`, `crashed`) sayılır; sayı sınırı aşarsa çalışmıyor sayılır (0: tek üye yeter). İleti ilk beş üyeyi durumuyla gösterir.
+- **Gecikme sınırı (MB)**: en geri replikanın `lag` değeri bunu aşarsa ya da gecikme `unknown` ise çalışmıyor sayılır (0: denetlenmez).
+- **Kullanıcı adı / parola**: `restapi.authentication` GET isteklerinde de isteniyorsa Basic kimlikle gönderilir; parola gizli saklanır.
 
 #### Consul {#consul}
 

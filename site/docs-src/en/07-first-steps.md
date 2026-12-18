@@ -68,7 +68,7 @@ The **Monitor type** picker offers 34 types in four groups:
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
-| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer, etcd, NATS, ClickHouse | Connects to the database and runs a simple query |
+| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer, etcd, NATS, ClickHouse, Patroni | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
@@ -426,6 +426,15 @@ Reads the `/ping` endpoint on the HTTP interface; if it does not return `Ok.` th
 
 - **Check replicas**: reads `system.replicas` in a single query (user name and password are sent as `X-ClickHouse-User` / `X-ClickHouse-Key` headers; the password is stored as a secret). A read-only replica or one whose ClickHouse Keeper / ZooKeeper session expired makes it down, and the message names the first affected table. A server with no replicated tables also counts as down. The user needs `GRANT SELECT ON system.replicas TO <user>`; without it the message says so.
 - **Replica delay limit (s)**: down when the most lagging replica's `absolute_delay` exceeds this (0: not checked; setting it turns the replica check on).
+
+#### Patroni {#patroni}
+
+Reads `/cluster` from the Patroni REST API of a member (usually port 8008, not the PostgreSQL port 5432); every member of the cluster comes in one response, so one monitor is enough (add a second one for another member in case that member goes down). **Patroni address** is only scheme, host and port (e.g. `http://pg1.example.com:8008`).
+
+- With no running leader (`leader`, or `standby_leader` in a standby cluster) the monitor is down; when `pause` is on the message says "maintenance mode on".
+- **Unhealthy member limit**: members not in `running` or `streaming` state (e.g. `stopped`, `starting`, `crashed`) are counted; above the limit the monitor is down (0: one member is enough). The message lists the first five members with their state.
+- **Lag limit (MB)**: down when the `lag` of the most lagging replica exceeds this, or when the lag is `unknown` (0: not checked).
+- **Username / password**: sent with Basic authentication when `restapi.authentication` also covers GET requests; the password is stored as a secret.
 
 #### Consul {#consul}
 

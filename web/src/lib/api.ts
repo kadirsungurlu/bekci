@@ -53,6 +53,7 @@ export type MonitorType =
   | "zookeeper"
   | "vault"
   | "consul"
+  | "patroni"
   | "etcd"
   | "nats"
   | "clickhouse"

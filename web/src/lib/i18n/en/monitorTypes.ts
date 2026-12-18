@@ -140,6 +140,10 @@ export default {
       desc: 'Checks waiting clients and wait time in PgBouncer pools',
       about: 'Connects to the admin console (pgbouncer database) and runs SHOW POOLS. The monitor is down when the total of waiting clients (cl_waiting) or the longest wait (maxwait) exceeds its limit. The user must be listed in stats_users or admin_users in pgbouncer.ini.',
     },
+    patroni: {
+      desc: 'Checks the leader, members and replica lag of a PostgreSQL cluster managed by Patroni',
+      about: 'Reads /cluster from the REST API of any member (usually port 8008). With no running leader the monitor is down. Members not in running or streaming state are unhealthy; above the limit, or when the most lagging replica exceeds the lag limit, the monitor is down.',
+    },
     clickhouse: {
       desc: 'Checks that the ClickHouse server responds and how far replicas lag',
       about: 'The /ping endpoint on the HTTP interface (usually 8123) must return Ok. With the replica check on, system.replicas is read: a read-only replica or one whose Keeper session expired makes it down, and with a delay limit set the most lagging table must stay under it. The user needs SELECT on system.replicas for this query.',
@@ -495,6 +499,18 @@ export default {
       maxWaitingHelp: '0 = off. Down when the total of waiting clients in the pools exceeds this.',
       maxWait: 'Longest wait limit (s)',
       maxWaitHelp: '0 = off. Down when the longest time a client has waited for a server connection exceeds this.',
+    },
+    patroni: {
+      url: 'Patroni address',
+      urlMsg: 'The address must start with http:// or https:// and contain no path.',
+      urlHelp: 'Patroni REST API address of a member, usually port 8008 (e.g. http://pg1.example.com:8008). Not the PostgreSQL port 5432.',
+      maxUnhealthy: 'Unhealthy member limit',
+      maxUnhealthyHelp: 'Down when the number of members not running or streaming exceeds this. 0: a single unhealthy member is enough.',
+      maxLag: 'Lag limit (MB)',
+      maxLagHelp: 'Down when the most lagging replica is further behind than this. 0: not checked.',
+      username: 'Username',
+      usernameHelp: 'Enter when restapi.authentication is set and GET requests also require it.',
+      password: 'Password',
     },
     clickhouse: {
       url: 'HTTP address',

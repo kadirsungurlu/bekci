@@ -2272,6 +2272,88 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "patroni",
+    label: "Patroni",
+    badge: "PTR",
+    get desc() {
+      return t("monitorTypes.types.patroni.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.patroni.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "patroni postgresql postgres ha high availability yüksek erişilebilirlik leader lider replica replika lag gecikme failover",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.patroni.url");
+        },
+        kind: "text",
+        placeholder: "http://pg1.example.com:8008",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.patroni.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.patroni.urlHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.patroni.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.patroni.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "max_lag_mb",
+        get label() {
+          return t("monitorTypes.f.patroni.maxLag");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.patroni.maxLagHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.patroni.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.patroni.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.patroni.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "s3",
     label: "S3",
     badge: "S3",

@@ -139,6 +139,10 @@ export default {
       desc: 'PgBouncer havuzlarında bekleyen istemcilere ve bekleme süresine bakar',
       about: 'Yönetim konsoluna (pgbouncer veritabanı) bağlanıp SHOW POOLS çalıştırır. Havuzlardaki bekleyen istemci (cl_waiting) toplamı ya da en uzun bekleme (maxwait) sınırı aşarsa çalışmıyor sayılır. Kullanıcı pgbouncer.ini dosyasında stats_users ya da admin_users içinde olmalı.',
     },
+    patroni: {
+      desc: 'Patroni ile yönetilen PostgreSQL kümesinin liderine, üyelerine ve replika gecikmesine bakar',
+      about: 'Herhangi bir üyenin REST API ucundan (genelde 8008) /cluster okunur. Çalışan lider yoksa çalışmıyor sayılır. running ya da streaming dışındaki üyeler sağlıksızdır; sayıları sınırı aşarsa, gecikme sınırı girildiyse en geri replika bunu aşarsa çalışmıyor sayılır.',
+    },
     clickhouse: {
       desc: 'ClickHouse sunucusunun yanıt verdiğine ve replikaların gecikmesine bakar',
       about: 'HTTP arayüzündeki (genelde 8123) /ping ucu Ok. dönmezse çalışmıyor sayılır. Replika denetimi açıksa system.replicas tablosu okunur: salt okunur ya da Keeper oturumu düşmüş replika varsa, gecikme sınırı girildiyse en geri tablonun gecikmesi bunu aşarsa çalışmıyor sayılır. Bu sorgu için kullanıcının system.replicas üzerinde SELECT izni olmalı.',
@@ -498,6 +502,18 @@ export default {
       maxWaitingHelp: '0 = kapalı. Havuzlarda bekleyen istemci toplamı bunu aşarsa çalışmıyor sayılır.',
       maxWait: 'En uzun bekleme sınırı (sn)',
       maxWaitHelp: '0 = kapalı. Bir istemcinin sunucu bağlantısı için beklediği en uzun süre bunu aşarsa çalışmıyor sayılır.',
+    },
+    patroni: {
+      url: 'Patroni adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, yol içermemeli.',
+      urlHelp: 'Bir üyenin Patroni REST API adresi, genelde 8008 (ör. http://pg1.example.com:8008). PostgreSQL portu 5432 değildir.',
+      maxUnhealthy: 'Sağlıksız üye sınırı',
+      maxUnhealthyHelp: 'running ya da streaming olmayan üye sayısı bunu aşarsa çalışmıyor sayılır. 0: tek bir sağlıksız üye yeter.',
+      maxLag: 'Gecikme sınırı (MB)',
+      maxLagHelp: 'En geri replikanın gecikmesi bunu aşarsa çalışmıyor sayılır. 0: denetlenmez.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'restapi.authentication ayarlıysa ve GET istekleri de kimlik istiyorsa girin.',
+      password: 'Parola',
     },
     clickhouse: {
       url: 'HTTP adresi',
