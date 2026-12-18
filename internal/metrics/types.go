@@ -160,6 +160,10 @@ type Stats struct {
 	// nil: bilinmiyor (eski ajan, upsd/apcupsd yok); boş dizi: UPS yok.
 	UPS *[]UPS `json:"ups,omitempty"`
 
+	// LVMThin LVM thin pool doluluğu (ÜRÜN-140, Linux). nil: bilinmiyor
+	// (eski ajan, Windows, lvs yok); boş dizi: thin pool yok.
+	LVMThin *[]LVMThin `json:"lvm_thin,omitempty"`
+
 	// RoMounts yazılabilir olması beklenirken salt okunura düşmüş bölümler
 	// (ÜRÜN-134, Linux): bu ajan çalışırken rw görülmüş ya da fstab'da rw.
 	// nil: bilinmiyor (eski ajan, Windows); boş dizi: sorun yok.
@@ -387,6 +391,20 @@ func (s *Sample) Sanitize() {
 			}
 		}
 		st.Smart = &out
+	}
+	if st.LVMThin != nil {
+		r := *st.LVMThin
+		if len(r) > MaxLVMThin {
+			r = r[:MaxLVMThin]
+		}
+		out := make([]LVMThin, 0, len(r))
+		for _, t := range r {
+			t.Name, t.Data, t.Meta = clip(strings.TrimSpace(t.Name)), pctVal(t.Data), pctVal(t.Meta)
+			if t.Name != "" {
+				out = append(out, t)
+			}
+		}
+		st.LVMThin = &out
 	}
 	if st.UPS != nil {
 		r := *st.UPS

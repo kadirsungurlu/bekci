@@ -83,6 +83,11 @@ type upsSource interface {
 	ups(ctx context.Context) ([]UPS, error)
 }
 
+// lvmSource LVM thin pool doluluğunu okuyabilen kaynak (Linux, ÜRÜN-140).
+type lvmSource interface {
+	lvmThin(ctx context.Context) ([]LVMThin, error)
+}
+
 // smartSource SMART disk sağlığını okuyabilen kaynak (Linux, ÜRÜN-132).
 type smartSource interface {
 	smart(ctx context.Context) ([]SmartDisk, error)
@@ -331,6 +336,11 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	if r, ok := c.src.(raidSource); ok {
 		if l, err := r.raid(ctx); err == nil {
 			st.Raid = &l
+		}
+	}
+	if r, ok := c.src.(lvmSource); ok {
+		if l, err := r.lvmThin(ctx); err == nil {
+			st.LVMThin = &l
 		}
 	}
 	if r, ok := c.src.(smartSource); ok {

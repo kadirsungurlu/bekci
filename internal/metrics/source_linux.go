@@ -59,6 +59,7 @@ type systemSource struct {
 	inflight map[string]bool
 
 	smartC smartCache // son SMART okuması (ÜRÜN-132)
+	lvmC   lvmCache   // son lvs okuması (ÜRÜN-140)
 }
 
 func newSystemSource(getenv func(string) string) (source, string) {
