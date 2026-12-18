@@ -241,7 +241,7 @@ MySQL / MariaDB izleyicisinin gelişmiş ayarlarında:
 - **Replika denetimi**: izlenen sunucu replika olmalıdır. `SHOW REPLICA STATUS` (eski sürümlerde `SHOW SLAVE STATUS`) boşsa, ya da herhangi bir kanalda IO veya SQL iş parçacığı `Yes` değilse izleyici çalışmıyor olur; `Last_IO_Error` / `Last_SQL_Error` iletiye eklenir. İzleme kullanıcısına `GRANT REPLICATION CLIENT ON *.* TO '<kullanıcı>'@'%';` verin (MariaDB 10.5+: `REPLICA MONITOR`).
 - **Replika gecikme sınırı (sn)**: doluysa replika denetimi de açılır; `Seconds_Behind_Source` bu sınırı aşarsa ya da `NULL` ise (bağlantı kopuk) izleyici çalışmıyor olur. İleti gecikmeyi gösterir (`Sorgu başarılı (1 satır); replika gecikmesi 0 sn`).
 
-#### E-posta alan adı (SPF/DMARC/DKIM) {#mailauth}
+#### E-posta alan adı (SPF/DMARC/DKIM/MTA-STS) {#mailauth}
 
 Posta gönderen alan adınızın kimlik doğrulama kayıtlarını izler; posta göndermez, yalnız DNS okur. **Alan adı** alanına `ornek.com` yazın. Denetlenenler:
 
@@ -249,6 +249,8 @@ Posta gönderen alan adınızın kimlik doğrulama kayıtlarını izler; posta g
 - **DMARC**: `_dmarc.ornek.com` altında tek bir `v=DMARC1` kaydı ve geçerli `p=` politikası. **DMARC p=none ise çalışmıyor say** açıksa izleme kipi de sorun sayılır; kapalıyken yalnız iletide görünür.
 - **DKIM**: **DKIM seçicileri** alanına yazılan her seçici için `<seçici>._domainkey.ornek.com` kaydında dolu bir `p=` anahtarı (boş `p=` iptal edilmiş anahtardır). Seçici adı gelen bir postanın `DKIM-Signature` başlığındaki `s=` değeridir (Google Workspace `google`, Microsoft 365 `selector1`/`selector2`).
 - **MX**: en az bir MX kaydı; posta almayan gönderim alt alan adlarında **Yalnız gönderim** ile kapatılır.
+- **MTA-STS** (isteğe bağlı, **MTA-STS denetle**): `_mta-sts.ornek.com` altında tek bir `v=STSv1; id=...` kaydı ve `https://mta-sts.ornek.com/.well-known/mta-sts.txt` politika dosyası (geçerli sertifika, yönlendirme yok, `text/plain`). Politikada `version: STSv1`, `mode` (enforce, testing, none), `max_age` ve en az bir `mx` satırı olmalı; her MX kaydı bir `mx` desenine uymalı (`*.ornek.com` yalnız tek etiketi karşılar). **Yalnız mode=enforce kabul et** açıksa testing ve none da sorun sayılır.
+- **TLS-RPT** (isteğe bağlı, **TLS-RPT denetle**): `_smtp._tls.ornek.com` altında tek bir `v=TLSRPTv1` kaydı ve `mailto:` ya da `https:` ile başlayan `rua=` adresleri.
 
 Bir sorun bulunursa monitör çalışmıyor olur ve ileti tüm bulguları sayar (`SPF 10 DNS arama sınırını aşıyor (12); DMARC kaydı yok`). Kayıtlar seyrek değiştiği için kontrol aralığı en az 1 saattir.
 

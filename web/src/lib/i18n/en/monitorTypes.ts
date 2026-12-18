@@ -284,6 +284,12 @@ export default {
       dmarc_noneHelp: 'When off, p=none only appears in the message (monitoring mode, does not stop spoofed mail).',
       no_mx: 'Sending only (skip MX)',
       no_mxHelp: 'For domains that do not receive mail (e.g. a sending subdomain) no MX record is required.',
+      mta_sts: 'Check MTA-STS',
+      mta_stsHelp: 'Reads the _mta-sts record (v=STSv1; id=) and the https://mta-sts.<domain>/.well-known/mta-sts.txt policy; MX records must match the policy mx patterns.',
+      sts_enforce: 'Accept only mode=enforce',
+      sts_enforceHelp: 'When on, testing and none modes also count as down.',
+      tls_rpt: 'Check TLS-RPT',
+      tls_rptHelp: 'Looks for v=TLSRPTv1 and a valid rua= (mailto: or https:) address in the _smtp._tls record.',
       serverHelp: 'Empty uses the server\'s own resolver.',
     },
     rbl: {

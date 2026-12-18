@@ -244,7 +244,7 @@ Under the advanced settings of the MySQL / MariaDB monitor:
 - **Replica check**: the monitored server must be a replica. The monitor goes down when `SHOW REPLICA STATUS` (`SHOW SLAVE STATUS` on older versions) is empty, or when the IO or SQL thread of any channel is not `Yes`; `Last_IO_Error` / `Last_SQL_Error` is added to the message. Grant the monitoring user `GRANT REPLICATION CLIENT ON *.* TO '<user>'@'%';` (MariaDB 10.5+: `REPLICA MONITOR`).
 - **Replica lag limit (s)**: when set, the replica check is turned on too; the monitor goes down when `Seconds_Behind_Source` exceeds the limit or is `NULL` (connection broken). The message shows the lag (`Query successful (1 row); replica lag 0 s`).
 
-#### Email domain (SPF/DMARC/DKIM) {#mailauth}
+#### Email domain (SPF/DMARC/DKIM/MTA-STS) {#mailauth}
 
 Watches the authentication records of your sending domain; it sends no mail and only reads DNS. Enter `example.com` in **Domain**. Checked:
 
@@ -252,6 +252,8 @@ Watches the authentication records of your sending domain; it sends no mail and 
 - **DMARC**: a single `v=DMARC1` record at `_dmarc.example.com` with a valid `p=` policy. With **Mark down when DMARC is p=none** on, monitoring mode counts as a problem too; when off it only appears in the message.
 - **DKIM**: for each selector in **DKIM selectors**, a non-empty `p=` key at `<selector>._domainkey.example.com` (an empty `p=` is a revoked key). The selector is the `s=` value in the `DKIM-Signature` header of a received message (Google Workspace `google`, Microsoft 365 `selector1`/`selector2`).
 - **MX**: at least one MX record; turn this off with **Sending only** for sending subdomains that do not receive mail.
+- **MTA-STS** (optional, **Check MTA-STS**): a single `v=STSv1; id=...` record at `_mta-sts.example.com` and the policy file `https://mta-sts.example.com/.well-known/mta-sts.txt` (valid certificate, no redirect, `text/plain`). The policy needs `version: STSv1`, a `mode` (enforce, testing, none), `max_age` and at least one `mx` line; every MX record must match an `mx` pattern (`*.example.com` matches a single label only). With **Accept only mode=enforce** on, testing and none count as problems too.
+- **TLS-RPT** (optional, **Check TLS-RPT**): a single `v=TLSRPTv1` record at `_smtp._tls.example.com` with `rua=` addresses starting with `mailto:` or `https:`.
 
 If anything is wrong the monitor goes down and the message lists every finding (`SPF exceeds the 10 DNS lookup limit (12); No DMARC record`). Records change rarely, so the check interval is at least 1 hour.
 

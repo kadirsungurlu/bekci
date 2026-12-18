@@ -623,7 +623,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     },
     icon: "mail",
     category: "network",
-    keywords: "spf dmarc dkim mx email posta e-posta domain alan adı",
+    keywords: "spf dmarc dkim mx mta-sts tls-rpt email posta e-posta domain alan adı",
     fields: [
       {
         key: "host",
@@ -670,6 +670,37 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         advanced: true,
         get help() {
           return t("monitorTypes.f.mailauth.no_mxHelp");
+        },
+      },
+      {
+        key: "mta_sts",
+        get label() {
+          return t("monitorTypes.f.mailauth.mta_sts");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.mailauth.mta_stsHelp");
+        },
+      },
+      {
+        key: "sts_enforce",
+        get label() {
+          return t("monitorTypes.f.mailauth.sts_enforce");
+        },
+        kind: "bool",
+        showIf: (v) => v.mta_sts === "true",
+        get help() {
+          return t("monitorTypes.f.mailauth.sts_enforceHelp");
+        },
+      },
+      {
+        key: "tls_rpt",
+        get label() {
+          return t("monitorTypes.f.mailauth.tls_rpt");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.mailauth.tls_rptHelp");
         },
       },
       {

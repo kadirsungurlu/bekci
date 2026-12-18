@@ -287,6 +287,12 @@ export default {
       dmarc_noneHelp: 'Kapalıyken p=none yalnız iletide görünür (izleme kipi, sahte postayı durdurmaz).',
       no_mx: 'Yalnız gönderim (MX arama)',
       no_mxHelp: 'Posta almayan alan adlarında (ör. gönderim alt alan adı) MX kaydı aranmaz.',
+      mta_sts: 'MTA-STS denetle',
+      mta_stsHelp: '_mta-sts kaydı (v=STSv1; id=) ve https://mta-sts.<alan adı>/.well-known/mta-sts.txt politikası okunur; MX kayıtları politikadaki mx desenlerine uymalı.',
+      sts_enforce: 'Yalnız mode=enforce kabul et',
+      sts_enforceHelp: 'Açıkken testing ve none kipleri de çalışmıyor sayılır.',
+      tls_rpt: 'TLS-RPT denetle',
+      tls_rptHelp: '_smtp._tls kaydında v=TLSRPTv1 ve geçerli bir rua= (mailto: ya da https:) adresi aranır.',
       serverHelp: 'Boşsa sunucunun kendi çözücüsü.',
     },
     rbl: {
