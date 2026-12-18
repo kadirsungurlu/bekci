@@ -139,6 +139,10 @@ export default {
       desc: 'PgBouncer havuzlarında bekleyen istemcilere ve bekleme süresine bakar',
       about: 'Yönetim konsoluna (pgbouncer veritabanı) bağlanıp SHOW POOLS çalıştırır. Havuzlardaki bekleyen istemci (cl_waiting) toplamı ya da en uzun bekleme (maxwait) sınırı aşarsa çalışmıyor sayılır. Kullanıcı pgbouncer.ini dosyasında stats_users ya da admin_users içinde olmalı.',
     },
+    etcd: {
+      desc: 'etcd üyesinin sağlığına, liderine ve veritabanı kotasına bakar',
+      about: '/health ucunu okur: health true değilse (lider yok, alarm) çalışmıyor sayılır. Metrikler açıksa /metrics ucundan etcd_server_has_leader, iki denetim arasındaki lider değişimi sayısı ve veritabanı boyutunun kotaya oranı da denetlenir. İstemci sertifikası isteyen kümede sertifika ve özel anahtar gelişmiş ayarlarda girilir.',
+    },
     consul: {
       desc: 'Consul kümesinin lideri ve kritik sağlık denetimlerine bakar',
       about: 'Önce /v1/status/leader ucunu okur: lider yoksa (Raft çoğunluğu kaybolmuş) çalışmıyor sayılır. Sonra /v1/health/state/critical ile kritik durumdaki sağlık denetimlerini sayar; sayı sınırı aşarsa çalışmıyor sayılır. Servis adı verilirse yalnız o servislerin denetimleri sayılır. ACL açık kümede okuma yetkili belirteç gerekir.',
@@ -480,6 +484,18 @@ export default {
       maxWaitingHelp: '0 = kapalı. Havuzlarda bekleyen istemci toplamı bunu aşarsa çalışmıyor sayılır.',
       maxWait: 'En uzun bekleme sınırı (sn)',
       maxWaitHelp: '0 = kapalı. Bir istemcinin sunucu bağlantısı için beklediği en uzun süre bunu aşarsa çalışmıyor sayılır.',
+    },
+    etcd: {
+      url: 'etcd adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, yol içermemeli.',
+      urlHelp: 'Üyenin istemci adresi, genelde 2379 portu (ör. https://etcd1.example.com:2379).',
+      metrics: 'Metrikleri de denetle',
+      metricsHelp: '/metrics ucundan lider, lider değişimi ve veritabanı kotası okunur.',
+      maxLeaderChanges: 'Lider değişimi sınırı',
+      maxLeaderChangesHelp: 'İki denetim arasında bundan çok lider değişimi olursa çalışmıyor sayılır. 0: denetlenmez.',
+      maxDbPct: 'Veritabanı doluluk sınırı (%)',
+      maxDbPctHelp: 'Veritabanı boyutu kotanın bu yüzdesini aşarsa çalışmıyor sayılır; kota dolunca etcd yazmayı durdurur. 0: denetlenmez.',
+      mtlsHelp: 'İstemci sertifikası doğrulaması açık kümelerde (client-cert-auth) gerekir; sertifika ve özel anahtar birlikte girilir.',
     },
     consul: {
       url: 'Consul adresi',

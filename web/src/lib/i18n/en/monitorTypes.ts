@@ -140,6 +140,10 @@ export default {
       desc: 'Checks waiting clients and wait time in PgBouncer pools',
       about: 'Connects to the admin console (pgbouncer database) and runs SHOW POOLS. The monitor is down when the total of waiting clients (cl_waiting) or the longest wait (maxwait) exceeds its limit. The user must be listed in stats_users or admin_users in pgbouncer.ini.',
     },
+    etcd: {
+      desc: 'Checks the health, leader and database quota of an etcd member',
+      about: 'Reads /health: when health is not true (no leader, alarm) the monitor is down. With metrics enabled, /metrics is also read for etcd_server_has_leader, the number of leader changes between checks and the database size relative to the quota. For clusters that require client certificates, enter the certificate and private key in the advanced settings.',
+    },
     consul: {
       desc: 'Checks the leader and critical health checks of a Consul cluster',
       about: 'First reads /v1/status/leader: with no leader (Raft quorum lost) the monitor is down. Then counts health checks in critical state via /v1/health/state/critical; above the limit the monitor is down. With service names given, only the checks of those services are counted. A read token is needed when ACLs are enabled.',
@@ -477,6 +481,18 @@ export default {
       maxWaitingHelp: '0 = off. Down when the total of waiting clients in the pools exceeds this.',
       maxWait: 'Longest wait limit (s)',
       maxWaitHelp: '0 = off. Down when the longest time a client has waited for a server connection exceeds this.',
+    },
+    etcd: {
+      url: 'etcd address',
+      urlMsg: 'The address must start with http:// or https:// and contain no path.',
+      urlHelp: 'Client address of the member, usually port 2379 (e.g. https://etcd1.example.com:2379).',
+      metrics: 'Also check metrics',
+      metricsHelp: 'Leader, leader changes and database quota are read from /metrics.',
+      maxLeaderChanges: 'Leader change limit',
+      maxLeaderChangesHelp: 'Down when there are more leader changes than this between two checks. 0: not checked.',
+      maxDbPct: 'Database usage limit (%)',
+      maxDbPctHelp: 'Down when the database size exceeds this percentage of the quota; etcd stops accepting writes when the quota is full. 0: not checked.',
+      mtlsHelp: 'Needed for clusters with client certificate authentication (client-cert-auth); enter the certificate and private key together.',
     },
     consul: {
       url: 'Consul address',

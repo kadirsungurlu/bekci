@@ -53,6 +53,7 @@ export type MonitorType =
   | "zookeeper"
   | "vault"
   | "consul"
+  | "etcd"
   | "pgbouncer"
   | "mongodb"
   | "docker"

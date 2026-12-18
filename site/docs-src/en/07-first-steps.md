@@ -68,7 +68,7 @@ The **Monitor type** picker offers 34 types in four groups:
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
-| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer | Connects to the database and runs a simple query |
+| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer, etcd | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
@@ -397,6 +397,15 @@ Reads the unauthenticated health endpoint of the node (`/v1/sys/health`); no tok
 - An uninitialized or sealed server is always down. The message shows the version and role.
 - Standby, performance standby and DR secondary nodes are up by default.
 - With **Must be the active node** on, the monitor is down when the answering node is not active. Turn it on for a load balancer address; leave it off when monitoring individual nodes.
+
+#### etcd {#etcd}
+
+Reads `/health`: when `health` is not `true` (no leader, an alarm such as NOSPACE) the monitor is down and the message shows the reason reported by etcd. **etcd address** is only the scheme, host and port (e.g. `https://etcd1.example.com:2379`); add a separate monitor for each member.
+
+- **Also check metrics**: `/metrics` is read too; the monitor is down when `etcd_server_has_leader` is 0.
+- **Leader change limit**: down when `etcd_server_leader_changes_seen_total` grows by more than this between two checks (0: not checked). The counter resets when the member restarts; that drop is not counted as an outage.
+- **Database usage limit (%)**: down when `etcd_mvcc_db_total_size_in_bytes` exceeds this percentage of `etcd_server_quota_backend_bytes` (0: not checked). etcd stops accepting writes when the quota is full; this limit warns early so you can compact and defragment.
+- **Client certificate**: for clusters with `--client-cert-auth`, enter the client certificate, private key and, if needed, the root certificate (CA) in the advanced settings. The private key is stored as a secret.
 
 #### Consul {#consul}
 

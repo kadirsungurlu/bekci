@@ -2005,6 +2005,117 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "etcd",
+    label: "etcd",
+    badge: "ETC",
+    get desc() {
+      return t("monitorTypes.types.etcd.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.etcd.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "etcd kubernetes raft leader lider health sağlık quota kota mtls",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.etcd.url");
+        },
+        kind: "text",
+        placeholder: "https://etcd1.example.com:2379",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.etcd.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.etcd.urlHelp");
+        },
+      },
+      {
+        key: "metrics",
+        get label() {
+          return t("monitorTypes.f.etcd.metrics");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.etcd.metricsHelp");
+        },
+      },
+      {
+        key: "max_leader_changes",
+        get label() {
+          return t("monitorTypes.f.etcd.maxLeaderChanges");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => !!v.metrics,
+        get help() {
+          return t("monitorTypes.f.etcd.maxLeaderChangesHelp");
+        },
+      },
+      {
+        key: "max_db_pct",
+        get label() {
+          return t("monitorTypes.f.etcd.maxDbPct");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        showIf: (v) => !!v.metrics,
+        get help() {
+          return t("monitorTypes.f.etcd.maxDbPctHelp");
+        },
+      },
+      {
+        key: "tls_cert",
+        get label() {
+          return t("monitorTypes.f.http.tlsCert");
+        },
+        kind: "pem",
+        optional: true,
+        advanced: true,
+        placeholder: "-----BEGIN CERTIFICATE-----",
+        get help() {
+          return t("monitorTypes.f.etcd.mtlsHelp");
+        },
+      },
+      {
+        key: "tls_key",
+        get label() {
+          return t("monitorTypes.f.http.tlsKey");
+        },
+        kind: "pem",
+        secret: true,
+        optional: true,
+        advanced: true,
+        placeholder: "-----BEGIN PRIVATE KEY-----",
+      },
+      {
+        key: "tls_ca",
+        get label() {
+          return t("monitorTypes.f.http.tlsCa");
+        },
+        kind: "pem",
+        optional: true,
+        advanced: true,
+        placeholder: "-----BEGIN CERTIFICATE-----",
+        get help() {
+          return t("monitorTypes.f.http.tlsCaHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "s3",
     label: "S3",
     badge: "S3",
