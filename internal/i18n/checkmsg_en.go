@@ -225,10 +225,18 @@ var checkEN = map[string]string{
 	"replika gecikmesi %d sn":                                "replica lag %d s",
 	"Akıştaki replika %d (en az %d)":                         "Streaming replicas %d (at least %d)",
 	"Akıştaki replika %d (en az %d); %d bağlantının durumu görünmüyor, kullanıcıya pg_monitor yetkisi verin": "Streaming replicas %d (at least %d); state of %d connections is hidden, grant pg_monitor to the user",
-	"akıştaki replika %d":              "streaming replicas %d",
-	"Replikasyon durumu okunamadı: %s": "Could not read replication status: %s",
-	"Giriş başarısız: kullanıcı adı veya şifre yanlış ya da SQL Server kimlik doğrulaması kapalı (%d)": "Login failed: wrong username or password, or SQL Server authentication is disabled (%d)",
-	"Veritabanı açılamadı: veritabanı yok ya da kullanıcının erişim izni yok (%d)":                     "Could not open the database: it does not exist or the user has no access (%d)",
+	"akıştaki replika %d":                                                                                   "streaming replicas %d",
+	"Replikasyon durumu okunamadı: %s":                                                                      "Could not read replication status: %s",
+	"Sunucu replika değil (SHOW REPLICA STATUS boş)":                                                        "Server is not a replica (SHOW REPLICA STATUS is empty)",
+	"Replika IO iş parçacığı çalışmıyor (%s): %s":                                                           "Replica IO thread is not running (%s): %s",
+	"Replika IO iş parçacığı çalışmıyor (%s)":                                                               "Replica IO thread is not running (%s)",
+	"Replika SQL iş parçacığı çalışmıyor (%s): %s":                                                          "Replica SQL thread is not running (%s): %s",
+	"Replika SQL iş parçacığı çalışmıyor (%s)":                                                              "Replica SQL thread is not running (%s)",
+	"Replika gecikmesi bilinmiyor (Seconds_Behind_Source NULL)":                                             "Replica lag is unknown (Seconds_Behind_Source is NULL)",
+	"replika çalışıyor":                                                                                     "replica running",
+	"Replikasyon durumu okunamadı: kullanıcıya REPLICATION CLIENT (MariaDB: REPLICA MONITOR) yetkisi verin": "Could not read replication status: grant REPLICATION CLIENT (MariaDB: REPLICA MONITOR) to the user",
+	"Giriş başarısız: kullanıcı adı veya şifre yanlış ya da SQL Server kimlik doğrulaması kapalı (%d)":      "Login failed: wrong username or password, or SQL Server authentication is disabled (%d)",
+	"Veritabanı açılamadı: veritabanı yok ya da kullanıcının erişim izni yok (%d)":                          "Could not open the database: it does not exist or the user has no access (%d)",
 
 	// ---------------------------------------------------------------------
 	// MQTT

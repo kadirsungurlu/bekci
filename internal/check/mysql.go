@@ -4,6 +4,8 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
 	"strconv"
@@ -23,6 +25,12 @@ type MySQLConfig struct {
 	Query    string `json:"query"`    // boşsa "SELECT 1"
 	Expected string `json:"expected"` // boş değilse ilk satırın ilk sütunu bunu eşleşmeli
 	TLS      string `json:"tls"`      // false | true | skip-verify
+	// ReplicaCheck: sunucu replika olmalı, IO ve SQL iş parçacıkları
+	// çalışmalı (ÜRÜN-137). ReplicaMaxLagSec > 0 da bunu açar.
+	ReplicaCheck bool `json:"replica_check,omitempty"`
+	// ReplicaMaxLagSec > 0: Seconds_Behind_Source bu kadar saniyeyi aşarsa
+	// ya da NULL ise DOWN.
+	ReplicaMaxLagSec int `json:"replica_max_lag_sec,omitempty"`
 }
 
 var mysqlTLSModes = map[string]bool{"false": true, "true": true, "skip-verify": true}
@@ -58,6 +66,12 @@ func (mysqlChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	}
 	if !mysqlTLSModes[c.TLS] {
 		return nil, invalid("Geçersiz TLS modu: %s (false, true, skip-verify)", c.TLS)
+	}
+	if c.ReplicaMaxLagSec < 0 || c.ReplicaMaxLagSec > 86400 {
+		return nil, invalid("Replika gecikme sınırı 0-86400 sn arasında olmalı")
+	}
+	if c.ReplicaMaxLagSec > 0 {
+		c.ReplicaCheck = true
 	}
 	return encode(c), nil
 }
@@ -102,5 +116,137 @@ func (mysqlChecker) Check(ctx context.Context, raw json.RawMessage) (res Result)
 		dg.failConn(ctx, err)
 		return down(describeErr(ctx, err))
 	}
-	return runSQLQuery(ctx, dg, db, start, c.Query, c.Expected)
+	res = runSQLQuery(ctx, dg, db, start, c.Query, c.Expected)
+	if !res.Up || (!c.ReplicaCheck && c.ReplicaMaxLagSec <= 0) {
+		return res
+	}
+	msg, ok := mysqlReplication(ctx, db, c)
+	if !ok {
+		dg.failClass(PhaseResponse, ClassMismatch)
+		return down(msg)
+	}
+	res.Message += "; " + msg
+	return res
+}
+
+// mysqlReplica SHOW REPLICA/SLAVE STATUS satırının gereken alanları.
+type mysqlReplica struct {
+	Channel  string
+	IO, SQL  string
+	Lag      *int64 // NULL = bilinmiyor
+	IOError  string
+	SQLError string
+}
+
+// mysqlReplicaRows sütun adlarını eski (Slave/Master) ve yeni
+// (Replica/Source) adlarıyla eşleyerek satırları okur.
+func mysqlReplicaRows(rows *sql.Rows) ([]mysqlReplica, error) {
+	cols, err := rows.Columns()
+	if err != nil {
+		return nil, err
+	}
+	idx := map[string]int{}
+	for i, c := range cols {
+		k := strings.ToLower(c)
+		k = strings.ReplaceAll(k, "slave", "replica")
+		k = strings.ReplaceAll(k, "master", "source")
+		idx[k] = i
+	}
+	get := func(vals []sql.RawBytes, k string) (string, bool) {
+		i, ok := idx[k]
+		if !ok || vals[i] == nil {
+			return "", false
+		}
+		return string(vals[i]), true
+	}
+	var out []mysqlReplica
+	for rows.Next() {
+		vals := make([]sql.RawBytes, len(cols))
+		ptrs := make([]any, len(cols))
+		for i := range vals {
+			ptrs[i] = &vals[i]
+		}
+		if err := rows.Scan(ptrs...); err != nil {
+			return nil, err
+		}
+		var r mysqlReplica
+		r.Channel, _ = get(vals, "channel_name")
+		if r.Channel == "" {
+			r.Channel, _ = get(vals, "connection_name") // MariaDB
+		}
+		r.IO, _ = get(vals, "replica_io_running")
+		r.SQL, _ = get(vals, "replica_sql_running")
+		r.IOError, _ = get(vals, "last_io_error")
+		r.SQLError, _ = get(vals, "last_sql_error")
+		if v, ok := get(vals, "seconds_behind_source"); ok {
+			if n, err := strconv.ParseInt(strings.TrimSpace(v), 10, 64); err == nil {
+				r.Lag = &n
+			}
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+
+// mysqlReplicaVerdict saf karar: her kanal değerlendirilir, ilk sorun döner.
+func mysqlReplicaVerdict(c MySQLConfig, rs []mysqlReplica) (string, bool) {
+	if len(rs) == 0 {
+		return "Sunucu replika değil (SHOW REPLICA STATUS boş)", false
+	}
+	var worst int64 = -1
+	for _, r := range rs {
+		pre := ""
+		if len(rs) > 1 && r.Channel != "" {
+			pre = r.Channel + ": "
+		}
+		if !strings.EqualFold(r.IO, "Yes") {
+			if e := strings.TrimSpace(r.IOError); e != "" {
+				return pre + fmt.Sprintf("Replika IO iş parçacığı çalışmıyor (%s): %s", r.IO, truncate(e, 300)), false
+			}
+			return pre + fmt.Sprintf("Replika IO iş parçacığı çalışmıyor (%s)", r.IO), false
+		}
+		if !strings.EqualFold(r.SQL, "Yes") {
+			if e := strings.TrimSpace(r.SQLError); e != "" {
+				return pre + fmt.Sprintf("Replika SQL iş parçacığı çalışmıyor (%s): %s", r.SQL, truncate(e, 300)), false
+			}
+			return pre + fmt.Sprintf("Replika SQL iş parçacığı çalışmıyor (%s)", r.SQL), false
+		}
+		if r.Lag == nil {
+			if c.ReplicaMaxLagSec > 0 {
+				return pre + "Replika gecikmesi bilinmiyor (Seconds_Behind_Source NULL)", false
+			}
+			continue
+		}
+		if c.ReplicaMaxLagSec > 0 && *r.Lag > int64(c.ReplicaMaxLagSec) {
+			return pre + fmt.Sprintf("Replika gecikmesi %d sn (sınır %d sn)", *r.Lag, c.ReplicaMaxLagSec), false
+		}
+		if *r.Lag > worst {
+			worst = *r.Lag
+		}
+	}
+	if worst < 0 {
+		return "replika çalışıyor", true
+	}
+	return fmt.Sprintf("replika gecikmesi %d sn", worst), true
+}
+
+func mysqlReplication(ctx context.Context, db *sql.DB, c MySQLConfig) (string, bool) {
+	rows, err := db.QueryContext(ctx, "SHOW REPLICA STATUS")
+	var me *mysql.MySQLError
+	if err != nil && errors.As(err, &me) && me.Number == 1064 {
+		// MySQL < 8.0.22 ve MariaDB < 10.5.1 yeni sözdizimini bilmez.
+		rows, err = db.QueryContext(ctx, "SHOW SLAVE STATUS")
+	}
+	if err != nil {
+		if errors.As(err, &me) && (me.Number == 1227 || me.Number == 1142) {
+			return "Replikasyon durumu okunamadı: kullanıcıya REPLICATION CLIENT (MariaDB: REPLICA MONITOR) yetkisi verin", false
+		}
+		return "Replikasyon durumu okunamadı: " + describeErr(ctx, err), false
+	}
+	defer rows.Close()
+	rs, err := mysqlReplicaRows(rows)
+	if err != nil {
+		return "Replikasyon durumu okunamadı: " + describeErr(ctx, err), false
+	}
+	return mysqlReplicaVerdict(c, rs)
 }
