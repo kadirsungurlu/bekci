@@ -169,6 +169,10 @@ type Stats struct {
 
 	// IPMI BMC sensörleri (ÜRÜN-142, Linux). nil: bilinmiyor (eski ajan,
 	// BMC aygıtı ya da ipmitool yok); boş dizi: okunan sensör yok.
+	// WireGuard eşlerinin son el sıkışma tazeliği (ÜRÜN-152, Linux). nil:
+	// bilinmiyor (eski ajan, Windows, wg yok ya da yetki yok); boş: eş yok.
+	WireGuard *[]WGPeer `json:"wireguard,omitempty"`
+
 	IPMI *[]IPMISensor `json:"ipmi,omitempty"`
 
 	// RoMounts yazılabilir olması beklenirken salt okunura düşmüş bölümler
@@ -412,6 +416,21 @@ func (s *Sample) Sanitize() {
 			}
 		}
 		st.LVMThin = &out
+	}
+	if st.WireGuard != nil {
+		r := *st.WireGuard
+		if len(r) > MaxWGPeers {
+			r = r[:MaxWGPeers]
+		}
+		out := make([]WGPeer, 0, len(r))
+		for _, p := range r {
+			p.Iface, p.Peer, p.Allowed = clip(strings.TrimSpace(p.Iface)), clip(strings.TrimSpace(p.Peer)), clip(strings.TrimSpace(p.Allowed))
+			p.Age = max(0, p.Age)
+			if p.Iface != "" && p.Peer != "" {
+				out = append(out, p)
+			}
+		}
+		st.WireGuard = &out
 	}
 	if st.IPMI != nil {
 		r := *st.IPMI

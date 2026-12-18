@@ -88,6 +88,11 @@ type lvmSource interface {
 	lvmThin(ctx context.Context) ([]LVMThin, error)
 }
 
+// wgSource WireGuard eş tazeliğini okuyabilen kaynak (Linux, ÜRÜN-152).
+type wgSource interface {
+	wireguard(ctx context.Context) ([]WGPeer, error)
+}
+
 // ipmiSource BMC sensörlerini okuyabilen kaynak (Linux, ÜRÜN-142).
 type ipmiSource interface {
 	ipmi(ctx context.Context) ([]IPMISensor, error)
@@ -346,6 +351,11 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	if r, ok := c.src.(lvmSource); ok {
 		if l, err := r.lvmThin(ctx); err == nil {
 			st.LVMThin = &l
+		}
+	}
+	if r, ok := c.src.(wgSource); ok {
+		if l, err := r.wireguard(ctx); err == nil {
+			st.WireGuard = &l
 		}
 	}
 	if r, ok := c.src.(ipmiSource); ok {
