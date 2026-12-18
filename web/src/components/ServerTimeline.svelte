@@ -9,12 +9,14 @@
   let { id }: { id: number } = $props();
 
   // Sorunlar süzgeci: yalnızca dikkat isteyen olay türleri.
-  const PROBLEMS = ['oom', 'reboot', 'service_failed', 'unit_failed', 'raid_degraded', 'service_stopped', 'container_stopped', 'container_restarted', 'container_unhealthy', 'alert', 'sec_updates_new', 'reboot_required', 'account_locked', 'firewall_changed', 'av_changed'];
+  const PROBLEMS = ['oom', 'reboot', 'service_failed', 'unit_failed', 'raid_degraded', 'net_link_down', 'service_stopped', 'container_stopped', 'container_restarted', 'container_unhealthy', 'alert', 'sec_updates_new', 'reboot_required', 'account_locked', 'firewall_changed', 'av_changed'];
   const KNOWN = new Set([
     ...PROBLEMS,
     'service_recovered',
     'unit_recovered',
     'raid_recovered',
+    'net_link_up',
+    'net_link_speed',
     'container_healthy',
     'container_started',
     'container_added',
@@ -84,6 +86,9 @@
         if (n > 1) parts.push(t('servers.timeline.times', { n }));
         return parts.join(' · ');
       }
+      case 'net_link_up':
+      case 'net_link_speed':
+        return String(d.detail ?? '');
       case 'container_updated':
         return `${d.from ?? ''} > ${d.image ?? ''}`;
       case 'container_added':

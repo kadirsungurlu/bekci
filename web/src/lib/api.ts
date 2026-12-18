@@ -1868,6 +1868,8 @@ export interface ServerStats {
   failed_units?: string[];
   /** RAID md dizileri ve ZFS havuzları (Linux; yok: bilinmiyor). */
   raid?: { name: string; kind: string; state: 'ok' | 'degraded' | 'recovering' | 'resync' | 'failed'; detail?: string }[];
+  /** Fiziksel arayüzlerin bağlantı durumu ve hızı (Mbit/sn; Linux; yok: bilinmiyor). */
+  net_links?: { name: string; up: boolean; speed?: number }[];
   /** En çok CPU/bellek kullanan süreçler (Linux, yalnız son örnekte). */
   procs?: ProcInfo[] | null;
   disks?: DiskInfo[] | null;
@@ -1921,6 +1923,7 @@ export type ServerMetric =
   | "zombies"
   | "failed_units"
   | "raid"
+  | "net_link"
   | "sec_updates_age"
   | "reboot_required"
   | "auth_failed"
