@@ -291,6 +291,7 @@ var errorsEN = map[string]string{
 	"Durum sayfası adresi http:// ya da https:// ile başlayan geçerli bir adres olmalı":                    "Status page address must be a valid address starting with http:// or https://",
 	"Bileşen adı en çok 200 karakter olabilir":                                                             "Component name can be at most 200 characters",
 	"Çalışmıyor eşiği minor, major ya da critical olmalı":                                                  "Down threshold must be minor, major or critical",
+	"S3 yedek tazeliği izleyicisinde kontrol aralığı en az 5 dakika olmalı":                                "S3 backup freshness monitor check interval must be at least 5 minutes",
 	"Dış durum sayfası izleyicisinde kontrol aralığı en az 5 dakika olmalı":                                "External status page monitor check interval must be at least 5 minutes",
 	"Geçersiz IPv4 adresi ya da aralığı: %s":                                                               "Invalid IPv4 address or range: %s",
 	"En çok %d IP/aralık girilebilir":                                                                      "At most %d IPs/ranges can be entered",

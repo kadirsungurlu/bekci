@@ -39,6 +39,7 @@ var monitorSecrets = map[string][]string{
 	"rabbitmq":      {"password"},
 	"elasticsearch": {"password", "api_key"},
 	"haproxy":       {"password"},
+	"s3":            {"secret_key"},
 	"kafka":         {"password"},
 	"snds":          {"key"},
 	"grpc":          {"metadata"}, // genelde yetkilendirme başlığı taşır
@@ -93,6 +94,7 @@ var monitorSecretBound = map[string][]string{
 	"rabbitmq":      {"username", "vhost", "queue", "ignore_tls"},
 	"elasticsearch": {"username", "ignore_tls"},
 	"haproxy":       {"username", "ignore_tls"},
+	"s3":            {"endpoint", "region", "bucket", "access_key", "path_style", "ignore_tls"},
 	"kafka":         {"brokers", "username", "sasl", "tls", "ignore_tls"},
 }
 
@@ -535,6 +537,9 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		if in.Type == "statuspage" {
 			in.Interval = check.StatuspageMinInterval
 		}
+		if in.Type == "s3" {
+			in.Interval = check.S3MinInterval
+		}
 		if in.Type == typeHTTPSteps {
 			in.Interval = stepsMinInterval
 		}
@@ -584,6 +589,8 @@ func (in *monitorInput) toMonitor(strict bool) (store.Monitor, error) {
 		return store.Monitor{}, errors.New("Sertifika şeffaflığı izleyicisinde kontrol aralığı en az 1 saat olmalı")
 	case in.Type == "statuspage" && (in.Interval < check.StatuspageMinInterval || in.RetryInterval < check.StatuspageMinInterval):
 		return store.Monitor{}, errors.New("Dış durum sayfası izleyicisinde kontrol aralığı en az 5 dakika olmalı")
+	case in.Type == "s3" && (in.Interval < check.S3MinInterval || in.RetryInterval < check.S3MinInterval):
+		return store.Monitor{}, errors.New("S3 yedek tazeliği izleyicisinde kontrol aralığı en az 5 dakika olmalı")
 	case in.Type == "mailrt" && (in.Interval < check.MailRTMinInterval || in.RetryInterval < check.MailRTMinInterval):
 		return store.Monitor{}, errors.New("E-posta gidiş-dönüş izleyicisinde kontrol aralığı en az 5 dakika olmalı")
 	case in.Type == typeHTTPSteps && (in.Interval < stepsMinInterval || in.RetryInterval < stepsMinInterval):

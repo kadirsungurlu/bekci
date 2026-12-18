@@ -249,7 +249,7 @@ components:
         name: { type: string }
         type:
           type: string
-          enum: [http, http_steps, tcp, udp, ping, dns, tlscert, smtp, sip, radius, ldap, gameserver, mailrt, rbl, mailauth, ntp, sftp, ftp, imap, pop3, rabbitmq, elasticsearch, haproxy, memcached, kafka, snds, statuspage, ct, websocket, grpc, mqtt, snmp, mysql, postgres, mssql, redis, mongodb, docker, push, incoming, manual, group]
+          enum: [http, http_steps, tcp, udp, ping, dns, tlscert, smtp, sip, radius, ldap, gameserver, mailrt, rbl, mailauth, ntp, sftp, ftp, imap, pop3, rabbitmq, elasticsearch, haproxy, s3, memcached, kafka, snds, statuspage, ct, websocket, grpc, mqtt, snmp, mysql, postgres, mssql, redis, mongodb, docker, push, incoming, manual, group]
         description: { type: string }
         active: { type: boolean }
         interval: { type: integer, description: Kontrol aralığı (sn) }
