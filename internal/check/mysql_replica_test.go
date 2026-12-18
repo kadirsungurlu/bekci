@@ -61,6 +61,7 @@ func TestMySQLGaleraVerdict(t *testing.T) {
 		want string
 	}{
 		{"galera değil", MySQLConfig{GaleraCheck: true}, map[string]string{}, false, "Galera kümesinde değil"},
+		{"wsrep kapalı", MySQLConfig{GaleraCheck: true}, map[string]string{"wsrep_ready": "OFF", "wsrep_cluster_status": "Disconnected", "wsrep_provider_name": ""}, false, "Galera kümesinde değil"},
 		{"sağlam", MySQLConfig{GaleraCheck: true}, synced("3"), true, "küme boyutu 3"},
 		{"boyut sınırda", MySQLConfig{GaleraCheck: true, GaleraMinSize: 3}, synced("3"), true, "küme boyutu 3"},
 		{"boyut az", MySQLConfig{GaleraCheck: true, GaleraMinSize: 3}, synced("2"), false, "küme boyutu 2 (en az 3)"},

@@ -240,6 +240,8 @@ MySQL / MariaDB izleyicisinin gelişmiş ayarlarında:
 
 - **Replika denetimi**: izlenen sunucu replika olmalıdır. `SHOW REPLICA STATUS` (eski sürümlerde `SHOW SLAVE STATUS`) boşsa, ya da herhangi bir kanalda IO veya SQL iş parçacığı `Yes` değilse izleyici çalışmıyor olur; `Last_IO_Error` / `Last_SQL_Error` iletiye eklenir. İzleme kullanıcısına `GRANT REPLICATION CLIENT ON *.* TO '<kullanıcı>'@'%';` verin (MariaDB 10.5+: `REPLICA MONITOR`).
 - **Replika gecikme sınırı (sn)**: doluysa replika denetimi de açılır; `Seconds_Behind_Source` bu sınırı aşarsa ya da `NULL` ise (bağlantı kopuk) izleyici çalışmıyor olur. İleti gecikmeyi gösterir (`Sorgu başarılı (1 satır); replika gecikmesi 0 sn`).
+- **Galera küme denetimi** (MariaDB Galera, Percona XtraDB Cluster): `SHOW GLOBAL STATUS LIKE 'wsrep\_%'` ile düğüm birincil bileşende (`wsrep_cluster_status = Primary`), hazır (`wsrep_ready = ON`) ve eşitlenmiş (`wsrep_local_state_comment = Synced`) olmalıdır; SST veren (`Donor/Desynced`) ya da kümeden ayrılmış düğüm çalışmıyor sayılır. Galera'sız sunucuda izleyici "Galera kümesinde değil" iletisiyle çalışmıyor olur. Ek yetki gerekmez.
+- **Galera küme boyutu alt sınırı**: doluysa Galera denetimi de açılır; `wsrep_cluster_size` bu sayıdan küçükse (düğüm düştü) izleyici çalışmıyor olur. İleti boyutu gösterir (`Galera eşitlenmiş, küme boyutu 3`).
 
 #### E-posta alan adı (SPF/DMARC/DKIM/MTA-STS/BIMI) {#mailauth}
 

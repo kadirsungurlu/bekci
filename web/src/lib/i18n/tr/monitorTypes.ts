@@ -649,6 +649,11 @@ export default {
       replicaLag: 'Replika gecikme sınırı (sn)',
       replicaLagMsg: '0-86400 arası tam sayı',
       replicaLagHelp: '0 = kapalı. Doluysa replika denetimi de açılır; Seconds_Behind_Source bu kadar saniyeyi aşarsa ya da bilinmiyorsa çalışmıyor sayılır',
+      galeraCheck: 'Galera küme denetimi',
+      galeraCheckHelp: 'Düğüm birincil bileşende (Primary), hazır (wsrep_ready ON) ve eşitlenmiş (Synced) olmalı; Donor/Desynced ya da ayrılmış düğüm çalışmıyor sayılır. Ek yetki gerekmez',
+      galeraMin: 'Galera küme boyutu alt sınırı',
+      galeraMinMsg: '0-100 arası tam sayı',
+      galeraMinHelp: '0 = kapalı. Doluysa Galera denetimi de açılır; wsrep_cluster_size bundan küçükse çalışmıyor sayılır',
     },
     postgres: {
       sslmode: 'SSL modu',

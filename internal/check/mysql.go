@@ -154,7 +154,9 @@ func (mysqlChecker) Check(ctx context.Context, raw json.RawMessage) (res Result)
 // değerleri (anahtarlar küçük harf) üzerinden (ÜRÜN-180).
 func mysqlGaleraVerdict(c MySQLConfig, st map[string]string) (string, bool) {
 	ready, ok := st["wsrep_ready"]
-	if !ok || len(st) == 0 {
+	// Galera'sız MariaDB de wsrep_* değişkenlerini gösterir; sağlayıcı
+	// adı boşsa wsrep kapalıdır.
+	if pn, has := st["wsrep_provider_name"]; !ok || len(st) == 0 || (has && strings.TrimSpace(pn) == "") {
 		return "Sunucu Galera kümesinde değil (wsrep durumu yok)", false
 	}
 	if cs := st["wsrep_cluster_status"]; !strings.EqualFold(cs, "Primary") {

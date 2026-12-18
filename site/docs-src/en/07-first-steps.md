@@ -243,6 +243,8 @@ Under the advanced settings of the MySQL / MariaDB monitor:
 
 - **Replica check**: the monitored server must be a replica. The monitor goes down when `SHOW REPLICA STATUS` (`SHOW SLAVE STATUS` on older versions) is empty, or when the IO or SQL thread of any channel is not `Yes`; `Last_IO_Error` / `Last_SQL_Error` is added to the message. Grant the monitoring user `GRANT REPLICATION CLIENT ON *.* TO '<user>'@'%';` (MariaDB 10.5+: `REPLICA MONITOR`).
 - **Replica lag limit (s)**: when set, the replica check is turned on too; the monitor goes down when `Seconds_Behind_Source` exceeds the limit or is `NULL` (connection broken). The message shows the lag (`Query successful (1 row); replica lag 0 s`).
+- **Galera cluster check** (MariaDB Galera, Percona XtraDB Cluster): via `SHOW GLOBAL STATUS LIKE 'wsrep\_%'` the node must be in the primary component (`wsrep_cluster_status = Primary`), ready (`wsrep_ready = ON`) and synced (`wsrep_local_state_comment = Synced`); a node donating SST (`Donor/Desynced`) or detached from the cluster counts as down. On a server without Galera the monitor is down with "not in a Galera cluster". No extra privileges needed.
+- **Galera cluster size minimum**: when set, the Galera check is enabled too; if `wsrep_cluster_size` is smaller (a node dropped out) the monitor is down. The message shows the size (`Galera synced, cluster size 3`).
 
 #### Email domain (SPF/DMARC/DKIM/MTA-STS/BIMI) {#mailauth}
 

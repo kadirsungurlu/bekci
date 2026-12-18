@@ -646,6 +646,11 @@ export default {
       replicaLag: 'Replica lag limit (s)',
       replicaLagMsg: 'Whole number between 0 and 86400',
       replicaLagHelp: '0 = off. When set, the replica check is turned on too; down when Seconds_Behind_Source exceeds this many seconds or is unknown',
+      galeraCheck: 'Galera cluster check',
+      galeraCheckHelp: 'The node must be in the primary component, ready (wsrep_ready ON) and Synced; a Donor/Desynced or detached node counts as down. No extra privileges needed',
+      galeraMin: 'Galera cluster size minimum',
+      galeraMinMsg: 'Integer between 0 and 100',
+      galeraMinHelp: '0 = off. When set, the Galera check is enabled too; down if wsrep_cluster_size is smaller',
     },
     postgres: {
       sslmode: 'SSL mode',

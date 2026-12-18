@@ -2950,7 +2950,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     },
     icon: "database",
     category: "database",
-    keywords: "mariadb sql replica replikasyon",
+    keywords: "mariadb sql replica replikasyon galera wsrep percona xtradb küme cluster",
     fields: [
       ...sqlFields(3306, {
         key: "tls",
@@ -2991,6 +2991,35 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         advanced: true,
         get help() {
           return t("monitorTypes.f.mysql.replicaLagHelp");
+        },
+      },
+      {
+        key: "galera_check",
+        get label() {
+          return t("monitorTypes.f.mysql.galeraCheck");
+        },
+        kind: "bool",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.mysql.galeraCheckHelp");
+        },
+      },
+      {
+        key: "galera_min_size",
+        get label() {
+          return t("monitorTypes.f.mysql.galeraMin");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        pattern: /^\d{1,3}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.mysql.galeraMinMsg");
+        },
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.mysql.galeraMinHelp");
         },
       },
     ],
