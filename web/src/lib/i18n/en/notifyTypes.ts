@@ -243,6 +243,19 @@ export default {
       token: { label: 'Token', help: 'The Bearer token shown when you create the HTTP alert source.' },
     },
   },
+  squadcast: {
+    help: 'Opens an incident in Squadcast through the Incident Webhook alert source and resolves it on recovery (same event_id).',
+    fields: {
+      webhook_url: { label: 'Webhook URL', help: 'Incident Webhook URL from the service alert sources (api.squadcast.com or api.eu.squadcast.com).' },
+    },
+  },
+  rootly: {
+    help: 'Sends the alert to a Rootly Generic Webhook alert source; map title/description and resolve with external_id + status resolved.',
+    fields: {
+      url: { label: 'Webhook URL (optional)', help: 'Leave empty for the default Rootly address.' },
+      token: { label: 'Token', help: 'Bearer token of the Generic Webhook alert source.' },
+    },
+  },
   nextcloudtalk: {
     help: 'Posts a message to a Nextcloud Talk conversation through a bot (HMAC-SHA256 signed request).',
     fields: {

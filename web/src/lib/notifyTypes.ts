@@ -35,6 +35,8 @@ export const NOTIFY_LABELS: Record<NotificationType, string> = {
   splunkoncall: 'Splunk On-Call',
   signl4: 'SIGNL4',
   incidentio: 'incident.io',
+  squadcast: 'Squadcast',
+  rootly: 'Rootly',
   nextcloudtalk: 'Nextcloud Talk',
   alertmanager: 'Alertmanager',
   webex: 'Webex',
@@ -69,7 +71,7 @@ export const NOTIFY_GROUPS: { id: NotifyGroupId; types: NotificationType[] }[] =
   { id: 'messaging', types: ['whatsapp', 'telegram', 'discord', 'slack', 'teams', 'googlechat', 'mattermost', 'rocketchat', 'matrix', 'nextcloudtalk', 'signal', 'line', 'webex', 'zulip', 'dingtalk', 'wecom', 'feishu', 'threema'] },
   { id: 'emailSms', types: ['email', 'netgsm', 'twilio'] },
   { id: 'mobile', types: ['ios', 'webpush', 'ntfy', 'gotify', 'pushover', 'pushbullet', 'bark', 'homeassistant'] },
-  { id: 'incident', types: ['pagerduty', 'opsgenie', 'splunkoncall', 'signl4', 'incidentio', 'alertmanager', 'pagertree', 'github', 'jira'] },
+  { id: 'incident', types: ['pagerduty', 'opsgenie', 'splunkoncall', 'signl4', 'incidentio', 'squadcast', 'rootly', 'alertmanager', 'pagertree', 'github', 'jira'] },
   { id: 'general', types: ['webhook', 'apprise', 'sns'] },
 ];
 
@@ -95,6 +97,8 @@ export const NOTIFY_STYLE: Record<NotificationType, { color: string; icon: IconN
   splunkoncall: { color: 'var(--ch-splunkoncall)', icon: 'siren' },
   signl4: { color: 'var(--ch-signl4)', icon: 'bell-ring' },
   incidentio: { color: 'var(--ch-incidentio)', icon: 'siren' },
+  squadcast: { color: 'var(--ch-squadcast)', icon: 'siren' },
+  rootly: { color: 'var(--ch-rootly)', icon: 'bell-ring' },
   nextcloudtalk: { color: 'var(--ch-nextcloudtalk)', icon: 'message' },
   alertmanager: { color: 'var(--ch-alertmanager)', icon: 'siren' },
   webex: { color: 'var(--ch-webex)', icon: 'message-circle' },
@@ -1172,6 +1176,56 @@ export const NOTIFY_SCHEMAS: Record<NotificationType, NotifySchema> = {
         kind: 'secret',
         get help() {
           return t('notifyTypes.incidentio.fields.token.help');
+        },
+        required: true,
+        wide: true,
+      },
+    ],
+  },
+  squadcast: {
+    get help() {
+      return t('notifyTypes.squadcast.help');
+    },
+    fields: [
+      {
+        key: 'webhook_url',
+        get label() {
+          return t('notifyTypes.squadcast.fields.webhook_url.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.squadcast.fields.webhook_url.help');
+        },
+        required: true,
+        wide: true,
+      },
+    ],
+  },
+  rootly: {
+    get help() {
+      return t('notifyTypes.rootly.help');
+    },
+    fields: [
+      {
+        key: 'url',
+        get label() {
+          return t('notifyTypes.rootly.fields.url.label');
+        },
+        kind: 'text',
+        get help() {
+          return t('notifyTypes.rootly.fields.url.help');
+        },
+        placeholder: 'https://webhooks.rootly.com/webhooks/incoming/generic_webhooks',
+        wide: true,
+      },
+      {
+        key: 'token',
+        get label() {
+          return t('notifyTypes.rootly.fields.token.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.rootly.fields.token.help');
         },
         required: true,
         wide: true,

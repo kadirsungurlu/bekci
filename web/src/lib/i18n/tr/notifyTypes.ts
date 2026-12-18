@@ -246,6 +246,19 @@ export default {
       token: { label: 'Belirteç', help: 'HTTP uyarı kaynağını oluştururken gösterilen Bearer belirteci.' },
     },
   },
+  squadcast: {
+    help: "Squadcast'te Incident Webhook uyarı kaynağı üzerinden olay açar, düzelince aynı event_id ile kapatır.",
+    fields: {
+      webhook_url: { label: 'Webhook adresi', help: 'Hizmetin uyarı kaynaklarındaki Incident Webhook adresi (api.squadcast.com ya da api.eu.squadcast.com).' },
+    },
+  },
+  rootly: {
+    help: "Uyarıyı Rootly Generic Webhook uyarı kaynağına gönderir; title/description eşleyin, external_id + status resolved ile kapanır.",
+    fields: {
+      url: { label: 'Webhook adresi (isteğe bağlı)', help: 'Boş bırakılırsa varsayılan Rootly adresi kullanılır.' },
+      token: { label: 'Belirteç', help: 'Generic Webhook uyarı kaynağının Bearer belirteci.' },
+    },
+  },
   nextcloudtalk: {
     help: 'Nextcloud Talk sohbetine bot üzerinden ileti gönderir (HMAC-SHA256 imzalı istek).',
     fields: {

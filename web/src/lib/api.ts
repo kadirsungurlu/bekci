@@ -1152,6 +1152,8 @@ export type NotificationType =
   | "splunkoncall"
   | "signl4"
   | "incidentio"
+  | "squadcast"
+  | "rootly"
   | "nextcloudtalk"
   | "alertmanager"
   | "webex"
