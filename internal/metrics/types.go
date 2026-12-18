@@ -4,7 +4,10 @@
 // uyumsuzluk yaratır, yeni alanlar sadece eklenir.
 package metrics
 
-import "strings"
+import (
+	"math"
+	"strings"
+)
 
 // Sınırlar: bozuk veya kötü niyetli bir ajanın veritabanını şişirmemesi için
 // sunucu gelen örneği Sanitize ile bunlara kırpar.
@@ -163,6 +166,10 @@ type Stats struct {
 	// LVMThin LVM thin pool doluluğu (ÜRÜN-140, Linux). nil: bilinmiyor
 	// (eski ajan, Windows, lvs yok); boş dizi: thin pool yok.
 	LVMThin *[]LVMThin `json:"lvm_thin,omitempty"`
+
+	// IPMI BMC sensörleri (ÜRÜN-142, Linux). nil: bilinmiyor (eski ajan,
+	// BMC aygıtı ya da ipmitool yok); boş dizi: okunan sensör yok.
+	IPMI *[]IPMISensor `json:"ipmi,omitempty"`
 
 	// RoMounts yazılabilir olması beklenirken salt okunura düşmüş bölümler
 	// (ÜRÜN-134, Linux): bu ajan çalışırken rw görülmüş ya da fstab'da rw.
@@ -405,6 +412,28 @@ func (s *Sample) Sanitize() {
 			}
 		}
 		st.LVMThin = &out
+	}
+	if st.IPMI != nil {
+		r := *st.IPMI
+		if len(r) > MaxIPMI {
+			r = r[:MaxIPMI]
+		}
+		out := make([]IPMISensor, 0, len(r))
+		for _, x := range r {
+			x.Name, x.Unit = clip(strings.TrimSpace(x.Name)), clip(strings.TrimSpace(x.Unit))
+			if x.Value != nil && (math.IsNaN(*x.Value) || math.IsInf(*x.Value, 0)) {
+				x.Value = nil
+			}
+			switch x.Status {
+			case "ok", "nc", "cr", "nr":
+			default:
+				continue
+			}
+			if x.Name != "" {
+				out = append(out, x)
+			}
+		}
+		st.IPMI = &out
 	}
 	if st.UPS != nil {
 		r := *st.UPS

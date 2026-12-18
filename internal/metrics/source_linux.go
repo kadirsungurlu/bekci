@@ -60,6 +60,7 @@ type systemSource struct {
 
 	smartC smartCache // son SMART okuması (ÜRÜN-132)
 	lvmC   lvmCache   // son lvs okuması (ÜRÜN-140)
+	ipmiC  ipmiCache  // son ipmitool okuması (ÜRÜN-142)
 }
 
 func newSystemSource(getenv func(string) string) (source, string) {

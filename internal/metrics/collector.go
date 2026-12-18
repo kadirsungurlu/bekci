@@ -88,6 +88,11 @@ type lvmSource interface {
 	lvmThin(ctx context.Context) ([]LVMThin, error)
 }
 
+// ipmiSource BMC sensörlerini okuyabilen kaynak (Linux, ÜRÜN-142).
+type ipmiSource interface {
+	ipmi(ctx context.Context) ([]IPMISensor, error)
+}
+
 // smartSource SMART disk sağlığını okuyabilen kaynak (Linux, ÜRÜN-132).
 type smartSource interface {
 	smart(ctx context.Context) ([]SmartDisk, error)
@@ -341,6 +346,11 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	if r, ok := c.src.(lvmSource); ok {
 		if l, err := r.lvmThin(ctx); err == nil {
 			st.LVMThin = &l
+		}
+	}
+	if r, ok := c.src.(ipmiSource); ok {
+		if l, err := r.ipmi(ctx); err == nil {
+			st.IPMI = &l
 		}
 	}
 	if r, ok := c.src.(smartSource); ok {
