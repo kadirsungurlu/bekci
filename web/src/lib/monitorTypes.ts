@@ -1807,6 +1807,135 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "s3",
+    label: "S3",
+    badge: "S3",
+    get desc() {
+      return t("monitorTypes.types.s3.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.s3.about");
+    },
+    icon: "archive",
+    category: "system",
+    keywords: "s3 yedek backup tazelik freshness r2 minio b2 wasabi bucket kova nesne object storage depo",
+    fields: [
+      {
+        key: "endpoint",
+        get label() {
+          return t("monitorTypes.f.s3.endpoint");
+        },
+        kind: "text",
+        placeholder: "https://s3.eu-central-1.amazonaws.com",
+        required: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.s3.endpointMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.s3.endpointHelp");
+        },
+      },
+      {
+        key: "bucket",
+        get label() {
+          return t("monitorTypes.f.s3.bucket");
+        },
+        kind: "text",
+        placeholder: "yedekler",
+        required: true,
+        mono: true,
+        suggestName: true,
+      },
+      {
+        key: "prefix",
+        get label() {
+          return t("monitorTypes.f.s3.prefix");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "veritabani/",
+        get help() {
+          return t("monitorTypes.f.s3.prefixHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.s3.region");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "us-east-1",
+        get help() {
+          return t("monitorTypes.f.s3.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.s3.accessKey");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.s3.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.s3.secretKey");
+        },
+        kind: "secret",
+        optional: true,
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.s3.maxAge");
+        },
+        kind: "number",
+        def: 26,
+        min: 1,
+        max: 8760,
+        pattern: /^\d{1,4}$/,
+        get help() {
+          return t("monitorTypes.f.s3.maxAgeHelp");
+        },
+      },
+      {
+        key: "min_size_kb",
+        get label() {
+          return t("monitorTypes.f.s3.minSize");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        pattern: /^\d{1,10}$/,
+        get help() {
+          return t("monitorTypes.f.s3.minSizeHelp");
+        },
+      },
+      {
+        key: "path_style",
+        get label() {
+          return t("monitorTypes.f.s3.pathStyle");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.s3.pathStyleHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.endpoint ?? "")) }),
+    ],
+  },
+  {
     key: "haproxy",
     label: "HAProxy",
     badge: "HAP",

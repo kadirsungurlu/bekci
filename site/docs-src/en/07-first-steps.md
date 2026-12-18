@@ -362,6 +362,18 @@ Connects to the server over TCP (default port 11211) and sends the plain text `s
 
 Authentication (SASL, binary protocol) is not supported; keep memcached listening on an internal network only and reach it from Bekci or an agent on that network.
 
+#### S3 backup freshness {#s3}
+
+Lists the objects in a bucket, or under a **Prefix**, in S3-compatible storage (AWS S3, Cloudflare R2, MinIO, Backblaze B2, Wasabi, Hetzner Object Storage...) with ListObjectsV2 and looks at the **newest** object. When the newest object is older than **Maximum age** hours (26 is recommended for daily backups) or smaller than **Minimum size** (KB), the monitor is down; the message shows the object name, age and size. No objects under the prefix also means down. Empty "folder" objects ending in `/` are not counted. Objects are returned by name, so all of them are scanned; with more than 20,000 objects only the first 20,000 are checked (the message says so), narrow the prefix in that case.
+
+**Endpoint** is only the scheme and host (e.g. `https://s3.eu-central-1.amazonaws.com`, `https://<account>.r2.cloudflarestorage.com`, `http://minio:9000`); the bucket name has its own field. **Region** defaults to `us-east-1`, use `auto` for R2. Turn on **Path-style addressing** for MinIO and most self-hosted storage; when off, requests go to `bucket.endpoint` (AWS). Requests are signed with AWS Signature Version 4; list permission is enough and object contents are not read. Example AWS IAM policy:
+
+```
+{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "s3:ListBucket", "Resource": "arn:aws:s3:::backups"}]}
+```
+
+With an empty access key the request is sent unsigned (public bucket). Each check makes at least one list request, so the shortest check interval is 5 minutes.
+
 #### HAProxy {#haproxy}
 
 Reads the CSV output of the HAProxy stats page (`<stats uri>;csv`; `;csv` is appended automatically). **Stats page address** is the `stats uri` address from the configuration:

@@ -484,7 +484,7 @@
       // RBL listeleri sık sorguyu engeller; sunucu en az 1 saat ister.
       if ((nt === 'rbl' || nt === 'mailauth' || nt === 'snds' || nt === 'ct') && interval < 3600) intervalPreset = '3600';
       // Her tur bir ileti gönderir: sunucu en az 5 dk ister.
-      if ((nt === 'mailrt' || nt === 'statuspage') && interval < 300) intervalPreset = '300';
+      if ((nt === 'mailrt' || nt === 'statuspage' || nt === 's3') && interval < 300) intervalPreset = '300';
       // Her turda N istek: sunucu en az 60 sn ister.
       if (nt === 'http_steps') {
         if (interval < 60) intervalPreset = '60';

@@ -359,6 +359,18 @@ Sunucuya TCP ile bağlanır (varsayılan port 11211) ve düz metin `stats` komut
 
 Kimlik doğrulama (SASL, ikili protokol) desteklenmez; memcached'i yalnız iç ağda dinletin ve Bekci'yi ya da ajanı o ağdan bağlayın.
 
+#### S3 yedek tazeliği {#s3}
+
+S3 uyumlu bir depoda (AWS S3, Cloudflare R2, MinIO, Backblaze B2, Wasabi, Hetzner Object Storage...) kovadaki ya da **Önek** altındaki nesneleri listeler (ListObjectsV2) ve **en yeni** nesneye bakar. En yeni nesne **En büyük yaş** saatinden eskiyse (günlük yedek için 26 önerilir) ya da **En küçük boyut** (KB) altındaysa monitör çalışmıyor olur; ileti nesnenin adını, yaşını ve boyutunu gösterir. Önek altında hiç nesne yoksa da çalışmıyor sayılır. `/` ile biten boş "klasör" nesneleri sayılmaz. Nesneler ada göre döndüğü için tümü taranır; 20.000 nesneden fazlası varsa yalnız ilk 20.000'e bakılır (ileti bunu belirtir), bu durumda öneki daraltın.
+
+**Uç nokta** yalnız şema ve sunucu adıdır (ör. `https://s3.eu-central-1.amazonaws.com`, `https://<hesap>.r2.cloudflarestorage.com`, `http://minio:9000`); kova adı ayrı alana yazılır. **Bölge** boşsa `us-east-1`, R2 için `auto`. MinIO ve çoğu kendi kurulumu için **Yol biçimi adresleme**yi açın; kapalıyken istek `kova.uç-nokta` adresine gider (AWS). İstekler AWS imza sürümü 4 ile imzalanır; yalnız listeleme izni yeterlidir, nesne içeriği okunmaz. Örnek AWS IAM ilkesi:
+
+```
+{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "s3:ListBucket", "Resource": "arn:aws:s3:::yedekler"}]}
+```
+
+Erişim anahtarı boşsa istek imzasız gönderilir (genel okunur kova). Her kontrol en az bir liste isteği yaptığı için en kısa kontrol aralığı 5 dakikadır.
+
 #### HAProxy {#haproxy}
 
 HAProxy istatistik sayfasının CSV çıktısını okur (`<stats uri>;csv`; `;csv` kendiliğinden eklenir). **İstatistik sayfası adresi** yapılandırmadaki `stats uri` adresidir:
