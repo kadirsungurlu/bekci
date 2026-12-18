@@ -328,6 +328,12 @@ export default {
       sts_enforceHelp: 'Açıkken testing ve none kipleri de çalışmıyor sayılır.',
       tls_rpt: 'TLS-RPT denetle',
       tls_rptHelp: '_smtp._tls kaydında v=TLSRPTv1 ve geçerli bir rua= (mailto: ya da https:) adresi aranır.',
+      bimi: 'BIMI denetle',
+      bimiHelp: '<seçici>._bimi kaydında v=BIMI1 aranır; l= logosu https, image/svg+xml, en çok 32 KB ve SVG Tiny PS olmalı, a= (VMC) doluysa PEM sertifika okunur. DMARC p=quarantine ya da reject gerekir.',
+      bimi_selector: 'BIMI seçicisi',
+      bimi_selectorHelp: 'Boş bırakılırsa default kullanılır.',
+      bimi_vmc: 'VMC zorunlu',
+      bimi_vmcHelp: 'Açıkken a= (VMC/CMC sertifikası) olmayan kayıt çalışmıyor sayılır; Gmail ve Apple Mail logoyu ancak sertifikayla gösterir.',
       serverHelp: 'Boşsa sunucunun kendi çözücüsü.',
     },
     rbl: {

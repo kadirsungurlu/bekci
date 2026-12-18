@@ -623,7 +623,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     },
     icon: "mail",
     category: "network",
-    keywords: "spf dmarc dkim mx mta-sts tls-rpt email posta e-posta domain alan adı",
+    keywords: "spf dmarc dkim mx mta-sts tls-rpt bimi vmc email posta e-posta domain alan adı",
     fields: [
       {
         key: "host",
@@ -701,6 +701,41 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         kind: "bool",
         get help() {
           return t("monitorTypes.f.mailauth.tls_rptHelp");
+        },
+      },
+      {
+        key: "bimi",
+        get label() {
+          return t("monitorTypes.f.mailauth.bimi");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.mailauth.bimiHelp");
+        },
+      },
+      {
+        key: "bimi_selector",
+        get label() {
+          return t("monitorTypes.f.mailauth.bimi_selector");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "default",
+        showIf: (v) => v.bimi === "true",
+        get help() {
+          return t("monitorTypes.f.mailauth.bimi_selectorHelp");
+        },
+      },
+      {
+        key: "bimi_vmc",
+        get label() {
+          return t("monitorTypes.f.mailauth.bimi_vmc");
+        },
+        kind: "bool",
+        showIf: (v) => v.bimi === "true",
+        get help() {
+          return t("monitorTypes.f.mailauth.bimi_vmcHelp");
         },
       },
       {

@@ -325,6 +325,12 @@ export default {
       sts_enforceHelp: 'When on, testing and none modes also count as down.',
       tls_rpt: 'Check TLS-RPT',
       tls_rptHelp: 'Looks for v=TLSRPTv1 and a valid rua= (mailto: or https:) address in the _smtp._tls record.',
+      bimi: 'Check BIMI',
+      bimiHelp: 'Looks for v=BIMI1 at <selector>._bimi; the l= logo must be https, image/svg+xml, at most 32 KB and SVG Tiny PS, and an a= (VMC) is fetched as a PEM certificate. Requires DMARC p=quarantine or reject.',
+      bimi_selector: 'BIMI selector',
+      bimi_selectorHelp: 'Defaults to default when empty.',
+      bimi_vmc: 'Require VMC',
+      bimi_vmcHelp: 'When on, a record without a= (VMC/CMC certificate) counts as down; Gmail and Apple Mail only show the logo with a certificate.',
       serverHelp: 'Empty uses the server\'s own resolver.',
     },
     rbl: {

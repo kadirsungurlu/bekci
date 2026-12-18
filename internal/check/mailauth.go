@@ -28,15 +28,18 @@ const (
 )
 
 type MailAuthConfig struct {
-	Host       string `json:"host"`        // alan adı
-	Selectors  string `json:"selectors"`   // DKIM seçicileri (satır/virgül)
-	DmarcNone  bool   `json:"dmarc_none"`  // p=none çalışmıyor sayılsın
-	NoMX       bool   `json:"no_mx"`       // yalnız gönderim: MX aranmaz
-	MtaSts     bool   `json:"mta_sts"`     // ÜRÜN-157: MTA-STS kaydı + politika dosyası
-	StsEnforce bool   `json:"sts_enforce"` // mode testing/none çalışmıyor sayılsın
-	TlsRpt     bool   `json:"tls_rpt"`     // ÜRÜN-157: _smtp._tls TLS-RPT kaydı
-	Server     string `json:"server"`      // DNS çözücü; boşsa sistem
-	Port       int    `json:"port"`
+	Host         string `json:"host"`          // alan adı
+	Selectors    string `json:"selectors"`     // DKIM seçicileri (satır/virgül)
+	DmarcNone    bool   `json:"dmarc_none"`    // p=none çalışmıyor sayılsın
+	NoMX         bool   `json:"no_mx"`         // yalnız gönderim: MX aranmaz
+	MtaSts       bool   `json:"mta_sts"`       // ÜRÜN-157: MTA-STS kaydı + politika dosyası
+	StsEnforce   bool   `json:"sts_enforce"`   // mode testing/none çalışmıyor sayılsın
+	TlsRpt       bool   `json:"tls_rpt"`       // ÜRÜN-157: _smtp._tls TLS-RPT kaydı
+	Bimi         bool   `json:"bimi"`          // ÜRÜN-178: BIMI kaydı + logo
+	BimiSelector string `json:"bimi_selector"` // boş = default
+	BimiVMC      bool   `json:"bimi_vmc"`      // a= (VMC/CMC) zorunlu
+	Server       string `json:"server"`        // DNS çözücü; boşsa sistem
+	Port         int    `json:"port"`
 }
 
 type mailAuthChecker struct{}
@@ -65,6 +68,15 @@ func (mailAuthChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 		}
 	}
 	c.Selectors = strings.Join(sels, "\n")
+	c.BimiSelector = strings.ToLower(strings.TrimSpace(c.BimiSelector))
+	if c.BimiSelector == "default" {
+		c.BimiSelector = ""
+	}
+	if c.BimiSelector != "" {
+		if _, ok := dns.IsDomainName(c.BimiSelector + "._bimi." + c.Host); !ok || strings.ContainsAny(c.BimiSelector, "/:@ .") {
+			return nil, invalid("Geçersiz BIMI seçicisi: %s", c.BimiSelector)
+		}
+	}
 	c.Server = strings.TrimSpace(c.Server)
 	if c.Port == 0 {
 		c.Port = 53
@@ -230,6 +242,7 @@ func (mailAuthChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	// DMARC
 	drecs, err := q.txt(ctx, "_dmarc."+c.Host)
 	dmarc := withPrefix(drecs, "v=DMARC1")
+	dmarcP := ""
 	switch {
 	case err != nil:
 		bad = append(bad, "DMARC okunamadı: "+describeErr(ctx, err))
@@ -239,6 +252,7 @@ func (mailAuthChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		bad = append(bad, fmt.Sprintf("Birden çok DMARC kaydı (%d)", len(dmarc)))
 	default:
 		p := strings.ToLower(dmarcTags(dmarc[0])["p"])
+		dmarcP = p
 		switch p {
 		case "reject", "quarantine":
 			ok = append(ok, fmt.Sprintf("DMARC p=%s", p))
@@ -310,6 +324,9 @@ func (mailAuthChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	if c.TlsRpt {
 		bad, ok = tlsRptCheck(ctx, q, c.Host, bad, ok)
+	}
+	if c.Bimi {
+		bad, ok = bimiCheck(ctx, q, c, dmarcP, bad, ok)
 	}
 
 	ms := max(time.Since(start).Milliseconds(), 1)
