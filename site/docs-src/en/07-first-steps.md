@@ -446,6 +446,13 @@ kafka-acls.sh --bootstrap-server kafka1:9092 --add \
 
 **Write a test message** (when a topic is set) writes a small message with the value `bekci deneme <time>` to partition 0 of the topic on every check (acks=1, sent to the partition leader): it shows the write path works, not only reads. Grant the user `--operation Write` on that topic and use a dedicated check topic (e.g. short `retention.ms`) so your consumers are not surprised. If the write fails (not authorized, not enough replicas, leader unreachable) the monitor goes down and the reason is shown in the message.
 
+**Consumer group** (with a topic set) measures the group's lag on that topic: committed offsets come from the group coordinator (OffsetFetch), end offsets from each partition leader (ListOffsets), and the differences are summed. The message shows `group <name> lag <number>`; partitions without a committed offset are left out and their count is shown. When **Max lag** is above zero, the monitor is down once the total exceeds it, and the message names the partition furthest behind. The monitor is also down when the group has no committed offsets on the topic at all (wrong group name or the consumer never ran). Give the user Describe on the group:
+
+```bash
+kafka-acls.sh --bootstrap-server kafka1:9092 --add \
+  --allow-principal User:bekci --operation Describe --group order-worker
+```
+
 If the broker does not support the chosen mechanism, the message lists the supported ones; a wrong username or password is reported separately.
 
 #### Manual monitor {#manual}

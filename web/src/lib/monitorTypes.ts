@@ -2256,6 +2256,38 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         kind: "bool",
         showIf: (v) => !!String(v.topic ?? "").trim(),
       },
+      {
+        key: "group",
+        get label() {
+          return t("monitorTypes.f.kafka.group");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "siparis-isleyici",
+        get help() {
+          return t("monitorTypes.f.kafka.groupHelp");
+        },
+        showIf: (v) => !!String(v.topic ?? "").trim(),
+      },
+      {
+        key: "max_lag",
+        get label() {
+          return t("monitorTypes.f.kafka.maxLag");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000000000000,
+        pattern: /^\d{1,16}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.kafka.maxLagMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.kafka.maxLagHelp");
+        },
+        showIf: (v) => !!String(v.topic ?? "").trim() && !!String(v.group ?? "").trim(),
+      },
       username({ required: true, showIf: (v) => !!v.sasl }),
       { ...password(), showIf: (v) => !!v.sasl },
     ],

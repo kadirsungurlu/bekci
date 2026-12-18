@@ -420,6 +420,11 @@ export default {
       saslNone: 'None',
       produce: 'Write a test message',
       produceHelp: 'Each check writes a small message to partition 0 of the topic (acks=1); the user needs Write permission. A dedicated check topic is recommended.',
+      group: 'Consumer group',
+      groupHelp: 'If set, the group\'s lag on this topic (end offset - committed offset, summed over partitions) is shown in the message. The user needs Describe on the group and on the topic.',
+      maxLag: 'Max lag (messages)',
+      maxLagHelp: 'The monitor is down when the total lag exceeds this number; 0 = only show it in the message. It is also down when the group has no committed offsets on the topic.',
+      maxLagMsg: 'Must be 0 or a positive whole number',
     },
     incoming: {
       severities: 'Severities counted as down',

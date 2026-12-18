@@ -423,6 +423,11 @@ export default {
       saslNone: 'Yok',
       produce: 'Deneme iletisi yaz',
       produceHelp: 'Her denetimde konunun 0. bölümüne küçük bir ileti yazılır (acks=1); kullanıcının Write yetkisi olmalı. Ayrı bir denetim konusu önerilir.',
+      group: 'Tüketici grubu',
+      groupHelp: 'Doluysa grubun bu konudaki gecikmesi (son ofset - kayıtlı ofset, bölümler toplamı) iletide görünür. Kullanıcının grupta Describe, konuda Describe yetkisi olmalı.',
+      maxLag: 'En çok gecikme (ileti)',
+      maxLagHelp: 'Toplam gecikme bu sayıyı aşarsa izleyici çalışmıyor sayılır; 0 = yalnız iletide göster. Grup konuda hiç ofset kaydetmemişse de çalışmıyor sayılır.',
+      maxLagMsg: '0 ya da pozitif tam sayı olmalı',
     },
     incoming: {
       severities: 'Çalışmıyor sayılan şiddetler',

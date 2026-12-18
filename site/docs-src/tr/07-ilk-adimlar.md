@@ -443,6 +443,13 @@ kafka-acls.sh --bootstrap-server kafka1:9092 --add \
 
 **Deneme iletisi yaz** (konu doluyken) her denetimde konunun 0. bölümüne `bekci deneme <zaman>` değerli küçük bir ileti yazar (acks=1, bölüm liderine bağlanılır): okumanın yanında yazma yolunun da çalıştığını gösterir. Kullanıcıya bu konu için `--operation Write` yetkisi verin ve iletiler tüketicilerinizi şaşırtmasın diye ayrı bir denetim konusu kullanın (ör. `retention.ms` kısa). Yazma başarısızsa (yetki yok, yeterli eşleme yok, lidere erişilemiyor) monitör çalışmıyor olur ve neden iletide görünür.
 
+**Tüketici grubu** (konu doluyken) yazılırsa grubun bu konudaki gecikmesi ölçülür: grup koordinatöründen kayıtlı ofsetler (OffsetFetch), her bölümün liderinden son ofset (ListOffsets) alınır ve farkları toplanır. İletide `grup <ad> gecikmesi <sayı>` görünür; ofseti kaydedilmemiş bölümler toplama girmez ve sayısı iletide belirtilir. **En çok gecikme** sıfırdan büyükse toplam bu sayıyı aştığında monitör çalışmıyor olur ve ileti en geri kalan bölümü gösterir. Grup konuda hiç ofset kaydetmemişse (grup adı yanlış ya da tüketici hiç çalışmamış) da monitör çalışmıyor olur. Kullanıcıya grup için Describe yetkisi verin:
+
+```bash
+kafka-acls.sh --bootstrap-server kafka1:9092 --add \
+  --allow-principal User:bekci --operation Describe --group siparis-isleyici
+```
+
 Broker seçilen yöntemi desteklemiyorsa ileti desteklenen yöntemleri listeler; kullanıcı adı ya da parola yanlışsa bunu ayrıca belirtir.
 
 #### Elle izleyici {#elle}
