@@ -26,6 +26,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"dns":            {"host": "example.com", "server": ip, "port": 53, "record_type": "A"},
 		"redis":          {"host": ip, "port": 6379},
 		"memcached":      {"host": ip, "port": 11211},
+		"zookeeper":      {"host": ip, "port": 2181},
 		"haproxy":        {"url": "http://" + ip + ":8404/stats"},
 		"proxmox":        {"url": "https://" + ip + ":8006", "token_id": "a@pve!b", "token_secret": "x"},
 		"s3":             {"endpoint": "http://" + ip + ":9000", "bucket": "b", "path_style": true, "max_age_h": 1},

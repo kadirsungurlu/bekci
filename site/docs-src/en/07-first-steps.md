@@ -68,7 +68,7 @@ The **Monitor type** picker offers 34 types in four groups:
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
-| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch | Connects to the database and runs a simple query |
+| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
@@ -381,6 +381,14 @@ Connects to the server over TCP (default port 11211) and sends the plain text `s
 - **Max connection usage (%)**: `curr_connections / max_connections`.
 
 Authentication (SASL, binary protocol) is not supported; keep memcached listening on an internal network only and reach it from Bekci or an agent on that network.
+
+#### ZooKeeper {#zookeeper}
+
+Connects to the server over TCP (default port 2181) and sends the four letter `mntr` command; when it is not allowed it falls back to `srvr` (since ZooKeeper 3.5 `4lw.commands.whitelist` contains only `srvr` by default). No answer, a response that does not match the protocol or "not currently serving requests" (no quorum in the ensemble) makes the monitor down. The message shows the version, role and outstanding requests, plus the follower count on the leader. Advanced settings (0 or empty means not checked):
+
+- **Expected role**: `leader`, `follower` or `standalone`; down when the role differs (follower also accepts observer). Do not expect leadership to stay on one node; for an ensemble, a monitor per node with an empty role is more robust.
+- **Max outstanding requests**: `zk_outstanding_requests` (`Outstanding` in srvr).
+- **Min followers (on leader)**: `zk_synced_followers` when the server is the leader; if `mntr` is not allowed this threshold reports down. To allow it, add `4lw.commands.whitelist=srvr,mntr,ruok` to `zoo.cfg`.
 
 #### S3 backup freshness {#s3}
 

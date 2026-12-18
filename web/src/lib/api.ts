@@ -50,6 +50,7 @@ export type MonitorType =
   | "mssql"
   | "redis"
   | "memcached"
+  | "zookeeper"
   | "mongodb"
   | "docker"
   | "push"

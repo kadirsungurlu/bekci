@@ -2935,6 +2935,72 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "zookeeper",
+    label: "ZooKeeper",
+    badge: "ZK",
+    get desc() {
+      return t("monitorTypes.types.zookeeper.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.zookeeper.about");
+    },
+    icon: "memory",
+    category: "database",
+    keywords: "zookeeper zk kafka mntr srvr ruok quorum leader follower lider takipçi",
+    fields: [
+      host(() => t("monitorTypes.ph.zookeeperHost")),
+      port(2181),
+      {
+        key: "mode",
+        get label() {
+          return t("monitorTypes.f.zookeeper.mode");
+        },
+        kind: "select",
+        def: "",
+        advanced: true,
+        options: [
+          opt("", "monitorTypes.f.zookeeper.modeAny"),
+          { v: "leader", l: "leader" },
+          { v: "follower", l: "follower" },
+          { v: "standalone", l: "standalone" },
+        ],
+        get help() {
+          return t("monitorTypes.f.zookeeper.modeHelp");
+        },
+      },
+      {
+        key: "max_outstanding",
+        get label() {
+          return t("monitorTypes.f.zookeeper.maxOut");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000000,
+        pattern: /^\d{1,8}$/,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.zookeeper.maxOutHelp");
+        },
+      },
+      {
+        key: "min_followers",
+        get label() {
+          return t("monitorTypes.f.zookeeper.minFol");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        pattern: /^\d{1,3}$/,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.zookeeper.minFolHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "mongodb",
     label: "MongoDB",
     badge: "MONGO",
