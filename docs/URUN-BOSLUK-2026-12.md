@@ -298,6 +298,28 @@ başarılı SSH girişi bildirimi 0 (security yalnız başarısız sayıyor; tes
 | 142 | IPMI/BMC sensörleri (ipmitool sdr: fan, PSU, sıcaklık) | Netdata (freeipmi), Checkmk | yok | P1 |
 | 143 | Sunucu genel IP adresi değişti (karar: dış hizmete sorma, gizlilik) | HetrixTools (doğrulanmadı) | yok | P1 |
 
+## 14. tur (2026-12-18, ÜRÜN-1)
+13. turun yapılabilir maddeleri bitti (134-140, 142); 141 başarılı SSH girişi ve 143 genel IP karar olarak P1'de. Envanter yeniden tarandı (gelistirme 946be0d, grep):
+sunucu kuralları 40+ (servers/alerts.go: ... container_mem/cpu/health, ro_fs, kernel_err, ups, lvm_thin, ipmi); izleyici türleri internal/check altında 50+.
+Kanıtlar: konteyner yeniden başlama yalnız çizelge olayı (servers/changes.go EventContainerRestarted), kural yok;
+dinleyen portlar envanterde var (metrics/inventory.go InvPort) ama "beklenen port dinlemiyor" kuralı yok;
+PostgreSQL izleyici yalnız host/port/db/query/expected/sslmode + replikasyon (check/postgres.go; pg_stat_activity, max_connections yok);
+Elasticsearch/OpenSearch 0, memcached izleyici 0 (internal/check), php-fpm 0, wireguard 0, haproxy yalnız envanter yol listesinde;
+S3 nesne tazeliği 0 (sigv4 yalnız notify/kanal/sns.go).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 144 | Konteyner yeniden başlama döngüsü kuralı: pencerede N yeniden başlama (RestartCount farkı) -> olay, konu konteyner adı | Netdata (docker), Zabbix Docker şablonu | yalnız çizelge olayı | P0 |
+| 145 | Beklenen port dinlemiyor kuralı: kuralda port listesi (ör. 443,3306), envanterdeki dinleyen soketlerde yoksa olay | Zabbix (net.tcp.listen), Checkmk | envanterde liste var, kural yok | P0 |
+| 146 | PostgreSQL izleyicide bağlantı doluluğu % (pg_stat_activity / max_connections) ve en uzun işlem/boşta işlem süresi eşiği | Zabbix PostgreSQL şablonu, Netdata | yok | P0 |
+| 147 | Elasticsearch/OpenSearch küme sağlığı izleyici türü (_cluster/health: status yellow/red, atanmamış shard) | Zabbix, Netdata, Datadog | yok (json anahtar sözcükle kısmen) | P0 |
+| 148 | MySQL izleyicide bağlantı doluluğu % (Threads_connected / max_connections) (karar: Pro mysql denetimiyle çakışma) | Zabbix MySQL şablonu | Pro yerleşik denetimde var, izleyicide yok | P1 |
+| 149 | Memcached izleyicisi (stats: çalışıyor, evictions artışı, isabet oranı) | Netdata, Zabbix | yok | P1 |
+| 150 | php-fpm havuz durumu (status: listen queue, max children reached) (karar: Pro hosting denetimi) | Netdata, Zabbix | yok | P1 |
+| 151 | S3 uyumlu depoda yedek tazeliği: önek altındaki en yeni nesnenin yaşı/boyutu | Cronitor benzeri (doğrulanmadı), Zabbix özel | yok | P1 |
+| 152 | WireGuard eş tazeliği: son el sıkışma > N dk (ajan, wg show) | Netdata (wireguard) | yok | P1 |
+| 153 | HAProxy arka uç durumu (stats CSV: DOWN sunucu sayısı) | Netdata (haproxy), Zabbix | yok | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -307,3 +329,4 @@ başarılı SSH girişi bildirimi 0 (security yalnız başarısız sayıyor; tes
 - 12. tur: Netdata health.d (disk util/await, cgroups, net operstate, tcp), Healthchecks.io belge (ping body keyword filter), Zabbix Windows şablonu (service.discovery)
 - HetrixTools: https://hetrixtools.com/blacklist-monitor , https://hetrixtools.com/feature/server-monitor/
 - 13. tur: Zabbix Linux/PostgreSQL/MySQL/Redis şablonları (read-only fs, replication lag), Netdata collectors (nut, apcupsd, lvm, freeipmi)
+- 14. tur: Zabbix Docker/PostgreSQL/Elasticsearch şablonları (net.tcp.listen), Netdata collectors (docker, wireguard, haproxy, phpfpm, memcached)
