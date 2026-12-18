@@ -68,7 +68,7 @@ The **Monitor type** picker offers 33 types in four groups:
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
-| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Connects to the database and runs a simple query |
+| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB, Elasticsearch / OpenSearch | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
@@ -335,6 +335,22 @@ rabbitmqctl set_permissions -p / bekci '' '' ''
 ```
 
 The `monitoring` tag opens the alarm and overview endpoints; empty permissions prevent publishing to or consuming from queues. A wrong username or password is reported separately in the message.
+
+#### Elasticsearch / OpenSearch {#elasticsearch}
+
+Reads the cluster `/_cluster/health` endpoint; works with Elasticsearch 7/8/9 and OpenSearch. **Cluster address** is the HTTP address of any node (e.g. `https://es.example.com:9200`; Elasticsearch 8 uses HTTPS with a self-signed certificate by default, so disable certificate verification under Advanced if needed). The message shows the cluster name, status, node count and unassigned shard count.
+
+A **red** status (a primary shard is missing, data cannot be read) marks the monitor down. **Yellow** (replica shards not allocated) is also a problem by default; on single-node clusters replicas are never allocated, so **Accept yellow status** can be selected. If **Max unassigned shards** and **Minimum nodes** under Advanced are set, they are checked too (0 disables).
+
+Authenticate with username + password or an encoded **API key** (not both). A role that can only read cluster health is enough:
+
+```bash
+curl -u elastic -X POST "https://es.example.com:9200/_security/api_key" \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"bekci","role_descriptors":{"bekci":{"cluster":["monitor"]}}}'
+```
+
+Put the `encoded` value from the response into the **API key** field. On OpenSearch with the security plugin, a user with `cluster_monitor` is enough. Wrong credentials or a missing privilege are reported separately in the message.
 
 #### Kafka {#kafka}
 

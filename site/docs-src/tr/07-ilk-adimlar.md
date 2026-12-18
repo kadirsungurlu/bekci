@@ -65,7 +65,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
-| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
+| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, MongoDB, Elasticsearch / OpenSearch | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
@@ -332,6 +332,22 @@ rabbitmqctl set_permissions -p / bekci '' '' ''
 ```
 
 `monitoring` etiketi alarm ve genel bakış uçlarını açar; boş izinler kuyruğa mesaj yazmayı ve okumayı engeller. Kullanıcı adı ya da parola yanlışsa ileti bunu ayrıca belirtir.
+
+#### Elasticsearch / OpenSearch {#elasticsearch}
+
+Kümenin `/_cluster/health` ucunu okur; Elasticsearch 7/8/9 ve OpenSearch ile uyumludur. **Küme adresi** herhangi bir düğümün HTTP adresidir (ör. `https://es.ornek.com:9200`; Elasticsearch 8 varsayılan olarak kendi imzalı sertifikayla HTTPS kullanır, gerekirse Gelişmiş ayarlardan sertifika doğrulamasını kapatın). İletide küme adı, durum, düğüm sayısı ve atanmamış parça sayısı görünür.
+
+Durum **kırmızı** ise (birincil parça eksik, veri okunamıyor) monitör çalışmıyor olur. **Sarı** (kopya parçalar yerleşmemiş) de varsayılan olarak sorundur; tek düğümlü kümelerde kopyalar hiç yerleşmeyeceği için **Sarı durumu kabul et** seçilebilir. Gelişmiş ayarlardaki **En çok atanmamış parça** ve **En az düğüm** doluysa bunlar da denetlenir (0 denetlemez).
+
+Kimlik için kullanıcı adı + parola ya da kodlanmış **API anahtarı** kullanılır (ikisi birlikte olmaz). Yalnız küme sağlığını okuyabilen bir rol yeterlidir:
+
+```bash
+curl -u elastic -X POST "https://es.ornek.com:9200/_security/api_key" \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"bekci","role_descriptors":{"bekci":{"cluster":["monitor"]}}}'
+```
+
+Yanıttaki `encoded` değerini **API anahtarı** alanına yazın. OpenSearch'te güvenlik eklentisiyle `cluster_monitor` yetkili bir kullanıcı yeterlidir. Kimlik yanlışsa ya da yetki eksikse ileti bunu ayrıca belirtir.
 
 #### Kafka {#kafka}
 
