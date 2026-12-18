@@ -135,6 +135,10 @@ export default {
       desc: 'Alertmanager ve Grafana uyarılarını webhook ile alıp olay açar',
       about: 'Bekci bir şeyi denetlemez: Alertmanager ya da Grafana uyarıyı bu monitörün adresine gönderir. Her uyarı ayrı bir olay açar, resolved gelince kapanır. Seçilen şiddetlerden açık uyarı varsa monitör çalışmıyor görünür. Kaydettikten sonra ayrıntı sayfasında bağlantı bilgileri ve belirteç yer alır.',
     },
+    consul: {
+      desc: 'Consul kümesinin lideri ve kritik sağlık denetimlerine bakar',
+      about: 'Önce /v1/status/leader ucunu okur: lider yoksa (Raft çoğunluğu kaybolmuş) çalışmıyor sayılır. Sonra /v1/health/state/critical ile kritik durumdaki sağlık denetimlerini sayar; sayı sınırı aşarsa çalışmıyor sayılır. Servis adı verilirse yalnız o servislerin denetimleri sayılır. ACL açık kümede okuma yetkili belirteç gerekir.',
+    },
     vault: {
       desc: 'HashiCorp Vault ya da OpenBao sunucusunun mühür ve rol durumuna bakar',
       about: 'Kimliksiz /v1/sys/health ucunu okur; belirteç gerekmez. Başlatılmamış ya da mühürlü (sealed) sunucu çalışmıyor sayılır. Yedek (standby) düğümler varsayılan olarak çalışıyor sayılır; etkin düğüm şartı seçilirse yedek, başarım yedeği ve DR ikincil de çalışmıyor sayılır.',
@@ -463,6 +467,17 @@ export default {
       mapSeverityHelp: 'Değeri yukarıdaki şiddet listesiyle karşılaştırılır. Boşsa critical. Uyarının diğer alanları etiket olur (ör. host), yönlendirme kuralları ve sunucu etiketi bunları kullanabilir.',
       mapUrl: 'Eşleme: bağlantı alanı',
       mapUrlHelp: 'Kaynaktaki uyarıya bağlantı (http/https).',
+    },
+    consul: {
+      url: 'Consul adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, yol içermemeli.',
+      urlHelp: 'Ajanın ya da sunucunun HTTP API adresi, genelde 8500 portu (ör. http://consul.example.com:8500).',
+      token: 'ACL belirteci',
+      tokenHelp: 'ACL açıksa X-Consul-Token olarak gönderilir; node:read ve service:read yetkisi yeterlidir.',
+      services: 'Servisler',
+      servicesHelp: 'Virgülle ayrılmış servis adları. Boşsa tüm kritik denetimler (düğüm denetimleri dahil) sayılır.',
+      maxCritical: 'Kritik denetim sınırı',
+      maxCriticalHelp: 'Kritik denetim sayısı bunu aşarsa çalışmıyor sayılır. 0: tek bir kritik denetim bile yeterli.',
     },
     vault: {
       url: 'Vault adresi',

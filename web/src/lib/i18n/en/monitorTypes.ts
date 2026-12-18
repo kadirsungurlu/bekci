@@ -136,6 +136,10 @@ export default {
       desc: 'Receives Alertmanager and Grafana alerts via webhook and opens incidents',
       about: 'Bekci does not check anything itself: Alertmanager or Grafana sends alerts to this monitor\'s URL. Each alert opens its own incident and closes when resolved arrives. The monitor shows as down while an alert with one of the selected severities is open. After saving, the detail page shows the connection details and the token.',
     },
+    consul: {
+      desc: 'Checks the leader and critical health checks of a Consul cluster',
+      about: 'First reads /v1/status/leader: with no leader (Raft quorum lost) the monitor is down. Then counts health checks in critical state via /v1/health/state/critical; above the limit the monitor is down. With service names given, only the checks of those services are counted. A read token is needed when ACLs are enabled.',
+    },
     vault: {
       desc: 'Checks the seal state and role of a HashiCorp Vault or OpenBao server',
       about: 'Reads the unauthenticated /v1/sys/health endpoint; no token is needed. An uninitialized or sealed server is down. Standby nodes are up by default; when an active node is required, standby, performance standby and DR secondary are down too.',
@@ -460,6 +464,17 @@ export default {
       mapSeverityHelp: 'Its value is compared with the severity list above. If empty, critical. Other fields of the alert become labels (e.g. host) that routing rules and the server label can use.',
       mapUrl: 'Mapping: link field',
       mapUrlHelp: 'Link to the alert at the source (http/https).',
+    },
+    consul: {
+      url: 'Consul address',
+      urlMsg: 'The address must start with http:// or https:// and contain no path.',
+      urlHelp: 'HTTP API address of an agent or server, usually port 8500 (e.g. http://consul.example.com:8500).',
+      token: 'ACL token',
+      tokenHelp: 'Sent as X-Consul-Token when ACLs are enabled; node:read and service:read are enough.',
+      services: 'Services',
+      servicesHelp: 'Comma separated service names. When empty all critical checks (node checks included) are counted.',
+      maxCritical: 'Critical check limit',
+      maxCriticalHelp: 'Down when the number of critical checks exceeds this. 0: a single critical check is enough.',
     },
     vault: {
       url: 'Vault address',

@@ -1931,6 +1931,80 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "consul",
+    label: "Consul",
+    badge: "CSL",
+    get desc() {
+      return t("monitorTypes.types.consul.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.consul.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "consul hashicorp service discovery servis keşfi raft leader lider health sağlık acl",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.consul.url");
+        },
+        kind: "text",
+        placeholder: "http://consul.example.com:8500",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.consul.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.consul.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.consul.token");
+        },
+        kind: "secret",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.consul.tokenHelp");
+        },
+      },
+      {
+        key: "services",
+        get label() {
+          return t("monitorTypes.f.consul.services");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "web,api",
+        get help() {
+          return t("monitorTypes.f.consul.servicesHelp");
+        },
+      },
+      {
+        key: "max_critical",
+        get label() {
+          return t("monitorTypes.f.consul.maxCritical");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.consul.maxCriticalHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "s3",
     label: "S3",
     badge: "S3",

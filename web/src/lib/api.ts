@@ -52,6 +52,7 @@ export type MonitorType =
   | "memcached"
   | "zookeeper"
   | "vault"
+  | "consul"
   | "mongodb"
   | "docker"
   | "push"
