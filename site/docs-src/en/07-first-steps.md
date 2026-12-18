@@ -62,12 +62,12 @@ Click **Create account** and you're taken straight into the panel. This screen a
 
 ### Monitor types {#monitor-types}
 
-The **Monitor type** picker offers 33 types in four groups:
+The **Monitor type** picker offers 34 types in four groups:
 
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch | Connects to the database and runs a simple query |
 | System and signals | Docker container, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -292,6 +292,12 @@ Sends an SNTP request to the NTP server (UDP 123) and measures the clock offset 
 **FTP / FTPS** connects to the FTP server and signs in. **Security** can be **None (plain FTP)**, **Explicit TLS (AUTH TLS)** or **Implicit TLS (FTPS)**; implicit TLS usually runs on port 990. With an empty username, anonymous login is tried. If **Path to check** is set, it is checked on the control connection only (MLST, then SIZE, then CWD); no data connection is opened, so passive mode and extra firewall ports are not needed.
 
 Passwords and private keys are kept hidden in the form after saving.
+
+#### SSH host key {#ssh}
+
+**SSH host key** works without logging in: it performs the SSH handshake, reads the host key and closes the connection before authentication. No username or password is needed and no failed login appears in the server log. When **Expected host key (SHA256)** is filled in, the key the server presents must be one of these fingerprints (during a key rotation you can list the old and new one separated by a comma); if a different key arrives the monitor goes down and the message shows the new fingerprint. When left empty, the check message shows the fingerprint and key type; copy it from there to pin it. To see the fingerprint on the server: `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Bekci prefers ed25519 over other key types; if the server has no ed25519 key, enter the fingerprint of its ECDSA or RSA key.
+
+When **Advanced settings → Text in version line** is filled in, the server version line (e.g. `SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13`) must contain this text; it is case-sensitive. Use it to verify the version after an upgrade, or that an SSH server is still running behind the port.
 
 #### UDP port {#udp}
 

@@ -139,6 +139,12 @@ func (sshChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 	var key ssh.PublicKey
 	cfg := &ssh.ClientConfig{
 		User: "bekci",
+		// Sabitlenen parmak izi belirli olsun diye sıra sabit: önce ed25519.
+		HostKeyAlgorithms: []string{
+			ssh.KeyAlgoED25519,
+			ssh.KeyAlgoECDSA256, ssh.KeyAlgoECDSA384, ssh.KeyAlgoECDSA521,
+			ssh.KeyAlgoRSASHA512, ssh.KeyAlgoRSASHA256, ssh.KeyAlgoRSA,
+		},
 		HostKeyCallback: func(_ string, _ net.Addr, k ssh.PublicKey) error {
 			key = k
 			return errSSHKeySeen // giriş denemeden kes

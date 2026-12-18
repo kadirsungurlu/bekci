@@ -59,12 +59,12 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 
 ### Monitör tipleri {#monitor-tipleri}
 
-**Monitör tipi** seçicisinde 33 tip dört grupta toplanır:
+**Monitör tipi** seçicisinde 34 tip dört grupta toplanır:
 
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -289,6 +289,12 @@ NTP sunucusuna (UDP 123) SNTP isteği gönderir, yanıttaki saatin farkını ve 
 **FTP / FTPS** FTP sunucusuna bağlanıp giriş yapar. **Güvenlik** alanı **Yok (düz FTP)**, **Açık TLS (AUTH TLS)** ya da **Örtük TLS (FTPS)** olabilir; örtük TLS genelde 990 portundadır. Kullanıcı adı boşsa anonim giriş denenir. **Denetlenecek yol** doluysa varlığına yalnız denetim kanalında (MLST, yoksa SIZE, yoksa CWD) bakılır; veri bağlantısı açılmaz, bu yüzden pasif kipe ve güvenlik duvarında ek porta gerek yoktur.
 
 Parola ve özel anahtar kaydedildikten sonra formda gizli tutulur.
+
+#### SSH sunucu anahtarı {#ssh}
+
+**SSH sunucu anahtarı** giriş yapmadan çalışır: sunucuyla SSH el sıkışmasını yapar, sunucu anahtarını alır ve kimlik doğrulamaya geçmeden bağlantıyı kapatır. Kullanıcı adı ya da parola gerekmez, sunucu günlüğüne başarısız giriş düşmez. **Beklenen sunucu anahtarı (SHA256)** doluysa sunucunun sunduğu anahtar bu parmak izlerinden biri olmalıdır (anahtar yenilemesi sırasında eskisini ve yenisini virgülle birlikte yazabilirsiniz); başka bir anahtar gelirse monitör çalışmıyor olur ve iletide yeni parmak izi görünür. Boş bırakırsanız kontrol iletisinde parmak izi ve anahtar türü görünür; oradan kopyalayıp sabitleyin. Sunucuda parmak izini görmek için: `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Bekci anahtar türlerinden önce ed25519'u ister; sunucuda ed25519 yoksa ECDSA ya da RSA anahtarının parmak izini yazın.
+
+**Gelişmiş ayarlar → Sürüm satırında aranan** doluysa sunucunun sürüm satırı (ör. `SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13`) bu ifadeyi içermelidir; büyük-küçük harf duyarlıdır. Bir güncellemeden sonra sürümün beklenen olduğunu ya da bağlantı noktasının arkasında hâlâ SSH sunucusu çalıştığını izlemek için kullanılır.
 
 #### UDP port {#udp}
 
