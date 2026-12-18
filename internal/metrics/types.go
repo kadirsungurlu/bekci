@@ -156,6 +156,10 @@ type Stats struct {
 	// nil: bilinmiyor (smartctl yok, yetki yok, ilk okuma sürüyor).
 	Smart *[]SmartDisk `json:"smart,omitempty"`
 
+	// UPS yerel NUT/apcupsd sunucularının bildirdiği UPS'ler (ÜRÜN-139).
+	// nil: bilinmiyor (eski ajan, upsd/apcupsd yok); boş dizi: UPS yok.
+	UPS *[]UPS `json:"ups,omitempty"`
+
 	// RoMounts yazılabilir olması beklenirken salt okunura düşmüş bölümler
 	// (ÜRÜN-134, Linux): bu ajan çalışırken rw görülmüş ya da fstab'da rw.
 	// nil: bilinmiyor (eski ajan, Windows); boş dizi: sorun yok.
@@ -383,6 +387,32 @@ func (s *Sample) Sanitize() {
 			}
 		}
 		st.Smart = &out
+	}
+	if st.UPS != nil {
+		r := *st.UPS
+		if len(r) > MaxUPS {
+			r = r[:MaxUPS]
+		}
+		out := make([]UPS, 0, len(r))
+		for _, u := range r {
+			u.Name, u.Source, u.Status, u.Model = clip(u.Name), clip(u.Source), clip(u.Status), clip(u.Model)
+			if u.Charge != nil {
+				v := pctVal(*u.Charge)
+				u.Charge = &v
+			}
+			if u.Load != nil {
+				v := nonNeg(*u.Load)
+				u.Load = &v
+			}
+			if u.RuntimeMin != nil {
+				v := nonNeg(*u.RuntimeMin)
+				u.RuntimeMin = &v
+			}
+			if u.Name != "" {
+				out = append(out, u)
+			}
+		}
+		st.UPS = &out
 	}
 	if st.FailedUnits != nil {
 		u := *st.FailedUnits

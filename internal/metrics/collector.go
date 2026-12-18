@@ -78,6 +78,11 @@ type raidSource interface {
 	raid(ctx context.Context) ([]RaidArray, error)
 }
 
+// upsSource UPS durumunu okuyabilen kaynak (ÜRÜN-139).
+type upsSource interface {
+	ups(ctx context.Context) ([]UPS, error)
+}
+
 // smartSource SMART disk sağlığını okuyabilen kaynak (Linux, ÜRÜN-132).
 type smartSource interface {
 	smart(ctx context.Context) ([]SmartDisk, error)
@@ -331,6 +336,11 @@ func (c *Collector) Collect(ctx context.Context) (Sample, bool) {
 	if r, ok := c.src.(smartSource); ok {
 		if l, err := r.smart(ctx); err == nil {
 			st.Smart = &l
+		}
+	}
+	if r, ok := c.src.(upsSource); ok {
+		if l, err := r.ups(ctx); err == nil {
+			st.UPS = &l
 		}
 	}
 	if ps, ok := c.src.(procSource); ok {
