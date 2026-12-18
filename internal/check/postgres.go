@@ -33,6 +33,12 @@ type PostgresConfig struct {
 	// PrimaryMinReplicas > 0: sunucu birincil olmalı ve en az bu kadar
 	// replika akış (streaming) durumunda bağlı olmalı. Sunucu replikaysa DOWN.
 	PrimaryMinReplicas int `json:"primary_min_replicas,omitempty"`
+	// MaxConnPct > 0: istemci bağlantısı / max_connections yüzdesi bu sınırı
+	// aşarsa DOWN (ÜRÜN-146).
+	MaxConnPct int `json:"max_conn_pct,omitempty"`
+	// MaxXactSec > 0: en uzun açık işlem (idle in transaction dahil) bu kadar
+	// saniyeyi aşarsa DOWN (ÜRÜN-146).
+	MaxXactSec int `json:"max_xact_sec,omitempty"`
 }
 
 // prefer: mümkünse TLS kullanılır, sunucu desteklemiyorsa düz bağlantıya
@@ -81,6 +87,12 @@ func (postgresChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if c.ReplicaMaxLagSec > 0 && c.PrimaryMinReplicas > 0 {
 		return nil, invalid("Replika gecikmesi ve birincil replika sayısı birlikte seçilemez")
 	}
+	if c.MaxConnPct < 0 || c.MaxConnPct > 100 {
+		return nil, invalid("Bağlantı yüzdesi sınırı 0-100 arasında olmalı")
+	}
+	if c.MaxXactSec < 0 || c.MaxXactSec > 86400 {
+		return nil, invalid("Açık işlem süresi sınırı 0-86400 sn arasında olmalı")
+	}
 	return encode(c), nil
 }
 
@@ -116,16 +128,79 @@ func (postgresChecker) Check(ctx context.Context, raw json.RawMessage) (res Resu
 		return down(describeErr(ctx, err))
 	}
 	res = runSQLQuery(ctx, dg, db, start, c.Query, c.Expected)
-	if !res.Up || (c.ReplicaMaxLagSec <= 0 && c.PrimaryMinReplicas <= 0) {
+	if !res.Up {
 		return res
 	}
-	msg, ok := pgReplication(ctx, db, c)
-	if !ok {
-		dg.failClass(PhaseResponse, ClassMismatch)
-		return down(msg)
+	if c.ReplicaMaxLagSec > 0 || c.PrimaryMinReplicas > 0 {
+		msg, ok := pgReplication(ctx, db, c)
+		if !ok {
+			dg.failClass(PhaseResponse, ClassMismatch)
+			return down(msg)
+		}
+		res.Message += "; " + msg
 	}
-	res.Message += "; " + msg
+	if c.MaxConnPct > 0 || c.MaxXactSec > 0 {
+		msg, ok := pgLoad(ctx, db, c)
+		if !ok {
+			dg.failClass(PhaseResponse, ClassMismatch)
+			return down(msg)
+		}
+		res.Message += "; " + msg
+	}
 	return res
+}
+
+// pgLoadSQL istemci bağlantı sayısını, max_connections değerini, bu bağlantı
+// dışındaki en uzun açık işlemin süresini (sn; yoksa NULL) ve durumu
+// görünmeyen (başka kullanıcının, pg_monitor yok) istemci bağlantılarını okur.
+const pgLoadSQL = `SELECT
+  (SELECT count(*) FROM pg_stat_activity WHERE backend_type = 'client backend'),
+  current_setting('max_connections')::int,
+  (SELECT EXTRACT(EPOCH FROM now() - min(xact_start))::float8 FROM pg_stat_activity
+     WHERE backend_type = 'client backend' AND xact_start IS NOT NULL AND pid <> pg_backend_pid()),
+  (SELECT count(*) FROM pg_stat_activity WHERE backend_type = 'client backend' AND state IS NULL)`
+
+// pgLoadVerdict saf karar: bağlantı yüzdesi ve en uzun açık işlem.
+func pgLoadVerdict(c PostgresConfig, conns, maxConn int, xact *float64, hidden int) (string, bool) {
+	var parts []string
+	if c.MaxConnPct > 0 {
+		pct := 0
+		if maxConn > 0 {
+			pct = int(float64(conns)*100/float64(maxConn) + 0.5)
+		}
+		if pct > c.MaxConnPct {
+			return fmt.Sprintf("Bağlantı %d/%d (%%%d, sınır %%%d)", conns, maxConn, pct, c.MaxConnPct), false
+		}
+		parts = append(parts, fmt.Sprintf("bağlantı %d/%d (%%%d)", conns, maxConn, pct))
+	}
+	if c.MaxXactSec > 0 {
+		sec := 0
+		if xact != nil && *xact > 0 {
+			sec = int(*xact)
+		}
+		if sec > c.MaxXactSec {
+			return fmt.Sprintf("En uzun açık işlem %d sn (sınır %d sn)", sec, c.MaxXactSec), false
+		}
+		if hidden > 0 {
+			parts = append(parts, fmt.Sprintf("en uzun işlem %d sn (%d bağlantı görünmüyor, kullanıcıya pg_monitor yetkisi verin)", sec, hidden))
+		} else {
+			parts = append(parts, fmt.Sprintf("en uzun işlem %d sn", sec))
+		}
+	}
+	return strings.Join(parts, "; "), true
+}
+
+func pgLoad(ctx context.Context, db *sql.DB, c PostgresConfig) (string, bool) {
+	var conns, maxConn, hidden int
+	var xact sql.NullFloat64
+	if err := db.QueryRowContext(ctx, pgLoadSQL).Scan(&conns, &maxConn, &xact, &hidden); err != nil {
+		return "Bağlantı durumu okunamadı: " + describeErr(ctx, err), false
+	}
+	var xp *float64
+	if xact.Valid {
+		xp = &xact.Float64
+	}
+	return pgLoadVerdict(c, conns, maxConn, xp, hidden)
 }
 
 // pgReplicationSQL rolü, replika gecikmesini (sn; alınan ve oynatılan WAL

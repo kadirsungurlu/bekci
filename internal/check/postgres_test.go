@@ -153,3 +153,69 @@ func TestPostgresReplicationLive(t *testing.T) {
 		t.Errorf("replikasız birincil: %+v", r)
 	}
 }
+
+func TestPostgresLoadNormalize(t *testing.T) {
+	c, _ := Get("postgres")
+	for _, b := range []string{
+		`{"host":"x","max_conn_pct":-1}`,
+		`{"host":"x","max_conn_pct":101}`,
+		`{"host":"x","max_xact_sec":90000}`,
+	} {
+		if _, err := c.Normalize(json.RawMessage(b)); err == nil {
+			t.Errorf("%s: hata bekleniyordu", b)
+		}
+	}
+	if _, err := c.Normalize(json.RawMessage(`{"host":"x","max_conn_pct":80,"max_xact_sec":600,"replica_max_lag_sec":30}`)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPostgresLoadVerdict(t *testing.T) {
+	f := func(v float64) *float64 { return &v }
+	conn := PostgresConfig{MaxConnPct: 80}
+	xact := PostgresConfig{MaxXactSec: 600}
+	both := PostgresConfig{MaxConnPct: 80, MaxXactSec: 600}
+	cases := []struct {
+		c          PostgresConfig
+		conns, max int
+		x          *float64
+		hid        int
+		ok         bool
+		msgSubstr  string
+	}{
+		{conn, 80, 100, nil, 0, true, "bağlantı 80/100 (%80)"},
+		{conn, 81, 100, nil, 0, false, "Bağlantı 81/100 (%81, sınır %80)"},
+		{conn, 5, 0, nil, 0, true, "%0"},
+		{xact, 3, 100, nil, 0, true, "en uzun işlem 0 sn"},
+		{xact, 3, 100, f(600.9), 0, true, "en uzun işlem 600 sn"},
+		{xact, 3, 100, f(601), 0, false, "En uzun açık işlem 601 sn (sınır 600 sn)"},
+		{xact, 3, 100, f(5), 2, true, "pg_monitor"},
+		{both, 10, 100, f(5), 0, true, "bağlantı 10/100 (%10); en uzun işlem 5 sn"},
+		{both, 90, 100, f(5), 0, false, "Bağlantı 90/100"},
+	}
+	for i, k := range cases {
+		msg, ok := pgLoadVerdict(k.c, k.conns, k.max, k.x, k.hid)
+		if ok != k.ok || !strings.Contains(msg, k.msgSubstr) {
+			t.Errorf("%d: %v %q", i, ok, msg)
+		}
+	}
+}
+
+// Canlı: UPTIME_IT_POSTGRES ile bağlantı yüzdesi ve uzun işlem sorgusu.
+func TestPostgresLoadLive(t *testing.T) {
+	dsn := os.Getenv("UPTIME_IT_POSTGRES")
+	if dsn == "" {
+		t.Skip("UPTIME_IT_POSTGRES yok")
+	}
+	user, pass, host, port := splitUserPassHostPort(t, dsn)
+	c, _ := Get("postgres")
+	norm, err := c.Normalize(json.RawMessage(`{"host":"` + host + `","port":` + port + `,"username":"` + user + `","password":"` + pass + `","sslmode":"disable","max_conn_pct":100,"max_xact_sec":86400}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if r := c.Check(ctx, norm); !r.Up || !strings.Contains(r.Message, "bağlantı ") || !strings.Contains(r.Message, "en uzun işlem") {
+		t.Errorf("canlı: %+v", r)
+	}
+}

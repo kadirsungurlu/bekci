@@ -252,6 +252,8 @@ var errorsEN = map[string]string{
 	"Replika gecikme sınırı 0-86400 sn arasında olmalı":                                                    "Replica lag limit must be between 0 and 86400 s",
 	"En az replika sayısı 0-100 arasında olmalı":                                                           "Minimum replica count must be between 0 and 100",
 	"Replika gecikmesi ve birincil replika sayısı birlikte seçilemez":                                      "Replica lag and primary replica count cannot be used together",
+	"Bağlantı yüzdesi sınırı 0-100 arasında olmalı":                                                        "Connection percentage limit must be between 0 and 100",
+	"Açık işlem süresi sınırı 0-86400 sn arasında olmalı":                                                  "Open transaction limit must be between 0 and 86400 s",
 	"Sorgulanacak alan adı gerekli":                                                                        "Domain name to query is required",
 	"Saat farkı sınırı 1-3600000 ms arasında olmalı":                                                       "Clock offset limit must be between 1 and 3600000 ms",
 	"Stratum sınırı 0-15 arasında olmalı":                                                                  "Stratum limit must be between 0 and 15",
