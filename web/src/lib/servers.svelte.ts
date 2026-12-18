@@ -83,6 +83,7 @@ export const METRICS: Record<ServerMetric, MetricInfo> = {
   container_cpu: metric('container_cpu', 'pct', 90, 10, 1, 100, 1),
   container_health: metric('container_health', 'count', 1, 3, 1, 100, 1),
   container_restart: metric('container_restart', 'count', 3, 15, 1, 1000, 1),
+  port_listen: metric('port_listen', 'count', 1, 5, 1, 16, 1),
   net_err: metric('net_err', 'pps', 10, 5, 0.1, 1000000, 0.1),
   net_drop: metric('net_drop', 'pps', 100, 5, 0.1, 1000000, 0.1),
   sec_updates_age: metric('sec_updates_age', 'days', 7, 1, 1, 365, 1),
@@ -97,7 +98,7 @@ export const METRICS: Record<ServerMetric, MetricInfo> = {
 
 /** Güvenlik grubu (kural editöründe ayrı başlık altında). */
 export const SECURITY_METRICS: ServerMetric[] = ['sec_updates_age', 'reboot_required', 'auth_failed', 'av_signature_age', 'av_off', 'firewall_off', 'wu_failed'];
-export const METRIC_ORDER: ServerMetric[] = ['offline', 'cpu', 'iowait', 'steal', 'mem', 'disk', 'swap', 'load', 'temp', 'net', 'container', 'reboot', 'disk_forecast', 'disk_fast', 'inode', 'ro_fs', 'kernel_err', 'zombies', 'failed_units', 'raid', 'smart', 'ups', 'lvm_thin', 'ipmi', 'clock', 'conntrack', 'tcp_retrans', 'tcp_estab', 'tcp_timewait', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await', 'container_mem', 'container_cpu', 'container_health', 'container_restart', 'net_link', 'net_err', 'net_drop', ...SECURITY_METRICS];
+export const METRIC_ORDER: ServerMetric[] = ['offline', 'cpu', 'iowait', 'steal', 'mem', 'disk', 'swap', 'load', 'temp', 'net', 'container', 'reboot', 'disk_forecast', 'disk_fast', 'inode', 'ro_fs', 'kernel_err', 'zombies', 'failed_units', 'raid', 'smart', 'ups', 'lvm_thin', 'ipmi', 'clock', 'conntrack', 'tcp_retrans', 'tcp_estab', 'tcp_timewait', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await', 'container_mem', 'container_cpu', 'container_health', 'container_restart', 'port_listen', 'net_link', 'net_err', 'net_drop', ...SECURITY_METRICS];
 /** Süre alanı kullanılmayan kurallar (kayıtta 1). */
 export const minutesUnused = (m: ServerMetric) => m === 'reboot' || m === 'disk_forecast' || (SECURITY_METRICS.includes(m) && m !== 'auth_failed');
 

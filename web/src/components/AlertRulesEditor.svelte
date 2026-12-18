@@ -39,7 +39,7 @@
     active: boolean;
   }
 
-  const LINUX_ONLY: ServerMetric[] = ['iowait', 'steal', 'inode', 'ro_fs', 'kernel_err', 'zombies', 'raid', 'smart', 'conntrack', 'tcp_retrans', 'tcp_estab', 'tcp_timewait', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await'];
+  const LINUX_ONLY: ServerMetric[] = ['iowait', 'steal', 'inode', 'ro_fs', 'kernel_err', 'port_listen', 'zombies', 'raid', 'smart', 'conntrack', 'tcp_retrans', 'tcp_estab', 'tcp_timewait', 'psi_mem', 'psi_io', 'fd', 'swap_io', 'disk_busy', 'disk_await'];
   let seq = 0;
   const toRows = (list: AlertRule[]): Row[] =>
     sortRules(list).map((r) => ({
@@ -168,6 +168,7 @@
     if (r.metric === 'ups' && r.mount.trim() && !/^[A-Za-z0-9._:\/-]{1,64}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.upsName') };
     if (r.metric === 'smart' && r.mount.trim() && !/^[A-Za-z0-9._:\/-]{1,64}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.smartName') };
     if (r.metric === 'ro_fs' && r.mount.trim() && !/^\/\S{0,127}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.roName') };
+    if (r.metric === 'port_listen' && !portListValid(r.mount)) return { field: 'name', msg: t('alerts.err.portList') };
     if (r.metric === 'raid' && r.mount.trim() && !/^[A-Za-z0-9._:\/-]{1,64}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.raidName') };
     if (r.metric === 'net_link' && r.mount.trim() && !/^[\p{L}\p{N} ._()#-]{1,64}$/u.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.linkName') };
     if (r.metric === 'failed_units' && r.mount.trim() && !/^[A-Za-z0-9@._:\\*?$-]{1,128}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.unitName') };
@@ -201,7 +202,7 @@
     try {
       const body: AlertRuleInput[] = rows.map((r) => ({
         metric: r.metric,
-        mount: r.metric === 'disk' || isCt(r.metric) || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'ups' || r.metric === 'lvm_thin' || r.metric === 'ipmi' || r.metric === 'net_link' || r.metric === 'ro_fs' || r.metric === 'kernel_err' ? r.mount.trim() : '',
+        mount: r.metric === 'disk' || isCt(r.metric) || r.metric === 'failed_units' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'ups' || r.metric === 'lvm_thin' || r.metric === 'ipmi' || r.metric === 'net_link' || r.metric === 'ro_fs' || r.metric === 'kernel_err' || r.metric === 'port_listen' ? r.mount.trim() : '',
         threshold: thresholdless(r.metric) ? 0 : Number(r.threshold),
         warn_threshold: thresholdless(r.metric) ? 0 : Number(r.warn) || 0,
         minutes: minutesUnused(r.metric) ? 1 : Number(r.minutes),
@@ -235,6 +236,7 @@
     if (r.metric === 'ups') return t('alerts.sentUps', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anyUps') });
     if (r.metric === 'smart') return t('alerts.sentSmart', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anySmart') });
     if (r.metric === 'kernel_err') return t('alerts.sentKernel', { n: r.minutes, v: r.threshold, name: kernelLabel(r.mount ?? '') });
+    if (r.metric === 'port_listen') return t('alerts.sentPorts', { n: r.minutes, v: r.threshold, name: r.mount || '-' });
     if (r.metric === 'ro_fs') return t('alerts.sentRo', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anyRo') });
     if (r.metric === 'raid') return t('alerts.sentRaid', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anyRaid') });
     if (r.metric === 'net_link') return t('alerts.sentLink', { n: r.minutes, v: r.threshold, name: r.mount || t('alerts.anyLink') });
@@ -251,6 +253,14 @@
     const s = t('alerts.sentOver', { n: r.minutes, v: fmtMetric(r.metric, r.threshold) });
     return r.warn_threshold ? `${s} · ${t('alerts.sentWarn', { v: fmtMetric(r.metric, r.warn_threshold) })}` : s;
   }
+  // Sunucu NormalizePortList ile aynı: 1-65535, isteğe bağlı /tcp|/udp, en çok 16.
+  function portListValid(s: string): boolean {
+    const parts = s.split(',').map((p) => p.trim()).filter(Boolean);
+    return parts.length > 0 && parts.length <= 16 && parts.every((p) => {
+      const m = /^(\d{1,5})(?:\s*\/\s*(tcp|udp))?$/i.exec(p);
+      return !!m && Number(m[1]) >= 1 && Number(m[1]) <= 65535;
+    });
+  }
   const GENERAL = METRIC_ORDER.filter((m) => !SECURITY_METRICS.includes(m));
   const levelBadge = (r: AlertRule) => (r.level === 'warning' ? t('servers.levels.warning') : r.level === 'critical' && r.warn_threshold ? t('servers.levels.critical') : '');
 </script>
@@ -262,7 +272,7 @@
     <ul class="ro">
       {#each sortRules(rules) as r (r.id)}
         <li class:firing={r.firing} class:off={!r.active}>
-          <span class="rm">{metricLabel(r.metric)}{#if r.metric === 'disk'}<span class="mnt" class:path={!!r.mount}>{mountLabel(r.mount ?? '')}</span>{:else if isCt(r.metric)}<span class="mnt path">{r.mount || ctAny(r.metric)}</span>{:else if r.metric === 'failed_units'}<span class="mnt path">{r.mount || t('alerts.anyUnit')}</span>{:else if r.metric === 'raid'}<span class="mnt path">{r.mount || t('alerts.anyRaid')}</span>{:else if r.metric === 'ro_fs'}<span class="mnt path">{r.mount || t('alerts.anyRo')}</span>{:else if r.metric === 'kernel_err'}<span class="mnt">{kernelLabel(r.mount ?? '')}</span>{:else if r.metric === 'smart'}<span class="mnt path">{r.mount || t('alerts.anySmart')}</span>{:else if r.metric === 'ups'}<span class="mnt path">{r.mount || t('alerts.anyUps')}</span>{:else if r.metric === 'lvm_thin'}<span class="mnt path">{r.mount || t('alerts.anyThin')}</span>{:else if r.metric === 'ipmi'}<span class="mnt path">{r.mount || t('alerts.anyIpmi')}</span>{:else if r.metric === 'net_link'}<span class="mnt path">{r.mount || t('alerts.anyLink')}</span>{/if}</span>
+          <span class="rm">{metricLabel(r.metric)}{#if r.metric === 'disk'}<span class="mnt" class:path={!!r.mount}>{mountLabel(r.mount ?? '')}</span>{:else if isCt(r.metric)}<span class="mnt path">{r.mount || ctAny(r.metric)}</span>{:else if r.metric === 'failed_units'}<span class="mnt path">{r.mount || t('alerts.anyUnit')}</span>{:else if r.metric === 'raid'}<span class="mnt path">{r.mount || t('alerts.anyRaid')}</span>{:else if r.metric === 'ro_fs'}<span class="mnt path">{r.mount || t('alerts.anyRo')}</span>{:else if r.metric === 'port_listen'}<span class="mnt path">{r.mount}</span>{:else if r.metric === 'kernel_err'}<span class="mnt">{kernelLabel(r.mount ?? '')}</span>{:else if r.metric === 'smart'}<span class="mnt path">{r.mount || t('alerts.anySmart')}</span>{:else if r.metric === 'ups'}<span class="mnt path">{r.mount || t('alerts.anyUps')}</span>{:else if r.metric === 'lvm_thin'}<span class="mnt path">{r.mount || t('alerts.anyThin')}</span>{:else if r.metric === 'ipmi'}<span class="mnt path">{r.mount || t('alerts.anyIpmi')}</span>{:else if r.metric === 'net_link'}<span class="mnt path">{r.mount || t('alerts.anyLink')}</span>{/if}</span>
           <span class="rs">{sentence(r)}</span>
           {#if r.firing}
             <span class="badge {r.level === 'warning' ? 'pending' : 'down'}">{t('alerts.firing')}{levelBadge(r) ? ` · ${levelBadge(r)}` : ''}{r.fired_at ? ` · ${fmtRelative(r.fired_at, clock.now)}` : ''}</span>
@@ -323,6 +333,17 @@
                 <option value={kf} disabled={kf !== r.mount && used.has(ruleKey({ metric: 'kernel_err', mount: kf }))}>{kernelLabel(kf)}</option>
               {/each}
             </select>
+          {:else if r.metric === 'port_listen'}
+            <input
+              class="input msel mount"
+              class:invalid={err?.field === 'name'}
+              placeholder={t('alerts.portsPh')}
+              aria-label={t('alerts.aria.ports', { ctx })}
+              bind:value={r.mount}
+              inputmode="text"
+              autocapitalize="none"
+              spellcheck="false"
+            />
           {:else if r.metric === 'ro_fs'}
             <input
               class="input msel mount"
