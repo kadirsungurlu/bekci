@@ -177,7 +177,7 @@ type FiringDetail struct {
 
 func unitOf(metric string) string {
 	switch metric {
-	case MetricCPU, MetricMem, MetricSwap, MetricDisk, MetricInode, MetricDiskFast, MetricFD, MetricDiskBusy:
+	case MetricCPU, MetricMem, MetricSwap, MetricDisk, MetricInode, MetricDiskFast, MetricFD, MetricDiskBusy, MetricContainerMem, MetricContainerCPU:
 		return "%"
 	case MetricTemp:
 		return "°C"

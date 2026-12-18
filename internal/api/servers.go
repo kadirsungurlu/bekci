@@ -327,11 +327,11 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 	for _, a := range in {
 		a.Metric = strings.TrimSpace(a.Metric)
 		if !servers.ValidMetric(a.Metric) {
-			return nil, errors.New("Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, zombies, failed_units, raid, clock, conntrack, tcp_retrans, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
+			return nil, errors.New("Metrik cpu, iowait, steal, mem, swap, disk, load, temp, net, offline, container, reboot, disk_forecast, disk_fast, inode, zombies, failed_units, raid, clock, conntrack, tcp_retrans, psi_mem, psi_io, fd, swap_io, disk_busy, disk_await, container_mem, container_cpu, net_err, net_drop, sec_updates_age, reboot_required, auth_failed, av_signature_age, av_off, firewall_off veya wu_failed olmalı")
 		}
 		a.Mount = strings.TrimSpace(a.Mount)
 		switch {
-		case a.Metric == servers.MetricContainer:
+		case a.Metric == servers.MetricContainer, a.Metric == servers.MetricContainerMem, a.Metric == servers.MetricContainerCPU:
 			if a.Mount != "" && !containerNameRe.MatchString(a.Mount) {
 				return nil, errors.New("Konteyner adı harf, rakam, alt çizgi, nokta ve tireden oluşmalı")
 			}
@@ -354,7 +354,7 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 				return nil, fmt.Errorf("%s dizisi için birden fazla RAID kuralı olamaz", a.Mount)
 			case a.Metric == servers.MetricFailedUnits && a.Mount != "":
 				return nil, fmt.Errorf("%s süzgeci için birden fazla birim kuralı olamaz", a.Mount)
-			case a.Metric == servers.MetricContainer && a.Mount != "":
+			case (a.Metric == servers.MetricContainer || a.Metric == servers.MetricContainerMem || a.Metric == servers.MetricContainerCPU) && a.Mount != "":
 				return nil, fmt.Errorf("%s konteyneri için birden fazla kural olamaz", a.Mount)
 			case a.Mount != "":
 				return nil, fmt.Errorf("%s bölümü için birden fazla disk kuralı olamaz", a.Mount)

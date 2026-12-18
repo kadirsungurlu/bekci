@@ -213,6 +213,8 @@ var messages = map[string]Msg{
 	"metric.swap_io":                    {"Swap giriş/çıkış", "Swap in/out"},
 	"metric.disk_busy":                  {"Disk meşguliyeti", "Disk busy"},
 	"metric.disk_await":                 {"Disk bekleme süresi", "Disk await"},
+	"metric.container_mem":              {"Konteyner belleği", "Container memory"},
+	"metric.container_cpu":              {"Konteyner CPU", "Container CPU"},
 	"metric.net_err":                    {"Ağ arayüzü hatası", "Network interface errors"},
 	"metric.net_drop":                   {"Düşürülen paket", "Dropped packets"},
 	"metric.clock":                      {"Saat eşitlenmemiş", "Clock not synchronized"},

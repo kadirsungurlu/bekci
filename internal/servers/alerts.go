@@ -61,6 +61,11 @@ const (
 	// (ÜRÜN-124, yalnız Linux ajanı).
 	MetricDiskBusy  = "disk_busy"
 	MetricDiskAwait = "disk_await"
+	// Konteyner bellek % (mem / mem_limit; sınır yoksa toplam RAM) ve CPU %
+	// (tüm host'a göre). Kuraldaki ad (Mount) o konteyner, boşsa en yüklüsü;
+	// olayın konusu konteyner adı (ÜRÜN-126).
+	MetricContainerMem = "container_mem"
+	MetricContainerCPU = "container_cpu"
 )
 
 // clockUnsyncMs eşitlenmemiş saatin kural değeri (çekirdeğin maxerror üst
@@ -68,7 +73,7 @@ const (
 const clockUnsyncMs = 16000
 
 // Metrics geçerli uyarı metrikleri (arayüzdeki sırayla).
-var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricRaid, MetricClock, MetricConntrack, MetricTCPRetrans, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
+var Metrics = []string{MetricOffline, MetricCPU, MetricIOWait, MetricSteal, MetricMem, MetricDisk, MetricSwap, MetricLoad, MetricTemp, MetricNet, MetricContainer, MetricReboot, MetricDiskForecast, MetricDiskFast, MetricInode, MetricZombies, MetricFailedUnits, MetricRaid, MetricClock, MetricConntrack, MetricTCPRetrans, MetricPSIMem, MetricPSIIO, MetricFD, MetricSwapIO, MetricDiskBusy, MetricDiskAwait, MetricContainerMem, MetricContainerCPU, MetricNetErr, MetricNetDrop, MetricSecUpdatesAge,
 	MetricRebootRequired, MetricAuthFailed, MetricAVSigAge, MetricAVOff, MetricFirewallOff, MetricWUFailed}
 
 // ValidMetric metriğin geçerli olup olmadığını söyler.
@@ -157,6 +162,8 @@ func DefaultRules() []store.ServerAlert {
 		{Metric: MetricSwapIO, Threshold: 1000, Minutes: 10, Active: false},
 		{Metric: MetricDiskBusy, Threshold: 90, Minutes: 10, Active: false},
 		{Metric: MetricDiskAwait, Threshold: 100, Minutes: 10, Active: false},
+		{Metric: MetricContainerMem, Threshold: 90, Minutes: 5, Active: false},
+		{Metric: MetricContainerCPU, Threshold: 90, Minutes: 10, Active: false},
 		{Metric: MetricNetErr, Threshold: 10, Minutes: 5, Active: false},
 		{Metric: MetricNetDrop, Threshold: 100, Minutes: 5, Active: false},
 		{Metric: MetricSecUpdatesAge, Threshold: 7, Minutes: 1, Active: true},
@@ -205,6 +212,8 @@ type point struct {
 	// docker: ajan Docker'a erişiyor (false ise konteyner kuralı değerlendirilmez).
 	containers map[string]string
 	docker     bool
+	// ÜRÜN-126: çalışan konteynerlerin bellek % ve CPU % değeri (ad → değer).
+	cmem, ccpu map[string]float64
 }
 
 func pointOf(t int64, st *metrics.Stats, host *metrics.Host) point {
@@ -284,9 +293,48 @@ func pointOf(t int64, st *metrics.Stats, host *metrics.Host) point {
 				state = "running"
 			}
 			p.containers[c.Name] = state
+			if !c.Running() {
+				continue
+			}
+			if p.cmem == nil {
+				p.cmem = make(map[string]float64, len(st.Containers))
+				p.ccpu = make(map[string]float64, len(st.Containers))
+			}
+			limit := c.MemLimit
+			if limit == 0 {
+				limit = st.MemTotal
+			}
+			p.cmem[c.Name] = containerPct(c.Mem, limit)
+			p.ccpu[c.Name] = c.CPU
 		}
 	}
 	return p
+}
+
+// containerRule konteyner adı taşıyan eşikli konteyner kuralları.
+func containerRule(m string) bool { return m == MetricContainerMem || m == MetricContainerCPU }
+
+// containerValue konteyner kuralının değeri: adlı kuralda o konteyner, adsızda
+// en yüksek değerli konteyner (ad da döner). Konteyner yoksa ok=false.
+func containerValue(vals map[string]float64, name string) (string, float64, bool) {
+	if name != "" {
+		v, ok := vals[name]
+		return name, v, ok
+	}
+	best, bv, found := "", 0.0, false
+	for n, v := range vals {
+		if !found || v > bv || (v == bv && n < best) {
+			best, bv, found = n, v, true
+		}
+	}
+	return best, bv, found
+}
+
+func containerPct(used, total uint64) float64 {
+	if total == 0 {
+		return 0
+	}
+	return min(100, 100*float64(used)/float64(total))
 }
 
 // value kuralın bu örnekteki değeri. Disk kuralı bir bölüme bağlıysa o
@@ -341,6 +389,12 @@ func (p point) value(metric, mount string) (float64, bool) {
 		return p.netErr, p.hasNetErr
 	case MetricNetDrop:
 		return p.netDrop, p.hasNetErr
+	case MetricContainerMem:
+		_, v, ok := containerValue(p.cmem, mount)
+		return v, ok
+	case MetricContainerCPU:
+		_, v, ok := containerValue(p.ccpu, mount)
+		return v, ok
 	case MetricFailedUnits:
 		return float64(len(matchUnits(p.failed, mount))), p.hasFailed
 	case MetricRaid:
@@ -711,6 +765,17 @@ func alertMount(h []point, a *store.ServerAlert) string {
 		}
 		return unitList(badRaid(h[len(h)-1].raid, ""))
 	}
+	if containerRule(a.Metric) {
+		if a.Mount != "" || len(h) == 0 {
+			return a.Mount
+		}
+		vals := h[len(h)-1].cmem
+		if a.Metric == MetricContainerCPU {
+			vals = h[len(h)-1].ccpu
+		}
+		name, _, _ := containerValue(vals, "")
+		return name
+	}
 	if a.Metric != MetricDisk {
 		return ""
 	}
@@ -807,7 +872,7 @@ func diskRule(m string) bool {
 
 // alertMountFiring tetiklenmiş kuralın olaydaki bölümü (disk) ya da kuralın bölümü.
 func alertMountFiring(ctx context.Context, s *Service, a *store.ServerAlert) string {
-	if (diskRule(a.Metric) || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || SecurityMetric(a.Metric)) && a.Mount == "" {
+	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || SecurityMetric(a.Metric)) && a.Mount == "" {
 		if m, err := s.store.OpenServerAlertMount(ctx, a.ID); err == nil {
 			return m
 		}
@@ -821,7 +886,7 @@ func alertMountFiring(ctx context.Context, s *Service, a *store.ServerAlert) str
 // sunucuda olay kapanır ama bildirim gitmez.
 func (s *Service) resolve(ctx context.Context, p store.Probe, host *metrics.Host, a *store.ServerAlert, v float64, now time.Time, detail func(*notify.Event)) {
 	mount := a.Mount
-	if (diskRule(a.Metric) || a.Metric == MetricContainer || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || SecurityMetric(a.Metric)) && mount == "" {
+	if (diskRule(a.Metric) || containerRule(a.Metric) || a.Metric == MetricContainer || a.Metric == MetricFailedUnits || a.Metric == MetricRaid || SecurityMetric(a.Metric)) && mount == "" {
 		var err error
 		if mount, err = s.store.OpenServerAlertMount(ctx, a.ID); err != nil {
 			s.log.Error("sunucu uyarısının bölümü okunamadı", "sunucu", p.Name, "hata", err)
