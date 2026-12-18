@@ -206,6 +206,15 @@ PostgreSQL izleyicisinin gelişmiş ayarlarında iki replikasyon denetimi vardı
 - **Replika gecikme sınırı (sn)**: izlenen sunucu replika olmalıdır. Gecikme `now() - pg_last_xact_replay_timestamp()` ile ölçülür; alınan ve oynatılan WAL aynıysa (birincilde yazma yoksa) gecikme 0 sayılır. Sınır aşılırsa, sunucu birincile yükseltilmişse ya da replika henüz hiç işlem oynatmadıysa izleyici çalışmıyor olur. İleti gecikmeyi gösterir (`Sorgu başarılı (1 satır); replika gecikmesi 2 sn`).
 - **En az akıştaki replika**: izlenen sunucu birincil olmalı ve `pg_stat_replication` içinde en az bu kadar `streaming` durumunda replika bulunmalıdır. Bu görünüm durumu yalnız yetkili kullanıcıya gösterir; izleme kullanıcısına `GRANT pg_monitor TO <kullanıcı>;` verin (verilmezse ileti bunu söyler).
 
+#### Redis rolü ve bellek {#redis-rol}
+
+Redis izleyicisinin gelişmiş ayarlarındaki **Replikasyon ve bellek** bölümünde:
+
+- **Beklenen rol**: Master ya da Replika. Sunucunun `INFO replication` rolü farklıysa (ör. failover sonrası replika master oldu) izleyici çalışmıyor olur. Replika seçilirse `master_link_status` `up` olmalıdır; bağlantı koptuysa ileti kaç saniyedir koptuğunu gösterir.
+- **Bellek eşiği (%)**: `used_memory` değeri `maxmemory` sınırının (sınır yoksa sistem belleğinin) bu yüzdesini aşarsa izleyici çalışmıyor olur. İleti doluluğu gösterir (`PONG; master, 2 replika; bellek %41`).
+
+ACL kullanıcısı kullanıyorsanız `INFO` için `+info` izni verin.
+
 #### MySQL/MariaDB replikasyonu {#mysql-replikasyon}
 
 MySQL / MariaDB izleyicisinin gelişmiş ayarlarında:

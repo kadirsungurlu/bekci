@@ -24,6 +24,12 @@ type RedisConfig struct {
 	TLS      bool   `json:"tls"`
 	Key      string `json:"key"`      // boşsa sadece PING yapılır
 	Expected string `json:"expected"` // boş değilse anahtarın değeri bununla eşleşmeli
+	// Role boş değilse INFO replication rolü bununla eşleşmeli ("master" ya da
+	// "replica"); replica ise master_link_status up olmalı (ÜRÜN-138).
+	Role string `json:"role,omitempty"`
+	// MaxMemoryPct 0 kapalı; used_memory / maxmemory (sınır yoksa
+	// total_system_memory) yüzdesi bunu aşarsa down.
+	MaxMemoryPct int `json:"max_memory_pct,omitempty"`
 }
 
 type redisChecker struct{}
@@ -57,6 +63,19 @@ func (redisChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	}
 	if c.DB < 0 || c.DB > 15 {
 		return nil, invalid("Veritabanı indeksi 0-15 arasında olmalı")
+	}
+	switch r := strings.ToLower(strings.TrimSpace(c.Role)); r {
+	case "":
+		c.Role = ""
+	case "master", "primary":
+		c.Role = "master"
+	case "replica", "slave":
+		c.Role = "replica"
+	default:
+		return nil, invalid("Rol master ya da replica olmalı")
+	}
+	if c.MaxMemoryPct < 0 || c.MaxMemoryPct > 100 {
+		return nil, invalid("Bellek eşiği 0-100 arasında olmalı")
 	}
 	c.Username = strings.TrimSpace(c.Username)
 	c.Key = strings.TrimSpace(c.Key)
@@ -107,8 +126,35 @@ func (redisChecker) Check(ctx context.Context, raw json.RawMessage) (res Result)
 	}
 	ping := msSince(start)
 
+	var extra string
+	if c.Role != "" || c.MaxMemoryPct > 0 {
+		sec := "replication"
+		if c.MaxMemoryPct > 0 {
+			sec = "default"
+		}
+		if c.Role == "" {
+			sec = "memory"
+		}
+		txt, err := client.Info(ctx, sec).Result()
+		if err != nil {
+			dg.fail(ctx, PhaseQuery, err)
+			if strings.Contains(strings.ToLower(err.Error()), "noperm") {
+				return down("INFO okunamadı: ACL kullanıcısına +info izni verin")
+			}
+			return down(fmt.Sprintf("INFO okunamadı: %s", describeErr(ctx, err)))
+		}
+		msg, ok := redisInfoVerdict(c, parseRedisInfo(txt))
+		if !ok {
+			dg.failClass(PhaseResponse, ClassMismatch)
+			r := down(msg)
+			r.PingMs = ping
+			return r
+		}
+		extra = "; " + msg
+	}
+
 	if c.Key == "" {
-		return Result{Up: true, PingMs: ping, Message: "PONG"}
+		return Result{Up: true, PingMs: ping, Message: "PONG" + extra}
 	}
 
 	val, err := client.Get(ctx, c.Key).Result()
@@ -124,5 +170,69 @@ func (redisChecker) Check(ctx context.Context, raw json.RawMessage) (res Result)
 		dg.failClass(PhaseResponse, ClassMismatch)
 		return down(fmt.Sprintf("Beklenmeyen değer: %q (beklenen: %q)", truncate(val, 80), c.Expected))
 	}
-	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Anahtar bulundu: %s", c.Key)}
+	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Anahtar bulundu: %s", c.Key) + extra}
+}
+
+// parseRedisInfo INFO çıktısını alan -> değer eşlemine çevirir.
+func parseRedisInfo(txt string) map[string]string {
+	m := map[string]string{}
+	for _, ln := range strings.Split(txt, "\n") {
+		ln = strings.TrimSpace(ln)
+		if ln == "" || ln[0] == '#' {
+			continue
+		}
+		if k, v, ok := strings.Cut(ln, ":"); ok {
+			m[k] = v
+		}
+	}
+	return m
+}
+
+// redisInfoVerdict rol ve bellek beklentisini denetler; ok=false ise msg
+// down iletisidir, değilse başarı iletisine eklenecek özettir.
+func redisInfoVerdict(c RedisConfig, info map[string]string) (string, bool) {
+	var parts []string
+	if c.Role != "" {
+		role := info["role"]
+		if role == "slave" {
+			role = "replica"
+		}
+		if role == "" {
+			return "Redis rolü okunamadı (INFO replication)", false
+		}
+		if role != c.Role {
+			return fmt.Sprintf("Redis rolü %s (beklenen: %s)", role, c.Role), false
+		}
+		if role == "replica" {
+			if st := info["master_link_status"]; st != "up" {
+				if s, err := strconv.Atoi(info["master_link_down_since_seconds"]); err == nil && s >= 0 {
+					return fmt.Sprintf("Ana sunucu bağlantısı kopuk (%d sn)", s), false
+				}
+				return "Ana sunucu bağlantısı kopuk", false
+			}
+			parts = append(parts, "replika, ana bağlantı açık")
+		} else {
+			n, _ := strconv.Atoi(info["connected_slaves"])
+			parts = append(parts, fmt.Sprintf("master, %d replika", n))
+		}
+	}
+	if c.MaxMemoryPct > 0 {
+		used, err := strconv.ParseFloat(info["used_memory"], 64)
+		if err != nil {
+			return "Redis bellek kullanımı okunamadı (INFO memory)", false
+		}
+		limit, _ := strconv.ParseFloat(info["maxmemory"], 64)
+		if limit <= 0 {
+			limit, _ = strconv.ParseFloat(info["total_system_memory"], 64)
+		}
+		if limit <= 0 {
+			return "Redis bellek sınırı okunamadı (maxmemory ve total_system_memory yok)", false
+		}
+		pct := used * 100 / limit
+		if pct > float64(c.MaxMemoryPct) {
+			return fmt.Sprintf("Redis belleği %%%.0f dolu (sınır %%%d)", pct, c.MaxMemoryPct), false
+		}
+		parts = append(parts, fmt.Sprintf("bellek %%%.0f", pct))
+	}
+	return strings.Join(parts, "; "), true
 }

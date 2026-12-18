@@ -2213,7 +2213,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     },
     icon: "memory",
     category: "database",
-    keywords: "valkey keydb cache",
+    keywords: "valkey keydb cache replica replikasyon",
     fields: [
       host(() => t("monitorTypes.ph.redisHost")),
       port(6379),
@@ -2250,6 +2250,47 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
           return t("monitorTypes.f.redis.dbMsg");
         },
         advanced: true,
+      },
+      {
+        key: "role",
+        get label() {
+          return t("monitorTypes.f.redis.role");
+        },
+        kind: "select",
+        def: "",
+        advanced: true,
+        options: [
+          opt("", "monitorTypes.f.redis.roleAny"),
+          opt("master", "monitorTypes.f.redis.roleMaster"),
+          opt("replica", "monitorTypes.f.redis.roleReplica"),
+        ],
+        get section() {
+          return t("monitorTypes.f.redis.infoSection");
+        },
+        get sectionHelp() {
+          return t("monitorTypes.f.redis.infoSectionHelp");
+        },
+        get help() {
+          return t("monitorTypes.f.redis.roleHelp");
+        },
+      },
+      {
+        key: "max_memory_pct",
+        get label() {
+          return t("monitorTypes.f.redis.maxMem");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        pattern: /^\d{1,3}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.redis.maxMemMsg");
+        },
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.redis.maxMemHelp");
+        },
       },
       {
         key: "key",

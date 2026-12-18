@@ -325,9 +325,23 @@ var checkEN = map[string]string{
 	// ---------------------------------------------------------------------
 	// Redis
 	// ---------------------------------------------------------------------
-	"Anahtar bulunamadı: %s":               "Key not found: %s",
-	"Anahtar bulundu: %s":                  "Key found: %s",
-	"Beklenmeyen değer: %q (beklenen: %q)": "Unexpected value: %q (expected: %q)",
+	"Anahtar bulunamadı: %s":                                               "Key not found: %s",
+	"Anahtar bulundu: %s":                                                  "Key found: %s",
+	"Rol master ya da replica olmalı":                                      "Role must be master or replica",
+	"Bellek eşiği 0-100 arasında olmalı":                                   "Memory threshold must be between 0 and 100",
+	"INFO okunamadı: ACL kullanıcısına +info izni verin":                   "Could not read INFO: grant +info to the ACL user",
+	"INFO okunamadı: %s":                                                   "Could not read INFO: %s",
+	"Redis rolü okunamadı (INFO replication)":                              "Could not read the Redis role (INFO replication)",
+	"Redis rolü %s (beklenen: %s)":                                         "Redis role is %s (expected: %s)",
+	"Ana sunucu bağlantısı kopuk (%d sn)":                                  "Link to the master is down (%d s)",
+	"Ana sunucu bağlantısı kopuk":                                          "Link to the master is down",
+	"replika, ana bağlantı açık":                                           "replica, master link up",
+	"master, %d replika":                                                   "master, %d replicas",
+	"Redis bellek kullanımı okunamadı (INFO memory)":                       "Could not read Redis memory usage (INFO memory)",
+	"Redis bellek sınırı okunamadı (maxmemory ve total_system_memory yok)": "Could not read the Redis memory limit (no maxmemory or total_system_memory)",
+	"Redis belleği %%%.0f dolu (sınır %%%d)":                               "Redis memory is %.0f%% full (limit %d%%)",
+	"bellek %%%.0f":                                                        "memory %.0f%%",
+	"Beklenmeyen değer: %q (beklenen: %q)":                                 "Unexpected value: %q (expected: %q)",
 
 	// ---------------------------------------------------------------------
 	// SFTP / FTP

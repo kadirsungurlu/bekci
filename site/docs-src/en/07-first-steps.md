@@ -209,6 +209,15 @@ The PostgreSQL monitor has two replication checks under advanced settings (they 
 - **Replica lag limit (s)**: the monitored server must be a replica. Lag is measured as `now() - pg_last_xact_replay_timestamp()`; when received and replayed WAL are equal (no writes on the primary) lag counts as 0. The monitor goes down when the limit is exceeded, when the server was promoted to primary, or when the replica has not replayed any transaction yet. The message shows the lag (`Query successful (1 row); replica lag 2 s`).
 - **Minimum streaming replicas**: the monitored server must be a primary with at least this many replicas in `streaming` state in `pg_stat_replication`. That view only shows the state to privileged users; run `GRANT pg_monitor TO <user>;` for the monitoring user (the message tells you if it is missing).
 
+#### Redis role and memory {#redis-role}
+
+Under **Replication and memory** in the advanced settings of the Redis monitor:
+
+- **Expected role**: Master or Replica. When the `INFO replication` role differs (for example a replica was promoted after a failover) the monitor goes down. With Replica, `master_link_status` must be `up`; when the link is broken the message shows for how many seconds.
+- **Memory threshold (%)**: the monitor goes down when `used_memory` exceeds this percentage of `maxmemory` (system memory when there is no limit). The message shows the usage (`PONG; master, 2 replicas; memory 41%`).
+
+With an ACL user, grant `+info` for the `INFO` command.
+
 #### MySQL/MariaDB replication {#mysql-replication}
 
 Under the advanced settings of the MySQL / MariaDB monitor:
