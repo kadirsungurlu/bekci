@@ -1898,6 +1898,8 @@ export type ServerMetric =
   | "swap_io"
   | "disk_busy"
   | "disk_await"
+  | "container_mem"
+  | "container_cpu"
   | "net_err"
   | "net_drop"
   | "mem"

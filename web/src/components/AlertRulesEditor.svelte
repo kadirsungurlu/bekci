@@ -93,11 +93,15 @@
   const mountOptions = $derived(['', ...new Set([...mounts, ...rows.filter((r) => r.metric === 'disk').map((r) => r.mount)].filter(Boolean))]);
   const freeMount = $derived(mountOptions.find((m) => !used.has(ruleKey({ metric: 'disk', mount: m }))));
   // Konteyner kuralı: "herhangi biri" ve sunucudaki konteyner adları (kuralı olanlar dahil).
-  const containerOptions = $derived(['', ...new Set([...containers, ...rows.filter((r) => r.metric === 'container').map((r) => r.mount)].filter(Boolean))]);
-  const freeContainer = $derived(containerOptions.find((m) => !used.has(ruleKey({ metric: 'container', mount: m }))));
+  const containerOptions = $derived(['', ...new Set([...containers, ...rows.filter((r) => isCt(r.metric)).map((r) => r.mount)].filter(Boolean))]);
+  const CT_METRICS: ServerMetric[] = ['container', 'container_mem', 'container_cpu'];
+  const isCt = (m: ServerMetric) => CT_METRICS.includes(m);
+  const freeCt = (m: ServerMetric) => containerOptions.find((c) => !used.has(ruleKey({ metric: m, mount: c })));
+  const freeContainer = $derived(freeCt('container'));
+  const ctAny = (m: ServerMetric) => (m === 'container' ? t('alerts.anyContainer') : t('alerts.busiestContainer'));
   const free = $derived(
     METRIC_ORDER.filter((m) => !(windows && LINUX_ONLY.includes(m))).filter((m) =>
-      m === 'disk' ? freeMount !== undefined : m === 'container' ? freeContainer !== undefined : !used.has(ruleKey({ metric: m, mount: '' })),
+      m === 'disk' ? freeMount !== undefined : isCt(m) ? (m === 'container' ? freeContainer : freeCt(m)) !== undefined : !used.has(ruleKey({ metric: m, mount: '' })),
     ),
   );
 
@@ -110,7 +114,7 @@
       {
         key: ++seq,
         metric: m,
-        mount: m === 'disk' ? (freeMount ?? '') : m === 'container' ? (freeContainer ?? '') : '',
+        mount: m === 'disk' ? (freeMount ?? '') : isCt(m) ? (freeCt(m) ?? '') : '',
         threshold: info.threshold,
         warn: 0,
         minutes: info.minutes,
@@ -128,7 +132,7 @@
     // Birim değişiyorsa (ör. % → °C) önerilen eşiğe geç.
     if (METRICS[r.metric].unit !== info.unit) r.threshold = info.threshold;
     r.metric = m;
-    r.mount = m === 'disk' ? (freeMount ?? '') : m === 'container' ? (freeContainer ?? '') : '';
+    r.mount = m === 'disk' ? (freeMount ?? '') : isCt(m) ? (freeCt(m) ?? '') : '';
     if (thresholdless(m)) r.threshold = 0;
     r.warn = 0;
     if (minutesUnused(m)) r.minutes = 1;
@@ -149,12 +153,12 @@
         msg:
           r.metric === 'disk'
             ? t('alerts.err.dupDisk', { mount: mountLabel(r.mount) })
-            : r.metric === 'container'
-              ? t('alerts.err.dupContainer', { name: r.mount || t('alerts.anyContainer') })
+            : isCt(r.metric)
+              ? t('alerts.err.dupContainer', { name: r.mount || ctAny(r.metric) })
               : t('alerts.err.dup'),
       };
     }
-    if (r.metric === 'container' && r.mount && !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(r.mount)) return { field: 'name', msg: t('alerts.err.containerName') };
+    if (isCt(r.metric) && r.mount && !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(r.mount)) return { field: 'name', msg: t('alerts.err.containerName') };
     if (r.metric === 'raid' && r.mount.trim() && !/^[A-Za-z0-9._:\/-]{1,64}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.raidName') };
     if (r.metric === 'failed_units' && r.mount.trim() && !/^[A-Za-z0-9@._:\\*?$-]{1,128}$/.test(r.mount.trim())) return { field: 'name', msg: t('alerts.err.unitName') };
     if (thresholdless(r.metric)) return null;
@@ -187,7 +191,7 @@
     try {
       const body: AlertRuleInput[] = rows.map((r) => ({
         metric: r.metric,
-        mount: r.metric === 'disk' || r.metric === 'container' || r.metric === 'failed_units' || r.metric === 'raid' ? r.mount.trim() : '',
+        mount: r.metric === 'disk' || isCt(r.metric) || r.metric === 'failed_units' || r.metric === 'raid' ? r.mount.trim() : '',
         threshold: thresholdless(r.metric) ? 0 : Number(r.threshold),
         warn_threshold: thresholdless(r.metric) ? 0 : Number(r.warn) || 0,
         minutes: minutesUnused(r.metric) ? 1 : Number(r.minutes),
@@ -241,7 +245,7 @@
     <ul class="ro">
       {#each sortRules(rules) as r (r.id)}
         <li class:firing={r.firing} class:off={!r.active}>
-          <span class="rm">{metricLabel(r.metric)}{#if r.metric === 'disk'}<span class="mnt" class:path={!!r.mount}>{mountLabel(r.mount ?? '')}</span>{:else if r.metric === 'container'}<span class="mnt path">{r.mount || t('alerts.anyContainer')}</span>{:else if r.metric === 'failed_units'}<span class="mnt path">{r.mount || t('alerts.anyUnit')}</span>{:else if r.metric === 'raid'}<span class="mnt path">{r.mount || t('alerts.anyRaid')}</span>{/if}</span>
+          <span class="rm">{metricLabel(r.metric)}{#if r.metric === 'disk'}<span class="mnt" class:path={!!r.mount}>{mountLabel(r.mount ?? '')}</span>{:else if isCt(r.metric)}<span class="mnt path">{r.mount || ctAny(r.metric)}</span>{:else if r.metric === 'failed_units'}<span class="mnt path">{r.mount || t('alerts.anyUnit')}</span>{:else if r.metric === 'raid'}<span class="mnt path">{r.mount || t('alerts.anyRaid')}</span>{/if}</span>
           <span class="rs">{sentence(r)}</span>
           {#if r.firing}
             <span class="badge {r.level === 'warning' ? 'pending' : 'down'}">{t('alerts.firing')}{levelBadge(r) ? ` · ${levelBadge(r)}` : ''}{r.fired_at ? ` · ${fmtRelative(r.fired_at, clock.now)}` : ''}</span>
@@ -282,12 +286,12 @@
                 <option value={mo} disabled={mo !== r.mount && used.has(ruleKey({ metric: 'disk', mount: mo }))}>{mountLabel(mo)}</option>
               {/each}
             </select>
-          {:else if r.metric === 'container'}
+          {:else if isCt(r.metric)}
             <input
               class="input msel mount"
               class:invalid={err?.field === 'name'}
               list="ct-names-{serverId}"
-              placeholder={t('alerts.anyContainer')}
+              placeholder={ctAny(r.metric)}
               aria-label={t('alerts.aria.container', { ctx })}
               bind:value={r.mount}
               autocapitalize="none"

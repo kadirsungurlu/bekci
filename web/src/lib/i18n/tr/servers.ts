@@ -143,6 +143,8 @@ export default {
     fd: { label: 'Açık dosya tanıtıcısı', desc: 'Sistem genelinde açık dosya tanıtıcısı sayısının fs.file-max sınırına oranı; dolunca yeni bağlantı ve dosya açılamaz ("Too many open files") (yalnız Linux)' },
     swap_io: { label: 'Swap giriş/çıkış', desc: 'Saniyede swap alanından okunan ve swap alanına yazılan sayfa sayısı (4 KB); sürekli yüksekse bellek yetmiyor, sistem yavaşlar (yalnız Linux)' },
     disk_busy: { label: 'Disk meşguliyeti', desc: 'En meşgul fiziksel diskin G/Ç ile meşgul geçirdiği zamanın payı; sürekli %90 üstündeyse disk darboğaz (yalnız Linux; SSD/NVMe de paralel iş yaptığı için tek başına doygunluk sayılmaz)' },
+    container_mem: { label: 'Konteyner belleği', desc: 'Çalışan Docker konteynerinin bellek kullanımının sınırına oranı (sınır yoksa toplam RAM); dolunca konteyner OOM ile öldürülür. Ad boşsa en yüklü konteyner' },
+    container_cpu: { label: 'Konteyner CPU', desc: 'Çalışan Docker konteynerinin tüm sunucuya göre CPU kullanımı (4 çekirdekte tek çekirdeği dolduran %25). Ad boşsa en yüklü konteyner' },
     disk_await: { label: 'Disk bekleme süresi', desc: 'Diskte bir okuma/yazma işleminin kuyrukta bekleme dahil ortalama süresi (ms), en kötü disk; SSD için 10 ms, döner disk için 50 ms üstü yavaşlık işaretidir (yalnız Linux)' },
     net_err: { label: 'Ağ arayüzü hatası', desc: 'En kötü ağ arayüzünde saniyedeki giriş+çıkış hata sayısı (CRC, çerçeve, sürücü); kablo, port ya da sürücü sorununu gösterir' },
     net_drop: { label: 'Düşürülen paket', desc: 'En kötü ağ arayüzünde saniyede düşürülen paket sayısı; dolan halka arabelleği ya da aşırı yük işaretidir' },

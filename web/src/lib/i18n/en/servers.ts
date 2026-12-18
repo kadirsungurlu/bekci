@@ -144,6 +144,8 @@ export default {
     fd: { label: 'Open file handles', desc: 'System-wide open file handles as a share of the fs.file-max limit; when full, new connections and files cannot be opened ("Too many open files") (Linux only)' },
     swap_io: { label: 'Swap in/out', desc: 'Pages (4 KB) read from and written to swap per second; if it stays high the server is short on memory and slows down (Linux only)' },
     disk_busy: { label: 'Disk busy', desc: 'Share of time the busiest physical disk spent doing I/O; if it stays above 90% the disk is a bottleneck (Linux only; SSD/NVMe serve requests in parallel, so on its own this is not saturation)' },
+    container_mem: { label: 'Container memory', desc: 'Memory use of a running Docker container as a share of its limit (total RAM when unlimited); when full the container is OOM-killed. Empty name = busiest container' },
+    container_cpu: { label: 'Container CPU', desc: 'CPU use of a running Docker container relative to the whole server (one full core on 4 cores = 25%). Empty name = busiest container' },
     disk_await: { label: 'Disk await', desc: 'Average time of a read/write on the worst disk including queueing (ms); above 10 ms on SSD or 50 ms on spinning disks means slowness (Linux only)' },
     net_err: { label: 'Network interface errors', desc: 'Receive+transmit errors per second on the worst network interface (CRC, framing, driver); points at a cable, port or driver problem' },
     net_drop: { label: 'Dropped packets', desc: 'Packets dropped per second on the worst network interface; a sign of a full ring buffer or overload' },

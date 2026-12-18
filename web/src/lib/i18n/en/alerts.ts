@@ -16,6 +16,7 @@ export default {
   unitNotRunning: 'min not running',
   mountUsage: 'Usage of {mount}',
   anyContainer: 'Any container',
+  busiestContainer: 'Busiest container',
   anyUnit: 'Any unit',
   anyRaid: 'Any array',
   warnShort: 'warn',

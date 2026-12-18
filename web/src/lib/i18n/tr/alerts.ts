@@ -14,6 +14,7 @@ export default {
   unitNotRunning: 'dk çalışmıyorsa',
   mountUsage: '{mount} bölümünün doluluğu',
   anyContainer: 'Herhangi bir konteyner',
+  busiestContainer: 'En yüklü konteyner',
   anyUnit: 'Herhangi bir birim',
   anyRaid: 'Herhangi bir dizi',
   warnShort: 'uyarı',
