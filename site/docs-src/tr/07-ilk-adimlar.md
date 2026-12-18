@@ -222,6 +222,8 @@ Redis izleyicisinin gelişmiş ayarlarındaki **Replikasyon ve bellek** bölüm�
 
 ACL kullanıcısı kullanıyorsanız `INFO` için `+info` izni verin.
 
+**Kuyruk uzunluğu**: **Anahtar kontrolü** bölümünde bir anahtar ve **Uzunluk sınırı** girilirse izleyici anahtarın türüne bakar (`TYPE`) ve öğe sayısını okur: liste `LLEN`, stream `XLEN`, sıralı küme `ZCARD`, küme `SCARD`, hash `HLEN`. Sayı sınırı aşarsa izleyici çalışmıyor olur (ör. Sidekiq, Celery, BullMQ kuyruğu birikiyor). Anahtar yoksa uzunluk 0 sayılır; düz metin anahtar ölçülemez ve izleyici çalışmıyor olur. Bu durumda beklenen değer denetlenmez. ACL kullanıcısına `+type +llen +xlen +zcard +scard +hlen` ve anahtar deseni (`~queue:*`) izni yeterlidir.
+
 #### MongoDB replika seti {#mongo-replika}
 
 MongoDB izleyicisinin gelişmiş ayarlarındaki **Replika seti** bölümünde:

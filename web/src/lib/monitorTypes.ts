@@ -2632,7 +2632,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     },
     icon: "memory",
     category: "database",
-    keywords: "valkey keydb cache replica replikasyon",
+    keywords: "valkey keydb cache replica replikasyon kuyruk queue llen stream",
     fields: [
       host(() => t("monitorTypes.ph.redisHost")),
       port(6379),
@@ -2735,9 +2735,28 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         kind: "text",
         optional: true,
         advanced: true,
-        showIf: (v) => !!v.key?.trim(),
+        showIf: (v) => !!v.key?.trim() && !(Number(v.max_len) > 0),
         get help() {
           return t("monitorTypes.f.redis.expectedHelp");
+        },
+      },
+      {
+        key: "max_len",
+        get label() {
+          return t("monitorTypes.f.redis.maxLen");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000000,
+        pattern: /^\d{1,10}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.redis.maxLenMsg");
+        },
+        advanced: true,
+        showIf: (v) => !!v.key?.trim(),
+        get help() {
+          return t("monitorTypes.f.redis.maxLenHelp");
         },
       },
     ],

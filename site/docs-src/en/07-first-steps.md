@@ -235,6 +235,8 @@ Under **Replication and memory** in the advanced settings of the Redis monitor:
 
 With an ACL user, grant `+info` for the `INFO` command.
 
+**Queue length**: when a key and a **Length limit** are set under **Key check**, the monitor reads the key type (`TYPE`) and its item count: list `LLEN`, stream `XLEN`, sorted set `ZCARD`, set `SCARD`, hash `HLEN`. The monitor goes down when the count exceeds the limit (for example a Sidekiq, Celery or BullMQ queue is backing up). A missing key counts as 0; a plain string key cannot be measured and the monitor goes down. The expected value is not checked in this mode. For an ACL user, `+type +llen +xlen +zcard +scard +hlen` plus a key pattern (`~queue:*`) is enough.
+
 #### MySQL/MariaDB replication {#mysql-replication}
 
 Under the advanced settings of the MySQL / MariaDB monitor:
