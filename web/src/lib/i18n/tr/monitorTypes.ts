@@ -139,6 +139,10 @@ export default {
       desc: 'PgBouncer havuzlarında bekleyen istemcilere ve bekleme süresine bakar',
       about: 'Yönetim konsoluna (pgbouncer veritabanı) bağlanıp SHOW POOLS çalıştırır. Havuzlardaki bekleyen istemci (cl_waiting) toplamı ya da en uzun bekleme (maxwait) sınırı aşarsa çalışmıyor sayılır. Kullanıcı pgbouncer.ini dosyasında stats_users ya da admin_users içinde olmalı.',
     },
+    prom_targets: {
+      desc: 'Prometheus kazıma hedeflerinden çalışmayanları sayar',
+      about: 'Prometheus API ucundan /api/v1/targets?state=active okunur. health down olan hedef sayısı sınırı aşarsa çalışmıyor sayılır; ileti iş/instance adlarını ve ilk hatayı gösterir. İş süzgecine yazılan bir işin hiç hedefi yoksa da çalışmıyor sayılır.',
+    },
     patroni: {
       desc: 'Patroni ile yönetilen PostgreSQL kümesinin liderine, üyelerine ve replika gecikmesine bakar',
       about: 'Herhangi bir üyenin REST API ucundan (genelde 8008) /cluster okunur. Çalışan lider yoksa çalışmıyor sayılır. running ya da streaming dışındaki üyeler sağlıksızdır; sayıları sınırı aşarsa, gecikme sınırı girildiyse en geri replika bunu aşarsa çalışmıyor sayılır.',
@@ -502,6 +506,20 @@ export default {
       maxWaitingHelp: '0 = kapalı. Havuzlarda bekleyen istemci toplamı bunu aşarsa çalışmıyor sayılır.',
       maxWait: 'En uzun bekleme sınırı (sn)',
       maxWaitHelp: '0 = kapalı. Bir istemcinin sunucu bağlantısı için beklediği en uzun süre bunu aşarsa çalışmıyor sayılır.',
+    },
+    prom_targets: {
+      url: 'Prometheus adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı; sorgu içermemeli.',
+      urlHelp: 'Prometheus (ya da uyumlu: VictoriaMetrics, Thanos) adresi, ör. http://prometheus.example.com:9090. Alt yolda yayınlanıyorsa yolu da yazın (ör. https://x.example.com/prometheus); /api/v1/targets kendiliğinden eklenir.',
+      jobs: 'İşler',
+      jobsHelp: 'Virgülle iş (job) adları. Boşsa tüm etkin hedeflere bakılır; yazılan işin hiç hedefi yoksa çalışmıyor sayılır.',
+      maxDown: 'İzin verilen çalışmayan hedef',
+      maxDownHelp: 'health down olan hedef sayısı bunu aşarsa çalışmıyor sayılır. 0: tek bir çalışmayan hedef yeter. Henüz kazınmamış (unknown) hedefler sayılmaz.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'Prometheus web.config ya da önündeki vekil Basic kimlik istiyorsa girin.',
+      password: 'Parola',
+      token: 'Bearer belirteç',
+      tokenHelp: 'Vekil ya da barındırılan hizmet Bearer belirteç istiyorsa girin; gizli saklanır.',
     },
     patroni: {
       url: 'Patroni adresi',

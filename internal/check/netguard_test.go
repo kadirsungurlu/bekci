@@ -31,6 +31,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"vault":          {"url": "http://" + ip + ":8200"},
 		"consul":         {"url": "http://" + ip + ":8500"},
 		"patroni":        {"url": "http://" + ip + ":8008"},
+		"prom_targets":   {"url": "http://" + ip + ":9090"},
 		"etcd":           {"url": "http://" + ip + ":2379"},
 		"nats":           {"url": "http://" + ip + ":8222"},
 		"clickhouse":     {"url": "http://" + ip + ":8123"},

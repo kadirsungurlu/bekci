@@ -140,6 +140,10 @@ export default {
       desc: 'Checks waiting clients and wait time in PgBouncer pools',
       about: 'Connects to the admin console (pgbouncer database) and runs SHOW POOLS. The monitor is down when the total of waiting clients (cl_waiting) or the longest wait (maxwait) exceeds its limit. The user must be listed in stats_users or admin_users in pgbouncer.ini.',
     },
+    prom_targets: {
+      desc: 'Counts down scrape targets in Prometheus',
+      about: 'Reads /api/v1/targets?state=active from the Prometheus API. When the number of targets with health down exceeds the limit the monitor is down; the message shows job/instance names and the first error. A job in the job filter with no targets also makes the monitor down.',
+    },
     patroni: {
       desc: 'Checks the leader, members and replica lag of a PostgreSQL cluster managed by Patroni',
       about: 'Reads /cluster from the REST API of any member (usually port 8008). With no running leader the monitor is down. Members not in running or streaming state are unhealthy; above the limit, or when the most lagging replica exceeds the lag limit, the monitor is down.',
@@ -499,6 +503,20 @@ export default {
       maxWaitingHelp: '0 = off. Down when the total of waiting clients in the pools exceeds this.',
       maxWait: 'Longest wait limit (s)',
       maxWaitHelp: '0 = off. Down when the longest time a client has waited for a server connection exceeds this.',
+    },
+    prom_targets: {
+      url: 'Prometheus address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Address of Prometheus (or compatible: VictoriaMetrics, Thanos), e.g. http://prometheus.example.com:9090. If it is served under a sub path include it (e.g. https://x.example.com/prometheus); /api/v1/targets is added automatically.',
+      jobs: 'Jobs',
+      jobsHelp: 'Comma separated job names. Empty: all active targets are checked; a listed job with no targets makes the monitor down.',
+      maxDown: 'Allowed down targets',
+      maxDownHelp: 'Down when the number of targets with health down exceeds this. 0: a single down target is enough. Targets not scraped yet (unknown) are not counted.',
+      username: 'Username',
+      usernameHelp: 'Enter when Prometheus web.config or a proxy in front of it requires Basic authentication.',
+      password: 'Password',
+      token: 'Bearer token',
+      tokenHelp: 'Enter when a proxy or hosted service requires a Bearer token; stored as a secret.',
     },
     patroni: {
       url: 'Patroni address',

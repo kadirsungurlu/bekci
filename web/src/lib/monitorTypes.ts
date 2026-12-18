@@ -2272,6 +2272,101 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "prom_targets",
+    label: "Prometheus hedefleri",
+    badge: "PRM",
+    get desc() {
+      return t("monitorTypes.types.prom_targets.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.prom_targets.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "prometheus targets hedef scrape kazıma exporter node_exporter victoriametrics mimir thanos job iş",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.prom_targets.url");
+        },
+        kind: "text",
+        placeholder: "http://prometheus.example.com:9090",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.prom_targets.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.prom_targets.urlHelp");
+        },
+      },
+      {
+        key: "jobs",
+        get label() {
+          return t("monitorTypes.f.prom_targets.jobs");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "node,api",
+        get help() {
+          return t("monitorTypes.f.prom_targets.jobsHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.prom_targets.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.prom_targets.maxDownHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.prom_targets.username");
+        },
+        kind: "text",
+        optional: true,
+        showIf: (v) => String(v.token ?? "").trim() === "",
+        get help() {
+          return t("monitorTypes.f.prom_targets.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.prom_targets.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.prom_targets.token");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() === "",
+        get help() {
+          return t("monitorTypes.f.prom_targets.tokenHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "patroni",
     label: "Patroni",
     badge: "PTR",

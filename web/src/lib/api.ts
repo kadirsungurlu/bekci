@@ -54,6 +54,7 @@ export type MonitorType =
   | "vault"
   | "consul"
   | "patroni"
+  | "prom_targets"
   | "etcd"
   | "nats"
   | "clickhouse"
