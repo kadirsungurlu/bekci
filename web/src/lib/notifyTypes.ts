@@ -34,6 +34,8 @@ export const NOTIFY_LABELS: Record<NotificationType, string> = {
   opsgenie: 'Opsgenie',
   splunkoncall: 'Splunk On-Call',
   signl4: 'SIGNL4',
+  incidentio: 'incident.io',
+  nextcloudtalk: 'Nextcloud Talk',
   alertmanager: 'Alertmanager',
   webex: 'Webex',
   sns: 'AWS SNS',
@@ -64,10 +66,10 @@ export type NotifyGroupId = 'messaging' | 'emailSms' | 'mobile' | 'incident' | '
 
 /** Tip seçicideki gruplar (sıra korunur). Etiket: t(`notifyTypes.groups.${id}`). */
 export const NOTIFY_GROUPS: { id: NotifyGroupId; types: NotificationType[] }[] = [
-  { id: 'messaging', types: ['whatsapp', 'telegram', 'discord', 'slack', 'teams', 'googlechat', 'mattermost', 'rocketchat', 'matrix', 'signal', 'line', 'webex', 'zulip', 'dingtalk', 'wecom', 'feishu', 'threema'] },
+  { id: 'messaging', types: ['whatsapp', 'telegram', 'discord', 'slack', 'teams', 'googlechat', 'mattermost', 'rocketchat', 'matrix', 'nextcloudtalk', 'signal', 'line', 'webex', 'zulip', 'dingtalk', 'wecom', 'feishu', 'threema'] },
   { id: 'emailSms', types: ['email', 'netgsm', 'twilio'] },
   { id: 'mobile', types: ['ios', 'webpush', 'ntfy', 'gotify', 'pushover', 'pushbullet', 'bark', 'homeassistant'] },
-  { id: 'incident', types: ['pagerduty', 'opsgenie', 'splunkoncall', 'signl4', 'alertmanager', 'pagertree', 'github', 'jira'] },
+  { id: 'incident', types: ['pagerduty', 'opsgenie', 'splunkoncall', 'signl4', 'incidentio', 'alertmanager', 'pagertree', 'github', 'jira'] },
   { id: 'general', types: ['webhook', 'apprise', 'sns'] },
 ];
 
@@ -92,6 +94,8 @@ export const NOTIFY_STYLE: Record<NotificationType, { color: string; icon: IconN
   opsgenie: { color: 'var(--ch-opsgenie)', icon: 'alert-circle' },
   splunkoncall: { color: 'var(--ch-splunkoncall)', icon: 'siren' },
   signl4: { color: 'var(--ch-signl4)', icon: 'bell-ring' },
+  incidentio: { color: 'var(--ch-incidentio)', icon: 'siren' },
+  nextcloudtalk: { color: 'var(--ch-nextcloudtalk)', icon: 'message' },
   alertmanager: { color: 'var(--ch-alertmanager)', icon: 'siren' },
   webex: { color: 'var(--ch-webex)', icon: 'message-circle' },
   sns: { color: 'var(--ch-sns)', icon: 'send' },
@@ -1140,6 +1144,78 @@ export const NOTIFY_SCHEMAS: Record<NotificationType, NotifySchema> = {
         get help() {
           return t('notifyTypes.signl4.fields.service.help');
         },
+      },
+    ],
+  },
+  incidentio: {
+    get help() {
+      return t('notifyTypes.incidentio.help');
+    },
+    fields: [
+      {
+        key: 'source_id',
+        get label() {
+          return t('notifyTypes.incidentio.fields.source_id.label');
+        },
+        kind: 'text',
+        get help() {
+          return t('notifyTypes.incidentio.fields.source_id.help');
+        },
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'token',
+        get label() {
+          return t('notifyTypes.incidentio.fields.token.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.incidentio.fields.token.help');
+        },
+        required: true,
+        wide: true,
+      },
+    ],
+  },
+  nextcloudtalk: {
+    get help() {
+      return t('notifyTypes.nextcloudtalk.help');
+    },
+    fields: [
+      {
+        key: 'server_url',
+        get label() {
+          return t('notifyTypes.nextcloudtalk.fields.server_url.label');
+        },
+        kind: 'text',
+        get help() {
+          return t('notifyTypes.nextcloudtalk.fields.server_url.help');
+        },
+        required: true,
+        wide: true,
+      },
+      {
+        key: 'room',
+        get label() {
+          return t('notifyTypes.nextcloudtalk.fields.room.label');
+        },
+        kind: 'text',
+        get help() {
+          return t('notifyTypes.nextcloudtalk.fields.room.help');
+        },
+      },
+      {
+        key: 'secret',
+        get label() {
+          return t('notifyTypes.nextcloudtalk.fields.secret.label');
+        },
+        kind: 'secret',
+        get help() {
+          return t('notifyTypes.nextcloudtalk.fields.secret.help');
+        },
+        required: true,
+        wide: true,
       },
     ],
   },

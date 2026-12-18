@@ -236,6 +236,21 @@ export default {
       service: { label: 'Service (optional)', help: 'Category/service name in SIGNL4 (X-S4-Service).' },
     },
   },
+  incidentio: {
+    help: 'Raises an alert in incident.io through an HTTP alert source and resolves it on recovery (same deduplication_key).',
+    fields: {
+      source_id: { label: 'Alert source config ID', help: 'The ID at the end of the HTTP alert source URL, or the full URL.' },
+      token: { label: 'Token', help: 'The Bearer token shown when you create the HTTP alert source.' },
+    },
+  },
+  nextcloudtalk: {
+    help: 'Posts a message to a Nextcloud Talk conversation through a bot (HMAC-SHA256 signed request).',
+    fields: {
+      server_url: { label: 'Nextcloud address', help: 'For example https://cloud.example.com; the conversation link (…/call/<token>) works as well.' },
+      room: { label: 'Conversation token', help: 'The part after /call/ in the conversation link; leave empty if the link is in the address.' },
+      secret: { label: 'Bot secret', help: 'The 40-128 character secret given to occ talk:bot:install; enable the bot in the conversation.' },
+    },
+  },
   webex: {
     help: 'Posts a Markdown message to a Webex space through a bot.',
     fields: {

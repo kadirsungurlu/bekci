@@ -1151,6 +1151,8 @@ export type NotificationType =
   | "opsgenie"
   | "splunkoncall"
   | "signl4"
+  | "incidentio"
+  | "nextcloudtalk"
   | "alertmanager"
   | "webex"
   | "sns"

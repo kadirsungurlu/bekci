@@ -239,6 +239,21 @@ export default {
       service: { label: 'Servis (isteğe bağlı)', help: 'SIGNL4’teki kategori/servis adı (X-S4-Service).' },
     },
   },
+  incidentio: {
+    help: 'incident.io HTTP uyarı kaynağı üzerinden uyarı açar, düzelince aynı deduplication_key ile kapatır.',
+    fields: {
+      source_id: { label: 'Uyarı kaynağı kimliği', help: 'HTTP uyarı kaynağı adresinin sonundaki kimlik ya da tam adres.' },
+      token: { label: 'Belirteç', help: 'HTTP uyarı kaynağını oluştururken gösterilen Bearer belirteci.' },
+    },
+  },
+  nextcloudtalk: {
+    help: 'Nextcloud Talk sohbetine bot üzerinden ileti gönderir (HMAC-SHA256 imzalı istek).',
+    fields: {
+      server_url: { label: 'Nextcloud adresi', help: 'Örneğin https://bulut.example.com; sohbet bağlantısı (…/call/<belirteç>) da olur.' },
+      room: { label: 'Sohbet belirteci', help: 'Sohbet bağlantısında /call/ sonrası; bağlantı adreste ise boş bırakın.' },
+      secret: { label: 'Bot sırrı', help: 'occ talk:bot:install komutuna verilen 40-128 karakterlik sır; botu sohbette etkinleştirin.' },
+    },
+  },
   webex: {
     help: 'Webex odasına bot ile Markdown ileti gönderir.',
     fields: {
