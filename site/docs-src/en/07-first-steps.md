@@ -237,6 +237,8 @@ With an ACL user, grant `+info` for the `INFO` command.
 
 **Queue length**: when a key and a **Length limit** are set under **Key check**, the monitor reads the key type (`TYPE`) and its item count: list `LLEN`, stream `XLEN`, sorted set `ZCARD`, set `SCARD`, hash `HLEN`. The monitor goes down when the count exceeds the limit (for example a Sidekiq, Celery or BullMQ queue is backing up). A missing key counts as 0; a plain string key cannot be measured and the monitor goes down. The expected value is not checked in this mode. For an ACL user, `+type +llen +xlen +zcard +scard +hlen` plus a key pattern (`~queue:*`) is enough.
 
+**Cluster and Sentinel**: in the same advanced section, **Check cluster state** makes the monitor read `CLUSTER INFO`; it goes down when `cluster_state` is not `ok` or there are failed slots (`cluster_slots_fail`) (`PONG; küme ok, 6 düğüm, 16384 slot`). The database index must be 0 in cluster mode; if the server is not in cluster mode the message says so. When a **Sentinel master name** is set, the address must be a Sentinel (usually port 26379): the monitor asks `SENTINEL MASTER <name>` and goes down when the master is flagged `s_down` or `o_down`, the Sentinel cannot reach it, or the visible Sentinel count (`num-other-sentinels` + 1) is below the `quorum` (no failover possible). Key, role and memory checks are skipped in Sentinel mode. For an ACL user, `+cluster|info` (cluster) or `+sentinel|master` (Sentinel) is enough.
+
 #### MySQL/MariaDB replication {#mysql-replication}
 
 Under the advanced settings of the MySQL / MariaDB monitor:

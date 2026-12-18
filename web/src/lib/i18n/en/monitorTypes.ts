@@ -711,6 +711,12 @@ export default {
       maxMem: 'Memory threshold (%)',
       maxMemMsg: 'Whole number from 0 to 100',
       maxMemHelp: '0 = off. Down when used_memory / maxmemory (system memory if no limit) exceeds this percentage',
+      haSection: 'Cluster and Sentinel',
+      haSectionHelp: 'High availability check for Redis Cluster or Sentinel.',
+      sentinel: 'Sentinel master name',
+      sentinelHelp: 'When set, the address must be a Sentinel (usually 26379). SENTINEL MASTER must report the master as not s_down/o_down and enough visible Sentinels for the quorum; key, role and memory checks are skipped',
+      cluster: 'Check cluster state',
+      clusterHelp: 'CLUSTER INFO: cluster_state must be ok with 0 failed slots; database index must be 0',
     },
     mongo: {
       uri: 'Connection URI',

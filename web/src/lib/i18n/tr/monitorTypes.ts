@@ -714,6 +714,12 @@ export default {
       maxMem: 'Bellek eşiği (%)',
       maxMemMsg: '0-100 arası tam sayı',
       maxMemHelp: '0 = kapalı. used_memory / maxmemory (sınır yoksa sistem belleği) bu yüzdeyi aşarsa çalışmıyor sayılır',
+      haSection: 'Küme ve Sentinel',
+      haSectionHelp: 'Redis Cluster ya da Sentinel ile yüksek erişilebilirlik denetimi.',
+      sentinel: 'Sentinel asıl adı',
+      sentinelHelp: 'Doluysa adres bir Sentinel olmalı (genelde 26379). SENTINEL MASTER ile asıl sunucu s_down/o_down değil ve görünen Sentinel sayısı quorum değerine yetiyor olmalı; anahtar, rol ve bellek denetimleri yapılmaz',
+      cluster: 'Küme durumunu denetle',
+      clusterHelp: 'CLUSTER INFO: cluster_state ok ve başarısız slot 0 olmalı; veritabanı indeksi 0 olmalı',
     },
     mongo: {
       uri: 'Bağlantı URI’si',

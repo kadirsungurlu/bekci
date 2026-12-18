@@ -3316,6 +3316,37 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         },
       },
       {
+        key: "sentinel_master",
+        get label() {
+          return t("monitorTypes.f.redis.sentinel");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        advanced: true,
+        get section() {
+          return t("monitorTypes.f.redis.haSection");
+        },
+        get sectionHelp() {
+          return t("monitorTypes.f.redis.haSectionHelp");
+        },
+        get help() {
+          return t("monitorTypes.f.redis.sentinelHelp");
+        },
+      },
+      {
+        key: "cluster_check",
+        get label() {
+          return t("monitorTypes.f.redis.cluster");
+        },
+        kind: "bool",
+        advanced: true,
+        showIf: (v) => !v.sentinel_master?.trim(),
+        get help() {
+          return t("monitorTypes.f.redis.clusterHelp");
+        },
+      },
+      {
         key: "key",
         get label() {
           return t("monitorTypes.f.redis.key");

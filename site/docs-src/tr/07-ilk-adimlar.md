@@ -224,6 +224,8 @@ ACL kullanıcısı kullanıyorsanız `INFO` için `+info` izni verin.
 
 **Kuyruk uzunluğu**: **Anahtar kontrolü** bölümünde bir anahtar ve **Uzunluk sınırı** girilirse izleyici anahtarın türüne bakar (`TYPE`) ve öğe sayısını okur: liste `LLEN`, stream `XLEN`, sıralı küme `ZCARD`, küme `SCARD`, hash `HLEN`. Sayı sınırı aşarsa izleyici çalışmıyor olur (ör. Sidekiq, Celery, BullMQ kuyruğu birikiyor). Anahtar yoksa uzunluk 0 sayılır; düz metin anahtar ölçülemez ve izleyici çalışmıyor olur. Bu durumda beklenen değer denetlenmez. ACL kullanıcısına `+type +llen +xlen +zcard +scard +hlen` ve anahtar deseni (`~queue:*`) izni yeterlidir.
 
+**Küme ve Sentinel**: aynı gelişmiş bölümde **Küme durumunu denetle** açılırsa izleyici `CLUSTER INFO` okur; `cluster_state` `ok` değilse ya da başarısız slot (`cluster_slots_fail`) varsa çalışmıyor olur (`PONG; küme ok, 6 düğüm, 16384 slot`). Küme kipinde veritabanı indeksi 0 olmalıdır; sunucu küme kipinde değilse ileti bunu söyler. **Sentinel asıl adı** girilirse adres bir Sentinel olmalıdır (genelde port 26379): izleyici `SENTINEL MASTER <ad>` sorar; asıl sunucu `s_down` ya da `o_down` işaretliyse, Sentinel ona bağlanamıyorsa ya da görünen Sentinel sayısı (`num-other-sentinels` + 1) `quorum` değerinin altındaysa (failover yapılamaz) çalışmıyor olur. Sentinel kipinde anahtar, rol ve bellek denetimleri yapılmaz. ACL kullanıcısına küme için `+cluster|info`, Sentinel için `+sentinel|master` izni yeterlidir.
+
 #### MongoDB replika seti {#mongo-replika}
 
 MongoDB izleyicisinin gelişmiş ayarlarındaki **Replika seti** bölümünde:
