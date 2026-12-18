@@ -250,10 +250,36 @@ swap kuralı, rdap alan adı süresi.
 | 122 | Tailscale ping izleyicisi (ajan üstünden) | Uptime Kuma | yok | P1 (düşük) |
 | 123 | İşletim sistemi destek sonu (EOL) uyarısı envanterdeki sürümden | (doğrulanmadı; endoflife.date verisi) | yok | P1 (karar: dış veri) |
 
+## 12. tur (2026-12-18, ÜRÜN-1)
+11. turdaki 113-121 yapıldı (122 Tailscale, 123 OS EOL P1 kaldı). Envanter yeniden tarandı (gelistirme, grep):
+izleyici türleri 50+ (grpc, mqtt, websocket, snmp, redis, mongodb, smtp, docker dahil; mTLS http_extras.go, push grace_sec var);
+sunucu kuralları (servers/alerts.go) 11. turdakilere ek fd, swap_io, psi_mem, psi_io, net_err, net_drop, raid.
+Kanıtlar: disk G/Ç yalnız toplam bayt/sn (metrics/types.go disk_read_bps/disk_write_bps; diskstats io_ticks/await 0, disk kuralı yalnız doluluk);
+Windows hizmet durumu 0 (metrics/*windows*.go içinde hizmet okuma yok; Linux'ta failed_units var);
+konteyner cpu/mem/mem_limit tel'de var (metrics/types.go) ama kural yalnız çalışmıyor/yeniden başladı (MetricContainer; servers/ altında mem_limit yalnız rollup.go);
+SPF/DMARC/DKIM 0 (internal/ altında dmarc eşleşmesi yok, rbl.go'daki spf yalnız spfbl.net listesi);
+push gövdesinde anahtar sözcük süzgeci 0 (check/push.go keyword yok); operstate/bağlantı düştü 0; TCP durum sayıları (TIME_WAIT) 0;
+smartctl 0 (yalnız scripts/eklentiler örneği); TLS sertifika parmak izi değişimi 0 (check/tlscert.go Fingerprint yok);
+konteyner Health envanterde toplanıyor (metrics/inventory_collect.go:130) ama unhealthy için olay yok (servers/ eşleşme 0).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 124 | Disk meşguliyeti % ve ortalama G/Ç gecikmesi (await ms) disk başına + kural | Netdata, Zabbix | yalnız toplam bayt/sn | P0 |
+| 125 | Windows hizmetleri: otomatik başlayan ama durmuş hizmet -> olay (Linux failed_units eşdeğeri, ad süzgeci) | Zabbix, Checkmk, PRTG | yok | P0 |
+| 126 | Konteyner kaynak kuralı: bellek limitinin %'si, CPU % (veri tel'de var) | Netdata (cgroups), HetrixTools | yalnız durum kuralı | P0 |
+| 127 | E-posta alan adı kayıtları: SPF ve DMARC var/geçerli, DKIM seçicisi, MX (yeni tür mailauth) | MXToolbox, HetrixTools (doğrulanmadı) | yok | P0 |
+| 128 | Push gövdesinde başarı/başarısızlık anahtar sözcüğü (gövde 'ERROR' içeriyorsa down) | Healthchecks.io (keyword filter) | gövde saklanıyor, süzgeç yok | P1 |
+| 129 | Konteyner healthcheck unhealthy -> olay (envanterdeki Health) | Netdata, Uptime Kuma (docker türü) | toplanıyor, olay yok | P1 |
+| 130 | Ağ arayüzü bağlantısı düştü / hızı değişti (operstate, speed) çizelge + olay | Netdata, Zabbix | yok | P1 |
+| 131 | TCP bağlantı durumu sayıları (ESTABLISHED, TIME_WAIT) + kural | Netdata, Zabbix | yok | P1 |
+| 132 | Yerleşik SMART disk sağlığı (smartctl -H, yeniden ayrılmış sektör; HOST_ROOT chroot) | Netdata, Checkmk | yalnız eklenti örneği | P1 |
+| 133 | TLS sertifikası beklenmeden değişti (parmak izi / düzenleyici değişimi) bildirimi | (doğrulanmadı; CT izleme #38 kısmen) | yok | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
 - 7. tur: Statuspage third-party components https://support.atlassian.com/statuspage/docs/add-third-party-components/ , IsDown https://isdown.app (üretici sayfaları, bağımsız doğrulama yok)
 - 10. tur: Grafana contact points https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/ , Netdata timex/conntrack alarmları (health.d)
 - 11. tur: Better Stack recovery period (betterstack.com/docs/uptime), Netdata health.d (net drops, pressure, mdstat, zfs), Grafana contact points (Alertmanager)
+- 12. tur: Netdata health.d (disk util/await, cgroups, net operstate, tcp), Healthchecks.io belge (ping body keyword filter), Zabbix Windows şablonu (service.discovery)
 - HetrixTools: https://hetrixtools.com/blacklist-monitor , https://hetrixtools.com/feature/server-monitor/
