@@ -32,6 +32,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"consul":         {"url": "http://" + ip + ":8500"},
 		"etcd":           {"url": "http://" + ip + ":2379"},
 		"nats":           {"url": "http://" + ip + ":8222"},
+		"clickhouse":     {"url": "http://" + ip + ":8123"},
 		"proxmox":        {"url": "https://" + ip + ":8006", "token_id": "a@pve!b", "token_secret": "x"},
 		"s3":             {"endpoint": "http://" + ip + ":9000", "bucket": "b", "path_style": true, "max_age_h": 1},
 		"mysql":          {"host": ip, "port": 3306, "username": "u"},

@@ -55,6 +55,7 @@ export type MonitorType =
   | "consul"
   | "etcd"
   | "nats"
+  | "clickhouse"
   | "pgbouncer"
   | "mongodb"
   | "docker"

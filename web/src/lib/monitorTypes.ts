@@ -2175,6 +2175,68 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "clickhouse",
+    label: "ClickHouse",
+    badge: "CH",
+    get desc() {
+      return t("monitorTypes.types.clickhouse.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.clickhouse.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "clickhouse olap analitik analytics replika replica keeper zookeeper ping replicas_status gecikme delay",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.clickhouse.url");
+        },
+        kind: "text",
+        placeholder: "http://ch.example.com:8123",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.clickhouse.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.clickhouse.urlHelp");
+        },
+      },
+      {
+        key: "replica_check",
+        get label() {
+          return t("monitorTypes.f.clickhouse.replica");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.clickhouse.replicaHelp");
+        },
+      },
+      username({ optional: true, showIf: (v) => !!v.replica_check }),
+      { ...password({ optional: true }), showIf: (v) => !!v.replica_check },
+      {
+        key: "max_replica_delay_sec",
+        get label() {
+          return t("monitorTypes.f.clickhouse.maxDelay");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 86400,
+        showIf: (v) => !!v.replica_check,
+        get help() {
+          return t("monitorTypes.f.clickhouse.maxDelayHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "s3",
     label: "S3",
     badge: "S3",

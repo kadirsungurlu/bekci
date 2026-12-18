@@ -140,6 +140,10 @@ export default {
       desc: 'Checks waiting clients and wait time in PgBouncer pools',
       about: 'Connects to the admin console (pgbouncer database) and runs SHOW POOLS. The monitor is down when the total of waiting clients (cl_waiting) or the longest wait (maxwait) exceeds its limit. The user must be listed in stats_users or admin_users in pgbouncer.ini.',
     },
+    clickhouse: {
+      desc: 'Checks that the ClickHouse server responds and how far replicas lag',
+      about: 'The /ping endpoint on the HTTP interface (usually 8123) must return Ok. With the replica check on, system.replicas is read: a read-only replica or one whose Keeper session expired makes it down, and with a delay limit set the most lagging table must stay under it. The user needs SELECT on system.replicas for this query.',
+    },
     nats: {
       desc: 'Checks the health, connection usage and slow consumers of a NATS server',
       about: 'Reads /healthz on the server monitoring port (http_port, usually 8222): when it is not ok (JetStream not ready, server shutting down) the monitor is down. It then reads /varz and compares the connection count with max_connections; optionally a new slow consumer between two checks also marks it down. The monitoring port is enabled with nats-server -m 8222 or http_port in the configuration.',
@@ -485,6 +489,15 @@ export default {
       maxWaitingHelp: '0 = off. Down when the total of waiting clients in the pools exceeds this.',
       maxWait: 'Longest wait limit (s)',
       maxWaitHelp: '0 = off. Down when the longest time a client has waited for a server connection exceeds this.',
+    },
+    clickhouse: {
+      url: 'HTTP address',
+      urlMsg: 'The address must start with http:// or https:// and have no path.',
+      urlHelp: 'Address of the ClickHouse HTTP interface, usually 8123 or 8443 with TLS (e.g. http://ch.example.com:8123). Not the native client port 9000.',
+      replica: 'Check replicas',
+      replicaHelp: 'Reads system.replicas; a read-only replica or one whose Keeper session expired makes it down. No replicated tables also counts as down.',
+      maxDelay: 'Replica delay limit (s)',
+      maxDelayHelp: 'Down when the most lagging replica\'s absolute_delay exceeds this. 0: not checked.',
     },
     nats: {
       url: 'Monitoring address',

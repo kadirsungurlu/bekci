@@ -139,6 +139,10 @@ export default {
       desc: 'PgBouncer havuzlarında bekleyen istemcilere ve bekleme süresine bakar',
       about: 'Yönetim konsoluna (pgbouncer veritabanı) bağlanıp SHOW POOLS çalıştırır. Havuzlardaki bekleyen istemci (cl_waiting) toplamı ya da en uzun bekleme (maxwait) sınırı aşarsa çalışmıyor sayılır. Kullanıcı pgbouncer.ini dosyasında stats_users ya da admin_users içinde olmalı.',
     },
+    clickhouse: {
+      desc: 'ClickHouse sunucusunun yanıt verdiğine ve replikaların gecikmesine bakar',
+      about: 'HTTP arayüzündeki (genelde 8123) /ping ucu Ok. dönmezse çalışmıyor sayılır. Replika denetimi açıksa system.replicas tablosu okunur: salt okunur ya da Keeper oturumu düşmüş replika varsa, gecikme sınırı girildiyse en geri tablonun gecikmesi bunu aşarsa çalışmıyor sayılır. Bu sorgu için kullanıcının system.replicas üzerinde SELECT izni olmalı.',
+    },
     nats: {
       desc: 'NATS sunucusunun sağlığına, bağlantı doluluğuna ve yavaş tüketicilere bakar',
       about: 'Sunucunun izleme portundaki (http_port, genelde 8222) /healthz ucunu okur: ok değilse (JetStream hazır değil, sunucu kapanıyor) çalışmıyor sayılır. Sonra /varz ile bağlantı sayısını max_connections sınırıyla karşılaştırır; istenirse iki denetim arasında yeni yavaş tüketici (slow consumer) görülünce de çalışmıyor sayılır. İzleme portu nats-server -m 8222 ya da yapılandırmada http_port ile açılır.',
@@ -488,6 +492,15 @@ export default {
       maxWaitingHelp: '0 = kapalı. Havuzlarda bekleyen istemci toplamı bunu aşarsa çalışmıyor sayılır.',
       maxWait: 'En uzun bekleme sınırı (sn)',
       maxWaitHelp: '0 = kapalı. Bir istemcinin sunucu bağlantısı için beklediği en uzun süre bunu aşarsa çalışmıyor sayılır.',
+    },
+    clickhouse: {
+      url: 'HTTP adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, yol içermemeli.',
+      urlHelp: 'ClickHouse HTTP arayüzünün adresi, genelde 8123 ya da TLS ile 8443 (ör. http://ch.example.com:8123). Yerel istemci portu 9000 değildir.',
+      replica: 'Replikaları denetle',
+      replicaHelp: 'system.replicas okunur; salt okunur ya da Keeper oturumu düşmüş replika varsa çalışmıyor sayılır. Replikalı tablo yoksa da çalışmıyor sayılır.',
+      maxDelay: 'Replika gecikme sınırı (sn)',
+      maxDelayHelp: 'En geri replikanın absolute_delay değeri bunu aşarsa çalışmıyor sayılır. 0: denetlenmez.',
     },
     nats: {
       url: 'İzleme adresi',
