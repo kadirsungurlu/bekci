@@ -30,7 +30,7 @@ func TestParseSmartScan(t *testing.T) {
 func TestParseSmartReport(t *testing.T) {
 	cases := []struct {
 		name, json, state, detail string
-		ok                         bool
+		ok                        bool
 	}{
 		{"ata-ok", `{"model_name":"WDC WD40","smart_status":{"passed":true},"temperature":{"current":34},
 			"ata_smart_attributes":{"table":[{"id":5,"raw":{"value":0}},{"id":197,"raw":{"value":0}},{"id":198,"raw":{"value":0}}]}}`, SmartOK, "", true},

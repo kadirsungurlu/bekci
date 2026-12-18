@@ -363,6 +363,8 @@
   const tabFromHash = new URLSearchParams(location.hash.split('?')[1] ?? '').get('tab') as PageTab | null;
   let pageTab = $state<PageTab>(tabFromHash && TABS.includes(tabFromHash) ? tabFromHash : 'overview');
   const fullText = (d: number) => (d < 1 ? t('servers.detail.disks.fullSoon') : t('servers.detail.disks.fullIn', { d: fmtDays(d) }));
+  const smartList = $derived(st?.smart ?? []);
+  const smartBad = $derived(smartList.filter((d) => d.state !== 'ok'));
   const raidList = $derived(st?.raid ?? []);
   const raidBad = $derived(raidList.filter((a) => a.state === 'degraded' || a.state === 'recovering' || a.state === 'failed'));
   const hasInodes = $derived(disks.some((d) => !!d.inodes));
@@ -405,6 +407,9 @@
           {/if}
           {#if st?.clock_unsync}
             <span class="pill down maint-pill rb-pill" title={t('servers.detail.clockUnsyncTitle', { ms: Math.round(st.clock_err_ms ?? 0) })}><Icon name="alert-circle" size={12} /> {t('servers.detail.clockUnsync')}</span>
+          {/if}
+          {#if smartBad.length}
+            <button class="pill down maint-pill rb-pill" title={t('servers.detail.smartBadTitle', { list: smartBad.map((d) => d.name).join(', ') })} onclick={() => document.getElementById('smart-card')?.scrollIntoView({ behavior: 'smooth' })}><Icon name="alert-circle" size={12} /> {t('servers.detail.smartBad', { n: smartBad.length })}</button>
           {/if}
           {#if raidBad.length}
             <button class="pill down maint-pill rb-pill" title={t('servers.detail.raidBadTitle', { list: raidBad.map((a) => a.name).join(', ') })} onclick={() => document.getElementById('raid-card')?.scrollIntoView({ behavior: 'smooth' })}><Icon name="alert-circle" size={12} /> {t('servers.detail.raidBad', { n: raidBad.length })}</button>
@@ -739,6 +744,34 @@
     </section>
   {/if}
 
+  {#if smartList.length}
+    <section class="card block" id="smart-card">
+      <h2 class="card-title">{t('servers.detail.smart.title')}</h2>
+      <table class="table responsive">
+        <thead>
+          <tr>
+            <th>{t('servers.detail.smart.name')}</th>
+            <th>{t('servers.detail.smart.model')}</th>
+            <th>{t('servers.detail.smart.state')}</th>
+            <th class="num">{t('servers.detail.smart.temp')}</th>
+            <th>{t('servers.detail.smart.detail')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each smartList as d (d.name)}
+            <tr>
+              <td data-label={t('servers.detail.smart.name')} class="mono strong">{d.name}</td>
+              <td data-label={t('servers.detail.smart.model')} class="muted small">{d.model || ''}</td>
+              <td data-label={t('servers.detail.smart.state')} class="nowrap" class:c-down={d.state === 'failed'} class:c-pending={d.state === 'warning'}>{t(`servers.detail.smart.states.${d.state}`)}</td>
+              <td data-label={t('servers.detail.smart.temp')} class="num nowrap">{d.temp_c != null ? `${Math.round(d.temp_c)} °C` : ''}</td>
+              <td data-label={t('servers.detail.smart.detail')} class="mono small">{d.detail || ''}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </section>
+  {/if}
+
   {#if raidList.length}
     <section class="card block" id="raid-card">
       <h2 class="card-title">{t('servers.detail.raid.title')}</h2>
@@ -812,7 +845,7 @@
       {#if detail}
         <AlertRulesEditor
           serverId={id}
-          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'raid' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'tcp_estab' || r.metric === 'tcp_timewait' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io' || r.metric === 'disk_busy' || r.metric === 'disk_await')))}
+          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'tcp_estab' || r.metric === 'tcp_timewait' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io' || r.metric === 'disk_busy' || r.metric === 'disk_await')))}
           windows={isWindows}
           canEdit={session.canEdit}
           mounts={(detail.latest?.disks ?? []).map((d) => d.mount)}

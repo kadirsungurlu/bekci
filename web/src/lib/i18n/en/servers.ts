@@ -138,6 +138,7 @@ export default {
     iowait: { label: 'CPU I/O wait', desc: 'Share of time the CPU waits for disk/network I/O to complete (Linux only)' },
     steal: { label: 'CPU steal', desc: 'Share of time the hypervisor gave to other guests; high values mean the host is oversubscribed (Linux only)' },
     zombies: { label: 'Zombie processes', desc: 'Number of processes in state Z (not reaped by their parent) (Linux only)' },
+    smart: { label: 'Disks with SMART problems', desc: 'Number of disks with a failed health check, pending/uncorrectable sectors, NVMe media errors or wear above 90%; needs smartctl (smartmontools 7+) and root (Linux only)' },
     raid: { label: 'Degraded RAID/ZFS arrays', desc: 'Number of degraded, rebuilding or inactive md arrays and ZFS pools; can be filtered by name (Linux only)' },
     net_link: { label: 'Network links down', desc: 'Number of physical interfaces whose cable was unplugged or switch port went down (administratively disabled interfaces are not counted); can be filtered by name. If an unused interface is left enabled, filter by name (Linux only)' },
     failed_units: { label: 'Failed units / services', desc: 'Linux: systemd units in failed state; Windows: automatic services that are stopped (trigger-start services excluded). Can be filtered by name or pattern' },
@@ -189,6 +190,9 @@ export default {
       oomUnknown: 'Out of memory, a process was killed',
       service_failed: 'Service {subject} failed',
       service_recovered: 'Service {subject} recovered',
+      smart_bad: 'SMART problem on disk {subject}',
+      smart_ok: 'SMART problem on disk {subject} cleared',
+      smart_realloc: 'Reallocated sectors increased on disk {subject}',
       raid_degraded: 'RAID array {subject} degraded',
       raid_recovered: 'RAID array {subject} recovered',
       net_link_down: '{subject} link down',
@@ -596,6 +600,9 @@ export default {
   detail: {
     clockUnsync: 'Clock not synced',
     clockUnsyncTitle: 'The server clock is not synchronized with NTP (estimated error up to {ms} ms). Check that chrony or systemd-timesyncd is running.',
+    smartBad: '{n} disks with SMART problems',
+    smartBadTitle: 'Disks with SMART problems: {list}',
+    smart: { title: 'Disk health (SMART)', name: 'Disk', model: 'Model', state: 'State', temp: 'Temperature', detail: 'Details', states: { ok: 'Healthy', warning: 'Warning', failed: 'Failed' } },
     raidBad: '{n} RAID arrays degraded',
     raidBadTitle: 'Degraded arrays: {list}',
     raid: {

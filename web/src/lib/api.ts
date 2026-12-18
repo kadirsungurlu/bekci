@@ -1870,6 +1870,8 @@ export interface ServerStats {
   /** Başarısız systemd birimleri (Linux; yok: bilinmiyor). */
   failed_units?: string[];
   /** RAID md dizileri ve ZFS havuzları (Linux; yok: bilinmiyor). */
+  /** SMART disk sağlığı (Linux, smartctl 7+; yok: bilinmiyor). */
+  smart?: { name: string; model?: string; state: 'ok' | 'warning' | 'failed'; temp_c?: number; reallocated?: number; pending?: number; uncorrectable?: number; media_errors?: number; used_pct?: number; detail?: string }[];
   raid?: { name: string; kind: string; state: 'ok' | 'degraded' | 'recovering' | 'resync' | 'failed'; detail?: string }[];
   /** Fiziksel arayüzlerin bağlantı durumu ve hızı (Mbit/sn; Linux; yok: bilinmiyor). */
   net_links?: { name: string; up: boolean; speed?: number }[];
@@ -1928,6 +1930,7 @@ export type ServerMetric =
   | "zombies"
   | "failed_units"
   | "raid"
+  | "smart"
   | "net_link"
   | "sec_updates_age"
   | "reboot_required"

@@ -137,6 +137,7 @@ export default {
     iowait: { label: 'CPU G/Ç beklemesi', desc: 'İşlemcinin disk/ağ G/Ç tamamlanmasını beklediği süre payı (yalnız Linux)' },
     steal: { label: 'CPU steal', desc: 'Sanal makinede hipervizörün başka konuklara verdiği süre payı; yüksekse sunucu kaynak sıkışıyor (yalnız Linux)' },
     zombies: { label: 'Zombi süreç', desc: 'Durumu Z olan (ana süreci tarafından toplanmamış) süreç sayısı (yalnız Linux)' },
+    smart: { label: 'SMART sorunlu disk', desc: 'Sağlık testi başarısız ya da bekleyen/düzeltilemeyen sektör, NVMe ortam hatası, aşınma %90 üstü olan disk sayısı; smartctl (smartmontools 7+) ve root gerekir (yalnız Linux)' },
     raid: { label: 'Bozuk RAID/ZFS dizisi', desc: 'Bozulmuş, yeniden kurulan ya da devre dışı md dizisi ve ZFS havuzu sayısı; ada göre süzülebilir (yalnız Linux)' },
     net_link: { label: 'Bağlantısı düşen arayüz', desc: 'Kablosu çıkan ya da anahtar portu kapanan fiziksel arayüz sayısı (yönetimsel kapatılan arayüz sayılmaz); ada göre süzülebilir. Kullanılmayan ama açık bırakılmış arayüz varsa adla süzün (yalnız Linux)' },
     failed_units: { label: 'Başarısız birim / hizmet', desc: 'Linux: durumu failed olan systemd birimi; Windows: otomatik başlaması gerekip durmuş hizmet (tetiklemeli hizmetler hariç). Ad ya da kalıpla süzülebilir' },
@@ -188,6 +189,9 @@ export default {
       oomUnknown: 'Bellek yetmedi, bir süreç kapatıldı',
       service_failed: '{subject} servisi çöktü',
       service_recovered: '{subject} servisi düzeldi',
+      smart_bad: '{subject} diskinde SMART sorunu',
+      smart_ok: '{subject} diskinin SMART sorunu geçti',
+      smart_realloc: '{subject} diskinde yeniden atanmış sektör arttı',
       raid_degraded: '{subject} RAID dizisi bozuldu',
       raid_recovered: '{subject} RAID dizisi düzeldi',
       net_link_down: '{subject} arayüzünün bağlantısı düştü',
@@ -595,6 +599,9 @@ export default {
   detail: {
     clockUnsync: 'Saat eşitlenmemiş',
     clockUnsyncTitle: 'Sunucu saati NTP ile eşitlenmemiş (tahmini hata en çok {ms} ms). chrony ya da systemd-timesyncd çalışıyor mu bakın.',
+    smartBad: '{n} diskte SMART sorunu',
+    smartBadTitle: 'SMART sorunlu diskler: {list}',
+    smart: { title: 'Disk sağlığı (SMART)', name: 'Disk', model: 'Model', state: 'Durum', temp: 'Sıcaklık', detail: 'Ayrıntı', states: { ok: 'Sağlıklı', warning: 'Uyarı', failed: 'Başarısız' } },
     raidBad: '{n} RAID dizisi bozuk',
     raidBadTitle: 'Bozuk diziler: {list}',
     raid: {
