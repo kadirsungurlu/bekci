@@ -81,3 +81,75 @@ func TestPostgresLive(t *testing.T) {
 		t.Errorf("canlı PostgreSQL kontrolü başarısız: %+v", r)
 	}
 }
+
+func TestPostgresReplicationNormalize(t *testing.T) {
+	c, _ := Get("postgres")
+	for _, b := range []string{
+		`{"host":"x","replica_max_lag_sec":-1}`,
+		`{"host":"x","replica_max_lag_sec":90000}`,
+		`{"host":"x","primary_min_replicas":101}`,
+		`{"host":"x","replica_max_lag_sec":30,"primary_min_replicas":1}`,
+	} {
+		if _, err := c.Normalize(json.RawMessage(b)); err == nil {
+			t.Errorf("%s: hata bekleniyordu", b)
+		}
+	}
+	if _, err := c.Normalize(json.RawMessage(`{"host":"x","replica_max_lag_sec":30}`)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPostgresReplicationVerdict(t *testing.T) {
+	f := func(v float64) *float64 { return &v }
+	rep := PostgresConfig{ReplicaMaxLagSec: 30}
+	pri := PostgresConfig{PrimaryMinReplicas: 2}
+	cases := []struct {
+		c         PostgresConfig
+		inRec     bool
+		lag       *float64
+		str, hid  int
+		ok        bool
+		msgSubstr string
+	}{
+		{rep, true, f(0), 0, 0, true, "replika gecikmesi 0 sn"},
+		{rep, true, f(29.6), 0, 0, true, "30 sn"},
+		{rep, true, f(31), 0, 0, false, "Replika gecikmesi 31 sn (sınır 30 sn)"},
+		{rep, true, nil, 0, 0, false, "ölçülemedi"},
+		{rep, false, nil, 2, 0, false, "Sunucu birincil"},
+		{pri, false, nil, 2, 0, true, "akıştaki replika 2"},
+		{pri, false, nil, 1, 0, false, "Akıştaki replika 1 (en az 2)"},
+		{pri, false, nil, 0, 2, false, "pg_monitor"},
+		{pri, true, f(0), 0, 0, false, "Sunucu replika"},
+	}
+	for i, k := range cases {
+		msg, ok := pgReplicationVerdict(k.c, k.inRec, k.lag, k.str, k.hid)
+		if ok != k.ok || !strings.Contains(msg, k.msgSubstr) {
+			t.Errorf("%d: %v %q", i, ok, msg)
+		}
+	}
+}
+
+// Canlı: UPTIME_IT_POSTGRES ("user:pass@host:port", birincil sunucu) ile rol denetimi.
+func TestPostgresReplicationLive(t *testing.T) {
+	dsn := os.Getenv("UPTIME_IT_POSTGRES")
+	if dsn == "" {
+		t.Skip("UPTIME_IT_POSTGRES yok")
+	}
+	user, pass, host, port := splitUserPassHostPort(t, dsn)
+	c, _ := Get("postgres")
+	run := func(extra string) Result {
+		norm, err := c.Normalize(json.RawMessage(`{"host":"` + host + `","port":` + port + `,"username":"` + user + `","password":"` + pass + `","sslmode":"disable",` + extra + `}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		return c.Check(ctx, norm)
+	}
+	if r := run(`"replica_max_lag_sec":30`); r.Up || !strings.Contains(r.Message, "Sunucu birincil") {
+		t.Errorf("birincilde replika kipi: %+v", r)
+	}
+	if r := run(`"primary_min_replicas":1`); r.Up || !strings.Contains(r.Message, "Akıştaki replika 0") {
+		t.Errorf("replikasız birincil: %+v", r)
+	}
+}

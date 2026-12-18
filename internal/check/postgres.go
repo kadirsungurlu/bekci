@@ -2,7 +2,9 @@ package check
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"fmt"
 	"github.com/kadirsungurlu/bekci/internal/netguard"
 	"net"
 	"net/url"
@@ -25,6 +27,12 @@ type PostgresConfig struct {
 	Query    string `json:"query"`    // boşsa "SELECT 1"
 	Expected string `json:"expected"` // boş değilse ilk satırın ilk sütunu bunu eşleşmeli
 	SSLMode  string `json:"sslmode"`  // prefer | disable | require | verify-full
+	// ReplicaMaxLagSec > 0: sunucu replika olmalı ve yeniden oynatma gecikmesi
+	// bu kadar saniyeyi aşmamalı (ÜRÜN-136). Sunucu birincilse DOWN.
+	ReplicaMaxLagSec int `json:"replica_max_lag_sec,omitempty"`
+	// PrimaryMinReplicas > 0: sunucu birincil olmalı ve en az bu kadar
+	// replika akış (streaming) durumunda bağlı olmalı. Sunucu replikaysa DOWN.
+	PrimaryMinReplicas int `json:"primary_min_replicas,omitempty"`
 }
 
 // prefer: mümkünse TLS kullanılır, sunucu desteklemiyorsa düz bağlantıya
@@ -64,6 +72,15 @@ func (postgresChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if !pgSSLModes[c.SSLMode] {
 		return nil, invalid("Geçersiz sslmode: %s (prefer, disable, require, verify-full)", c.SSLMode)
 	}
+	if c.ReplicaMaxLagSec < 0 || c.ReplicaMaxLagSec > 86400 {
+		return nil, invalid("Replika gecikme sınırı 0-86400 sn arasında olmalı")
+	}
+	if c.PrimaryMinReplicas < 0 || c.PrimaryMinReplicas > 100 {
+		return nil, invalid("En az replika sayısı 0-100 arasında olmalı")
+	}
+	if c.ReplicaMaxLagSec > 0 && c.PrimaryMinReplicas > 0 {
+		return nil, invalid("Replika gecikmesi ve birincil replika sayısı birlikte seçilemez")
+	}
 	return encode(c), nil
 }
 
@@ -98,7 +115,71 @@ func (postgresChecker) Check(ctx context.Context, raw json.RawMessage) (res Resu
 		dg.failConn(ctx, err)
 		return down(describeErr(ctx, err))
 	}
-	return runSQLQuery(ctx, dg, db, start, c.Query, c.Expected)
+	res = runSQLQuery(ctx, dg, db, start, c.Query, c.Expected)
+	if !res.Up || (c.ReplicaMaxLagSec <= 0 && c.PrimaryMinReplicas <= 0) {
+		return res
+	}
+	msg, ok := pgReplication(ctx, db, c)
+	if !ok {
+		dg.failClass(PhaseResponse, ClassMismatch)
+		return down(msg)
+	}
+	res.Message += "; " + msg
+	return res
+}
+
+// pgReplicationSQL rolü, replika gecikmesini (sn; alınan ve oynatılan WAL
+// aynıysa 0, hiç oynatma yoksa NULL) ve birincildeki replika sayılarını tek
+// sorguda okur. state sütunu pg_monitor yetkisi olmayan kullanıcıya NULL döner.
+const pgReplicationSQL = `SELECT pg_is_in_recovery(),
+  CASE WHEN NOT pg_is_in_recovery() THEN NULL
+       WHEN pg_last_wal_receive_lsn() IS NOT NULL AND pg_last_wal_receive_lsn() = pg_last_wal_replay_lsn() THEN 0
+       ELSE EXTRACT(EPOCH FROM now() - pg_last_xact_replay_timestamp())::float8 END,
+  (SELECT count(*) FROM pg_stat_replication WHERE state = 'streaming'),
+  (SELECT count(*) FROM pg_stat_replication WHERE state IS NULL)`
+
+// pgReplicationVerdict saf karar: sorgu sonucundan ileti ve durum üretir.
+func pgReplicationVerdict(c PostgresConfig, inRecovery bool, lag *float64, streaming, hidden int) (string, bool) {
+	if c.ReplicaMaxLagSec > 0 {
+		if !inRecovery {
+			return "Sunucu birincil (replika bekleniyordu)", false
+		}
+		if lag == nil {
+			return "Replika gecikmesi ölçülemedi (henüz işlem oynatılmadı)", false
+		}
+		sec := int(*lag + 0.5)
+		if sec < 0 {
+			sec = 0
+		}
+		if sec > c.ReplicaMaxLagSec {
+			return fmt.Sprintf("Replika gecikmesi %d sn (sınır %d sn)", sec, c.ReplicaMaxLagSec), false
+		}
+		return fmt.Sprintf("replika gecikmesi %d sn", sec), true
+	}
+	if inRecovery {
+		return "Sunucu replika (birincil bekleniyordu)", false
+	}
+	if streaming < c.PrimaryMinReplicas {
+		if hidden > 0 {
+			return fmt.Sprintf("Akıştaki replika %d (en az %d); %d bağlantının durumu görünmüyor, kullanıcıya pg_monitor yetkisi verin", streaming, c.PrimaryMinReplicas, hidden), false
+		}
+		return fmt.Sprintf("Akıştaki replika %d (en az %d)", streaming, c.PrimaryMinReplicas), false
+	}
+	return fmt.Sprintf("akıştaki replika %d", streaming), true
+}
+
+func pgReplication(ctx context.Context, db *sql.DB, c PostgresConfig) (string, bool) {
+	var inRec bool
+	var lag sql.NullFloat64
+	var streaming, hidden int
+	if err := db.QueryRowContext(ctx, pgReplicationSQL).Scan(&inRec, &lag, &streaming, &hidden); err != nil {
+		return "Replikasyon durumu okunamadı: " + describeErr(ctx, err), false
+	}
+	var lp *float64
+	if lag.Valid {
+		lp = &lag.Float64
+	}
+	return pgReplicationVerdict(c, inRec, lp, streaming, hidden)
 }
 
 // postgresDSN şifreyi güvenli biçimde kodlayan bir bağlantı URL'si üretir.
