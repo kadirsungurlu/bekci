@@ -227,6 +227,7 @@ var messages = map[string]Msg{
 	"metric.net_err":                    {"Ağ arayüzü hatası", "Network interface errors"},
 	"metric.net_drop":                   {"Düşürülen paket", "Dropped packets"},
 	"metric.clock":                      {"Saat eşitlenmemiş", "Clock not synchronized"},
+	"metric.lvm_thin":                   {"LVM thin pool doluluğu", "LVM thin pool usage"},
 	"metric.ups":                        {"Akü modundaki UPS", "UPS on battery"},
 	"metric.smart":                      {"SMART sorunlu disk", "Disks with SMART problems"},
 	"metric.raid":                       {"Bozuk RAID/ZFS dizisi", "Degraded RAID/ZFS arrays"},
