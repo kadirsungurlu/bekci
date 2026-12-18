@@ -369,6 +369,12 @@
   const smartBad = $derived(smartList.filter((d) => d.state !== 'ok'));
   const raidList = $derived(st?.raid ?? []);
   const thinList = $derived(st?.lvm_thin ?? []);
+  const ipmiRank = { nr: 0, cr: 1, nc: 2, ok: 3 } as const;
+  const ipmiList = $derived([...(st?.ipmi ?? [])].sort((a, b) => ipmiRank[a.status] - ipmiRank[b.status] || a.name.localeCompare(b.name)));
+  const ipmiBad = $derived(ipmiList.filter((s) => s.status !== 'ok'));
+  const ipmiCr = $derived(ipmiBad.filter((s) => s.status === 'cr' || s.status === 'nr').length);
+  const ipmiVal = (s: { value?: number; unit?: string }) =>
+    s.value == null ? '' : `${fmtNum(Math.round(s.value * 100) / 100)}${s.unit ? ' ' + s.unit.replace(/^degrees C$/i, '°C') : ''}`;
   const raidBad = $derived(raidList.filter((a) => a.state === 'degraded' || a.state === 'recovering' || a.state === 'failed'));
   const hasInodes = $derived(disks.some((d) => !!d.inodes));
   const forecastOf = (mount: string) => view?.disk_forecast?.find((f) => f.mount === mount) ?? null;
@@ -834,6 +840,42 @@
     </section>
   {/if}
 
+  {#snippet ipmiTable(list: typeof ipmiList)}
+    <table class="table responsive">
+      <thead>
+        <tr>
+          <th>{t('servers.detail.ipmi.name')}</th>
+          <th>{t('servers.detail.ipmi.value')}</th>
+          <th>{t('servers.detail.ipmi.status')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each list as s (s.name)}
+          <tr>
+            <td data-label={t('servers.detail.ipmi.name')} class="mono strong">{s.name}</td>
+            <td data-label={t('servers.detail.ipmi.value')} class="nowrap">{ipmiVal(s)}</td>
+            <td data-label={t('servers.detail.ipmi.status')} class="nowrap" class:c-down={s.status === 'cr' || s.status === 'nr'} class:c-pending={s.status === 'nc'}>{t(`servers.detail.ipmi.st.${s.status}`)}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  {/snippet}
+  {#if ipmiList.length}
+    <section class="card block" id="ipmi-card">
+      <h2 class="card-title">{t('servers.detail.ipmi.title')}</h2>
+      {#if ipmiBad.length}
+        <p class="muted">{t('servers.detail.ipmi.summary', { n: ipmiList.length, cr: ipmiCr, nc: ipmiBad.length - ipmiCr })}</p>
+        {@render ipmiTable(ipmiBad)}
+      {:else}
+        <p class="muted">{t('servers.detail.ipmi.allOk', { n: ipmiList.length })}</p>
+      {/if}
+      <details class="acc ipmi-all">
+        <summary>{t('servers.detail.ipmi.all')}</summary>
+        {@render ipmiTable(ipmiList)}
+      </details>
+    </section>
+  {/if}
+
   {#if thinList.length}
     <section class="card block" id="thin-card">
       <h2 class="card-title">{t('servers.detail.thin.title')}</h2>
@@ -907,7 +949,7 @@
       {#if detail}
         <AlertRulesEditor
           serverId={id}
-          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'lvm_thin' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'tcp_estab' || r.metric === 'tcp_timewait' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io' || r.metric === 'disk_busy' || r.metric === 'disk_await')))}
+          rules={(detail.alerts ?? []).filter((r) => !(isWindows && (r.metric === 'iowait' || r.metric === 'steal' || r.metric === 'inode' || r.metric === 'zombies' || r.metric === 'raid' || r.metric === 'smart' || r.metric === 'lvm_thin' || r.metric === 'ipmi' || r.metric === 'conntrack' || r.metric === 'tcp_retrans' || r.metric === 'tcp_estab' || r.metric === 'tcp_timewait' || r.metric === 'psi_mem' || r.metric === 'psi_io' || r.metric === 'fd' || r.metric === 'swap_io' || r.metric === 'disk_busy' || r.metric === 'disk_await')))}
           windows={isWindows}
           canEdit={session.canEdit}
           mounts={(detail.latest?.disks ?? []).map((d) => d.mount)}
