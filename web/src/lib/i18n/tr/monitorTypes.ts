@@ -52,6 +52,11 @@ export default {
       desc: 'SSH üzerinden SFTP girişine ve isteğe bağlı bir dosyanın varlığına bakar',
       about: 'Sunucuya SSH ile bağlanır, parola ya da özel anahtarla giriş yapıp SFTP alt sistemini açar. Yol verilirse dosya ya da klasörün var olduğuna bakar (yedek dosyası gibi). Giriş reddedilir, sunucu anahtarı değişir ya da yol yoksa çalışmıyor sayılır.',
     },
+    ssh: {
+      label: 'SSH sunucu anahtarı',
+      desc: 'Giriş yapmadan SSH sunucu anahtarının değişip değişmediğine bakar',
+      about: 'Sunucuyla SSH el sıkışmasını yapar, sunucu anahtarını alır ve giriş denemeden bağlantıyı kapatır (sunucu günlüğüne başarısız giriş düşmez). Anahtar parmak izi sabitlenmişse ve sunucu başka bir anahtar sunarsa ya da sürüm satırı beklenen ifadeyi içermiyorsa çalışmıyor sayılır. Kullanıcı adı ve parola gerekmez.',
+    },
     ftp: {
       label: 'FTP / FTPS',
       desc: 'FTP sunucusuna girişe ve isteğe bağlı bir yolun varlığına bakar',
@@ -313,6 +318,12 @@ export default {
       passphrase: 'Anahtar parolası',
       hostKey: 'Sunucu anahtarı (SHA256)',
       hostKeyHelp: 'Doluysa sunucu anahtarı bu parmak izine eşit olmalı. Boşken parmak izi kontrol iletisinde gösterilir; oradan kopyalayabilirsiniz.',
+    },
+    ssh: {
+      hostKey: 'Beklenen sunucu anahtarı (SHA256)',
+      hostKeyHelp: 'Bir ya da birkaç parmak izi (virgülle). Sunucu başka bir anahtar sunarsa çalışmıyor sayılır. Boşken parmak izi kontrol iletisinde gösterilir; oradan kopyalayıp sabitleyin.',
+      banner: 'Sürüm satırında aranan',
+      bannerHelp: 'Sunucunun sürüm satırı (ör. SSH-2.0-OpenSSH_9.6) bu ifadeyi içermeli; büyük-küçük harf duyarlı. Boş = denetlenmez.',
     },
     ftp: {
       portHelp: 'Örtük TLS için genelde 990.',

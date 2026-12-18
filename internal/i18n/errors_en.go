@@ -185,6 +185,8 @@ var errorsEN = map[string]string{
 	"Geçersiz ayar: %s":                                                                                    "Invalid settings: %s",
 	"Parola ya da özel anahtar gerekli":                                                                    "Password or private key is required",
 	"Özel anahtar çok uzun":                                                                                "Private key is too long",
+	"En çok %d sunucu anahtarı girilebilir":                                                                "At most %d host keys can be entered",
+	"Sürüm satırı ifadesi çok uzun":                                                                        "Version line text is too long",
 	"Sunucu anahtarı parmak izi SHA256: ile başlamalı":                                                     "Host key fingerprint must start with SHA256:",
 	"Kullanıcı adı gerekli":                                                                                "Username is required",
 	"Yol çok uzun":                                                                                         "Path is too long",

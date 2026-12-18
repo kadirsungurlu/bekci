@@ -53,6 +53,11 @@ export default {
       desc: 'Checks SFTP login over SSH and, optionally, that a file exists',
       about: 'Connects over SSH, logs in with a password or private key and opens the SFTP subsystem. If a path is given, checks that the file or directory exists (such as a backup file). Down when login is rejected, the host key changes or the path is missing.',
     },
+    ssh: {
+      label: 'SSH host key',
+      desc: 'Checks whether the SSH host key changed, without logging in',
+      about: 'Performs the SSH handshake, reads the host key and closes the connection before any login attempt (no failed login in the server log). The monitor is down when a pinned fingerprint does not match the key the server presents, or when the version line does not contain the expected text. No username or password is needed.',
+    },
     ftp: {
       label: 'FTP / FTPS',
       desc: 'Checks FTP login and, optionally, that a path exists',
@@ -310,6 +315,12 @@ export default {
       passphrase: 'Key passphrase',
       hostKey: 'Host key (SHA256)',
       hostKeyHelp: 'If set, the server host key must match this fingerprint. When empty, the fingerprint is shown in the check message so you can copy it.',
+    },
+    ssh: {
+      hostKey: 'Expected host key (SHA256)',
+      hostKeyHelp: 'One or more fingerprints (comma-separated). The monitor is down if the server presents a different key. When empty, the fingerprint is shown in the check message; copy it from there to pin it.',
+      banner: 'Text in version line',
+      bannerHelp: 'The server version line (e.g. SSH-2.0-OpenSSH_9.6) must contain this text; case-sensitive. Empty = not checked.',
     },
     ftp: {
       portHelp: 'Usually 990 for implicit TLS.',

@@ -386,6 +386,9 @@ var checkEN = map[string]string{
 	// SFTP / FTP
 	// ---------------------------------------------------------------------
 	"Özel anahtar okunamadı: %s":                             "Could not read the private key: %s",
+	"Sürüm satırı beklenen ifadeyi içermiyor: %s":            "Version line does not contain the expected text: %s",
+	"Sunucu anahtarı eşleşti (%s), %s":                       "Host key matches (%s), %s",
+	"Sunucu anahtarı %s (%s), %s":                            "Host key %s (%s), %s",
 	"Sunucu anahtarı değişmiş: %s (beklenen %s)":             "Server host key changed: %s (expected %s)",
 	"Giriş reddedildi (kullanıcı adı, parola ya da anahtar)": "Login rejected (username, password or key)",
 	"SSH bağlantısı kurulamadı: %s":                          "Could not establish the SSH connection: %s",

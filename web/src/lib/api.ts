@@ -30,6 +30,7 @@ export type MonitorType =
   | "gameserver"
   | "mailrt"
   | "sftp"
+  | "ssh"
   | "ftp"
   | "imap"
   | "pop3"

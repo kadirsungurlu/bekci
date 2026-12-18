@@ -1314,6 +1314,53 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "ssh",
+    get label() {
+      return t("monitorTypes.types.ssh.label");
+    },
+    badge: "SSH",
+    get desc() {
+      return t("monitorTypes.types.ssh.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.ssh.about");
+    },
+    icon: "terminal",
+    category: "network",
+    keywords: "ssh host key anahtar parmak izi fingerprint openssh banner",
+    fields: [
+      host(() => t("monitorTypes.ph.fileHost")),
+      port(22),
+      {
+        key: "host_key",
+        get label() {
+          return t("monitorTypes.f.ssh.hostKey");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "SHA256:...",
+        get help() {
+          return t("monitorTypes.f.ssh.hostKeyHelp");
+        },
+      },
+      {
+        key: "banner",
+        get label() {
+          return t("monitorTypes.f.ssh.banner");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: "OpenSSH_9",
+        get help() {
+          return t("monitorTypes.f.ssh.bannerHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "ftp",
     get label() {
       return t("monitorTypes.types.ftp.label");
