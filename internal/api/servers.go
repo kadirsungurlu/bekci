@@ -345,7 +345,7 @@ func validateAlerts(in []alertInput) ([]store.ServerAlert, error) {
 			}
 		case a.Metric == servers.MetricNetLink:
 			if a.Mount != "" && !servers.LinkFilterValid(a.Mount) {
-				return nil, errors.New("Arayüz adı harf, rakam, nokta, alt çizgi ve tireden oluşmalı, ör. eth0 veya bond0")
+				return nil, errors.New("Arayüz adı en çok 64 karakter; harf, rakam, boşluk, nokta, alt çizgi, tire ve parantezden oluşmalı, ör. eth0 veya Ethernet 2")
 			}
 		case a.Metric != servers.MetricDisk:
 			a.Mount = "" // bölüm yalnızca disk (ve konteyner adı) kuralında anlamlı

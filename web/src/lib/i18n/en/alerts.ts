@@ -65,7 +65,7 @@ export default {
     dupContainer: 'There is already a container rule for {name}',
     containerName: 'Container name may contain letters, digits, underscores, dots and dashes only',
     raidName: 'Must be an array or pool name, e.g. md0 or rpool',
-    linkName: 'Must be an interface name, e.g. eth0 or bond0',
+    linkName: 'Must be an interface name, e.g. eth0, bond0 or Ethernet 2',
     unitName: 'Must be a unit or service name or a pattern with * ?, e.g. nginx.service, backup-* or MSSQL$SQLEXPRESS',
     warn: 'Warning threshold must be below the critical threshold and above the minimum',
     dup: 'There is already a rule for this metric',

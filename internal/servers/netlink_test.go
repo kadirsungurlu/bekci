@@ -63,7 +63,7 @@ func TestNetLinkRule(t *testing.T) {
 	if _, ok := (point{}).value(MetricNetLink, ""); ok {
 		t.Fatal("eski ajanda değer olmamalı")
 	}
-	if LinkFilterValid("eth0;rm") || !LinkFilterValid("enp3s0f1.100") {
+	if LinkFilterValid("eth0;rm") || LinkFilterValid(" eth0") || !LinkFilterValid("enp3s0f1.100") || !LinkFilterValid("Ethernet 2") || !LinkFilterValid("Yerel Ağ Bağlantısı") {
 		t.Fatal("LinkFilterValid")
 	}
 }

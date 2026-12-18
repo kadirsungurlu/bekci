@@ -2,6 +2,9 @@ package servers
 
 import (
 	"fmt"
+	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/kadirsungurlu/bekci/internal/metrics"
 	"github.com/kadirsungurlu/bekci/internal/store"
@@ -14,14 +17,16 @@ const (
 	EventNetLinkSpeed = "net_link_speed"
 )
 
-// LinkFilterValid kural süzgecinde arayüz adı (eth0, eno1, bond0, enp3s0f1).
+// LinkFilterValid kural süzgecinde arayüz adı: Linux (eth0, eno1, bond0,
+// enp3s0f1) ya da Windows bağlantı adı (Ethernet 2, Yerel Ağ Bağlantısı,
+// vEthernet (LAN)); harf, rakam, boşluk ve . _ - ( ) #, en çok 64 karakter.
 func LinkFilterValid(f string) bool {
-	if f == "" || len(f) > 15 {
+	if f == "" || utf8.RuneCountInString(f) > 64 || strings.TrimSpace(f) != f {
 		return false
 	}
 	for _, r := range f {
 		switch {
-		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '.', r == '_', r == '-':
+		case unicode.IsLetter(r), unicode.IsDigit(r), strings.ContainsRune(" ._-()#", r):
 		default:
 			return false
 		}
