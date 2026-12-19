@@ -7420,6 +7420,64 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "mattermost",
+    label: "Mattermost",
+    badge: "MM",
+    get desc() {
+      return t("monitorTypes.types.mattermost.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.mattermost.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "mattermost chat sohbet mesajlaşma messaging slack team ekip 8065",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.mattermost.url");
+        },
+        kind: "text",
+        placeholder: "https://chat.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.mattermost.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.mattermost.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.mattermost.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.mattermost.tokenHelp");
+        },
+      },
+      {
+        key: "ignore_filestore",
+        get label() {
+          return t("monitorTypes.f.mattermost.ignoreFilestore");
+        },
+        kind: "bool",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.mattermost.ignoreFilestoreHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "arangodb",
     label: "ArangoDB",
     badge: "ADB",

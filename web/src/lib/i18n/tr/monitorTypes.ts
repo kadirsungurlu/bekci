@@ -135,6 +135,10 @@ export default {
       desc: 'Alertmanager ve Grafana uyarılarını webhook ile alıp olay açar',
       about: 'Bekci bir şeyi denetlemez: Alertmanager ya da Grafana uyarıyı bu monitörün adresine gönderir. Her uyarı ayrı bir olay açar, resolved gelince kapanır. Seçilen şiddetlerden açık uyarı varsa monitör çalışmıyor görünür. Kaydettikten sonra ayrıntı sayfasında bağlantı bilgileri ve belirteç yer alır.',
     },
+    mattermost: {
+      desc: "Mattermost sunucusunun, veritabanı ve dosya deposu bağlantısının sağlığına bakar",
+      about: "/api/v4/system/ping?get_server_status=true okunur; durum, veritabanı ya da dosya deposu OK değilse çalışmıyor sayılır. Sunucu ayrıntı vermezse yalnız genel durum değerlendirilir.",
+    },
     arangodb: {
       desc: "ArangoDB sunucusunun hizmet verip vermediğine ve küme düğümlerinin sağlığına bakar",
       about: "/_admin/server/availability okunur; 503 ya da salt okunur kip çalışmıyor sayılır. Küme kipinde koordinatörden /_admin/cluster/health okunur, GOOD olmayan düğüm sayısı sınırı aşarsa çalışmıyor sayılır.",
@@ -723,6 +727,15 @@ export default {
       mapSeverityHelp: 'Değeri yukarıdaki şiddet listesiyle karşılaştırılır. Boşsa critical. Uyarının diğer alanları etiket olur (ör. host), yönlendirme kuralları ve sunucu etiketi bunları kullanabilir.',
       mapUrl: 'Eşleme: bağlantı alanı',
       mapUrlHelp: 'Kaynaktaki uyarıya bağlantı (http/https).',
+    },
+    mattermost: {
+      url: "Adres",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Mattermost kök adresi (varsayılan 8065), ör. https://sohbet.ornek.com.",
+      token: "Erişim belirteci",
+      tokenHelp: "İsteğe bağlı kişisel erişim belirteci (Bearer); sunucu ayrıntıyı kimliksiz vermiyorsa gerekir.",
+      ignoreFilestore: "Dosya deposunu yok say",
+      ignoreFilestoreHelp: "Dosya deposu (yerel disk ya da S3) hatası çalışmıyor sayılmaz.",
     },
     arangodb: {
       url: "Adres",

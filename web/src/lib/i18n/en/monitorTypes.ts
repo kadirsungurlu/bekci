@@ -136,6 +136,10 @@ export default {
       desc: 'Receives Alertmanager and Grafana alerts via webhook and opens incidents',
       about: 'Bekci does not check anything itself: Alertmanager or Grafana sends alerts to this monitor\'s URL. Each alert opens its own incident and closes when resolved arrives. The monitor shows as down while an alert with one of the selected severities is open. After saving, the detail page shows the connection details and the token.',
     },
+    mattermost: {
+      desc: "Checks the health of a Mattermost server and its database and file store connections",
+      about: "Reads /api/v4/system/ping?get_server_status=true; the monitor is down when the status, database or file store is not OK. If the server does not report details, only the overall status is evaluated.",
+    },
     arangodb: {
       desc: "Checks that an ArangoDB server is serving and that cluster nodes are healthy",
       about: "Reads /_admin/server/availability; 503 or read-only mode counts as down. In cluster mode /_admin/cluster/health is read from a coordinator and the monitor is down when nodes that are not GOOD exceed the limit.",
@@ -720,6 +724,15 @@ export default {
       mapSeverityHelp: 'Its value is compared with the severity list above. If empty, critical. Other fields of the alert become labels (e.g. host) that routing rules and the server label can use.',
       mapUrl: 'Mapping: link field',
       mapUrlHelp: 'Link to the alert at the source (http/https).',
+    },
+    mattermost: {
+      url: "Address",
+      urlMsg: "Address must start with http:// or https:// and contain no query.",
+      urlHelp: "Mattermost root address (default 8065), e.g. https://chat.example.com.",
+      token: "Access token",
+      tokenHelp: "Optional personal access token (Bearer); needed if the server does not report details without authentication.",
+      ignoreFilestore: "Ignore file store",
+      ignoreFilestoreHelp: "A file store (local disk or S3) failure is not counted as down.",
     },
     arangodb: {
       url: "Address",

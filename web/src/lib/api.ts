@@ -103,6 +103,7 @@ export type MonitorType =
   | "proxysql"
   | "maxscale"
   | "arangodb"
+  | "mattermost"
   | "pgpool"
   | "nexus"
   | "cockroach"
