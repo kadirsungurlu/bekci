@@ -228,6 +228,10 @@ export default {
       desc: "Checks that an n8n workflow server is ready and watches failed executions",
       about: "Reads the server /healthz/readiness endpoint (down when the database is not ready); with an API key, /api/v1/executions marks the monitor down when failed executions in the window exceed the limit.",
     },
+    redpanda: {
+      desc: "Checks the nodes and partition health of a Redpanda cluster",
+      about: "Reads /v1/cluster/health_overview from the admin API (9644); down when a node is down or in recovery mode, no controller is elected, or leaderless or under-replicated partitions exceed the limit.",
+    },
     teamcity: {
       desc: "Checks a TeamCity server's state, build agents and queue",
       about: "/app/rest/server is read with an access token (down while starting or in maintenance); optionally down when authorized agents are disconnected, connected agents drop below a minimum or queued builds exceed a limit.",
@@ -984,6 +988,22 @@ export default {
       maxFailedHelp: "Down when executions that finished with an error in the window exceed this. 0: a single failure is enough.",
       windowMin: "Window (minutes)",
       windowMinHelp: "Period in which failed executions are counted, 5-1440 minutes.",
+    },
+    redpanda: {
+      url: "Admin API address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "The admin API of any node (default port 9644), not the Kafka port (9092).",
+      maxDown: "Max down nodes",
+      maxDownHelp: "Down when more nodes than this are down (0: all must be up).",
+      maxLeaderless: "Max leaderless partitions",
+      maxLeaderlessHelp: "Down when the number of partitions without a leader exceeds this; those partitions cannot be written.",
+      maxUnderReplicated: "Max under-replicated partitions",
+      maxUnderReplicatedHelp: "Down when the number of under-replicated partitions exceeds this. May appear briefly during rolling restarts.",
+      minNodes: "Min cluster nodes",
+      minNodesHelp: "Down when the cluster has fewer nodes than this. 0: off.",
+      username: "Username",
+      usernameHelp: "Only with admin_api_require_auth: a superuser (SCRAM) name, sent with Basic auth.",
+      password: "Password",
     },
     teamcity: {
       url: "TeamCity server address",

@@ -5091,6 +5091,116 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "redpanda",
+    label: "Redpanda",
+    badge: "RPD",
+    get desc() {
+      return t("monitorTypes.types.redpanda.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.redpanda.about");
+    },
+    icon: "server",
+    category: "network",
+    keywords: "redpanda kafka akış stream broker bölüm partition lider leader replika küme cluster 9644",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.redpanda.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:9644",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.redpanda.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.redpanda.urlHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.redpanda.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.redpanda.maxDownHelp");
+        },
+      },
+      {
+        key: "max_leaderless",
+        get label() {
+          return t("monitorTypes.f.redpanda.maxLeaderless");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.redpanda.maxLeaderlessHelp");
+        },
+      },
+      {
+        key: "max_under_replicated",
+        get label() {
+          return t("monitorTypes.f.redpanda.maxUnderReplicated");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.redpanda.maxUnderReplicatedHelp");
+        },
+      },
+      {
+        key: "min_nodes",
+        get label() {
+          return t("monitorTypes.f.redpanda.minNodes");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.redpanda.minNodesHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.redpanda.username");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.redpanda.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.redpanda.password");
+        },
+        kind: "secret",
+        optional: true,
+        advanced: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "kafka_connect",
     label: "Kafka Connect",
     badge: "KCN",

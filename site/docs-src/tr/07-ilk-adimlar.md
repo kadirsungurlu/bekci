@@ -64,7 +64,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, Redpanda, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, TeamCity, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -699,6 +699,16 @@ Jenkins API'sinden `/computer/api/json` ile tüm düğümler (yerleşik düğüm
 - **Çevrimdışı düğüm sınırı**: çevrimdışı düğüm sayısı bunu aşarsa çalışmıyor sayılır (0 = tek düğüm bile); iletide kopma nedeninin ilk satırı gösterilir. Elle geçici çevrimdışı alınan düğümler **Geçici çevrimdışını say** açık değilse sayılmaz.
 - **Kuyruk sınırı / Bekleme sınırı (dk)**: verilirse `/queue/api/json` da okunur; bekleyen iş sayısı ya da en eski işin bekleme süresi sınırı aşarsa çalışmıyor sayılır (0 = kapalı).
 - **Kullanıcı adı / API belirteci**: anonim okuma kapalıysa gerekir (Basic kimlik); belirteç kullanıcının Security > API Token sayfasında oluşturulur ve gizli saklanır. Okuma (Overall/Read) yetkisi yeterlidir.
+
+#### Redpanda {#redpanda}
+
+Yönetim API'sinden (herhangi bir düğüm, varsayılan port 9644) her denetimde `GET /v1/cluster/health_overview` okunur. **Yönetim API adresi** Kafka portu (9092) değil, yönetim API'sidir. Şunlardan biri olursa çalışmıyor sayılır:
+
+- Denetleyici (controller) seçilmemiş ya da kurtarma kipinde (`recovery_mode_enabled`) düğüm var.
+- **En çok kapalı düğüm**: kapalı düğüm sayısı bunu aşarsa (0: hepsi açık olmalı). İlk 5 düğüm kimliği iletide.
+- **En çok lidersiz bölüm** ve **En çok eksik kopyalı bölüm**: sayılar bu sınırları aşarsa (ikisi de 0). Sıralı yeniden başlatmada eksik kopyalı bölümler kısa süre görülebilir; gerekirse sınırı artırın ya da yeniden deneme sayısını yükseltin.
+- **En az küme düğümü**: kümedeki düğüm sayısı bunun altına düşerse. 0: kapalı.
+- `admin_api_require_auth` açıksa gelişmiş ayarlarda süper kullanıcı (SCRAM) adı ve parolası verilir; Basic kimlikle gönderilir, parola API yanıtlarında gizlenir.
 
 #### Kafka Connect {#kafka-connect}
 

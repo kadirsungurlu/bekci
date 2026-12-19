@@ -227,6 +227,10 @@ export default {
       desc: "n8n iş akışı sunucusunun hazır olup olmadığına ve başarısız yürütmelerine bakar",
       about: "Sunucunun /healthz/readiness ucu okunur (veritabanı hazır değilse çalışmıyor); API anahtarı verilirse /api/v1/executions ile son pencerede başarısız biten yürütme sayısı sınırı aşarsa çalışmıyor sayılır.",
     },
+    redpanda: {
+      desc: "Redpanda kümesinin düğümlerine ve bölüm sağlığına bakar",
+      about: "Yönetim API'sinden (9644) /v1/cluster/health_overview okunur; kapalı ya da kurtarma kipinde düğüm, seçilmemiş denetleyici, sınırı aşan lidersiz ya da eksik kopyalı bölüm varsa çalışmıyor sayılır.",
+    },
     teamcity: {
       desc: "TeamCity sunucusunun durumuna, derleme ajanlarına ve kuyruğuna bakar",
       about: "Erişim belirteciyle /app/rest/server okunur (başlatılıyor ya da bakımdaysa çalışmıyor); isteğe bağlı olarak bağlı olmayan yetkili ajan, bağlı ajan alt sınırı ya da kuyrukta bekleyen derleme sınırı aşılırsa çalışmıyor sayılır.",
@@ -987,6 +991,22 @@ export default {
       maxFailedHelp: "Pencerede başarısız biten yürütme sayısı bunu aşarsa çalışmıyor sayılır. 0: tek hata yeter.",
       windowMin: "Pencere (dakika)",
       windowMinHelp: "Başarısız yürütmelerin sayıldığı süre, 5-1440 dakika.",
+    },
+    redpanda: {
+      url: "Yönetim API adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Herhangi bir düğümün yönetim API'si (varsayılan port 9644); Kafka portu (9092) değil.",
+      maxDown: "En çok kapalı düğüm",
+      maxDownHelp: "Bu sayıdan fazla düğüm kapalıysa çalışmıyor sayılır (0: hepsi açık olmalı).",
+      maxLeaderless: "En çok lidersiz bölüm",
+      maxLeaderlessHelp: "Lideri olmayan bölüm sayısı bunu aşarsa çalışmıyor sayılır; bu bölümlere yazılamaz.",
+      maxUnderReplicated: "En çok eksik kopyalı bölüm",
+      maxUnderReplicatedHelp: "Kopya sayısı eksik bölüm sayısı bunu aşarsa çalışmıyor sayılır. Sıralı yeniden başlatmada kısa süre görülebilir.",
+      minNodes: "En az küme düğümü",
+      minNodesHelp: "Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır. 0: kapalı.",
+      username: "Kullanıcı adı",
+      usernameHelp: "Yalnız admin_api_require_auth açıksa: süper kullanıcı (SCRAM) adı; Basic kimlikle gönderilir.",
+      password: "Parola",
     },
     teamcity: {
       url: "TeamCity sunucu adresi",

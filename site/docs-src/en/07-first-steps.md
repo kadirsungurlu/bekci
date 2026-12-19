@@ -67,7 +67,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, Redpanda, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Prometheus targets, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, TeamCity, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -702,6 +702,16 @@ Reads all nodes (including the built-in node) from `/computer/api/json` on the J
 - **Offline node limit**: the monitor is down when more nodes than this are offline (0 = even a single node); the message shows the first line of the offline reason. Nodes marked temporarily offline by hand are not counted unless **Count temporarily offline** is on.
 - **Queue limit / Wait limit (min)**: when set, `/queue/api/json` is read too; the monitor is down when the number of waiting items or the wait of the oldest item exceeds the limit (0 = off).
 - **Username / API token**: required when anonymous read access is disabled (Basic authentication); the token is created on the user's Security > API Token page and stored as a secret. Overall/Read permission is enough.
+
+#### Redpanda {#redpanda}
+
+Each check reads `GET /v1/cluster/health_overview` from the admin API (any node, default port 9644). The **Admin API address** is the admin API, not the Kafka port (9092). The monitor is down when any of these holds:
+
+- No controller is elected, or a node is in recovery mode (`recovery_mode_enabled`).
+- **Max down nodes**: more nodes than this are down (0: all must be up). The first 5 node ids are in the message.
+- **Max leaderless partitions** and **Max under-replicated partitions**: the counts exceed these limits (both 0). Under-replicated partitions may appear briefly during rolling restarts; raise the limit or the retry count if needed.
+- **Min cluster nodes**: the cluster has fewer nodes than this. 0: off.
+- With `admin_api_require_auth`, give a superuser (SCRAM) name and password in the advanced settings; they are sent with Basic auth and the password is hidden in API responses.
 
 #### Kafka Connect {#kafka-connect}
 
