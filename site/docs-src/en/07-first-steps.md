@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni, Apache Solr | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -460,6 +460,15 @@ Reads `/solr/admin/cores?action=STATUS` from the Solr admin endpoint. When `init
 - **Cores**: comma separated core names; when given only these are counted and a core that is not loaded is down. Empty: all cores; with no cores at all the monitor is down.
 - **Ping cores**: sends `/admin/ping` to every core; the monitor is down unless the answer is `status: OK`.
 - **Username / password**: required when the (Basic) authentication plugin is enabled; the password is stored as a secret.
+
+#### Jenkins {#jenkins}
+
+Reads all nodes (including the built-in node) from `/computer/api/json` on the Jenkins API. The **Jenkins address** must be the root address; when Jenkins runs under a sub path, include the path (e.g. `https://ci.example.com/jenkins`).
+
+- **Nodes**: comma separated node names; only these are counted, and a missing node is down. Empty checks all nodes.
+- **Offline node limit**: the monitor is down when more nodes than this are offline (0 = even a single node); the message shows the first line of the offline reason. Nodes marked temporarily offline by hand are not counted unless **Count temporarily offline** is on.
+- **Queue limit / Wait limit (min)**: when set, `/queue/api/json` is read too; the monitor is down when the number of waiting items or the wait of the oldest item exceeds the limit (0 = off).
+- **Username / API token**: required when anonymous read access is disabled (Basic authentication); the token is created on the user's Security > API Token page and stored as a secret. Overall/Read permission is enough.
 
 #### Kafka Connect {#kafka-connect}
 

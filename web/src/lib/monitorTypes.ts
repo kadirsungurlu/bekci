@@ -2723,6 +2723,128 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "jenkins",
+    label: "Jenkins",
+    badge: "JNK",
+    get desc() {
+      return t("monitorTypes.types.jenkins.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.jenkins.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "jenkins ci cd derleme build ajan agent düğüm node executor çevrimdışı offline kuyruk queue",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.jenkins.url");
+        },
+        kind: "text",
+        placeholder: "https://ci.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.jenkins.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.jenkins.urlHelp");
+        },
+      },
+      {
+        key: "nodes",
+        get label() {
+          return t("monitorTypes.f.jenkins.nodes");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "linux-1,windows-1",
+        get help() {
+          return t("monitorTypes.f.jenkins.nodesHelp");
+        },
+      },
+      {
+        key: "max_offline",
+        get label() {
+          return t("monitorTypes.f.jenkins.maxOffline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.jenkins.maxOfflineHelp");
+        },
+      },
+      {
+        key: "count_temp_offline",
+        get label() {
+          return t("monitorTypes.f.jenkins.countTemp");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.jenkins.countTempHelp");
+        },
+      },
+      {
+        key: "max_queue",
+        get label() {
+          return t("monitorTypes.f.jenkins.maxQueue");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.jenkins.maxQueueHelp");
+        },
+      },
+      {
+        key: "max_wait_min",
+        get label() {
+          return t("monitorTypes.f.jenkins.maxWait");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10080,
+        get help() {
+          return t("monitorTypes.f.jenkins.maxWaitHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.jenkins.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.jenkins.usernameHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.jenkins.token");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.jenkins.tokenHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "kafka_connect",
     label: "Kafka Connect",
     badge: "KCN",

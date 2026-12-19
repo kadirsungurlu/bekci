@@ -63,6 +63,7 @@ export type MonitorType =
   | "envoy"
   | "kong"
   | "kafka_connect"
+  | "jenkins"
   | "solr"
   | "bind"
   | "powerdns"
