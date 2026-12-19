@@ -168,6 +168,10 @@ export default {
       desc: 'Checks the state of an Apache Spark standalone master and its workers',
       about: 'Reads the /json/ endpoint of the master web UI (port 8080); the monitor is down when the master is not ALIVE, the alive worker count drops, the dead worker limit is exceeded or a named application is not RUNNING.',
     },
+    trino: {
+      desc: 'Checks the Trino / Presto coordinator and workers',
+      about: 'Reads the /v1/info endpoint of the coordinator (port 8080); the monitor is down while it is starting or not ACTIVE (shutting down, draining). With a minimum worker count system.runtime.nodes is queried and the monitor is down when the active worker count drops.',
+    },
     hdfs: {
       desc: 'Checks the HDFS NameNode state, DataNodes and missing blocks',
       about: 'Reads the /jmx endpoint of the NameNode web UI (port 9870); the monitor is down when the NameNode is in safe mode or on standby, the dead DataNode or missing block limit is exceeded, the live DataNode count drops or DFS usage is over the limit.',
@@ -730,6 +734,16 @@ export default {
       allowStandbyHelp: 'In an HA setup the standby master reports STANDBY; when on, that state counts as up.',
       username: 'Username',
       usernameHelp: 'When a proxy in front of Spark asks for Basic authentication. Empty: no authentication.',
+      password: 'Password',
+    },
+    trino: {
+      url: 'Trino coordinator address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'HTTP address of the coordinator (http-server.http.port, default 8080; the same for Presto).',
+      minWorkers: 'Minimum active workers',
+      minWorkersHelp: 'When set, system.runtime.nodes is queried over the client protocol; down when the active worker (non-coordinator) count drops below this. 0: off.',
+      username: 'Username',
+      usernameHelp: 'Query user (X-Trino-User). With a password Basic authentication is sent too; Trino accepts password login only over HTTPS. Empty: bekci.',
       password: 'Password',
     },
     hdfs: {

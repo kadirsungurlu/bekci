@@ -3147,6 +3147,75 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "trino",
+    label: "Trino / Presto",
+    badge: "TRN",
+    get desc() {
+      return t("monitorTypes.types.trino.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.trino.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "trino presto starburst sql query engine koordinatör coordinator worker işçi sorgu",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.trino.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.trino.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.trino.urlHelp");
+        },
+      },
+      {
+        key: "min_workers",
+        get label() {
+          return t("monitorTypes.f.trino.minWorkers");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.trino.minWorkersHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.trino.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.trino.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.trino.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "hdfs",
     label: "Hadoop HDFS",
     badge: "HDF",

@@ -77,6 +77,7 @@ export type MonitorType =
   | "flink"
   | "spark"
   | "hdfs"
+  | "trino"
   | "airflow"
   | "minio"
   | "keycloak"

@@ -167,6 +167,10 @@ export default {
       desc: 'Apache Spark standalone master ve işçilerinin durumuna bakar',
       about: 'Master web arayüzünün /json/ ucu (port 8080) okunur; master ALIVE değilse, çalışan işçi sayısı düşerse, ölü işçi sınırı aşılırsa ya da adı verilen uygulama RUNNING değilse çalışmıyor sayılır.',
     },
+    trino: {
+      desc: 'Trino / Presto koordinatörünün ve işçilerinin durumuna bakar',
+      about: 'Koordinatörün /v1/info ucu (port 8080) okunur; başlatılıyorsa ya da ACTIVE değilse (kapanıyor, boşaltılıyor) çalışmıyor sayılır. En az işçi verilirse system.runtime.nodes sorgulanır, etkin işçi sayısı düşerse çalışmıyor sayılır.',
+    },
     hdfs: {
       desc: 'Hadoop HDFS NameNode durumuna, DataNode\'lara ve kayıp bloklara bakar',
       about: 'NameNode web arayüzünün /jmx ucu (port 9870) okunur; NameNode güvenli kipteyse ya da yedekteyse, ölü DataNode ya da kayıp blok sınırı aşılırsa, canlı DataNode sayısı düşerse ya da DFS doluluğu sınırı geçerse çalışmıyor sayılır.',
@@ -733,6 +737,16 @@ export default {
       allowStandbyHelp: 'HA kurulumunda yedek master STANDBY döner; açıkken bu durum çalışıyor sayılır.',
       username: 'Kullanıcı adı',
       usernameHelp: 'Spark önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
+      password: 'Parola',
+    },
+    trino: {
+      url: 'Trino koordinatör adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Koordinatörün HTTP adresi (http-server.http.port, varsayılan 8080; Presto da aynı).',
+      minWorkers: 'En az etkin işçi',
+      minWorkersHelp: 'Verilirse istemci protokolüyle system.runtime.nodes sorgulanır; etkin işçi (koordinatör dışı) sayısı bunun altına düşerse çalışmıyor sayılır. 0: kapalı.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'Sorgu kullanıcısı (X-Trino-User). Parola verilirse Basic kimlik de gönderilir; Trino parola girişini yalnız HTTPS ile kabul eder. Boş: bekci.',
       password: 'Parola',
     },
     hdfs: {
