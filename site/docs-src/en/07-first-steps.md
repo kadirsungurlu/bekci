@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer, etcd, NATS, ClickHouse, Patroni | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Traefik, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Traefik, PowerDNS, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -426,6 +426,14 @@ Reads the `/ping` endpoint on the HTTP interface; if it does not return `Ok.` th
 
 - **Check replicas**: reads `system.replicas` in a single query (user name and password are sent as `X-ClickHouse-User` / `X-ClickHouse-Key` headers; the password is stored as a secret). A read-only replica or one whose ClickHouse Keeper / ZooKeeper session expired makes it down, and the message names the first affected table. A server with no replicated tables also counts as down. The user needs `GRANT SELECT ON system.replicas TO <user>`; without it the message says so.
 - **Replica delay limit (s)**: down when the most lagging replica's `absolute_delay` exceeds this (0: not checked; setting it turns the replica check on).
+
+#### PowerDNS {#powerdns}
+
+Reads `/api/v1/servers/<server>/statistics` from the PowerDNS API (`X-API-Key` header); Authoritative (`udp-queries`, `servfail-packets`, `latency`) and Recursor (`questions`, `servfail-answers`, `qa-latency`) are detected automatically. **PowerDNS API address** is the address served by `webserver` (e.g. `http://ns1.example.com:8081`); the config needs `api=yes`, `api-key` and a `webserver-allow-from` that allows the panel address.
+
+- **SERVFAIL rate limit (%)**: if the SERVFAIL share of queries between two checks exceeds this the monitor is down; on the first check and after a server restart totals since start are used (0: off).
+- **Average answer limit (ms)**: if PowerDNS's own average answer time exceeds this the monitor is down (0: off).
+- **Server ID**: `localhost` when empty; the API key is stored as a secret.
 
 #### Traefik {#traefik}
 

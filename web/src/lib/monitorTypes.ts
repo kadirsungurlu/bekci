@@ -2465,6 +2465,91 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "powerdns",
+    label: "PowerDNS",
+    badge: "PDNS",
+    get desc() {
+      return t("monitorTypes.types.powerdns.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.powerdns.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "powerdns pdns dns authoritative recursor servfail latency gecikme statistics istatistik api",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.powerdns.url");
+        },
+        kind: "text",
+        placeholder: "http://ns1.example.com:8081",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.powerdns.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.powerdns.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.powerdns.apiKey");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.powerdns.apiKeyHelp");
+        },
+      },
+      {
+        key: "server_id",
+        get label() {
+          return t("monitorTypes.f.powerdns.serverId");
+        },
+        kind: "text",
+        placeholder: "localhost",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.powerdns.serverIdHelp");
+        },
+      },
+      {
+        key: "max_servfail_pct",
+        get label() {
+          return t("monitorTypes.f.powerdns.maxServfail");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.powerdns.maxServfailHelp");
+        },
+      },
+      {
+        key: "max_latency_ms",
+        get label() {
+          return t("monitorTypes.f.powerdns.maxLatency");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 60000,
+        get help() {
+          return t("monitorTypes.f.powerdns.maxLatencyHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "patroni",
     label: "Patroni",
     badge: "PTR",

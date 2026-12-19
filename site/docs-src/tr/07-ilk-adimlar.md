@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer, etcd, NATS, ClickHouse, Patroni | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, PowerDNS, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -423,6 +423,14 @@ HTTP arayüzündeki `/ping` ucunu okur; `Ok.` dönmezse monitör çalışmıyor 
 
 - **Replikaları denetle**: `system.replicas` tablosu tek sorguyla okunur (kullanıcı adı ve parola `X-ClickHouse-User` / `X-ClickHouse-Key` başlıklarıyla gider, parola gizli saklanır). Salt okunur ya da ClickHouse Keeper / ZooKeeper oturumu düşmüş replika varsa çalışmıyor sayılır ve ileti ilk sorunlu tabloyu gösterir. Sunucuda replikalı tablo yoksa da çalışmıyor sayılır. Kullanıcının `GRANT SELECT ON system.replicas TO <kullanıcı>` izni olmalı; izin yoksa ileti bunu söyler.
 - **Replika gecikme sınırı (sn)**: en geri replikanın `absolute_delay` değeri bunu aşarsa çalışmıyor sayılır (0: denetlenmez; girilince replika denetimi kendiliğinden açılır).
+
+#### PowerDNS {#powerdns}
+
+PowerDNS API ucundan `/api/v1/servers/<sunucu>/statistics` okunur (`X-API-Key` başlığı); Authoritative (`udp-queries`, `servfail-packets`, `latency`) ve Recursor (`questions`, `servfail-answers`, `qa-latency`) kendiliğinden ayırt edilir. **PowerDNS API adresi** `webserver` ile yayınlanan adrestir (ör. `http://ns1.example.com:8081`); ayarda `api=yes`, `api-key` ve panelin adresine izin veren `webserver-allow-from` gerekir.
+
+- **SERVFAIL oranı sınırı (%)**: iki denetim arasındaki sorguların SERVFAIL yüzdesi bunu aşarsa çalışmıyor sayılır; ilk denetimde ve sunucu yeniden başlayınca açılıştan beri toplam kullanılır (0: kapalı).
+- **Ortalama yanıt sınırı (ms)**: PowerDNS'in kendi ortalama yanıt süresi bunu aşarsa çalışmıyor sayılır (0: kapalı).
+- **Sunucu kimliği**: boşsa `localhost`; API anahtarı gizli saklanır.
 
 #### Traefik {#traefik}
 

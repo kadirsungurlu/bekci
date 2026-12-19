@@ -139,6 +139,10 @@ export default {
       desc: 'PgBouncer havuzlarında bekleyen istemcilere ve bekleme süresine bakar',
       about: 'Yönetim konsoluna (pgbouncer veritabanı) bağlanıp SHOW POOLS çalıştırır. Havuzlardaki bekleyen istemci (cl_waiting) toplamı ya da en uzun bekleme (maxwait) sınırı aşarsa çalışmıyor sayılır. Kullanıcı pgbouncer.ini dosyasında stats_users ya da admin_users içinde olmalı.',
     },
+    powerdns: {
+      desc: 'PowerDNS sunucusunun SERVFAIL oranına ve yanıt süresine bakar',
+      about: 'PowerDNS API ucundan /api/v1/servers/localhost/statistics okunur (X-API-Key). Authoritative ve Recursor kendiliğinden ayırt edilir. İki denetim arasındaki SERVFAIL oranı ya da ortalama yanıt süresi sınırı aşarsa çalışmıyor sayılır.',
+    },
     traefik: {
       desc: 'Traefik yönlendirici, servis ve ara katman hatalarına bakar',
       about: 'Traefik API ucundan /api/overview okunur. HTTP, TCP ve UDP yönlendirici, servis ve ara katmanlardaki hata toplamı sınırı aşarsa çalışmıyor sayılır; ileti devre dışı kalan HTTP yönlendirici ve servis adlarını gösterir. İsteğe bağlı olarak /ping ucu da istenir ya da yalnız ona bakılır.',
@@ -510,6 +514,19 @@ export default {
       maxWaitingHelp: '0 = kapalı. Havuzlarda bekleyen istemci toplamı bunu aşarsa çalışmıyor sayılır.',
       maxWait: 'En uzun bekleme sınırı (sn)',
       maxWaitHelp: '0 = kapalı. Bir istemcinin sunucu bağlantısı için beklediği en uzun süre bunu aşarsa çalışmıyor sayılır.',
+    },
+    powerdns: {
+      url: 'PowerDNS API adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı; sorgu içermemeli.',
+      urlHelp: 'webserver-address ve webserver-port ile yayınlanan adres (varsayılan 8081), ör. http://ns1.example.com:8081. /api/v1/... kendiliğinden eklenir; webserver-allow-from panelin adresine izin vermeli.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'pdns.conf ya da recursor.conf içindeki api-key değeri. Gizli saklanır.',
+      serverId: 'Sunucu kimliği',
+      serverIdHelp: 'Boş = localhost (tek sunuculu kurulumların hepsi).',
+      maxServfail: 'SERVFAIL oranı sınırı (%)',
+      maxServfailHelp: '0 = kapalı. İki denetim arasındaki sorguların SERVFAIL yüzdesi bunu aşarsa çalışmıyor sayılır (ilk denetimde açılıştan beri toplam).',
+      maxLatency: 'Ortalama yanıt sınırı (ms)',
+      maxLatencyHelp: '0 = kapalı. PowerDNS latency (Recursor: qa-latency) ortalaması bunu aşarsa çalışmıyor sayılır.',
     },
     traefik: {
       url: 'Traefik adresi',

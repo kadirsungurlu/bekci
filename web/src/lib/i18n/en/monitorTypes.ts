@@ -140,6 +140,10 @@ export default {
       desc: 'Checks waiting clients and wait time in PgBouncer pools',
       about: 'Connects to the admin console (pgbouncer database) and runs SHOW POOLS. The monitor is down when the total of waiting clients (cl_waiting) or the longest wait (maxwait) exceeds its limit. The user must be listed in stats_users or admin_users in pgbouncer.ini.',
     },
+    powerdns: {
+      desc: 'Watches the SERVFAIL rate and answer time of a PowerDNS server',
+      about: 'Reads /api/v1/servers/localhost/statistics from the PowerDNS API (X-API-Key). Authoritative and Recursor are detected automatically. If the SERVFAIL rate between two checks or the average answer time exceeds the limit the monitor is down.',
+    },
     traefik: {
       desc: 'Checks Traefik routers, services and middlewares for errors',
       about: 'Reads /api/overview from the Traefik API. When the error total across HTTP, TCP and UDP routers, services and middlewares exceeds the limit the monitor is down; the message names the disabled HTTP routers and services. Optionally /ping is required too, or only /ping is checked.',
@@ -507,6 +511,19 @@ export default {
       maxWaitingHelp: '0 = off. Down when the total of waiting clients in the pools exceeds this.',
       maxWait: 'Longest wait limit (s)',
       maxWaitHelp: '0 = off. Down when the longest time a client has waited for a server connection exceeds this.',
+    },
+    powerdns: {
+      url: 'PowerDNS API address',
+      urlMsg: 'Address must start with http:// or https:// and must not contain a query.',
+      urlHelp: 'Address served by webserver-address and webserver-port (default 8081), e.g. http://ns1.example.com:8081. /api/v1/... is added automatically; webserver-allow-from must allow the panel address.',
+      apiKey: 'API key',
+      apiKeyHelp: 'The api-key value in pdns.conf or recursor.conf. Stored as a secret.',
+      serverId: 'Server ID',
+      serverIdHelp: 'Empty = localhost (all single server setups).',
+      maxServfail: 'SERVFAIL rate limit (%)',
+      maxServfailHelp: '0 = off. If the SERVFAIL share of queries between two checks exceeds this the monitor is down (first check uses totals since start).',
+      maxLatency: 'Average answer limit (ms)',
+      maxLatencyHelp: '0 = off. If the PowerDNS latency (Recursor: qa-latency) average exceeds this the monitor is down.',
     },
     traefik: {
       url: 'Traefik address',
