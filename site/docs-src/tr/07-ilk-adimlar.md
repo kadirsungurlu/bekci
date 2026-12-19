@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -543,6 +543,14 @@ Kafka Connect REST API'sinden (genelde 8083) önce `/` ile sürüm, sonra `/conn
 - **Bağlayıcılar**: virgülle ayrılmış bağlayıcı adları; yalnız bunlar okunur, bulunamayan bağlayıcı çalışmıyor sayılır. Boşsa tüm bağlayıcılar denetlenir.
 - **Başarısız sınırı**: `FAILED` bağlayıcı ve görev sayısı bunu aşarsa çalışmıyor sayılır (0 = tek başarısız görev bile); iletide ilk hatanın yığın izinden ilk satır gösterilir. `PAUSED`, `STOPPED` ve `UNASSIGNED` sayılmaz, iletide "çalışmayan" olarak listelenir.
 - **Kullanıcı adı / parola**: REST API Basic kimlik doğrulamasıyla korunuyorsa gerekir; parola gizli saklanır.
+
+#### Syncthing {#syncthing}
+
+Syncthing arayüzünün (GUI, genelde 8384) REST API'si **API anahtarı** ile okunur (Eylemler > Ayarlar > Genel; `X-API-Key` olarak gönderilir, gizli saklanır). Önce `/rest/system/status` okunur; anahtar yanlışsa HTTP 403 iletisi gösterilir. Arayüz yalnız `127.0.0.1` dinliyorsa denetimi aynı sunucudaki ajana (kontrol noktası) yaptırın.
+
+- **Cihazları denetle**: `/rest/config/devices` ve `/rest/system/connections` ile eklenmiş cihazların bağlantısına bakılır; duraklatılmış cihazlar sayılmaz. Bağlı olmayan cihaz sayısı **Bağlı olmayan cihaz sınırı**nı aşarsa çalışmıyor sayılır. **Cihazlar** süzgecine ad ya da kimlik (tam ya da ilk 7 karakter) yazılabilir; dizüstü gibi ara sıra açılan cihazları dışarıda bırakmak için kullanın.
+- **Klasörleri denetle**: her klasör için `/rest/db/status` okunur. Durumu `error` olan klasör (ör. `folder marker missing`, klasör yolu kayıp) ya da eşitlenemeyen öğe sayısı **Eşitlenemeyen öğe sınırı**nı aşan klasör çalışmıyor sayılır; ilk hatalı dosya `/rest/folder/errors` ile iletiye eklenir. Duraklatılmış klasörler atlanır. **Klasörler** süzgecine kimlik ya da etiket yazılabilir.
+- Süzgeçte adı geçip bulunamayan cihaz ya da klasör çalışmıyor sayılır.
 
 #### Kong Gateway {#kong}
 

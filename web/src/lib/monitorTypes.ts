@@ -3609,6 +3609,130 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "syncthing",
+    label: "Syncthing",
+    badge: "SYN",
+    get desc() {
+      return t("monitorTypes.types.syncthing.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.syncthing.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "syncthing sync eşitleme senkron dosya file folder klasör device cihaz backup yedek",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.syncthing.url");
+        },
+        kind: "text",
+        placeholder: "http://127.0.0.1:8384",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s?#@]+$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.syncthing.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.syncthing.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.syncthing.apiKey");
+        },
+        kind: "secret",
+        required: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.syncthing.apiKeyHelp");
+        },
+      },
+      {
+        key: "check_devices",
+        get label() {
+          return t("monitorTypes.f.syncthing.checkDevices");
+        },
+        kind: "bool",
+        def: "true",
+        get help() {
+          return t("monitorTypes.f.syncthing.checkDevicesHelp");
+        },
+      },
+      {
+        key: "devices",
+        get label() {
+          return t("monitorTypes.f.syncthing.devices");
+        },
+        kind: "text",
+        optional: true,
+        placeholder: "nas,ABCDEF1",
+        showIf: (v) => v.check_devices === "true",
+        get help() {
+          return t("monitorTypes.f.syncthing.devicesHelp");
+        },
+      },
+      {
+        key: "max_disconnected",
+        get label() {
+          return t("monitorTypes.f.syncthing.maxDisconnected");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => v.check_devices === "true",
+        get help() {
+          return t("monitorTypes.f.syncthing.maxDisconnectedHelp");
+        },
+      },
+      {
+        key: "check_folders",
+        get label() {
+          return t("monitorTypes.f.syncthing.checkFolders");
+        },
+        kind: "bool",
+        def: "true",
+        get help() {
+          return t("monitorTypes.f.syncthing.checkFoldersHelp");
+        },
+      },
+      {
+        key: "folders",
+        get label() {
+          return t("monitorTypes.f.syncthing.folders");
+        },
+        kind: "text",
+        optional: true,
+        placeholder: "belgeler,abcd-1234",
+        showIf: (v) => v.check_folders === "true",
+        get help() {
+          return t("monitorTypes.f.syncthing.foldersHelp");
+        },
+      },
+      {
+        key: "max_folder_errors",
+        get label() {
+          return t("monitorTypes.f.syncthing.maxFolderErrors");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        showIf: (v) => v.check_folders === "true",
+        get help() {
+          return t("monitorTypes.f.syncthing.maxFolderErrorsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "kong",
     label: "Kong Gateway",
     badge: "KNG",

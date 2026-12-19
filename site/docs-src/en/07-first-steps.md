@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -546,6 +546,14 @@ Reads the version from `/` and then the state of every connector and its tasks f
 - **Connectors**: comma separated connector names; only these are read, and a missing connector is down. Empty checks all connectors.
 - **Failed limit**: the monitor is down when more connectors and tasks than this are `FAILED` (0 = even a single failed task); the message shows the first line of the first error's stack trace. `PAUSED`, `STOPPED` and `UNASSIGNED` are not counted and are listed as "not running".
 - **Username / password**: required when the REST API is protected with Basic authentication; the password is stored as a secret.
+
+#### Syncthing {#syncthing}
+
+The REST API of the Syncthing GUI (usually 8384) is read with the **API key** (Actions > Settings > General; sent as `X-API-Key` and stored as a secret). `/rest/system/status` is read first; a wrong key shows an HTTP 403 message. If the GUI only listens on `127.0.0.1`, run the check from an agent (probe) on the same server.
+
+- **Check devices**: `/rest/config/devices` and `/rest/system/connections` show whether added devices are connected; paused devices are not counted. The monitor is down when disconnected devices exceed the **Disconnected device limit**. The **Devices** filter accepts names or IDs (full or the first 7 characters); use it to leave out devices that are only online occasionally, such as laptops.
+- **Check folders**: `/rest/db/status` is read for each folder. A folder in `error` state (e.g. `folder marker missing`, folder path lost) or with more failing items than the **Failing item limit** is down; the first failing file from `/rest/folder/errors` is added to the message. Paused folders are skipped. The **Folders** filter accepts IDs or labels.
+- A device or folder named in a filter that is not found is down.
 
 #### Kong Gateway {#kong}
 

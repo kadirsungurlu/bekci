@@ -249,7 +249,7 @@ components:
         name: { type: string }
         type:
           type: string
-          enum: [http, http_steps, tcp, udp, ping, dns, tlscert, smtp, sip, radius, ldap, gameserver, mailrt, rbl, mailauth, ntp, sftp, ssh, ftp, imap, pop3, rabbitmq, elasticsearch, haproxy, proxmox, vault, consul, nomad, etcd, nats, clickhouse, patroni, cockroach, couchdb, prom_targets, traefik, caddy, envoy, kong, solr, powerdns, bind, s3, memcached, zookeeper, beanstalkd, kafka, kafka_connect, jenkins, airflow, harbor, minio, keycloak, gitlab, tomcat, nexus, logstash, flink, snds, statuspage, ct, websocket, grpc, mqtt, snmp, mysql, postgres, pgbouncer, mssql, redis, mongodb, docker, push, incoming, manual, group, proxysql]
+          enum: [http, http_steps, tcp, udp, ping, dns, tlscert, smtp, sip, radius, ldap, gameserver, mailrt, rbl, mailauth, ntp, sftp, ssh, ftp, imap, pop3, rabbitmq, elasticsearch, haproxy, proxmox, vault, consul, nomad, etcd, nats, clickhouse, patroni, cockroach, couchdb, prom_targets, traefik, caddy, envoy, kong, syncthing, solr, powerdns, bind, s3, memcached, zookeeper, beanstalkd, kafka, kafka_connect, jenkins, airflow, harbor, minio, keycloak, gitlab, tomcat, nexus, logstash, flink, snds, statuspage, ct, websocket, grpc, mqtt, snmp, mysql, postgres, pgbouncer, mssql, redis, mongodb, docker, push, incoming, manual, group, proxysql]
         description: { type: string }
         active: { type: boolean }
         interval: { type: integer, description: Kontrol aralığı (sn) }
