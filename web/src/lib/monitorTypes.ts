@@ -5091,6 +5091,120 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "rundeck",
+    label: "Rundeck",
+    badge: "RDK",
+    get desc() {
+      return t("monitorTypes.types.rundeck.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.rundeck.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "rundeck pagerduty process automation iş job zamanlayıcı scheduler yürütme execution runbook 4440",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.rundeck.url");
+        },
+        kind: "text",
+        placeholder: "https://10.0.0.5:4440",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.rundeck.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.rundeck.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.rundeck.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.rundeck.tokenHelp");
+        },
+      },
+      {
+        key: "window_min",
+        get label() {
+          return t("monitorTypes.f.rundeck.windowMin");
+        },
+        kind: "number",
+        def: 60,
+        min: 0,
+        max: 10080,
+        get help() {
+          return t("monitorTypes.f.rundeck.windowMinHelp");
+        },
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.rundeck.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        showIf: (v) => Number(v.window_min ?? 0) > 0,
+        get help() {
+          return t("monitorTypes.f.rundeck.maxFailedHelp");
+        },
+      },
+      {
+        key: "projects",
+        get label() {
+          return t("monitorTypes.f.rundeck.projects");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "ops,yedekleme",
+        showIf: (v) => Number(v.window_min ?? 0) > 0,
+        get help() {
+          return t("monitorTypes.f.rundeck.projectsHelp");
+        },
+      },
+      {
+        key: "passive_ok",
+        get label() {
+          return t("monitorTypes.f.rundeck.passiveOk");
+        },
+        kind: "bool",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.rundeck.passiveOkHelp");
+        },
+      },
+      {
+        key: "api_version",
+        get label() {
+          return t("monitorTypes.f.rundeck.apiVersion");
+        },
+        kind: "number",
+        def: 41,
+        min: 14,
+        max: 99,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.rundeck.apiVersionHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "portainer",
     label: "Portainer",
     badge: "PTR",

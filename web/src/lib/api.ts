@@ -90,6 +90,7 @@ export type MonitorType =
   | "teamcity"
   | "redpanda"
   | "portainer"
+  | "rundeck"
   | "n8n"
   | "sonarqube"
   | "prefect"
