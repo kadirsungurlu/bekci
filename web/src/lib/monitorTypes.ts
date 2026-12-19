@@ -6893,6 +6893,65 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "gearman",
+    label: "Gearman",
+    badge: "GMAN",
+    get desc() {
+      return t("monitorTypes.types.gearman.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.gearman.about");
+    },
+    icon: "layers",
+    category: "network",
+    keywords: "gearman gearmand kuyruk queue job iş function işlev worker işçi",
+    fields: [
+      host(() => t("monitorTypes.ph.gearmanHost")),
+      port(4730),
+      {
+        key: "functions",
+        get label() {
+          return t("monitorTypes.f.gearman.functions");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "resize,send_mail",
+        get help() {
+          return t("monitorTypes.f.gearman.functionsHelp");
+        },
+      },
+      {
+        key: "min_workers",
+        get label() {
+          return t("monitorTypes.f.gearman.workers");
+        },
+        kind: "number",
+        def: 1,
+        min: 0,
+        max: 100000,
+        pattern: /^\d{1,6}$/,
+        get help() {
+          return t("monitorTypes.f.gearman.workersHelp");
+        },
+      },
+      {
+        key: "queue_limit",
+        get label() {
+          return t("monitorTypes.f.gearman.queue");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000000,
+        pattern: /^\d{1,10}$/,
+        get help() {
+          return t("monitorTypes.f.gearman.queueHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "zookeeper",
     label: "ZooKeeper",
     badge: "ZK",

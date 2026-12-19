@@ -358,6 +358,10 @@ export default {
       desc: 'OpenVPN tünelinin durumunu ve bağlı istemcileri yönetim arayüzünden denetler',
       about: 'OpenVPN yönetim arayüzüne (management satırı) TCP ile bağlanır, state ve status 3 komutlarını gönderir. Tünel CONNECTED değilse çalışmıyor sayılır. Sunucu kipinde bağlı istemci sayısı sınırların dışındaysa ya da listedeki bir istemci (Common Name) bağlı değilse çalışmıyor sayılır. Yönetim arayüzü aynı anda tek bağlantı kabul eder ve parolayı şifresiz gönderir; yalnız iç ağa açın.',
     },
+    gearman: {
+      desc: 'Gearman iş sunucusunda bekleyen işleri ve işçileri sayar',
+      about: 'Gearman yönetim protokolüyle bağlanır, version ve status komutlarını gönderir; yanıt gelmezse çalışmıyor sayılır. İşlev adları verilirse her işlev ayrı değerlendirilir ve sunucuda olmayan işlev çalışmıyor sayılır. İşçi sayısı alt sınırın altına inerse ya da bekleyen iş sayısı sınıra ulaşırsa çalışmıyor sayılır. Yönetim protokolü kimlik doğrulaması desteklemez; portu yalnız iç ağa açın.',
+    },
     beanstalkd: {
       desc: 'Beanstalkd iş kuyruğunda bekleyen ve gömülü işleri sayar',
       about: 'Sunucuya bağlanıp stats komutunu gönderir; yanıt gelmezse çalışmıyor sayılır. Tüp adları verilirse her tüp için stats-tube okunur ve bulunamayan tüp çalışmıyor sayılır. Hazır bekleyen iş (current-jobs-ready) ya da gömülü iş (current-jobs-buried) sayısı sınıra ulaşırsa çalışmıyor sayılır. Beanstalkd kimlik doğrulaması desteklemez; portu yalnız iç ağa açın.',
@@ -407,6 +411,7 @@ export default {
     mailHost: 'mail.ornek.com',
     memcachedHost: 'cache.ornek.com',
     beanstalkdHost: 'kuyruk.ornek.com',
+    gearmanHost: 'is.ornek.com',
     unboundHost: '10.0.0.53',
     openvpnHost: 'vpn.ornek.com',
     clamavHost: 'posta.ornek.com',
@@ -1351,6 +1356,14 @@ export default {
       maxHelp: '0 = kapalı. Bağlı istemci sayısı bunu aşarsa çalışmıyor sayılır (lisans ya da kapasite sınırı).',
       clients: 'Bağlı olması gereken istemciler',
       clientsHelp: 'Virgülle ayrılmış Common Name listesi; biri bağlı değilse çalışmıyor sayılır (ör. şube yönlendiricileri).',
+    },
+    gearman: {
+      functions: 'İşlevler',
+      functionsHelp: 'Virgülle ayrılmış işlev adları; her işlev ayrı değerlendirilir. Boşsa tüm işlevler kullanılır.',
+      workers: 'En az işçi',
+      workersHelp: 'İşlevlerde bağlı işçi sayısı bunun altındaysa çalışmıyor sayılır. İşlev verilmemişse yalnız işçisiz kalmış ve iş bekleyen işlev yakalanır. 0: denetlenmez.',
+      queue: 'Bekleyen iş sınırı',
+      queueHelp: 'Sırada bekleyen (çalışmayan) iş sayısı buna ulaşırsa çalışmıyor sayılır; işlev verilmemişse toplam kullanılır. 0: denetlenmez.',
     },
     beanstalkd: {
       tubes: 'Tüpler',

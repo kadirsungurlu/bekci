@@ -64,7 +64,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -415,6 +415,14 @@ Rspamd denetleyicisinden (`worker-controller`, varsayılan port 11334) `/stat` o
 
 - **Reddedilen oranı sınırı** (formda %50, 0 kapalı): iki denetim arasında taranan iletilerin `reject` eylemi yüzdesi bunu aşarsa çalışmıyor sayılır; yanlış pozitif dalgasını ya da bozuk bir kuralı yakalar. İlk denetimde ve Rspamd yeniden başladığında açılıştan beri toplam kullanılır.
 - **En az taranan ileti** (formda 20): bundan az ileti taranmışsa oran değerlendirilmez; az trafikli sunucuda tek reddedilen ileti olay açmaz.
+
+#### Gearman {#gearman}
+
+gearmand yönetim protokolüyle TCP üzerinden bağlanır (varsayılan port 4730), `version` ve `status` komutlarını gönderir; yanıt gelmezse ya da protokole uymazsa monitör çalışmıyor olur. İletide sürüm, işlev sayısı, bekleyen ve çalışan iş ile işçi sayıları görünür. Bekleyen iş `status` çıktısındaki toplam iş eksi çalışan iştir. Yönetim protokolü kimlik doğrulaması desteklemez; portu yalnız iç ağa açın (0 denetlemez):
+
+- **İşlevler**: virgülle ayrılmış işlev adları; sınırlar işlev başına uygulanır. Sunucunun bilmediği işlev çalışmıyor sayılır (işlev ilk işçi kaydolana ya da ilk iş gelene kadar yoktur). Boşsa tüm işlevler kullanılır.
+- **En az işçi** (formda 1): işlevin bağlı işçi sayısı bunun altındaysa çalışmıyor sayılır. İşlev verilmemişse yalnız işçisi kalmamış ve iş bekleyen işlev yakalanır.
+- **Bekleyen iş sınırı**: sırada bekleyen iş bu sayıya ulaşırsa çalışmıyor sayılır; işlev verilmemişse tüm işlevlerin toplamına uygulanır.
 
 #### Beanstalkd {#beanstalkd}
 

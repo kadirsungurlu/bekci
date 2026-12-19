@@ -358,6 +358,10 @@ export default {
       desc: 'Checks the OpenVPN tunnel state and connected clients through the management interface',
       about: 'Connects to the OpenVPN management interface (the management directive) over TCP and sends the state and status 3 commands. The monitor is down when the tunnel is not CONNECTED. In server mode it is down when the connected client count is outside the limits or a listed client (Common Name) is not connected. The management interface accepts one connection at a time and sends the password unencrypted; expose it only on an internal network.',
     },
+    gearman: {
+      desc: 'Counts queued jobs and workers on a Gearman job server',
+      about: 'Connects with the Gearman admin protocol and sends the version and status commands; no answer means down. When function names are given each function is evaluated separately and a function missing on the server is down. Down when the worker count drops below the minimum or the queued job count reaches the limit. The admin protocol has no authentication; expose the port only to the internal network.',
+    },
     beanstalkd: {
       desc: 'Counts ready and buried jobs in a Beanstalkd work queue',
       about: 'Connects to the server and sends the stats command; no answer marks the monitor down. When tube names are given, stats-tube is read for each tube and a missing tube marks the monitor down. Down when ready jobs (current-jobs-ready) or buried jobs (current-jobs-buried) reach the limit. Beanstalkd has no authentication; expose the port only on an internal network.',
@@ -404,6 +408,7 @@ export default {
     mailHost: 'mail.example.com',
     memcachedHost: 'cache.example.com',
     beanstalkdHost: 'queue.example.com',
+    gearmanHost: 'jobs.example.com',
     unboundHost: '10.0.0.53',
     openvpnHost: 'vpn.example.com',
     clamavHost: 'mail.example.com',
@@ -1348,6 +1353,14 @@ export default {
       maxHelp: '0 = off. The monitor is down when more clients are connected (license or capacity limit).',
       clients: 'Clients that must be connected',
       clientsHelp: 'Comma separated Common Names; the monitor is down when one of them is not connected (e.g. branch routers).',
+    },
+    gearman: {
+      functions: 'Functions',
+      functionsHelp: 'Comma-separated function names; each function is evaluated separately. Empty: all functions.',
+      workers: 'Minimum workers',
+      workersHelp: 'Down when a function has fewer connected workers than this. Without function names only a function left with no workers and queued jobs is caught. 0: not checked.',
+      queue: 'Queued job limit',
+      queueHelp: 'Down when the number of queued (not running) jobs reaches this; without function names the total is used. 0: not checked.',
     },
     beanstalkd: {
       tubes: 'Tubes',

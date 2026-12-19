@@ -67,7 +67,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Prometheus targets, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -418,6 +418,14 @@ Reads `/stat` from the Rspamd controller (`worker-controller`, default port 1133
 
 - **Reject rate limit** (50% in the form, 0 off): down when the `reject` action percentage of messages scanned between two checks exceeds this; catches a false positive wave or a broken rule. On the first check and after an Rspamd restart the totals since start are used.
 - **Minimum scanned messages** (20 in the form): the rate is not evaluated when fewer messages were scanned, so a single rejected message on a low traffic server does not open an incident.
+
+#### Gearman {#gearman}
+
+Connects to gearmand over TCP with the admin protocol (default port 4730) and sends the `version` and `status` commands; when there is no answer or it does not match the protocol the monitor is down. The message shows the version, function count, queued and running jobs and workers. Queued jobs are the total jobs in the `status` output minus running jobs. The admin protocol has no authentication; expose the port only to the internal network (0 disables a check):
+
+- **Functions**: comma-separated function names; limits apply per function. A function the server does not know is down (a function exists only after a worker registers or a job arrives). Empty: all functions.
+- **Minimum workers** (1 in the form): down when a function has fewer connected workers than this. Without function names only a function left with no workers and queued jobs is caught.
+- **Queued job limit**: down when queued jobs reach this number; without function names it applies to the total of all functions.
 
 #### Beanstalkd {#beanstalkd}
 
