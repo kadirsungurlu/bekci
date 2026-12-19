@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -704,6 +704,14 @@ Reads `/api/overview` from the Traefik API and adds up the error counts of HTTP,
 - **Check**: API overview (default), API overview and `/ping`, or `/ping` only (when the API is disabled). `/ping` answers `OK` when `ping` is enabled in the Traefik configuration.
 - **Allowed errors**: down when the error total exceeds this (default 0). With **Count warnings too** warnings are added to the total.
 - **Credentials**: username and password when the dashboard and API sit behind a `basicauth` middleware; the password is stored as a secret.
+
+#### Prometheus Pushgateway {#pushgateway}
+
+Reads the Pushgateway `/-/healthy` and `/api/v1/metrics` endpoints. The **Pushgateway address** is its HTTP address (default 9091). Down when the health check does not return 200. For each group (job and grouping labels) `push_time_seconds` is the time of the last successful push; it tells you whether batch jobs such as cron or backups are still running.
+
+- **Maximum push age (min)**: down when a group's last successful push is older than this (60 in the form). Pick a little more than the job's run interval; 0: off.
+- **Jobs**: comma-separated job names. When empty all groups are evaluated; when set only these jobs are, and a job with no group (never pushed or its group was deleted) is also down.
+- Down when the group's last push was rejected (`last_push_successful` false). When basic auth is enabled in the web config, enter the username and password in the advanced settings.
 
 #### Prometheus targets {#prom-targets}
 

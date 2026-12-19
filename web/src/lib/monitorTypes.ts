@@ -2664,6 +2664,90 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "pushgateway",
+    label: "Prometheus Pushgateway",
+    badge: "PGW",
+    get desc() {
+      return t("monitorTypes.types.pushgateway.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.pushgateway.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "prometheus pushgateway push itme batch toplu iş cron job yedek backup push_time_seconds metrik",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.pushgateway.url");
+        },
+        kind: "text",
+        placeholder: "http://127.0.0.1:9091",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.pushgateway.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.pushgateway.urlHelp");
+        },
+      },
+      {
+        key: "max_age_min",
+        get label() {
+          return t("monitorTypes.f.pushgateway.maxAge");
+        },
+        kind: "number",
+        def: 60,
+        min: 0,
+        max: 525600,
+        get help() {
+          return t("monitorTypes.f.pushgateway.maxAgeHelp");
+        },
+      },
+      {
+        key: "jobs",
+        get label() {
+          return t("monitorTypes.f.pushgateway.jobs");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "yedek,gece_raporu",
+        get help() {
+          return t("monitorTypes.f.pushgateway.jobsHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.pushgateway.username");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.pushgateway.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.pushgateway.password");
+        },
+        kind: "secret",
+        optional: true,
+        advanced: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "prom_targets",
     label: "Prometheus hedefleri",
     badge: "PRM",

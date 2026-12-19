@@ -260,6 +260,10 @@ export default {
       desc: 'Checks Traefik routers, services and middlewares for errors',
       about: 'Reads /api/overview from the Traefik API. When the error total across HTTP, TCP and UDP routers, services and middlewares exceeds the limit the monitor is down; the message names the disabled HTTP routers and services. Optionally /ping is required too, or only /ping is checked.',
     },
+    pushgateway: {
+      desc: "Checks the last push time of batch jobs (cron, backups) pushing to a Pushgateway",
+      about: "Reads the Pushgateway /-/healthy and /api/v1/metrics endpoints (port 9091); down when the age of a group's last successful push (push_time_seconds) exceeds the limit (the job no longer runs), the last push was rejected, or an expected job has no group at all.",
+    },
     prom_targets: {
       desc: 'Counts down scrape targets in Prometheus',
       about: 'Reads /api/v1/targets?state=active from the Prometheus API. When the number of targets with health down exceeds the limit the monitor is down; the message shows job/instance names and the first error. A job in the job filter with no targets also makes the monitor down.',
@@ -1051,6 +1055,18 @@ export default {
       username: 'Username',
       usernameHelp: 'Enter when the dashboard/API sits behind a basicauth middleware.',
       password: 'Password',
+    },
+    pushgateway: {
+      url: "Pushgateway address",
+      urlMsg: "Address must start with http:// or https:// and contain no query.",
+      urlHelp: "Pushgateway HTTP address (default 9091).",
+      maxAge: "Maximum push age (min)",
+      maxAgeHelp: "Down when a group's last successful push is older than this. Pick a little more than the job's run interval. 0: off.",
+      jobs: "Jobs",
+      jobsHelp: "Comma-separated job names. Empty: all groups. When set only these jobs are evaluated; a job with no group is also down.",
+      username: "Username",
+      usernameHelp: "When basic auth is enabled in the Pushgateway web config. Empty: no authentication.",
+      password: "Password",
     },
     prom_targets: {
       url: 'Prometheus address',

@@ -85,6 +85,7 @@ export type MonitorType =
   | "minio"
   | "seaweedfs"
   | "jitsi"
+  | "pushgateway"
   | "keycloak"
   | "gitlab"
   | "tomcat"

@@ -259,6 +259,10 @@ export default {
       desc: 'Traefik yönlendirici, servis ve ara katman hatalarına bakar',
       about: 'Traefik API ucundan /api/overview okunur. HTTP, TCP ve UDP yönlendirici, servis ve ara katmanlardaki hata toplamı sınırı aşarsa çalışmıyor sayılır; ileti devre dışı kalan HTTP yönlendirici ve servis adlarını gösterir. İsteğe bağlı olarak /ping ucu da istenir ya da yalnız ona bakılır.',
     },
+    pushgateway: {
+      desc: "Pushgateway'e itme yapan toplu işlerin (cron, yedek) son itme zamanına bakar",
+      about: "Pushgateway'in /-/healthy ve /api/v1/metrics uçları (port 9091) okunur; her grubun push_time_seconds değeriyle son başarılı itmenin yaşı sınırı aşarsa (iş artık çalışmıyor), son itme reddedildiyse ya da beklenen bir işin hiç grubu yoksa çalışmıyor sayılır.",
+    },
     prom_targets: {
       desc: 'Prometheus kazıma hedeflerinden çalışmayanları sayar',
       about: 'Prometheus API ucundan /api/v1/targets?state=active okunur. health down olan hedef sayısı sınırı aşarsa çalışmıyor sayılır; ileti iş/instance adlarını ve ilk hatayı gösterir. İş süzgecine yazılan bir işin hiç hedefi yoksa da çalışmıyor sayılır.',
@@ -1054,6 +1058,18 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Pano/API basicauth ara katmanının arkasındaysa girin.',
       password: 'Parola',
+    },
+    pushgateway: {
+      url: "Pushgateway adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Pushgateway HTTP adresi (varsayılan 9091).",
+      maxAge: "En çok itme yaşı (dk)",
+      maxAgeHelp: "Bir grubun son başarılı itmesi bundan eskiyse çalışmıyor sayılır. İşin çalışma aralığından biraz uzun seçin. 0: kapalı.",
+      jobs: "İşler",
+      jobsHelp: "Virgülle ayrılmış job adları. Boş: tüm gruplar. Doluysa yalnız bu işler değerlendirilir; hiç grubu olmayan iş de çalışmıyor sayılır.",
+      username: "Kullanıcı adı",
+      usernameHelp: "Pushgateway web yapılandırmasında Basic kimlik açıksa. Boş: kimliksiz.",
+      password: "Parola",
     },
     prom_targets: {
       url: 'Prometheus adresi',
