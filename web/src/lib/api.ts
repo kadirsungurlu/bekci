@@ -71,6 +71,7 @@ export type MonitorType =
   | "keycloak"
   | "gitlab"
   | "tomcat"
+  | "proxysql"
   | "nexus"
   | "harbor"
   | "solr"

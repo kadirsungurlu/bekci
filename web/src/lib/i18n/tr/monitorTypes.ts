@@ -135,6 +135,10 @@ export default {
       desc: 'Alertmanager ve Grafana uyarılarını webhook ile alıp olay açar',
       about: 'Bekci bir şeyi denetlemez: Alertmanager ya da Grafana uyarıyı bu monitörün adresine gönderir. Her uyarı ayrı bir olay açar, resolved gelince kapanır. Seçilen şiddetlerden açık uyarı varsa monitör çalışmıyor görünür. Kaydettikten sonra ayrıntı sayfasında bağlantı bilgileri ve belirteç yer alır.',
     },
+    proxysql: {
+      desc: 'ProxySQL arka uç sunucularının durumuna bakar',
+      about: 'Yönetim arayüzüne (varsayılan 6032 portu, MySQL protokolü) bağlanıp stats_mysql_connection_pool okunur. SHUNNED ya da OFFLINE_HARD arka uç sayısı sınırı aşarsa ya da bir hostgroup\'ta hiç ONLINE arka uç kalmazsa çalışmıyor sayılır. Varsayılan admin ve stats kullanıcıları yalnız yerelden bağlanır: admin-stats_credentials\'a yeni bir kullanıcı ekleyin.',
+    },
     pgbouncer: {
       desc: 'PgBouncer havuzlarında bekleyen istemcilere ve bekleme süresine bakar',
       about: 'Yönetim konsoluna (pgbouncer veritabanı) bağlanıp SHOW POOLS çalıştırır. Havuzlardaki bekleyen istemci (cl_waiting) toplamı ya da en uzun bekleme (maxwait) sınırı aşarsa çalışmıyor sayılır. Kullanıcı pgbouncer.ini dosyasında stats_users ya da admin_users içinde olmalı.',
@@ -583,6 +587,16 @@ export default {
       mapSeverityHelp: 'Değeri yukarıdaki şiddet listesiyle karşılaştırılır. Boşsa critical. Uyarının diğer alanları etiket olur (ör. host), yönlendirme kuralları ve sunucu etiketi bunları kullanabilir.',
       mapUrl: 'Eşleme: bağlantı alanı',
       mapUrlHelp: 'Kaynaktaki uyarıya bağlantı (http/https).',
+    },
+    proxysql: {
+      username: 'Yönetim kullanıcısı',
+      usernameHelp: 'admin-stats_credentials içindeki salt okunur kullanıcı (varsayılan admin:admin ve stats:stats uzaktan kabul edilmez).',
+      hostgroups: 'Hostgroup\'lar',
+      hostgroupsHelp: 'Virgülle ayrılmış hostgroup numaraları (ör. 10,20); boşsa tümüne bakılır, bulunamayan hostgroup çalışmıyor sayılır.',
+      maxUnhealthy: 'Sağlıksız arka uç sınırı',
+      maxUnhealthyHelp: 'SHUNNED ya da OFFLINE_HARD arka uç sayısı bunu aşarsa çalışmıyor sayılır. ONLINE arka ucu kalmayan hostgroup her zaman çalışmıyor sayılır.',
+      offlineSoft: 'OFFLINE_SOFT arka uçları sağlıksız say',
+      offlineSoftHelp: 'Kapalıyken bakım için elle boşaltılan (OFFLINE_SOFT) arka uçlar sayılmaz.',
     },
     pgbouncer: {
       pools: 'Havuzlar',

@@ -136,6 +136,10 @@ export default {
       desc: 'Receives Alertmanager and Grafana alerts via webhook and opens incidents',
       about: 'Bekci does not check anything itself: Alertmanager or Grafana sends alerts to this monitor\'s URL. Each alert opens its own incident and closes when resolved arrives. The monitor shows as down while an alert with one of the selected severities is open. After saving, the detail page shows the connection details and the token.',
     },
+    proxysql: {
+      desc: 'Checks the state of ProxySQL backend servers',
+      about: 'Connects to the admin interface (default port 6032, MySQL protocol) and reads stats_mysql_connection_pool. The monitor is down when the number of SHUNNED or OFFLINE_HARD backends exceeds the limit or a hostgroup has no ONLINE backend left. The default admin and stats users can only connect locally: add a new user to admin-stats_credentials.',
+    },
     pgbouncer: {
       desc: 'Checks waiting clients and wait time in PgBouncer pools',
       about: 'Connects to the admin console (pgbouncer database) and runs SHOW POOLS. The monitor is down when the total of waiting clients (cl_waiting) or the longest wait (maxwait) exceeds its limit. The user must be listed in stats_users or admin_users in pgbouncer.ini.',
@@ -580,6 +584,16 @@ export default {
       mapSeverityHelp: 'Its value is compared with the severity list above. If empty, critical. Other fields of the alert become labels (e.g. host) that routing rules and the server label can use.',
       mapUrl: 'Mapping: link field',
       mapUrlHelp: 'Link to the alert at the source (http/https).',
+    },
+    proxysql: {
+      username: 'Admin user',
+      usernameHelp: 'A read-only user in admin-stats_credentials (the default admin:admin and stats:stats are not accepted remotely).',
+      hostgroups: 'Hostgroups',
+      hostgroupsHelp: 'Comma separated hostgroup numbers (e.g. 10,20); when empty all are checked, a hostgroup that is not found makes the monitor down.',
+      maxUnhealthy: 'Unhealthy backend limit',
+      maxUnhealthyHelp: 'The monitor is down when the number of SHUNNED or OFFLINE_HARD backends exceeds this. A hostgroup with no ONLINE backend always makes the monitor down.',
+      offlineSoft: 'Count OFFLINE_SOFT backends as unhealthy',
+      offlineSoftHelp: 'When off, backends drained manually for maintenance (OFFLINE_SOFT) are not counted.',
     },
     pgbouncer: {
       pools: 'Pools',

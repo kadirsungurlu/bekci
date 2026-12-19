@@ -4900,6 +4900,75 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "proxysql",
+    label: "ProxySQL",
+    badge: "PXS",
+    get desc() {
+      return t("monitorTypes.types.proxysql.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.proxysql.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "proxysql mysql mariadb proxy vekil hostgroup backend arka uç shunned connection pool havuz",
+    fields: [
+      host(),
+      port(6032),
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.proxysql.username");
+        },
+        kind: "text",
+        required: true,
+        placeholder: "bekci",
+        get help() {
+          return t("monitorTypes.f.proxysql.usernameHelp");
+        },
+      },
+      password(),
+      {
+        key: "hostgroups",
+        get label() {
+          return t("monitorTypes.f.proxysql.hostgroups");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        wide: true,
+        placeholder: "10,20",
+        get help() {
+          return t("monitorTypes.f.proxysql.hostgroupsHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.proxysql.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.proxysql.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "count_offline_soft",
+        get label() {
+          return t("monitorTypes.f.proxysql.offlineSoft");
+        },
+        kind: "bool",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.proxysql.offlineSoftHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "pgbouncer",
     label: "PgBouncer",
     badge: "PGB",
