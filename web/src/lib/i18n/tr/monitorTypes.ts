@@ -135,6 +135,10 @@ export default {
       desc: 'Alertmanager ve Grafana uyarılarını webhook ile alıp olay açar',
       about: 'Bekci bir şeyi denetlemez: Alertmanager ya da Grafana uyarıyı bu monitörün adresine gönderir. Her uyarı ayrı bir olay açar, resolved gelince kapanır. Seçilen şiddetlerden açık uyarı varsa monitör çalışmıyor görünür. Kaydettikten sonra ayrıntı sayfasında bağlantı bilgileri ve belirteç yer alır.',
     },
+    maxscale: {
+      desc: "MariaDB MaxScale vekilinin arka uç sunucularına ve izleme modüllerine bakar",
+      about: "REST API'den (varsayılan 8989) /v1/servers ve /v1/monitors okunur; kapalı sunucu sayısı sınırı aşarsa, Master durumunda sunucu yoksa ya da izleme modülü durmuşsa çalışmıyor sayılır. Bakımdaki ve boşaltılan sunucular sayılmaz.",
+    },
     proxysql: {
       desc: 'ProxySQL arka uç sunucularının durumuna bakar',
       about: 'Yönetim arayüzüne (varsayılan 6032 portu, MySQL protokolü) bağlanıp stats_mysql_connection_pool okunur. SHUNNED ya da OFFLINE_HARD arka uç sayısı sınırı aşarsa ya da bir hostgroup\'ta hiç ONLINE arka uç kalmazsa çalışmıyor sayılır. Varsayılan admin ve stats kullanıcıları yalnız yerelden bağlanır: admin-stats_credentials\'a yeni bir kullanıcı ekleyin.',
@@ -715,6 +719,21 @@ export default {
       mapSeverityHelp: 'Değeri yukarıdaki şiddet listesiyle karşılaştırılır. Boşsa critical. Uyarının diğer alanları etiket olur (ör. host), yönlendirme kuralları ve sunucu etiketi bunları kullanabilir.',
       mapUrl: 'Eşleme: bağlantı alanı',
       mapUrlHelp: 'Kaynaktaki uyarıya bağlantı (http/https).',
+    },
+    maxscale: {
+      url: "REST API adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "MaxScale REST API kök adresi (varsayılan 8989; admin_host dışarıya açık olmalı).",
+      username: "Kullanıcı adı",
+      usernameHelp: "REST API kullanıcısı (varsayılan admin); salt okunur (basic) hesap yeterli.",
+      password: "Parola",
+      passwordHelp: "REST API kullanıcısının parolası (varsayılan mariadb).",
+      maxDown: "En çok kapalı sunucu",
+      maxDownHelp: "Down ya da Running olmayan sunucu sayısı bunu aşarsa çalışmıyor sayılır.",
+      servers: "Sunucular",
+      serversHelp: "Virgülle ayrılmış MaxScale sunucu adları; boşsa tümü. Bulunamayan sunucu çalışmıyor sayılır.",
+      masterOptional: "Master olmadan da çalışıyor say",
+      masterOptionalHelp: "Yalnız okuma yönlendirmesi yapan kurulumlarda Master durumunda sunucu aranmaz.",
     },
     proxysql: {
       username: 'Yönetim kullanıcısı',

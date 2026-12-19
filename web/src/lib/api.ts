@@ -101,6 +101,7 @@ export type MonitorType =
   | "gitlab"
   | "tomcat"
   | "proxysql"
+  | "maxscale"
   | "pgpool"
   | "nexus"
   | "cockroach"

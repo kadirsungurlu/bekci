@@ -7323,6 +7323,103 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "maxscale",
+    label: "MariaDB MaxScale",
+    badge: "MXS",
+    get desc() {
+      return t("monitorTypes.types.maxscale.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.maxscale.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "maxscale mariadb mysql proxy vekil router yönlendirici master slave galera rest 8989",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.maxscale.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8989",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.maxscale.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.maxscale.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.maxscale.username");
+        },
+        kind: "text",
+        def: "admin",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.maxscale.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.maxscale.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.maxscale.passwordHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.maxscale.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.maxscale.maxDownHelp");
+        },
+      },
+      {
+        key: "servers",
+        get label() {
+          return t("monitorTypes.f.maxscale.servers");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.maxscale.serversHelp");
+        },
+      },
+      {
+        key: "master_optional",
+        get label() {
+          return t("monitorTypes.f.maxscale.masterOptional");
+        },
+        kind: "bool",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.maxscale.masterOptionalHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "pgpool",
     label: "Pgpool-II",
     badge: "PGP",

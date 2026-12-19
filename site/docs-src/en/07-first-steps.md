@@ -68,7 +68,7 @@ The **Monitor type** picker offers 34 types in four groups:
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, Redpanda, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
-| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Connects to the database and runs a simple query |
+| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, MariaDB MaxScale, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Connects to the database and runs a simple query |
 | System and signals | Docker container, Prometheus targets, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, TeamCity, Portainer, Rundeck, Camunda 8 / Zeebe, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
@@ -904,6 +904,15 @@ SAVE ADMIN VARIABLES TO DISK;
 - A hostgroup in scope with no `ONLINE` backend left makes the monitor down regardless of the limit.
 - **Hostgroups**: comma separated numbers (e.g. `10,20`); when empty all are checked, a listed hostgroup that is not found makes the monitor down.
 - **Count OFFLINE_SOFT backends as unhealthy**: when off, backends drained manually for maintenance are not counted.
+
+#### MariaDB MaxScale {#maxscale}
+
+Each check reads `GET /v1/servers` and `GET /v1/monitors` from the MaxScale REST API (default 8989) with Basic authentication (default `admin` / `mariadb`; a read-only `basic` account is enough). Enable `admin_host` if the REST API is reached from another host. The monitor is down when any of these holds:
+
+- Servers that are `Down` or not `Running` exceed **Max down servers** (default 0); the first 5 are in the message. Servers in `Maintenance`, `Draining` or `Drained` are intentionally not counted.
+- No server is in the `Master` state (turn off with **Consider up without a Master** for read-only routing).
+- A monitor (`mariadbmon`, `galeramon`) is not `Running`: server states are no longer updated.
+- **Servers** (advanced): comma-separated MaxScale server names; empty means all. A missing server makes the monitor down.
 
 #### Pgpool-II {#pgpool}
 

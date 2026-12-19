@@ -136,6 +136,10 @@ export default {
       desc: 'Receives Alertmanager and Grafana alerts via webhook and opens incidents',
       about: 'Bekci does not check anything itself: Alertmanager or Grafana sends alerts to this monitor\'s URL. Each alert opens its own incident and closes when resolved arrives. The monitor shows as down while an alert with one of the selected severities is open. After saving, the detail page shows the connection details and the token.',
     },
+    maxscale: {
+      desc: "Checks the backend servers and monitors of a MariaDB MaxScale proxy",
+      about: "Reads /v1/servers and /v1/monitors from the REST API (default 8989). The monitor is down when down servers exceed the limit, no server is in the Master state or a MaxScale monitor is stopped. Servers in maintenance or draining are not counted.",
+    },
     proxysql: {
       desc: 'Checks the state of ProxySQL backend servers',
       about: 'Connects to the admin interface (default port 6032, MySQL protocol) and reads stats_mysql_connection_pool. The monitor is down when the number of SHUNNED or OFFLINE_HARD backends exceeds the limit or a hostgroup has no ONLINE backend left. The default admin and stats users can only connect locally: add a new user to admin-stats_credentials.',
@@ -712,6 +716,21 @@ export default {
       mapSeverityHelp: 'Its value is compared with the severity list above. If empty, critical. Other fields of the alert become labels (e.g. host) that routing rules and the server label can use.',
       mapUrl: 'Mapping: link field',
       mapUrlHelp: 'Link to the alert at the source (http/https).',
+    },
+    maxscale: {
+      url: "REST API address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "MaxScale REST API root address (default 8989; admin_host must be reachable).",
+      username: "Username",
+      usernameHelp: "REST API user (default admin); a read-only (basic) account is enough.",
+      password: "Password",
+      passwordHelp: "Password of the REST API user (default mariadb).",
+      maxDown: "Max down servers",
+      maxDownHelp: "The monitor is down when servers that are Down or not Running exceed this.",
+      servers: "Servers",
+      serversHelp: "Comma-separated MaxScale server names; empty means all. A missing server makes the monitor down.",
+      masterOptional: "Consider up without a Master",
+      masterOptionalHelp: "For read-only routing setups no server in the Master state is required.",
     },
     proxysql: {
       username: 'Admin user',
