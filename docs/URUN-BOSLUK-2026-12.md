@@ -596,6 +596,23 @@ Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): maxscale 
 | 308 | GlusterFS birim/brick durumu (karar: CLI, ajan kuralı) | Datadog GlusterFS | yok (gluster izleyici 0) | P1 |
 | 309 | Knot DNS / Knot Resolver istatistikleri (karar: dns izleyicisi yeterli mi) | - | yok | P1 |
 
+## 31. tur (2026-12-20, ÜRÜN-1)
+30. turun yapılabilir maddeleri bitti (300-303); 304-309 P1 (karar). Envanter yeniden tarandı (gelistirme ab4559c): izleyici dosyaları internal/check altında 130 (test hariç).
+Kanıt (internal/check altında grep -rli -w, .go, test hariç dosya sayısı): yugabyte 0, yarn 0, hbase 0, nifi 0, fluentd 0, ignite 0, icinga 0, superset 0, zitadel 0, authelia 0, vaultwarden 0, guacamole 0, kudu 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 310 | YugabyteDB izleyici türü (yb-master 7000 /api/v1/health-check: dead_nodes, under_replicated_tablets sınırı; /api/v1/is-leader isteğe bağlı) | Datadog YugabyteDB | yok (yugabyte 0) | P0 |
+| 311 | Hadoop YARN ResourceManager izleyici türü (/ws/v1/cluster/info state STARTED, haState; /ws/v1/cluster/metrics unhealthyNodes/lostNodes sınırı, en az activeNodes) | Datadog YARN | yok (yarn 0) | P0 |
+| 313 | Apache NiFi izleyici türü (/nifi-api/flow/cluster/summary bağlı/toplam düğüm; /nifi-api/flow/status geçersiz/durmuş bileşen sınırı; Bearer) | - | yok (nifi 0) | P0 |
+| 319 | Fluentd izleyici türü (monitor_agent /api/plugins.json: çıkış eklentisi buffer_queue_length, retry_count sınırı, eklenti süzgeci) | Datadog Fluentd | yok (fluentd 0) | P0 |
+| 312 | HBase Master (JMX numDeadRegionServers; karar: JMX mi REST /status/cluster mi) | Datadog HBase | yok (hbase 0) | P1 |
+| 314 | Apache Ignite küme durumu (karar: Ignite 2 REST modülü / Ignite 3 /management/v1/cluster/state) | Datadog Ignite | yok (ignite 0) | P1 |
+| 315 | Icinga 2 API (karar: gelen uyarı türüyle çakışma) | - | yok (icinga 0) | P1 |
+| 316 | Superset/Zitadel/Authelia/Vaultwarden sağlık uçları (karar: http + içerik yeterli mi) | - | yok (hepsi 0) | P1 |
+| 317 | Apache Guacamole oturum/bağlantı durumu (karar: kimlik, kapsam) | - | yok (guacamole 0) | P1 |
+| 318 | Apache Kudu master/tablet sunucusu sağlığı (karar: kapsam) | Datadog Kudu | yok (kudu 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -611,3 +628,4 @@ Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): maxscale 
 - 17. tur: Zabbix HashiCorp Vault/Consul/PgBouncer/etcd/ClickHouse şablonları, Netdata collectors (nats, fail2ban, crowdsec), Vault sys/health API belgesi, BIMI taslağı (draft-brand-indicators-for-message-identification)
 - 18. tur: Zabbix MySQL (Galera wsrep), Redis, PostgreSQL (pgsql.db.age), Patroni, PowerDNS şablonları, Netdata collectors (traefik, prometheus), Grafana contact points (ilert)
 - 27. tur: Prometheus Pushgateway README (push_time_seconds), Garage admin API belgesi (GetClusterHealth), APISIX control API (/v1/healthcheck), Woodpecker API (/api/queue/info)
+- 31. tur: Datadog entegrasyon listesi (YugabyteDB, YARN, Fluentd, HBase, Ignite, Kudu), YugabyteDB yb-master /api/v1/health-check, Hadoop YARN RM REST API, NiFi REST API, Fluentd monitor_agent belgesi
