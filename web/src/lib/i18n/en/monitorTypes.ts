@@ -160,6 +160,10 @@ export default {
       desc: 'Checks the state of Apache Flink jobs and TaskManagers',
       about: 'Reads /overview and /jobs/overview from the JobManager REST API (port 8081); the monitor is down when FAILED, FAILING or RESTARTING jobs exceed the limit, a named job is not running or the TaskManager count drops.',
     },
+    tomcat: {
+      desc: 'Checks thread usage of Apache Tomcat connectors',
+      about: "Reads the Manager application's /manager/status?XML=true endpoint (a user with the manager-status role); the monitor is down when the busy thread ratio of a connector exceeds the limit. By default the Manager only allows local addresses (RemoteAddrValve).",
+    },
     gitlab: {
       desc: 'Checks the health of GitLab components (database, Redis, Gitaly)',
       about: 'Reads the unauthenticated /-/readiness?all=1 endpoint; the monitor is down when any sub-check is not ok, and their names (Gitaly shard) are shown in the message. The checking IP must be in the GitLab monitoring whitelist (monitoring_whitelist).',
@@ -642,6 +646,19 @@ export default {
       username: 'Username',
       usernameHelp: 'When a proxy in front of Flink asks for Basic authentication. Empty: no authentication.',
       password: 'Password',
+    },
+    tomcat: {
+      url: 'Tomcat address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'The main Tomcat address (e.g. http://10.0.0.5:8080); add the prefix if the Manager is under another path.',
+      username: 'Username',
+      usernameHelp: 'A user with the manager-status role in tomcat-users.xml.',
+      maxBusy: 'Busy thread limit (%)',
+      maxBusyHelp: 'The monitor is down when busy / max threads of a connector exceeds this.',
+      maxHeap: 'JVM heap limit (%)',
+      maxHeapHelp: 'The monitor is down when used / max heap exceeds this; 0 turns it off.',
+      connectors: 'Connectors',
+      connectorsHelp: 'Comma separated (e.g. http-nio-8080); when empty all connectors are checked, a connector that is not found makes the monitor down.',
     },
     gitlab: {
       url: 'GitLab address',

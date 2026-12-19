@@ -159,6 +159,10 @@ export default {
       desc: 'Apache Flink işlerinin ve görev yöneticilerinin durumuna bakar',
       about: 'JobManager REST API\'sinden (port 8081) /overview ve /jobs/overview okunur; FAILED, FAILING ya da RESTARTING iş sayısı sınırı aşarsa, adı verilen iş çalışmıyorsa ya da görev yöneticisi sayısı düşerse çalışmıyor sayılır.',
     },
+    tomcat: {
+      desc: 'Apache Tomcat bağlayıcılarının iş parçacığı doluluğuna bakar',
+      about: 'Manager uygulamasının /manager/status?XML=true ucu okunur (manager-status rolü olan kullanıcı); bağlayıcı başına meşgul iş parçacığı oranı sınırı aşarsa çalışmıyor sayılır. Manager varsayılan olarak yalnız yerel adreslere açıktır (RemoteAddrValve).',
+    },
     gitlab: {
       desc: 'GitLab bileşenlerinin (veritabanı, Redis, Gitaly) sağlığına bakar',
       about: 'Kimliksiz /-/readiness?all=1 ucu okunur; ok dışında kalan alt denetim varsa çalışmıyor sayılır ve adları (Gitaly shard) iletide gösterilir. Denetleyen IP GitLab izleme izin listesinde (monitoring_whitelist) olmalı.',
@@ -645,6 +649,19 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Flink önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
       password: 'Parola',
+    },
+    tomcat: {
+      url: 'Tomcat adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Tomcat ana adresi (ör. http://10.0.0.5:8080); Manager farklı yoldaysa öneki ekleyin.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'tomcat-users.xml içinde manager-status rolü olan kullanıcı.',
+      maxBusy: 'Meşgul iş parçacığı sınırı (%)',
+      maxBusyHelp: 'Bir bağlayıcıda meşgul / en çok iş parçacığı oranı bunu aşarsa çalışmıyor sayılır.',
+      maxHeap: 'JVM yığın sınırı (%)',
+      maxHeapHelp: 'Kullanılan yığın / en büyük yığın oranı bunu aşarsa çalışmıyor sayılır; 0 kapalı.',
+      connectors: 'Bağlayıcılar',
+      connectorsHelp: 'Virgülle ayrılmış (ör. http-nio-8080); boşsa tüm bağlayıcılara bakılır, bulunamayan bağlayıcı çalışmıyor sayılır.',
     },
     gitlab: {
       url: 'GitLab adresi',

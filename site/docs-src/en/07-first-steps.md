@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni, Apache Solr | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Logstash, Apache Flink, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Logstash, Apache Flink, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -468,6 +468,14 @@ Reads the health endpoint that needs no authentication: first Airflow 3 `/api/v2
 - Components are `metadatabase`, `scheduler`, `triggerer`, `dag_processor`; the monitor is down when any of them is not `healthy`. A component with an empty status (not deployed) is skipped.
 - **Components**: comma separated names; only these are checked, and a named component that is not deployed is down.
 - **Heartbeat limit (s)**: the monitor is down when the last heartbeat is older than this; with 0 Airflow's own decision applies (`scheduler_health_check_threshold`, 30 s by default).
+
+#### Apache Tomcat {#tomcat}
+
+Reads the Manager application's `/manager/status?XML=true` endpoint; create a user in `tomcat-users.xml` with only the `manager-status` role (`manager-gui` is not needed). By default the Manager only allows local addresses: for remote checks add the IP of the checking server or probe to the `RemoteAddrValve` allow list in `webapps/manager/META-INF/context.xml`, otherwise HTTP 403 is returned.
+
+- **Busy thread limit**: when `currentThreadsBusy / maxThreads` of a connector exceeds this percentage (default 90%) the monitor is down; the connector name and counts are shown in the message. A connector using a shared Executor reports `maxThreads` -1 and no ratio is calculated.
+- **JVM heap limit**: used / max heap; 0 turns it off.
+- **Connectors**: comma separated names (e.g. `http-nio-8080`); when empty all are checked, a listed connector that is not found makes the monitor down.
 
 #### GitLab {#gitlab}
 

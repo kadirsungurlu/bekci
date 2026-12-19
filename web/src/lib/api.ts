@@ -70,6 +70,7 @@ export type MonitorType =
   | "minio"
   | "keycloak"
   | "gitlab"
+  | "tomcat"
   | "harbor"
   | "solr"
   | "bind"

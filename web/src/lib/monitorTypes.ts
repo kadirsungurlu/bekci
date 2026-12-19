@@ -2921,6 +2921,101 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "tomcat",
+    label: "Apache Tomcat",
+    badge: "TC",
+    get desc() {
+      return t("monitorTypes.types.tomcat.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.tomcat.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "tomcat apache java servlet manager thread iş parçacığı connector bağlayıcı heap yığın jvm",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.tomcat.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.tomcat.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.tomcat.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.tomcat.username");
+        },
+        kind: "text",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.tomcat.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("common.password");
+        },
+        kind: "secret",
+        optional: true,
+      },
+      {
+        key: "max_busy_pct",
+        get label() {
+          return t("monitorTypes.f.tomcat.maxBusy");
+        },
+        kind: "number",
+        def: 90,
+        min: 1,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.tomcat.maxBusyHelp");
+        },
+      },
+      {
+        key: "max_heap_pct",
+        get label() {
+          return t("monitorTypes.f.tomcat.maxHeap");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.tomcat.maxHeapHelp");
+        },
+      },
+      {
+        key: "connectors",
+        get label() {
+          return t("monitorTypes.f.tomcat.connectors");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "http-nio-8080",
+        get help() {
+          return t("monitorTypes.f.tomcat.connectorsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "gitlab",
     label: "GitLab",
     badge: "GL",
