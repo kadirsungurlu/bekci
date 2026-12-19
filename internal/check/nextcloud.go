@@ -174,8 +174,11 @@ func (nextcloudChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Yanıt Nextcloud status.php gibi görünmüyor (HTTP %d)", code)}
 	}
+	if r := nextcloudVerdict(c, st, nil, ping); !r.Up || c.Token == "" {
+		return r // bakım kipinde serverinfo 503 döner; önce durum
+	}
 	var sys *nextcloudSys
-	if c.Token != "" {
+	{
 		code, body, err := get("/ocs/v2.php/apps/serverinfo/api/v1/info?format=json&skipApps=false&skipUpdate=false",
 			map[string]string{"NC-Token": c.Token, "OCS-APIRequest": "true"})
 		if err != nil {
