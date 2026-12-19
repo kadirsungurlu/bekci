@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -580,6 +580,15 @@ Sunucunun `/healthz` ucu her denetimde okunur (kimlik istemez; 200 ya da 204 sa�
 - **En çok bekleyen iş**: kuyrukta bekleyen iş (`pending_count`) bunu aşarsa çalışmıyor sayılır. 0: kapalı.
 - **En az bağlı işçi**: bağlı işçi (`worker_count`, ajan başına yuva sayısı kadar) bunun altına düşerse çalışmıyor sayılır. 0: kapalı.
 - **Duraklatılmış kuyruk sorun değil**: kapalıyken yönetici kuyruğu duraklattığında çalışmıyor sayılır.
+
+#### n8n {#n8n}
+
+Sunucunun `/healthz/readiness` ucu her denetimde okunur (kimlik istemez; veritabanı bağlantısı ve migration'lar hazır değilse 503 ve çalışmıyor). Bu ucu olmayan eski sürümlerde `/healthz` okunur. **n8n adresi** n8n'in web adresidir (`N8N_HOST`, varsayılan port 5678).
+
+- **API anahtarı**: Ayarlar > n8n API ile oluşturulan anahtar (`X-N8N-API-KEY`). Verilirse `GET /api/v1/executions?status=error` okunur; genel API kapalıysa (`N8N_PUBLIC_API_DISABLED`) çalışmıyor sayılır. Boş: yalnız hazır olma denetimi.
+- **İş akışı süzgeci**: virgülle iş akışı kimlikleri (iş akışı adresindeki `/workflow/<kimlik>`, en çok 20). Olmayan kimlik çalışmıyor sayılır. Boş: tüm iş akışları.
+- **En çok başarısız yürütme**: pencerede hatayla biten yürütme sayısı bunu aşarsa çalışmıyor sayılır (varsayılan 0: tek hata yeter). İş akışı başına en çok 1000 kayıt sayılır.
+- **Pencere (dakika)**: başarısız yürütmelerin sayıldığı süre (varsayılan 60, 5-1440). Hata penceresinden çıkınca izleyici kendiliğinden düzelir.
 
 #### Garage {#garage}
 

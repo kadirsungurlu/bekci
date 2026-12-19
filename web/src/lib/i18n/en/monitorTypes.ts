@@ -216,6 +216,10 @@ export default {
       desc: 'Checks the SeaweedFS master leader, volume servers and free volume slots',
       about: 'Reads the /cluster/status and /dir/status endpoints of the master (port 9333); the monitor is down when no leader is elected, no volume server is connected or their count drops, or free volume slots fall below the limit (no new volumes can be created and writes stop).',
     },
+    n8n: {
+      desc: "Checks that an n8n workflow server is ready and watches failed executions",
+      about: "Reads the server /healthz/readiness endpoint (down when the database is not ready); with an API key, /api/v1/executions marks the monitor down when failed executions in the window exceed the limit.",
+    },
     woodpecker: {
       desc: "Checks the health, job queue and connected workers of a Woodpecker CI server",
       about: "Reads the server /healthz endpoint; with an admin token, /api/queue/info marks the monitor down when the queue is paused, pending jobs exceed the limit or connected workers drop below the minimum.",
@@ -925,6 +929,19 @@ export default {
       username: 'Username',
       usernameHelp: 'When a proxy in front of the master asks for Basic authentication. Empty: no authentication.',
       password: 'Password',
+    },
+    n8n: {
+      url: "n8n address",
+      urlMsg: "Address must start with http:// or https:// and contain no query.",
+      urlHelp: "The n8n web address (N8N_HOST, default port 5678).",
+      apiKey: "API key",
+      apiKeyHelp: "Key created under Settings > n8n API. Empty: readiness check only.",
+      workflows: "Workflow filter",
+      workflowsHelp: "Comma separated workflow ids (/workflow/<id> in the address). Empty: all workflows.",
+      maxFailed: "Maximum failed executions",
+      maxFailedHelp: "Down when executions that finished with an error in the window exceed this. 0: a single failure is enough.",
+      windowMin: "Window (minutes)",
+      windowMinHelp: "Period in which failed executions are counted, 5-1440 minutes.",
     },
     woodpecker: {
       url: "Woodpecker server address",

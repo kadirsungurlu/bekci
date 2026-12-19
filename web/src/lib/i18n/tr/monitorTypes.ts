@@ -215,6 +215,10 @@ export default {
       desc: "SeaweedFS master'ının liderine, birim sunucularına ve boş birim yuvalarına bakar",
       about: "Master'ın /cluster/status ve /dir/status uçları (port 9333) okunur; lider seçilmemişse, bağlı birim sunucusu yoksa ya da sayısı düşerse, boş birim yuvası sınırın altına inerse (yeni birim açılamaz, yazmalar durur) çalışmıyor sayılır.",
     },
+    n8n: {
+      desc: "n8n iş akışı sunucusunun hazır olup olmadığına ve başarısız yürütmelerine bakar",
+      about: "Sunucunun /healthz/readiness ucu okunur (veritabanı hazır değilse çalışmıyor); API anahtarı verilirse /api/v1/executions ile son pencerede başarısız biten yürütme sayısı sınırı aşarsa çalışmıyor sayılır.",
+    },
     woodpecker: {
       desc: "Woodpecker CI sunucusunun sağlığına, iş kuyruğuna ve bağlı işçilerine bakar",
       about: "Sunucunun /healthz ucu okunur; yönetici belirteci verilirse /api/queue/info ile kuyruk duraklatılmışsa, bekleyen iş sınırı aşarsa ya da bağlı işçi alt sınırın altına düşerse çalışmıyor sayılır.",
@@ -928,6 +932,19 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Master önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
       password: 'Parola',
+    },
+    n8n: {
+      url: "n8n adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "n8n'in web adresi (N8N_HOST, varsayılan port 5678).",
+      apiKey: "API anahtarı",
+      apiKeyHelp: "Ayarlar > n8n API ile oluşturulan anahtar. Boş: yalnız hazır olma denetimi.",
+      workflows: "İş akışı süzgeci",
+      workflowsHelp: "Virgülle iş akışı kimlikleri (adresteki /workflow/<kimlik>). Boş: tüm iş akışları.",
+      maxFailed: "En çok başarısız yürütme",
+      maxFailedHelp: "Pencerede başarısız biten yürütme sayısı bunu aşarsa çalışmıyor sayılır. 0: tek hata yeter.",
+      windowMin: "Pencere (dakika)",
+      windowMinHelp: "Başarısız yürütmelerin sayıldığı süre, 5-1440 dakika.",
     },
     woodpecker: {
       url: "Woodpecker sunucu adresi",

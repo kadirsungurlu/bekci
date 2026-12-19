@@ -87,6 +87,7 @@ export type MonitorType =
   | "garage"
   | "apisix"
   | "woodpecker"
+  | "n8n"
   | "jitsi"
   | "pushgateway"
   | "keycloak"

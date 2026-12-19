@@ -4329,6 +4329,95 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "n8n",
+    label: "n8n",
+    badge: "N8N",
+    get desc() {
+      return t("monitorTypes.types.n8n.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.n8n.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "n8n workflow iş akışı otomasyon automation execution yürütme hata error healthz readiness 5678",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.n8n.url");
+        },
+        kind: "text",
+        placeholder: "https://n8n.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.n8n.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.n8n.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.n8n.apiKey");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.n8n.apiKeyHelp");
+        },
+      },
+      {
+        key: "workflows",
+        get label() {
+          return t("monitorTypes.f.n8n.workflows");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "Xk3fPq9aBcD1,7",
+        showIf: (v) => String(v.api_key ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.n8n.workflowsHelp");
+        },
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.n8n.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        showIf: (v) => String(v.api_key ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.n8n.maxFailedHelp");
+        },
+      },
+      {
+        key: "window_min",
+        get label() {
+          return t("monitorTypes.f.n8n.windowMin");
+        },
+        kind: "number",
+        def: 60,
+        min: 5,
+        max: 1440,
+        showIf: (v) => String(v.api_key ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.n8n.windowMinHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "garage",
     label: "Garage",
     badge: "GRG",
