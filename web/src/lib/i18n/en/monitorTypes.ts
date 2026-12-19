@@ -228,6 +228,10 @@ export default {
       desc: "Checks that an n8n workflow server is ready and watches failed executions",
       about: "Reads the server /healthz/readiness endpoint (down when the database is not ready); with an API key, /api/v1/executions marks the monitor down when failed executions in the window exceed the limit.",
     },
+    portainer: {
+      desc: "Checks that a Portainer server is alive and its environments are connected",
+      about: "/api/system/status is read without authentication; with an API key, /api/endpoints marks the monitor down when down environments (Status 2) or Edge environments without a heartbeat exceed the limit.",
+    },
     redpanda: {
       desc: "Checks the nodes and partition health of a Redpanda cluster",
       about: "Reads /v1/cluster/health_overview from the admin API (9644); down when a node is down or in recovery mode, no controller is elected, or leaderless or under-replicated partitions exceed the limit.",
@@ -988,6 +992,17 @@ export default {
       maxFailedHelp: "Down when executions that finished with an error in the window exceed this. 0: a single failure is enough.",
       windowMin: "Window (minutes)",
       windowMinHelp: "Period in which failed executions are counted, 5-1440 minutes.",
+    },
+    portainer: {
+      url: "Portainer address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "The Portainer root address (default https 9443, http 9000), not the Edge agent port (8000).",
+      apiKey: "API key",
+      apiKeyHelp: "When set, environments are checked. Create it under Access tokens in the user settings; the user only sees the environments it has access to.",
+      maxDown: "Max down environments",
+      maxDownHelp: "Down when more environments than this are down (0: all must be connected).",
+      environments: "Environments",
+      environmentsHelp: "Comma-separated environment names or ids; empty means all. A missing environment counts as down.",
     },
     redpanda: {
       url: "Admin API address",

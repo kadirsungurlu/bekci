@@ -5091,6 +5091,82 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "portainer",
+    label: "Portainer",
+    badge: "PTR",
+    get desc() {
+      return t("monitorTypes.types.portainer.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.portainer.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "portainer docker kubernetes swarm edge ortam environment endpoint konteyner container 9443 9000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.portainer.url");
+        },
+        kind: "text",
+        placeholder: "https://10.0.0.5:9443",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.portainer.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.portainer.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.portainer.apiKey");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.portainer.apiKeyHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.portainer.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => String(v.api_key ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.portainer.maxDownHelp");
+        },
+      },
+      {
+        key: "environments",
+        get label() {
+          return t("monitorTypes.f.portainer.environments");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "local,uzak-sunucu",
+        showIf: (v) => String(v.api_key ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.portainer.environmentsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "redpanda",
     label: "Redpanda",
     badge: "RPD",

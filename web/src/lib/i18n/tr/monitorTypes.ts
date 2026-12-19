@@ -227,6 +227,10 @@ export default {
       desc: "n8n iş akışı sunucusunun hazır olup olmadığına ve başarısız yürütmelerine bakar",
       about: "Sunucunun /healthz/readiness ucu okunur (veritabanı hazır değilse çalışmıyor); API anahtarı verilirse /api/v1/executions ile son pencerede başarısız biten yürütme sayısı sınırı aşarsa çalışmıyor sayılır.",
     },
+    portainer: {
+      desc: "Portainer sunucusunun ayakta olup olmadığına ve yönettiği ortamların bağlantısına bakar",
+      about: "/api/system/status kimliksiz okunur; API anahtarı verilirse /api/endpoints ile kapalı (Status 2) ya da sinyal göndermeyen Edge ortam sayısı sınırı aşarsa çalışmıyor sayılır.",
+    },
     redpanda: {
       desc: "Redpanda kümesinin düğümlerine ve bölüm sağlığına bakar",
       about: "Yönetim API'sinden (9644) /v1/cluster/health_overview okunur; kapalı ya da kurtarma kipinde düğüm, seçilmemiş denetleyici, sınırı aşan lidersiz ya da eksik kopyalı bölüm varsa çalışmıyor sayılır.",
@@ -991,6 +995,17 @@ export default {
       maxFailedHelp: "Pencerede başarısız biten yürütme sayısı bunu aşarsa çalışmıyor sayılır. 0: tek hata yeter.",
       windowMin: "Pencere (dakika)",
       windowMinHelp: "Başarısız yürütmelerin sayıldığı süre, 5-1440 dakika.",
+    },
+    portainer: {
+      url: "Portainer adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Portainer'ın kök adresi (varsayılan https 9443, http 9000); Edge ajanı portu (8000) değil.",
+      apiKey: "API anahtarı",
+      apiKeyHelp: "Verilirse ortamlar denetlenir. Kullanıcı ayarlarında Access tokens bölümünden oluşturulur; kullanıcı yalnız görebildiği ortamları görür.",
+      maxDown: "En çok kapalı ortam",
+      maxDownHelp: "Bu sayıdan fazla ortam kapalıysa çalışmıyor sayılır (0: hepsi bağlı olmalı).",
+      environments: "Ortamlar",
+      environmentsHelp: "Virgülle ayrılmış ortam adı ya da kimliği; boşsa tümü. Bulunamayan ortam çalışmıyor sayılır.",
     },
     redpanda: {
       url: "Yönetim API adresi",
