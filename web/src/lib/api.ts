@@ -105,6 +105,7 @@ export type MonitorType =
   | "arangodb"
   | "mattermost"
   | "ollama"
+  | "yugabyte"
   | "pgpool"
   | "nexus"
   | "cockroach"

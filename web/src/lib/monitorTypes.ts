@@ -7420,6 +7420,68 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "yugabyte",
+    label: "YugabyteDB",
+    badge: "YB",
+    get desc() {
+      return t("monitorTypes.types.yugabyte.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.yugabyte.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "yugabyte yugabytedb yb-master tablet ysql ycql distributed sql dağıtık veritabanı 7000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.yugabyte.url");
+        },
+        kind: "text",
+        placeholder: "http://127.0.0.1:7000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.yugabyte.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.yugabyte.urlHelp");
+        },
+      },
+      {
+        key: "max_dead",
+        get label() {
+          return t("monitorTypes.f.yugabyte.maxDead");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.yugabyte.maxDeadHelp");
+        },
+      },
+      {
+        key: "max_under_replicated",
+        get label() {
+          return t("monitorTypes.f.yugabyte.maxUnder");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.yugabyte.maxUnderHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "ollama",
     label: "Ollama",
     badge: "OL",

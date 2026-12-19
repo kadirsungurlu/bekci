@@ -135,6 +135,10 @@ export default {
       desc: 'Alertmanager ve Grafana uyarılarını webhook ile alıp olay açar',
       about: 'Bekci bir şeyi denetlemez: Alertmanager ya da Grafana uyarıyı bu monitörün adresine gönderir. Her uyarı ayrı bir olay açar, resolved gelince kapanır. Seçilen şiddetlerden açık uyarı varsa monitör çalışmıyor görünür. Kaydettikten sonra ayrıntı sayfasında bağlantı bilgileri ve belirteç yer alır.',
     },
+    yugabyte: {
+      desc: 'YugabyteDB kümesinde kapalı düğüm ve eksik kopyalı tablet olup olmadığına bakar',
+      about: 'yb-master /api/v1/health-check okunur; kapalı düğüm ya da eksik kopyalı tablet sayısı sınırı aşarsa, lidersiz tablet varsa çalışmıyor sayılır.',
+    },
     ollama: {
       desc: 'Ollama yerel dil modeli sunucusunun çalıştığına, modellerin indirilmiş ve bellekte olduğuna bakar',
       about: '/api/version okunur; yanıt yoksa çalışmıyor sayılır. Modeller girilirse /api/tags ile indirilmiş olmaları, Bellekte olsun açıksa /api/ps ile bellekte olmaları denetlenir.',
@@ -731,6 +735,15 @@ export default {
       mapSeverityHelp: 'Değeri yukarıdaki şiddet listesiyle karşılaştırılır. Boşsa critical. Uyarının diğer alanları etiket olur (ör. host), yönlendirme kuralları ve sunucu etiketi bunları kullanabilir.',
       mapUrl: 'Eşleme: bağlantı alanı',
       mapUrlHelp: 'Kaynaktaki uyarıya bağlantı (http/https).',
+    },
+    yugabyte: {
+      url: 'Master adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'yb-master web adresi (varsayılan 7000), ör. http://10.0.0.5:7000. Lider olmayan master lidere yönlendirir.',
+      maxDead: 'En çok kapalı düğüm',
+      maxDeadHelp: 'Bu sayıdan fazla tablet sunucusu kapalıysa çalışmıyor sayılır (0 = hiçbiri).',
+      maxUnder: 'En çok eksik kopyalı tablet',
+      maxUnderHelp: 'Bu sayıdan fazla tablet eksik kopyalıysa çalışmıyor sayılır; düğüm eklenirken ya da yeniden dengelenirken kısa süre artabilir.',
     },
     ollama: {
       url: 'Adres',

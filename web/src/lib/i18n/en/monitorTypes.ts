@@ -136,6 +136,10 @@ export default {
       desc: 'Receives Alertmanager and Grafana alerts via webhook and opens incidents',
       about: 'Bekci does not check anything itself: Alertmanager or Grafana sends alerts to this monitor\'s URL. Each alert opens its own incident and closes when resolved arrives. The monitor shows as down while an alert with one of the selected severities is open. After saving, the detail page shows the connection details and the token.',
     },
+    yugabyte: {
+      desc: 'Checks a YugabyteDB cluster for dead nodes and under-replicated tablets',
+      about: 'Reads yb-master /api/v1/health-check; counts as down if dead nodes or under-replicated tablets exceed the limit, or if any tablet has no leader.',
+    },
     ollama: {
       desc: 'Checks that an Ollama local LLM server is running and that models are pulled and loaded in memory',
       about: 'Reads /api/version; no answer counts as down. If models are entered, /api/tags checks they are pulled; with Loaded in memory, /api/ps checks they are loaded.',
@@ -728,6 +732,15 @@ export default {
       mapSeverityHelp: 'Its value is compared with the severity list above. If empty, critical. Other fields of the alert become labels (e.g. host) that routing rules and the server label can use.',
       mapUrl: 'Mapping: link field',
       mapUrlHelp: 'Link to the alert at the source (http/https).',
+    },
+    yugabyte: {
+      url: 'Master address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'yb-master web address (default 7000), e.g. http://10.0.0.5:7000. A non-leader master redirects to the leader.',
+      maxDead: 'Max dead nodes',
+      maxDeadHelp: 'Counts as down if more tablet servers than this are dead (0 = none).',
+      maxUnder: 'Max under-replicated tablets',
+      maxUnderHelp: 'Counts as down if more tablets than this are under-replicated; may rise briefly while adding nodes or rebalancing.',
     },
     ollama: {
       url: 'Address',
