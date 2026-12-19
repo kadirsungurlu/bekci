@@ -3147,6 +3147,130 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "celery",
+    label: "Celery",
+    badge: "CEL",
+    get desc() {
+      return t("monitorTypes.types.celery.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.celery.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "celery flower python işçi worker kuyruk queue görev task redis rabbitmq 5555",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.celery.url");
+        },
+        kind: "text",
+        placeholder: "http://127.0.0.1:5555",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.celery.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.celery.urlHelp");
+        },
+      },
+      {
+        key: "workers",
+        get label() {
+          return t("monitorTypes.f.celery.workers");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "celery@web1, worker2",
+        get help() {
+          return t("monitorTypes.f.celery.workersHelp");
+        },
+      },
+      {
+        key: "max_offline",
+        get label() {
+          return t("monitorTypes.f.celery.maxOffline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.celery.maxOfflineHelp");
+        },
+      },
+      {
+        key: "min_online",
+        get label() {
+          return t("monitorTypes.f.celery.minOnline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.celery.minOnlineHelp");
+        },
+      },
+      {
+        key: "max_queue",
+        get label() {
+          return t("monitorTypes.f.celery.maxQueue");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000000,
+        get help() {
+          return t("monitorTypes.f.celery.maxQueueHelp");
+        },
+      },
+      {
+        key: "queues",
+        get label() {
+          return t("monitorTypes.f.celery.queues");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "celery, mail",
+        showIf: (v) => Number(v.max_queue ?? 0) > 0,
+        get help() {
+          return t("monitorTypes.f.celery.queuesHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.celery.username");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.celery.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.celery.password");
+        },
+        kind: "secret",
+        optional: true,
+        advanced: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "scylla",
     label: "ScyllaDB",
     badge: "SCY",

@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -592,6 +592,15 @@ Reads the `NameNodeStatus`, `FSNamesystemState` and `FSNamesystem` MBeans from t
 - **Missing block limit**: down when `MissingBlocks` is over this (default 0); a missing block is data with no readable replica.
 - **Minimum live DataNodes**: down when the live DataNode count drops below this.
 - **DFS usage limit (%)**: down when used DFS capacity is over this percentage. 0: off.
+
+#### Celery {#celery}
+
+Reads `/api/workers?status=true` from the Flower HTTP API; whether a worker is online comes from the heartbeat in the Flower event stream (workers must send events: `celery worker -E` or `worker_send_task_events`). The **Flower address** is the Flower root address (default 5555; include the prefix when `--url_prefix` is used). Flower 2 keeps the API closed without authentication: when it runs with `--basic-auth` enter the username and password, otherwise set `FLOWER_UNAUTHENTICATED_API=true` in Flower. OAuth login redirects the API; in that case also define `--basic-auth`.
+
+- **Workers**: comma separated worker names (`celery@web1`) or host names after the `@`; when given only these are checked and a name Flower does not see is down. When empty every worker Flower sees is counted; no workers at all is down.
+- **Offline worker limit**: down when the offline worker count is over this (default 0). Flower shows a stopped worker as offline until Flower itself is restarted; for workers removed for good use the Workers filter or this limit.
+- **Minimum online workers**: down when the online worker count drops below this. 0: off.
+- **Queue limit**: when set `/api/queues/length` is read; down when a queue has more pending messages than this. With a RabbitMQ broker Flower needs its `--broker_api` setting. With **Queues** only the named queues are checked; only queues the workers consume are visible.
 
 #### Apache Flink {#flink}
 

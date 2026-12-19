@@ -79,6 +79,7 @@ export type MonitorType =
   | "hdfs"
   | "trino"
   | "scylla"
+  | "celery"
   | "airflow"
   | "minio"
   | "keycloak"

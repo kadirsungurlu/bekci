@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -589,6 +589,15 @@ NameNode web arayüzünün `/jmx` ucundan `NameNodeStatus`, `FSNamesystemState` 
 - **Kayıp blok sınırı**: `MissingBlocks` bunu aşarsa çalışmıyor sayılır (varsayılan 0); kayıp blok, hiçbir kopyası okunamayan veridir.
 - **En az canlı DataNode**: canlı DataNode sayısı bunun altına düşerse çalışmıyor sayılır.
 - **DFS doluluk sınırı (%)**: kullanılan DFS kapasitesi bu yüzdeyi aşarsa çalışmıyor sayılır. 0: kapalı.
+
+#### Celery {#celery}
+
+Flower'ın HTTP API'sinden `/api/workers?status=true` okunur; işçinin çevrimiçi olup olmadığı Flower'ın olay akışındaki kalp atışından gelir (işçiler olay göndermeli: `celery worker -E` ya da `worker_send_task_events`). **Flower adresi** Flower'ın kök adresidir (varsayılan 5555; `--url_prefix` kullanılıyorsa önek dahil). Flower 2 API'yi kimlik doğrulaması olmadan kapalı tutar: `--basic-auth` ile açıldıysa kullanıcı adı ve parola girilir, yoksa Flower'da `FLOWER_UNAUTHENTICATED_API=true` ayarlanmalıdır. OAuth girişi API'yi yönlendirir; o durumda ek olarak `--basic-auth` tanımlayın.
+
+- **İşçiler**: virgülle ayrılmış işçi adları (`celery@web1`) ya da `@` sonrasındaki makine adları; verilirse yalnız bunlara bakılır, Flower'ın görmediği ad çalışmıyor sayılır. Boşsa Flower'ın gördüğü tüm işçiler sayılır; hiç işçi yoksa çalışmıyor sayılır.
+- **Çevrimdışı işçi sınırı**: çevrimdışı işçi sayısı bunu aşarsa çalışmıyor sayılır (varsayılan 0). Flower kapanan işçiyi kendisi yeniden başlatılana dek çevrimdışı gösterir; kalıcı olarak kaldırılan işçiler için İşçiler süzgecini ya da bu sınırı kullanın.
+- **En az çevrimiçi işçi**: çevrimiçi işçi sayısı bunun altına düşerse çalışmıyor sayılır. 0: kapalı.
+- **Kuyruk sınırı**: verilirse `/api/queues/length` okunur; bir kuyrukta bekleyen ileti bunu aşarsa çalışmıyor sayılır. RabbitMQ aracısında Flower'ın `--broker_api` ayarı gerekir. **Kuyruklar** ile yalnız adı verilen kuyruklara bakılır; yalnız işçilerin dinlediği kuyruklar görünür.
 
 #### Apache Flink {#flink}
 
