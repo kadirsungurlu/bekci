@@ -298,6 +298,10 @@ export default {
       desc: 'Checks the stats output of a Memcached server',
       about: 'Connects to the server and sends the stats command; no answer marks the monitor down. Optionally a minimum hit ratio, an evictions per minute limit and connection usage are checked. Ratio and rate are computed from the difference between two checks. Authentication (SASL) is not supported.',
     },
+    clamav: {
+      desc: 'Checks that the ClamAV (clamd) scanner answers and its signatures are fresh',
+      about: 'Connects to the clamd TCP socket and sends the VERSION command; no answer marks the monitor down. Down when the signature database date is older than the limit (freshclam is not updating). Optionally the harmless EICAR test string is scanned with INSTREAM; down when it is not detected. clamd has no authentication; expose TCPSocket only on an internal network.',
+    },
     beanstalkd: {
       desc: 'Counts ready and buried jobs in a Beanstalkd work queue',
       about: 'Connects to the server and sends the stats command; no answer marks the monitor down. When tube names are given, stats-tube is read for each tube and a missing tube marks the monitor down. Down when ready jobs (current-jobs-ready) or buried jobs (current-jobs-buried) reach the limit. Beanstalkd has no authentication; expose the port only on an internal network.',
@@ -344,6 +348,7 @@ export default {
     mailHost: 'mail.example.com',
     memcachedHost: 'cache.example.com',
     beanstalkdHost: 'queue.example.com',
+    clamavHost: 'mail.example.com',
     zookeeperHost: 'zk1.example.com',
     redisHost: 'redis.example.com',
     dbUser: 'monitor',
@@ -1112,6 +1117,12 @@ export default {
       maxEvictHelp: 'Down when items evicted because memory is full exceed this per minute (0 = not checked).',
       maxConn: 'Max connection usage (%)',
       maxConnHelp: 'Down when open connections exceed this percentage of max_connections (0 = not checked).',
+    },
+    clamav: {
+      maxAge: 'Signature age limit (hours)',
+      maxAgeHelp: 'Down when the signature database is older than this, meaning freshclam is not updating. The date is the local time of the clamd server and may be off by a few hours. 0: not checked.',
+      scanTest: 'EICAR test scan',
+      scanTestHelp: 'The harmless EICAR test string is scanned on every check; down when it is not detected. INSTREAM must be allowed on the server.',
     },
     beanstalkd: {
       tubes: 'Tubes',

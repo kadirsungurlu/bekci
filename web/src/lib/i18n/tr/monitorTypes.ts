@@ -298,6 +298,10 @@ export default {
       desc: 'Memcached sunucusunun stats çıktısına bakar',
       about: 'Sunucuya bağlanıp stats komutunu gönderir; yanıt gelmezse çalışmıyor sayılır. İsteğe bağlı olarak isabet oranı alt sınırı, dakikalık bellekten çıkarma (evictions) sınırı ve bağlantı doluluğu denetlenir. Oran ve hız iki denetim arasındaki farktan hesaplanır. Kimlik doğrulama (SASL) desteklenmez.',
     },
+    clamav: {
+      desc: 'ClamAV (clamd) tarama hizmetinin yanıtını ve imza tazeliğini denetler',
+      about: 'clamd TCP soketine bağlanıp VERSION komutunu gönderir; yanıt gelmezse çalışmıyor sayılır. İmza veritabanı tarihi sınırdan eskiyse (freshclam güncellemiyor) çalışmıyor sayılır. İsteğe bağlı olarak zararsız EICAR deneme dizisi INSTREAM ile taranır; algılanmazsa çalışmıyor sayılır. clamd kimlik doğrulaması desteklemez; TCPSocket yalnız iç ağa açılmalı.',
+    },
     beanstalkd: {
       desc: 'Beanstalkd iş kuyruğunda bekleyen ve gömülü işleri sayar',
       about: 'Sunucuya bağlanıp stats komutunu gönderir; yanıt gelmezse çalışmıyor sayılır. Tüp adları verilirse her tüp için stats-tube okunur ve bulunamayan tüp çalışmıyor sayılır. Hazır bekleyen iş (current-jobs-ready) ya da gömülü iş (current-jobs-buried) sayısı sınıra ulaşırsa çalışmıyor sayılır. Beanstalkd kimlik doğrulaması desteklemez; portu yalnız iç ağa açın.',
@@ -347,6 +351,7 @@ export default {
     mailHost: 'mail.ornek.com',
     memcachedHost: 'cache.ornek.com',
     beanstalkdHost: 'kuyruk.ornek.com',
+    clamavHost: 'posta.ornek.com',
     zookeeperHost: 'zk1.ornek.com',
     redisHost: 'redis.ornek.com',
     dbUser: 'izleme',
@@ -1115,6 +1120,12 @@ export default {
       maxEvictHelp: 'Bellek dolduğu için çıkarılan nesne sayısı dakikada bunu aşarsa çalışmıyor sayılır (0 = denetlenmez).',
       maxConn: 'En çok bağlantı doluluğu (%)',
       maxConnHelp: 'Açık bağlantılar max_connections sınırının bu yüzdesini aşarsa çalışmıyor sayılır (0 = denetlenmez).',
+    },
+    clamav: {
+      maxAge: 'İmza yaşı sınırı (saat)',
+      maxAgeHelp: 'İmza veritabanı bundan eskiyse çalışmıyor sayılır; freshclam güncellemiyor demektir. Tarih clamd sunucusunun yerel saatidir, birkaç saat sapabilir. 0: denetlenmez.',
+      scanTest: 'EICAR deneme taraması',
+      scanTestHelp: 'Her denetimde zararsız EICAR deneme dizisi taranır; algılanmazsa çalışmıyor sayılır. Sunucuda INSTREAM komutuna izin verilmeli.',
     },
     beanstalkd: {
       tubes: 'Tüpler',

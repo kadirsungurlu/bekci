@@ -67,7 +67,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Connects to the database and runs a simple query |
 | System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -395,6 +395,13 @@ Connects to the server over TCP (default port 2181) and sends the four letter `m
 - **Expected role**: `leader`, `follower` or `standalone`; down when the role differs (follower also accepts observer). Do not expect leadership to stay on one node; for an ensemble, a monitor per node with an empty role is more robust.
 - **Max outstanding requests**: `zk_outstanding_requests` (`Outstanding` in srvr).
 - **Min followers (on leader)**: `zk_synced_followers` when the server is the leader; if `mntr` is not allowed this threshold reports down. To allow it, add `4lw.commands.whitelist=srvr,mntr,ruok` to `zoo.cfg`.
+
+#### ClamAV {#clamav}
+
+Connects to the clamd TCP socket (default port 3310, `TCPSocket` in `clamd.conf`) and sends the `VERSION` command; the monitor is down when there is no answer or it does not match the protocol. The message shows the engine version and the signature database version. clamd has no authentication; expose the port only on an internal network (`TCPAddr`):
+
+- **Signature age limit (hours)**: down when the signature database date is older than this many hours, meaning freshclam is not updating (default 48). clamd writes the date in the server's local time without a time zone, so it may be off by a few hours. 0 is not checked.
+- **EICAR test scan**: the harmless EICAR test string is scanned with `INSTREAM` on every check; down when `FOUND` is not returned. Besides the service answering, this proves that signatures are loaded and scanning works. No file is written to disk.
 
 #### Beanstalkd {#beanstalkd}
 

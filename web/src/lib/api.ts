@@ -52,6 +52,7 @@ export type MonitorType =
   | "memcached"
   | "zookeeper"
   | "beanstalkd"
+  | "clamav"
   | "vault"
   | "consul"
   | "nomad"

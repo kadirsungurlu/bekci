@@ -5613,6 +5613,48 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "clamav",
+    label: "ClamAV",
+    badge: "CLAM",
+    get desc() {
+      return t("monitorTypes.types.clamav.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.clamav.about");
+    },
+    icon: "shield",
+    category: "network",
+    keywords: "clamav clamd antivirus antivirüs virüs virus freshclam imza signature eicar mail posta tarama scan",
+    fields: [
+      host(() => t("monitorTypes.ph.clamavHost")),
+      port(3310),
+      {
+        key: "max_sig_age_h",
+        get label() {
+          return t("monitorTypes.f.clamav.maxAge");
+        },
+        kind: "number",
+        def: 48,
+        min: 0,
+        max: 8760,
+        pattern: /^\d{1,4}$/,
+        get help() {
+          return t("monitorTypes.f.clamav.maxAgeHelp");
+        },
+      },
+      {
+        key: "scan_test",
+        get label() {
+          return t("monitorTypes.f.clamav.scanTest");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.clamav.scanTestHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "beanstalkd",
     label: "Beanstalkd",
     badge: "BSTK",

@@ -779,6 +779,18 @@ var checkEN = map[string]string{
 	"Consul lider %s; kritik denetim yok":                                       "Consul leader %s; no critical checks",
 	"Consul: %d kritik denetim (sınır %d): %s":                                  "Consul: %d critical checks (limit %d): %s",
 	"Consul lider %s; %d kritik denetim, sınır içinde: %s":                      "Consul leader %s; %d critical checks, within limit: %s",
+	// ClamAV
+	"İmza yaşı sınırı 0-8760 saat arasında olmalı":                                    "Signature age limit must be between 0 and 8760 hours",
+	"Yanıt ClamAV (clamd) protokolüne uymuyor":                                        "The response does not match the ClamAV (clamd) protocol",
+	"ClamAV %s: imza veritabanı tarihi okunamadı":                                     "ClamAV %s: the signature database date could not be read",
+	"ClamAV imza veritabanı %d saatlik (sınır %d, sürüm %d); freshclam çalışıyor mu?": "ClamAV signature database is %d hours old (limit %d, version %d); is freshclam running?",
+	"ClamAV deneme taraması başarısız: %s":                                            "ClamAV test scan failed: %s",
+	"ClamAV EICAR deneme dizisini algılamadı: %s":                                     "ClamAV did not detect the EICAR test string: %s",
+	"ClamAV %s, imza %d (%d saatlik), EICAR algılandı":                                "ClamAV %s, signatures %d (%d hours old), EICAR detected",
+	"ClamAV %s, imza %d (%d saatlik)":                                                 "ClamAV %s, signatures %d (%d hours old)",
+	"ClamAV %s, imza %d, EICAR algılandı":                                             "ClamAV %s, signatures %d, EICAR detected",
+	"ClamAV %s, imza %d":                                                              "ClamAV %s, signatures %d",
+	"ClamAV %s, EICAR algılandı":                                                      "ClamAV %s, EICAR detected",
 	// Beanstalkd
 	"En çok 20 tüp adı girilebilir":                             "At most 20 tube names can be entered",
 	"Geçersiz tüp adı: %s":                                      "Invalid tube name: %s",

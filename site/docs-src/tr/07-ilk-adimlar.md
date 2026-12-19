@@ -64,7 +64,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -392,6 +392,13 @@ Sunucuya TCP ile bağlanır (varsayılan port 2181) ve dört harfli `mntr` komut
 - **Beklenen rol**: `leader`, `follower` ya da `standalone`; rol farklıysa çalışmıyor (follower observer rolünü de kabul eder). Lider seçiminin bir düğümde kalmasını beklemeyin; küme için her düğüme ayrı monitör açıp rolü boş bırakmak daha sağlamdır.
 - **En çok bekleyen istek**: `zk_outstanding_requests` (srvr'de `Outstanding`).
 - **En az takipçi (liderde)**: sunucu lider ise `zk_synced_followers`; `mntr` izinli değilse bu eşik çalışmıyor iletisi verir. İzin için `zoo.cfg` içine `4lw.commands.whitelist=srvr,mntr,ruok` ekleyin.
+
+#### ClamAV {#clamav}
+
+clamd hizmetinin TCP soketine bağlanır (varsayılan port 3310, `clamd.conf` içinde `TCPSocket`) ve `VERSION` komutunu gönderir; yanıt gelmezse ya da protokole uymazsa monitör çalışmıyor olur. İletide motor sürümü ve imza veritabanı sürümü görünür. clamd kimlik doğrulaması desteklemez; portu yalnız iç ağa açın (`TCPAddr`):
+
+- **İmza yaşı sınırı (saat)**: imza veritabanının tarihi bu kadar saatten eskiyse çalışmıyor sayılır; freshclam güncellemiyor demektir (varsayılan 48). Tarih clamd sunucusunun yerel saatiyle yazılır ve saat dilimi bilinmez; birkaç saatlik sapma olabilir. 0 denetlemez.
+- **EICAR deneme taraması**: her denetimde zararsız EICAR deneme dizisi `INSTREAM` ile taranır; `FOUND` dönmezse çalışmıyor sayılır. Hizmetin yanıt vermesinin yanında imzaların gerçekten yüklendiğini ve taramanın çalıştığını doğrular. Diske dosya yazılmaz.
 
 #### Beanstalkd {#beanstalkd}
 
