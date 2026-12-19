@@ -426,6 +426,23 @@ Kanıt (internal altında grep -rli, test hariç dosya sayısı): connectors 0, 
 | 208 | Typesense izleyici türü (/health ok, /stats.json gecikme) (karar: http yeterli mi) | Netdata | yok (typesense 0) | P1 |
 | 209 | Meilisearch izleyici türü (/health available, görev kuyruğu başarısız sayısı) (karar: http yeterli mi) | Netdata | yok (meilisearch 0) | P1 |
 
+## 21. tur (2026-12-19, ÜRÜN-1)
+20. turun yapılabilir maddeleri bitti (200-205); 206-209 P1 (karar). Envanter yeniden tarandı (gelistirme 558abeb): izleyici dosyaları internal/check altında 87 (test hariç).
+Kanıt (internal altında grep -rli, test hariç dosya sayısı): minio 1 (yalnız s3.go yorum satırı, küme sağlığı yok), keycloak 1 (yalnız api/oidc.go), gitlab 0, tomcat 0, argocd 0, nexus 0, squid 0, temporal 0, gitea 1 (yalnız check/promtargets.go yorum), grafana 8 (gelen uyarı ayrıştırıcısı, sağlık denetimi yok).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 210 | MinIO küme sağlığı izleyici türü (/minio/health/cluster 200/503 yazma çoğunluğu, ?maintenance=true ile bakım güvenliği, X-Minio-Write-Quorum iletide) | Zabbix MinIO, Datadog, Netdata | yok (minio yalnız s3 yorumu) | P0 |
+| 211 | Keycloak izleyici türü (yönetim portu /health/ready checks[] DOWN olanlar, isteğe bağlı /metrics yok) | Zabbix Keycloak, Datadog | yok (keycloak yalnız oidc) | P0 |
+| 212 | GitLab izleyici türü (/-/readiness?all=1 alt denetim başına status ok dışı, izinli IP gerekir) | Zabbix GitLab, Datadog GitLab | yok (gitlab 0) | P0 |
+| 213 | Apache Tomcat izleyici türü (/manager/status?XML=true bağlayıcı başına meşgul iş parçacığı %, Basic kimlik) | Zabbix Tomcat, Datadog, Netdata tomcat | yok (tomcat 0) | P0 |
+| 214 | Argo CD izleyici türü (/api/v1/applications Degraded/Missing sağlık ve OutOfSync sayısı, Bearer) (karar: kapsam k8s, ÜRÜN-161 ile) | Datadog Argo CD | yok (argocd 0) | P1 |
+| 215 | Sonatype Nexus izleyici türü (/service/rest/v1/status/check bileşen healthy false) | Zabbix Nexus | yok (nexus 0) | P1 |
+| 216 | Squid izleyici türü (cache_object mgr:info isabet oranı, dosya tanıtıcı) (karar: talep) | Zabbix Squid, Netdata squid | yok (squid 0) | P1 |
+| 217 | Temporal izleyici türü (gRPC health frontend/history) (karar: grpc izleyici yeterli mi) | Datadog Temporal | yok (temporal 0) | P1 |
+| 218 | Grafana izleyici türü (/api/health database ok) (karar: http + içerik yeterli mi) | Zabbix Grafana, Netdata | yok (grafana yalnız gelen uyarı) | P1 |
+| 219 | Gitea/Forgejo izleyici türü (/api/healthz checks[] fail) (karar: http yeterli mi) | Netdata | yok (gitea yalnız yorum) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
