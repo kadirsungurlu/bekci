@@ -232,6 +232,10 @@ export default {
       desc: "Checks the execution mode and failed executions of a Rundeck job scheduler",
       about: "/api/41/system/info is read with an API token and the monitor is down in passive mode; with a window, it is down when executions that failed in the last N minutes across projects exceed the limit.",
     },
+    zeebe: {
+      desc: "Checks broker and partition health of a Camunda 8 / Zeebe workflow cluster",
+      about: "/v2/topology is read from the gateway REST API; the monitor is down when brokers are missing, unhealthy partition replicas exceed the limit or a partition has no leader.",
+    },
     portainer: {
       desc: "Checks that a Portainer server is alive and its environments are connected",
       about: "/api/system/status is read without authentication; with an API key, /api/endpoints marks the monitor down when down environments (Status 2) or Edge environments without a heartbeat exceed the limit.",
@@ -1013,6 +1017,21 @@ export default {
       projectsHelp: "Comma-separated project names; empty means all (at most 50). A missing project counts as down.",
       apiVersion: "API version",
       apiVersionHelp: "Default 41 (Rundeck 4.0+).",
+    },
+    zeebe: {
+      url: "Gateway address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "The Zeebe gateway REST address (default 8080; not gRPC 26500).",
+      minBrokers: "Expected brokers",
+      minBrokersHelp: "Down when the gateway sees fewer brokers; 0 means the cluster size (clusterSize).",
+      maxUnhealthy: "Max unhealthy partition replicas",
+      maxUnhealthyHelp: "Down when unhealthy or dead partition replicas exceed this.",
+      token: "Access token",
+      tokenHelp: "Bearer token for an OIDC-protected gateway; leave empty when authentication is off.",
+      username: "Username",
+      usernameHelp: "For installations with Basic authentication (Camunda 8.8+); not used together with a token.",
+      password: "Password",
+      passwordHelp: "The Basic authentication password.",
     },
     portainer: {
       url: "Portainer address",

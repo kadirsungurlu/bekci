@@ -91,6 +91,7 @@ export type MonitorType =
   | "redpanda"
   | "portainer"
   | "rundeck"
+  | "zeebe"
   | "n8n"
   | "sonarqube"
   | "prefect"

@@ -231,6 +231,10 @@ export default {
       desc: "Rundeck iş zamanlayıcısının yürütme kipine ve başarısız biten işlerine bakar",
       about: "API belirteciyle /api/41/system/info okunur, yürütme kipi passive ise çalışmıyor sayılır; pencere verilirse projelerin son N dakikada başarısız biten yürütme sayısı sınırı aşarsa çalışmıyor sayılır.",
     },
+    zeebe: {
+      desc: "Camunda 8 / Zeebe iş akışı kümesinin broker ve bölüm sağlığına bakar",
+      about: "Ağ geçidinin REST API'sinden /v2/topology okunur; broker eksikse, sağlıksız bölüm kopyası sınırı aşarsa ya da lideri olmayan bölüm varsa çalışmıyor sayılır.",
+    },
     portainer: {
       desc: "Portainer sunucusunun ayakta olup olmadığına ve yönettiği ortamların bağlantısına bakar",
       about: "/api/system/status kimliksiz okunur; API anahtarı verilirse /api/endpoints ile kapalı (Status 2) ya da sinyal göndermeyen Edge ortam sayısı sınırı aşarsa çalışmıyor sayılır.",
@@ -1016,6 +1020,21 @@ export default {
       projectsHelp: "Virgülle ayrılmış proje adları; boşsa tümü (en çok 50). Bulunamayan proje çalışmıyor sayılır.",
       apiVersion: "API sürümü",
       apiVersionHelp: "Varsayılan 41 (Rundeck 4.0+).",
+    },
+    zeebe: {
+      url: "Ağ geçidi adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Zeebe ağ geçidinin REST adresi (varsayılan 8080; gRPC 26500 değil).",
+      minBrokers: "Beklenen broker sayısı",
+      minBrokersHelp: "Ağ geçidinin gördüğü broker bundan azsa çalışmıyor sayılır; 0 ise küme boyutu (clusterSize).",
+      maxUnhealthy: "En çok sağlıksız bölüm kopyası",
+      maxUnhealthyHelp: "unhealthy ya da dead bölüm kopyası sayısı bunu aşarsa çalışmıyor sayılır.",
+      token: "Erişim belirteci",
+      tokenHelp: "OIDC ile korunan ağ geçidi için Bearer belirteci; kimlik doğrulama kapalıysa boş bırakılır.",
+      username: "Kullanıcı adı",
+      usernameHelp: "Basic kimlik doğrulaması açık kurulumlar için (Camunda 8.8+); belirteçle birlikte kullanılmaz.",
+      password: "Parola",
+      passwordHelp: "Basic kimlik doğrulamasının parolası.",
     },
     portainer: {
       url: "Portainer adresi",

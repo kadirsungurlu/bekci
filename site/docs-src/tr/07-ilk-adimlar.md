@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, Redpanda, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, TeamCity, Portainer, Rundeck, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, TeamCity, Portainer, Rundeck, Camunda 8 / Zeebe, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -716,6 +716,14 @@ Her denetimde API belirteciyle (`X-Rundeck-Auth-Token`) `GET /api/41/system/info
 - **Pencere (dk)**: verilirse projelerin son N dakikada `failed` biten yürütmeleri sayılır (0: kapalı); toplam **En çok başarısız yürütme** sınırını aşarsa çalışmıyor sayılır. İletide proje başına sayı ve ilk iş adları yer alır.
 - **Projeler**: virgülle ayrılmış proje adları; boşsa belirtecin görebildiği tüm projeler (en çok 50). Bulunamayan proje çalışmıyor sayılır.
 - **API sürümü**: varsayılan 41 (Rundeck 4.0+); eski sürümler için düşürülebilir.
+
+#### Camunda 8 / Zeebe {#zeebe}
+
+Her denetimde Zeebe ağ geçidinin REST API'sinden (varsayılan 8080; gRPC 26500 değil) `GET /v2/topology` okunur, 8.5 ve öncesinde `/v1/topology` denenir. Ağ geçidi hiçbir broker görmüyorsa, lideri olmayan bölüm varsa çalışmıyor sayılır; ileti broker ve bölüm sayısını, sorunlu ilk bölümleri içerir.
+
+- **Beklenen broker sayısı**: ağ geçidinin gördüğü broker bundan azsa çalışmıyor sayılır; 0 ise kümenin bildirdiği boyut (`clusterSize`).
+- **En çok sağlıksız bölüm kopyası**: `unhealthy` ya da `dead` bölüm kopyası sayısı bunu aşarsa çalışmıyor sayılır (varsayılan 0).
+- **Erişim belirteci** ya da **kullanıcı adı / parola** (gelişmiş): OIDC ile korunan ağ geçidinde Bearer belirteci, Basic kimlik doğrulaması açık kurulumda (8.8+) kullanıcı; ikisi birlikte verilmez, gizli saklanır. Kimlik doğrulama kapalıysa boş bırakılır.
 
 #### Redpanda {#redpanda}
 

@@ -5205,6 +5205,105 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "zeebe",
+    label: "Camunda 8 / Zeebe",
+    badge: "ZBE",
+    get desc() {
+      return t("monitorTypes.types.zeebe.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.zeebe.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "zeebe camunda camunda8 bpmn iş akışı workflow broker bölüm partition topology gateway 8080 26500",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.zeebe.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.zeebe.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.zeebe.urlHelp");
+        },
+      },
+      {
+        key: "min_brokers",
+        get label() {
+          return t("monitorTypes.f.zeebe.minBrokers");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.zeebe.minBrokersHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.zeebe.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.zeebe.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.zeebe.token");
+        },
+        kind: "secret",
+        optional: true,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.zeebe.tokenHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.zeebe.username");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.zeebe.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.zeebe.password");
+        },
+        kind: "secret",
+        optional: true,
+        advanced: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.zeebe.passwordHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "portainer",
     label: "Portainer",
     badge: "PTR",
