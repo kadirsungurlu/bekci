@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -563,6 +563,15 @@ Master'ın `/cluster/status` ve `/dir/status` uçları okunur. **SeaweedFS maste
 
 - **En az boş birim yuvası**: kümedeki boş birim yuvası (`Free`, birim sunucularının `-max` toplamından kullanılanlar düşülerek) bunun altına inerse çalışmıyor sayılır (formda 1). Yuva bitince yeni birim açılamaz ve yeni koleksiyona yazma `No writable volumes and no free volumes left` hatasıyla durur. 0: kapalı.
 - **En az birim sunucusu**: bağlı birim sunucusu sayısı bunun altına düşerse çalışmıyor sayılır. 0: yalnız hiç olmaması denetlenir.
+
+#### Garage {#garage}
+
+Garage yönetim API'si okunur. **Garage yönetim adresi** `[admin] api_bind_addr` adresidir (varsayılan 3903); S3 adresi (3900) değildir.
+
+- **Yönetim belirteci** (`admin_token`) girilirse `GET /v2/GetClusterHealth` (eski sürümlerde `/v1/health`) okunur: durum `unavailable` (bazı bölümlerde çoğunluk yok, okuma ve yazma başarısız) ise çalışmıyor sayılır. İletide bağlı düğüm, depolama düğümü ve çoğunluklu bölüm sayıları görünür.
+- **Bozulmuş (degraded) kümeyi çalışıyor say**: kapalıyken (varsayılan) bazı düğümleri kopuk ama çoğunluğu sağlanmış küme de çalışmıyor sayılır.
+- **En az bağlı düğüm**: bağlı düğüm sayısı bunun altına düşerse çalışmıyor sayılır. 0: kapalı.
+- Belirteç boşsa kimlik istemeyen `/health` ucu okunur: 200 dışı yanıt çalışmıyor sayılır; düğüm sayıları görünmez.
 
 #### Harbor {#harbor}
 

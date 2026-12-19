@@ -215,6 +215,10 @@ export default {
       desc: "SeaweedFS master'ının liderine, birim sunucularına ve boş birim yuvalarına bakar",
       about: "Master'ın /cluster/status ve /dir/status uçları (port 9333) okunur; lider seçilmemişse, bağlı birim sunucusu yoksa ya da sayısı düşerse, boş birim yuvası sınırın altına inerse (yeni birim açılamaz, yazmalar durur) çalışmıyor sayılır.",
     },
+    garage: {
+      desc: "Garage S3 nesne deposu kümesinin sağlığını ve bağlı düğümleri denetler",
+      about: "Garage yönetim API'si okunur (varsayılan 3903): belirteçle GetClusterHealth, durum unavailable ya da degraded ise ve bağlı düğüm alt sınırın altındaysa çalışmıyor; belirteç yoksa kimliksiz /health.",
+    },
     minio: {
       desc: 'MinIO kümesinin yazma ve okuma çoğunluğuna bakar',
       about: 'Kimliksiz /minio/health/cluster ucu okunur; yazma çoğunluğu yoksa (HTTP 503) çalışmıyor sayılır. Bakım denetimi açıkken bu düğüm bakıma alınırsa çoğunluk kaybolacaksa da çalışmıyor sayılır.',
@@ -916,6 +920,17 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Master önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
       password: 'Parola',
+    },
+    garage: {
+      url: "Garage yönetim adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Yönetim API'si adresi ([admin] api_bind_addr, varsayılan 3903); S3 adresi (3900) değil.",
+      token: "Yönetim belirteci",
+      tokenHelp: "[admin] admin_token (ya da metrics_token değil, yönetim belirteci). Boş: yalnız kimliksiz /health denetlenir, düğüm sayıları görünmez.",
+      degradedOk: "Bozulmuş (degraded) kümeyi çalışıyor say",
+      degradedOkHelp: "Kapalıyken bazı düğümler kopuk ama çoğunluk sağlanmış küme de çalışmıyor sayılır.",
+      minConnected: "En az bağlı düğüm",
+      minConnectedHelp: "Bağlı düğüm sayısı bunun altına düşerse çalışmıyor sayılır. 0: kapalı.",
     },
     minio: {
       url: 'MinIO adresi',

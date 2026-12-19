@@ -4181,6 +4181,78 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "garage",
+    label: "Garage",
+    badge: "GRG",
+    get desc() {
+      return t("monitorTypes.types.garage.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.garage.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "garage s3 nesne deposu object storage deuxfleurs küme cluster düğüm node admin api 3903",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.garage.url");
+        },
+        kind: "text",
+        placeholder: "http://127.0.0.1:3903",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.garage.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.garage.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.garage.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.garage.tokenHelp");
+        },
+      },
+      {
+        key: "min_connected",
+        get label() {
+          return t("monitorTypes.f.garage.minConnected");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => String(v.token ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.garage.minConnectedHelp");
+        },
+      },
+      {
+        key: "degraded_ok",
+        get label() {
+          return t("monitorTypes.f.garage.degradedOk");
+        },
+        kind: "bool",
+        showIf: (v) => String(v.token ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.garage.degradedOkHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "minio",
     label: "MinIO",
     badge: "MIO",

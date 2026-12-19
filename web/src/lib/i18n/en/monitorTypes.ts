@@ -216,6 +216,10 @@ export default {
       desc: 'Checks the SeaweedFS master leader, volume servers and free volume slots',
       about: 'Reads the /cluster/status and /dir/status endpoints of the master (port 9333); the monitor is down when no leader is elected, no volume server is connected or their count drops, or free volume slots fall below the limit (no new volumes can be created and writes stop).',
     },
+    garage: {
+      desc: "Checks the health and connected nodes of a Garage S3 object storage cluster",
+      about: "Reads the Garage admin API (default 3903): GetClusterHealth with a token; down when the status is unavailable or degraded, or connected nodes fall below the limit; without a token the unauthenticated /health endpoint.",
+    },
     minio: {
       desc: 'Checks the write and read quorum of a MinIO cluster',
       about: 'Reads the unauthenticated /minio/health/cluster endpoint; the monitor is down when there is no write quorum (HTTP 503). With the maintenance check on, it is also down when taking this node down would lose quorum.',
@@ -913,6 +917,17 @@ export default {
       username: 'Username',
       usernameHelp: 'When a proxy in front of the master asks for Basic authentication. Empty: no authentication.',
       password: 'Password',
+    },
+    garage: {
+      url: "Garage admin address",
+      urlMsg: "Address must start with http:// or https:// and contain no query.",
+      urlHelp: "Admin API address ([admin] api_bind_addr, default 3903); not the S3 address (3900).",
+      token: "Admin token",
+      tokenHelp: "[admin] admin_token (the admin token, not metrics_token). Empty: only the unauthenticated /health endpoint is checked and node counts are not shown.",
+      degradedOk: "Treat a degraded cluster as up",
+      degradedOkHelp: "When off, a cluster with some nodes disconnected but quorum still reached is also down.",
+      minConnected: "Minimum connected nodes",
+      minConnectedHelp: "Down when the number of connected nodes falls below this. 0: off.",
     },
     minio: {
       url: 'MinIO address',

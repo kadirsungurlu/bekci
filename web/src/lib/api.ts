@@ -84,6 +84,7 @@ export type MonitorType =
   | "airflow"
   | "minio"
   | "seaweedfs"
+  | "garage"
   | "jitsi"
   | "pushgateway"
   | "keycloak"
