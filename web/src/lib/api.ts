@@ -65,6 +65,7 @@ export type MonitorType =
   | "kafka_connect"
   | "jenkins"
   | "logstash"
+  | "flink"
   | "airflow"
   | "harbor"
   | "solr"

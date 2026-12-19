@@ -156,6 +156,10 @@ export default {
       desc: 'Checks Logstash pipeline status and persisted queue fill',
       about: 'Reads the /_node/stats/pipelines endpoint of the monitoring API (port 9600); the monitor is down when the overall status is red, or a pipeline\'s persisted queue is over the limit or its last configuration reload failed.',
     },
+    flink: {
+      desc: 'Checks the state of Apache Flink jobs and TaskManagers',
+      about: 'Reads /overview and /jobs/overview from the JobManager REST API (port 8081); the monitor is down when FAILED, FAILING or RESTARTING jobs exceed the limit, a named job is not running or the TaskManager count drops.',
+    },
     harbor: {
       desc: 'Checks the component health of a Harbor registry',
       about: 'Reads the unauthenticated /api/v2.0/health endpoint; the monitor is down when any component such as core, database, redis, registry, jobservice or trivy is not healthy, and the error text is shown in the message.',
@@ -611,6 +615,20 @@ export default {
       checkReloadsHelp: 'Down when the last configuration reload failed (the pipeline keeps running the old configuration); the error is shown in the message.',
       username: 'Username',
       usernameHelp: 'When api.auth.type: basic is on. Empty: no authentication.',
+      password: 'Password',
+    },
+    flink: {
+      url: 'Flink address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'JobManager REST API address (rest.port, default 8081); the same as the web UI address.',
+      jobs: 'Jobs',
+      jobsHelp: 'Comma separated job names or job IDs. Empty: the failed count is checked across all jobs. A named job that is not RUNNING is down.',
+      maxFailed: 'Failed job limit',
+      maxFailedHelp: 'Down when the number of FAILED, FAILING or RESTARTING jobs is over this. For a job resubmitted under the same name only the latest one counts.',
+      minTm: 'Minimum TaskManagers',
+      minTmHelp: 'Down when the registered TaskManager count drops below this. 0: off.',
+      username: 'Username',
+      usernameHelp: 'When a proxy in front of Flink asks for Basic authentication. Empty: no authentication.',
       password: 'Password',
     },
     harbor: {

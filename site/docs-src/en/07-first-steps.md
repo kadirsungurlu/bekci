@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni, Apache Solr | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, Apache Airflow, Harbor, Logstash, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, Apache Airflow, Harbor, Logstash, Apache Flink, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -485,6 +485,14 @@ Reads the `/_node/stats/pipelines` endpoint of the monitoring API. The **Logstas
 - **Pipelines**: comma separated names; only these are checked, and a named pipeline that is not running is down. When empty, every pipeline except internal ones starting with a dot is checked.
 - **Queue fill limit (%)**: down when a persisted queue (`queue.type: persisted`) is over this percentage; the queue fills when an output (e.g. Elasticsearch) slows down. Memory queues are not measured.
 - **Check failed reloads**: down when the last configuration reload failed; the error is shown in the message.
+
+#### Apache Flink {#flink}
+
+Reads `/overview` (TaskManager and slot counts) and `/jobs/overview` (jobs) from the JobManager REST API. The **Flink address** is the web UI address (`rest.port`, default 8081). Flink has no authentication of its own; enter a username and password when a proxy in front of it asks for Basic authentication.
+
+- **Failed job limit**: down when the number of jobs in `FAILED`, `FAILING` or `RESTARTING` state is over this (default 0). For jobs resubmitted under the same name only the latest one counts, so a job that was fixed and resubmitted does not alarm on its old failed entry.
+- **Jobs**: comma separated job names or job IDs; only these are checked, and a job that is not `RUNNING` (including one not found) is down.
+- **Minimum TaskManagers**: down when the registered TaskManager count drops below this.
 
 #### Jenkins {#jenkins}
 

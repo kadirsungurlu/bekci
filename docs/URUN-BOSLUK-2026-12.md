@@ -420,7 +420,7 @@ Kanıt (internal altında grep -rli, test hariç dosya sayısı): connectors 0, 
 | 202 | Apache Airflow izleyici türü (/health metadatabase + scheduler/triggerer durumu, son kalp atışı yaşı) | Datadog Airflow, Zabbix | yok (airflow 0) | P0 |
 | 203 | Harbor kayıt izleyici türü (/api/v2.0/health bileşen başına healthy dışı) | Zabbix Harbor şablonu | yok (harbor 0) | P0 |
 | 204 | Logstash izleyici türü (/_node/stats ya da _health_report: pipeline durumu, olay kuyruğu doluluğu) | Zabbix, Datadog, Netdata logstash | yok (logstash 0) | P1 |
-| 205 | Apache Flink izleyici türü (/jobs/overview FAILED/RESTARTING iş sayısı, görev yöneticisi sayısı) | Datadog Flink, Netdata | yok (flink 0) | P1 |
+| 205 | Apache Flink izleyici türü (/jobs/overview FAILED/RESTARTING iş sayısı, görev yöneticisi sayısı) | Datadog Flink, Netdata | yok (flink 0) | P0 (yapıldı 2026-12-19) |
 | 206 | Apache Pulsar izleyici türü (/admin/v2/brokers/health, isteğe bağlı konu backlog sınırı) (karar: talep) | Datadog Pulsar, Netdata pulsar | yok (pulsar 0) | P1 |
 | 207 | ActiveMQ Artemis/Classic izleyici türü (Jolokia: kuyruk derinliği, tüketici sayısı) (karar: Jolokia bağımlılığı) | Zabbix ActiveMQ, Netdata activemq | yok (jolokia 0) | P1 |
 | 208 | Typesense izleyici türü (/health ok, /stats.json gecikme) (karar: http yeterli mi) | Netdata | yok (typesense 0) | P1 |

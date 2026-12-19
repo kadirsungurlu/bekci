@@ -155,6 +155,10 @@ export default {
       desc: 'Logstash pipeline durumuna ve kalıcı kuyruk doluluğuna bakar',
       about: 'İzleme API\'sinin /_node/stats/pipelines ucu okunur (port 9600); genel durum red ise, kalıcı kuyruğu sınırı aşan ya da son yapılandırma yeniden yüklemesi başarısız olan pipeline varsa çalışmıyor sayılır.',
     },
+    flink: {
+      desc: 'Apache Flink işlerinin ve görev yöneticilerinin durumuna bakar',
+      about: 'JobManager REST API\'sinden (port 8081) /overview ve /jobs/overview okunur; FAILED, FAILING ya da RESTARTING iş sayısı sınırı aşarsa, adı verilen iş çalışmıyorsa ya da görev yöneticisi sayısı düşerse çalışmıyor sayılır.',
+    },
     harbor: {
       desc: 'Harbor kayıt deposunun bileşen sağlığına bakar',
       about: 'Kimliksiz /api/v2.0/health ucu okunur; core, database, redis, registry, jobservice, trivy gibi bileşenlerden durumu healthy olmayan varsa çalışmıyor sayılır, hata metni iletide gösterilir.',
@@ -614,6 +618,20 @@ export default {
       checkReloadsHelp: 'Son yapılandırma yeniden yüklemesi başarısızsa (pipeline eski yapılandırmayla sürüyor) çalışmıyor sayılır; hata iletide gösterilir.',
       username: 'Kullanıcı adı',
       usernameHelp: 'api.auth.type: basic açıksa. Boş: kimliksiz.',
+      password: 'Parola',
+    },
+    flink: {
+      url: 'Flink adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'JobManager REST API adresi (rest.port, varsayılan 8081); web arayüzünün adresiyle aynıdır.',
+      jobs: 'İşler',
+      jobsHelp: 'Virgülle ayrılmış iş adı ya da iş kimliği. Boş: tüm işlerde başarısız sayısına bakılır. Adı geçen iş RUNNING değilse çalışmıyor sayılır.',
+      maxFailed: 'Başarısız iş sınırı',
+      maxFailedHelp: 'FAILED, FAILING ya da RESTARTING işlerin sayısı bunu aşarsa çalışmıyor sayılır. Aynı adla yeniden gönderilen işte yalnız en son başlatılan sayılır.',
+      minTm: 'En az görev yöneticisi',
+      minTmHelp: 'Kayıtlı TaskManager sayısı bunun altına düşerse çalışmıyor sayılır. 0: kapalı.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'Flink önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
       password: 'Parola',
     },
     harbor: {

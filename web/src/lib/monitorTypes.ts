@@ -2826,6 +2826,101 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "flink",
+    label: "Apache Flink",
+    badge: "FLK",
+    get desc() {
+      return t("monitorTypes.types.flink.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.flink.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "flink apache stream akış job iş taskmanager jobmanager failed restarting",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.flink.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8081",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.flink.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.flink.urlHelp");
+        },
+      },
+      {
+        key: "jobs",
+        get label() {
+          return t("monitorTypes.f.flink.jobs");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "siparis-akisi",
+        get help() {
+          return t("monitorTypes.f.flink.jobsHelp");
+        },
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.flink.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.flink.maxFailedHelp");
+        },
+      },
+      {
+        key: "min_taskmanagers",
+        get label() {
+          return t("monitorTypes.f.flink.minTm");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.flink.minTmHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.flink.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.flink.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.flink.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "harbor",
     label: "Harbor",
     badge: "HBR",
