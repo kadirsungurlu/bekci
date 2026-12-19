@@ -7420,6 +7420,112 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "arangodb",
+    label: "ArangoDB",
+    badge: "ADB",
+    get desc() {
+      return t("monitorTypes.types.arangodb.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.arangodb.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "arangodb arango graph çizge belge document cluster küme koordinatör coordinator dbserver agent jwt 8529",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.arangodb.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8529",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.arangodb.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.arangodb.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.arangodb.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.arangodb.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.arangodb.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.arangodb.passwordHelp");
+        },
+      },
+      {
+        key: "cluster",
+        get label() {
+          return t("monitorTypes.f.arangodb.cluster");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.arangodb.clusterHelp");
+        },
+      },
+      {
+        key: "max_bad",
+        get label() {
+          return t("monitorTypes.f.arangodb.maxBad");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        showIf: (v) => !!v.cluster,
+        get help() {
+          return t("monitorTypes.f.arangodb.maxBadHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.arangodb.token");
+        },
+        kind: "secret",
+        optional: true,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.arangodb.tokenHelp");
+        },
+      },
+      {
+        key: "readonly_ok",
+        get label() {
+          return t("monitorTypes.f.arangodb.readonlyOk");
+        },
+        kind: "bool",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.arangodb.readonlyOkHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "pgpool",
     label: "Pgpool-II",
     badge: "PGP",

@@ -102,6 +102,7 @@ export type MonitorType =
   | "tomcat"
   | "proxysql"
   | "maxscale"
+  | "arangodb"
   | "pgpool"
   | "nexus"
   | "cockroach"
