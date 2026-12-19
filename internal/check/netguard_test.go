@@ -66,6 +66,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"ftp":            {"host": ip},
 		"rabbitmq":       {"url": "http://" + ip + ":15672", "username": "u"},
 		"beanstalkd":     {"host": ip},
+		"openvpn":        {"host": ip},
 		"rspamd":         {"url": "http://" + ip + ":11334"},
 		"nextcloud":      {"url": "http://" + ip},
 		"clamav":         {"host": ip},

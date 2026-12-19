@@ -58,6 +58,7 @@ var monitorSecrets = map[string][]string{
 	"proxysql":      {"password"},
 	"nexus":         {"password"},
 	"rspamd":        {"password"},
+	"openvpn":       {"password"},
 	"nextcloud":     {"token"},
 	"cockroach":     {"password"},
 	"nomad":         {"token"},

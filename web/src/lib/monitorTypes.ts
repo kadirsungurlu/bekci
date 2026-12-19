@@ -5882,6 +5882,75 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "openvpn",
+    label: "OpenVPN",
+    badge: "OVPN",
+    get desc() {
+      return t("monitorTypes.types.openvpn.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.openvpn.about");
+    },
+    icon: "shield",
+    category: "network",
+    keywords: "openvpn vpn tünel tunnel management yönetim client istemci bağlı connected",
+    fields: [
+      host(() => t("monitorTypes.ph.openvpnHost")),
+      port(7505),
+      {
+        key: "password",
+        get label() {
+          return t("common.password");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.openvpn.passwordHelp");
+        },
+      },
+      {
+        key: "min_clients",
+        get label() {
+          return t("monitorTypes.f.openvpn.min");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.openvpn.minHelp");
+        },
+      },
+      {
+        key: "max_clients",
+        get label() {
+          return t("monitorTypes.f.openvpn.max");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.openvpn.maxHelp");
+        },
+      },
+      {
+        key: "clients",
+        get label() {
+          return t("monitorTypes.f.openvpn.clients");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        wide: true,
+        placeholder: "ofis-router,depo",
+        get help() {
+          return t("monitorTypes.f.openvpn.clientsHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "beanstalkd",
     label: "Beanstalkd",
     badge: "BSTK",

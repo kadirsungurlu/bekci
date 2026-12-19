@@ -67,7 +67,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Connects to the database and runs a simple query |
 | System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -402,6 +402,15 @@ Connects to the clamd TCP socket (default port 3310, `TCPSocket` in `clamd.conf`
 
 - **Signature age limit (hours)**: down when the signature database date is older than this many hours, meaning freshclam is not updating (default 48). clamd writes the date in the server's local time without a time zone, so it may be off by a few hours. 0 is not checked.
 - **EICAR test scan**: the harmless EICAR test string is scanned with `INSTREAM` on every check; down when `FOUND` is not returned. Besides the service answering, this proves that signatures are loaded and scanning works. No file is written to disk.
+
+#### OpenVPN {#openvpn}
+
+Connects to the OpenVPN management interface over TCP (default port 7505; the server config needs a line such as `management 127.0.0.1 7505 /etc/openvpn/mgmt.pass`) and sends the `state` and `status 3` commands. The monitor is down when the tunnel is not `CONNECTED` (`RECONNECTING`, `WAIT`, `AUTH` on a client). The management interface accepts one connection at a time; Bekci leaves with `quit` right after the commands. Unix sockets are not supported. The password is sent unencrypted; expose the interface only on an internal network:
+
+- **Password**: the first line of the password file in the `management` directive; leave empty when there is none. When the interface asks for a password and it is empty, or the password is wrong, the message says so.
+- **Minimum / maximum connected clients**: in server mode the `CLIENT_LIST` lines are counted; the monitor is down when the count is outside the limits (0 is off).
+- **Clients that must be connected**: comma separated Common Names (e.g. branch routers); the message names the one that is not connected.
+- On an OpenVPN in client mode (no `CLIENT_LIST` in `status 3`) only the tunnel state is checked and the message shows the remote server address; client limits mark the monitor down.
 
 #### Rspamd {#rspamd}
 

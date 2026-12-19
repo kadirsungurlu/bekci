@@ -314,6 +314,10 @@ export default {
       desc: 'Rspamd denetleyicisinin yanıtını ve reddedilen ileti oranını denetler',
       about: 'Rspamd denetleyicisinden (controller, genelde 11334) /stat okunur; parola verilirse Password başlığıyla gönderilir. Yanıt alınamazsa çalışmıyor sayılır. İki denetim arasında taranan iletilerin reject yüzdesi sınırı aşarsa (yanlış pozitif dalgası, bozuk kural) çalışmıyor sayılır; ilk denetimde ve Rspamd yeniden başlayınca açılıştan beri toplam kullanılır.',
     },
+    openvpn: {
+      desc: 'OpenVPN tünelinin durumunu ve bağlı istemcileri yönetim arayüzünden denetler',
+      about: 'OpenVPN yönetim arayüzüne (management satırı) TCP ile bağlanır, state ve status 3 komutlarını gönderir. Tünel CONNECTED değilse çalışmıyor sayılır. Sunucu kipinde bağlı istemci sayısı sınırların dışındaysa ya da listedeki bir istemci (Common Name) bağlı değilse çalışmıyor sayılır. Yönetim arayüzü aynı anda tek bağlantı kabul eder ve parolayı şifresiz gönderir; yalnız iç ağa açın.',
+    },
     beanstalkd: {
       desc: 'Beanstalkd iş kuyruğunda bekleyen ve gömülü işleri sayar',
       about: 'Sunucuya bağlanıp stats komutunu gönderir; yanıt gelmezse çalışmıyor sayılır. Tüp adları verilirse her tüp için stats-tube okunur ve bulunamayan tüp çalışmıyor sayılır. Hazır bekleyen iş (current-jobs-ready) ya da gömülü iş (current-jobs-buried) sayısı sınıra ulaşırsa çalışmıyor sayılır. Beanstalkd kimlik doğrulaması desteklemez; portu yalnız iç ağa açın.',
@@ -363,6 +367,7 @@ export default {
     mailHost: 'mail.ornek.com',
     memcachedHost: 'cache.ornek.com',
     beanstalkdHost: 'kuyruk.ornek.com',
+    openvpnHost: 'vpn.ornek.com',
     clamavHost: 'posta.ornek.com',
     zookeeperHost: 'zk1.ornek.com',
     redisHost: 'redis.ornek.com',
@@ -1167,6 +1172,15 @@ export default {
       maxRejectHelp: '0 = kapalı. İki denetim arasında taranan iletilerin reject yüzdesi bunu aşarsa çalışmıyor sayılır.',
       minScanned: 'En az taranan ileti',
       minScannedHelp: 'Bu sayıdan az ileti taranmışsa oran değerlendirilmez; az trafikte tek reddedilen iletinin olay açmasını önler.',
+    },
+    openvpn: {
+      passwordHelp: 'management satırındaki parola dosyasının ilk satırı. Parola dosyası yoksa boş bırakın.',
+      min: 'En az bağlı istemci',
+      minHelp: '0 = kapalı. Sunucu kipinde bağlı istemci sayısı bunun altına düşerse çalışmıyor sayılır.',
+      max: 'En çok bağlı istemci',
+      maxHelp: '0 = kapalı. Bağlı istemci sayısı bunu aşarsa çalışmıyor sayılır (lisans ya da kapasite sınırı).',
+      clients: 'Bağlı olması gereken istemciler',
+      clientsHelp: 'Virgülle ayrılmış Common Name listesi; biri bağlı değilse çalışmıyor sayılır (ör. şube yönlendiricileri).',
     },
     beanstalkd: {
       tubes: 'Tüpler',

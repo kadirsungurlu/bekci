@@ -64,7 +64,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -399,6 +399,15 @@ clamd hizmetinin TCP soketine bağlanır (varsayılan port 3310, `clamd.conf` i�
 
 - **İmza yaşı sınırı (saat)**: imza veritabanının tarihi bu kadar saatten eskiyse çalışmıyor sayılır; freshclam güncellemiyor demektir (varsayılan 48). Tarih clamd sunucusunun yerel saatiyle yazılır ve saat dilimi bilinmez; birkaç saatlik sapma olabilir. 0 denetlemez.
 - **EICAR deneme taraması**: her denetimde zararsız EICAR deneme dizisi `INSTREAM` ile taranır; `FOUND` dönmezse çalışmıyor sayılır. Hizmetin yanıt vermesinin yanında imzaların gerçekten yüklendiğini ve taramanın çalıştığını doğrular. Diske dosya yazılmaz.
+
+#### OpenVPN {#openvpn}
+
+OpenVPN yönetim arayüzüne TCP ile bağlanır (varsayılan port 7505; sunucu ayarında `management 127.0.0.1 7505 /etc/openvpn/yonetim.pass` gibi bir satır gerekir) ve `state` ile `status 3` komutlarını gönderir. Tünel `CONNECTED` değilse (istemcide `RECONNECTING`, `WAIT`, `AUTH`) monitör çalışmıyor olur. Yönetim arayüzü aynı anda tek bağlantı kabul eder; Bekci komutlardan sonra `quit` ile hemen çıkar. Unix soketi desteklenmez. Parola şifresiz gönderilir; arayüzü yalnız iç ağa açın:
+
+- **Parola**: `management` satırındaki parola dosyasının ilk satırı; dosya yoksa boş bırakın. Arayüz parola isterken boşsa ya da parola yanlışsa ileti bunu söyler.
+- **En az / en çok bağlı istemci**: sunucu kipinde `CLIENT_LIST` satırları sayılır; sayı sınırların dışındaysa çalışmıyor sayılır (0 kapalı).
+- **Bağlı olması gereken istemciler**: virgülle ayrılmış Common Name listesi (ör. şube yönlendiricileri); biri bağlı değilse ileti adını söyler.
+- İstemci kipindeki bir OpenVPN'de (`status 3` içinde `CLIENT_LIST` yok) yalnız tünel durumu denetlenir ve iletide uzak sunucu adresi görünür; istemci sınırları verilmişse çalışmıyor sayılır.
 
 #### Rspamd {#rspamd}
 

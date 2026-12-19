@@ -314,6 +314,10 @@ export default {
       desc: 'Checks the Rspamd controller and the rejected message rate',
       about: 'Reads /stat from the Rspamd controller (usually 11334); when a password is set it is sent in the Password header. Down when there is no response. Down when the reject percentage of messages scanned between two checks exceeds the limit (false positive wave, broken rule); on the first check and after an Rspamd restart the totals since start are used.',
     },
+    openvpn: {
+      desc: 'Checks the OpenVPN tunnel state and connected clients through the management interface',
+      about: 'Connects to the OpenVPN management interface (the management directive) over TCP and sends the state and status 3 commands. The monitor is down when the tunnel is not CONNECTED. In server mode it is down when the connected client count is outside the limits or a listed client (Common Name) is not connected. The management interface accepts one connection at a time and sends the password unencrypted; expose it only on an internal network.',
+    },
     beanstalkd: {
       desc: 'Counts ready and buried jobs in a Beanstalkd work queue',
       about: 'Connects to the server and sends the stats command; no answer marks the monitor down. When tube names are given, stats-tube is read for each tube and a missing tube marks the monitor down. Down when ready jobs (current-jobs-ready) or buried jobs (current-jobs-buried) reach the limit. Beanstalkd has no authentication; expose the port only on an internal network.',
@@ -360,6 +364,7 @@ export default {
     mailHost: 'mail.example.com',
     memcachedHost: 'cache.example.com',
     beanstalkdHost: 'queue.example.com',
+    openvpnHost: 'vpn.example.com',
     clamavHost: 'mail.example.com',
     zookeeperHost: 'zk1.example.com',
     redisHost: 'redis.example.com',
@@ -1164,6 +1169,15 @@ export default {
       maxRejectHelp: '0 = off. Down when the reject percentage of messages scanned between two checks exceeds this.',
       minScanned: 'Minimum scanned messages',
       minScannedHelp: 'The rate is not evaluated when fewer messages were scanned; keeps a single rejected message on low traffic from opening an incident.',
+    },
+    openvpn: {
+      passwordHelp: 'First line of the password file in the management directive. Leave empty when there is no password file.',
+      min: 'Minimum connected clients',
+      minHelp: '0 = off. In server mode the monitor is down when fewer clients are connected.',
+      max: 'Maximum connected clients',
+      maxHelp: '0 = off. The monitor is down when more clients are connected (license or capacity limit).',
+      clients: 'Clients that must be connected',
+      clientsHelp: 'Comma separated Common Names; the monitor is down when one of them is not connected (e.g. branch routers).',
     },
     beanstalkd: {
       tubes: 'Tubes',
