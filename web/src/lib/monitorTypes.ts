@@ -2040,6 +2040,84 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "couchbase",
+    label: "Couchbase",
+    badge: "CB",
+    get desc() {
+      return t("monitorTypes.types.couchbase.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.couchbase.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "couchbase nosql document belge cluster küme node düğüm failover yük devri rebalance dengeleme",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.couchbase.url");
+        },
+        kind: "text",
+        placeholder: "http://cb.example.com:8091",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.couchbase.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.couchbase.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.couchbase.username");
+        },
+        kind: "text",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.couchbase.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.couchbase.password");
+        },
+        kind: "secret",
+        optional: true,
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.couchbase.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.couchbase.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "fail_unbalanced",
+        get label() {
+          return t("monitorTypes.f.couchbase.failUnbalanced");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.couchbase.failUnbalancedHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "couchdb",
     label: "CouchDB",
     badge: "CDB",

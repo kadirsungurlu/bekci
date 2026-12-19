@@ -68,7 +68,7 @@ The **Monitor type** picker offers 34 types in four groups:
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
-| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Connects to the database and runs a simple query |
+| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Connects to the database and runs a simple query |
 | System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
@@ -667,6 +667,14 @@ First reads `/v1/status/leader`: an empty answer means the cluster has no leader
 - **Services**: comma separated service names; when empty all critical checks are counted, node checks (e.g. `serfHealth`) included.
 - **Critical check limit**: the monitor is down when the number of critical checks exceeds this limit (0: a single critical check is enough). The message lists the first five as `service@node`.
 - **ACL token**: sent in the `X-Consul-Token` header when ACLs are enabled; a token with `node:read` and `service:read` is enough. The token is stored as a secret and not shown on the edit screen.
+
+#### Couchbase {#couchbase}
+
+Reads `/pools/default` from a node's management address (usually 8091, HTTPS 18091). The `status` and `clusterMembership` of every node are checked: a node that is not `healthy` (`unhealthy`, `warmup`) or has been failed over (`inactiveFailed`) is unhealthy. **Couchbase address** is only the scheme, host and port (e.g. `http://cb.example.com:8091`).
+
+- **Unhealthy node limit**: the monitor is down when more nodes than this limit are unhealthy (0: a single node is enough). The message shows the names and states of the first five nodes.
+- **Alert when unbalanced**: when on, the monitor is down while the cluster needs a rebalance (`balanced` false; e.g. a node was added or removed), but not while a rebalance is running. Nodes added but not yet rebalanced (`inactiveAdded`) are always listed in the message.
+- **Username / Password**: sent with Basic auth and required. Any Couchbase user can read the cluster nodes (even one limited to a single bucket); the read-only **Read-Only Admin** role is recommended, and without permission a 403 hint is shown. A node that has not joined a cluster answers 404. The password is stored as a secret.
 
 #### CouchDB {#couchdb}
 

@@ -63,6 +63,7 @@ export type MonitorType =
   | "syncthing"
   | "dnsfilter"
   | "couchdb"
+  | "couchbase"
   | "patroni"
   | "prom_targets"
   | "traefik"

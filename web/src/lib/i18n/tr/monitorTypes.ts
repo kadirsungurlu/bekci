@@ -251,6 +251,10 @@ export default {
       desc: 'etcd üyesinin sağlığına, liderine ve veritabanı kotasına bakar',
       about: '/health ucunu okur: health true değilse (lider yok, alarm) çalışmıyor sayılır. Metrikler açıksa /metrics ucundan etcd_server_has_leader, iki denetim arasındaki lider değişimi sayısı ve veritabanı boyutunun kotaya oranı da denetlenir. İstemci sertifikası isteyen kümede sertifika ve özel anahtar gelişmiş ayarlarda girilir.',
     },
+    couchbase: {
+      desc: 'Couchbase kümesindeki düğümlerin sağlıklı ve etkin olduğuna bakar',
+      about: '/pools/default okunur: healthy olmayan (unhealthy, warmup) ya da yük devri yapılmış (inactiveFailed) düğüm sağlıksızdır; sayıları sınırı aşarsa çalışmıyor sayılır. Eklenip yeniden dengelenmemiş düğümler iletide gösterilir. Küme okuma izni olan bir kullanıcı gerekir (ör. Read-Only Admin).',
+    },
     couchdb: {
       desc: 'CouchDB sunucusunun hazır olduğuna ve küme düğümlerinin bağlı olduğuna bakar',
       about: '/_up ucu status ok dönmezse (ör. bakım kipi) çalışmıyor sayılır. Küme denetimi açıksa /_membership okunur: cluster_nodes içinde olup bu düğümün bağlı olmadığı (all_nodes içinde olmayan) düğümler eksiktir; sayıları sınırı aşarsa çalışmıyor sayılır. Küme denetimi sunucu yöneticisi hesabı ister.',
@@ -969,6 +973,18 @@ export default {
       maxDbPct: 'Veritabanı doluluk sınırı (%)',
       maxDbPctHelp: 'Veritabanı boyutu kotanın bu yüzdesini aşarsa çalışmıyor sayılır; kota dolunca etcd yazmayı durdurur. 0: denetlenmez.',
       mtlsHelp: 'İstemci sertifikası doğrulaması açık kümelerde (client-cert-auth) gerekir; sertifika ve özel anahtar birlikte girilir.',
+    },
+    couchbase: {
+      url: 'Couchbase adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, yol içermemeli.',
+      urlHelp: 'Bir düğümün yönetim adresi, genelde 8091 (HTTPS 18091; ör. http://cb.example.com:8091).',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'Herhangi bir Couchbase kullanıcısı küme düğümlerini okuyabilir; salt okunur Read-Only Admin rolü önerilir.',
+      password: 'Parola',
+      maxUnhealthy: 'Sağlıksız düğüm sınırı',
+      maxUnhealthyHelp: 'Sağlıklı olmayan ya da yük devri yapılmış düğüm sayısı bunu aşarsa çalışmıyor sayılır. 0: tek düğüm yeter.',
+      failUnbalanced: 'Dengesiz kümede uyar',
+      failUnbalancedHelp: 'Küme yeniden dengeleme isterken (ör. düğüm eklendi ya da çıkarıldı) çalışmıyor sayılır; dengeleme sürerken sayılmaz.',
     },
     couchdb: {
       url: 'CouchDB adresi',

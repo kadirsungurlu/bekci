@@ -252,6 +252,10 @@ export default {
       desc: 'Checks the health, leader and database quota of an etcd member',
       about: 'Reads /health: when health is not true (no leader, alarm) the monitor is down. With metrics enabled, /metrics is also read for etcd_server_has_leader, the number of leader changes between checks and the database size relative to the quota. For clusters that require client certificates, enter the certificate and private key in the advanced settings.',
     },
+    couchbase: {
+      desc: 'Checks that the nodes of a Couchbase cluster are healthy and active',
+      about: 'Reads /pools/default: nodes that are not healthy (unhealthy, warmup) or have been failed over (inactiveFailed) are unhealthy; when there are more than the limit the monitor is down. Nodes added but not yet rebalanced are shown in the message. Needs a user that can read the cluster (e.g. Read-Only Admin).',
+    },
     couchdb: {
       desc: 'Checks that a CouchDB server is ready and its cluster nodes are connected',
       about: 'The monitor is down when /_up does not return status ok (e.g. maintenance mode). With the cluster check on, /_membership is read: nodes listed in cluster_nodes that this node is not connected to (missing from all_nodes) are missing; when there are more than the limit the monitor is down. The cluster check needs a server admin account.',
@@ -966,6 +970,18 @@ export default {
       maxDbPct: 'Database usage limit (%)',
       maxDbPctHelp: 'Down when the database size exceeds this percentage of the quota; etcd stops accepting writes when the quota is full. 0: not checked.',
       mtlsHelp: 'Needed for clusters with client certificate authentication (client-cert-auth); enter the certificate and private key together.',
+    },
+    couchbase: {
+      url: 'Couchbase address',
+      urlMsg: 'The address must start with http:// or https:// and contain no path.',
+      urlHelp: 'Management address of a node, usually port 8091 (HTTPS 18091; e.g. http://cb.example.com:8091).',
+      username: 'Username',
+      usernameHelp: 'Any Couchbase user can read the cluster nodes; the read-only Read-Only Admin role is recommended.',
+      password: 'Password',
+      maxUnhealthy: 'Unhealthy node limit',
+      maxUnhealthyHelp: 'Down when the number of unhealthy or failed-over nodes exceeds this. 0: a single node is enough.',
+      failUnbalanced: 'Alert when unbalanced',
+      failUnbalancedHelp: 'Down while the cluster needs a rebalance (e.g. a node was added or removed); not while a rebalance is running.',
     },
     couchdb: {
       url: 'CouchDB address',

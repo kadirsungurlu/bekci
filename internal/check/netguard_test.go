@@ -68,6 +68,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"beanstalkd":     {"host": ip},
 		"openvpn":        {"host": ip},
 		"unbound":        {"host": ip},
+		"couchbase":      {"url": "http://" + ip + ":8091", "username": "u"},
 		"rspamd":         {"url": "http://" + ip + ":11334"},
 		"nextcloud":      {"url": "http://" + ip},
 		"clamav":         {"host": ip},
