@@ -148,6 +148,10 @@ export default {
       desc: 'Watches the SERVFAIL rate of a BIND server',
       about: 'Reads /json/v1/server from the BIND statistics channel (statistics-channels, usually 8053). If the SERVFAIL share of queries between two checks exceeds the limit the monitor is down; the first check and a restarted server use totals since start. JSON output needs BIND built with json-c.',
     },
+    solr: {
+      desc: 'Checks that Apache Solr cores are loaded',
+      about: 'Reads /solr/admin/cores?action=STATUS from the Solr admin endpoint. If initFailures lists a core or a filtered core is not loaded the monitor is down. Optionally /admin/ping is sent to every core.',
+    },
     caddy: {
       desc: 'Checks Caddy reverse_proxy upstreams for failures',
       about: 'Reads /reverse_proxy/upstreams from the Caddy admin API (default 2019). An upstream with a failure count (fails) above zero is failing; when more upstreams than the limit are failing the monitor is down. fails is filled by passive health checks (fail_duration). With an address filter only those upstreams are counted, and a filter address missing from the list is down too.',
@@ -552,6 +556,18 @@ export default {
       urlHelp: 'Address opened by named.conf statistics-channels { inet ... port 8053 allow { ... }; };, e.g. http://ns1.example.com:8053. The allow list must permit the panel address.',
       maxServfail: 'SERVFAIL rate limit (%)',
       maxServfailHelp: '0 = off. If the SERVFAIL share of queries between two checks exceeds this the monitor is down (first check uses totals since start).',
+    },
+    solr: {
+      url: 'Solr address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Address of a node, usually port 8983 (e.g. http://solr.example.com:8983). /solr is added when there is no path; behind a proxy with another root, enter the root.',
+      cores: 'Cores',
+      coresHelp: 'Comma separated core names; when given only these are counted and a core that is not loaded is down. Empty: all cores.',
+      ping: 'Ping cores',
+      pingHelp: 'Sends /admin/ping to every core; the monitor is down unless the status is OK.',
+      username: 'Username',
+      usernameHelp: 'Required when the (Basic) authentication plugin is enabled; core admin read permission is enough.',
+      password: 'Password',
     },
     caddy: {
       url: 'Caddy admin address',

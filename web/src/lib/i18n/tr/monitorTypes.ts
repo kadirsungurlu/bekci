@@ -147,6 +147,10 @@ export default {
       desc: 'BIND sunucusunun SERVFAIL oranına bakar',
       about: 'BIND istatistik kanalından (statistics-channels, genelde 8053) /json/v1/server okunur. İki denetim arasındaki sorguların SERVFAIL yüzdesi sınırı aşarsa çalışmıyor sayılır; ilk denetimde ve sunucu yeniden başlayınca açılıştan beri toplam kullanılır. JSON çıktısı json-c desteğiyle derlenmiş BIND ister.',
     },
+    solr: {
+      desc: 'Apache Solr çekirdeklerinin açılıp açılmadığına bakar',
+      about: 'Solr yönetim ucundan /solr/admin/cores?action=STATUS okunur. initFailures içinde çekirdek varsa ya da süzgeçteki çekirdek yüklü değilse çalışmıyor sayılır. İsteğe bağlı olarak her çekirdeğe /admin/ping gönderilir.',
+    },
     caddy: {
       desc: 'Caddy reverse_proxy upstream\'larındaki hatalara bakar',
       about: 'Caddy yönetim API\'sinden (varsayılan 2019) /reverse_proxy/upstreams okunur. Hata sayısı (fails) sıfırdan büyük upstream hatalı sayılır; hatalı upstream sayısı sınırı aşarsa çalışmıyor sayılır. fails pasif sağlık denetimiyle (fail_duration) dolar. Adres süzgeci verilirse yalnız o upstream\'ler sayılır, listede olmayan süzgeç adresi de çalışmıyor sayılır.',
@@ -555,6 +559,18 @@ export default {
       urlHelp: 'named.conf statistics-channels { inet ... port 8053 allow { ... }; }; ile açılan adres, ör. http://ns1.example.com:8053. allow listesi panelin adresine izin vermeli.',
       maxServfail: 'SERVFAIL oranı sınırı (%)',
       maxServfailHelp: '0 = kapalı. İki denetim arasındaki sorguların SERVFAIL yüzdesi bunu aşarsa çalışmıyor sayılır (ilk denetimde açılıştan beri toplam).',
+    },
+    solr: {
+      url: 'Solr adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Bir düğümün adresi, genelde 8983 (ör. http://solr.example.com:8983). Yol yoksa /solr eklenir; vekil arkasında farklı kökse kökü yazın.',
+      cores: 'Çekirdekler',
+      coresHelp: 'Virgülle ayrılmış çekirdek adları; verilirse yalnız bunlar sayılır ve yüklü olmayan çekirdek çalışmıyor sayılır. Boş: tüm çekirdekler.',
+      ping: 'Çekirdeklere ping gönder',
+      pingHelp: 'Her çekirdeğe /admin/ping gönderilir; status OK değilse çalışmıyor sayılır.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'Kimlik doğrulama eklentisi (Basic) açıksa gerekir; core admin okuma yetkisi yeter.',
+      password: 'Parola',
     },
     caddy: {
       url: 'Caddy yönetim adresi',

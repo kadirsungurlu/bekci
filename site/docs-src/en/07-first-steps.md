@@ -68,7 +68,7 @@ The **Monitor type** picker offers 34 types in four groups:
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
-| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni | Connects to the database and runs a simple query |
+| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni, Apache Solr | Connects to the database and runs a simple query |
 | System and signals | Docker container, Prometheus targets, Traefik, Caddy, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
@@ -452,6 +452,14 @@ statistics-channels { inet 0.0.0.0 port 8053 allow { 10.0.0.5; }; };
 ```
 
 JSON output needs BIND built with json-c (distribution packages usually are); otherwise the endpoint returns HTTP 404. The channel has no authentication, only the `allow` list: do not expose it to the internet.
+
+#### Apache Solr {#solr}
+
+Reads `/solr/admin/cores?action=STATUS` from the Solr admin endpoint. When `initFailures` lists a core (one that failed to load, e.g. a corrupt index or missing configuration) the monitor is down; the message shows the first five core names. **Solr address** is the address of a node (e.g. `http://solr.example.com:8983`); `/solr` is added when there is no path, enter the root if it is served under another root behind a proxy. In SolrCloud each node shows its own cores: add a monitor per node.
+
+- **Cores**: comma separated core names; when given only these are counted and a core that is not loaded is down. Empty: all cores; with no cores at all the monitor is down.
+- **Ping cores**: sends `/admin/ping` to every core; the monitor is down unless the answer is `status: OK`.
+- **Username / password**: required when the (Basic) authentication plugin is enabled; the password is stored as a secret.
 
 #### Caddy {#caddy}
 

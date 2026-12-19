@@ -2120,6 +2120,86 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "solr",
+    label: "Apache Solr",
+    badge: "SLR",
+    get desc() {
+      return t("monitorTypes.types.solr.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.solr.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "solr apache lucene search arama core çekirdek initfailures ping index dizin solrcloud",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.solr.url");
+        },
+        kind: "text",
+        placeholder: "http://solr.example.com:8983",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.solr.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.solr.urlHelp");
+        },
+      },
+      {
+        key: "cores",
+        get label() {
+          return t("monitorTypes.f.solr.cores");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "urunler,siparisler",
+        get help() {
+          return t("monitorTypes.f.solr.coresHelp");
+        },
+      },
+      {
+        key: "ping",
+        get label() {
+          return t("monitorTypes.f.solr.ping");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.solr.pingHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.solr.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.solr.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.solr.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "nomad",
     label: "Nomad",
     badge: "NMD",
