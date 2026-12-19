@@ -2921,6 +2921,69 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "minio",
+    label: "MinIO",
+    badge: "MIO",
+    get desc() {
+      return t("monitorTypes.types.minio.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.minio.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "minio s3 nesne depolama object storage quorum çoğunluk küme cluster erasure",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.minio.url");
+        },
+        kind: "text",
+        placeholder: "https://minio.example.com:9000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.minio.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.minio.urlHelp");
+        },
+      },
+      {
+        key: "mode",
+        get label() {
+          return t("monitorTypes.f.minio.mode");
+        },
+        kind: "select",
+        def: "cluster",
+        options: [
+          opt("cluster", "monitorTypes.f.minio.modeCluster"),
+          opt("read", "monitorTypes.f.minio.modeRead"),
+          opt("live", "monitorTypes.f.minio.modeLive"),
+        ],
+        get help() {
+          return t("monitorTypes.f.minio.modeHelp");
+        },
+      },
+      {
+        key: "maintenance",
+        get label() {
+          return t("monitorTypes.f.minio.maintenance");
+        },
+        kind: "bool",
+        showIf: (v) => String(v.mode ?? "cluster") === "cluster",
+        get help() {
+          return t("monitorTypes.f.minio.maintenanceHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "harbor",
     label: "Harbor",
     badge: "HBR",

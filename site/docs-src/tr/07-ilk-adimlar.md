@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni, Apache Solr | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, Apache Airflow, Harbor, Logstash, Apache Flink, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, Apache Airflow, Harbor, MinIO, Logstash, Apache Flink, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -465,6 +465,13 @@ Kimlik istemeyen sağlık ucu okunur: önce Airflow 3 `/api/v2/monitor/health`, 
 - Bileşenler `metadatabase`, `scheduler`, `triggerer`, `dag_processor`; durumu `healthy` olmayan bileşen varsa çalışmıyor sayılır. Durumu boş (kurulu değil) bileşen atlanır.
 - **Bileşenler**: virgülle ayrılmış adlar; yalnız bunlara bakılır, adı geçen ama kurulu olmayan bileşen çalışmıyor sayılır.
 - **Kalp atışı sınırı (sn)**: son kalp atışı bundan eskiyse çalışmıyor sayılır; 0 iken Airflow'un kendi kararı geçerlidir (`scheduler_health_check_threshold`, varsayılan 30 sn).
+
+#### MinIO {#minio}
+
+Kimlik istemeyen sağlık uçları okunur. **MinIO adresi** S3 API adresidir (varsayılan port 9000); kümede herhangi bir düğüm ya da yük dengeleyici adresi kümenin durumunu bildirir.
+
+- **Denetim**: *Yazma çoğunluğu* `/minio/health/cluster` sorar, yazma çoğunluğu yoksa (HTTP 503) çalışmıyor sayılır; *Okuma çoğunluğu* `/minio/health/cluster/read`; *Yalnız süreç ayakta mı* `/minio/health/live`. Yanıttaki `X-Minio-Write-Quorum` değeri iletide gösterilir.
+- **Bakım denetimi**: açıkken `?maintenance=true` sorulur; bu düğüm bakıma alınırsa yazma çoğunluğu kaybolacaksa (HTTP 412) çalışmıyor sayılır. Adres tek bir düğümü göstermelidir.
 
 #### Harbor {#harbor}
 

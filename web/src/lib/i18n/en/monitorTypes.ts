@@ -160,6 +160,10 @@ export default {
       desc: 'Checks the state of Apache Flink jobs and TaskManagers',
       about: 'Reads /overview and /jobs/overview from the JobManager REST API (port 8081); the monitor is down when FAILED, FAILING or RESTARTING jobs exceed the limit, a named job is not running or the TaskManager count drops.',
     },
+    minio: {
+      desc: 'Checks the write and read quorum of a MinIO cluster',
+      about: 'Reads the unauthenticated /minio/health/cluster endpoint; the monitor is down when there is no write quorum (HTTP 503). With the maintenance check on, it is also down when taking this node down would lose quorum.',
+    },
     harbor: {
       desc: 'Checks the component health of a Harbor registry',
       about: 'Reads the unauthenticated /api/v2.0/health endpoint; the monitor is down when any component such as core, database, redis, registry, jobservice or trivy is not healthy, and the error text is shown in the message.',
@@ -630,6 +634,18 @@ export default {
       username: 'Username',
       usernameHelp: 'When a proxy in front of Flink asks for Basic authentication. Empty: no authentication.',
       password: 'Password',
+    },
+    minio: {
+      url: 'MinIO address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'S3 API address (default port 9000); a load balancer address works too, any node reports the state of the cluster.',
+      mode: 'Check',
+      modeCluster: 'Write quorum',
+      modeRead: 'Read quorum',
+      modeLive: 'Process is alive only',
+      modeHelp: 'Write quorum: /minio/health/cluster. Read quorum: /minio/health/cluster/read. Alive: /minio/health/live.',
+      maintenance: 'Maintenance check',
+      maintenanceHelp: 'When on, ?maintenance=true is asked: the monitor is down when taking this node down would lose write quorum. The address must point to a single node.',
     },
     harbor: {
       url: 'Harbor address',

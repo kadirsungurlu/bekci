@@ -159,6 +159,10 @@ export default {
       desc: 'Apache Flink işlerinin ve görev yöneticilerinin durumuna bakar',
       about: 'JobManager REST API\'sinden (port 8081) /overview ve /jobs/overview okunur; FAILED, FAILING ya da RESTARTING iş sayısı sınırı aşarsa, adı verilen iş çalışmıyorsa ya da görev yöneticisi sayısı düşerse çalışmıyor sayılır.',
     },
+    minio: {
+      desc: 'MinIO kümesinin yazma ve okuma çoğunluğuna bakar',
+      about: 'Kimliksiz /minio/health/cluster ucu okunur; yazma çoğunluğu yoksa (HTTP 503) çalışmıyor sayılır. Bakım denetimi açıkken bu düğüm bakıma alınırsa çoğunluk kaybolacaksa da çalışmıyor sayılır.',
+    },
     harbor: {
       desc: 'Harbor kayıt deposunun bileşen sağlığına bakar',
       about: 'Kimliksiz /api/v2.0/health ucu okunur; core, database, redis, registry, jobservice, trivy gibi bileşenlerden durumu healthy olmayan varsa çalışmıyor sayılır, hata metni iletide gösterilir.',
@@ -633,6 +637,18 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Flink önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
       password: 'Parola',
+    },
+    minio: {
+      url: 'MinIO adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'S3 API adresi (varsayılan port 9000); yük dengeleyici adresi de olur, herhangi bir düğüm kümenin durumunu bildirir.',
+      mode: 'Denetim',
+      modeCluster: 'Yazma çoğunluğu',
+      modeRead: 'Okuma çoğunluğu',
+      modeLive: 'Yalnız süreç ayakta mı',
+      modeHelp: 'Yazma çoğunluğu: /minio/health/cluster. Okuma çoğunluğu: /minio/health/cluster/read. Ayakta: /minio/health/live.',
+      maintenance: 'Bakım denetimi',
+      maintenanceHelp: 'Açıkken ?maintenance=true sorulur: bu düğüm bakıma alınırsa yazma çoğunluğu kaybolacaksa çalışmıyor sayılır. Adres tek bir düğümü göstermeli.',
     },
     harbor: {
       url: 'Harbor adresi',

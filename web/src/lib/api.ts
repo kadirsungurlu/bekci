@@ -67,6 +67,7 @@ export type MonitorType =
   | "logstash"
   | "flink"
   | "airflow"
+  | "minio"
   | "harbor"
   | "solr"
   | "bind"
