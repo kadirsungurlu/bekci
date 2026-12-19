@@ -68,7 +68,7 @@ The **Monitor type** picker offers 34 types in four groups:
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
-| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer, etcd, NATS, ClickHouse, Patroni | Connects to the database and runs a simple query |
+| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, PgBouncer, etcd, NATS, ClickHouse, Patroni | Connects to the database and runs a simple query |
 | System and signals | Docker container, Prometheus targets, Traefik, PowerDNS, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
@@ -467,6 +467,15 @@ First reads `/v1/status/leader`: an empty answer means the cluster has no leader
 - **Services**: comma separated service names; when empty all critical checks are counted, node checks (e.g. `serfHealth`) included.
 - **Critical check limit**: the monitor is down when the number of critical checks exceeds this limit (0: a single critical check is enough). The message lists the first five as `service@node`.
 - **ACL token**: sent in the `X-Consul-Token` header when ACLs are enabled; a token with `node:read` and `service:read` is enough. The token is stored as a secret and not shown on the edit screen.
+
+#### Nomad {#nomad}
+
+First reads `/v1/status/leader`: an empty answer (or "No cluster leader" from the server) means the cluster has no leader and the monitor is down. With a leader it counts client nodes via `/v1/nodes`. **Nomad address** is only the scheme, host and port (e.g. `http://nomad.example.com:4646`).
+
+- **Datacenters**: comma separated datacenter names; when empty all nodes are counted. When no node matches the filter (or the cluster has no clients) the monitor is down.
+- **Unhealthy node limit**: the monitor is down when more nodes than this limit are not `ready` (`down`, `disconnected`, `initializing`) (0: a single node is enough). The message lists the first five with their state.
+- **Count draining nodes too**: when on, nodes in `drain` or scheduling-`ineligible` state are counted as unhealthy too; leave it off if nodes drained for maintenance should not alert.
+- **ACL token**: sent in the `X-Nomad-Token` header when ACLs are enabled; a token with `node:read` is enough. The token is stored as a secret.
 
 #### PgBouncer {#pgbouncer}
 

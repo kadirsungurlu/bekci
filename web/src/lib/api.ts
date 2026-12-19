@@ -53,6 +53,7 @@ export type MonitorType =
   | "zookeeper"
   | "vault"
   | "consul"
+  | "nomad"
   | "patroni"
   | "prom_targets"
   | "traefik"

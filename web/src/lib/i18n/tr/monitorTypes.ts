@@ -167,6 +167,10 @@ export default {
       desc: 'etcd üyesinin sağlığına, liderine ve veritabanı kotasına bakar',
       about: '/health ucunu okur: health true değilse (lider yok, alarm) çalışmıyor sayılır. Metrikler açıksa /metrics ucundan etcd_server_has_leader, iki denetim arasındaki lider değişimi sayısı ve veritabanı boyutunun kotaya oranı da denetlenir. İstemci sertifikası isteyen kümede sertifika ve özel anahtar gelişmiş ayarlarda girilir.',
     },
+    nomad: {
+      desc: 'Nomad kümesinin liderine ve istemci düğümlerinin durumuna bakar',
+      about: 'Önce /v1/status/leader ucunu okur: lider yoksa (Raft çoğunluğu kaybolmuş) çalışmıyor sayılır. Sonra /v1/nodes ile istemci düğümlerini sayar; durumu ready olmayan (down, disconnected, initializing) düğüm sayısı sınırı aşarsa çalışmıyor sayılır. İsteğe bağlı olarak boşaltılan ya da zamanlamaya kapalı düğümler de sayılır. ACL açık kümede node:read yetkili belirteç gerekir.',
+    },
     consul: {
       desc: 'Consul kümesinin lideri ve kritik sağlık denetimlerine bakar',
       about: 'Önce /v1/status/leader ucunu okur: lider yoksa (Raft çoğunluğu kaybolmuş) çalışmıyor sayılır. Sonra /v1/health/state/critical ile kritik durumdaki sağlık denetimlerini sayar; sayı sınırı aşarsa çalışmıyor sayılır. Servis adı verilirse yalnız o servislerin denetimleri sayılır. ACL açık kümede okuma yetkili belirteç gerekir.',
@@ -600,6 +604,19 @@ export default {
       maxDbPct: 'Veritabanı doluluk sınırı (%)',
       maxDbPctHelp: 'Veritabanı boyutu kotanın bu yüzdesini aşarsa çalışmıyor sayılır; kota dolunca etcd yazmayı durdurur. 0: denetlenmez.',
       mtlsHelp: 'İstemci sertifikası doğrulaması açık kümelerde (client-cert-auth) gerekir; sertifika ve özel anahtar birlikte girilir.',
+    },
+    nomad: {
+      url: 'Nomad adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, yol içermemeli.',
+      urlHelp: 'Sunucunun ya da istemcinin HTTP API adresi, genelde 4646 portu (ör. http://nomad.example.com:4646).',
+      token: 'ACL belirteci',
+      tokenHelp: 'ACL açıksa X-Nomad-Token olarak gönderilir; node:read yetkisi yeterlidir.',
+      datacenters: 'Veri merkezleri',
+      datacentersHelp: 'Virgülle ayrılmış veri merkezi adları. Boşsa tüm düğümler sayılır.',
+      maxDown: 'Sağlıksız düğüm sınırı',
+      maxDownHelp: 'Sağlıksız düğüm sayısı bunu aşarsa çalışmıyor sayılır. 0: tek bir düğüm bile yeterli.',
+      countIneligible: 'Boşaltılan düğümleri de say',
+      countIneligibleHelp: 'Açıksa drain durumundaki ya da zamanlamaya kapalı (ineligible) düğümler de sağlıksız sayılır.',
     },
     consul: {
       url: 'Consul adresi',

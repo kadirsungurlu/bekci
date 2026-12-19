@@ -2040,6 +2040,90 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "nomad",
+    label: "Nomad",
+    badge: "NMD",
+    get desc() {
+      return t("monitorTypes.types.nomad.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.nomad.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "nomad hashicorp scheduler zamanlayıcı orchestration raft leader lider node düğüm drain acl",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.nomad.url");
+        },
+        kind: "text",
+        placeholder: "http://nomad.example.com:4646",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.nomad.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.nomad.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.nomad.token");
+        },
+        kind: "secret",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.nomad.tokenHelp");
+        },
+      },
+      {
+        key: "datacenters",
+        get label() {
+          return t("monitorTypes.f.nomad.datacenters");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "dc1,dc2",
+        get help() {
+          return t("monitorTypes.f.nomad.datacentersHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.nomad.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.nomad.maxDownHelp");
+        },
+      },
+      {
+        key: "count_ineligible",
+        get label() {
+          return t("monitorTypes.f.nomad.countIneligible");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.nomad.countIneligibleHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "etcd",
     label: "etcd",
     badge: "ETC",

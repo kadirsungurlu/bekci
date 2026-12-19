@@ -392,6 +392,23 @@ Kanıt (internal altında grep, test hariç dosya sayısı): wsrep 0, galera 0, 
 | 188 | Zenduty ve ilert bildirim kanalları (gelen olay uçları, çözülme anahtarı) | Grafana (ilert), Better Stack (entegrasyonlar) | yok | P1 |
 | 189 | InfluxDB izleyici türü (/health pass, v2 belirteç, isteğe bağlı Flux sorgusu boş mu) (karar: genel HTTP JSON yeterli mi) | Zabbix InfluxDB şablonu | yok (http_asserts ile kısmen) | P1 |
 
+## 19. tur (2026-12-19, ÜRÜN-1)
+18. turun yapılabilir maddeleri bitti (180-186); 187-189 P1 (karar). Envanter yeniden tarandı (gelistirme 1da3862): izleyici dosyaları internal/check altında 77 (test hariç).
+Kanıt (internal altında grep -rli, test hariç dosya sayısı): nomad 0, beanstalk 0, couchdb 0, upstreams 0, json/v1 0, solr 0, supervisor 0, envoy 0, coredns 0, kong 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 190 | HashiCorp Nomad izleyici türü (/v1/status/leader boşsa down, /v1/nodes ready dışı düğüm sayısı sınırı, ACL belirteci X-Nomad-Token sır) | Zabbix Nomad şablonu, Netdata | yok (nomad 0) | P0 |
+| 191 | Beanstalkd izleyici türü (stats / stats-tube: current-jobs-ready ve current-jobs-buried sınırı, tüp süzgeci) | Zabbix şablonu, Netdata beanstalk | yok (beanstalk 0) | P0 |
+| 192 | CouchDB izleyici türü (/_up status ok, /_membership all_nodes ile cluster_nodes farkı, Basic kimlik) | Zabbix CouchDB şablonu, Netdata couchdb | yok (couchdb 0) | P0 |
+| 193 | Caddy yönetim API izleyici türü (/reverse_proxy/upstreams: fails > 0 upstream sayısı sınırı, adres süzgeci) | Netdata (caddy), Prometheus caddy metrikleri | yok (upstreams 0) | P0 |
+| 194 | BIND istatistik kanalı izleyici türü (/json/v1/server: iki denetim arası SERVFAIL oranı) | Zabbix BIND şablonu, Netdata bind | yok (json/v1 0) | P1 |
+| 195 | Apache Solr izleyici türü (/solr/admin/cores?action=STATUS initFailures, çekirdek ping) | Zabbix Solr şablonu | yok (solr 0) | P1 |
+| 196 | Supervisor XML-RPC izleyici türü (getAllProcessInfo: RUNNING dışı süreç) (karar: inet_http_server açılmalı, sunucu kuralı mı) | Netdata supervisord | yok (supervisor 0) | P1 |
+| 197 | Envoy yönetim izleyici türü (/clusters health_flags sağlıksız uç sayısı) | Netdata envoy | yok (envoy 0) | P1 |
+| 198 | CoreDNS izleyici türü (/health + /ready, isteğe bağlı metrik) (karar: http izleyici yeterli mi) | Netdata coredns | yok (http ile kısmen) | P1 |
+| 199 | Kong Gateway izleyici türü (/status database.reachable, bağlantı sayıları) | Zabbix Kong şablonu | yok (kong 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

@@ -168,6 +168,10 @@ export default {
       desc: 'Checks the health, leader and database quota of an etcd member',
       about: 'Reads /health: when health is not true (no leader, alarm) the monitor is down. With metrics enabled, /metrics is also read for etcd_server_has_leader, the number of leader changes between checks and the database size relative to the quota. For clusters that require client certificates, enter the certificate and private key in the advanced settings.',
     },
+    nomad: {
+      desc: 'Checks the leader and client node states of a Nomad cluster',
+      about: 'First reads /v1/status/leader: with no leader (Raft quorum lost) the monitor is down. Then counts client nodes via /v1/nodes; when more nodes than the limit are not ready (down, disconnected, initializing) the monitor is down. Optionally draining or scheduling-ineligible nodes are counted too. A token with node:read is needed when ACLs are enabled.',
+    },
     consul: {
       desc: 'Checks the leader and critical health checks of a Consul cluster',
       about: 'First reads /v1/status/leader: with no leader (Raft quorum lost) the monitor is down. Then counts health checks in critical state via /v1/health/state/critical; above the limit the monitor is down. With service names given, only the checks of those services are counted. A read token is needed when ACLs are enabled.',
@@ -597,6 +601,19 @@ export default {
       maxDbPct: 'Database usage limit (%)',
       maxDbPctHelp: 'Down when the database size exceeds this percentage of the quota; etcd stops accepting writes when the quota is full. 0: not checked.',
       mtlsHelp: 'Needed for clusters with client certificate authentication (client-cert-auth); enter the certificate and private key together.',
+    },
+    nomad: {
+      url: 'Nomad address',
+      urlMsg: 'The address must start with http:// or https:// and contain no path.',
+      urlHelp: 'HTTP API address of a server or client, usually port 4646 (e.g. http://nomad.example.com:4646).',
+      token: 'ACL token',
+      tokenHelp: 'Sent as X-Nomad-Token when ACLs are enabled; node:read is enough.',
+      datacenters: 'Datacenters',
+      datacentersHelp: 'Comma separated datacenter names. When empty all nodes are counted.',
+      maxDown: 'Unhealthy node limit',
+      maxDownHelp: 'Down when the number of unhealthy nodes exceeds this. 0: a single node is enough.',
+      countIneligible: 'Count draining nodes too',
+      countIneligibleHelp: 'When on, draining or scheduling-ineligible nodes are counted as unhealthy too.',
     },
     consul: {
       url: 'Consul address',

@@ -65,7 +65,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
-| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, PgBouncer, etcd, NATS, ClickHouse, Patroni | Veritabanına bağlanıp basit bir sorgu çalıştırır |
+| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, PgBouncer, etcd, NATS, ClickHouse, Patroni | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, PowerDNS, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
@@ -464,6 +464,15 @@ Bir üyenin Patroni REST API ucundan (genelde 8008, PostgreSQL portu 5432 değil
 - **Servisler**: virgülle ayrılmış servis adları; boşsa tüm kritik denetimler, düğüm denetimleri (ör. `serfHealth`) dahil sayılır.
 - **Kritik denetim sınırı**: kritik denetim sayısı bu sınırı aşarsa çalışmıyor sayılır (0: tek bir kritik denetim yeter). İleti ilk beş servisi `servis@düğüm` biçiminde gösterir.
 - **ACL belirteci**: ACL açık kümede `X-Consul-Token` başlığıyla gönderilir; `node:read` ve `service:read` yetkili bir belirteç yeterlidir. Belirteç gizli alan olarak saklanır, düzenleme ekranında gösterilmez.
+
+#### Nomad {#nomad}
+
+Önce `/v1/status/leader` ucunu okur: yanıt boşsa (ya da sunucu "No cluster leader" derse) kümede lider yoktur ve monitör çalışmıyor sayılır. Lider varsa `/v1/nodes` ile istemci düğümlerini sayar. **Nomad adresi** yalnız şema, ad ve bağlantı noktasıdır (ör. `http://nomad.example.com:4646`).
+
+- **Veri merkezleri**: virgülle ayrılmış veri merkezi adları; boşsa tüm düğümler sayılır. Süzgece uyan düğüm yoksa (ya da kümede hiç istemci yoksa) monitör çalışmıyor sayılır.
+- **Sağlıksız düğüm sınırı**: durumu `ready` olmayan (`down`, `disconnected`, `initializing`) düğüm sayısı bu sınırı aşarsa çalışmıyor sayılır (0: tek düğüm yeter). İleti ilk beş düğümü durumuyla gösterir.
+- **Boşaltılan düğümleri de say**: açıksa `drain` durumundaki ya da zamanlamaya kapalı (`ineligible`) düğümler de sağlıksız sayılır; bakım için boşaltılan düğümler bildirim üretmesin istiyorsanız kapalı bırakın.
+- **ACL belirteci**: ACL açık kümede `X-Nomad-Token` başlığıyla gönderilir; `node:read` yetkili bir belirteç yeterlidir. Belirteç gizli alan olarak saklanır.
 
 #### PgBouncer {#pgbouncer}
 
