@@ -164,6 +164,10 @@ export default {
       desc: 'Checks the state of Apache Flink jobs and TaskManagers',
       about: 'Reads /overview and /jobs/overview from the JobManager REST API (port 8081); the monitor is down when FAILED, FAILING or RESTARTING jobs exceed the limit, a named job is not running or the TaskManager count drops.',
     },
+    cockroach: {
+      desc: 'Checks whether a CockroachDB node is ready and the liveness of cluster nodes',
+      about: 'Reads the unauthenticated /health?ready=1 endpoint on the DB Console port (8080); 503 (node draining or not live) means down. With the node check on, /api/v2/nodes/ is read and the monitor is down when DEAD or UNAVAILABLE nodes exceed the limit; on a secure cluster it logs in with a user that has VIEWCLUSTERMETADATA.',
+    },
     nexus: {
       desc: 'Checks the system checks of Sonatype Nexus Repository',
       about: 'Reads the unauthenticated /service/rest/v1/status endpoint (503 means unavailable) or, when a user is given, /service/rest/v1/status/check; the monitor is down when a check such as Blob Stores Ready, Read-Only Detector or File Descriptors is not healthy.',
@@ -664,6 +668,18 @@ export default {
       username: 'Username',
       usernameHelp: 'When a proxy in front of Flink asks for Basic authentication. Empty: no authentication.',
       password: 'Password',
+    },
+    cockroach: {
+      url: 'CockroachDB address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'DB Console (HTTP) address of a node, usually port 8080 (e.g. https://crdb1.example.com:8080); not the SQL port 26257.',
+      checkNodes: 'Check nodes',
+      checkNodesHelp: 'When on, the liveness of every node in the cluster is read from /api/v2/nodes/; one monitor sees the whole cluster.',
+      usernameHelp: 'Required on a secure cluster (VIEWCLUSTERMETADATA is enough, admin is not needed). Leave empty on an --insecure cluster.',
+      maxDead: 'Unhealthy node limit',
+      maxDeadHelp: 'The monitor is down when DEAD or UNAVAILABLE nodes exceed this. 0: a single node is enough. Decommissioned nodes are not counted.',
+      countDraining: 'Also count draining nodes',
+      countDrainingHelp: 'When on, nodes in DRAINING and DECOMMISSIONING state are counted as unhealthy too.',
     },
     nexus: {
       url: 'Nexus address',

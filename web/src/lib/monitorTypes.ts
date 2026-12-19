@@ -3944,6 +3944,98 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "cockroach",
+    label: "CockroachDB",
+    badge: "CRDB",
+    get desc() {
+      return t("monitorTypes.types.cockroach.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.cockroach.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "cockroach cockroachdb crdb distributed sql dağıtık node düğüm liveness canlılık dead ölü draining",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.cockroach.url");
+        },
+        kind: "text",
+        placeholder: "https://crdb1.example.com:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.cockroach.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.cockroach.urlHelp");
+        },
+      },
+      {
+        key: "check_nodes",
+        get label() {
+          return t("monitorTypes.f.cockroach.checkNodes");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.cockroach.checkNodesHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("common.username");
+        },
+        kind: "text",
+        optional: true,
+        showIf: (v) => !!v.check_nodes,
+        get help() {
+          return t("monitorTypes.f.cockroach.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("common.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => !!v.check_nodes && String(v.username ?? "").trim() !== "",
+      },
+      {
+        key: "max_dead",
+        get label() {
+          return t("monitorTypes.f.cockroach.maxDead");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => !!v.check_nodes,
+        get help() {
+          return t("monitorTypes.f.cockroach.maxDeadHelp");
+        },
+      },
+      {
+        key: "count_draining",
+        get label() {
+          return t("monitorTypes.f.cockroach.countDraining");
+        },
+        kind: "bool",
+        showIf: (v) => !!v.check_nodes,
+        get help() {
+          return t("monitorTypes.f.cockroach.countDrainingHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "patroni",
     label: "Patroni",
     badge: "PTR",

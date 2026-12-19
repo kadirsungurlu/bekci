@@ -73,6 +73,7 @@ export type MonitorType =
   | "tomcat"
   | "proxysql"
   | "nexus"
+  | "cockroach"
   | "harbor"
   | "solr"
   | "bind"

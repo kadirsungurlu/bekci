@@ -163,6 +163,10 @@ export default {
       desc: 'Apache Flink işlerinin ve görev yöneticilerinin durumuna bakar',
       about: 'JobManager REST API\'sinden (port 8081) /overview ve /jobs/overview okunur; FAILED, FAILING ya da RESTARTING iş sayısı sınırı aşarsa, adı verilen iş çalışmıyorsa ya da görev yöneticisi sayısı düşerse çalışmıyor sayılır.',
     },
+    cockroach: {
+      desc: 'CockroachDB düğümünün hazır olup olmadığına ve küme düğümlerinin canlılığına bakar',
+      about: 'Yönetim arayüzü portundaki (8080) kimliksiz /health?ready=1 ucu okunur; 503 (düğüm boşaltılıyor ya da canlı değil) çalışmıyor sayılır. Düğüm denetimi açıksa /api/v2/nodes/ ile DEAD ya da UNAVAILABLE düğüm sayısı sınırı aşarsa çalışmıyor sayılır; güvenli kümede VIEWCLUSTERMETADATA yetkili kullanıcıyla giriş yapılır.',
+    },
     nexus: {
       desc: 'Sonatype Nexus Repository sistem denetimlerine bakar',
       about: 'Kimliksiz /service/rest/v1/status ucu (503 kullanılamıyor) ya da kullanıcı verilirse /service/rest/v1/status/check okunur; Blob Stores Ready, Read-Only Detector, File Descriptors gibi denetimlerden healthy olmayan varsa çalışmıyor sayılır.',
@@ -667,6 +671,18 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Flink önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
       password: 'Parola',
+    },
+    cockroach: {
+      url: 'CockroachDB adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Bir düğümün DB Console (HTTP) adresi, genelde 8080 portu (ör. https://crdb1.example.com:8080); SQL portu 26257 değil.',
+      checkNodes: 'Düğümleri denetle',
+      checkNodesHelp: 'Açıksa /api/v2/nodes/ ile kümedeki tüm düğümlerin canlılığı okunur; tek monitör tüm kümeyi görür.',
+      usernameHelp: 'Güvenli kümede gerekli (VIEWCLUSTERMETADATA yetkisi yeterli, admin gerekmez). --insecure kümede boş bırakın.',
+      maxDead: 'Sağlıksız düğüm sınırı',
+      maxDeadHelp: 'DEAD ya da UNAVAILABLE düğüm sayısı bunu aşarsa çalışmıyor sayılır. 0: tek bir düğüm bile yeterli. Kalıcı çıkarılan (decommissioned) düğümler sayılmaz.',
+      countDraining: 'Boşaltılan düğümleri de say',
+      countDrainingHelp: 'Açıksa DRAINING ve DECOMMISSIONING durumundaki düğümler de sağlıksız sayılır.',
     },
     nexus: {
       url: 'Nexus adresi',
