@@ -151,6 +151,10 @@ export default {
       desc: 'Apache Solr çekirdeklerinin açılıp açılmadığına bakar',
       about: 'Solr yönetim ucundan /solr/admin/cores?action=STATUS okunur. initFailures içinde çekirdek varsa ya da süzgeçteki çekirdek yüklü değilse çalışmıyor sayılır. İsteğe bağlı olarak her çekirdeğe /admin/ping gönderilir.',
     },
+    envoy: {
+      desc: 'Envoy kümelerindeki sağlıksız uçlara bakar',
+      about: 'Envoy yönetim arayüzünden (admin, genelde 9901) önce /ready, sonra /clusters?format=json okunur. Etkin sağlık denetimi ya da aykırı uç (outlier) denetimi başarısız, EDS durumu UNHEALTHY/DRAINING/TIMEOUT olan uç sağlıksız sayılır; sağlıksız uç sayısı sınırı aşarsa çalışmıyor sayılır. Küme süzgeci verilirse yalnız o kümeler sayılır, bulunamayan küme de çalışmıyor sayılır.',
+    },
     caddy: {
       desc: 'Caddy reverse_proxy upstream\'larındaki hatalara bakar',
       about: 'Caddy yönetim API\'sinden (varsayılan 2019) /reverse_proxy/upstreams okunur. Hata sayısı (fails) sıfırdan büyük upstream hatalı sayılır; hatalı upstream sayısı sınırı aşarsa çalışmıyor sayılır. fails pasif sağlık denetimiyle (fail_duration) dolar. Adres süzgeci verilirse yalnız o upstream\'ler sayılır, listede olmayan süzgeç adresi de çalışmıyor sayılır.',
@@ -571,6 +575,15 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Kimlik doğrulama eklentisi (Basic) açıksa gerekir; core admin okuma yetkisi yeter.',
       password: 'Parola',
+    },
+    envoy: {
+      url: 'Envoy yönetim adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Yönetim arayüzünün (admin) adresi, genelde 9901 (ör. http://envoy.example.com:9901). Kimlik istemez: yalnız iç ağda açın.',
+      clusters: 'Kümeler',
+      clustersHelp: 'Virgülle ayrılmış küme adları; verilirse yalnız bunlar sayılır ve bulunamayan küme çalışmıyor sayılır. Boş: tüm kümeler.',
+      maxUnhealthy: 'Sağlıksız uç sınırı',
+      maxUnhealthyHelp: 'Sağlıksız uç sayısı bunu aşarsa çalışmıyor sayılır. 0 = tek sağlıksız uç bile.',
     },
     caddy: {
       url: 'Caddy yönetim adresi',

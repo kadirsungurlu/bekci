@@ -152,6 +152,10 @@ export default {
       desc: 'Checks that Apache Solr cores are loaded',
       about: 'Reads /solr/admin/cores?action=STATUS from the Solr admin endpoint. If initFailures lists a core or a filtered core is not loaded the monitor is down. Optionally /admin/ping is sent to every core.',
     },
+    envoy: {
+      desc: 'Checks Envoy clusters for unhealthy hosts',
+      about: 'Reads /ready and then /clusters?format=json from the Envoy admin interface (usually 9901). A host whose active health check or outlier check failed, or whose EDS status is UNHEALTHY/DRAINING/TIMEOUT, is unhealthy; when more hosts than the limit are unhealthy the monitor is down. With a cluster filter only those clusters are counted, and a missing filter cluster is down too.',
+    },
     caddy: {
       desc: 'Checks Caddy reverse_proxy upstreams for failures',
       about: 'Reads /reverse_proxy/upstreams from the Caddy admin API (default 2019). An upstream with a failure count (fails) above zero is failing; when more upstreams than the limit are failing the monitor is down. fails is filled by passive health checks (fail_duration). With an address filter only those upstreams are counted, and a filter address missing from the list is down too.',
@@ -568,6 +572,15 @@ export default {
       username: 'Username',
       usernameHelp: 'Required when the (Basic) authentication plugin is enabled; core admin read permission is enough.',
       password: 'Password',
+    },
+    envoy: {
+      url: 'Envoy admin address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Address of the admin interface, usually port 9901 (e.g. http://envoy.example.com:9901). It has no authentication: expose it only on the internal network.',
+      clusters: 'Clusters',
+      clustersHelp: 'Comma separated cluster names; when given only these are counted and a missing cluster is down. Empty: all clusters.',
+      maxUnhealthy: 'Unhealthy host limit',
+      maxUnhealthyHelp: 'The monitor is down when more hosts than this are unhealthy. 0 = even a single unhealthy host.',
     },
     caddy: {
       url: 'Caddy admin address',

@@ -2723,6 +2723,69 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "envoy",
+    label: "Envoy",
+    badge: "ENV",
+    get desc() {
+      return t("monitorTypes.types.envoy.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.envoy.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "envoy proxy vekil service mesh istio cluster küme upstream host uç admin yönetim health sağlık outlier load balancer yük dengeleyici",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.envoy.url");
+        },
+        kind: "text",
+        placeholder: "http://envoy.example.com:2019",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.envoy.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.envoy.urlHelp");
+        },
+      },
+      {
+        key: "clusters",
+        get label() {
+          return t("monitorTypes.f.envoy.clusters");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "service_a,service_b",
+        get help() {
+          return t("monitorTypes.f.envoy.clustersHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.envoy.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.envoy.maxUnhealthyHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "traefik",
     label: "Traefik",
     badge: "TRF",

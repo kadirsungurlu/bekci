@@ -60,6 +60,7 @@ export type MonitorType =
   | "prom_targets"
   | "traefik"
   | "caddy"
+  | "envoy"
   | "solr"
   | "bind"
   | "powerdns"

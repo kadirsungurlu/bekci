@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni, Apache Solr | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -457,6 +457,13 @@ Solr yönetim ucundan `/solr/admin/cores?action=STATUS` okunur. `initFailures` i
 - **Çekirdekler**: virgülle ayrılmış çekirdek adları; verilirse yalnız bunlar sayılır ve yüklü olmayan çekirdek çalışmıyor sayılır. Boş: tüm çekirdekler; hiç çekirdek yoksa çalışmıyor sayılır.
 - **Çekirdeklere ping gönder**: her çekirdeğe `/admin/ping` gönderilir; yanıt `status: OK` değilse çalışmıyor sayılır.
 - **Kullanıcı adı / parola**: kimlik doğrulama eklentisi (Basic) açıksa gerekir; parola gizli saklanır.
+
+#### Envoy {#envoy}
+
+Envoy yönetim arayüzünden (admin, genelde 9901) önce `/ready` okunur: `LIVE` dışında bir durumla HTTP 503 dönerse (ör. `PRE_INITIALIZING`) çalışmıyor sayılır. Sonra `/clusters?format=json` ile her kümenin uçları (host) okunur. Etkin sağlık denetimi (`failed_active_health_check`) ya da aykırı uç denetimi (`failed_outlier_check`) başarısız olan, EDS durumu `UNHEALTHY`, `DRAINING` ya da `TIMEOUT` olan, etkin denetimi zaman aşımına düşen uç sağlıksız sayılır; `DEGRADED` sağlıksız sayılmaz. İletide ilk beş sağlıksız uç `küme/adres (neden)` biçiminde gösterilir. **Envoy yönetim adresi** admin dinleyicisinin adresidir (ör. `http://envoy.example.com:9901`). Yönetim arayüzü kimlik istemez ve yapılandırmayı değiştiren uçlar da içerir: yalnız iç ağda açın.
+
+- **Kümeler**: virgülle ayrılmış küme adları; verilirse yalnız bunlar sayılır ve bulunamayan küme çalışmıyor sayılır. Boş: tüm kümeler; hiç uç yoksa çalışmıyor sayılır.
+- **Sağlıksız uç sınırı**: sağlıksız uç sayısı bunu aşarsa çalışmıyor sayılır (0 = tek sağlıksız uç bile).
 
 #### Caddy {#caddy}
 
