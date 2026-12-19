@@ -143,6 +143,10 @@ export default {
       desc: 'PowerDNS sunucusunun SERVFAIL oranına ve yanıt süresine bakar',
       about: 'PowerDNS API ucundan /api/v1/servers/localhost/statistics okunur (X-API-Key). Authoritative ve Recursor kendiliğinden ayırt edilir. İki denetim arasındaki SERVFAIL oranı ya da ortalama yanıt süresi sınırı aşarsa çalışmıyor sayılır.',
     },
+    caddy: {
+      desc: 'Caddy reverse_proxy upstream\'larındaki hatalara bakar',
+      about: 'Caddy yönetim API\'sinden (varsayılan 2019) /reverse_proxy/upstreams okunur. Hata sayısı (fails) sıfırdan büyük upstream hatalı sayılır; hatalı upstream sayısı sınırı aşarsa çalışmıyor sayılır. fails pasif sağlık denetimiyle (fail_duration) dolar. Adres süzgeci verilirse yalnız o upstream\'ler sayılır, listede olmayan süzgeç adresi de çalışmıyor sayılır.',
+    },
     traefik: {
       desc: 'Traefik yönlendirici, servis ve ara katman hatalarına bakar',
       about: 'Traefik API ucundan /api/overview okunur. HTTP, TCP ve UDP yönlendirici, servis ve ara katmanlardaki hata toplamı sınırı aşarsa çalışmıyor sayılır; ileti devre dışı kalan HTTP yönlendirici ve servis adlarını gösterir. İsteğe bağlı olarak /ping ucu da istenir ya da yalnız ona bakılır.',
@@ -540,6 +544,15 @@ export default {
       maxServfailHelp: '0 = kapalı. İki denetim arasındaki sorguların SERVFAIL yüzdesi bunu aşarsa çalışmıyor sayılır (ilk denetimde açılıştan beri toplam).',
       maxLatency: 'Ortalama yanıt sınırı (ms)',
       maxLatencyHelp: '0 = kapalı. PowerDNS latency (Recursor: qa-latency) ortalaması bunu aşarsa çalışmıyor sayılır.',
+    },
+    caddy: {
+      url: 'Caddy yönetim adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, yol içermemeli.',
+      urlHelp: 'Yönetim API\'sinin adresi, genelde 2019 (ör. http://caddy.example.com:2019). Uzaktan erişim için admin listen joker adreste olmalı ya da origins ayarına bu adres eklenmeli.',
+      upstreams: 'Upstream adresleri',
+      upstreamsHelp: 'Virgülle ayrılmış upstream adresleri (Caddyfile\'daki gibi, ör. app1:8080). Boş: tüm upstream\'ler.',
+      maxFailing: 'Hatalı upstream sınırı',
+      maxFailingHelp: 'Hata sayısı sıfırdan büyük upstream sayısı bunu aşarsa çalışmıyor sayılır. 0: tek hatalı upstream yeter.',
     },
     traefik: {
       url: 'Traefik adresi',

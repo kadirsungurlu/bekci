@@ -2531,6 +2531,69 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "caddy",
+    label: "Caddy",
+    badge: "CDY",
+    get desc() {
+      return t("monitorTypes.types.caddy.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.caddy.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "caddy reverse proxy ters vekil upstream admin yönetim api load balancer yük dengeleyici fails hata",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.caddy.url");
+        },
+        kind: "text",
+        placeholder: "http://caddy.example.com:2019",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.caddy.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.caddy.urlHelp");
+        },
+      },
+      {
+        key: "upstreams",
+        get label() {
+          return t("monitorTypes.f.caddy.upstreams");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "app1:8080,app2:8080",
+        get help() {
+          return t("monitorTypes.f.caddy.upstreamsHelp");
+        },
+      },
+      {
+        key: "max_failing",
+        get label() {
+          return t("monitorTypes.f.caddy.maxFailing");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.caddy.maxFailingHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "traefik",
     label: "Traefik",
     badge: "TRF",

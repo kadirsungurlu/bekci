@@ -144,6 +144,10 @@ export default {
       desc: 'Watches the SERVFAIL rate and answer time of a PowerDNS server',
       about: 'Reads /api/v1/servers/localhost/statistics from the PowerDNS API (X-API-Key). Authoritative and Recursor are detected automatically. If the SERVFAIL rate between two checks or the average answer time exceeds the limit the monitor is down.',
     },
+    caddy: {
+      desc: 'Checks Caddy reverse_proxy upstreams for failures',
+      about: 'Reads /reverse_proxy/upstreams from the Caddy admin API (default 2019). An upstream with a failure count (fails) above zero is failing; when more upstreams than the limit are failing the monitor is down. fails is filled by passive health checks (fail_duration). With an address filter only those upstreams are counted, and a filter address missing from the list is down too.',
+    },
     traefik: {
       desc: 'Checks Traefik routers, services and middlewares for errors',
       about: 'Reads /api/overview from the Traefik API. When the error total across HTTP, TCP and UDP routers, services and middlewares exceeds the limit the monitor is down; the message names the disabled HTTP routers and services. Optionally /ping is required too, or only /ping is checked.',
@@ -537,6 +541,15 @@ export default {
       maxServfailHelp: '0 = off. If the SERVFAIL share of queries between two checks exceeds this the monitor is down (first check uses totals since start).',
       maxLatency: 'Average answer limit (ms)',
       maxLatencyHelp: '0 = off. If the PowerDNS latency (Recursor: qa-latency) average exceeds this the monitor is down.',
+    },
+    caddy: {
+      url: 'Caddy admin address',
+      urlMsg: 'The address must start with http:// or https:// and contain no path.',
+      urlHelp: 'Address of the admin API, usually port 2019 (e.g. http://caddy.example.com:2019). For remote access admin must listen on a wildcard address or this address must be added to origins.',
+      upstreams: 'Upstream addresses',
+      upstreamsHelp: 'Comma separated upstream addresses (as in the Caddyfile, e.g. app1:8080). Empty: all upstreams.',
+      maxFailing: 'Failing upstream limit',
+      maxFailingHelp: 'Down when the number of upstreams with failures above zero exceeds this. 0: a single failing upstream is enough.',
     },
     traefik: {
       url: 'Traefik address',

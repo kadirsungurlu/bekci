@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Traefik, PowerDNS, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Traefik, Caddy, PowerDNS, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -442,6 +442,13 @@ Reads `/api/v1/servers/<server>/statistics` from the PowerDNS API (`X-API-Key` h
 - **SERVFAIL rate limit (%)**: if the SERVFAIL share of queries between two checks exceeds this the monitor is down; on the first check and after a server restart totals since start are used (0: off).
 - **Average answer limit (ms)**: if PowerDNS's own average answer time exceeds this the monitor is down (0: off).
 - **Server ID**: `localhost` when empty; the API key is stored as a secret.
+
+#### Caddy {#caddy}
+
+Reads `/reverse_proxy/upstreams` from the Caddy admin API (usually 2019). An upstream whose failure count (`fails`) is above zero is failing; the message shows the first five failing upstream addresses with their failure counts. `fails` is filled by passive health checks: without `fail_duration` in `reverse_proxy` it always stays 0. **Caddy admin address** is only the scheme, host and port (e.g. `http://caddy.example.com:2019`). The admin API has no authentication and listens on `localhost:2019` by default; for remote checks open the `admin` address on the internal network (when it listens on a non-wildcard address add the address Bekci uses to `origins`, otherwise HTTP 403 is returned).
+
+- **Upstream addresses**: comma separated addresses (as in the Caddyfile, e.g. `app1:8080`); when given only these are counted and an address missing from the list is down. Empty: all upstreams; with no upstreams at all the monitor is down.
+- **Failing upstream limit**: the monitor is down when more upstreams than this limit are failing (0: a single failing upstream is enough).
 
 #### Traefik {#traefik}
 

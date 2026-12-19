@@ -59,6 +59,7 @@ export type MonitorType =
   | "patroni"
   | "prom_targets"
   | "traefik"
+  | "caddy"
   | "powerdns"
   | "etcd"
   | "nats"
