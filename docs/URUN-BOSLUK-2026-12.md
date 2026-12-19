@@ -562,6 +562,23 @@ Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): n8n 0, so
 | 288 | Verdaccio /-/ping + yukarı akış (karar: http yeterli mi) | - | yok (verdaccio 0) | P1 |
 | 289 | Dagster GraphQL daemon sağlığı (karar: GraphQL istemcisi) | - | yok (dagster 0) | P1 |
 
+## 29. tur (2026-12-19, ÜRÜN-1)
+28. turun yapılabilir maddeleri bitti (280-283); 284-289 P1 (karar). Envanter yeniden tarandı (gelistirme 1b14502): izleyici dosyaları internal/check altında 122 (test hariç).
+Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): redpanda 0, portainer 0, rundeck 0, zeebe 0, camunda 0, longhorn 0, thanos 0, questdb 0, netdata 0, vitess 0, bacula 0, bareos 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 290 | Redpanda izleyici türü (yönetim API 9644 /v1/cluster/health_overview: is_healthy false, nodes_down, leaderless/under-replicated bölüm sınırı; isteğe bağlı Basic) | Datadog Redpanda | yok (redpanda 0) | P0 |
+| 291 | Portainer izleyici türü (/api/system/status; X-API-Key ile /api/endpoints Status 2 (down) ortam sayısı sınırı, ortam süzgeci) | - | yok (portainer 0) | P0 |
+| 292 | Rundeck izleyici türü (/api/N/system/info, X-Rundeck-Auth-Token; execution mode passive down, son N dk failed yürütme sınırı, proje süzgeci) | - | yok (rundeck 0) | P0 |
+| 293 | Camunda 8 / Zeebe izleyici türü (gateway REST /v2/topology: sağlıksız bölüm, beklenen broker sayısı; actuator /actuator/health/status) | Datadog Camunda | yok (zeebe 0, camunda 0) | P0 |
+| 294 | Longhorn birim sağlığı (/v1/volumes degraded/faulted; karar: Kubernetes kapsamı, 161 ile birlikte) | Datadog Longhorn | yok (longhorn 0) | P1 |
+| 295 | Thanos bileşen sağlığı (/-/ready; karar: http yeterli mi, store gateway listesi) | - | yok (thanos 0) | P1 |
+| 296 | QuestDB /status + min sağlık (karar: http/pg yeterli mi) | - | yok (questdb 0) | P1 |
+| 297 | Netdata etkin uyarılar (/api/v1/alarms CRITICAL sayısı; karar: ajanımızla çakışma) | - | yok (netdata 0) | P1 |
+| 298 | Vitess tablet sağlığı (vtctld /api; karar: kapsam) | - | yok (vitess 0) | P1 |
+| 299 | Bacula/Bareos son yedek işi (director konsolu; karar: protokol, 187 ile birlikte) | - | yok (bacula 0, bareos 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
