@@ -207,6 +207,10 @@ export default {
       desc: 'Keycloak sağlık uçlarına (veritabanı bağlantısı vb.) bakar',
       about: 'Yönetim portundaki /health/ready ucu okunur; durum DOWN ise ya da HTTP 503 dönerse çalışmıyor sayılır ve DOWN olan alt denetimlerin adları iletide gösterilir. Keycloakta KC_HEALTH_ENABLED=true olmalı.',
     },
+    jitsi: {
+      desc: "Jitsi Videobridge sağlığına, yük düzeyine ve XMPP bağlantısına bakar",
+      about: "JVB özel HTTP adresinde (port 8080) /about/health ve /colibri/stats okunur; sağlık denetimi geçmezse, yük düzeyi (stress_level) sınırı aşarsa ya da köprünün XMPP (Prosody) bağlantısı koparsa (Jicofo köprüyü göremez, yeni konferans gelmez) çalışmıyor sayılır.",
+    },
     seaweedfs: {
       desc: "SeaweedFS master'ının liderine, birim sunucularına ve boş birim yuvalarına bakar",
       about: "Master'ın /cluster/status ve /dir/status uçları (port 9333) okunur; lider seçilmemişse, bağlı birim sunucusu yoksa ya da sayısı düşerse, boş birim yuvası sınırın altına inerse (yeni birim açılamaz, yazmalar durur) çalışmıyor sayılır.",
@@ -879,6 +883,18 @@ export default {
       modeLive: 'Ayakta (live)',
       modeStarted: 'Başladı (started)',
       modeHelp: 'Hazır: /health/ready (veritabanı bağlantı havuzu dahil). Ayakta: /health/live. Başladı: /health/started.',
+    },
+    jitsi: {
+      url: "Jitsi Videobridge adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "JVB özel HTTP adresi (varsayılan 8080). Jitsi Meet web adresi değil; uç dışarıya açık olmamalı.",
+      maxStress: "En çok yük düzeyi",
+      maxStressHelp: "stress_level bunu aşarsa çalışmıyor sayılır (1 = köprü dolu; Jicofo 0.8 üstünü aşırı yüklü sayar). 0: kapalı.",
+      drainDown: "Boşaltma kipinde çalışmıyor say",
+      drainDownHelp: "Köprü drain ya da kapanma kipindeyse (yeni konferans almaz) çalışmıyor sayılır. Kapalıyken yalnız iletide görünür.",
+      username: "Kullanıcı adı",
+      usernameHelp: "Köprü önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.",
+      password: "Parola",
     },
     seaweedfs: {
       url: 'SeaweedFS master adresi',

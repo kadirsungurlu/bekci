@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -544,6 +544,13 @@ Reads the health endpoints that need no authentication. The **MinIO address** is
 
 - **Check**: *Write quorum* asks `/minio/health/cluster` and the monitor is down when there is no write quorum (HTTP 503); *Read quorum* asks `/minio/health/cluster/read`; *Process is alive only* asks `/minio/health/live`. The `X-Minio-Write-Quorum` value of the response is shown in the message.
 - **Maintenance check**: when on, `?maintenance=true` is asked; the monitor is down when taking this node down would lose write quorum (HTTP 412). The address must point to a single node.
+
+#### Jitsi Videobridge {#jitsi}
+
+Reads the `/about/health` and `/colibri/stats` endpoints on the bridge private HTTP address. The **Jitsi Videobridge address** is the JVB private HTTP address (default 8080; port 8080 of the `jvb` container in a Docker setup); it is not the Jitsi Meet web address and should not be public. Down when the health check does not return 200. The stats endpoint needs the colibri REST API (`COLIBRI_REST_ENABLED=true` or `videobridge.apis.rest.enabled`); when it is off only the health result is reported, noted in the message. When the bridge loses its XMPP (Prosody) connection (`muc_clients_connected` < `muc_clients_configured`) Jicofo cannot see the bridge and no new conferences arrive: this is always down. The endpoints have no authentication; when a proxy in front asks for Basic authentication, enter a username and password.
+
+- **Maximum stress level**: down when `stress_level` exceeds this (0.8 in the form; 1 is a full bridge). 0: off.
+- **Treat drain mode as down**: down when the bridge is in drain or shutdown mode; when off it only appears in the message.
 
 #### SeaweedFS {#seaweedfs}
 

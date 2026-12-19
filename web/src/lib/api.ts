@@ -83,6 +83,7 @@ export type MonitorType =
   | "airflow"
   | "minio"
   | "seaweedfs"
+  | "jitsi"
   | "keycloak"
   | "gitlab"
   | "tomcat"

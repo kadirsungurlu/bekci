@@ -3931,6 +3931,88 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "jitsi",
+    label: "Jitsi Videobridge",
+    badge: "JVB",
+    get desc() {
+      return t("monitorTypes.types.jitsi.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.jitsi.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "jitsi jvb videobridge video köprü meet colibri stress yük jicofo prosody xmpp konferans conference webrtc",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.jitsi.url");
+        },
+        kind: "text",
+        placeholder: "http://127.0.0.1:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.jitsi.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.jitsi.urlHelp");
+        },
+      },
+      {
+        key: "max_stress",
+        get label() {
+          return t("monitorTypes.f.jitsi.maxStress");
+        },
+        kind: "number",
+        def: 0.8,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.jitsi.maxStressHelp");
+        },
+      },
+      {
+        key: "drain_down",
+        get label() {
+          return t("monitorTypes.f.jitsi.drainDown");
+        },
+        kind: "bool",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.jitsi.drainDownHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.jitsi.username");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.jitsi.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.jitsi.password");
+        },
+        kind: "secret",
+        optional: true,
+        advanced: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "seaweedfs",
     label: "SeaweedFS",
     badge: "SWF",

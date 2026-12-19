@@ -208,6 +208,10 @@ export default {
       desc: 'Checks the Keycloak health endpoints (database connection and more)',
       about: 'Reads /health/ready on the management port; the monitor is down when the status is DOWN or HTTP 503 is returned, and the names of the DOWN checks are shown in the message. Keycloak needs KC_HEALTH_ENABLED=true.',
     },
+    jitsi: {
+      desc: "Checks Jitsi Videobridge health, stress level and XMPP connection",
+      about: "Reads /about/health and /colibri/stats on the JVB private HTTP address (port 8080); the monitor is down when the health check fails, the stress level exceeds the limit or the bridge loses its XMPP (Prosody) connection (Jicofo cannot see the bridge, no new conferences arrive).",
+    },
     seaweedfs: {
       desc: 'Checks the SeaweedFS master leader, volume servers and free volume slots',
       about: 'Reads the /cluster/status and /dir/status endpoints of the master (port 9333); the monitor is down when no leader is elected, no volume server is connected or their count drops, or free volume slots fall below the limit (no new volumes can be created and writes stop).',
@@ -876,6 +880,18 @@ export default {
       modeLive: 'Live',
       modeStarted: 'Started',
       modeHelp: 'Ready: /health/ready (includes the database connection pool). Live: /health/live. Started: /health/started.',
+    },
+    jitsi: {
+      url: "Jitsi Videobridge address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "JVB private HTTP address (default 8080). Not the Jitsi Meet web address; the endpoint should not be public.",
+      maxStress: "Maximum stress level",
+      maxStressHelp: "Down when stress_level exceeds this (1 = bridge full; Jicofo treats above 0.8 as overloaded). 0: off.",
+      drainDown: "Treat drain mode as down",
+      drainDownHelp: "Down when the bridge is in drain or shutdown mode (takes no new conferences). When off it only appears in the message.",
+      username: "Username",
+      usernameHelp: "When a proxy in front of the bridge asks for Basic authentication. Empty: no authentication.",
+      password: "Password",
     },
     seaweedfs: {
       url: 'SeaweedFS master address',
