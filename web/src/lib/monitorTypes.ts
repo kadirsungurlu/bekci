@@ -2040,6 +2040,86 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "couchdb",
+    label: "CouchDB",
+    badge: "CDB",
+    get desc() {
+      return t("monitorTypes.types.couchdb.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.couchdb.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "couchdb apache couch nosql document belge cluster küme membership üyelik node düğüm maintenance bakım",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.couchdb.url");
+        },
+        kind: "text",
+        placeholder: "http://couch.example.com:5984",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.couchdb.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.couchdb.urlHelp");
+        },
+      },
+      {
+        key: "membership",
+        get label() {
+          return t("monitorTypes.f.couchdb.membership");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.couchdb.membershipHelp");
+        },
+      },
+      {
+        key: "max_missing",
+        get label() {
+          return t("monitorTypes.f.couchdb.maxMissing");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        showIf: (v) => v.membership === "true",
+        get help() {
+          return t("monitorTypes.f.couchdb.maxMissingHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.couchdb.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.couchdb.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.couchdb.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "nomad",
     label: "Nomad",
     badge: "NMD",

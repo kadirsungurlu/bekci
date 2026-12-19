@@ -167,6 +167,10 @@ export default {
       desc: 'etcd üyesinin sağlığına, liderine ve veritabanı kotasına bakar',
       about: '/health ucunu okur: health true değilse (lider yok, alarm) çalışmıyor sayılır. Metrikler açıksa /metrics ucundan etcd_server_has_leader, iki denetim arasındaki lider değişimi sayısı ve veritabanı boyutunun kotaya oranı da denetlenir. İstemci sertifikası isteyen kümede sertifika ve özel anahtar gelişmiş ayarlarda girilir.',
     },
+    couchdb: {
+      desc: 'CouchDB sunucusunun hazır olduğuna ve küme düğümlerinin bağlı olduğuna bakar',
+      about: '/_up ucu status ok dönmezse (ör. bakım kipi) çalışmıyor sayılır. Küme denetimi açıksa /_membership okunur: cluster_nodes içinde olup bu düğümün bağlı olmadığı (all_nodes içinde olmayan) düğümler eksiktir; sayıları sınırı aşarsa çalışmıyor sayılır. Küme denetimi sunucu yöneticisi hesabı ister.',
+    },
     nomad: {
       desc: 'Nomad kümesinin liderine ve istemci düğümlerinin durumuna bakar',
       about: 'Önce /v1/status/leader ucunu okur: lider yoksa (Raft çoğunluğu kaybolmuş) çalışmıyor sayılır. Sonra /v1/nodes ile istemci düğümlerini sayar; durumu ready olmayan (down, disconnected, initializing) düğüm sayısı sınırı aşarsa çalışmıyor sayılır. İsteğe bağlı olarak boşaltılan ya da zamanlamaya kapalı düğümler de sayılır. ACL açık kümede node:read yetkili belirteç gerekir.',
@@ -609,6 +613,18 @@ export default {
       maxDbPct: 'Veritabanı doluluk sınırı (%)',
       maxDbPctHelp: 'Veritabanı boyutu kotanın bu yüzdesini aşarsa çalışmıyor sayılır; kota dolunca etcd yazmayı durdurur. 0: denetlenmez.',
       mtlsHelp: 'İstemci sertifikası doğrulaması açık kümelerde (client-cert-auth) gerekir; sertifika ve özel anahtar birlikte girilir.',
+    },
+    couchdb: {
+      url: 'CouchDB adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, yol içermemeli.',
+      urlHelp: 'Bir düğümün HTTP adresi, genelde 5984 (ör. http://couch.example.com:5984).',
+      membership: 'Küme düğümlerini denetle',
+      membershipHelp: '/_membership okunur; yapılandırılmış ama bağlı olmayan düğümler sayılır. Sunucu yöneticisi hesabı gerekir.',
+      maxMissing: 'Eksik düğüm sınırı',
+      maxMissingHelp: 'Bağlı olmayan küme düğümü sayısı bunu aşarsa çalışmıyor sayılır. 0: tek bir eksik düğüm yeter.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'Küme denetimi için sunucu yöneticisi; require_valid_user açıksa /_up için de gerekir.',
+      password: 'Parola',
     },
     nomad: {
       url: 'Nomad adresi',

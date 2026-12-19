@@ -68,7 +68,7 @@ The **Monitor type** picker offers 34 types in four groups:
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
-| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, PgBouncer, etcd, NATS, ClickHouse, Patroni | Connects to the database and runs a simple query |
+| Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni | Connects to the database and runs a simple query |
 | System and signals | Docker container, Prometheus targets, Traefik, PowerDNS, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
@@ -475,6 +475,14 @@ First reads `/v1/status/leader`: an empty answer means the cluster has no leader
 - **Services**: comma separated service names; when empty all critical checks are counted, node checks (e.g. `serfHealth`) included.
 - **Critical check limit**: the monitor is down when the number of critical checks exceeds this limit (0: a single critical check is enough). The message lists the first five as `service@node`.
 - **ACL token**: sent in the `X-Consul-Token` header when ACLs are enabled; a token with `node:read` and `service:read` is enough. The token is stored as a secret and not shown on the edit screen.
+
+#### CouchDB {#couchdb}
+
+Reads `/_up` from a node's HTTP address (usually 5984); when the answer is not `{"status":"ok"}` (e.g. `maintenance_mode` while the node is in maintenance mode) the monitor is down. **CouchDB address** is only the scheme, host and port (e.g. `http://couch.example.com:5984`).
+
+- **Check cluster nodes**: when on, `/_membership` is read; nodes listed in `cluster_nodes` that this node is not connected to (not in `all_nodes`) count as missing. The message shows the names of the first five missing nodes. This endpoint needs a server admin.
+- **Missing node limit**: the monitor is down when more cluster nodes than this limit are disconnected (0: a single missing node is enough).
+- **Username / Password**: sent with Basic auth; a server admin is needed for the cluster check, and for `/_up` too when `require_valid_user` is on. The password is stored as a secret.
 
 #### Nomad {#nomad}
 

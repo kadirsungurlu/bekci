@@ -168,6 +168,10 @@ export default {
       desc: 'Checks the health, leader and database quota of an etcd member',
       about: 'Reads /health: when health is not true (no leader, alarm) the monitor is down. With metrics enabled, /metrics is also read for etcd_server_has_leader, the number of leader changes between checks and the database size relative to the quota. For clusters that require client certificates, enter the certificate and private key in the advanced settings.',
     },
+    couchdb: {
+      desc: 'Checks that a CouchDB server is ready and its cluster nodes are connected',
+      about: 'The monitor is down when /_up does not return status ok (e.g. maintenance mode). With the cluster check on, /_membership is read: nodes listed in cluster_nodes that this node is not connected to (missing from all_nodes) are missing; when there are more than the limit the monitor is down. The cluster check needs a server admin account.',
+    },
     nomad: {
       desc: 'Checks the leader and client node states of a Nomad cluster',
       about: 'First reads /v1/status/leader: with no leader (Raft quorum lost) the monitor is down. Then counts client nodes via /v1/nodes; when more nodes than the limit are not ready (down, disconnected, initializing) the monitor is down. Optionally draining or scheduling-ineligible nodes are counted too. A token with node:read is needed when ACLs are enabled.',
@@ -606,6 +610,18 @@ export default {
       maxDbPct: 'Database usage limit (%)',
       maxDbPctHelp: 'Down when the database size exceeds this percentage of the quota; etcd stops accepting writes when the quota is full. 0: not checked.',
       mtlsHelp: 'Needed for clusters with client certificate authentication (client-cert-auth); enter the certificate and private key together.',
+    },
+    couchdb: {
+      url: 'CouchDB address',
+      urlMsg: 'The address must start with http:// or https:// and contain no path.',
+      urlHelp: 'HTTP address of a node, usually port 5984 (e.g. http://couch.example.com:5984).',
+      membership: 'Check cluster nodes',
+      membershipHelp: 'Reads /_membership and counts configured nodes that are not connected. Needs a server admin account.',
+      maxMissing: 'Missing node limit',
+      maxMissingHelp: 'Down when the number of disconnected cluster nodes exceeds this. 0: a single missing node is enough.',
+      username: 'Username',
+      usernameHelp: 'A server admin for the cluster check; also needed for /_up when require_valid_user is on.',
+      password: 'Password',
     },
     nomad: {
       url: 'Nomad address',
