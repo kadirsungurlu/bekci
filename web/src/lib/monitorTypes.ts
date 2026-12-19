@@ -3147,6 +3147,90 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "scylla",
+    label: "ScyllaDB",
+    badge: "SCY",
+    get desc() {
+      return t("monitorTypes.types.scylla.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.scylla.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "scylla scylladb cassandra nosql gossip düğüm node operation_mode rest api 10000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.scylla.url");
+        },
+        kind: "text",
+        placeholder: "http://127.0.0.1:10000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.scylla.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.scylla.urlHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.scylla.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.scylla.maxDownHelp");
+        },
+      },
+      {
+        key: "min_live",
+        get label() {
+          return t("monitorTypes.f.scylla.minLive");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.scylla.minLiveHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.scylla.username");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.scylla.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.scylla.password");
+        },
+        kind: "secret",
+        optional: true,
+        advanced: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "trino",
     label: "Trino / Presto",
     badge: "TRN",

@@ -78,6 +78,7 @@ export type MonitorType =
   | "spark"
   | "hdfs"
   | "trino"
+  | "scylla"
   | "airflow"
   | "minio"
   | "keycloak"

@@ -168,6 +168,10 @@ export default {
       desc: 'Checks the state of an Apache Spark standalone master and its workers',
       about: 'Reads the /json/ endpoint of the master web UI (port 8080); the monitor is down when the master is not ALIVE, the alive worker count drops, the dead worker limit is exceeded or a named application is not RUNNING.',
     },
+    scylla: {
+      desc: 'Checks the ScyllaDB node mode and down nodes in the cluster',
+      about: 'Reads the node REST API (port 10000); the monitor is down when the node mode is not NORMAL, the down node count seen by the node exceeds the limit or the live node count drops.',
+    },
     trino: {
       desc: 'Checks the Trino / Presto coordinator and workers',
       about: 'Reads the /v1/info endpoint of the coordinator (port 8080); the monitor is down while it is starting or not ACTIVE (shutting down, draining). With a minimum worker count system.runtime.nodes is queried and the monitor is down when the active worker count drops.',
@@ -734,6 +738,18 @@ export default {
       allowStandbyHelp: 'In an HA setup the standby master reports STANDBY; when on, that state counts as up.',
       username: 'Username',
       usernameHelp: 'When a proxy in front of Spark asks for Basic authentication. Empty: no authentication.',
+      password: 'Password',
+    },
+    scylla: {
+      url: 'ScyllaDB REST API address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Node REST API address (scylla.yaml api_port, default 10000; api_address listens on 127.0.0.1 only by default). Not the 9042 CQL port.',
+      maxDown: 'Down node limit',
+      maxDownHelp: 'Down when the number of nodes the node sees as down through gossip is over this.',
+      minLive: 'Minimum live nodes',
+      minLiveHelp: 'Down when the live node count (including the node itself) drops below this. 0: off.',
+      username: 'Username',
+      usernameHelp: 'When a proxy in front of the REST API asks for Basic authentication. Empty: no authentication.',
       password: 'Password',
     },
     trino: {

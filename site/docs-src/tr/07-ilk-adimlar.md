@@ -65,7 +65,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
-| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto | Veritabanına bağlanıp basit bir sorgu çalıştırır |
+| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
@@ -566,6 +566,13 @@ Spark standalone master web arayüzünün `/json/` ucu okunur. **Spark adresi** 
 - **En az çalışan işçi**: `ALIVE` işçi sayısı bunun altına düşerse çalışmıyor sayılır.
 - **Ölü işçileri say**: açıkken `DEAD` işçi sayısı **Ölü işçi sınırı**nı aşarsa çalışmıyor sayılır. Yeniden başlayan işçi yeni kimlikle kaydolur, eski kaydı bir süre (`spark.dead.worker.persistence`) `DEAD` kalır; bu yüzden varsayılan kapalıdır.
 - **Uygulamalar**: virgülle ayrılmış uygulama adı ya da kimliği; etkin uygulamalarda bulunmayan ya da `RUNNING` olmayan (ör. kaynak bekleyen `WAITING`) uygulama çalışmıyor sayılır.
+
+#### ScyllaDB {#scylla}
+
+Düğümün REST API'sinden `/storage_service/operation_mode`, `/gossiper/endpoint/down/` ve `/gossiper/endpoint/live/` okunur. **ScyllaDB REST API adresi** `scylla.yaml` içindeki `api_address:api_port` adresidir (varsayılan `127.0.0.1:10000`; uzaktan izlemek için `api_address` değiştirilmeli ya da ajan düğümün kendisinde çalışmalı); CQL portu 9042 değildir. Düğüm kipi `NORMAL` değilse (`STARTING`, `JOINING`, `LEAVING`, `DRAINING`, `DRAINED`, `DECOMMISSIONED`) çalışmıyor sayılır. REST API'nin kimlik doğrulaması yoktur; önünde Basic kimlik isteyen bir vekil varsa kullanıcı adı ve parola girilir.
+
+- **Kapalı düğüm sınırı**: düğümün gossip ile kapalı gördüğü düğüm sayısı bunu aşarsa çalışmıyor sayılır (varsayılan 0); ilk beş adres iletide yazılır.
+- **En az canlı düğüm**: canlı düğüm sayısı (düğümün kendisi dahil) bunun altına düşerse çalışmıyor sayılır. 0: kapalı.
 
 #### Trino / Presto {#trino}
 

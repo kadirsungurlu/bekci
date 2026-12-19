@@ -167,6 +167,10 @@ export default {
       desc: 'Apache Spark standalone master ve işçilerinin durumuna bakar',
       about: 'Master web arayüzünün /json/ ucu (port 8080) okunur; master ALIVE değilse, çalışan işçi sayısı düşerse, ölü işçi sınırı aşılırsa ya da adı verilen uygulama RUNNING değilse çalışmıyor sayılır.',
     },
+    scylla: {
+      desc: 'ScyllaDB düğümünün kipine ve kümedeki kapalı düğümlere bakar',
+      about: 'Düğümün REST API\'si (port 10000) okunur; düğüm kipi NORMAL değilse, düğümün gözüyle kapalı düğüm sayısı sınırı aşarsa ya da canlı düğüm sayısı düşerse çalışmıyor sayılır.',
+    },
     trino: {
       desc: 'Trino / Presto koordinatörünün ve işçilerinin durumuna bakar',
       about: 'Koordinatörün /v1/info ucu (port 8080) okunur; başlatılıyorsa ya da ACTIVE değilse (kapanıyor, boşaltılıyor) çalışmıyor sayılır. En az işçi verilirse system.runtime.nodes sorgulanır, etkin işçi sayısı düşerse çalışmıyor sayılır.',
@@ -737,6 +741,18 @@ export default {
       allowStandbyHelp: 'HA kurulumunda yedek master STANDBY döner; açıkken bu durum çalışıyor sayılır.',
       username: 'Kullanıcı adı',
       usernameHelp: 'Spark önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
+      password: 'Parola',
+    },
+    scylla: {
+      url: 'ScyllaDB REST API adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Düğümün REST API adresi (scylla.yaml api_port, varsayılan 10000; api_address varsayılan olarak yalnız 127.0.0.1). CQL portu 9042 değil.',
+      maxDown: 'Kapalı düğüm sınırı',
+      maxDownHelp: 'Düğümün gossip ile kapalı gördüğü düğüm sayısı bunu aşarsa çalışmıyor sayılır.',
+      minLive: 'En az canlı düğüm',
+      minLiveHelp: 'Canlı düğüm sayısı (düğümün kendisi dahil) bunun altına düşerse çalışmıyor sayılır. 0: kapalı.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'REST API önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
       password: 'Parola',
     },
     trino: {
