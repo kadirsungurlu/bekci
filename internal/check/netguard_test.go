@@ -69,6 +69,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"openvpn":        {"host": ip},
 		"unbound":        {"host": ip},
 		"couchbase":      {"url": "http://" + ip + ":8091", "username": "u"},
+		"alertmanager":   {"url": "http://" + ip + ":9093"},
 		"rspamd":         {"url": "http://" + ip + ":11334"},
 		"nextcloud":      {"url": "http://" + ip},
 		"clamav":         {"host": ip},

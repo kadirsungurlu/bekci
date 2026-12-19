@@ -251,6 +251,10 @@ export default {
       desc: 'etcd üyesinin sağlığına, liderine ve veritabanı kotasına bakar',
       about: '/health ucunu okur: health true değilse (lider yok, alarm) çalışmıyor sayılır. Metrikler açıksa /metrics ucundan etcd_server_has_leader, iki denetim arasındaki lider değişimi sayısı ve veritabanı boyutunun kotaya oranı da denetlenir. İstemci sertifikası isteyen kümede sertifika ve özel anahtar gelişmiş ayarlarda girilir.',
     },
+    alertmanager: {
+      desc: 'Prometheus Alertmanager sunucusunun hazır olduğuna ve küme eşlerine bakar',
+      about: '/-/ready ucu 200 dönmezse çalışmıyor sayılır. Ardından /api/v2/status okunur: küme durumu ready değilse (settling: eşlerle uzlaşma sürüyor) çalışmıyor sayılır. En az eş sayısı verilirse kümede görülen eş sayısı (kendisi dahil) bunun altına düşünce çalışmıyor sayılır.',
+    },
     couchbase: {
       desc: 'Couchbase kümesindeki düğümlerin sağlıklı ve etkin olduğuna bakar',
       about: '/pools/default okunur: healthy olmayan (unhealthy, warmup) ya da yük devri yapılmış (inactiveFailed) düğüm sağlıksızdır; sayıları sınırı aşarsa çalışmıyor sayılır. Eklenip yeniden dengelenmemiş düğümler iletide gösterilir. Küme okuma izni olan bir kullanıcı gerekir (ör. Read-Only Admin).',
@@ -973,6 +977,16 @@ export default {
       maxDbPct: 'Veritabanı doluluk sınırı (%)',
       maxDbPctHelp: 'Veritabanı boyutu kotanın bu yüzdesini aşarsa çalışmıyor sayılır; kota dolunca etcd yazmayı durdurur. 0: denetlenmez.',
       mtlsHelp: 'İstemci sertifikası doğrulaması açık kümelerde (client-cert-auth) gerekir; sertifika ve özel anahtar birlikte girilir.',
+    },
+    alertmanager: {
+      url: 'Alertmanager adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Genelde 9093 portu (ör. http://am.example.com:9093). --web.route-prefix kullanılıyorsa önek de yazılır (ör. /alertmanager).',
+      minPeers: 'En az eş sayısı',
+      minPeersHelp: 'Kümede görülen eş sayısı (bu düğüm dahil) bunun altına düşerse çalışmıyor sayılır. 0: denetlenmez, tek düğüm kurulum da geçerli.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'Yalnız web.config.file ile Basic kimlik açıksa gerekir.',
+      password: 'Parola',
     },
     couchbase: {
       url: 'Couchbase adresi',

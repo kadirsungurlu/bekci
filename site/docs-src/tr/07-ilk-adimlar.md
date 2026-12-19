@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -664,6 +664,13 @@ Bir üyenin Patroni REST API ucundan (genelde 8008, PostgreSQL portu 5432 değil
 - **Servisler**: virgülle ayrılmış servis adları; boşsa tüm kritik denetimler, düğüm denetimleri (ör. `serfHealth`) dahil sayılır.
 - **Kritik denetim sınırı**: kritik denetim sayısı bu sınırı aşarsa çalışmıyor sayılır (0: tek bir kritik denetim yeter). İleti ilk beş servisi `servis@düğüm` biçiminde gösterir.
 - **ACL belirteci**: ACL açık kümede `X-Consul-Token` başlığıyla gönderilir; `node:read` ve `service:read` yetkili bir belirteç yeterlidir. Belirteç gizli alan olarak saklanır, düzenleme ekranında gösterilmez.
+
+#### Alertmanager {#alertmanager}
+
+Bir Prometheus Alertmanager sunucusunun adresinden (genelde 9093) önce `/-/ready` okunur; 200 dönmezse çalışmıyor sayılır. Ardından `/api/v2/status` okunur: küme durumu `ready` değilse (`settling`: açılışta eşlerle uzlaşma sürüyor) çalışmıyor sayılır; küme kapalı (`--cluster.listen-address=""`, tek düğüm) kurulum geçerlidir. **Alertmanager adresi** şema, ad ve bağlantı noktasıdır; `--web.route-prefix` kullanılıyorsa önek de yazılır (ör. `http://am.example.com:9093/alertmanager`).
+
+- **En az eş sayısı**: kümede görülen eş sayısı (bu düğüm dahil) bunun altına düşerse çalışmıyor sayılır; ileti görülen eşlerin adreslerini gösterir. Eşi kopan ya da bölünen küme yinelenen bildirimlere yol açar. 0: denetlenmez. Küme kapalıyken sınır verilmişse çalışmıyor sayılır.
+- **Kullanıcı adı / Parola** (gelişmiş): yalnız `web.config.file` ile Basic kimlik açıksa gerekir. Parola gizli alan olarak saklanır.
 
 #### Couchbase {#couchbase}
 

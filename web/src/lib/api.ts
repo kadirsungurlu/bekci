@@ -64,6 +64,7 @@ export type MonitorType =
   | "dnsfilter"
   | "couchdb"
   | "couchbase"
+  | "alertmanager"
   | "patroni"
   | "prom_targets"
   | "traefik"

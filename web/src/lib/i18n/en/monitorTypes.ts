@@ -252,6 +252,10 @@ export default {
       desc: 'Checks the health, leader and database quota of an etcd member',
       about: 'Reads /health: when health is not true (no leader, alarm) the monitor is down. With metrics enabled, /metrics is also read for etcd_server_has_leader, the number of leader changes between checks and the database size relative to the quota. For clusters that require client certificates, enter the certificate and private key in the advanced settings.',
     },
+    alertmanager: {
+      desc: 'Checks that a Prometheus Alertmanager server is ready and sees its cluster peers',
+      about: 'The monitor is down when /-/ready does not return 200. Then /api/v2/status is read: when the cluster status is not ready (settling: still converging with peers) the monitor is down. With a minimum peer count, the monitor is down when the number of peers seen in the cluster (including itself) drops below it.',
+    },
     couchbase: {
       desc: 'Checks that the nodes of a Couchbase cluster are healthy and active',
       about: 'Reads /pools/default: nodes that are not healthy (unhealthy, warmup) or have been failed over (inactiveFailed) are unhealthy; when there are more than the limit the monitor is down. Nodes added but not yet rebalanced are shown in the message. Needs a user that can read the cluster (e.g. Read-Only Admin).',
@@ -970,6 +974,16 @@ export default {
       maxDbPct: 'Database usage limit (%)',
       maxDbPctHelp: 'Down when the database size exceeds this percentage of the quota; etcd stops accepting writes when the quota is full. 0: not checked.',
       mtlsHelp: 'Needed for clusters with client certificate authentication (client-cert-auth); enter the certificate and private key together.',
+    },
+    alertmanager: {
+      url: 'Alertmanager address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Usually port 9093 (e.g. http://am.example.com:9093). If --web.route-prefix is used, add the prefix too (e.g. /alertmanager).',
+      minPeers: 'Minimum peer count',
+      minPeersHelp: 'Down when the number of peers seen in the cluster (including this node) drops below this. 0: not checked, a single-node setup is fine.',
+      username: 'Username',
+      usernameHelp: 'Only needed when Basic auth is enabled with web.config.file.',
+      password: 'Password',
     },
     couchbase: {
       url: 'Couchbase address',

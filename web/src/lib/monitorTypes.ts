@@ -2040,6 +2040,76 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "alertmanager",
+    label: "Alertmanager",
+    badge: "AM",
+    get desc() {
+      return t("monitorTypes.types.alertmanager.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.alertmanager.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "alertmanager prometheus alert uyarı cluster küme peer eş gossip settling",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.alertmanager.url");
+        },
+        kind: "text",
+        placeholder: "http://am.example.com:9093",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.alertmanager.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.alertmanager.urlHelp");
+        },
+      },
+      {
+        key: "min_peers",
+        get label() {
+          return t("monitorTypes.f.alertmanager.minPeers");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.alertmanager.minPeersHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.alertmanager.username");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.alertmanager.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.alertmanager.password");
+        },
+        kind: "secret",
+        optional: true,
+        advanced: true,
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "couchbase",
     label: "Couchbase",
     badge: "CB",
