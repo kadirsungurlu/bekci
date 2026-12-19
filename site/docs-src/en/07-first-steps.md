@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, TeamCity, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -574,6 +574,16 @@ Reads the `GET /v1/healthcheck` endpoint of the control API. The **APISIX contro
 - **Maximum unhealthy nodes**: down when the total of `unhealthy` or `mostly_unhealthy` nodes exceeds this (default 0: a single unhealthy node is enough). The message shows the first five unhealthy nodes.
 - **Upstream filter**: comma separated upstream ids (`1`) or full names (`/apisix/upstreams/1`, `/apisix/routes/7`). A listed name without a record is down. Empty: all.
 - With no health check records and an empty filter the monitor is up (noted in the message).
+
+#### TeamCity {#teamcity}
+
+`GET /app/rest/server` is read on every check with an access token (Profile > Access Tokens, `Authorization: Bearer`); the monitor is down while the server is starting or in maintenance (HTTP 503). The **TeamCity server address** is the server root address (default port 8111). The token is required.
+
+- **Check agents**: counts authorized, enabled agents that are not connected (`/app/rest/agents`, `authorized:true,enabled:true,connected:false`); disabled agents are ignored. The first 5 agent names are in the message.
+- **Maximum disconnected agents**: down when more agents than this are disconnected. 0: all must be connected.
+- **Minimum connected agents**: down when connected agents drop below this. 0: off.
+- **Maximum queued builds**: down when queued builds (`/app/rest/buildQueue`) exceed this. 0: off.
+- The token owner must be able to view agents and the queue; otherwise the monitor is down with HTTP 403.
 
 #### Woodpecker CI {#woodpecker}
 

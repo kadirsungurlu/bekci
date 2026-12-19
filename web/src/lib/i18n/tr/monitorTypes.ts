@@ -227,6 +227,10 @@ export default {
       desc: "n8n iş akışı sunucusunun hazır olup olmadığına ve başarısız yürütmelerine bakar",
       about: "Sunucunun /healthz/readiness ucu okunur (veritabanı hazır değilse çalışmıyor); API anahtarı verilirse /api/v1/executions ile son pencerede başarısız biten yürütme sayısı sınırı aşarsa çalışmıyor sayılır.",
     },
+    teamcity: {
+      desc: "TeamCity sunucusunun durumuna, derleme ajanlarına ve kuyruğuna bakar",
+      about: "Erişim belirteciyle /app/rest/server okunur (başlatılıyor ya da bakımdaysa çalışmıyor); isteğe bağlı olarak bağlı olmayan yetkili ajan, bağlı ajan alt sınırı ya da kuyrukta bekleyen derleme sınırı aşılırsa çalışmıyor sayılır.",
+    },
     woodpecker: {
       desc: "Woodpecker CI sunucusunun sağlığına, iş kuyruğuna ve bağlı işçilerine bakar",
       about: "Sunucunun /healthz ucu okunur; yönetici belirteci verilirse /api/queue/info ile kuyruk duraklatılmışsa, bekleyen iş sınırı aşarsa ya da bağlı işçi alt sınırın altına düşerse çalışmıyor sayılır.",
@@ -983,6 +987,21 @@ export default {
       maxFailedHelp: "Pencerede başarısız biten yürütme sayısı bunu aşarsa çalışmıyor sayılır. 0: tek hata yeter.",
       windowMin: "Pencere (dakika)",
       windowMinHelp: "Başarısız yürütmelerin sayıldığı süre, 5-1440 dakika.",
+    },
+    teamcity: {
+      url: "TeamCity sunucu adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Sunucunun kök adresi (varsayılan port 8111); alt yolda çalışıyorsa yol dahil.",
+      token: "Erişim belirteci",
+      tokenHelp: "Profil > Access Tokens altında oluşturulan belirteç; Bearer ile gönderilir. Ajanları ve kuyruğu görebilen bir kullanıcının olmalı.",
+      checkAgents: "Ajanları denetle",
+      checkAgentsHelp: "Yetkili ve etkin olup sunucuya bağlı olmayan ajanlar sayılır; devre dışı ajanlar sayılmaz.",
+      maxDisconnected: "En çok bağlı olmayan ajan",
+      maxDisconnectedHelp: "Bu sayıdan fazla ajan bağlı değilse çalışmıyor sayılır (0: hepsi bağlı olmalı).",
+      minConnected: "En az bağlı ajan",
+      minConnectedHelp: "Bağlı ajan sayısı bunun altına düşerse çalışmıyor sayılır. 0: kapalı.",
+      maxQueue: "En çok bekleyen derleme",
+      maxQueueHelp: "Kuyrukta bekleyen derleme sayısı bunu aşarsa çalışmıyor sayılır. 0: kapalı.",
     },
     woodpecker: {
       url: "Woodpecker sunucu adresi",

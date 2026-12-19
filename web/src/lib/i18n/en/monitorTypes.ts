@@ -228,6 +228,10 @@ export default {
       desc: "Checks that an n8n workflow server is ready and watches failed executions",
       about: "Reads the server /healthz/readiness endpoint (down when the database is not ready); with an API key, /api/v1/executions marks the monitor down when failed executions in the window exceed the limit.",
     },
+    teamcity: {
+      desc: "Checks a TeamCity server's state, build agents and queue",
+      about: "/app/rest/server is read with an access token (down while starting or in maintenance); optionally down when authorized agents are disconnected, connected agents drop below a minimum or queued builds exceed a limit.",
+    },
     woodpecker: {
       desc: "Checks the health, job queue and connected workers of a Woodpecker CI server",
       about: "Reads the server /healthz endpoint; with an admin token, /api/queue/info marks the monitor down when the queue is paused, pending jobs exceed the limit or connected workers drop below the minimum.",
@@ -980,6 +984,21 @@ export default {
       maxFailedHelp: "Down when executions that finished with an error in the window exceed this. 0: a single failure is enough.",
       windowMin: "Window (minutes)",
       windowMinHelp: "Period in which failed executions are counted, 5-1440 minutes.",
+    },
+    teamcity: {
+      url: "TeamCity server address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Server root address (default port 8111); include the path when served under a sub-path.",
+      token: "Access token",
+      tokenHelp: "Token created under Profile > Access Tokens; sent as Bearer. Must belong to a user who can view agents and the queue.",
+      checkAgents: "Check agents",
+      checkAgentsHelp: "Counts authorized, enabled agents that are not connected to the server; disabled agents are ignored.",
+      maxDisconnected: "Maximum disconnected agents",
+      maxDisconnectedHelp: "Down when more agents than this are disconnected (0: all must be connected).",
+      minConnected: "Minimum connected agents",
+      minConnectedHelp: "Down when connected agents drop below this. 0: off.",
+      maxQueue: "Maximum queued builds",
+      maxQueueHelp: "Down when queued builds exceed this. 0: off.",
     },
     woodpecker: {
       url: "Woodpecker server address",

@@ -87,6 +87,7 @@ export type MonitorType =
   | "garage"
   | "apisix"
   | "woodpecker"
+  | "teamcity"
   | "n8n"
   | "sonarqube"
   | "prefect"

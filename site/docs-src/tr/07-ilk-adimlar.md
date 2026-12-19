@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, TeamCity, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -571,6 +571,16 @@ Control API'nin `GET /v1/healthcheck` ucu okunur. **APISIX control API adresi** 
 - **En çok sağlıksız düğüm**: `unhealthy` ya da `mostly_unhealthy` düğüm toplamı bunu aşarsa çalışmıyor sayılır (varsayılan 0: tek sağlıksız düğüm bile yeter). İletide ilk beş sağlıksız düğüm görünür.
 - **Upstream süzgeci**: virgülle ayrılmış upstream kimliği (`1`) ya da tam ad (`/apisix/upstreams/1`, `/apisix/routes/7`). Listede kaydı olmayan ad çalışmıyor sayılır. Boş: hepsi.
 - Hiç sağlık denetimi kaydı yoksa ve süzgeç boşsa çalışıyor sayılır (iletide belirtilir).
+
+#### TeamCity {#teamcity}
+
+Erişim belirteciyle (Profil > Access Tokens, `Authorization: Bearer`) her denetimde `GET /app/rest/server` okunur; sunucu başlatılıyor ya da bakımdaysa (HTTP 503) çalışmıyor sayılır. **TeamCity sunucu adresi** sunucunun kök adresidir (varsayılan port 8111). Belirteç zorunludur.
+
+- **Ajanları denetle**: yetkili ve etkin olup bağlı olmayan ajanlar (`/app/rest/agents`, `authorized:true,enabled:true,connected:false`) sayılır; devre dışı ajanlar sayılmaz. İlk 5 ajan adı iletide.
+- **En çok bağlı olmayan ajan**: bu sayıdan fazla ajan bağlı değilse çalışmıyor sayılır. 0: hepsi bağlı olmalı.
+- **En az bağlı ajan**: bağlı ajan sayısı bunun altına düşerse çalışmıyor sayılır. 0: kapalı.
+- **En çok bekleyen derleme**: kuyruktaki derleme sayısı (`/app/rest/buildQueue`) bunu aşarsa çalışmıyor sayılır. 0: kapalı.
+- Belirtecin sahibi ajanları ve kuyruğu görebilmeli; aksi halde HTTP 403 ile çalışmıyor sayılır.
 
 #### Woodpecker CI {#woodpecker}
 

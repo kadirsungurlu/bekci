@@ -4329,6 +4329,104 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "teamcity",
+    label: "TeamCity",
+    badge: "TCY",
+    get desc() {
+      return t("monitorTypes.types.teamcity.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.teamcity.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "teamcity jetbrains ci cd sürekli tümleştirme build derleme kuyruk queue ajan agent 8111",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.teamcity.url");
+        },
+        kind: "text",
+        placeholder: "https://teamcity.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.teamcity.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.teamcity.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.teamcity.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.teamcity.tokenHelp");
+        },
+      },
+      {
+        key: "check_agents",
+        get label() {
+          return t("monitorTypes.f.teamcity.checkAgents");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.teamcity.checkAgentsHelp");
+        },
+      },
+      {
+        key: "max_disconnected",
+        get label() {
+          return t("monitorTypes.f.teamcity.maxDisconnected");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => !!v.check_agents,
+        get help() {
+          return t("monitorTypes.f.teamcity.maxDisconnectedHelp");
+        },
+      },
+      {
+        key: "min_connected",
+        get label() {
+          return t("monitorTypes.f.teamcity.minConnected");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => !!v.check_agents,
+        get help() {
+          return t("monitorTypes.f.teamcity.minConnectedHelp");
+        },
+      },
+      {
+        key: "max_queue",
+        get label() {
+          return t("monitorTypes.f.teamcity.maxQueue");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.teamcity.maxQueueHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "n8n",
     label: "n8n",
     badge: "N8N",
