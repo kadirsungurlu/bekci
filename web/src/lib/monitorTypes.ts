@@ -2660,6 +2660,62 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "unbound",
+    label: "Unbound",
+    badge: "UBD",
+    get desc() {
+      return t("monitorTypes.types.unbound.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.unbound.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "unbound dns resolver çözümleyici unbound-control remote-control servfail requestlist",
+    fields: [
+      host(() => t("monitorTypes.ph.unboundHost")),
+      port(8953),
+      {
+        key: "max_servfail_pct",
+        get label() {
+          return t("monitorTypes.f.bind.maxServfail");
+        },
+        kind: "number",
+        def: 5,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.unbound.maxServfailHelp");
+        },
+      },
+      {
+        key: "check_exceeded",
+        get label() {
+          return t("monitorTypes.f.unbound.exceeded");
+        },
+        kind: "bool",
+        def: "true",
+        get help() {
+          return t("monitorTypes.f.unbound.exceededHelp");
+        },
+      },
+      {
+        key: "max_recursion_ms",
+        get label() {
+          return t("monitorTypes.f.unbound.maxRecursion");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 600000,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.unbound.maxRecursionHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "caddy",
     label: "Caddy",
     badge: "CDY",

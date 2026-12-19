@@ -314,6 +314,10 @@ export default {
       desc: 'Rspamd denetleyicisinin yanıtını ve reddedilen ileti oranını denetler',
       about: 'Rspamd denetleyicisinden (controller, genelde 11334) /stat okunur; parola verilirse Password başlığıyla gönderilir. Yanıt alınamazsa çalışmıyor sayılır. İki denetim arasında taranan iletilerin reject yüzdesi sınırı aşarsa (yanlış pozitif dalgası, bozuk kural) çalışmıyor sayılır; ilk denetimde ve Rspamd yeniden başlayınca açılıştan beri toplam kullanılır.',
     },
+    unbound: {
+      desc: 'Unbound çözümleyicisinin SERVFAIL oranına ve düşürülen sorgulara bakar',
+      about: 'Unbound remote-control portuna (8953) TLS olmadan bağlanır (unbound.conf: control-use-cert: no) ve UBCT1 stats_noreset ile sayaçları sıfırlamadan okur. İki denetim arasındaki SERVFAIL yüzdesi sınırı aşarsa ya da istek listesi dolduğu için sorgu düşürülürse çalışmıyor sayılır. SERVFAIL sayacı extended-statistics: yes ister.',
+    },
     openvpn: {
       desc: 'OpenVPN tünelinin durumunu ve bağlı istemcileri yönetim arayüzünden denetler',
       about: 'OpenVPN yönetim arayüzüne (management satırı) TCP ile bağlanır, state ve status 3 komutlarını gönderir. Tünel CONNECTED değilse çalışmıyor sayılır. Sunucu kipinde bağlı istemci sayısı sınırların dışındaysa ya da listedeki bir istemci (Common Name) bağlı değilse çalışmıyor sayılır. Yönetim arayüzü aynı anda tek bağlantı kabul eder ve parolayı şifresiz gönderir; yalnız iç ağa açın.',
@@ -367,6 +371,7 @@ export default {
     mailHost: 'mail.ornek.com',
     memcachedHost: 'cache.ornek.com',
     beanstalkdHost: 'kuyruk.ornek.com',
+    unboundHost: '10.0.0.53',
     openvpnHost: 'vpn.ornek.com',
     clamavHost: 'posta.ornek.com',
     zookeeperHost: 'zk1.ornek.com',
@@ -1172,6 +1177,13 @@ export default {
       maxRejectHelp: '0 = kapalı. İki denetim arasında taranan iletilerin reject yüzdesi bunu aşarsa çalışmıyor sayılır.',
       minScanned: 'En az taranan ileti',
       minScannedHelp: 'Bu sayıdan az ileti taranmışsa oran değerlendirilmez; az trafikte tek reddedilen iletinin olay açmasını önler.',
+    },
+    unbound: {
+      maxServfailHelp: '0 = kapalı. İki denetim arasındaki sorguların SERVFAIL yüzdesi bunu aşarsa çalışmıyor sayılır (ilk denetimde açılıştan beri toplam). unbound.conf içinde extended-statistics: yes gerekir.',
+      exceeded: 'Düşürülen sorgu olayı',
+      exceededHelp: 'İstek listesi dolduğu için (num-queries-per-thread) sorgu düşürülürse çalışmıyor sayılır.',
+      maxRecursion: 'Ortalama özyineleme süresi sınırı (ms)',
+      maxRecursionHelp: '0 = kapalı. total.recursion.time.avg bunu aşarsa çalışmıyor sayılır (açılıştan beri ortalama).',
     },
     openvpn: {
       passwordHelp: 'management satırındaki parola dosyasının ilk satırı. Parola dosyası yoksa boş bırakın.',

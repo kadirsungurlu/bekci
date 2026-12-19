@@ -314,6 +314,10 @@ export default {
       desc: 'Checks the Rspamd controller and the rejected message rate',
       about: 'Reads /stat from the Rspamd controller (usually 11334); when a password is set it is sent in the Password header. Down when there is no response. Down when the reject percentage of messages scanned between two checks exceeds the limit (false positive wave, broken rule); on the first check and after an Rspamd restart the totals since start are used.',
     },
+    unbound: {
+      desc: 'Checks the Unbound resolver SERVFAIL rate and dropped queries',
+      about: 'Connects to the Unbound remote-control port (8953) without TLS (unbound.conf: control-use-cert: no) and reads the counters with UBCT1 stats_noreset without resetting them. The monitor is down when the SERVFAIL share between two checks exceeds the limit or queries are dropped because the request list is full. The SERVFAIL counter needs extended-statistics: yes.',
+    },
     openvpn: {
       desc: 'Checks the OpenVPN tunnel state and connected clients through the management interface',
       about: 'Connects to the OpenVPN management interface (the management directive) over TCP and sends the state and status 3 commands. The monitor is down when the tunnel is not CONNECTED. In server mode it is down when the connected client count is outside the limits or a listed client (Common Name) is not connected. The management interface accepts one connection at a time and sends the password unencrypted; expose it only on an internal network.',
@@ -364,6 +368,7 @@ export default {
     mailHost: 'mail.example.com',
     memcachedHost: 'cache.example.com',
     beanstalkdHost: 'queue.example.com',
+    unboundHost: '10.0.0.53',
     openvpnHost: 'vpn.example.com',
     clamavHost: 'mail.example.com',
     zookeeperHost: 'zk1.example.com',
@@ -1169,6 +1174,13 @@ export default {
       maxRejectHelp: '0 = off. Down when the reject percentage of messages scanned between two checks exceeds this.',
       minScanned: 'Minimum scanned messages',
       minScannedHelp: 'The rate is not evaluated when fewer messages were scanned; keeps a single rejected message on low traffic from opening an incident.',
+    },
+    unbound: {
+      maxServfailHelp: '0 = off. The monitor is down when the SERVFAIL share of queries between two checks exceeds this (total since startup on the first check). Needs extended-statistics: yes in unbound.conf.',
+      exceeded: 'Alert on dropped queries',
+      exceededHelp: 'The monitor is down when queries are dropped because the request list is full (num-queries-per-thread).',
+      maxRecursion: 'Average recursion time limit (ms)',
+      maxRecursionHelp: '0 = off. The monitor is down when total.recursion.time.avg exceeds this (average since startup).',
     },
     openvpn: {
       passwordHelp: 'First line of the password file in the management directive. Leave empty when there is no password file.',

@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -472,6 +472,23 @@ statistics-channels { inet 0.0.0.0 port 8053 allow { 10.0.0.5; }; };
 ```
 
 JSON çıktısı json-c desteğiyle derlenmiş BIND ister (dağıtım paketleri genelde öyledir); yoksa uç HTTP 404 döner. Kanal kimlik istemez, yalnız `allow` listesiyle korunur: dış ağa açmayın.
+
+#### Unbound {#unbound}
+
+Unbound remote-control portuna (varsayılan 8953) TLS olmadan bağlanır ve `UBCT1 stats_noreset` komutuyla sayaçları sıfırlamadan okur (`unbound-control stats_noreset` ile aynı; Munin gibi başka araçları bozmaz). Sertifikalı remote-control (`control-use-cert: yes`) desteklenmez; yanıt gelmezse ileti bunu söyler. `unbound.conf` örneği (yalnız iç ağa açın):
+
+```
+server:
+    extended-statistics: yes
+remote-control:
+    control-enable: yes
+    control-interface: 10.0.0.53
+    control-use-cert: no
+```
+
+- **SERVFAIL oranı sınırı** (formda %5, 0 kapalı): `num.answer.rcode.SERVFAIL` / `total.num.queries`; iki denetim arasındaki fark kullanılır, ilk denetimde ve yeniden başlamada (`time.up` geriler) açılıştan beri toplam. Sayaç `extended-statistics: yes` ister; yoksa ileti bunu söyler.
+- **Düşürülen sorgu olayı** (formda açık): `total.requestlist.exceeded` iki denetim arasında artarsa (istek listesi doldu, `num-queries-per-thread` yetmiyor) çalışmıyor sayılır.
+- **Ortalama özyineleme süresi sınırı** (gelişmiş, 0 kapalı): `total.recursion.time.avg` açılıştan beri ortalamadır.
 
 #### Apache Solr {#solr}
 

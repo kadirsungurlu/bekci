@@ -55,6 +55,7 @@ export type MonitorType =
   | "clamav"
   | "rspamd"
   | "openvpn"
+  | "unbound"
   | "nextcloud"
   | "vault"
   | "consul"
