@@ -3508,6 +3508,112 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "yarn",
+    label: "Hadoop YARN",
+    badge: "YRN",
+    get desc() {
+      return t("monitorTypes.types.yarn.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.yarn.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "yarn hadoop resourcemanager nodemanager rm cluster küme düğüm unhealthy lost 8088",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.yarn.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8088",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.yarn.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.yarn.urlHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.yarn.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.yarn.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "max_lost",
+        get label() {
+          return t("monitorTypes.f.yarn.maxLost");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.yarn.maxLostHelp");
+        },
+      },
+      {
+        key: "min_active",
+        get label() {
+          return t("monitorTypes.f.yarn.minActive");
+        },
+        kind: "number",
+        def: 1,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.yarn.minActiveHelp");
+        },
+      },
+      {
+        key: "allow_standby",
+        get label() {
+          return t("monitorTypes.f.yarn.allowStandby");
+        },
+        kind: "bool",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.yarn.allowStandbyHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.yarn.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.yarn.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.yarn.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "hdfs",
     label: "Hadoop HDFS",
     badge: "HDF",

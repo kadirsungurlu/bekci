@@ -136,6 +136,10 @@ export default {
       desc: 'Receives Alertmanager and Grafana alerts via webhook and opens incidents',
       about: 'Bekci does not check anything itself: Alertmanager or Grafana sends alerts to this monitor\'s URL. Each alert opens its own incident and closes when resolved arrives. The monitor shows as down while an alert with one of the selected severities is open. After saving, the detail page shows the connection details and the token.',
     },
+    yarn: {
+      desc: 'Checks the Hadoop YARN ResourceManager state and NodeManager health',
+      about: 'Reads /ws/v1/cluster/info and /ws/v1/cluster/metrics from the ResourceManager web address; counts as down if the RM is not started or is in standby, if unhealthy or lost nodes exceed the limit, or if active nodes fall below the minimum.',
+    },
     yugabyte: {
       desc: 'Checks a YugabyteDB cluster for dead nodes and under-replicated tablets',
       about: 'Reads yb-master /api/v1/health-check; counts as down if dead nodes or under-replicated tablets exceed the limit, or if any tablet has no leader.',
@@ -732,6 +736,22 @@ export default {
       mapSeverityHelp: 'Its value is compared with the severity list above. If empty, critical. Other fields of the alert become labels (e.g. host) that routing rules and the server label can use.',
       mapUrl: 'Mapping: link field',
       mapUrlHelp: 'Link to the alert at the source (http/https).',
+    },
+    yarn: {
+      url: 'ResourceManager address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'ResourceManager web address (yarn.resourcemanager.webapp.address, default 8088), e.g. http://10.0.0.5:8088.',
+      maxUnhealthy: 'Max unhealthy nodes',
+      maxUnhealthyHelp: 'Counts as down if more NodeManagers than this fail their health check (UNHEALTHY).',
+      maxLost: 'Max lost nodes',
+      maxLostHelp: 'Counts as down if more NodeManagers than this stop sending heartbeats (LOST).',
+      minActive: 'Min active nodes',
+      minActiveHelp: 'Counts as down if active NodeManagers fall below this (0 = do not check).',
+      allowStandby: 'Consider a standby ResourceManager up',
+      allowStandbyHelp: 'Turn on if each RM of an HA pair is monitored separately; node counts are not read for a standby RM.',
+      username: 'Username',
+      usernameHelp: 'If a reverse proxy requires basic auth; Kerberos (SPNEGO) is not supported.',
+      password: 'Password',
     },
     yugabyte: {
       url: 'Master address',

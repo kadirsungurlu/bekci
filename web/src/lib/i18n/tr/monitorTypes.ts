@@ -135,6 +135,10 @@ export default {
       desc: 'Alertmanager ve Grafana uyarılarını webhook ile alıp olay açar',
       about: 'Bekci bir şeyi denetlemez: Alertmanager ya da Grafana uyarıyı bu monitörün adresine gönderir. Her uyarı ayrı bir olay açar, resolved gelince kapanır. Seçilen şiddetlerden açık uyarı varsa monitör çalışmıyor görünür. Kaydettikten sonra ayrıntı sayfasında bağlantı bilgileri ve belirteç yer alır.',
     },
+    yarn: {
+      desc: 'Hadoop YARN ResourceManager durumuna ve NodeManager düğümlerinin sağlığına bakar',
+      about: 'ResourceManager web adresinde /ws/v1/cluster/info ve /ws/v1/cluster/metrics okunur; RM başlamamışsa ya da yedek (STANDBY) durumdaysa, sağlıksız ya da kayıp düğüm sınırı aşılırsa, etkin düğüm alt sınırın altına düşerse çalışmıyor sayılır.',
+    },
     yugabyte: {
       desc: 'YugabyteDB kümesinde kapalı düğüm ve eksik kopyalı tablet olup olmadığına bakar',
       about: 'yb-master /api/v1/health-check okunur; kapalı düğüm ya da eksik kopyalı tablet sayısı sınırı aşarsa, lidersiz tablet varsa çalışmıyor sayılır.',
@@ -735,6 +739,22 @@ export default {
       mapSeverityHelp: 'Değeri yukarıdaki şiddet listesiyle karşılaştırılır. Boşsa critical. Uyarının diğer alanları etiket olur (ör. host), yönlendirme kuralları ve sunucu etiketi bunları kullanabilir.',
       mapUrl: 'Eşleme: bağlantı alanı',
       mapUrlHelp: 'Kaynaktaki uyarıya bağlantı (http/https).',
+    },
+    yarn: {
+      url: 'ResourceManager adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'ResourceManager web adresi (yarn.resourcemanager.webapp.address, varsayılan 8088), ör. http://10.0.0.5:8088.',
+      maxUnhealthy: 'En çok sağlıksız düğüm',
+      maxUnhealthyHelp: 'Sağlık denetimi geçmeyen (UNHEALTHY) NodeManager sayısı bunu aşarsa çalışmıyor sayılır.',
+      maxLost: 'En çok kayıp düğüm',
+      maxLostHelp: 'Kalp atışı kesilen (LOST) NodeManager sayısı bunu aşarsa çalışmıyor sayılır.',
+      minActive: 'En az etkin düğüm',
+      minActiveHelp: 'Etkin NodeManager sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetleme).',
+      allowStandby: 'Yedek (STANDBY) ResourceManager da çalışıyor sayılsın',
+      allowStandbyHelp: 'HA kurulumda her RM ayrı izleniyorsa açın; yedek RM için düğüm sayıları okunmaz.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'Ters vekil Basic kimlik istiyorsa; Kerberos (SPNEGO) desteklenmez.',
+      password: 'Parola',
     },
     yugabyte: {
       url: 'Master adresi',
