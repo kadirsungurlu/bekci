@@ -443,6 +443,23 @@ Kanıt (internal altında grep -rli, test hariç dosya sayısı): minio 1 (yaln�
 | 218 | Grafana izleyici türü (/api/health database ok) (karar: http + içerik yeterli mi) | Zabbix Grafana, Netdata | yok (grafana yalnız gelen uyarı) | P1 |
 | 219 | Gitea/Forgejo izleyici türü (/api/healthz checks[] fail) (karar: http yeterli mi) | Netdata | yok (gitea yalnız yorum) | P1 |
 
+## 22. tur (2026-12-19, ÜRÜN-1)
+21. turun yapılabilir maddeleri bitti (210-213, 215); 214, 216-219 P1 (karar). Envanter yeniden tarandı (gelistirme 0a144a6): izleyici dosyaları internal/check altında 94 (test hariç).
+Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): proxysql 0, cockroach 0, syncthing 0, adguard 0, pihole/pi-hole 0, hazelcast 0, emqx 0 (mqtt.go yalnız bağlantı), wazuh 0, fluent 0, loki 0, varnish 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 220 | ProxySQL izleyici türü (yönetim portu 6032 MySQL protokolü, stats_mysql_connection_pool ONLINE dışı arka uç sayısı > sınır, hostgroup süzgeci) | Zabbix ProxySQL, Datadog, Netdata proxysql | yok (proxysql 0) | P0 |
+| 221 | CockroachDB izleyici türü (/health?ready=1 503 down, /_status/nodes canlı olmayan düğüm sayısı, Bearer/oturum) | Datadog CockroachDB, Zabbix | yok (cockroach 0) | P0 |
+| 222 | Syncthing izleyici türü (X-API-Key, /rest/system/connections bağlı olmayan cihaz, /rest/folder/errors klasör hatası, /rest/db/status klasör durumu error) | Netdata, Uptime Kuma topluluk isteği | yok (syncthing 0) | P0 |
+| 223 | AdGuard Home / Pi-hole izleyici türü (AdGuard /control/status protection_enabled + running, Pi-hole v6 /api/dns/blocking enabled; engelleme kapalıysa down) | Netdata pihole/adguard, Home Assistant | yok (adguard 0, pihole 0) | P0 |
+| 224 | Hazelcast izleyici türü (/hazelcast/health/ready + cluster-state ACTIVE dışı, üye sayısı) (karar: talep) | Datadog Hazelcast | yok (hazelcast 0) | P1 |
+| 225 | EMQX izleyici türü (/api/v5/nodes node_status stopped, bağlantı sayısı) (karar: mqtt izleyici yeterli mi) | Zabbix EMQX, Datadog | yok (emqx 0; mqtt.go yalnız bağlantı) | P1 |
+| 226 | Wazuh yönetici izleyici türü (/agents?status=disconnected sayısı, JWT) (karar: güvenlik ürünü kapsamı) | Wazuh kendi panosu | yok (wazuh 0) | P1 |
+| 227 | Fluent Bit izleyici türü (/api/v1/health + /api/v2/metrics çıkış başarısız yeniden deneme) (karar: talep) | Netdata fluentbit, Datadog | yok (fluent 0) | P1 |
+| 228 | Grafana Loki izleyici türü (/ready, ring üyeleri Unhealthy) (karar: http yeterli mi) | Datadog Loki | yok (loki 0) | P1 |
+| 229 | Varnish sunucu kuralı (varnishstat MAIN.backend_fail, sess_drop; ajan tarafı) (karar: ajan kapsamı) | Zabbix Varnish, Netdata varnish | yok (varnish 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
