@@ -216,6 +216,10 @@ export default {
       desc: 'Checks the SeaweedFS master leader, volume servers and free volume slots',
       about: 'Reads the /cluster/status and /dir/status endpoints of the master (port 9333); the monitor is down when no leader is elected, no volume server is connected or their count drops, or free volume slots fall below the limit (no new volumes can be created and writes stop).',
     },
+    apisix: {
+      desc: "Checks the active health check results of Apache APISIX upstream nodes",
+      about: "Reads the /v1/healthcheck endpoint of the control API (default 127.0.0.1:9090, unauthenticated); down when the number of unhealthy (unhealthy, mostly_unhealthy) nodes exceeds the limit or a listed upstream has no record.",
+    },
     garage: {
       desc: "Checks the health and connected nodes of a Garage S3 object storage cluster",
       about: "Reads the Garage admin API (default 3903): GetClusterHealth with a token; down when the status is unavailable or degraded, or connected nodes fall below the limit; without a token the unauthenticated /health endpoint.",
@@ -917,6 +921,15 @@ export default {
       username: 'Username',
       usernameHelp: 'When a proxy in front of the master asks for Basic authentication. Empty: no authentication.',
       password: 'Password',
+    },
+    apisix: {
+      url: "APISIX control API address",
+      urlMsg: "Address must start with http:// or https:// and contain no query.",
+      urlHelp: "The control API enabled with apisix.enable_control in config.yaml (default 127.0.0.1:9090); not the admin API (9180) or the gateway address.",
+      upstreams: "Upstream filter",
+      upstreamsHelp: "Comma separated names: an upstream id (1) or full name (/apisix/upstreams/1, /apisix/routes/7). A listed name without a record is down. Empty: all.",
+      maxUnhealthy: "Maximum unhealthy nodes",
+      maxUnhealthyHelp: "Down when the total of unhealthy nodes exceeds this. 0: a single unhealthy node is enough.",
     },
     garage: {
       url: "Garage admin address",

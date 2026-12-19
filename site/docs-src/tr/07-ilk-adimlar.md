@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -563,6 +563,14 @@ Master'ın `/cluster/status` ve `/dir/status` uçları okunur. **SeaweedFS maste
 
 - **En az boş birim yuvası**: kümedeki boş birim yuvası (`Free`, birim sunucularının `-max` toplamından kullanılanlar düşülerek) bunun altına inerse çalışmıyor sayılır (formda 1). Yuva bitince yeni birim açılamaz ve yeni koleksiyona yazma `No writable volumes and no free volumes left` hatasıyla durur. 0: kapalı.
 - **En az birim sunucusu**: bağlı birim sunucusu sayısı bunun altına düşerse çalışmıyor sayılır. 0: yalnız hiç olmaması denetlenir.
+
+#### Apache APISIX {#apisix}
+
+Control API'nin `GET /v1/healthcheck` ucu okunur. **APISIX control API adresi** `config.yaml` içinde `apisix.enable_control` ile açılan adrestir (varsayılan `127.0.0.1:9090`, kimlik istemez); yönetim API'si (9180) değildir. Yalnız etkin sağlık denetimi (`checks.active`) tanımlı upstream'ler listede görünür.
+
+- **En çok sağlıksız düğüm**: `unhealthy` ya da `mostly_unhealthy` düğüm toplamı bunu aşarsa çalışmıyor sayılır (varsayılan 0: tek sağlıksız düğüm bile yeter). İletide ilk beş sağlıksız düğüm görünür.
+- **Upstream süzgeci**: virgülle ayrılmış upstream kimliği (`1`) ya da tam ad (`/apisix/upstreams/1`, `/apisix/routes/7`). Listede kaydı olmayan ad çalışmıyor sayılır. Boş: hepsi.
+- Hiç sağlık denetimi kaydı yoksa ve süzgeç boşsa çalışıyor sayılır (iletide belirtilir).
 
 #### Garage {#garage}
 

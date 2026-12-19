@@ -215,6 +215,10 @@ export default {
       desc: "SeaweedFS master'ının liderine, birim sunucularına ve boş birim yuvalarına bakar",
       about: "Master'ın /cluster/status ve /dir/status uçları (port 9333) okunur; lider seçilmemişse, bağlı birim sunucusu yoksa ya da sayısı düşerse, boş birim yuvası sınırın altına inerse (yeni birim açılamaz, yazmalar durur) çalışmıyor sayılır.",
     },
+    apisix: {
+      desc: "Apache APISIX upstream düğümlerinin etkin sağlık denetimi sonuçlarına bakar",
+      about: "Control API'nin /v1/healthcheck ucu okunur (varsayılan 127.0.0.1:9090, kimliksiz); sağlıksız (unhealthy, mostly_unhealthy) düğüm sayısı sınırı aşarsa ya da süzgeçteki upstream için kayıt yoksa çalışmıyor sayılır.",
+    },
     garage: {
       desc: "Garage S3 nesne deposu kümesinin sağlığını ve bağlı düğümleri denetler",
       about: "Garage yönetim API'si okunur (varsayılan 3903): belirteçle GetClusterHealth, durum unavailable ya da degraded ise ve bağlı düğüm alt sınırın altındaysa çalışmıyor; belirteç yoksa kimliksiz /health.",
@@ -920,6 +924,15 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Master önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
       password: 'Parola',
+    },
+    apisix: {
+      url: "APISIX control API adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "config.yaml apisix.enable_control ile açılan control API (varsayılan 127.0.0.1:9090); yönetim API'si (9180) ya da ağ geçidi adresi değil.",
+      upstreams: "Upstream süzgeci",
+      upstreamsHelp: "Virgülle ayrılmış adlar: upstream kimliği (1) ya da tam ad (/apisix/upstreams/1, /apisix/routes/7). Listede kaydı olmayan ad çalışmıyor sayılır. Boş: hepsi.",
+      maxUnhealthy: "En çok sağlıksız düğüm",
+      maxUnhealthyHelp: "Sağlıksız düğüm toplamı bunu aşarsa çalışmıyor sayılır. 0: tek sağlıksız düğüm bile yeter.",
     },
     garage: {
       url: "Garage yönetim adresi",

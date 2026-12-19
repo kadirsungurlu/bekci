@@ -4181,6 +4181,68 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "apisix",
+    label: "Apache APISIX",
+    badge: "APX",
+    get desc() {
+      return t("monitorTypes.types.apisix.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.apisix.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "apisix apache api gateway ağ geçidi upstream healthcheck sağlık denetimi control api 9090 düğüm node",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.apisix.url");
+        },
+        kind: "text",
+        placeholder: "http://127.0.0.1:9090",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.apisix.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.apisix.urlHelp");
+        },
+      },
+      {
+        key: "upstreams",
+        get label() {
+          return t("monitorTypes.f.apisix.upstreams");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "1,/apisix/routes/7",
+        get help() {
+          return t("monitorTypes.f.apisix.upstreamsHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.apisix.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.apisix.maxUnhealthyHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "garage",
     label: "Garage",
     badge: "GRG",
