@@ -3733,6 +3733,102 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "dnsfilter",
+    label: "AdGuard Home / Pi-hole",
+    badge: "ADB",
+    get desc() {
+      return t("monitorTypes.types.dnsfilter.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.dnsfilter.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "adguard pihole pi-hole dns engelleme reklam ad block blocking filter süzgeç gravity",
+    fields: [
+      {
+        key: "product",
+        get label() {
+          return t("monitorTypes.f.dnsfilter.product");
+        },
+        kind: "select",
+        def: "adguard",
+        options: [
+          { v: "adguard", l: "AdGuard Home" },
+          { v: "pihole", l: "Pi-hole (v6+)" },
+        ],
+      },
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.dnsfilter.url");
+        },
+        kind: "text",
+        placeholder: "http://192.168.1.2",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s?#@]+$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.dnsfilter.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.dnsfilter.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.dnsfilter.username");
+        },
+        kind: "text",
+        optional: true,
+        showIf: (v) => (v.product ?? "adguard") === "adguard",
+        get help() {
+          return t("monitorTypes.f.dnsfilter.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.dnsfilter.password");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.dnsfilter.passwordHelp");
+        },
+      },
+      {
+        key: "check_lists",
+        get label() {
+          return t("monitorTypes.f.dnsfilter.checkLists");
+        },
+        kind: "bool",
+        def: "true",
+        get help() {
+          return t("monitorTypes.f.dnsfilter.checkListsHelp");
+        },
+      },
+      {
+        key: "max_list_age_h",
+        get label() {
+          return t("monitorTypes.f.dnsfilter.maxListAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        showIf: (v) => v.check_lists === "true",
+        get help() {
+          return t("monitorTypes.f.dnsfilter.maxListAgeHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "kong",
     label: "Kong Gateway",
     badge: "KNG",

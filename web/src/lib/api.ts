@@ -56,6 +56,7 @@ export type MonitorType =
   | "consul"
   | "nomad"
   | "syncthing"
+  | "dnsfilter"
   | "couchdb"
   | "patroni"
   | "prom_targets"

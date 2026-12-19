@@ -204,6 +204,10 @@ export default {
       desc: 'Checks the state of Kafka Connect connectors and tasks',
       about: 'Reads the version and, via /connectors?expand=status, the state of every connector from the Kafka Connect REST API (usually 8083). When more connectors and tasks than the limit are FAILED the monitor is down; a summary of the first error is shown in the message. With a connector filter only those are read, and a missing connector is down too.',
     },
+    dnsfilter: {
+      desc: 'Checks that ad/tracker blocking is on in AdGuard Home or Pi-hole',
+      about: 'Reads the API of the admin interface. The monitor is down when the DNS service is not running or blocking (protection) is turned off, temporary pauses included. With the list check on, it is also down when filtering is off, no list is enabled, the lists are empty (0 rules) or the oldest list is older than the limit.',
+    },
     syncthing: {
       desc: 'Checks Syncthing device connections and folder sync errors',
       about: 'Read with the API key on the GUI/REST address (8384). With the device check on, the monitor is down when disconnected devices exceed the limit (paused devices are skipped). With the folder check on, a folder in error state (e.g. folder marker missing) or with more failing items than the limit is down; the first failing file is shown in the message.',
@@ -790,6 +794,20 @@ export default {
       username: 'Username',
       usernameHelp: 'Required when the REST API is protected with Basic authentication.',
       password: 'Password',
+    },
+    dnsfilter: {
+      product: 'Product',
+      url: 'Admin address',
+      urlMsg: 'The address must start with http:// or https:// and must not contain a query.',
+      urlHelp: 'Address of the admin interface (e.g. http://192.168.1.2, or http://192.168.1.2:3000 for AdGuard Home). For Pi-hole a trailing /admin is dropped.',
+      username: 'Username',
+      usernameHelp: 'AdGuard Home login user (Basic auth). Leave empty if the interface has no password.',
+      password: 'Password',
+      passwordHelp: 'AdGuard Home user password or the Pi-hole web interface password. If two-factor authentication is on in Pi-hole, create an app password under Settings > Web interface / API. Stored as a secret.',
+      checkLists: 'Check blocklists',
+      checkListsHelp: 'When on, also checks that filtering is on and the lists are not empty (gravity on Pi-hole).',
+      maxListAge: 'List age limit (hours)',
+      maxListAgeHelp: 'Down when the oldest enabled list has not been updated for longer than this. 0: age is not checked. Twice the list update interval is a good start (e.g. 48).',
     },
     syncthing: {
       url: 'Syncthing address',

@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -546,6 +546,15 @@ Reads the version from `/` and then the state of every connector and its tasks f
 - **Connectors**: comma separated connector names; only these are read, and a missing connector is down. Empty checks all connectors.
 - **Failed limit**: the monitor is down when more connectors and tasks than this are `FAILED` (0 = even a single failed task); the message shows the first line of the first error's stack trace. `PAUSED`, `STOPPED` and `UNASSIGNED` are not counted and are listed as "not running".
 - **Username / password**: required when the REST API is protected with Basic authentication; the password is stored as a secret.
+
+#### AdGuard Home / Pi-hole {#dnsfilter}
+
+Checks that blocking on an ad and tracker blocking DNS server is really on; when someone pauses it "for 5 minutes" and forgets, an incident is opened.
+
+- **AdGuard Home**: `/control/status` is read with the login user (Basic auth); the monitor is down when `running` is false or protection (`protection_enabled`) is off. Temporary pauses count as off too.
+- **Pi-hole (v6 and later)**: a session is opened with the web interface password via `/api/auth`, and the monitor is down when `/api/dns/blocking` is not `enabled`; the session is closed after every check (the session limit does not fill up). If two-factor authentication is on, create an **app password** under Settings > Web interface / API and enter that. Pi-hole v5 (`/admin/api.php`) is not supported.
+- **Check blocklists**: down when filtering is off, no list is enabled or the lists are empty (0 rules; usually the lists fail to download). On Pi-hole the gravity domain count and last update come from `/api/stats/summary`. With a **List age limit**, it is also down when the oldest enabled list has not been updated for that many hours.
+- The password is stored as a secret; it must be entered again when the address, product or username changes.
 
 #### Syncthing {#syncthing}
 

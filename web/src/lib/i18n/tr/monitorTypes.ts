@@ -203,6 +203,10 @@ export default {
       desc: 'Kafka Connect bağlayıcı ve görevlerinin durumuna bakar',
       about: 'Kafka Connect REST API\'sinden (genelde 8083) sürüm ve /connectors?expand=status ile tüm bağlayıcıların durumu okunur. FAILED bağlayıcı ve görev sayısı sınırı aşarsa çalışmıyor sayılır; ilk hatanın özeti iletide gösterilir. Bağlayıcı süzgeci verilirse yalnız onlar okunur, bulunamayan bağlayıcı da çalışmıyor sayılır.',
     },
+    dnsfilter: {
+      desc: 'AdGuard Home ya da Pi-hole\'da reklam/izleyici engellemesinin açık olduğuna bakar',
+      about: 'Yönetim arayüzünün API\'si okunur. DNS hizmeti durmuşsa ya da engelleme (koruma) kapatılmışsa çalışmıyor sayılır; geçici kapatma da dahil. Liste denetimi açıksa süzme kapalı, etkin liste yok, liste boş (0 kural) ya da en eski liste sınırdan eskiyse çalışmıyor sayılır.',
+    },
     syncthing: {
       desc: 'Syncthing cihazlarının bağlantısına ve klasörlerin eşitleme hatalarına bakar',
       about: 'GUI/REST adresinde (8384) API anahtarıyla okunur. Cihaz denetimi açıksa bağlı olmayan cihaz sayısı sınırı aşarsa çalışmıyor sayılır (duraklatılmış cihazlar atlanır). Klasör denetimi açıksa durumu hata olan (ör. klasör işareti kayıp) ya da eşitlenemeyen öğe sayısı sınırı aşan klasör çalışmıyor sayılır; ilk hatalı dosya iletide gösterilir.',
@@ -793,6 +797,20 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'REST API Basic kimlik doğrulamasıyla korunuyorsa gerekir.',
       password: 'Parola',
+    },
+    dnsfilter: {
+      product: 'Ürün',
+      url: 'Yönetim adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Arayüzün adresi (ör. http://192.168.1.2 ya da AdGuard Home için http://192.168.1.2:3000). Pi-hole\'da sonundaki /admin atılır.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'AdGuard Home giriş kullanıcısı (Basic kimlik). Arayüz parolasızsa boş bırakın.',
+      password: 'Parola',
+      passwordHelp: 'AdGuard Home kullanıcı parolası ya da Pi-hole arayüz parolası. Pi-hole\'da iki adımlı doğrulama açıksa Ayarlar > Web arayüzü / API\'den uygulama parolası oluşturun. Gizli saklanır.',
+      checkLists: 'Engelleme listelerini denetle',
+      checkListsHelp: 'Açıksa süzmenin açık olduğuna ve listelerin boş olmadığına da bakılır (Pi-hole\'da gravity).',
+      maxListAge: 'Liste yaşı sınırı (saat)',
+      maxListAgeHelp: 'En eski etkin liste bundan uzun süredir güncellenmediyse çalışmıyor sayılır. 0: yaşa bakılmaz. Liste güncelleme aralığının iki katı iyi bir başlangıç (ör. 48).',
     },
     syncthing: {
       url: 'Syncthing adresi',
