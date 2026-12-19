@@ -2723,6 +2723,109 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "logstash",
+    label: "Logstash",
+    badge: "LGS",
+    get desc() {
+      return t("monitorTypes.types.logstash.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.logstash.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "logstash elastic elk pipeline kuyruk queue persisted reload beats günlük log",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.logstash.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:9600",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.logstash.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.logstash.urlHelp");
+        },
+      },
+      {
+        key: "pipelines",
+        get label() {
+          return t("monitorTypes.f.logstash.pipelines");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "main",
+        get help() {
+          return t("monitorTypes.f.logstash.pipelinesHelp");
+        },
+      },
+      {
+        key: "max_queue_pct",
+        get label() {
+          return t("monitorTypes.f.logstash.maxQueue");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.logstash.maxQueueHelp");
+        },
+      },
+      {
+        key: "fail_yellow",
+        get label() {
+          return t("monitorTypes.f.logstash.failYellow");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.logstash.failYellowHelp");
+        },
+      },
+      {
+        key: "check_reloads",
+        get label() {
+          return t("monitorTypes.f.logstash.checkReloads");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.logstash.checkReloadsHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.logstash.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.logstash.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.logstash.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "harbor",
     label: "Harbor",
     badge: "HBR",

@@ -151,6 +151,10 @@ export default {
       desc: 'Apache Solr çekirdeklerinin açılıp açılmadığına bakar',
       about: 'Solr yönetim ucundan /solr/admin/cores?action=STATUS okunur. initFailures içinde çekirdek varsa ya da süzgeçteki çekirdek yüklü değilse çalışmıyor sayılır. İsteğe bağlı olarak her çekirdeğe /admin/ping gönderilir.',
     },
+    logstash: {
+      desc: 'Logstash pipeline durumuna ve kalıcı kuyruk doluluğuna bakar',
+      about: 'İzleme API\'sinin /_node/stats/pipelines ucu okunur (port 9600); genel durum red ise, kalıcı kuyruğu sınırı aşan ya da son yapılandırma yeniden yüklemesi başarısız olan pipeline varsa çalışmıyor sayılır.',
+    },
     harbor: {
       desc: 'Harbor kayıt deposunun bileşen sağlığına bakar',
       about: 'Kimliksiz /api/v2.0/health ucu okunur; core, database, redis, registry, jobservice, trivy gibi bileşenlerden durumu healthy olmayan varsa çalışmıyor sayılır, hata metni iletide gösterilir.',
@@ -594,6 +598,22 @@ export default {
       pingHelp: 'Her çekirdeğe /admin/ping gönderilir; status OK değilse çalışmıyor sayılır.',
       username: 'Kullanıcı adı',
       usernameHelp: 'Kimlik doğrulama eklentisi (Basic) açıksa gerekir; core admin okuma yetkisi yeter.',
+      password: 'Parola',
+    },
+    logstash: {
+      url: 'Logstash adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'İzleme API\'sinin adresi (api.http.host ve api.http.port, varsayılan 9600).',
+      pipelines: 'Pipeline\'lar',
+      pipelinesHelp: 'Virgülle ayrılmış (ör. main,beats). Boş: noktayla başlayan iç pipeline\'lar dışında tümü. Adı geçen ama çalışmayan pipeline çalışmıyor sayılır.',
+      maxQueue: 'Kuyruk doluluk sınırı (%)',
+      maxQueueHelp: 'Kalıcı kuyruk (queue.type: persisted) bu yüzdeyi aşarsa çalışmıyor sayılır. 0: kapalı. Bellek kuyruğu ölçülmez.',
+      failYellow: 'Sarı durumda da çalışmıyor say',
+      failYellowHelp: 'Kapalıyken yalnız red durumu çalışmıyor sayılır.',
+      checkReloads: 'Başarısız yeniden yüklemeyi denetle',
+      checkReloadsHelp: 'Son yapılandırma yeniden yüklemesi başarısızsa (pipeline eski yapılandırmayla sürüyor) çalışmıyor sayılır; hata iletide gösterilir.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'api.auth.type: basic açıksa. Boş: kimliksiz.',
       password: 'Parola',
     },
     harbor: {

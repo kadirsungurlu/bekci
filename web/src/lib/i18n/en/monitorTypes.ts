@@ -152,6 +152,10 @@ export default {
       desc: 'Checks that Apache Solr cores are loaded',
       about: 'Reads /solr/admin/cores?action=STATUS from the Solr admin endpoint. If initFailures lists a core or a filtered core is not loaded the monitor is down. Optionally /admin/ping is sent to every core.',
     },
+    logstash: {
+      desc: 'Checks Logstash pipeline status and persisted queue fill',
+      about: 'Reads the /_node/stats/pipelines endpoint of the monitoring API (port 9600); the monitor is down when the overall status is red, or a pipeline\'s persisted queue is over the limit or its last configuration reload failed.',
+    },
     harbor: {
       desc: 'Checks the component health of a Harbor registry',
       about: 'Reads the unauthenticated /api/v2.0/health endpoint; the monitor is down when any component such as core, database, redis, registry, jobservice or trivy is not healthy, and the error text is shown in the message.',
@@ -591,6 +595,22 @@ export default {
       pingHelp: 'Sends /admin/ping to every core; the monitor is down unless the status is OK.',
       username: 'Username',
       usernameHelp: 'Required when the (Basic) authentication plugin is enabled; core admin read permission is enough.',
+      password: 'Password',
+    },
+    logstash: {
+      url: 'Logstash address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Address of the monitoring API (api.http.host and api.http.port, default 9600).',
+      pipelines: 'Pipelines',
+      pipelinesHelp: 'Comma separated (e.g. main,beats). Empty: all except internal pipelines starting with a dot. A named pipeline that is not running is down.',
+      maxQueue: 'Queue fill limit (%)',
+      maxQueueHelp: 'Down when the persisted queue (queue.type: persisted) is over this percentage. 0: off. Memory queues are not measured.',
+      failYellow: 'Treat yellow status as down too',
+      failYellowHelp: 'When off, only red status counts as down.',
+      checkReloads: 'Check failed reloads',
+      checkReloadsHelp: 'Down when the last configuration reload failed (the pipeline keeps running the old configuration); the error is shown in the message.',
+      username: 'Username',
+      usernameHelp: 'When api.auth.type: basic is on. Empty: no authentication.',
       password: 'Password',
     },
     harbor: {
