@@ -847,6 +847,16 @@ var checkEN = map[string]string{
 	"Flink sağlıksız: ":                                                  "Flink unhealthy: ",
 	"Flink sağlıklı: %d çalışan iş, %d görev yöneticisi, %d/%d boş yuva": "Flink healthy: %d running jobs, %d TaskManagers, %d/%d free slots",
 	", %d başarısız iş":                                                  ", %d failed jobs",
+	// Keycloak
+	"Keycloak yönetim adresi gerekli":                      "Keycloak management address is required",
+	"Keycloak adresi http:// ya da https:// ile başlamalı": "Keycloak address must start with http:// or https://",
+	"Keycloak adresinde sorgu ya da kimlik olmamalı":       "Keycloak address must not contain a query or credentials",
+	"Geçersiz Keycloak denetim kipi":                       "Invalid Keycloak check mode",
+	"Keycloak sağlık ucu bulunamadı (HTTP 404): KC_HEALTH_ENABLED=true olmalı, Keycloak 25 ve sonrasında adres yönetim portu (9000) olmalı": "Keycloak health endpoint not found (HTTP 404): KC_HEALTH_ENABLED=true is required, and from Keycloak 25 on the address must be the management port (9000)",
+	"Yanıt Keycloak sağlık ucu gibi görünmüyor (HTTP %d)":                                                                                   "Response does not look like the Keycloak health endpoint (HTTP %d)",
+	"Keycloak sağlıklı (%d denetim)":   "Keycloak healthy (%d checks)",
+	"Keycloak sağlıksız: %s (HTTP %d)": "Keycloak unhealthy: %s (HTTP %d)",
+	"Keycloak sağlıksız (HTTP %d)":     "Keycloak unhealthy (HTTP %d)",
 	// MinIO
 	"MinIO adresi gerekli":                                                "MinIO address is required",
 	"MinIO adresi http:// ya da https:// ile başlamalı":                   "MinIO address must start with http:// or https://",

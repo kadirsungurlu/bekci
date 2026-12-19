@@ -68,6 +68,7 @@ export type MonitorType =
   | "flink"
   | "airflow"
   | "minio"
+  | "keycloak"
   | "harbor"
   | "solr"
   | "bind"

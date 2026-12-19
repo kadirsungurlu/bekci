@@ -159,6 +159,10 @@ export default {
       desc: 'Apache Flink işlerinin ve görev yöneticilerinin durumuna bakar',
       about: 'JobManager REST API\'sinden (port 8081) /overview ve /jobs/overview okunur; FAILED, FAILING ya da RESTARTING iş sayısı sınırı aşarsa, adı verilen iş çalışmıyorsa ya da görev yöneticisi sayısı düşerse çalışmıyor sayılır.',
     },
+    keycloak: {
+      desc: 'Keycloak sağlık uçlarına (veritabanı bağlantısı vb.) bakar',
+      about: 'Yönetim portundaki /health/ready ucu okunur; durum DOWN ise ya da HTTP 503 dönerse çalışmıyor sayılır ve DOWN olan alt denetimlerin adları iletide gösterilir. Keycloakta KC_HEALTH_ENABLED=true olmalı.',
+    },
     minio: {
       desc: 'MinIO kümesinin yazma ve okuma çoğunluğuna bakar',
       about: 'Kimliksiz /minio/health/cluster ucu okunur; yazma çoğunluğu yoksa (HTTP 503) çalışmıyor sayılır. Bakım denetimi açıkken bu düğüm bakıma alınırsa çoğunluk kaybolacaksa da çalışmıyor sayılır.',
@@ -637,6 +641,16 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Flink önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
       password: 'Parola',
+    },
+    keycloak: {
+      url: 'Yönetim adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Keycloak 25 ve sonrasında yönetim portu (varsayılan 9000), öncesinde ana adres; yol öneki (ör. /auth) varsa ekleyin.',
+      mode: 'Denetim',
+      modeReady: 'Hazır (ready)',
+      modeLive: 'Ayakta (live)',
+      modeStarted: 'Başladı (started)',
+      modeHelp: 'Hazır: /health/ready (veritabanı bağlantı havuzu dahil). Ayakta: /health/live. Başladı: /health/started.',
     },
     minio: {
       url: 'MinIO adresi',

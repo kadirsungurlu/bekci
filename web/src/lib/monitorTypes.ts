@@ -2921,6 +2921,58 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "keycloak",
+    label: "Keycloak",
+    badge: "KC",
+    get desc() {
+      return t("monitorTypes.types.keycloak.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.keycloak.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "keycloak sso oidc kimlik identity health ready sağlık quarkus",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.keycloak.url");
+        },
+        kind: "text",
+        placeholder: "http://keycloak.example.com:9000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.keycloak.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.keycloak.urlHelp");
+        },
+      },
+      {
+        key: "mode",
+        get label() {
+          return t("monitorTypes.f.keycloak.mode");
+        },
+        kind: "select",
+        def: "ready",
+        options: [
+          opt("ready", "monitorTypes.f.keycloak.modeReady"),
+          opt("live", "monitorTypes.f.keycloak.modeLive"),
+          opt("started", "monitorTypes.f.keycloak.modeStarted"),
+        ],
+        get help() {
+          return t("monitorTypes.f.keycloak.modeHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "minio",
     label: "MinIO",
     badge: "MIO",

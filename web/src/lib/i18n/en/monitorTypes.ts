@@ -160,6 +160,10 @@ export default {
       desc: 'Checks the state of Apache Flink jobs and TaskManagers',
       about: 'Reads /overview and /jobs/overview from the JobManager REST API (port 8081); the monitor is down when FAILED, FAILING or RESTARTING jobs exceed the limit, a named job is not running or the TaskManager count drops.',
     },
+    keycloak: {
+      desc: 'Checks the Keycloak health endpoints (database connection and more)',
+      about: 'Reads /health/ready on the management port; the monitor is down when the status is DOWN or HTTP 503 is returned, and the names of the DOWN checks are shown in the message. Keycloak needs KC_HEALTH_ENABLED=true.',
+    },
     minio: {
       desc: 'Checks the write and read quorum of a MinIO cluster',
       about: 'Reads the unauthenticated /minio/health/cluster endpoint; the monitor is down when there is no write quorum (HTTP 503). With the maintenance check on, it is also down when taking this node down would lose quorum.',
@@ -634,6 +638,16 @@ export default {
       username: 'Username',
       usernameHelp: 'When a proxy in front of Flink asks for Basic authentication. Empty: no authentication.',
       password: 'Password',
+    },
+    keycloak: {
+      url: 'Management address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'From Keycloak 25 on the management port (default 9000), before that the main address; add the path prefix (e.g. /auth) if there is one.',
+      mode: 'Check',
+      modeReady: 'Ready',
+      modeLive: 'Live',
+      modeStarted: 'Started',
+      modeHelp: 'Ready: /health/ready (includes the database connection pool). Live: /health/live. Started: /health/started.',
     },
     minio: {
       url: 'MinIO address',
