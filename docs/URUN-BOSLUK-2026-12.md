@@ -545,6 +545,23 @@ Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): pushgatew
 | 278 | FreeIPA / Samba AD replikasyon sağlığı (karar: ajan kuralı, ldap izleyicisi yeterli mi) | Zabbix | yok (freeipa 0, samba 0) | P1 |
 | 279 | Technitium DNS API istatistik (karar: dns izleyicisi yeterli mi) | - | yok (technitium 0) | P1 |
 
+## 28. tur (2026-12-19, ÜRÜN-1)
+27. turun yapılabilir maddeleri bitti (270-273); 274-279 P1 (karar). Envanter yeniden tarandı (gelistirme 89e305c): izleyici dosyaları internal/check altında 118 (test hariç).
+Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): n8n 0, sonarqube 0, prefect 0, teamcity 0, concourse 0, metabase 0, immich 0, jellyfin 0, verdaccio 0, dagster 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 280 | n8n izleyici türü (/healthz/readiness; API anahtarıyla /api/v1/executions?status=error son N dk başarısız yürütme sayısı sınırı, iş akışı süzgeci) | - | yok (n8n 0) | P0 |
+| 281 | SonarQube izleyici türü (/api/system/health GREEN/YELLOW/RED, YELLOW varsayılan down değil; passcode ya da belirteç; kimliksiz /api/system/status UP) | Datadog SonarQube | yok (sonarqube 0) | P0 |
+| 282 | Prefect izleyici türü (/api/health; /api/work_pools/filter NOT_READY havuz, /api/flow_runs/count Late sayısı sınırı; isteğe bağlı API anahtarı) | - | yok (prefect 0) | P0 |
+| 283 | TeamCity izleyici türü (/app/rest/server; /app/rest/agents bağlı olmayan yetkili ajan, /app/rest/buildQueue kuyruk sınırı; Bearer belirteç) | Datadog TeamCity | yok (teamcity 0) | P0 |
+| 284 | Concourse CI işçi durumu (/api/v1/workers stalled/landing; karar: belirteç akışı) | - | yok (concourse 0) | P1 |
+| 285 | Metabase /api/health (karar: http yeterli mi) | - | yok (metabase 0) | P1 |
+| 286 | Immich /api/server/ping + iş kuyrukları (karar: http yeterli mi, API anahtarı) | - | yok (immich 0) | P1 |
+| 287 | Jellyfin /health + oturum (karar: http yeterli mi) | - | yok (jellyfin 0) | P1 |
+| 288 | Verdaccio /-/ping + yukarı akış (karar: http yeterli mi) | - | yok (verdaccio 0) | P1 |
+| 289 | Dagster GraphQL daemon sağlığı (karar: GraphQL istemcisi) | - | yok (dagster 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
