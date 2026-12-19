@@ -528,6 +528,23 @@ Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): celery 0,
 | 268 | chrony kaynak/senkron ajan kuralı (karar: ntp izleyicisi yeterli mi) | Netdata chrony | yok (chrony 0) | P1 |
 | 269 | strongSwan IPsec tünel durumu (vici) (karar: ajan kuralı) | Zabbix | yok (strongswan 0) | P1 |
 
+## 27. tur (2026-12-19, ÜRÜN-1)
+26. turun yapılabilir maddeleri bitti (260-263); 264-269 P1 (karar). Envanter yeniden tarandı (gelistirme d09b4b8): izleyici dosyaları internal/check altında 114 (test hariç).
+Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): pushgateway 0, push_time 0, garage 0, apisix 0, woodpecker 0, queue/info 0, headscale 0, authentik 0, artifactory 0, zerotier 0, freeipa 0, samba 0, technitium 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 270 | Prometheus Pushgateway izleyici türü (/-/healthy; /metrics push_time_seconds ile iş başına son itme yaşı sınırı, iş süzgeci) | Grafana/Alertmanager kuralları, Zabbix Prometheus şablonu | yok (pushgateway 0, push_time 0) | P0 |
+| 271 | Garage (S3) izleyici türü (yönetim API /health ya da /v1/health: status healthy/degraded/unavailable, bağlı düğüm, bölüm çoğunluğu; Bearer belirteç) | Netdata Prometheus | yok (garage 0) | P0 |
+| 272 | Apache APISIX izleyici türü (control API /v1/healthcheck: upstream düğümlerinden unhealthy sayısı, upstream süzgeci) | Datadog APISIX | yok (apisix 0) | P0 |
+| 273 | Woodpecker CI izleyici türü (/healthz; /api/queue/info bekleyen iş ve çevrimiçi işçi, Bearer belirteç, pending sınırı, min_workers) | - | yok (woodpecker 0, queue/info 0) | P0 |
+| 274 | Headscale sağlık + düğüm çevrimdışı (karar: http yeterli mi, API anahtarı) | - | yok (headscale 0) | P1 |
+| 275 | authentik /-/health/ready + işçi (karar: http yeterli mi) | - | yok (authentik 0) | P1 |
+| 276 | JFrog Artifactory /api/system/ping + depolama (karar: http yeterli mi) | Datadog Artifactory | yok (artifactory 0) | P1 |
+| 277 | ZeroTier yerel servis /status + ağ durumu (karar: ajan kuralı, authtoken) | - | yok (zerotier 0) | P1 |
+| 278 | FreeIPA / Samba AD replikasyon sağlığı (karar: ajan kuralı, ldap izleyicisi yeterli mi) | Zabbix | yok (freeipa 0, samba 0) | P1 |
+| 279 | Technitium DNS API istatistik (karar: dns izleyicisi yeterli mi) | - | yok (technitium 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -542,3 +559,4 @@ Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): celery 0,
 - 16. tur: Netdata health.d (ram.conf oom_kill), Zabbix Linux/ZooKeeper şablonları, Apprise (Nextcloud Talk), incident.io Alert Events API
 - 17. tur: Zabbix HashiCorp Vault/Consul/PgBouncer/etcd/ClickHouse şablonları, Netdata collectors (nats, fail2ban, crowdsec), Vault sys/health API belgesi, BIMI taslağı (draft-brand-indicators-for-message-identification)
 - 18. tur: Zabbix MySQL (Galera wsrep), Redis, PostgreSQL (pgsql.db.age), Patroni, PowerDNS şablonları, Netdata collectors (traefik, prometheus), Grafana contact points (ilert)
+- 27. tur: Prometheus Pushgateway README (push_time_seconds), Garage admin API belgesi (GetClusterHealth), APISIX control API (/v1/healthcheck), Woodpecker API (/api/queue/info)
