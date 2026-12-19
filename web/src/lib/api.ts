@@ -75,6 +75,7 @@ export type MonitorType =
   | "jenkins"
   | "logstash"
   | "flink"
+  | "spark"
   | "airflow"
   | "minio"
   | "keycloak"

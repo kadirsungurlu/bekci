@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -561,6 +561,14 @@ Reads the `/_node/stats/pipelines` endpoint of the monitoring API. The **Logstas
 - **Pipelines**: comma separated names; only these are checked, and a named pipeline that is not running is down. When empty, every pipeline except internal ones starting with a dot is checked.
 - **Queue fill limit (%)**: down when a persisted queue (`queue.type: persisted`) is over this percentage; the queue fills when an output (e.g. Elasticsearch) slows down. Memory queues are not measured.
 - **Check failed reloads**: down when the last configuration reload failed; the error is shown in the message.
+
+#### Apache Spark {#spark}
+
+Reads the `/json/` endpoint of the Spark standalone master web UI. The **Spark address** is the master web UI address (`spark.master.ui.port`, default 8080; not the 7077 cluster port). Down when the master state is not `ALIVE`; in an HA setup the standby master reports `STANDBY`, so enable **Accept standby master** when monitoring it. Spark has no Basic authentication of its own; enter a username and password when a proxy in front of it asks for Basic authentication.
+
+- **Minimum alive workers**: down when the `ALIVE` worker count drops below this.
+- **Count dead workers**: when on, down when the `DEAD` worker count is over the **Dead worker limit**. A restarted worker registers with a new ID and its old entry stays `DEAD` for a while (`spark.dead.worker.persistence`), so this is off by default.
+- **Applications**: comma separated application names or IDs; an application missing from the active applications or not `RUNNING` (for example `WAITING` for resources) is down.
 
 #### Apache Flink {#flink}
 

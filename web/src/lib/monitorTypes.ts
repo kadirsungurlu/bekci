@@ -3030,6 +3030,123 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "spark",
+    label: "Apache Spark",
+    badge: "SPK",
+    get desc() {
+      return t("monitorTypes.types.spark.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.spark.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "spark apache standalone master worker işçi application uygulama alive standby dead",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.spark.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.spark.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.spark.urlHelp");
+        },
+      },
+      {
+        key: "apps",
+        get label() {
+          return t("monitorTypes.f.spark.apps");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "gece-etl",
+        get help() {
+          return t("monitorTypes.f.spark.appsHelp");
+        },
+      },
+      {
+        key: "min_workers",
+        get label() {
+          return t("monitorTypes.f.spark.minWorkers");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.spark.minWorkersHelp");
+        },
+      },
+      {
+        key: "check_dead",
+        get label() {
+          return t("monitorTypes.f.spark.checkDead");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.spark.checkDeadHelp");
+        },
+      },
+      {
+        key: "max_dead",
+        get label() {
+          return t("monitorTypes.f.spark.maxDead");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => v.check_dead === "true",
+        get help() {
+          return t("monitorTypes.f.spark.maxDeadHelp");
+        },
+      },
+      {
+        key: "allow_standby",
+        get label() {
+          return t("monitorTypes.f.spark.allowStandby");
+        },
+        kind: "bool",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.spark.allowStandbyHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.spark.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.spark.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.spark.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "flink",
     label: "Apache Flink",
     badge: "FLK",

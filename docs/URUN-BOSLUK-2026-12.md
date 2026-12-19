@@ -494,6 +494,23 @@ Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): openvpn 1
 | 248 | UniFi denetleyici izleyici türü (çevrimdışı cihaz sayısı) (karar: resmi olmayan API) | Zabbix UniFi | yok (unifi 0) | P1 |
 | 249 | Docker Registry v2 izleyici türü (/v2/ 200/401, katalog) (karar: http yeterli mi) | Zabbix | yok | P1 |
 
+## 25. tur (2026-12-19, ÜRÜN-1)
+24. turun yapılabilir maddeleri bitti (240-243); 244-249 P1 (karar). Envanter yeniden tarandı (gelistirme b44caca): izleyici dosyaları internal/check altında 106 (test hariç).
+Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): spark 0, hadoop 0, hdfs 0, trino 0, presto 0, scylla 0, druid 0, kea 3 (yalnız apikeys/mobile "key" eşleşmesi), otel 3 (yalnız metrics/security "hotel" değil, totel eşleşmesi; collector sağlığı yok), jaeger 0, aerospike 0, tidb 0, sentry 2 (yalnız süreç/dnscache sözcükleri). Cassandra 179 P1 (karar) olduğundan Scylla REST API ayrı ele alındı.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 250 | Apache Spark standalone master izleyici türü (/json/ status ALIVE değilse down, ALIVE işçi en az sınırı, DEAD işçi sayısı, isteğe bağlı uygulama süzgeci) | Datadog Spark, Zabbix | yok (spark 0) | P0 (yapıldı 2026-12-19) |
+| 251 | Hadoop HDFS NameNode izleyici türü (/jmx FSNamesystemState NumDeadDataNodes, MissingBlocks, CapacityUsed %, güvenli kip) | Zabbix Hadoop, Datadog HDFS | yok (hdfs 0) | P0 |
+| 252 | Trino / Presto koordinatör izleyici türü (/v1/info starting, /v1/cluster activeWorkers alt sınırı, başarısız sorgu) | Datadog Trino | yok (trino 0) | P0 |
+| 253 | ScyllaDB REST API izleyici türü (/gossiper/endpoint/down düğüm sayısı, /storage_service/operation_mode NORMAL) | Datadog Scylla, Netdata | yok (scylla 0) | P0 |
+| 254 | Apache Druid izleyici türü (/status/health, koordinatör loadstatus %) (karar: talep) | Datadog Druid | yok (druid 0) | P1 |
+| 255 | ISC Kea DHCP izleyici türü (control agent statistic-get-all, havuz doluluk %) (karar: kurulum tabanı) | Zabbix Kea | yok | P1 |
+| 256 | OpenTelemetry Collector / Jaeger sağlık uzantısı (13133) (karar: http yeterli mi) | Datadog | yok | P1 |
+| 257 | Aerospike info protokolü izleyici türü (karar: talep) | Datadog Aerospike | yok (aerospike 0) | P1 |
+| 258 | TiDB PD izleyici türü (/pd/api/v1/stores Down/Offline mağaza) (karar: talep) | Datadog TiDB | yok (tidb 0) | P1 |
+| 259 | Sentry self-hosted izleyici türü (/_health/?full) (karar: http yeterli mi) | - | yok | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
