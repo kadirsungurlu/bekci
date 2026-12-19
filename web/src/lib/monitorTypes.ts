@@ -2723,6 +2723,69 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "airflow",
+    label: "Apache Airflow",
+    badge: "AFL",
+    get desc() {
+      return t("monitorTypes.types.airflow.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.airflow.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "airflow apache dag scheduler zamanlayıcı triggerer dag_processor metadatabase kalp atışı heartbeat iş akışı workflow",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.airflow.url");
+        },
+        kind: "text",
+        placeholder: "https://airflow.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.airflow.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.airflow.urlHelp");
+        },
+      },
+      {
+        key: "components",
+        get label() {
+          return t("monitorTypes.f.airflow.components");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "scheduler,triggerer",
+        get help() {
+          return t("monitorTypes.f.airflow.componentsHelp");
+        },
+      },
+      {
+        key: "max_heartbeat_sec",
+        get label() {
+          return t("monitorTypes.f.airflow.maxHeartbeat");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 86400,
+        get help() {
+          return t("monitorTypes.f.airflow.maxHeartbeatHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "jenkins",
     label: "Jenkins",
     badge: "JNK",

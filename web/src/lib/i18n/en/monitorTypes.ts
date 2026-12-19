@@ -152,6 +152,10 @@ export default {
       desc: 'Checks that Apache Solr cores are loaded',
       about: 'Reads /solr/admin/cores?action=STATUS from the Solr admin endpoint. If initFailures lists a core or a filtered core is not loaded the monitor is down. Optionally /admin/ping is sent to every core.',
     },
+    airflow: {
+      desc: 'Checks the health of the Airflow scheduler and components',
+      about: 'Reads the unauthenticated health endpoint (Airflow 3 /api/v2/monitor/health, Airflow 2 /health); the monitor is down when any of metadatabase, scheduler, triggerer or dag_processor is unhealthy. Optionally limits the age of the last heartbeat too.',
+    },
     jenkins: {
       desc: 'Checks Jenkins nodes and the build queue',
       about: 'Reads the nodes from /computer/api/json on the Jenkins API; when more nodes than the limit are offline the monitor is down and the offline reason is shown in the message. With queue limits, /queue/api/json is also checked for the number of waiting items and how long the oldest has waited.',
@@ -584,6 +588,15 @@ export default {
       username: 'Username',
       usernameHelp: 'Required when the (Basic) authentication plugin is enabled; core admin read permission is enough.',
       password: 'Password',
+    },
+    airflow: {
+      url: 'Airflow address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Root address of the Airflow webserver (Airflow 3: api-server); include the path when it runs under a sub path.',
+      components: 'Components',
+      componentsHelp: 'Comma separated: metadatabase, scheduler, triggerer, dag_processor. Empty: every deployed component. A component named here but not deployed is down.',
+      maxHeartbeat: 'Heartbeat limit (s)',
+      maxHeartbeatHelp: 'The monitor is down when the last heartbeat is older than this. 0 = Airflow\'s own decision (scheduler_health_check_threshold, 30 s by default).',
     },
     jenkins: {
       url: 'Jenkins address',

@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni, Apache Solr | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, Apache Airflow, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -460,6 +460,14 @@ Reads `/solr/admin/cores?action=STATUS` from the Solr admin endpoint. When `init
 - **Cores**: comma separated core names; when given only these are counted and a core that is not loaded is down. Empty: all cores; with no cores at all the monitor is down.
 - **Ping cores**: sends `/admin/ping` to every core; the monitor is down unless the answer is `status: OK`.
 - **Username / password**: required when the (Basic) authentication plugin is enabled; the password is stored as a secret.
+
+#### Apache Airflow {#airflow}
+
+Reads the health endpoint that needs no authentication: first Airflow 3 `/api/v2/monitor/health`, then Airflow 2 `/health` when that returns 404. The **Airflow address** is the root address of the webserver (the api-server in Airflow 3); include the path when it runs under a sub path.
+
+- Components are `metadatabase`, `scheduler`, `triggerer`, `dag_processor`; the monitor is down when any of them is not `healthy`. A component with an empty status (not deployed) is skipped.
+- **Components**: comma separated names; only these are checked, and a named component that is not deployed is down.
+- **Heartbeat limit (s)**: the monitor is down when the last heartbeat is older than this; with 0 Airflow's own decision applies (`scheduler_health_check_threshold`, 30 s by default).
 
 #### Jenkins {#jenkins}
 

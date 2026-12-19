@@ -64,6 +64,7 @@ export type MonitorType =
   | "kong"
   | "kafka_connect"
   | "jenkins"
+  | "airflow"
   | "solr"
   | "bind"
   | "powerdns"

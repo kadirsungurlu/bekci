@@ -151,6 +151,10 @@ export default {
       desc: 'Apache Solr çekirdeklerinin açılıp açılmadığına bakar',
       about: 'Solr yönetim ucundan /solr/admin/cores?action=STATUS okunur. initFailures içinde çekirdek varsa ya da süzgeçteki çekirdek yüklü değilse çalışmıyor sayılır. İsteğe bağlı olarak her çekirdeğe /admin/ping gönderilir.',
     },
+    airflow: {
+      desc: 'Airflow zamanlayıcısının ve bileşenlerinin sağlığına bakar',
+      about: 'Kimliksiz sağlık ucu okunur (Airflow 3 /api/v2/monitor/health, Airflow 2 /health); metadatabase, scheduler, triggerer ve dag_processor bileşenlerinden sağlıksız olan varsa çalışmıyor sayılır. İsteğe bağlı olarak son kalp atışının yaşı da sınırlanır.',
+    },
     jenkins: {
       desc: 'Jenkins düğümlerine ve iş kuyruğuna bakar',
       about: 'Jenkins API\'sinden /computer/api/json ile düğümler okunur; çevrimdışı düğüm sayısı sınırı aşarsa çalışmıyor sayılır, kopma nedeni iletide gösterilir. Kuyruk sınırları verilirse /queue/api/json ile bekleyen iş sayısı ve en eski işin bekleme süresi de denetlenir.',
@@ -587,6 +591,15 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Kimlik doğrulama eklentisi (Basic) açıksa gerekir; core admin okuma yetkisi yeter.',
       password: 'Parola',
+    },
+    airflow: {
+      url: 'Airflow adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Airflow web sunucusunun (Airflow 3: api-server) kök adresi; alt yolda çalışıyorsa yolu da yazın.',
+      components: 'Bileşenler',
+      componentsHelp: 'Virgülle ayrılmış: metadatabase, scheduler, triggerer, dag_processor. Boş: kurulu olanların tümü. Süzgeçte adı geçen ama kurulu olmayan bileşen çalışmıyor sayılır.',
+      maxHeartbeat: 'Kalp atışı sınırı (sn)',
+      maxHeartbeatHelp: 'Son kalp atışı bundan eskiyse çalışmıyor sayılır. 0 = Airflow\'un kendi kararı (scheduler_health_check_threshold, varsayılan 30 sn).',
     },
     jenkins: {
       url: 'Jenkins adresi',
