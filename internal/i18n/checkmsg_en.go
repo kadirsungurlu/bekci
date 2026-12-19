@@ -779,6 +779,17 @@ var checkEN = map[string]string{
 	"Consul lider %s; kritik denetim yok":                                       "Consul leader %s; no critical checks",
 	"Consul: %d kritik denetim (sınır %d): %s":                                  "Consul: %d critical checks (limit %d): %s",
 	"Consul lider %s; %d kritik denetim, sınır içinde: %s":                      "Consul leader %s; %d critical checks, within limit: %s",
+	// Beanstalkd
+	"En çok 20 tüp adı girilebilir":                             "At most 20 tube names can be entered",
+	"Geçersiz tüp adı: %s":                                      "Invalid tube name: %s",
+	"Hazır iş sınırı 0-1000000000 arasında olmalı":              "Ready job limit must be between 0 and 1000000000",
+	"Gömülü iş sınırı 0-1000000000 arasında olmalı":             "Buried job limit must be between 0 and 1000000000",
+	"Yanıt Beanstalkd protokolüne uymuyor":                      "The response does not match the Beanstalkd protocol",
+	"Beanstalkd tüpü bulunamadı: %s":                            "Beanstalkd tube not found: %s",
+	"Beanstalkd %s%d gömülü iş (sınır %d)":                      "Beanstalkd %s%d buried jobs (limit %d)",
+	"Beanstalkd %s%d hazır iş bekliyor (sınır %d)":              "Beanstalkd %s%d ready jobs waiting (limit %d)",
+	"Beanstalkd %s: %d hazır, %d işlemde, %d gömülü iş":         "Beanstalkd %s: %d ready, %d reserved, %d buried jobs",
+	"Beanstalkd %s, %d tüp: %d hazır, %d işlemde, %d gömülü iş": "Beanstalkd %s, %d tubes: %d ready, %d reserved, %d buried jobs",
 	// Nomad
 	"Nomad adresi gerekli":                                                     "Nomad address is required",
 	"Nomad adresi http:// ya da https:// ile başlamalı":                        "Nomad address must start with http:// or https://",

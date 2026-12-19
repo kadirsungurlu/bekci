@@ -3922,6 +3922,65 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "beanstalkd",
+    label: "Beanstalkd",
+    badge: "BSTK",
+    get desc() {
+      return t("monitorTypes.types.beanstalkd.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.beanstalkd.about");
+    },
+    icon: "layers",
+    category: "network",
+    keywords: "beanstalkd beanstalk kuyruk queue job iş tube tüp buried gömülü ready hazır worker",
+    fields: [
+      host(() => t("monitorTypes.ph.beanstalkdHost")),
+      port(11300),
+      {
+        key: "tubes",
+        get label() {
+          return t("monitorTypes.f.beanstalkd.tubes");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "default,mail",
+        get help() {
+          return t("monitorTypes.f.beanstalkd.tubesHelp");
+        },
+      },
+      {
+        key: "ready_limit",
+        get label() {
+          return t("monitorTypes.f.beanstalkd.ready");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000000,
+        pattern: /^\d{1,10}$/,
+        get help() {
+          return t("monitorTypes.f.beanstalkd.readyHelp");
+        },
+      },
+      {
+        key: "buried_limit",
+        get label() {
+          return t("monitorTypes.f.beanstalkd.buried");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000000,
+        pattern: /^\d{1,10}$/,
+        get help() {
+          return t("monitorTypes.f.beanstalkd.buriedHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "zookeeper",
     label: "ZooKeeper",
     badge: "ZK",

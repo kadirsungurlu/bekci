@@ -67,7 +67,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, PgBouncer, etcd, NATS, ClickHouse, Patroni | Connects to the database and runs a simple query |
 | System and signals | Docker container, Prometheus targets, Traefik, PowerDNS, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -395,6 +395,14 @@ Connects to the server over TCP (default port 2181) and sends the four letter `m
 - **Expected role**: `leader`, `follower` or `standalone`; down when the role differs (follower also accepts observer). Do not expect leadership to stay on one node; for an ensemble, a monitor per node with an empty role is more robust.
 - **Max outstanding requests**: `zk_outstanding_requests` (`Outstanding` in srvr).
 - **Min followers (on leader)**: `zk_synced_followers` when the server is the leader; if `mntr` is not allowed this threshold reports down. To allow it, add `4lw.commands.whitelist=srvr,mntr,ruok` to `zoo.cfg`.
+
+#### Beanstalkd {#beanstalkd}
+
+Connects to the server over TCP (default port 11300) and sends the `stats` command; the monitor is down when there is no answer or it does not match the protocol. The message shows the version and the ready, reserved and buried job counts. Beanstalkd has no authentication; expose the port only on an internal network (0 is not checked):
+
+- **Tubes**: comma separated tube names; `stats-tube` is read for each tube and the limits apply per tube. A tube that does not exist on the server marks the monitor down (a tube exists only once a job is put or a worker watches it). When empty the server totals are used.
+- **Ready job limit**: down when `current-jobs-ready` reaches this number, meaning workers cannot keep up with the queue.
+- **Buried job limit**: down when `current-jobs-buried` reaches this number; it catches failed jobs set aside by a worker with `bury`. With 1 even a single buried job alerts.
 
 #### HashiCorp Vault / OpenBao {#vault}
 

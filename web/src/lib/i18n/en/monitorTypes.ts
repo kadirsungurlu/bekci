@@ -214,6 +214,10 @@ export default {
       desc: 'Checks the stats output of a Memcached server',
       about: 'Connects to the server and sends the stats command; no answer marks the monitor down. Optionally a minimum hit ratio, an evictions per minute limit and connection usage are checked. Ratio and rate are computed from the difference between two checks. Authentication (SASL) is not supported.',
     },
+    beanstalkd: {
+      desc: 'Counts ready and buried jobs in a Beanstalkd work queue',
+      about: 'Connects to the server and sends the stats command; no answer marks the monitor down. When tube names are given, stats-tube is read for each tube and a missing tube marks the monitor down. Down when ready jobs (current-jobs-ready) or buried jobs (current-jobs-buried) reach the limit. Beanstalkd has no authentication; expose the port only on an internal network.',
+    },
     zookeeper: {
       desc: 'Checks the role and outstanding requests of a ZooKeeper server',
       about: 'Sends the four letter mntr command and falls back to srvr when it is not allowed (since 3.5 only srvr is allowed by default). Down when there is no answer or the ensemble has no quorum. Optionally checks the expected role, an outstanding request limit and the synced follower count on the leader.',
@@ -255,6 +259,7 @@ export default {
     anonymous: 'anonymous',
     mailHost: 'mail.example.com',
     memcachedHost: 'cache.example.com',
+    beanstalkdHost: 'queue.example.com',
     zookeeperHost: 'zk1.example.com',
     redisHost: 'redis.example.com',
     dbUser: 'monitor',
@@ -770,6 +775,14 @@ export default {
       maxEvictHelp: 'Down when items evicted because memory is full exceed this per minute (0 = not checked).',
       maxConn: 'Max connection usage (%)',
       maxConnHelp: 'Down when open connections exceed this percentage of max_connections (0 = not checked).',
+    },
+    beanstalkd: {
+      tubes: 'Tubes',
+      tubesHelp: 'Comma separated tube names; each tube is evaluated on its own. When empty the server totals are used.',
+      ready: 'Ready job limit',
+      readyHelp: 'Down when the number of ready jobs reaches this, meaning workers cannot keep up. 0: not checked.',
+      buried: 'Buried job limit',
+      buriedHelp: 'Down when the number of buried jobs reaches this; 1: even a single buried job. 0: not checked.',
     },
     zookeeper: {
       mode: 'Expected role',

@@ -214,6 +214,10 @@ export default {
       desc: 'Memcached sunucusunun stats çıktısına bakar',
       about: 'Sunucuya bağlanıp stats komutunu gönderir; yanıt gelmezse çalışmıyor sayılır. İsteğe bağlı olarak isabet oranı alt sınırı, dakikalık bellekten çıkarma (evictions) sınırı ve bağlantı doluluğu denetlenir. Oran ve hız iki denetim arasındaki farktan hesaplanır. Kimlik doğrulama (SASL) desteklenmez.',
     },
+    beanstalkd: {
+      desc: 'Beanstalkd iş kuyruğunda bekleyen ve gömülü işleri sayar',
+      about: 'Sunucuya bağlanıp stats komutunu gönderir; yanıt gelmezse çalışmıyor sayılır. Tüp adları verilirse her tüp için stats-tube okunur ve bulunamayan tüp çalışmıyor sayılır. Hazır bekleyen iş (current-jobs-ready) ya da gömülü iş (current-jobs-buried) sayısı sınıra ulaşırsa çalışmıyor sayılır. Beanstalkd kimlik doğrulaması desteklemez; portu yalnız iç ağa açın.',
+    },
     zookeeper: {
       desc: 'ZooKeeper sunucusunun rolüne ve bekleyen isteklerine bakar',
       about: 'Dört harfli mntr komutunu gönderir; izinli değilse srvr komutuna geçer (3.5 ve sonrasında varsayılan olarak yalnız srvr izinlidir). Yanıt gelmezse ya da kümede çoğunluk yoksa çalışmıyor sayılır. İsteğe bağlı olarak beklenen rol, bekleyen istek sınırı ve liderde eşitlenmiş takipçi sayısı denetlenir.',
@@ -258,6 +262,7 @@ export default {
     anonymous: 'anonymous',
     mailHost: 'mail.ornek.com',
     memcachedHost: 'cache.ornek.com',
+    beanstalkdHost: 'kuyruk.ornek.com',
     zookeeperHost: 'zk1.ornek.com',
     redisHost: 'redis.ornek.com',
     dbUser: 'izleme',
@@ -773,6 +778,14 @@ export default {
       maxEvictHelp: 'Bellek dolduğu için çıkarılan nesne sayısı dakikada bunu aşarsa çalışmıyor sayılır (0 = denetlenmez).',
       maxConn: 'En çok bağlantı doluluğu (%)',
       maxConnHelp: 'Açık bağlantılar max_connections sınırının bu yüzdesini aşarsa çalışmıyor sayılır (0 = denetlenmez).',
+    },
+    beanstalkd: {
+      tubes: 'Tüpler',
+      tubesHelp: 'Virgülle ayrılmış tüp adları; her tüp ayrı değerlendirilir. Boşsa sunucunun toplamı kullanılır.',
+      ready: 'Hazır iş sınırı',
+      readyHelp: 'Bekleyen (ready) iş sayısı buna ulaşırsa çalışmıyor sayılır; işçiler yetişemiyor demektir. 0: denetlenmez.',
+      buried: 'Gömülü iş sınırı',
+      buriedHelp: 'Gömülü (buried) iş sayısı buna ulaşırsa çalışmıyor sayılır; 1: tek gömülü iş bile. 0: denetlenmez.',
     },
     zookeeper: {
       mode: 'Beklenen rol',
