@@ -2921,6 +2921,72 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "gitlab",
+    label: "GitLab",
+    badge: "GL",
+    get desc() {
+      return t("monitorTypes.types.gitlab.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.gitlab.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "gitlab git readiness liveness gitaly sidekiq health sağlık",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.gitlab.url");
+        },
+        kind: "text",
+        placeholder: "https://gitlab.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.gitlab.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gitlab.urlHelp");
+        },
+      },
+      {
+        key: "mode",
+        get label() {
+          return t("monitorTypes.f.gitlab.mode");
+        },
+        kind: "select",
+        def: "readiness",
+        options: [
+          opt("readiness", "monitorTypes.f.gitlab.modeReadiness"),
+          opt("liveness", "monitorTypes.f.gitlab.modeLiveness"),
+        ],
+        get help() {
+          return t("monitorTypes.f.gitlab.modeHelp");
+        },
+      },
+      {
+        key: "exclude",
+        get label() {
+          return t("monitorTypes.f.gitlab.exclude");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "queues",
+        showIf: (v) => (v.mode ?? "readiness") === "readiness",
+        get help() {
+          return t("monitorTypes.f.gitlab.excludeHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "keycloak",
     label: "Keycloak",
     badge: "KC",

@@ -69,6 +69,7 @@ export type MonitorType =
   | "airflow"
   | "minio"
   | "keycloak"
+  | "gitlab"
   | "harbor"
   | "solr"
   | "bind"

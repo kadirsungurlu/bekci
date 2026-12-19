@@ -159,6 +159,10 @@ export default {
       desc: 'Apache Flink işlerinin ve görev yöneticilerinin durumuna bakar',
       about: 'JobManager REST API\'sinden (port 8081) /overview ve /jobs/overview okunur; FAILED, FAILING ya da RESTARTING iş sayısı sınırı aşarsa, adı verilen iş çalışmıyorsa ya da görev yöneticisi sayısı düşerse çalışmıyor sayılır.',
     },
+    gitlab: {
+      desc: 'GitLab bileşenlerinin (veritabanı, Redis, Gitaly) sağlığına bakar',
+      about: 'Kimliksiz /-/readiness?all=1 ucu okunur; ok dışında kalan alt denetim varsa çalışmıyor sayılır ve adları (Gitaly shard) iletide gösterilir. Denetleyen IP GitLab izleme izin listesinde (monitoring_whitelist) olmalı.',
+    },
     keycloak: {
       desc: 'Keycloak sağlık uçlarına (veritabanı bağlantısı vb.) bakar',
       about: 'Yönetim portundaki /health/ready ucu okunur; durum DOWN ise ya da HTTP 503 dönerse çalışmıyor sayılır ve DOWN olan alt denetimlerin adları iletide gösterilir. Keycloakta KC_HEALTH_ENABLED=true olmalı.',
@@ -641,6 +645,17 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Flink önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
       password: 'Parola',
+    },
+    gitlab: {
+      url: 'GitLab adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'GitLab ana adresi; alt yolda kuruluysa (ör. /gitlab) yolu ekleyin.',
+      mode: 'Denetim',
+      modeReadiness: 'Hazır (readiness)',
+      modeLiveness: 'Ayakta (liveness)',
+      modeHelp: 'Hazır: /-/readiness?all=1 (veritabanı, Redis, Gitaly, kuyruklar). Ayakta: /-/liveness (yalnız Puma).',
+      exclude: 'Yok sayılan denetimler',
+      excludeHelp: 'Virgülle ayrılmış; bu alt denetimlerin durumu dikkate alınmaz (ör. queues, gitaly).',
     },
     keycloak: {
       url: 'Yönetim adresi',

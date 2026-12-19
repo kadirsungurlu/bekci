@@ -160,6 +160,10 @@ export default {
       desc: 'Checks the state of Apache Flink jobs and TaskManagers',
       about: 'Reads /overview and /jobs/overview from the JobManager REST API (port 8081); the monitor is down when FAILED, FAILING or RESTARTING jobs exceed the limit, a named job is not running or the TaskManager count drops.',
     },
+    gitlab: {
+      desc: 'Checks the health of GitLab components (database, Redis, Gitaly)',
+      about: 'Reads the unauthenticated /-/readiness?all=1 endpoint; the monitor is down when any sub-check is not ok, and their names (Gitaly shard) are shown in the message. The checking IP must be in the GitLab monitoring whitelist (monitoring_whitelist).',
+    },
     keycloak: {
       desc: 'Checks the Keycloak health endpoints (database connection and more)',
       about: 'Reads /health/ready on the management port; the monitor is down when the status is DOWN or HTTP 503 is returned, and the names of the DOWN checks are shown in the message. Keycloak needs KC_HEALTH_ENABLED=true.',
@@ -638,6 +642,17 @@ export default {
       username: 'Username',
       usernameHelp: 'When a proxy in front of Flink asks for Basic authentication. Empty: no authentication.',
       password: 'Password',
+    },
+    gitlab: {
+      url: 'GitLab address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'The main GitLab address; add the path if it is installed under a sub path (e.g. /gitlab).',
+      mode: 'Check',
+      modeReadiness: 'Ready (readiness)',
+      modeLiveness: 'Alive (liveness)',
+      modeHelp: 'Ready: /-/readiness?all=1 (database, Redis, Gitaly, queues). Alive: /-/liveness (Puma only).',
+      exclude: 'Ignored checks',
+      excludeHelp: 'Comma separated; the status of these sub-checks is ignored (e.g. queues, gitaly).',
     },
     keycloak: {
       url: 'Management address',
