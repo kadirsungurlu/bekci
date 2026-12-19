@@ -4418,6 +4418,127 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "prefect",
+    label: "Prefect",
+    badge: "PFT",
+    get desc() {
+      return t("monitorTypes.types.prefect.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.prefect.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "prefect akış flow orkestrasyon orchestration iş havuzu work pool worker işçi late gecikme python 4200",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.prefect.url");
+        },
+        kind: "text",
+        placeholder: "http://127.0.0.1:4200/api",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.prefect.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.prefect.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.prefect.apiKey");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.prefect.apiKeyHelp");
+        },
+      },
+      {
+        key: "auth_string",
+        get label() {
+          return t("monitorTypes.f.prefect.authString");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.api_key ?? "").trim() === "",
+        get help() {
+          return t("monitorTypes.f.prefect.authStringHelp");
+        },
+      },
+      {
+        key: "check_pools",
+        get label() {
+          return t("monitorTypes.f.prefect.checkPools");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.prefect.checkPoolsHelp");
+        },
+      },
+      {
+        key: "pools",
+        get label() {
+          return t("monitorTypes.f.prefect.pools");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "default, k8s-pool",
+        showIf: (v) => !!v.check_pools,
+        get help() {
+          return t("monitorTypes.f.prefect.poolsHelp");
+        },
+      },
+      {
+        key: "max_not_ready",
+        get label() {
+          return t("monitorTypes.f.prefect.maxNotReady");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => !!v.check_pools,
+        get help() {
+          return t("monitorTypes.f.prefect.maxNotReadyHelp");
+        },
+      },
+      {
+        key: "check_late",
+        get label() {
+          return t("monitorTypes.f.prefect.checkLate");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.prefect.checkLateHelp");
+        },
+      },
+      {
+        key: "max_late",
+        get label() {
+          return t("monitorTypes.f.prefect.maxLate");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        showIf: (v) => !!v.check_late,
+        get help() {
+          return t("monitorTypes.f.prefect.maxLateHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "sonarqube",
     label: "SonarQube",
     badge: "SNQ",

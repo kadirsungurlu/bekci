@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, SonarQube, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -591,6 +591,15 @@ The unauthenticated `GET /api/system/status` is read on every check: the monitor
 - **System passcode**: the `sonar.web.systemPasscode` (`SONAR_WEB_SYSTEMPASSCODE`) value, sent in the `X-Sonar-Passcode` header. When set, `GET /api/system/health` is read: `RED` is always down, with the causes (and unhealthy cluster nodes) in the message.
 - **Admin token**: without a passcode, a user token of a system administrator (Administer System) account is used. A token without that permission gets 401/403 and the monitor is down. With both empty, only the status endpoint is read.
 - **Treat YELLOW as down**: when off, `YELLOW` counts as up and the cause is shown in the message.
+
+#### Prefect {#prefect}
+
+`GET /health` is read on every check (anything other than `true` is down). The **Prefect API address** is the API root ending in `/api` (for example `http://host:4200/api`); for Prefect Cloud use the workspace address (`https://api.prefect.cloud/api/accounts/<account>/workspaces/<workspace>`).
+
+- **API key**: a Prefect Cloud key, sent as `Authorization: Bearer`.
+- **Auth string**: when the self-hosted server sets `PREFECT_SERVER_API_AUTH_STRING` (`user:password`), the same value; sent as Basic authentication.
+- **Check work pools**: `POST /work_pools/filter` is read; the monitor is down when the number of unpaused pools in `NOT_READY` (no running worker) exceeds the **Not-ready pool limit** (default 0). With **Pools** empty all pools count; a listed name that does not exist is down.
+- **Check late flow runs**: `POST /flow_runs/count` counts runs in the `Late` state; the monitor is down above the **Late flow run limit** (default 0).
 
 #### n8n {#n8n}
 

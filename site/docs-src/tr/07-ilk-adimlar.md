@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, SonarQube, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -588,6 +588,15 @@ Kimliksiz `GET /api/system/status` her denetimde okunur: durum `UP` değilse (`S
 - **Sistem parolası**: `sonar.web.systemPasscode` (`SONAR_WEB_SYSTEMPASSCODE`) değeri, `X-Sonar-Passcode` başlığıyla gönderilir. Verilirse `GET /api/system/health` okunur: `RED` her zaman çalışmıyor, nedenler (ve kümede sağlıksız düğümler) iletide.
 - **Yönetici belirteci**: parola yoksa sistem yöneticisi (Administer System) hesabının kullanıcı belirteci kullanılır. Yetkisiz belirteç 401/403 ile çalışmıyor sayılır. İkisi de boşsa yalnız durum ucu okunur.
 - **YELLOW durumda çalışmıyor say**: kapalıyken `YELLOW` çalışıyor sayılır, neden iletide görünür.
+
+#### Prefect {#prefect}
+
+Her denetimde `GET /health` okunur (`true` dışında çalışmıyor sayılır). **Prefect API adresi** API köküdür, `/api` ile biter (ör. `http://host:4200/api`); Prefect Cloud için çalışma alanı adresi (`https://api.prefect.cloud/api/accounts/<hesap>/workspaces/<çalışma alanı>`) yazılır.
+
+- **API anahtarı**: Prefect Cloud anahtarı, `Authorization: Bearer` ile gönderilir.
+- **Kimlik dizesi**: kendi sunucusunda `PREFECT_SERVER_API_AUTH_STRING` (`kullanıcı:parola`) açıksa aynı değer; Basic kimlik olarak gönderilir.
+- **İş havuzlarını denetle**: `POST /work_pools/filter` ile duraklatılmamış havuzlardan `NOT_READY` (çalışan işçisi yok) olanların sayısı **Hazır olmayan havuz sınırı**nı (varsayılan 0) aşarsa çalışmıyor sayılır. **Havuzlar** boşsa hepsi; yazılan ad bulunamazsa çalışmıyor sayılır.
+- **Geciken akışları denetle**: `POST /flow_runs/count` ile `Late` durumundaki akış sayısı **Geciken akış sınırı**nı (varsayılan 0) aşarsa çalışmıyor sayılır.
 
 #### n8n {#n8n}
 
