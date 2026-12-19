@@ -67,7 +67,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni, Apache Solr | Connects to the database and runs a simple query |
 | System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -460,6 +460,14 @@ Reads `/solr/admin/cores?action=STATUS` from the Solr admin endpoint. When `init
 - **Cores**: comma separated core names; when given only these are counted and a core that is not loaded is down. Empty: all cores; with no cores at all the monitor is down.
 - **Ping cores**: sends `/admin/ping` to every core; the monitor is down unless the answer is `status: OK`.
 - **Username / password**: required when the (Basic) authentication plugin is enabled; the password is stored as a secret.
+
+#### Kafka Connect {#kafka-connect}
+
+Reads the version from `/` and then the state of every connector and its tasks from `/connectors?expand=status` in a single request on the Kafka Connect REST API (usually 8083); versions before 2.3 use `/connectors/<name>/status` per connector. The **Kafka Connect address** can be any worker; expose the REST API only on the internal network.
+
+- **Connectors**: comma separated connector names; only these are read, and a missing connector is down. Empty checks all connectors.
+- **Failed limit**: the monitor is down when more connectors and tasks than this are `FAILED` (0 = even a single failed task); the message shows the first line of the first error's stack trace. `PAUSED`, `STOPPED` and `UNASSIGNED` are not counted and are listed as "not running".
+- **Username / password**: required when the REST API is protected with Basic authentication; the password is stored as a secret.
 
 #### Kong Gateway {#kong}
 

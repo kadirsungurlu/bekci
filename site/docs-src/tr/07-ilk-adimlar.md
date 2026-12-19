@@ -64,7 +64,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni, Apache Solr | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -457,6 +457,14 @@ Solr yönetim ucundan `/solr/admin/cores?action=STATUS` okunur. `initFailures` i
 - **Çekirdekler**: virgülle ayrılmış çekirdek adları; verilirse yalnız bunlar sayılır ve yüklü olmayan çekirdek çalışmıyor sayılır. Boş: tüm çekirdekler; hiç çekirdek yoksa çalışmıyor sayılır.
 - **Çekirdeklere ping gönder**: her çekirdeğe `/admin/ping` gönderilir; yanıt `status: OK` değilse çalışmıyor sayılır.
 - **Kullanıcı adı / parola**: kimlik doğrulama eklentisi (Basic) açıksa gerekir; parola gizli saklanır.
+
+#### Kafka Connect {#kafka-connect}
+
+Kafka Connect REST API'sinden (genelde 8083) önce `/` ile sürüm, sonra `/connectors?expand=status` ile tüm bağlayıcıların ve görevlerinin durumu tek istekte okunur (2.3 öncesi sürümlerde bağlayıcı başına `/connectors/<ad>/status`). **Kafka Connect adresi** herhangi bir işçinin adresi olabilir; REST API yalnız iç ağda açılmalıdır.
+
+- **Bağlayıcılar**: virgülle ayrılmış bağlayıcı adları; yalnız bunlar okunur, bulunamayan bağlayıcı çalışmıyor sayılır. Boşsa tüm bağlayıcılar denetlenir.
+- **Başarısız sınırı**: `FAILED` bağlayıcı ve görev sayısı bunu aşarsa çalışmıyor sayılır (0 = tek başarısız görev bile); iletide ilk hatanın yığın izinden ilk satır gösterilir. `PAUSED`, `STOPPED` ve `UNASSIGNED` sayılmaz, iletide "çalışmayan" olarak listelenir.
+- **Kullanıcı adı / parola**: REST API Basic kimlik doğrulamasıyla korunuyorsa gerekir; parola gizli saklanır.
 
 #### Kong Gateway {#kong}
 

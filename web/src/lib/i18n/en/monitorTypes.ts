@@ -152,6 +152,10 @@ export default {
       desc: 'Checks that Apache Solr cores are loaded',
       about: 'Reads /solr/admin/cores?action=STATUS from the Solr admin endpoint. If initFailures lists a core or a filtered core is not loaded the monitor is down. Optionally /admin/ping is sent to every core.',
     },
+    kafka_connect: {
+      desc: 'Checks the state of Kafka Connect connectors and tasks',
+      about: 'Reads the version and, via /connectors?expand=status, the state of every connector from the Kafka Connect REST API (usually 8083). When more connectors and tasks than the limit are FAILED the monitor is down; a summary of the first error is shown in the message. With a connector filter only those are read, and a missing connector is down too.',
+    },
     kong: {
       desc: 'Checks Kong Gateway status and upstream targets',
       about: 'Reads /status and /status/ready from the Kong admin API (usually 8001) or status API (8100). The monitor is down when Kong cannot reach its database or is not ready. Optional active connection limit; with upstream names, UNHEALTHY/DNS_ERROR targets are counted via /upstreams/<name>/health.',
@@ -575,6 +579,18 @@ export default {
       pingHelp: 'Sends /admin/ping to every core; the monitor is down unless the status is OK.',
       username: 'Username',
       usernameHelp: 'Required when the (Basic) authentication plugin is enabled; core admin read permission is enough.',
+      password: 'Password',
+    },
+    kafka_connect: {
+      url: 'Kafka Connect address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'REST address of any Connect worker (usually 8083); every worker reports the cluster state. Expose it only on the internal network.',
+      connectors: 'Connectors',
+      connectorsHelp: 'Comma separated connector names; only these are checked, and a missing connector is down. Empty: all connectors.',
+      maxFailed: 'Failed limit',
+      maxFailedHelp: 'The monitor is down when more connectors and tasks than this are FAILED. 0 = even a single failed task. PAUSED and STOPPED are not counted.',
+      username: 'Username',
+      usernameHelp: 'Required when the REST API is protected with Basic authentication.',
       password: 'Password',
     },
     kong: {

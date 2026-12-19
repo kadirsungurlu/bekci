@@ -2723,6 +2723,89 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "kafka_connect",
+    label: "Kafka Connect",
+    badge: "KCN",
+    get desc() {
+      return t("monitorTypes.types.kafka_connect.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.kafka_connect.about");
+    },
+    icon: "server",
+    category: "network",
+    keywords: "kafka connect bağlayıcı connector task görev debezium cdc sink source kaynak failed başarısız rest 8083",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.kafka_connect.url");
+        },
+        kind: "text",
+        placeholder: "http://connect.example.com:8083",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.kafka_connect.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.kafka_connect.urlHelp");
+        },
+      },
+      {
+        key: "connectors",
+        get label() {
+          return t("monitorTypes.f.kafka_connect.connectors");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "pg-cdc,s3-sink",
+        get help() {
+          return t("monitorTypes.f.kafka_connect.connectorsHelp");
+        },
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.kafka_connect.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.kafka_connect.maxFailedHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.kafka_connect.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.kafka_connect.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.kafka_connect.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "kong",
     label: "Kong Gateway",
     badge: "KNG",

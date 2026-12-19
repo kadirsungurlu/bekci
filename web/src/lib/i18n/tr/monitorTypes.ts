@@ -151,6 +151,10 @@ export default {
       desc: 'Apache Solr çekirdeklerinin açılıp açılmadığına bakar',
       about: 'Solr yönetim ucundan /solr/admin/cores?action=STATUS okunur. initFailures içinde çekirdek varsa ya da süzgeçteki çekirdek yüklü değilse çalışmıyor sayılır. İsteğe bağlı olarak her çekirdeğe /admin/ping gönderilir.',
     },
+    kafka_connect: {
+      desc: 'Kafka Connect bağlayıcı ve görevlerinin durumuna bakar',
+      about: 'Kafka Connect REST API\'sinden (genelde 8083) sürüm ve /connectors?expand=status ile tüm bağlayıcıların durumu okunur. FAILED bağlayıcı ve görev sayısı sınırı aşarsa çalışmıyor sayılır; ilk hatanın özeti iletide gösterilir. Bağlayıcı süzgeci verilirse yalnız onlar okunur, bulunamayan bağlayıcı da çalışmıyor sayılır.',
+    },
     kong: {
       desc: 'Kong Gateway durumuna ve upstream hedeflerine bakar',
       about: 'Kong yönetim API\'sinden (genelde 8001) ya da durum API\'sinden (8100) /status ve /status/ready okunur. Veritabanına erişemiyorsa ya da hazır değilse çalışmıyor sayılır. İsteğe bağlı etkin bağlantı sınırı; upstream adları verilirse /upstreams/<ad>/health ile UNHEALTHY/DNS_ERROR hedefler sayılır.',
@@ -578,6 +582,18 @@ export default {
       pingHelp: 'Her çekirdeğe /admin/ping gönderilir; status OK değilse çalışmıyor sayılır.',
       username: 'Kullanıcı adı',
       usernameHelp: 'Kimlik doğrulama eklentisi (Basic) açıksa gerekir; core admin okuma yetkisi yeter.',
+      password: 'Parola',
+    },
+    kafka_connect: {
+      url: 'Kafka Connect adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Herhangi bir Connect işçisinin REST adresi (genelde 8083); küme durumunu her işçi verir. Yalnız iç ağda açın.',
+      connectors: 'Bağlayıcılar',
+      connectorsHelp: 'Virgülle ayrılmış bağlayıcı adları; yalnız bunlar denetlenir, bulunamayan bağlayıcı çalışmıyor sayılır. Boş: tüm bağlayıcılar.',
+      maxFailed: 'Başarısız sınırı',
+      maxFailedHelp: 'FAILED bağlayıcı ve görev sayısı bunu aşarsa çalışmıyor sayılır. 0 = tek başarısız görev bile. PAUSED ve STOPPED sayılmaz.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'REST API Basic kimlik doğrulamasıyla korunuyorsa gerekir.',
       password: 'Parola',
     },
     kong: {

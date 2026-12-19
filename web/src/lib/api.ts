@@ -62,6 +62,7 @@ export type MonitorType =
   | "caddy"
   | "envoy"
   | "kong"
+  | "kafka_connect"
   | "solr"
   | "bind"
   | "powerdns"
