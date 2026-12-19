@@ -511,6 +511,23 @@ Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): spark 0, 
 | 258 | TiDB PD izleyici türü (/pd/api/v1/stores Down/Offline mağaza) (karar: talep) | Datadog TiDB | yok (tidb 0) | P1 |
 | 259 | Sentry self-hosted izleyici türü (/_health/?full) (karar: http yeterli mi) | - | yok | P1 |
 
+## 26. tur (2026-12-19, ÜRÜN-1)
+25. turun yapılabilir maddeleri bitti (250-253); 254-259 P1 (karar). Envanter yeniden tarandı (gelistirme 676a4c5): izleyici dosyaları internal/check altında 110 (test hariç).
+Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): celery 0, flower 0, seaweed 0, jitsi 0, colibri 0, videobridge 0, gearman 0, sidekiq 0, synapse 0, dovecot 0, drbd 0, pacemaker 0, corosync 0, thanos 0, chrony 0 (ntp izleyicisi var, chronyd kaynak durumu yok), strongswan 0, ipsec 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 260 | Celery (Flower API) izleyici türü (/api/workers?status=true çevrimdışı işçi sayısı, /api/queues/length kuyruk sınırı, Basic kimlik) | Datadog Celery, Netdata | yok (celery 0, flower 0) | P0 |
+| 261 | SeaweedFS master izleyici türü (/cluster/status Leader, /dir/status boş birim yuvası alt sınırı) | Netdata | yok (seaweed 0) | P0 |
+| 262 | Jitsi Videobridge izleyici türü (/about/health, colibri /colibri/stats stress_level, katılımcı) | Datadog Jitsi, Zabbix | yok (jitsi 0) | P0 |
+| 263 | Gearman izleyici türü (yönetim protokolü status: işlev başına bekleyen iş ve işçi sayısı) | Zabbix, Nagios | yok (gearman 0) | P0 |
+| 264 | Sidekiq izleyici türü (Redis anahtarları queue:*, retry/dead boyutu) (karar: Redis kuyruk anahtarları mı web uç mu) | Datadog Sidekiq | yok (sidekiq 0) | P1 |
+| 265 | Matrix Synapse izleyici türü (/health, federation sürüm) (karar: http yeterli mi) | - | yok (synapse 0) | P1 |
+| 266 | Dovecot doveadm HTTP API izleyici türü (karar: talep) | Zabbix | yok (dovecot 0) | P1 |
+| 267 | DRBD / Pacemaker küme sağlığı ajan kuralı (karar: ajan kapsamı) | Zabbix, Netdata | yok (drbd 0, pacemaker 0) | P1 |
+| 268 | chrony kaynak/senkron ajan kuralı (karar: ntp izleyicisi yeterli mi) | Netdata chrony | yok (chrony 0) | P1 |
+| 269 | strongSwan IPsec tünel durumu (vici) (karar: ajan kuralı) | Zabbix | yok (strongswan 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
