@@ -2723,6 +2723,70 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "harbor",
+    label: "Harbor",
+    badge: "HBR",
+    get desc() {
+      return t("monitorTypes.types.harbor.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.harbor.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "harbor registry kayıt deposu container image imaj docker oci trivy jobservice core",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.harbor.url");
+        },
+        kind: "text",
+        placeholder: "https://harbor.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.harbor.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.harbor.urlHelp");
+        },
+      },
+      {
+        key: "components",
+        get label() {
+          return t("monitorTypes.f.harbor.components");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "core,database,registry",
+        get help() {
+          return t("monitorTypes.f.harbor.componentsHelp");
+        },
+      },
+      {
+        key: "exclude",
+        get label() {
+          return t("monitorTypes.f.harbor.exclude");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "trivy",
+        get help() {
+          return t("monitorTypes.f.harbor.excludeHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "airflow",
     label: "Apache Airflow",
     badge: "AFL",

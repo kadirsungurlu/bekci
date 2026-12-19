@@ -815,6 +815,15 @@ var checkEN = map[string]string{
 	"BIND %s: açılıştan beri SERVFAIL %%%.2f (sınır %%%.2f, %.0f/%.0f sorgu)":                                          "BIND %s: SERVFAIL %.2f%% since start (limit %.2f%%, %.0f/%.0f queries)",
 	"BIND %s: %.0f sorgu":                     "BIND %s: %.0f queries",
 	"BIND %s: son denetimden beri %.0f sorgu": "BIND %s: %.0f queries since last check",
+	// Harbor
+	"Harbor adresi gerekli":                              "Harbor address is required",
+	"Harbor adresi http:// ya da https:// ile başlamalı": "Harbor address must start with http:// or https://",
+	"Harbor adresinde sorgu ya da kimlik olmamalı":       "Harbor address must not contain a query or credentials",
+	"Geçersiz Harbor bileşen adı: %s":                    "Invalid Harbor component name: %s",
+	"Yanıt Harbor sağlık ucu gibi görünmüyor (HTTP %d)":  "Response does not look like the Harbor health endpoint (HTTP %d)",
+	"%s (bulunamadı)":                                    "%s (not found)",
+	"Harbor sağlıksız: ":                                 "Harbor unhealthy: ",
+	"Harbor sağlıklı: %d bileşen":                        "Harbor healthy: %d components",
 	// Airflow (yol dizesi tarayıcıda "monitor" kelimesi yüzünden Türkçe sayılır)
 	"/api/v2/monitor/health":                              "/api/v2/monitor/health",
 	"Airflow adresi gerekli":                              "Airflow address is required",

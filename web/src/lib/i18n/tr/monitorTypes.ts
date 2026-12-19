@@ -151,6 +151,10 @@ export default {
       desc: 'Apache Solr çekirdeklerinin açılıp açılmadığına bakar',
       about: 'Solr yönetim ucundan /solr/admin/cores?action=STATUS okunur. initFailures içinde çekirdek varsa ya da süzgeçteki çekirdek yüklü değilse çalışmıyor sayılır. İsteğe bağlı olarak her çekirdeğe /admin/ping gönderilir.',
     },
+    harbor: {
+      desc: 'Harbor kayıt deposunun bileşen sağlığına bakar',
+      about: 'Kimliksiz /api/v2.0/health ucu okunur; core, database, redis, registry, jobservice, trivy gibi bileşenlerden durumu healthy olmayan varsa çalışmıyor sayılır, hata metni iletide gösterilir.',
+    },
     airflow: {
       desc: 'Airflow zamanlayıcısının ve bileşenlerinin sağlığına bakar',
       about: 'Kimliksiz sağlık ucu okunur (Airflow 3 /api/v2/monitor/health, Airflow 2 /health); metadatabase, scheduler, triggerer ve dag_processor bileşenlerinden sağlıksız olan varsa çalışmıyor sayılır. İsteğe bağlı olarak son kalp atışının yaşı da sınırlanır.',
@@ -591,6 +595,15 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Kimlik doğrulama eklentisi (Basic) açıksa gerekir; core admin okuma yetkisi yeter.',
       password: 'Parola',
+    },
+    harbor: {
+      url: 'Harbor adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Harbor portalının kök adresi; alt yolda çalışıyorsa yolu da yazın.',
+      components: 'Bileşenler',
+      componentsHelp: 'Virgülle ayrılmış (ör. core,database,registry). Boş: yanıttaki tüm bileşenler. Adı geçen ama yanıtta olmayan bileşen çalışmıyor sayılır.',
+      exclude: 'Yok sayılan bileşenler',
+      excludeHelp: 'Virgülle ayrılmış; bu bileşenlerin durumu dikkate alınmaz (ör. trivy).',
     },
     airflow: {
       url: 'Airflow adresi',

@@ -152,6 +152,10 @@ export default {
       desc: 'Checks that Apache Solr cores are loaded',
       about: 'Reads /solr/admin/cores?action=STATUS from the Solr admin endpoint. If initFailures lists a core or a filtered core is not loaded the monitor is down. Optionally /admin/ping is sent to every core.',
     },
+    harbor: {
+      desc: 'Checks the component health of a Harbor registry',
+      about: 'Reads the unauthenticated /api/v2.0/health endpoint; the monitor is down when any component such as core, database, redis, registry, jobservice or trivy is not healthy, and the error text is shown in the message.',
+    },
     airflow: {
       desc: 'Checks the health of the Airflow scheduler and components',
       about: 'Reads the unauthenticated health endpoint (Airflow 3 /api/v2/monitor/health, Airflow 2 /health); the monitor is down when any of metadatabase, scheduler, triggerer or dag_processor is unhealthy. Optionally limits the age of the last heartbeat too.',
@@ -588,6 +592,15 @@ export default {
       username: 'Username',
       usernameHelp: 'Required when the (Basic) authentication plugin is enabled; core admin read permission is enough.',
       password: 'Password',
+    },
+    harbor: {
+      url: 'Harbor address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Root address of the Harbor portal; include the path when it runs under a sub path.',
+      components: 'Components',
+      componentsHelp: 'Comma separated (e.g. core,database,registry). Empty: every component in the response. A component named here but missing from the response is down.',
+      exclude: 'Ignored components',
+      excludeHelp: 'Comma separated; the status of these components is ignored (e.g. trivy).',
     },
     airflow: {
       url: 'Airflow address',
