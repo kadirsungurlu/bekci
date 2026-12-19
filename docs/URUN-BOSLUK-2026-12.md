@@ -409,6 +409,23 @@ Kanıt (internal altında grep -rli, test hariç dosya sayısı): nomad 0, beans
 | 198 | CoreDNS izleyici türü (/health + /ready, isteğe bağlı metrik) (karar: http izleyici yeterli mi) | Netdata coredns | yok (http ile kısmen) | P1 |
 | 199 | Kong Gateway izleyici türü (/status database.reachable, bağlantı sayıları) | Zabbix Kong şablonu | yok (kong 0) | P1 |
 
+## 20. tur (2026-12-19, ÜRÜN-1)
+19. turun yapılabilir maddeleri bitti (190-195, 197, 199); 196/198 P1 (karar). Envanter yeniden tarandı (gelistirme 0e84729): izleyici dosyaları internal/check altında 83 (test hariç).
+Kanıt (internal altında grep -rli, test hariç dosya sayısı): connectors 0, jenkins 0, airflow 0, harbor 0, logstash 0, flink 0, pulsar 0, jolokia 0, typesense 0, meilisearch 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 200 | Kafka Connect izleyici türü (/connectors?expand=status: FAILED bağlayıcı ve görev sayısı sınırı, bağlayıcı süzgeci, Basic kimlik) | Zabbix Kafka Connect, Datadog, Netdata | yok (connectors 0) | P0 |
+| 201 | Jenkins izleyici türü (/computer/api/json çevrimdışı ajan sayısı, kuyrukta bekleyen iş sınırı, API belirteci sır) | Zabbix Jenkins şablonu, Datadog | yok (jenkins 0) | P0 |
+| 202 | Apache Airflow izleyici türü (/health metadatabase + scheduler/triggerer durumu, son kalp atışı yaşı) | Datadog Airflow, Zabbix | yok (airflow 0) | P0 |
+| 203 | Harbor kayıt izleyici türü (/api/v2.0/health bileşen başına healthy dışı) | Zabbix Harbor şablonu | yok (harbor 0) | P0 |
+| 204 | Logstash izleyici türü (/_node/stats ya da _health_report: pipeline durumu, olay kuyruğu doluluğu) | Zabbix, Datadog, Netdata logstash | yok (logstash 0) | P1 |
+| 205 | Apache Flink izleyici türü (/jobs/overview FAILED/RESTARTING iş sayısı, görev yöneticisi sayısı) | Datadog Flink, Netdata | yok (flink 0) | P1 |
+| 206 | Apache Pulsar izleyici türü (/admin/v2/brokers/health, isteğe bağlı konu backlog sınırı) (karar: talep) | Datadog Pulsar, Netdata pulsar | yok (pulsar 0) | P1 |
+| 207 | ActiveMQ Artemis/Classic izleyici türü (Jolokia: kuyruk derinliği, tüketici sayısı) (karar: Jolokia bağımlılığı) | Zabbix ActiveMQ, Netdata activemq | yok (jolokia 0) | P1 |
+| 208 | Typesense izleyici türü (/health ok, /stats.json gecikme) (karar: http yeterli mi) | Netdata | yok (typesense 0) | P1 |
+| 209 | Meilisearch izleyici türü (/health available, görev kuyruğu başarısız sayısı) (karar: http yeterli mi) | Netdata | yok (meilisearch 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
