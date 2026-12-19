@@ -477,6 +477,23 @@ Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): clamav 0,
 | 238 | Asterisk AMI/ARI izleyici türü (kayıtlı olmayan trunk, kanal sayısı) (karar: sip izleyici yeterli mi) | Zabbix Asterisk | yok (asterisk 0) | P1 |
 | 239 | coturn TURN sunucusu izleyici türü (STUN binding + kimlikli TURN allocate) (karar: kimlik saklama) | Uptime Kuma topluluk isteği | yok (coturn 0) | P1 |
 
+## 24. tur (2026-12-19, ÜRÜN-1)
+23. turun yapılabilir maddeleri bitti (230-233); 234-239 P1 (karar). Envanter yeniden tarandı (gelistirme 2e75666): izleyici dosyaları internal/check altında 101 (test hariç).
+Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): openvpn 1 (yalnız metrics/winfilters.go yorumu), unbound 1 (yalnız api/domains.go hata adı), couchbase 0, alertmanager 7 (yalnız gelen uyarı ve bildirim kanalı; Alertmanager sunucusunun kendi sağlığı yok), nsq 0 (izleyici yok; eşleşmeler başka sözcük), kibana 1 (yalnız elasticsearch.go yorumu), icecast 0, home assistant 0, unifi 0. Galera (mysql.go) ve Redis Sentinel (redis.go) zaten var.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 240 | OpenVPN yönetim arayüzü izleyici türü (TCP management, isteğe bağlı parola, `status 3` bağlı istemci sayısı alt/üst sınırı, istemci adı süzgeci) | Zabbix OpenVPN, Netdata openvpn | yok (openvpn yalnız yorum) | P0 |
+| 241 | Unbound çözümleyici izleyici türü (remote-control control-use-cert no, `UBCT1 stats_noreset`, SERVFAIL oranı, istek listesi taşması) | Netdata unbound, Zabbix | yok (unbound yalnız hata adı) | P0 |
+| 242 | Couchbase izleyici türü (/pools/default düğüm status healthy dışı, clusterMembership active dışı, yeniden dengeleme, Basic kimlik) | Datadog Couchbase, Zabbix | yok (couchbase 0) | P0 |
+| 243 | Prometheus Alertmanager izleyici türü (/-/ready, /api/v2/status cluster.status ready, eş sayısı alt sınırı) | Datadog, Grafana | yok (yalnız gelen uyarı/kanal) | P0 |
+| 244 | NSQ nsqd izleyici türü (/stats?format=json konu/kanal derinliği sınırı) (karar: talep) | Netdata nsqd, Datadog | yok (nsq 0) | P1 |
+| 245 | Kibana izleyici türü (/api/status overall level available dışı) (karar: http + JSON beklentisi yeterli mi) | Datadog Kibana | yok (kibana yalnız yorum) | P1 |
+| 246 | Icecast izleyici türü (/status-json.xsl yayın noktası yok down, dinleyici sınırı) (karar: talep) | Zabbix Icecast | yok (icecast 0) | P1 |
+| 247 | Home Assistant izleyici türü (/api/ Bearer, kullanılamaz varlık sayısı) (karar: kapsam) | Uptime Kuma topluluk isteği | yok (0) | P1 |
+| 248 | UniFi denetleyici izleyici türü (çevrimdışı cihaz sayısı) (karar: resmi olmayan API) | Zabbix UniFi | yok (unifi 0) | P1 |
+| 249 | Docker Registry v2 izleyici türü (/v2/ 200/401, katalog) (karar: http yeterli mi) | Zabbix | yok | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
