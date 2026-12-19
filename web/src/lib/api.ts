@@ -76,6 +76,7 @@ export type MonitorType =
   | "logstash"
   | "flink"
   | "spark"
+  | "hdfs"
   | "airflow"
   | "minio"
   | "keycloak"

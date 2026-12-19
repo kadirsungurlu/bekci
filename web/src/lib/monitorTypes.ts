@@ -3147,6 +3147,125 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "hdfs",
+    label: "Hadoop HDFS",
+    badge: "HDF",
+    get desc() {
+      return t("monitorTypes.types.hdfs.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.hdfs.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "hdfs hadoop namenode datanode jmx safemode güvenli kip blok missing block kapasite",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.hdfs.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:9870",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.hdfs.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.hdfs.urlHelp");
+        },
+      },
+      {
+        key: "max_dead",
+        get label() {
+          return t("monitorTypes.f.hdfs.maxDead");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.hdfs.maxDeadHelp");
+        },
+      },
+      {
+        key: "max_missing",
+        get label() {
+          return t("monitorTypes.f.hdfs.maxMissing");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000000,
+        get help() {
+          return t("monitorTypes.f.hdfs.maxMissingHelp");
+        },
+      },
+      {
+        key: "min_live",
+        get label() {
+          return t("monitorTypes.f.hdfs.minLive");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.hdfs.minLiveHelp");
+        },
+      },
+      {
+        key: "max_used_pct",
+        get label() {
+          return t("monitorTypes.f.hdfs.maxUsedPct");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.hdfs.maxUsedPctHelp");
+        },
+      },
+      {
+        key: "allow_standby",
+        get label() {
+          return t("monitorTypes.f.hdfs.allowStandby");
+        },
+        kind: "bool",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.hdfs.allowStandbyHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.hdfs.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.hdfs.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.hdfs.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "flink",
     label: "Apache Flink",
     badge: "FLK",
