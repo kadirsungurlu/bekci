@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Traefik, Caddy, PowerDNS, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Traefik, Caddy, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -442,6 +442,16 @@ Reads `/api/v1/servers/<server>/statistics` from the PowerDNS API (`X-API-Key` h
 - **SERVFAIL rate limit (%)**: if the SERVFAIL share of queries between two checks exceeds this the monitor is down; on the first check and after a server restart totals since start are used (0: off).
 - **Average answer limit (ms)**: if PowerDNS's own average answer time exceeds this the monitor is down (0: off).
 - **Server ID**: `localhost` when empty; the API key is stored as a secret.
+
+#### BIND {#bind}
+
+Reads `/json/v1/server` from the BIND statistics channel. The query count is `Requestv4` + `Requestv6`, SERVFAIL is the `QryServFail` counter. **SERVFAIL rate limit** (5% in the form, 0 off): if the SERVFAIL share of queries between two checks exceeds it the monitor is down; the first check and a restarted server use totals since start. Open the statistics channel in `named.conf` and allow the panel address:
+
+```
+statistics-channels { inet 0.0.0.0 port 8053 allow { 10.0.0.5; }; };
+```
+
+JSON output needs BIND built with json-c (distribution packages usually are); otherwise the endpoint returns HTTP 404. The channel has no authentication, only the `allow` list: do not expose it to the internet.
 
 #### Caddy {#caddy}
 

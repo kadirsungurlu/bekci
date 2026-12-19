@@ -143,6 +143,10 @@ export default {
       desc: 'PowerDNS sunucusunun SERVFAIL oranına ve yanıt süresine bakar',
       about: 'PowerDNS API ucundan /api/v1/servers/localhost/statistics okunur (X-API-Key). Authoritative ve Recursor kendiliğinden ayırt edilir. İki denetim arasındaki SERVFAIL oranı ya da ortalama yanıt süresi sınırı aşarsa çalışmıyor sayılır.',
     },
+    bind: {
+      desc: 'BIND sunucusunun SERVFAIL oranına bakar',
+      about: 'BIND istatistik kanalından (statistics-channels, genelde 8053) /json/v1/server okunur. İki denetim arasındaki sorguların SERVFAIL yüzdesi sınırı aşarsa çalışmıyor sayılır; ilk denetimde ve sunucu yeniden başlayınca açılıştan beri toplam kullanılır. JSON çıktısı json-c desteğiyle derlenmiş BIND ister.',
+    },
     caddy: {
       desc: 'Caddy reverse_proxy upstream\'larındaki hatalara bakar',
       about: 'Caddy yönetim API\'sinden (varsayılan 2019) /reverse_proxy/upstreams okunur. Hata sayısı (fails) sıfırdan büyük upstream hatalı sayılır; hatalı upstream sayısı sınırı aşarsa çalışmıyor sayılır. fails pasif sağlık denetimiyle (fail_duration) dolar. Adres süzgeci verilirse yalnız o upstream\'ler sayılır, listede olmayan süzgeç adresi de çalışmıyor sayılır.',
@@ -544,6 +548,13 @@ export default {
       maxServfailHelp: '0 = kapalı. İki denetim arasındaki sorguların SERVFAIL yüzdesi bunu aşarsa çalışmıyor sayılır (ilk denetimde açılıştan beri toplam).',
       maxLatency: 'Ortalama yanıt sınırı (ms)',
       maxLatencyHelp: '0 = kapalı. PowerDNS latency (Recursor: qa-latency) ortalaması bunu aşarsa çalışmıyor sayılır.',
+    },
+    bind: {
+      url: 'BIND istatistik adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı ve yol içermemeli.',
+      urlHelp: 'named.conf statistics-channels { inet ... port 8053 allow { ... }; }; ile açılan adres, ör. http://ns1.example.com:8053. allow listesi panelin adresine izin vermeli.',
+      maxServfail: 'SERVFAIL oranı sınırı (%)',
+      maxServfailHelp: '0 = kapalı. İki denetim arasındaki sorguların SERVFAIL yüzdesi bunu aşarsa çalışmıyor sayılır (ilk denetimde açılıştan beri toplam).',
     },
     caddy: {
       url: 'Caddy yönetim adresi',

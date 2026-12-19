@@ -2531,6 +2531,55 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "bind",
+    label: "BIND",
+    badge: "BND",
+    get desc() {
+      return t("monitorTypes.types.bind.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.bind.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "bind named bind9 isc dns statistics-channels istatistik servfail",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.bind.url");
+        },
+        kind: "text",
+        placeholder: "http://ns1.example.com:8053",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.bind.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.bind.urlHelp");
+        },
+      },
+      {
+        key: "max_servfail_pct",
+        get label() {
+          return t("monitorTypes.f.bind.maxServfail");
+        },
+        kind: "number",
+        def: 5,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.bind.maxServfailHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "caddy",
     label: "Caddy",
     badge: "CDY",

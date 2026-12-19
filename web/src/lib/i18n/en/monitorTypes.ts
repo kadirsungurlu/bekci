@@ -144,6 +144,10 @@ export default {
       desc: 'Watches the SERVFAIL rate and answer time of a PowerDNS server',
       about: 'Reads /api/v1/servers/localhost/statistics from the PowerDNS API (X-API-Key). Authoritative and Recursor are detected automatically. If the SERVFAIL rate between two checks or the average answer time exceeds the limit the monitor is down.',
     },
+    bind: {
+      desc: 'Watches the SERVFAIL rate of a BIND server',
+      about: 'Reads /json/v1/server from the BIND statistics channel (statistics-channels, usually 8053). If the SERVFAIL share of queries between two checks exceeds the limit the monitor is down; the first check and a restarted server use totals since start. JSON output needs BIND built with json-c.',
+    },
     caddy: {
       desc: 'Checks Caddy reverse_proxy upstreams for failures',
       about: 'Reads /reverse_proxy/upstreams from the Caddy admin API (default 2019). An upstream with a failure count (fails) above zero is failing; when more upstreams than the limit are failing the monitor is down. fails is filled by passive health checks (fail_duration). With an address filter only those upstreams are counted, and a filter address missing from the list is down too.',
@@ -541,6 +545,13 @@ export default {
       maxServfailHelp: '0 = off. If the SERVFAIL share of queries between two checks exceeds this the monitor is down (first check uses totals since start).',
       maxLatency: 'Average answer limit (ms)',
       maxLatencyHelp: '0 = off. If the PowerDNS latency (Recursor: qa-latency) average exceeds this the monitor is down.',
+    },
+    bind: {
+      url: 'BIND statistics address',
+      urlMsg: 'The address must start with http:// or https:// and contain no path.',
+      urlHelp: 'Address opened by named.conf statistics-channels { inet ... port 8053 allow { ... }; };, e.g. http://ns1.example.com:8053. The allow list must permit the panel address.',
+      maxServfail: 'SERVFAIL rate limit (%)',
+      maxServfailHelp: '0 = off. If the SERVFAIL share of queries between two checks exceeds this the monitor is down (first check uses totals since start).',
     },
     caddy: {
       url: 'Caddy admin address',

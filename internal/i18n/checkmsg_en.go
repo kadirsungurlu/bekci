@@ -805,6 +805,16 @@ var checkEN = map[string]string{
 	"CouchDB çalışıyor; %d/%d küme düğümü bağlı":                               "CouchDB is up; %d/%d cluster nodes connected",
 	"CouchDB: %d/%d küme düğümü bağlı değil (sınır %d): %s":                    "CouchDB: %d/%d cluster nodes not connected (limit %d): %s",
 	"CouchDB çalışıyor; %d/%d küme düğümü bağlı değil, sınır içinde: %s":       "CouchDB is up; %d/%d cluster nodes not connected, within limit: %s",
+	// BIND
+	"BIND istatistik adresi gerekli":                                                                                   "BIND statistics address is required",
+	"BIND istatistik adresi http:// ya da https:// ile başlamalı":                                                      "BIND statistics address must start with http:// or https://",
+	"BIND istatistik adresi yalnız şema, ad ve bağlantı noktası olmalı":                                                "BIND statistics address must be only scheme, host and port",
+	"BIND JSON istatistiği bulunamadı (HTTP 404): BIND json-c desteğiyle derlenmiş ve statistics-channels açık olmalı": "BIND JSON statistics not found (HTTP 404): BIND must be built with json-c and statistics-channels must be enabled",
+	"Yanıt BIND /json/v1/server ucu gibi görünmüyor (HTTP %d)":                                                         "Response does not look like the BIND /json/v1/server endpoint (HTTP %d)",
+	"BIND %s: son denetimden beri SERVFAIL %%%.2f (sınır %%%.2f, %.0f/%.0f sorgu)":                                     "BIND %s: SERVFAIL %.2f%% since last check (limit %.2f%%, %.0f/%.0f queries)",
+	"BIND %s: açılıştan beri SERVFAIL %%%.2f (sınır %%%.2f, %.0f/%.0f sorgu)":                                          "BIND %s: SERVFAIL %.2f%% since start (limit %.2f%%, %.0f/%.0f queries)",
+	"BIND %s: %.0f sorgu":                     "BIND %s: %.0f queries",
+	"BIND %s: son denetimden beri %.0f sorgu": "BIND %s: %.0f queries since last check",
 	// Caddy
 	"Caddy yönetim adresi gerekli":                                    "Caddy admin address is required",
 	"Caddy yönetim adresi http:// ya da https:// ile başlamalı":       "Caddy admin address must start with http:// or https://",
