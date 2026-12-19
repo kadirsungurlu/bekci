@@ -302,6 +302,10 @@ export default {
       desc: 'ClamAV (clamd) tarama hizmetinin yanıtını ve imza tazeliğini denetler',
       about: 'clamd TCP soketine bağlanıp VERSION komutunu gönderir; yanıt gelmezse çalışmıyor sayılır. İmza veritabanı tarihi sınırdan eskiyse (freshclam güncellemiyor) çalışmıyor sayılır. İsteğe bağlı olarak zararsız EICAR deneme dizisi INSTREAM ile taranır; algılanmazsa çalışmıyor sayılır. clamd kimlik doğrulaması desteklemez; TCPSocket yalnız iç ağa açılmalı.',
     },
+    rspamd: {
+      desc: 'Rspamd denetleyicisinin yanıtını ve reddedilen ileti oranını denetler',
+      about: 'Rspamd denetleyicisinden (controller, genelde 11334) /stat okunur; parola verilirse Password başlığıyla gönderilir. Yanıt alınamazsa çalışmıyor sayılır. İki denetim arasında taranan iletilerin reject yüzdesi sınırı aşarsa (yanlış pozitif dalgası, bozuk kural) çalışmıyor sayılır; ilk denetimde ve Rspamd yeniden başlayınca açılıştan beri toplam kullanılır.',
+    },
     beanstalkd: {
       desc: 'Beanstalkd iş kuyruğunda bekleyen ve gömülü işleri sayar',
       about: 'Sunucuya bağlanıp stats komutunu gönderir; yanıt gelmezse çalışmıyor sayılır. Tüp adları verilirse her tüp için stats-tube okunur ve bulunamayan tüp çalışmıyor sayılır. Hazır bekleyen iş (current-jobs-ready) ya da gömülü iş (current-jobs-buried) sayısı sınıra ulaşırsa çalışmıyor sayılır. Beanstalkd kimlik doğrulaması desteklemez; portu yalnız iç ağa açın.',
@@ -1126,6 +1130,16 @@ export default {
       maxAgeHelp: 'İmza veritabanı bundan eskiyse çalışmıyor sayılır; freshclam güncellemiyor demektir. Tarih clamd sunucusunun yerel saatidir, birkaç saat sapabilir. 0: denetlenmez.',
       scanTest: 'EICAR deneme taraması',
       scanTestHelp: 'Her denetimde zararsız EICAR deneme dizisi taranır; algılanmazsa çalışmıyor sayılır. Sunucuda INSTREAM komutuna izin verilmeli.',
+    },
+    rspamd: {
+      url: 'Denetleyici adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Rspamd denetleyici (worker-controller) adresi, ör. http://mail.example.com:11334; ters vekil arkasında alt yolda çalışıyorsa yolu da yazın.',
+      passwordHelp: 'worker-controller.inc içindeki password (salt okunur parola yeterli). Panelin adresi secure_ip listesindeyse boş bırakılabilir.',
+      maxReject: 'Reddedilen oranı sınırı (%)',
+      maxRejectHelp: '0 = kapalı. İki denetim arasında taranan iletilerin reject yüzdesi bunu aşarsa çalışmıyor sayılır.',
+      minScanned: 'En az taranan ileti',
+      minScannedHelp: 'Bu sayıdan az ileti taranmışsa oran değerlendirilmez; az trafikte tek reddedilen iletinin olay açmasını önler.',
     },
     beanstalkd: {
       tubes: 'Tüpler',

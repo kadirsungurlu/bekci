@@ -302,6 +302,10 @@ export default {
       desc: 'Checks that the ClamAV (clamd) scanner answers and its signatures are fresh',
       about: 'Connects to the clamd TCP socket and sends the VERSION command; no answer marks the monitor down. Down when the signature database date is older than the limit (freshclam is not updating). Optionally the harmless EICAR test string is scanned with INSTREAM; down when it is not detected. clamd has no authentication; expose TCPSocket only on an internal network.',
     },
+    rspamd: {
+      desc: 'Checks the Rspamd controller and the rejected message rate',
+      about: 'Reads /stat from the Rspamd controller (usually 11334); when a password is set it is sent in the Password header. Down when there is no response. Down when the reject percentage of messages scanned between two checks exceeds the limit (false positive wave, broken rule); on the first check and after an Rspamd restart the totals since start are used.',
+    },
     beanstalkd: {
       desc: 'Counts ready and buried jobs in a Beanstalkd work queue',
       about: 'Connects to the server and sends the stats command; no answer marks the monitor down. When tube names are given, stats-tube is read for each tube and a missing tube marks the monitor down. Down when ready jobs (current-jobs-ready) or buried jobs (current-jobs-buried) reach the limit. Beanstalkd has no authentication; expose the port only on an internal network.',
@@ -1123,6 +1127,16 @@ export default {
       maxAgeHelp: 'Down when the signature database is older than this, meaning freshclam is not updating. The date is the local time of the clamd server and may be off by a few hours. 0: not checked.',
       scanTest: 'EICAR test scan',
       scanTestHelp: 'The harmless EICAR test string is scanned on every check; down when it is not detected. INSTREAM must be allowed on the server.',
+    },
+    rspamd: {
+      url: 'Controller address',
+      urlMsg: 'Address must start with http:// or https:// and must not contain a query.',
+      urlHelp: 'Rspamd controller (worker-controller) address, e.g. http://mail.example.com:11334; include the path when it runs under a sub path behind a reverse proxy.',
+      passwordHelp: 'The password from worker-controller.inc (the read-only password is enough). Can be left empty when the panel address is in secure_ip.',
+      maxReject: 'Reject rate limit (%)',
+      maxRejectHelp: '0 = off. Down when the reject percentage of messages scanned between two checks exceeds this.',
+      minScanned: 'Minimum scanned messages',
+      minScannedHelp: 'The rate is not evaluated when fewer messages were scanned; keeps a single rejected message on low traffic from opening an incident.',
     },
     beanstalkd: {
       tubes: 'Tubes',

@@ -53,6 +53,7 @@ export type MonitorType =
   | "zookeeper"
   | "beanstalkd"
   | "clamav"
+  | "rspamd"
   | "vault"
   | "consul"
   | "nomad"

@@ -64,7 +64,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -399,6 +399,13 @@ clamd hizmetinin TCP soketine bağlanır (varsayılan port 3310, `clamd.conf` i�
 
 - **İmza yaşı sınırı (saat)**: imza veritabanının tarihi bu kadar saatten eskiyse çalışmıyor sayılır; freshclam güncellemiyor demektir (varsayılan 48). Tarih clamd sunucusunun yerel saatiyle yazılır ve saat dilimi bilinmez; birkaç saatlik sapma olabilir. 0 denetlemez.
 - **EICAR deneme taraması**: her denetimde zararsız EICAR deneme dizisi `INSTREAM` ile taranır; `FOUND` dönmezse çalışmıyor sayılır. Hizmetin yanıt vermesinin yanında imzaların gerçekten yüklendiğini ve taramanın çalıştığını doğrular. Diske dosya yazılmaz.
+
+#### Rspamd {#rspamd}
+
+Rspamd denetleyicisinden (`worker-controller`, varsayılan port 11334) `/stat` okunur; yanıt alınamazsa ya da Rspamd gibi görünmezse monitör çalışmıyor olur. İletide sürüm, taranan ileti sayısı ve reddedilen yüzdesi görünür. **Parola** `local.d/worker-controller.inc` içindeki `password` değeridir (salt okunur parola yeterli, `enable_password` gerekmez) ve `Password` başlığıyla gönderilir; panelin adresi `secure_ip` listesindeyse boş bırakılabilir. Parolasız erişim reddedilirse (HTTP 401/403) ileti bunu söyler.
+
+- **Reddedilen oranı sınırı** (formda %50, 0 kapalı): iki denetim arasında taranan iletilerin `reject` eylemi yüzdesi bunu aşarsa çalışmıyor sayılır; yanlış pozitif dalgasını ya da bozuk bir kuralı yakalar. İlk denetimde ve Rspamd yeniden başladığında açılıştan beri toplam kullanılır.
+- **En az taranan ileti** (formda 20): bundan az ileti taranmışsa oran değerlendirilmez; az trafikli sunucuda tek reddedilen ileti olay açmaz.
 
 #### Beanstalkd {#beanstalkd}
 

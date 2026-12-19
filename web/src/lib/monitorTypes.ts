@@ -5655,6 +5655,79 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "rspamd",
+    label: "Rspamd",
+    badge: "RSPD",
+    get desc() {
+      return t("monitorTypes.types.rspamd.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.rspamd.about");
+    },
+    icon: "shield",
+    category: "network",
+    keywords: "rspamd spam antispam istenmeyen posta mail controller denetleyici reject reddedilen",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.rspamd.url");
+        },
+        kind: "text",
+        placeholder: "http://mail.example.com:11334",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s?#@]+$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.rspamd.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.rspamd.urlHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("common.password");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.rspamd.passwordHelp");
+        },
+      },
+      {
+        key: "max_reject_pct",
+        get label() {
+          return t("monitorTypes.f.rspamd.maxReject");
+        },
+        kind: "number",
+        def: 50,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.rspamd.maxRejectHelp");
+        },
+      },
+      {
+        key: "min_scanned",
+        get label() {
+          return t("monitorTypes.f.rspamd.minScanned");
+        },
+        kind: "number",
+        def: 20,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.rspamd.minScannedHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "beanstalkd",
     label: "Beanstalkd",
     badge: "BSTK",
