@@ -82,6 +82,7 @@ export type MonitorType =
   | "celery"
   | "airflow"
   | "minio"
+  | "seaweedfs"
   | "keycloak"
   | "gitlab"
   | "tomcat"

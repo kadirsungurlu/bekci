@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -544,6 +544,13 @@ Reads the health endpoints that need no authentication. The **MinIO address** is
 
 - **Check**: *Write quorum* asks `/minio/health/cluster` and the monitor is down when there is no write quorum (HTTP 503); *Read quorum* asks `/minio/health/cluster/read`; *Process is alive only* asks `/minio/health/live`. The `X-Minio-Write-Quorum` value of the response is shown in the message.
 - **Maintenance check**: when on, `?maintenance=true` is asked; the monitor is down when taking this node down would lose write quorum (HTTP 412). The address must point to a single node.
+
+#### SeaweedFS {#seaweedfs}
+
+Reads the `/cluster/status` and `/dir/status` endpoints of the master. The **SeaweedFS master address** is the master HTTP address (`-port`, default 9333); it is not a volume server (8080) or filer (8888). In an HA cluster any master can be used: a follower reports the leader. Down when no leader is elected or no volume server is connected to the master. The read endpoints have no authentication; enter a username and password when a proxy in front of it asks for Basic authentication.
+
+- **Minimum free volume slots**: down when the free volume slots in the cluster (`Free`, the sum of the volume servers' `-max` minus the used ones) drop below this (1 in the form). Once slots run out no new volumes can be created and writes to a new collection stop with `No writable volumes and no free volumes left`. 0: off.
+- **Minimum volume servers**: down when the connected volume server count drops below this. 0: only checks that there is at least one.
 
 #### Harbor {#harbor}
 

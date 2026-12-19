@@ -207,6 +207,10 @@ export default {
       desc: 'Keycloak sağlık uçlarına (veritabanı bağlantısı vb.) bakar',
       about: 'Yönetim portundaki /health/ready ucu okunur; durum DOWN ise ya da HTTP 503 dönerse çalışmıyor sayılır ve DOWN olan alt denetimlerin adları iletide gösterilir. Keycloakta KC_HEALTH_ENABLED=true olmalı.',
     },
+    seaweedfs: {
+      desc: "SeaweedFS master'ının liderine, birim sunucularına ve boş birim yuvalarına bakar",
+      about: "Master'ın /cluster/status ve /dir/status uçları (port 9333) okunur; lider seçilmemişse, bağlı birim sunucusu yoksa ya da sayısı düşerse, boş birim yuvası sınırın altına inerse (yeni birim açılamaz, yazmalar durur) çalışmıyor sayılır.",
+    },
     minio: {
       desc: 'MinIO kümesinin yazma ve okuma çoğunluğuna bakar',
       about: 'Kimliksiz /minio/health/cluster ucu okunur; yazma çoğunluğu yoksa (HTTP 503) çalışmıyor sayılır. Bakım denetimi açıkken bu düğüm bakıma alınırsa çoğunluk kaybolacaksa da çalışmıyor sayılır.',
@@ -875,6 +879,18 @@ export default {
       modeLive: 'Ayakta (live)',
       modeStarted: 'Başladı (started)',
       modeHelp: 'Hazır: /health/ready (veritabanı bağlantı havuzu dahil). Ayakta: /health/live. Başladı: /health/started.',
+    },
+    seaweedfs: {
+      url: 'SeaweedFS master adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Master HTTP adresi (-port, varsayılan 9333). Birim sunucusu (8080) ya da filer (8888) adresi değil; HA kümede herhangi bir master.',
+      minFree: 'En az boş birim yuvası',
+      minFreeHelp: 'Kümedeki boş birim yuvası (Free) bunun altına inerse çalışmıyor sayılır; yuva bitince yeni birim açılamaz. 0: kapalı.',
+      minNodes: 'En az birim sunucusu',
+      minNodesHelp: "Master'a bağlı birim sunucusu sayısı bunun altına düşerse çalışmıyor sayılır. Hiç yoksa her zaman çalışmıyor. 0: yalnız bu.",
+      username: 'Kullanıcı adı',
+      usernameHelp: 'Master önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
+      password: 'Parola',
     },
     minio: {
       url: 'MinIO adresi',

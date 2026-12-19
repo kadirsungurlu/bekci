@@ -208,6 +208,10 @@ export default {
       desc: 'Checks the Keycloak health endpoints (database connection and more)',
       about: 'Reads /health/ready on the management port; the monitor is down when the status is DOWN or HTTP 503 is returned, and the names of the DOWN checks are shown in the message. Keycloak needs KC_HEALTH_ENABLED=true.',
     },
+    seaweedfs: {
+      desc: 'Checks the SeaweedFS master leader, volume servers and free volume slots',
+      about: 'Reads the /cluster/status and /dir/status endpoints of the master (port 9333); the monitor is down when no leader is elected, no volume server is connected or their count drops, or free volume slots fall below the limit (no new volumes can be created and writes stop).',
+    },
     minio: {
       desc: 'Checks the write and read quorum of a MinIO cluster',
       about: 'Reads the unauthenticated /minio/health/cluster endpoint; the monitor is down when there is no write quorum (HTTP 503). With the maintenance check on, it is also down when taking this node down would lose quorum.',
@@ -872,6 +876,18 @@ export default {
       modeLive: 'Live',
       modeStarted: 'Started',
       modeHelp: 'Ready: /health/ready (includes the database connection pool). Live: /health/live. Started: /health/started.',
+    },
+    seaweedfs: {
+      url: 'SeaweedFS master address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Master HTTP address (-port, default 9333). Not a volume server (8080) or filer (8888) address; any master in an HA cluster.',
+      minFree: 'Minimum free volume slots',
+      minFreeHelp: 'Down when free volume slots (Free) in the cluster drop below this; once slots run out no new volumes can be created. 0: off.',
+      minNodes: 'Minimum volume servers',
+      minNodesHelp: 'Down when the number of volume servers connected to the master drops below this. Always down when there are none. 0: only that.',
+      username: 'Username',
+      usernameHelp: 'When a proxy in front of the master asks for Basic authentication. Empty: no authentication.',
+      password: 'Password',
     },
     minio: {
       url: 'MinIO address',

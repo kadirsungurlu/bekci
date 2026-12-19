@@ -3931,6 +3931,90 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "seaweedfs",
+    label: "SeaweedFS",
+    badge: "SWF",
+    get desc() {
+      return t("monitorTypes.types.seaweedfs.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.seaweedfs.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "seaweedfs seaweed weed master volume birim yuva slot filer nesne depolama object storage raft leader lider",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.seaweedfs.url");
+        },
+        kind: "text",
+        placeholder: "http://127.0.0.1:9333",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.seaweedfs.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.seaweedfs.urlHelp");
+        },
+      },
+      {
+        key: "min_free",
+        get label() {
+          return t("monitorTypes.f.seaweedfs.minFree");
+        },
+        kind: "number",
+        def: 1,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.seaweedfs.minFreeHelp");
+        },
+      },
+      {
+        key: "min_nodes",
+        get label() {
+          return t("monitorTypes.f.seaweedfs.minNodes");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.seaweedfs.minNodesHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.seaweedfs.username");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.seaweedfs.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.seaweedfs.password");
+        },
+        kind: "secret",
+        optional: true,
+        advanced: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "minio",
     label: "MinIO",
     badge: "MIO",
