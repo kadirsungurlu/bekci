@@ -65,7 +65,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
-| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Veritabanına bağlanıp basit bir sorgu çalıştırır |
+| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, Pgpool-II, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
@@ -693,6 +693,16 @@ SAVE ADMIN VARIABLES TO DISK;
 - Kapsamdaki bir hostgroup'ta hiç `ONLINE` arka uç kalmazsa sınırdan bağımsız olarak çalışmıyor sayılır.
 - **Hostgroup'lar**: virgülle ayrılmış numaralar (ör. `10,20`); boşsa tümüne bakılır, yazılan ama bulunamayan hostgroup çalışmıyor sayılır.
 - **OFFLINE_SOFT arka uçları sağlıksız say**: kapalıyken bakım için elle boşaltılan arka uçlar sayılmaz.
+
+#### Pgpool-II {#pgpool}
+
+Pgpool-II'nin PostgreSQL portuna (varsayılan 9999) bağlanır ve `SHOW POOL_NODES` çalıştırır; bu komutu Pgpool kendisi yanıtlar. Pgpool üzerinden bağlanabilen herhangi bir kullanıcı yeterlidir (`pool_hba.conf` ve arka uçtaki `pg_hba.conf` izin vermeli).
+
+- **Çalışmayan düğüm sınırı**: `down` ya da `quarantine` durumundaki düğüm sayısı bu sınırı aşarsa çalışmıyor sayılır (varsayılan 0). `unused` düğümler sayılmaz. İleti düğüm numarası, adresi ve durumu gösterir.
+- Çalışan bir birincil düğüm (`primary`, yerel replikasyon kipinde `main`) kalmazsa sınırdan bağımsız olarak çalışmıyor sayılır.
+- **Replikasyon gecikmesi sınırı (MB)**: en geri replikanın `replication_delay` değeri bu sınırı aşarsa çalışmıyor sayılır (0: kapalı). Değerin dolması için Pgpool'da `sr_check_period` açık olmalı.
+- **pg_status down düğümü de say** (Pgpool 4.3+): Pgpool düğümü `up` görse de PostgreSQL gerçekte kapalıysa (`pg_status` down) çalışmayan sayılır.
+- Parola gizli alan olarak saklanır; kullanıcı adı, veritabanı ya da SSL modu değişirse yeniden girilmelidir.
 
 #### S3 yedek tazeliği {#s3}
 

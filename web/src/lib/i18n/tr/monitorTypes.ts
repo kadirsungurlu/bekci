@@ -139,6 +139,10 @@ export default {
       desc: 'ProxySQL arka uç sunucularının durumuna bakar',
       about: 'Yönetim arayüzüne (varsayılan 6032 portu, MySQL protokolü) bağlanıp stats_mysql_connection_pool okunur. SHUNNED ya da OFFLINE_HARD arka uç sayısı sınırı aşarsa ya da bir hostgroup\'ta hiç ONLINE arka uç kalmazsa çalışmıyor sayılır. Varsayılan admin ve stats kullanıcıları yalnız yerelden bağlanır: admin-stats_credentials\'a yeni bir kullanıcı ekleyin.',
     },
+    pgpool: {
+      desc: 'Pgpool-II arka uç düğümlerinin ve birincil sunucunun durumuna bakar',
+      about: 'Pgpool portuna (varsayılan 9999) bağlanıp SHOW POOL_NODES çalıştırır. down ya da quarantine düğüm sayısı sınırı aşarsa ya da çalışan birincil düğüm kalmazsa çalışmıyor sayılır; isteğe bağlı replikasyon gecikmesi sınırı. Pgpool\'a bağlanabilen herhangi bir kullanıcı yeterlidir (pool_hba.conf).',
+    },
     pgbouncer: {
       desc: 'PgBouncer havuzlarında bekleyen istemcilere ve bekleme süresine bakar',
       about: 'Yönetim konsoluna (pgbouncer veritabanı) bağlanıp SHOW POOLS çalıştırır. Havuzlardaki bekleyen istemci (cl_waiting) toplamı ya da en uzun bekleme (maxwait) sınırı aşarsa çalışmıyor sayılır. Kullanıcı pgbouncer.ini dosyasında stats_users ya da admin_users içinde olmalı.',
@@ -622,6 +626,14 @@ export default {
       maxUnhealthyHelp: 'SHUNNED ya da OFFLINE_HARD arka uç sayısı bunu aşarsa çalışmıyor sayılır. ONLINE arka ucu kalmayan hostgroup her zaman çalışmıyor sayılır.',
       offlineSoft: 'OFFLINE_SOFT arka uçları sağlıksız say',
       offlineSoftHelp: 'Kapalıyken bakım için elle boşaltılan (OFFLINE_SOFT) arka uçlar sayılmaz.',
+    },
+    pgpool: {
+      maxDown: 'Çalışmayan düğüm sınırı',
+      maxDownHelp: 'down ya da quarantine durumundaki düğüm sayısı bunu aşarsa çalışmıyor sayılır (unused düğümler sayılmaz). Çalışan birincil düğüm kalmazsa her zaman çalışmıyor sayılır.',
+      maxDelay: 'Replikasyon gecikmesi sınırı (MB)',
+      maxDelayHelp: 'En geri replikanın replication_delay değeri bunu aşarsa çalışmıyor sayılır (0: kapalı). Pgpool\'da sr_check_period açık olmalı.',
+      pgStatus: 'pg_status down düğümü de say',
+      pgStatusHelp: 'Pgpool 4.3+: Pgpool düğümü up görse de arka uç PostgreSQL gerçekte kapalıysa (pg_status down) çalışmayan sayılır.',
     },
     pgbouncer: {
       pools: 'Havuzlar',

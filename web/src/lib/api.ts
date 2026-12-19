@@ -77,6 +77,7 @@ export type MonitorType =
   | "gitlab"
   | "tomcat"
   | "proxysql"
+  | "pgpool"
   | "nexus"
   | "cockroach"
   | "harbor"

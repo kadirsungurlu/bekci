@@ -5359,6 +5359,90 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "pgpool",
+    label: "Pgpool-II",
+    badge: "PGP",
+    get desc() {
+      return t("monitorTypes.types.pgpool.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.pgpool.about");
+    },
+    icon: "elephant",
+    category: "database",
+    keywords: "pgpool pgpool-ii postgresql postgres pool havuz yük dengeleme load balancer failover show pool_nodes primary standby birincil replika",
+    fields: [
+      host(),
+      port(9999),
+      username({ required: true, placeholder: "monitorTypes.ph.dbUser" }),
+      password(),
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.pgpool.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.pgpool.maxDownHelp");
+        },
+      },
+      {
+        key: "max_delay_mb",
+        get label() {
+          return t("monitorTypes.f.pgpool.maxDelay");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.pgpool.maxDelayHelp");
+        },
+      },
+      {
+        key: "database",
+        get label() {
+          return t("monitorTypes.f.database");
+        },
+        kind: "text",
+        def: "postgres",
+        advanced: true,
+      },
+      {
+        key: "check_pg_status",
+        get label() {
+          return t("monitorTypes.f.pgpool.pgStatus");
+        },
+        kind: "bool",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.pgpool.pgStatusHelp");
+        },
+      },
+      {
+        key: "sslmode",
+        get label() {
+          return t("monitorTypes.f.postgres.sslmode");
+        },
+        kind: "select",
+        def: "prefer",
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.postgres.sslmodeHelp");
+        },
+        options: [
+          { v: "prefer", l: "prefer" },
+          { v: "disable", l: "disable" },
+          { v: "require", l: "require" },
+          { v: "verify-full", l: "verify-full" },
+        ],
+      },
+    ],
+  },
+  {
     key: "mssql",
     label: "Microsoft SQL Server",
     badge: "MSSQL",

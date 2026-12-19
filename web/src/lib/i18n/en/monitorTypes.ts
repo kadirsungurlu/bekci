@@ -140,6 +140,10 @@ export default {
       desc: 'Checks the state of ProxySQL backend servers',
       about: 'Connects to the admin interface (default port 6032, MySQL protocol) and reads stats_mysql_connection_pool. The monitor is down when the number of SHUNNED or OFFLINE_HARD backends exceeds the limit or a hostgroup has no ONLINE backend left. The default admin and stats users can only connect locally: add a new user to admin-stats_credentials.',
     },
+    pgpool: {
+      desc: 'Checks the state of Pgpool-II backend nodes and the primary',
+      about: 'Connects to the Pgpool port (default 9999) and runs SHOW POOL_NODES. The monitor is down when the number of down or quarantine nodes exceeds the limit or no running primary node is left; optional replication delay limit. Any user that can connect through Pgpool is enough (pool_hba.conf).',
+    },
     pgbouncer: {
       desc: 'Checks waiting clients and wait time in PgBouncer pools',
       about: 'Connects to the admin console (pgbouncer database) and runs SHOW POOLS. The monitor is down when the total of waiting clients (cl_waiting) or the longest wait (maxwait) exceeds its limit. The user must be listed in stats_users or admin_users in pgbouncer.ini.',
@@ -619,6 +623,14 @@ export default {
       maxUnhealthyHelp: 'The monitor is down when the number of SHUNNED or OFFLINE_HARD backends exceeds this. A hostgroup with no ONLINE backend always makes the monitor down.',
       offlineSoft: 'Count OFFLINE_SOFT backends as unhealthy',
       offlineSoftHelp: 'When off, backends drained manually for maintenance (OFFLINE_SOFT) are not counted.',
+    },
+    pgpool: {
+      maxDown: 'Down node limit',
+      maxDownHelp: 'The monitor is down when the number of nodes in down or quarantine state exceeds this (unused nodes are not counted). No running primary node always makes the monitor down.',
+      maxDelay: 'Replication delay limit (MB)',
+      maxDelayHelp: 'The monitor is down when the replication_delay of the furthest replica exceeds this (0: off). sr_check_period must be enabled in Pgpool.',
+      pgStatus: 'Also count nodes with pg_status down',
+      pgStatusHelp: 'Pgpool 4.3+: a node Pgpool sees as up whose PostgreSQL is actually down (pg_status down) is counted as down.',
     },
     pgbouncer: {
       pools: 'Pools',
