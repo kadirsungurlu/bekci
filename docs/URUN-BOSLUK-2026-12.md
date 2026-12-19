@@ -460,6 +460,23 @@ Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): proxysql 
 | 228 | Grafana Loki izleyici türü (/ready, ring üyeleri Unhealthy) (karar: http yeterli mi) | Datadog Loki | yok (loki 0) | P1 |
 | 229 | Varnish sunucu kuralı (varnishstat MAIN.backend_fail, sess_drop; ajan tarafı) (karar: ajan kapsamı) | Zabbix Varnish, Netdata varnish | yok (varnish 0) | P1 |
 
+## 23. tur (2026-12-19, ÜRÜN-1)
+22. turun yapılabilir maddeleri bitti (220-223); 224-229 P1 (karar). Envanter yeniden tarandı (gelistirme de5a238): izleyici dosyaları internal/check altında 98 (test hariç).
+Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): clamav 0, rspamd 0, nextcloud 1 (yalnız notify/kanal/nextcloudtalk.go bildirim kanalı), pgpool 0, graylog 0, neo4j 0, truenas 0, opnsense 0, pfsense 0, asterisk 0, coturn 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 230 | ClamAV clamd izleyici türü (TCP 3310 VERSION, imza veritabanı yaşı sınırı, isteğe bağlı EICAR INSTREAM algılama denemesi) | Zabbix ClamAV, Netdata, Checkmk | yok (clamav 0) | P0 |
+| 231 | Rspamd izleyici türü (denetleyici /stat, Password başlığı, reddedilen/eylem oranı, isteğe bağlı /ping) | Netdata rspamd, Zabbix | yok (rspamd 0) | P0 |
+| 232 | Nextcloud izleyici türü (status.php maintenance/needsDbUpgrade, serverinfo NC-Token ile uygulama güncellemesi ve boş disk) | Nextcloud serverinfo, Netdata | yok (nextcloud yalnız bildirim kanalı) | P0 |
+| 233 | Pgpool-II izleyici türü (SHOW POOL_NODES, down arka uç sayısı > sınır, birincil yoksa down, gecikme) | Zabbix Pgpool, Datadog | yok (pgpool 0) | P0 |
+| 234 | Graylog izleyici türü (/api/system/lbstatus, işlem tamponu, bildirimler) (karar: http yeterli mi) | Datadog Graylog | yok (graylog 0) | P1 |
+| 235 | Neo4j izleyici türü (/db/neo4j/cluster/available, kümede yazılabilir) (karar: talep) | Datadog Neo4j | yok (neo4j 0) | P1 |
+| 236 | TrueNAS izleyici türü (/api/v2.0/pool status ONLINE dışı, etkin uyarılar, API anahtarı) (karar: API sürüm geçişi) | Zabbix TrueNAS, Netdata | yok (truenas 0) | P1 |
+| 237 | OPNsense/pfSense ağ geçidi durumu (API anahtarı, gateway status down/loss) (karar: iki ayrı API) | Zabbix OPNsense, Netdata | yok (opnsense 0, pfsense 0) | P1 |
+| 238 | Asterisk AMI/ARI izleyici türü (kayıtlı olmayan trunk, kanal sayısı) (karar: sip izleyici yeterli mi) | Zabbix Asterisk | yok (asterisk 0) | P1 |
+| 239 | coturn TURN sunucusu izleyici türü (STUN binding + kimlikli TURN allocate) (karar: kimlik saklama) | Uptime Kuma topluluk isteği | yok (coturn 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
