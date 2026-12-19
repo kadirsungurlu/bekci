@@ -579,6 +579,23 @@ Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): redpanda 
 | 298 | Vitess tablet sağlığı (vtctld /api; karar: kapsam) | - | yok (vitess 0) | P1 |
 | 299 | Bacula/Bareos son yedek işi (director konsolu; karar: protokol, 187 ile birlikte) | - | yok (bacula 0, bareos 0) | P1 |
 
+## 30. tur (2026-12-20, ÜRÜN-1)
+29. turun yapılabilir maddeleri bitti (290-293); 294-299 P1 (karar). Envanter yeniden tarandı (gelistirme c5b4820): izleyici dosyaları internal/check altında 126 (test hariç).
+Kanıt (internal altında grep -rli, .go, test hariç dosya sayısı): maxscale 0, arangodb 0, ollama 0, mattermost 2 (yalnız bildirim kanalı notify/kanal/mattermost.go ve Kuma içe aktarma), hydra 0, kratos 0, jupyter 0, mailcow 0, freeswitch 0, gluster 1 (izleyici değil).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 300 | MariaDB MaxScale izleyici türü (REST API 8989 /v1/servers: Running olmayan ya da Down sunucu sayısı sınırı, Master yoksa down, sunucu süzgeci; Basic kimlik) | Datadog MaxScale | yok (maxscale 0) | P0 |
+| 301 | ArangoDB izleyici türü (/_admin/server/availability; kümede /_admin/cluster/health GOOD olmayan düğüm sınırı; Basic ya da JWT) | Datadog ArangoDB | yok (arangodb 0) | P0 |
+| 302 | Mattermost sunucu sağlığı (/api/v4/system/ping?get_server_status=true: status, database_status, filestore_status) | Datadog Mattermost | yok (yalnız bildirim kanalı) | P0 |
+| 303 | Ollama izleyici türü (/api/version; beklenen model yüklü mü /api/tags, isteğe bağlı /api/ps bellekte model) | - | yok (ollama 0) | P0 |
+| 304 | Ory Hydra/Kratos /health/ready (karar: http yeterli mi) | - | yok (hydra 0, kratos 0) | P1 |
+| 305 | JupyterHub /hub/api sunucu/kullanıcı durumu (karar: kapsam) | - | yok (jupyter 0) | P1 |
+| 306 | Mailcow kapsayıcı durumu (/api/v1/get/status/containers; karar: Docker izleyicisiyle çakışma) | - | yok (mailcow 0) | P1 |
+| 307 | FreeSWITCH ESL kanal/kayıt sayısı (karar: protokol) | Datadog FreeSWITCH | yok (freeswitch 0) | P1 |
+| 308 | GlusterFS birim/brick durumu (karar: CLI, ajan kuralı) | Datadog GlusterFS | yok (gluster izleyici 0) | P1 |
+| 309 | Knot DNS / Knot Resolver istatistikleri (karar: dns izleyicisi yeterli mi) | - | yok | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
