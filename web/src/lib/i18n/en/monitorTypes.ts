@@ -160,6 +160,10 @@ export default {
       desc: 'Checks the state of Apache Flink jobs and TaskManagers',
       about: 'Reads /overview and /jobs/overview from the JobManager REST API (port 8081); the monitor is down when FAILED, FAILING or RESTARTING jobs exceed the limit, a named job is not running or the TaskManager count drops.',
     },
+    nexus: {
+      desc: 'Checks the system checks of Sonatype Nexus Repository',
+      about: 'Reads the unauthenticated /service/rest/v1/status endpoint (503 means unavailable) or, when a user is given, /service/rest/v1/status/check; the monitor is down when a check such as Blob Stores Ready, Read-Only Detector or File Descriptors is not healthy.',
+    },
     tomcat: {
       desc: 'Checks thread usage of Apache Tomcat connectors',
       about: "Reads the Manager application's /manager/status?XML=true endpoint (a user with the manager-status role); the monitor is down when the busy thread ratio of a connector exceeds the limit. By default the Manager only allows local addresses (RemoteAddrValve).",
@@ -646,6 +650,17 @@ export default {
       username: 'Username',
       usernameHelp: 'When a proxy in front of Flink asks for Basic authentication. Empty: no authentication.',
       password: 'Password',
+    },
+    nexus: {
+      url: 'Nexus address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Root address of Nexus (e.g. https://nexus.example.com:8081); include the path when it runs under a sub path.',
+      username: 'Username',
+      usernameHelp: 'Empty: only the unauthenticated status endpoint. Filled: all system checks are read with a user that has the nx-metrics-all privilege.',
+      exclude: 'Ignored checks',
+      excludeHelp: 'Comma separated check names (e.g. Available CPUs,Default Admin Credentials); case insensitive.',
+      writable: 'Writability',
+      writableHelp: 'The monitor is down when Nexus switches to read-only mode (e.g. during a backup or when the disk is full).',
     },
     tomcat: {
       url: 'Tomcat address',

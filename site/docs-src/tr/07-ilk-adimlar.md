@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni, Apache Solr | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Logstash, Apache Flink, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -473,6 +473,14 @@ Manager uygulamasının `/manager/status?XML=true` ucu okunur; `tomcat-users.xml
 - **Meşgul iş parçacığı sınırı**: bağlayıcı başına `currentThreadsBusy / maxThreads` oranı bu yüzdeyi aşarsa (varsayılan %90) çalışmıyor sayılır; bağlayıcı adı ve sayılar iletide görünür. Paylaşılan Executor kullanan bağlayıcıda `maxThreads` -1 döner ve oran hesaplanmaz.
 - **JVM yığın sınırı**: kullanılan / en büyük yığın oranı; 0 kapalı.
 - **Bağlayıcılar**: virgülle ayrılmış adlar (ör. `http-nio-8080`); boşsa hepsine bakılır, yazılan ama bulunamayan bağlayıcı çalışmıyor sayılır.
+
+#### Sonatype Nexus {#nexus}
+
+**Kullanıcı adı** boşsa kimlik istemeyen `/service/rest/v1/status` ucu okunur: 200 hazır, 503 kullanılamıyor. Kullanıcı adı yazılırsa `/service/rest/v1/status/check` okunur; bunun için `nx-metrics-all` yetkisi olan bir rol ve kullanıcı açın (yönetici gerekmez), yoksa HTTP 403 döner.
+
+- Sistem denetimlerinden (Blob Stores Ready, Read-Only Detector, File Descriptors, Available CPUs, Default Admin Credentials ...) `healthy` olmayan varsa çalışmıyor sayılır; denetim adı ve Nexus'un iletisi gösterilir.
+- **Yok sayılan denetimler**: virgülle ayrılmış adlar; küçük kurulumlarda sık uyarı veren `Available CPUs` gibi denetimler buraya yazılır. Yeni kurulumda `Baseline Telemetry` (telemetri onayı) ve `Default Secret Encryption Key` (varsayılan şifreleme anahtarı) da sağlıksız görünür; düzeltin ya da yok sayın.
+- **Yazılabilirlik**: `/service/rest/v1/status/writable` 503 dönerse (salt okunur kip; yedek alınırken ya da disk dolunca) çalışmıyor sayılır.
 
 #### GitLab {#gitlab}
 

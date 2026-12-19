@@ -2921,6 +2921,86 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "nexus",
+    label: "Sonatype Nexus",
+    badge: "NXS",
+    get desc() {
+      return t("monitorTypes.types.nexus.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.nexus.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "nexus sonatype repository depo maven npm docker artifact blob store salt okunur read-only",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.nexus.url");
+        },
+        kind: "text",
+        placeholder: "https://nexus.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.nexus.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.nexus.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.nexus.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.nexus.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("common.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      {
+        key: "exclude",
+        get label() {
+          return t("monitorTypes.f.nexus.exclude");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "Available CPUs",
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.nexus.excludeHelp");
+        },
+      },
+      {
+        key: "check_writable",
+        get label() {
+          return t("monitorTypes.f.nexus.writable");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.nexus.writableHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "tomcat",
     label: "Apache Tomcat",
     badge: "TC",

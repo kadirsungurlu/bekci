@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni, Apache Solr | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Logstash, Apache Flink, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -476,6 +476,14 @@ Reads the Manager application's `/manager/status?XML=true` endpoint; create a us
 - **Busy thread limit**: when `currentThreadsBusy / maxThreads` of a connector exceeds this percentage (default 90%) the monitor is down; the connector name and counts are shown in the message. A connector using a shared Executor reports `maxThreads` -1 and no ratio is calculated.
 - **JVM heap limit**: used / max heap; 0 turns it off.
 - **Connectors**: comma separated names (e.g. `http-nio-8080`); when empty all are checked, a listed connector that is not found makes the monitor down.
+
+#### Sonatype Nexus {#nexus}
+
+When **Username** is empty the unauthenticated `/service/rest/v1/status` endpoint is read: 200 means ready, 503 unavailable. When a username is given `/service/rest/v1/status/check` is read; create a role with the `nx-metrics-all` privilege and a user for it (admin is not needed), otherwise HTTP 403 is returned.
+
+- The monitor is down when any system check (Blob Stores Ready, Read-Only Detector, File Descriptors, Available CPUs, Default Admin Credentials ...) is not `healthy`; the check name and the Nexus message are shown.
+- **Ignored checks**: comma separated names; put checks that often warn on small installs, such as `Available CPUs`, here. A new install also reports `Baseline Telemetry` (telemetry acknowledgement) and `Default Secret Encryption Key` (default encryption key) as unhealthy; fix or ignore them.
+- **Writability**: the monitor is down when `/service/rest/v1/status/writable` returns 503 (read-only mode, during a backup or when the disk is full).
 
 #### GitLab {#gitlab}
 

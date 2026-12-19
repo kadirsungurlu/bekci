@@ -71,6 +71,7 @@ export type MonitorType =
   | "keycloak"
   | "gitlab"
   | "tomcat"
+  | "nexus"
   | "harbor"
   | "solr"
   | "bind"

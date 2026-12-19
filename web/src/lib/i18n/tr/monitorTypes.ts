@@ -159,6 +159,10 @@ export default {
       desc: 'Apache Flink işlerinin ve görev yöneticilerinin durumuna bakar',
       about: 'JobManager REST API\'sinden (port 8081) /overview ve /jobs/overview okunur; FAILED, FAILING ya da RESTARTING iş sayısı sınırı aşarsa, adı verilen iş çalışmıyorsa ya da görev yöneticisi sayısı düşerse çalışmıyor sayılır.',
     },
+    nexus: {
+      desc: 'Sonatype Nexus Repository sistem denetimlerine bakar',
+      about: 'Kimliksiz /service/rest/v1/status ucu (503 kullanılamıyor) ya da kullanıcı verilirse /service/rest/v1/status/check okunur; Blob Stores Ready, Read-Only Detector, File Descriptors gibi denetimlerden healthy olmayan varsa çalışmıyor sayılır.',
+    },
     tomcat: {
       desc: 'Apache Tomcat bağlayıcılarının iş parçacığı doluluğuna bakar',
       about: 'Manager uygulamasının /manager/status?XML=true ucu okunur (manager-status rolü olan kullanıcı); bağlayıcı başına meşgul iş parçacığı oranı sınırı aşarsa çalışmıyor sayılır. Manager varsayılan olarak yalnız yerel adreslere açıktır (RemoteAddrValve).',
@@ -649,6 +653,17 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Flink önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
       password: 'Parola',
+    },
+    nexus: {
+      url: 'Nexus adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Nexus kök adresi (ör. https://nexus.example.com:8081); alt yolda çalışıyorsa yolu da yazın.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'Boş: yalnız kimliksiz durum ucu. Dolu: nx-metrics-all yetkili kullanıcıyla tüm sistem denetimleri okunur.',
+      exclude: 'Yok sayılan denetimler',
+      excludeHelp: 'Virgülle ayrılmış denetim adları (ör. Available CPUs,Default Admin Credentials); büyük küçük harf fark etmez.',
+      writable: 'Yazılabilirlik',
+      writableHelp: 'Nexus salt okunur kipe geçerse (ör. yedek sırasında, disk dolunca) çalışmıyor sayılır.',
     },
     tomcat: {
       url: 'Tomcat adresi',
