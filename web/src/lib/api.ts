@@ -104,6 +104,7 @@ export type MonitorType =
   | "maxscale"
   | "arangodb"
   | "mattermost"
+  | "ollama"
   | "pgpool"
   | "nexus"
   | "cockroach"

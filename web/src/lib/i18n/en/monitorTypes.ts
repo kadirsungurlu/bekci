@@ -136,6 +136,10 @@ export default {
       desc: 'Receives Alertmanager and Grafana alerts via webhook and opens incidents',
       about: 'Bekci does not check anything itself: Alertmanager or Grafana sends alerts to this monitor\'s URL. Each alert opens its own incident and closes when resolved arrives. The monitor shows as down while an alert with one of the selected severities is open. After saving, the detail page shows the connection details and the token.',
     },
+    ollama: {
+      desc: 'Checks that an Ollama local LLM server is running and that models are pulled and loaded in memory',
+      about: 'Reads /api/version; no answer counts as down. If models are entered, /api/tags checks they are pulled; with Loaded in memory, /api/ps checks they are loaded.',
+    },
     mattermost: {
       desc: "Checks the health of a Mattermost server and its database and file store connections",
       about: "Reads /api/v4/system/ping?get_server_status=true; the monitor is down when the status, database or file store is not OK. If the server does not report details, only the overall status is evaluated.",
@@ -724,6 +728,17 @@ export default {
       mapSeverityHelp: 'Its value is compared with the severity list above. If empty, critical. Other fields of the alert become labels (e.g. host) that routing rules and the server label can use.',
       mapUrl: 'Mapping: link field',
       mapUrlHelp: 'Link to the alert at the source (http/https).',
+    },
+    ollama: {
+      url: 'Address',
+      urlMsg: 'Address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Ollama root address (default 11434), e.g. http://10.0.0.5:11434.',
+      models: 'Models',
+      modelsHelp: 'Comma-separated model names, e.g. llama3.2, qwen2.5-coder:7b; a name without a tag means :latest. Empty checks only the server.',
+      requireLoaded: 'Loaded in memory',
+      requireLoadedHelp: 'Down when the models are not loaded in memory; without models at least one model must be loaded.',
+      token: 'Access token',
+      tokenHelp: 'Optional Bearer token, if Ollama is behind a reverse proxy that requires authentication.',
     },
     mattermost: {
       url: "Address",

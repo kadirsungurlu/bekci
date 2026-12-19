@@ -135,6 +135,10 @@ export default {
       desc: 'Alertmanager ve Grafana uyarılarını webhook ile alıp olay açar',
       about: 'Bekci bir şeyi denetlemez: Alertmanager ya da Grafana uyarıyı bu monitörün adresine gönderir. Her uyarı ayrı bir olay açar, resolved gelince kapanır. Seçilen şiddetlerden açık uyarı varsa monitör çalışmıyor görünür. Kaydettikten sonra ayrıntı sayfasında bağlantı bilgileri ve belirteç yer alır.',
     },
+    ollama: {
+      desc: 'Ollama yerel dil modeli sunucusunun çalıştığına, modellerin indirilmiş ve bellekte olduğuna bakar',
+      about: '/api/version okunur; yanıt yoksa çalışmıyor sayılır. Modeller girilirse /api/tags ile indirilmiş olmaları, Bellekte olsun açıksa /api/ps ile bellekte olmaları denetlenir.',
+    },
     mattermost: {
       desc: "Mattermost sunucusunun, veritabanı ve dosya deposu bağlantısının sağlığına bakar",
       about: "/api/v4/system/ping?get_server_status=true okunur; durum, veritabanı ya da dosya deposu OK değilse çalışmıyor sayılır. Sunucu ayrıntı vermezse yalnız genel durum değerlendirilir.",
@@ -727,6 +731,17 @@ export default {
       mapSeverityHelp: 'Değeri yukarıdaki şiddet listesiyle karşılaştırılır. Boşsa critical. Uyarının diğer alanları etiket olur (ör. host), yönlendirme kuralları ve sunucu etiketi bunları kullanabilir.',
       mapUrl: 'Eşleme: bağlantı alanı',
       mapUrlHelp: 'Kaynaktaki uyarıya bağlantı (http/https).',
+    },
+    ollama: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Ollama kök adresi (varsayılan 11434), ör. http://10.0.0.5:11434.',
+      models: 'Modeller',
+      modelsHelp: 'Virgülle ayrılmış model adları, ör. llama3.2, qwen2.5-coder:7b; etiketsiz ad :latest sayılır. Boşsa yalnız sunucu denetlenir.',
+      requireLoaded: 'Bellekte olsun',
+      requireLoadedHelp: 'Modeller bellekte (yüklü) değilse çalışmıyor sayılır; model girilmemişse en az bir model bellekte olmalı.',
+      token: 'Erişim belirteci',
+      tokenHelp: 'İsteğe bağlı Bearer belirteci; Ollama kimlik isteyen bir ters vekil arkasındaysa.',
     },
     mattermost: {
       url: "Adres",

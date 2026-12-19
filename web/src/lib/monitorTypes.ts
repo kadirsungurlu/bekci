@@ -7420,6 +7420,78 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "ollama",
+    label: "Ollama",
+    badge: "OL",
+    get desc() {
+      return t("monitorTypes.types.ollama.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.ollama.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "ollama llm yapay zeka ai model gguf llama qwen yerel local 11434",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.ollama.url");
+        },
+        kind: "text",
+        placeholder: "http://127.0.0.1:11434",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.ollama.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.ollama.urlHelp");
+        },
+      },
+      {
+        key: "models",
+        get label() {
+          return t("monitorTypes.f.ollama.models");
+        },
+        kind: "text",
+        placeholder: "llama3.2, qwen2.5-coder:7b",
+        optional: true,
+        wide: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.ollama.modelsHelp");
+        },
+      },
+      {
+        key: "require_loaded",
+        get label() {
+          return t("monitorTypes.f.ollama.requireLoaded");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.ollama.requireLoadedHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.ollama.token");
+        },
+        kind: "secret",
+        optional: true,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.ollama.tokenHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "mattermost",
     label: "Mattermost",
     badge: "MM",
