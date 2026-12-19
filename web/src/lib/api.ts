@@ -88,6 +88,7 @@ export type MonitorType =
   | "apisix"
   | "woodpecker"
   | "n8n"
+  | "sonarqube"
   | "jitsi"
   | "pushgateway"
   | "keycloak"

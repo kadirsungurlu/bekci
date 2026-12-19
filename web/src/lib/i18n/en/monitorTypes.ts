@@ -216,6 +216,10 @@ export default {
       desc: 'Checks the SeaweedFS master leader, volume servers and free volume slots',
       about: 'Reads the /cluster/status and /dir/status endpoints of the master (port 9333); the monitor is down when no leader is elected, no volume server is connected or their count drops, or free volume slots fall below the limit (no new volumes can be created and writes stop).',
     },
+    sonarqube: {
+      desc: "Checks the status and health indicator of a SonarQube server",
+      about: "Reads the unauthenticated /api/system/status (down unless UP); with the system passcode or an admin token, /api/system/health marks the monitor down on RED and optionally on YELLOW.",
+    },
     n8n: {
       desc: "Checks that an n8n workflow server is ready and watches failed executions",
       about: "Reads the server /healthz/readiness endpoint (down when the database is not ready); with an API key, /api/v1/executions marks the monitor down when failed executions in the window exceed the limit.",
@@ -929,6 +933,17 @@ export default {
       username: 'Username',
       usernameHelp: 'When a proxy in front of the master asks for Basic authentication. Empty: no authentication.',
       password: 'Password',
+    },
+    sonarqube: {
+      url: "SonarQube address",
+      urlMsg: "Address must start with http:// or https:// and contain no query.",
+      urlHelp: "The SonarQube web address (default port 9000); include sonar.web.context when served on a sub path.",
+      passcode: "System passcode",
+      passcodeHelp: "The sonar.web.systemPasscode (SONAR_WEB_SYSTEMPASSCODE) value; sent in the X-Sonar-Passcode header. Empty: token or status only.",
+      token: "Admin token",
+      tokenHelp: "User token of a system administrator (Administer System) account. With passcode and token empty, only /api/system/status is read.",
+      yellowDown: "Treat YELLOW as down",
+      yellowDownHelp: "When off, YELLOW (for example an Elasticsearch warning) counts as up and the cause is shown in the message; RED is always down.",
     },
     n8n: {
       url: "n8n address",

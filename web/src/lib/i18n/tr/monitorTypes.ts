@@ -215,6 +215,10 @@ export default {
       desc: "SeaweedFS master'ının liderine, birim sunucularına ve boş birim yuvalarına bakar",
       about: "Master'ın /cluster/status ve /dir/status uçları (port 9333) okunur; lider seçilmemişse, bağlı birim sunucusu yoksa ya da sayısı düşerse, boş birim yuvası sınırın altına inerse (yeni birim açılamaz, yazmalar durur) çalışmıyor sayılır.",
     },
+    sonarqube: {
+      desc: "SonarQube sunucusunun durumuna ve sağlık göstergesine bakar",
+      about: "Kimliksiz /api/system/status okunur (UP değilse çalışmıyor); sistem parolası ya da yönetici belirteci verilirse /api/system/health ile RED durumda, isteğe bağlı YELLOW durumda da çalışmıyor sayılır.",
+    },
     n8n: {
       desc: "n8n iş akışı sunucusunun hazır olup olmadığına ve başarısız yürütmelerine bakar",
       about: "Sunucunun /healthz/readiness ucu okunur (veritabanı hazır değilse çalışmıyor); API anahtarı verilirse /api/v1/executions ile son pencerede başarısız biten yürütme sayısı sınırı aşarsa çalışmıyor sayılır.",
@@ -932,6 +936,17 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Master önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
       password: 'Parola',
+    },
+    sonarqube: {
+      url: "SonarQube adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "SonarQube web adresi (varsayılan port 9000); alt yolda çalışıyorsa sonar.web.context dahil.",
+      passcode: "Sistem parolası",
+      passcodeHelp: "sonar.web.systemPasscode (SONAR_WEB_SYSTEMPASSCODE) değeri; X-Sonar-Passcode başlığıyla gönderilir. Boş: belirteç ya da yalnız durum.",
+      token: "Yönetici belirteci",
+      tokenHelp: "Sistem yöneticisi (Administer System) hesabının kullanıcı belirteci. Parola ve belirteç boşsa yalnız /api/system/status okunur.",
+      yellowDown: "YELLOW durumda çalışmıyor say",
+      yellowDownHelp: "Kapalıyken YELLOW (ör. Elasticsearch uyarısı) çalışıyor sayılır, neden iletide görünür; RED her zaman çalışmıyor.",
     },
     n8n: {
       url: "n8n adresi",

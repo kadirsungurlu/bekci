@@ -4418,6 +4418,76 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "sonarqube",
+    label: "SonarQube",
+    badge: "SNQ",
+    get desc() {
+      return t("monitorTypes.types.sonarqube.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.sonarqube.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "sonarqube sonar kod kalitesi code quality analiz analysis health sağlık passcode 9000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.sonarqube.url");
+        },
+        kind: "text",
+        placeholder: "https://sonar.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.sonarqube.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.sonarqube.urlHelp");
+        },
+      },
+      {
+        key: "passcode",
+        get label() {
+          return t("monitorTypes.f.sonarqube.passcode");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.sonarqube.passcodeHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.sonarqube.token");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.passcode ?? "").trim() === "",
+        get help() {
+          return t("monitorTypes.f.sonarqube.tokenHelp");
+        },
+      },
+      {
+        key: "yellow_down",
+        get label() {
+          return t("monitorTypes.f.sonarqube.yellowDown");
+        },
+        kind: "bool",
+        showIf: (v) => String(v.passcode ?? "").trim() !== "" || String(v.token ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.sonarqube.yellowDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "garage",
     label: "Garage",
     badge: "GRG",
