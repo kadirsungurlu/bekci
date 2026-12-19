@@ -302,6 +302,10 @@ export default {
       desc: 'ClamAV (clamd) tarama hizmetinin yanıtını ve imza tazeliğini denetler',
       about: 'clamd TCP soketine bağlanıp VERSION komutunu gönderir; yanıt gelmezse çalışmıyor sayılır. İmza veritabanı tarihi sınırdan eskiyse (freshclam güncellemiyor) çalışmıyor sayılır. İsteğe bağlı olarak zararsız EICAR deneme dizisi INSTREAM ile taranır; algılanmazsa çalışmıyor sayılır. clamd kimlik doğrulaması desteklemez; TCPSocket yalnız iç ağa açılmalı.',
     },
+    nextcloud: {
+      desc: 'Nextcloud sunucusunun bakım kipini, veritabanı yükseltmesini ve boş alanını denetler',
+      about: 'status.php okunur (kimliksiz): kurulum tamamlanmamışsa, bakım kipindeyse ya da veritabanı yükseltmesi bekliyorsa (occ upgrade) çalışmıyor sayılır. Belirteç verilirse serverinfo uygulamasından veri klasörünün boş alanı ve bekleyen çekirdek/uygulama güncellemeleri okunur.',
+    },
     rspamd: {
       desc: 'Rspamd denetleyicisinin yanıtını ve reddedilen ileti oranını denetler',
       about: 'Rspamd denetleyicisinden (controller, genelde 11334) /stat okunur; parola verilirse Password başlığıyla gönderilir. Yanıt alınamazsa çalışmıyor sayılır. İki denetim arasında taranan iletilerin reject yüzdesi sınırı aşarsa (yanlış pozitif dalgası, bozuk kural) çalışmıyor sayılır; ilk denetimde ve Rspamd yeniden başlayınca açılıştan beri toplam kullanılır.',
@@ -1130,6 +1134,17 @@ export default {
       maxAgeHelp: 'İmza veritabanı bundan eskiyse çalışmıyor sayılır; freshclam güncellemiyor demektir. Tarih clamd sunucusunun yerel saatidir, birkaç saat sapabilir. 0: denetlenmez.',
       scanTest: 'EICAR deneme taraması',
       scanTestHelp: 'Her denetimde zararsız EICAR deneme dizisi taranır; algılanmazsa çalışmıyor sayılır. Sunucuda INSTREAM komutuna izin verilmeli.',
+    },
+    nextcloud: {
+      url: 'Nextcloud adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Nextcloud kök adresi, ör. https://bulut.example.com; alt yolda çalışıyorsa yolu da yazın (ör. https://example.com/nextcloud).',
+      token: 'serverinfo belirteci',
+      tokenHelp: 'İsteğe bağlı. Sunucuda occ config:app:set serverinfo token --value <belirteç> ile tanımlanır ve NC-Token başlığıyla gönderilir. Boşsa yalnız status.php denetlenir.',
+      minFree: 'En az boş alan (GB)',
+      minFreeHelp: '0 = kapalı. Veri klasörünün boş alanı bunun altına inerse çalışmıyor sayılır.',
+      updatesDown: 'Güncelleme varsa çalışmıyor say',
+      updatesDownHelp: 'Kapalıyken bekleyen çekirdek ve uygulama güncellemeleri yalnız iletide görünür.',
     },
     rspamd: {
       url: 'Denetleyici adresi',

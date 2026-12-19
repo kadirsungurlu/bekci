@@ -302,6 +302,10 @@ export default {
       desc: 'Checks that the ClamAV (clamd) scanner answers and its signatures are fresh',
       about: 'Connects to the clamd TCP socket and sends the VERSION command; no answer marks the monitor down. Down when the signature database date is older than the limit (freshclam is not updating). Optionally the harmless EICAR test string is scanned with INSTREAM; down when it is not detected. clamd has no authentication; expose TCPSocket only on an internal network.',
     },
+    nextcloud: {
+      desc: 'Checks Nextcloud maintenance mode, pending database upgrade and free space',
+      about: 'Reads status.php (no authentication): down when the installation is not completed, maintenance mode is on or a database upgrade is pending (occ upgrade). When a token is set, the free space of the data folder and pending core/app updates are read from the serverinfo app.',
+    },
     rspamd: {
       desc: 'Checks the Rspamd controller and the rejected message rate',
       about: 'Reads /stat from the Rspamd controller (usually 11334); when a password is set it is sent in the Password header. Down when there is no response. Down when the reject percentage of messages scanned between two checks exceeds the limit (false positive wave, broken rule); on the first check and after an Rspamd restart the totals since start are used.',
@@ -1127,6 +1131,17 @@ export default {
       maxAgeHelp: 'Down when the signature database is older than this, meaning freshclam is not updating. The date is the local time of the clamd server and may be off by a few hours. 0: not checked.',
       scanTest: 'EICAR test scan',
       scanTestHelp: 'The harmless EICAR test string is scanned on every check; down when it is not detected. INSTREAM must be allowed on the server.',
+    },
+    nextcloud: {
+      url: 'Nextcloud address',
+      urlMsg: 'Address must start with http:// or https:// and must not contain a query.',
+      urlHelp: 'Nextcloud root address, e.g. https://cloud.example.com; include the path when it runs under a sub path (e.g. https://example.com/nextcloud).',
+      token: 'serverinfo token',
+      tokenHelp: 'Optional. Set on the server with occ config:app:set serverinfo token --value <token> and sent in the NC-Token header. When empty only status.php is checked.',
+      minFree: 'Minimum free space (GB)',
+      minFreeHelp: '0 = off. Down when the free space of the data folder drops below this.',
+      updatesDown: 'Down when updates are available',
+      updatesDownHelp: 'When off, pending core and app updates only appear in the message.',
     },
     rspamd: {
       url: 'Controller address',

@@ -5728,6 +5728,76 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "nextcloud",
+    label: "Nextcloud",
+    badge: "NC",
+    get desc() {
+      return t("monitorTypes.types.nextcloud.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.nextcloud.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "nextcloud owncloud bulut cloud dosya status.php serverinfo bakım maintenance disk güncelleme update",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.nextcloud.url");
+        },
+        kind: "text",
+        placeholder: "https://bulut.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s?#@]+$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.nextcloud.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.nextcloud.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.nextcloud.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.nextcloud.tokenHelp");
+        },
+      },
+      {
+        key: "min_free_gb",
+        get label() {
+          return t("monitorTypes.f.nextcloud.minFree");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.nextcloud.minFreeHelp");
+        },
+      },
+      {
+        key: "updates_down",
+        get label() {
+          return t("monitorTypes.f.nextcloud.updatesDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.nextcloud.updatesDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "beanstalkd",
     label: "Beanstalkd",
     badge: "BSTK",

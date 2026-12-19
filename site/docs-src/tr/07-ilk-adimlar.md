@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, ClamAV, Rspamd, Kafka, Kafka Connect, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, ProxySQL, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -566,6 +566,14 @@ Reklam ve izleyici engelleyen DNS sunucusunun engellemesinin gerçekten açık o
 - **Pi-hole (v6 ve üstü)**: `/api/auth` ile arayüz parolasıyla oturum açılır, `/api/dns/blocking` `enabled` değilse çalışmıyor sayılır; her denetimin sonunda oturum kapatılır (oturum sınırı dolmaz). İki adımlı doğrulama açıksa Ayarlar > Web arayüzü / API bölümünden **uygulama parolası** oluşturup onu girin. Pi-hole v5 (`/admin/api.php`) desteklenmez.
 - **Engelleme listelerini denetle**: süzme kapalıysa, etkin liste yoksa ya da listeler boşsa (0 kural; çoğunlukla listeler indirilemiyor) çalışmıyor sayılır. Pi-hole'da gravity alan adı sayısı ve son güncelleme `/api/stats/summary` ile okunur. **Liste yaşı sınırı** verilirse en eski etkin liste bu kadar saattir güncellenmediyse de çalışmıyor sayılır.
 - Parola gizli saklanır; adres, ürün ya da kullanıcı adı değişince yeniden girilmesi gerekir.
+
+#### Nextcloud {#nextcloud}
+
+Nextcloud kök adresindeki `status.php` kimliksiz okunur; yanıt alınamazsa, kurulum tamamlanmamışsa, **bakım kipi** açıksa ya da **veritabanı yükseltmesi bekliyorsa** (güncelleme sonrası `occ upgrade` çalıştırılmamış) monitör çalışmıyor olur. Nextcloud alt yolda çalışıyorsa adresi yoluyla yazın (`https://example.com/nextcloud`). Yönlendirmeler izlenmez: HTTP adresi HTTPS'e yönleniyorsa adresi `https://` ile yazın.
+
+- **serverinfo belirteci** (isteğe bağlı, gizli saklanır): sunucuda `occ config:app:set serverinfo token --value <belirteç>` ile tanımlanır, `NC-Token` başlığıyla gönderilir; yönetici hesabı gerekmez. Verilirse serverinfo ucundan veri klasörünün boş alanı ve bekleyen güncellemeler iletide görünür; belirteç yanlışsa HTTP 401 iletisi gösterilir.
+- **En az boş alan (GB)**: boş alan bunun altına inerse çalışmıyor sayılır (0 = kapalı; belirteç gerekir).
+- **Güncelleme varsa çalışmıyor say**: açıksa bekleyen çekirdek ya da uygulama güncellemesi olayı açar; kapalıyken yalnız iletide görünür.
 
 #### Syncthing {#syncthing}
 

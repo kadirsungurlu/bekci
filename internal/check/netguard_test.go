@@ -66,6 +66,7 @@ func TestOtherTypesBlockMetadata(t *testing.T) {
 		"rabbitmq":       {"url": "http://" + ip + ":15672", "username": "u"},
 		"beanstalkd":     {"host": ip},
 		"rspamd":         {"url": "http://" + ip + ":11334"},
+		"nextcloud":      {"url": "http://" + ip},
 		"clamav":         {"host": ip},
 	}
 	for name, cfg := range cases {

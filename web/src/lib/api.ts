@@ -54,6 +54,7 @@ export type MonitorType =
   | "beanstalkd"
   | "clamav"
   | "rspamd"
+  | "nextcloud"
   | "vault"
   | "consul"
   | "nomad"
