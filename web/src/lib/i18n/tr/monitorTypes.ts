@@ -215,6 +215,10 @@ export default {
       desc: "SeaweedFS master'ının liderine, birim sunucularına ve boş birim yuvalarına bakar",
       about: "Master'ın /cluster/status ve /dir/status uçları (port 9333) okunur; lider seçilmemişse, bağlı birim sunucusu yoksa ya da sayısı düşerse, boş birim yuvası sınırın altına inerse (yeni birim açılamaz, yazmalar durur) çalışmıyor sayılır.",
     },
+    woodpecker: {
+      desc: "Woodpecker CI sunucusunun sağlığına, iş kuyruğuna ve bağlı işçilerine bakar",
+      about: "Sunucunun /healthz ucu okunur; yönetici belirteci verilirse /api/queue/info ile kuyruk duraklatılmışsa, bekleyen iş sınırı aşarsa ya da bağlı işçi alt sınırın altına düşerse çalışmıyor sayılır.",
+    },
     apisix: {
       desc: "Apache APISIX upstream düğümlerinin etkin sağlık denetimi sonuçlarına bakar",
       about: "Control API'nin /v1/healthcheck ucu okunur (varsayılan 127.0.0.1:9090, kimliksiz); sağlıksız (unhealthy, mostly_unhealthy) düğüm sayısı sınırı aşarsa ya da süzgeçteki upstream için kayıt yoksa çalışmıyor sayılır.",
@@ -924,6 +928,19 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Master önünde Basic kimlik isteyen bir vekil varsa. Boş: kimliksiz.',
       password: 'Parola',
+    },
+    woodpecker: {
+      url: "Woodpecker sunucu adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Sunucunun web adresi (WOODPECKER_HOST, varsayılan port 8000); ajan gRPC adresi (9000) değil.",
+      token: "Yönetici belirteci",
+      tokenHelp: "Kullanıcı ayarlarındaki kişisel erişim belirteci; kuyruk bilgisi yönetici hesap ister. Boş: yalnız /healthz.",
+      maxPending: "En çok bekleyen iş",
+      maxPendingHelp: "Kuyrukta bekleyen iş sayısı bunu aşarsa çalışmıyor sayılır. 0: kapalı.",
+      minWorkers: "En az bağlı işçi",
+      minWorkersHelp: "Bağlı işçi (ajan yuvası) sayısı bunun altına düşerse çalışmıyor sayılır. 0: kapalı.",
+      pausedOk: "Duraklatılmış kuyruk sorun değil",
+      pausedOkHelp: "Kapalıysa yönetici kuyruğu duraklattığında çalışmıyor sayılır.",
     },
     apisix: {
       url: "APISIX control API adresi",

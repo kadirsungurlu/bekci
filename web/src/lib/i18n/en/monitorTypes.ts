@@ -216,6 +216,10 @@ export default {
       desc: 'Checks the SeaweedFS master leader, volume servers and free volume slots',
       about: 'Reads the /cluster/status and /dir/status endpoints of the master (port 9333); the monitor is down when no leader is elected, no volume server is connected or their count drops, or free volume slots fall below the limit (no new volumes can be created and writes stop).',
     },
+    woodpecker: {
+      desc: "Checks the health, job queue and connected workers of a Woodpecker CI server",
+      about: "Reads the server /healthz endpoint; with an admin token, /api/queue/info marks the monitor down when the queue is paused, pending jobs exceed the limit or connected workers drop below the minimum.",
+    },
     apisix: {
       desc: "Checks the active health check results of Apache APISIX upstream nodes",
       about: "Reads the /v1/healthcheck endpoint of the control API (default 127.0.0.1:9090, unauthenticated); down when the number of unhealthy (unhealthy, mostly_unhealthy) nodes exceeds the limit or a listed upstream has no record.",
@@ -921,6 +925,19 @@ export default {
       username: 'Username',
       usernameHelp: 'When a proxy in front of the master asks for Basic authentication. Empty: no authentication.',
       password: 'Password',
+    },
+    woodpecker: {
+      url: "Woodpecker server address",
+      urlMsg: "Address must start with http:// or https:// and contain no query.",
+      urlHelp: "The server web address (WOODPECKER_HOST, default port 8000); not the agent gRPC address (9000).",
+      token: "Admin token",
+      tokenHelp: "Personal access token from user settings; queue info requires an admin account. Empty: /healthz only.",
+      maxPending: "Maximum pending jobs",
+      maxPendingHelp: "Down when the number of pending jobs in the queue exceeds this. 0: off.",
+      minWorkers: "Minimum connected workers",
+      minWorkersHelp: "Down when connected workers (agent slots) drop below this. 0: off.",
+      pausedOk: "Paused queue is fine",
+      pausedOkHelp: "When off, the monitor is down while an admin has paused the queue.",
     },
     apisix: {
       url: "APISIX control API address",

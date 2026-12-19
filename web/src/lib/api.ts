@@ -86,6 +86,7 @@ export type MonitorType =
   | "seaweedfs"
   | "garage"
   | "apisix"
+  | "woodpecker"
   | "jitsi"
   | "pushgateway"
   | "keycloak"

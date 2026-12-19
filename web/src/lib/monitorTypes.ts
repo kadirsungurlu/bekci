@@ -4243,6 +4243,92 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "woodpecker",
+    label: "Woodpecker CI",
+    badge: "WPK",
+    get desc() {
+      return t("monitorTypes.types.woodpecker.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.woodpecker.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "woodpecker ci cd sürekli tümleştirme pipeline kuyruk queue işçi worker ajan agent healthz 8000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.woodpecker.url");
+        },
+        kind: "text",
+        placeholder: "https://ci.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.woodpecker.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.woodpecker.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.woodpecker.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.woodpecker.tokenHelp");
+        },
+      },
+      {
+        key: "max_pending",
+        get label() {
+          return t("monitorTypes.f.woodpecker.maxPending");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        showIf: (v) => String(v.token ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.woodpecker.maxPendingHelp");
+        },
+      },
+      {
+        key: "min_workers",
+        get label() {
+          return t("monitorTypes.f.woodpecker.minWorkers");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => String(v.token ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.woodpecker.minWorkersHelp");
+        },
+      },
+      {
+        key: "paused_ok",
+        get label() {
+          return t("monitorTypes.f.woodpecker.pausedOk");
+        },
+        kind: "bool",
+        showIf: (v) => String(v.token ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.woodpecker.pausedOkHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "garage",
     label: "Garage",
     badge: "GRG",
