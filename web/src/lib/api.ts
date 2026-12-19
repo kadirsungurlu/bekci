@@ -61,6 +61,7 @@ export type MonitorType =
   | "traefik"
   | "caddy"
   | "envoy"
+  | "kong"
   | "solr"
   | "bind"
   | "powerdns"

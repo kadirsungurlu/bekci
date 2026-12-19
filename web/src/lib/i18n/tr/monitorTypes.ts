@@ -151,6 +151,10 @@ export default {
       desc: 'Apache Solr çekirdeklerinin açılıp açılmadığına bakar',
       about: 'Solr yönetim ucundan /solr/admin/cores?action=STATUS okunur. initFailures içinde çekirdek varsa ya da süzgeçteki çekirdek yüklü değilse çalışmıyor sayılır. İsteğe bağlı olarak her çekirdeğe /admin/ping gönderilir.',
     },
+    kong: {
+      desc: 'Kong Gateway durumuna ve upstream hedeflerine bakar',
+      about: 'Kong yönetim API\'sinden (genelde 8001) ya da durum API\'sinden (8100) /status ve /status/ready okunur. Veritabanına erişemiyorsa ya da hazır değilse çalışmıyor sayılır. İsteğe bağlı etkin bağlantı sınırı; upstream adları verilirse /upstreams/<ad>/health ile UNHEALTHY/DNS_ERROR hedefler sayılır.',
+    },
     envoy: {
       desc: 'Envoy kümelerindeki sağlıksız uçlara bakar',
       about: 'Envoy yönetim arayüzünden (admin, genelde 9901) önce /ready, sonra /clusters?format=json okunur. Etkin sağlık denetimi ya da aykırı uç (outlier) denetimi başarısız, EDS durumu UNHEALTHY/DRAINING/TIMEOUT olan uç sağlıksız sayılır; sağlıksız uç sayısı sınırı aşarsa çalışmıyor sayılır. Küme süzgeci verilirse yalnız o kümeler sayılır, bulunamayan küme de çalışmıyor sayılır.',
@@ -575,6 +579,19 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Kimlik doğrulama eklentisi (Basic) açıksa gerekir; core admin okuma yetkisi yeter.',
       password: 'Parola',
+    },
+    kong: {
+      url: 'Kong yönetim adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Yönetim API\'si (admin, genelde 8001) ya da durum API\'si (status_listen, genelde 8100). Upstream denetimi yönetim API\'si ister. Yalnız iç ağda açın.',
+      token: 'Yönetim belirteci',
+      tokenHelp: 'RBAC açıksa Kong-Admin-Token başlığıyla gönderilir; yalnız okuma yetkili bir belirteç yeter. Boş: başlık gönderilmez.',
+      upstreams: 'Upstream\'ler',
+      upstreamsHelp: 'Virgülle ayrılmış upstream adları; her birinin hedef sağlığı okunur, bulunamayan ya da hedefi olmayan upstream çalışmıyor sayılır. Boş: upstream denetimi yok.',
+      maxUnhealthy: 'Sağlıksız hedef sınırı',
+      maxUnhealthyHelp: 'UNHEALTHY ya da DNS_ERROR hedef sayısı bunu aşarsa çalışmıyor sayılır. 0 = tek sağlıksız hedef bile.',
+      maxConnections: 'Etkin bağlantı sınırı',
+      maxConnectionsHelp: 'Etkin bağlantı (connections_active) bunu aşarsa çalışmıyor sayılır. 0 = kapalı.',
     },
     envoy: {
       url: 'Envoy yönetim adresi',

@@ -2723,6 +2723,95 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "kong",
+    label: "Kong Gateway",
+    badge: "KNG",
+    get desc() {
+      return t("monitorTypes.types.kong.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.kong.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "kong gateway api ağ geçidi proxy vekil upstream target hedef admin yönetim status durum database veritabanı ready hazır connections bağlantı",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.kong.url");
+        },
+        kind: "text",
+        placeholder: "http://kong.example.com:8001",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.kong.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.kong.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.kong.token");
+        },
+        kind: "secret",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.kong.tokenHelp");
+        },
+      },
+      {
+        key: "upstreams",
+        get label() {
+          return t("monitorTypes.f.kong.upstreams");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "service_a,service_b",
+        get help() {
+          return t("monitorTypes.f.kong.upstreamsHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.kong.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => String(v.upstreams ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.kong.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "max_connections",
+        get label() {
+          return t("monitorTypes.f.kong.maxConnections");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000000,
+        get help() {
+          return t("monitorTypes.f.kong.maxConnectionsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "envoy",
     label: "Envoy",
     badge: "ENV",

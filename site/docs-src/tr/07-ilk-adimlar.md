@@ -66,7 +66,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni, Apache Solr | Veritabanına bağlanıp basit bir sorgu çalıştırır |
-| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
+| Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Traefik, Caddy, Envoy, Kong Gateway, PowerDNS, BIND, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -457,6 +457,15 @@ Solr yönetim ucundan `/solr/admin/cores?action=STATUS` okunur. `initFailures` i
 - **Çekirdekler**: virgülle ayrılmış çekirdek adları; verilirse yalnız bunlar sayılır ve yüklü olmayan çekirdek çalışmıyor sayılır. Boş: tüm çekirdekler; hiç çekirdek yoksa çalışmıyor sayılır.
 - **Çekirdeklere ping gönder**: her çekirdeğe `/admin/ping` gönderilir; yanıt `status: OK` değilse çalışmıyor sayılır.
 - **Kullanıcı adı / parola**: kimlik doğrulama eklentisi (Basic) açıksa gerekir; parola gizli saklanır.
+
+#### Kong Gateway {#kong}
+
+Kong yönetim API'sinden (admin, genelde 8001) ya da durum API'sinden (`status_listen`, genelde 8100) önce `/status` okunur: `database.reachable` false ise çalışmıyor sayılır. Sonra `/status/ready` (Kong 3.3+) okunur; HTTP 503 dönerse (ör. DB-less kipte yapılandırma yüklenmemişse) çalışmıyor sayılır, eski sürümlerde 404 yok sayılır. İletide etkin bağlantı ve toplam istek sayısı gösterilir. **Kong yönetim adresi** yalnız iç ağda açılmalıdır.
+
+- **Yönetim belirteci**: RBAC açıksa `Kong-Admin-Token` başlığıyla gönderilir, gizli saklanır; 401/403 yanıtı çalışmıyor sayılır.
+- **Upstream'ler**: virgülle ayrılmış upstream adları; her biri için `/upstreams/<ad>/health` okunur (yönetim API'si gerekir). `UNHEALTHY` ya da `DNS_ERROR` hedefler sağlıksız sayılır, `HEALTHCHECKS_OFF` sayılmaz; bulunamayan ya da hiç hedefi olmayan upstream çalışmıyor sayılır.
+- **Sağlıksız hedef sınırı**: sağlıksız hedef sayısı bunu aşarsa çalışmıyor sayılır (0 = tek sağlıksız hedef bile).
+- **Etkin bağlantı sınırı**: `connections_active` bunu aşarsa çalışmıyor sayılır (0 = kapalı).
 
 #### Envoy {#envoy}
 

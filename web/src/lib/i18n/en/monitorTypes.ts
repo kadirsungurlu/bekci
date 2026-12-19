@@ -152,6 +152,10 @@ export default {
       desc: 'Checks that Apache Solr cores are loaded',
       about: 'Reads /solr/admin/cores?action=STATUS from the Solr admin endpoint. If initFailures lists a core or a filtered core is not loaded the monitor is down. Optionally /admin/ping is sent to every core.',
     },
+    kong: {
+      desc: 'Checks Kong Gateway status and upstream targets',
+      about: 'Reads /status and /status/ready from the Kong admin API (usually 8001) or status API (8100). The monitor is down when Kong cannot reach its database or is not ready. Optional active connection limit; with upstream names, UNHEALTHY/DNS_ERROR targets are counted via /upstreams/<name>/health.',
+    },
     envoy: {
       desc: 'Checks Envoy clusters for unhealthy hosts',
       about: 'Reads /ready and then /clusters?format=json from the Envoy admin interface (usually 9901). A host whose active health check or outlier check failed, or whose EDS status is UNHEALTHY/DRAINING/TIMEOUT, is unhealthy; when more hosts than the limit are unhealthy the monitor is down. With a cluster filter only those clusters are counted, and a missing filter cluster is down too.',
@@ -572,6 +576,19 @@ export default {
       username: 'Username',
       usernameHelp: 'Required when the (Basic) authentication plugin is enabled; core admin read permission is enough.',
       password: 'Password',
+    },
+    kong: {
+      url: 'Kong admin address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Admin API (usually 8001) or status API (status_listen, usually 8100). Upstream checks need the admin API. Expose it only on the internal network.',
+      token: 'Admin token',
+      tokenHelp: 'Sent in the Kong-Admin-Token header when RBAC is enabled; a read-only token is enough. Empty: no header is sent.',
+      upstreams: 'Upstreams',
+      upstreamsHelp: 'Comma separated upstream names; the target health of each is read, and a missing upstream or one without targets is down. Empty: no upstream check.',
+      maxUnhealthy: 'Unhealthy target limit',
+      maxUnhealthyHelp: 'The monitor is down when more targets than this are UNHEALTHY or DNS_ERROR. 0 = even a single unhealthy target.',
+      maxConnections: 'Active connection limit',
+      maxConnectionsHelp: 'The monitor is down when active connections (connections_active) exceed this. 0 = off.',
     },
     envoy: {
       url: 'Envoy admin address',

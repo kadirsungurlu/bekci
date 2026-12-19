@@ -69,7 +69,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
 | Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Kafka, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, PgBouncer, etcd, NATS, ClickHouse, Patroni, Apache Solr | Connects to the database and runs a simple query |
-| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
+| System and signals | Docker container, Prometheus targets, Traefik, Caddy, Envoy, Kong Gateway, PowerDNS, BIND, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -460,6 +460,15 @@ Reads `/solr/admin/cores?action=STATUS` from the Solr admin endpoint. When `init
 - **Cores**: comma separated core names; when given only these are counted and a core that is not loaded is down. Empty: all cores; with no cores at all the monitor is down.
 - **Ping cores**: sends `/admin/ping` to every core; the monitor is down unless the answer is `status: OK`.
 - **Username / password**: required when the (Basic) authentication plugin is enabled; the password is stored as a secret.
+
+#### Kong Gateway {#kong}
+
+Reads `/status` from the Kong admin API (usually 8001) or status API (`status_listen`, usually 8100) first: when `database.reachable` is false the monitor is down. Then `/status/ready` (Kong 3.3+) is read; HTTP 503 (e.g. no configuration loaded in DB-less mode) is down, and 404 on older versions is ignored. The message shows active connections and total requests. Expose the **Kong admin address** only on the internal network.
+
+- **Admin token**: sent in the `Kong-Admin-Token` header when RBAC is enabled and stored as a secret; a 401/403 answer is down.
+- **Upstreams**: comma separated upstream names; `/upstreams/<name>/health` is read for each (needs the admin API). `UNHEALTHY` or `DNS_ERROR` targets are unhealthy, `HEALTHCHECKS_OFF` is not; a missing upstream or one without targets is down.
+- **Unhealthy target limit**: the monitor is down when more targets than this are unhealthy (0 = even a single unhealthy target).
+- **Active connection limit**: the monitor is down when `connections_active` exceeds this (0 = off).
 
 #### Envoy {#envoy}
 
