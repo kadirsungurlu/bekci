@@ -147,6 +147,10 @@ export default {
       desc: 'Centrifugo gerçek zamanlı mesaj sunucusunun sağlığına ve düğüm sayısına bakar',
       about: '/health okunur; API anahtarı verilirse /api/info ile düğüm sayısı alt sınırın altına düşerse ya da toplam istemci üst sınırı aşarsa çalışmıyor sayılır.',
     },
+    milvus: {
+      desc: 'Milvus vektör veritabanının bileşenlerinin sağlığına bakar',
+      about: 'Metrik portunda /healthz okunur; Healthy ya da StandBy olmayan bileşen (rootcoord, datanode, querynode vb.) çalışmıyor sayılır, isteğe bağlı yalnız seçilen bileşenlere bakılır.',
+    },
     weaviate: {
       desc: 'Weaviate vektör veritabanının hazır olup olmadığına ve düğümlerinin sağlığına bakar',
       about: '/v1/.well-known/ready okunur; /v1/nodes ile HEALTHY olmayan düğüm ve düğüm sayısı, isteğe bağlı salt okunur (READONLY) parçalar denetlenir.',
@@ -820,6 +824,13 @@ export default {
       minNodesHelp: 'Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetleme).',
       maxClients: 'En çok istemci',
       maxClientsHelp: 'Tüm düğümlerdeki bağlı istemci toplamı bunu aşarsa çalışmıyor sayılır (0 = kapalı).',
+    },
+    milvus: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Milvus metrik adresi (varsayılan 9091), ör. http://10.0.0.5:9091. gRPC portu 19530 değildir; kümede her bileşenin kendi metrik portu vardır.',
+      components: 'Bileşenler',
+      componentsHelp: 'İsteğe bağlı, virgülle ayrılmış bileşen adları (ör. rootcoord, querynode). Boşsa tüm bileşenlere bakılır; listede olup yanıtta olmayan bileşen çalışmıyor sayılır.',
     },
     weaviate: {
       url: 'Adres',

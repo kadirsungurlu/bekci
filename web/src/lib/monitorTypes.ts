@@ -4068,6 +4068,55 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "milvus",
+    label: "Milvus",
+    badge: "MLV",
+    get desc() {
+      return t("monitorTypes.types.milvus.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.milvus.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "milvus vector vektör veritabanı embedding healthz component bileşen rootcoord querynode datanode 9091",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.milvus.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:9091",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.milvus.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.milvus.urlHelp");
+        },
+      },
+      {
+        key: "components",
+        get label() {
+          return t("monitorTypes.f.milvus.components");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "rootcoord, querynode",
+        get help() {
+          return t("monitorTypes.f.milvus.componentsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "weaviate",
     label: "Weaviate",
     badge: "WVT",

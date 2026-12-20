@@ -148,6 +148,10 @@ export default {
       desc: 'Checks the health and node count of a Centrifugo real-time messaging server',
       about: 'Reads /health; when an API key is given, /api/info is read and it counts as down if the node count falls below the minimum or total clients exceed the maximum.',
     },
+    milvus: {
+      desc: 'Checks the health of the components of a Milvus vector database',
+      about: 'Reads /healthz on the metrics port; a component (rootcoord, datanode, querynode and so on) that is not Healthy or StandBy counts as down, optionally only the selected components are checked.',
+    },
     weaviate: {
       desc: 'Checks whether a Weaviate vector database is ready and its nodes are healthy',
       about: 'Reads /v1/.well-known/ready; /v1/nodes counts nodes that are not HEALTHY and the node count, and optionally read-only (READONLY) shards.',
@@ -817,6 +821,13 @@ export default {
       minNodesHelp: 'Counts as down if the cluster node count falls below this (0 = do not check).',
       maxClients: 'Max clients',
       maxClientsHelp: 'Counts as down if connected clients across all nodes exceed this (0 = off).',
+    },
+    milvus: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Milvus metrics address (default 9091), e.g. http://10.0.0.5:9091. Not the gRPC port 19530; in a cluster each component has its own metrics port.',
+      components: 'Components',
+      componentsHelp: 'Optional, comma-separated component names (e.g. rootcoord, querynode). When empty all components are checked; a listed component missing from the response counts as down.',
     },
     weaviate: {
       url: 'Address',

@@ -114,6 +114,7 @@ export type MonitorType =
   | "vmalert"
   | "qdrant"
   | "weaviate"
+  | "milvus"
   | "nifi"
   | "fluentd"
   | "pgpool"
