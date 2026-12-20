@@ -107,6 +107,7 @@ export type MonitorType =
   | "ollama"
   | "yugabyte"
   | "yarn"
+  | "nifi"
   | "pgpool"
   | "nexus"
   | "cockroach"

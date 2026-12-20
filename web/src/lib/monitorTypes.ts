@@ -3508,6 +3508,127 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "nifi",
+    label: "Apache NiFi",
+    badge: "NIF",
+    get desc() {
+      return t("monitorTypes.types.nifi.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.nifi.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "nifi apache flowfile akış flow processor işlemci küme cluster düğüm 8443",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.nifi.url");
+        },
+        kind: "text",
+        placeholder: "https://10.0.0.5:8443",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.nifi.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.nifi.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.nifi.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.nifi.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.nifi.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.nifi.token");
+        },
+        kind: "secret",
+        optional: true,
+        advanced: true,
+        showIf: (v) => String(v.username ?? "").trim() === "",
+        get help() {
+          return t("monitorTypes.f.nifi.tokenHelp");
+        },
+      },
+      {
+        key: "max_disconnected",
+        get label() {
+          return t("monitorTypes.f.nifi.maxDisconnected");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.nifi.maxDisconnectedHelp");
+        },
+      },
+      {
+        key: "max_invalid",
+        get label() {
+          return t("monitorTypes.f.nifi.maxInvalid");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.nifi.maxInvalidHelp");
+        },
+      },
+      {
+        key: "max_stopped",
+        get label() {
+          return t("monitorTypes.f.nifi.maxStopped");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.nifi.maxStoppedHelp");
+        },
+      },
+      {
+        key: "max_queued",
+        get label() {
+          return t("monitorTypes.f.nifi.maxQueued");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000000000,
+        get help() {
+          return t("monitorTypes.f.nifi.maxQueuedHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "yarn",
     label: "Hadoop YARN",
     badge: "YRN",
