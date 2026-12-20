@@ -148,6 +148,10 @@ export default {
       desc: 'Checks the health and node count of a Centrifugo real-time messaging server',
       about: 'Reads /health; when an API key is given, /api/info is read and it counts as down if the node count falls below the minimum or total clients exceed the maximum.',
     },
+    pinot: {
+      desc: 'Checks Apache Pinot controller health and optionally table segments',
+      about: 'Reads /health on the controller; when tables are given, down when segments in ERROR or without an online replica in the external view exceed the limit.',
+    },
     doris: {
       desc: 'Checks online BEs and optionally FE nodes in an Apache Doris cluster',
       about: 'Reads /api/health on the FE; down when offline BEs exceed the limit or online BEs fall below the minimum, and optionally when FEs are down.',
@@ -825,6 +829,18 @@ export default {
       minNodesHelp: 'Counts as down if the cluster node count falls below this (0 = do not check).',
       maxClients: 'Max clients',
       maxClientsHelp: 'Counts as down if connected clients across all nodes exceed this (0 = off).',
+    },
+    pinot: {
+      url: 'Controller address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Pinot controller address (default 9000), e.g. http://10.0.0.5:9000.',
+      tables: 'Tables',
+      tablesHelp: 'Optional comma-separated table names (at most 30); the external view of each is read.',
+      maxBad: 'Max bad segments',
+      maxBadHelp: 'Down when segments in ERROR or without an ONLINE/CONSUMING replica exceed this in total.',
+      username: 'Username',
+      usernameHelp: 'Optional; when Basic authentication is enabled.',
+      password: 'Password',
     },
     doris: {
       url: 'FE address',

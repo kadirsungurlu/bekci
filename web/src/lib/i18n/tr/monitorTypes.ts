@@ -147,6 +147,10 @@ export default {
       desc: 'Centrifugo gerçek zamanlı mesaj sunucusunun sağlığına ve düğüm sayısına bakar',
       about: '/health okunur; API anahtarı verilirse /api/info ile düğüm sayısı alt sınırın altına düşerse ya da toplam istemci üst sınırı aşarsa çalışmıyor sayılır.',
     },
+    pinot: {
+      desc: 'Apache Pinot controller sağlığına ve isteğe bağlı tablo parçalarına bakar',
+      about: 'Controller adresinde /health okunur; tablo verilirse externalview içinde ERROR ya da çevrim içi kopyası olmayan parça sayısı sınırı aşarsa çalışmıyor sayılır.',
+    },
     doris: {
       desc: 'Apache Doris kümesinde çevrim içi BE ve isteğe bağlı FE düğümlerine bakar',
       about: 'FE adresinde /api/health okunur; kapalı BE sayısı sınırı aşarsa ya da çevrim içi BE en az değerin altındaysa, isteğe bağlı kapalı FE varsa çalışmıyor sayılır.',
@@ -828,6 +832,18 @@ export default {
       minNodesHelp: 'Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetleme).',
       maxClients: 'En çok istemci',
       maxClientsHelp: 'Tüm düğümlerdeki bağlı istemci toplamı bunu aşarsa çalışmıyor sayılır (0 = kapalı).',
+    },
+    pinot: {
+      url: 'Controller adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Pinot controller adresi (varsayılan 9000), ör. http://10.0.0.5:9000.',
+      tables: 'Tablolar',
+      tablesHelp: 'İsteğe bağlı, virgülle ayrılmış tablo adları (en çok 30); her birinin externalview görünümü okunur.',
+      maxBad: 'En çok sorunlu parça',
+      maxBadHelp: 'ERROR durumunda ya da ONLINE/CONSUMING kopyası olmayan parça (segment) toplamı bunu aşarsa çalışmıyor sayılır.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'İsteğe bağlı; Basic kimlik doğrulaması açıksa.',
+      password: 'Parola',
     },
     doris: {
       url: 'FE adresi',

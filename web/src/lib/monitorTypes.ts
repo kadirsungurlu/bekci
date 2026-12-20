@@ -4175,6 +4175,89 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "pinot",
+    label: "Apache Pinot",
+    badge: "PNT",
+    get desc() {
+      return t("monitorTypes.types.pinot.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.pinot.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "pinot apache pinot olap analytics analitik controller segment externalview 9000 realtime",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.pinot.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:9000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.pinot.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.pinot.urlHelp");
+        },
+      },
+      {
+        key: "tables",
+        get label() {
+          return t("monitorTypes.f.pinot.tables");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "orders, events_REALTIME",
+        get help() {
+          return t("monitorTypes.f.pinot.tablesHelp");
+        },
+      },
+      {
+        key: "max_bad_segments",
+        get label() {
+          return t("monitorTypes.f.pinot.maxBad");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        showIf: (v) => String(v.tables ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.pinot.maxBadHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.pinot.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.pinot.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.pinot.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "milvus",
     label: "Milvus",
     badge: "MLV",

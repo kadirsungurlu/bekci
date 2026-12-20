@@ -116,6 +116,7 @@ export type MonitorType =
   | "weaviate"
   | "milvus"
   | "doris"
+  | "pinot"
   | "nifi"
   | "fluentd"
   | "pgpool"
