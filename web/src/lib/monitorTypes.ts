@@ -3904,6 +3904,101 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "vmalert",
+    label: "VictoriaMetrics vmalert",
+    badge: "VMA",
+    get desc() {
+      return t("monitorTypes.types.vmalert.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.vmalert.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "vmalert victoriametrics victoria metrics alert uyarı rule kural recording alerting prometheus 8880",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.vmalert.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8880",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.vmalert.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.vmalert.urlHelp");
+        },
+      },
+      {
+        key: "groups",
+        get label() {
+          return t("monitorTypes.f.vmalert.groups");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "node, app",
+        get help() {
+          return t("monitorTypes.f.vmalert.groupsHelp");
+        },
+      },
+      {
+        key: "max_errors",
+        get label() {
+          return t("monitorTypes.f.vmalert.maxErrors");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.vmalert.maxErrorsHelp");
+        },
+      },
+      {
+        key: "max_firing",
+        get label() {
+          return t("monitorTypes.f.vmalert.maxFiring");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.vmalert.maxFiringHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.vmalert.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.vmalert.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.vmalert.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "tempo",
     label: "Grafana Tempo",
     badge: "TMP",

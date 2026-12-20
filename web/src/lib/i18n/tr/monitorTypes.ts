@@ -151,6 +151,10 @@ export default {
       desc: 'Qdrant vektör veritabanının hazır olup olmadığına, küme lideri ve koleksiyon durumuna bakar',
       about: '/readyz okunur; /cluster ile raft lideri, uzlaşma ve eş sayısı, isteğe bağlı koleksiyonların durumu (red ya da iyileştirici hatası çalışmıyor sayılır) denetlenir.',
     },
+    vmalert: {
+      desc: 'VictoriaMetrics vmalert kural motorunda hatalı kural ve tetiklenen uyarı sayısına bakar',
+      about: '/api/v1/rules okunur; hatalı (health err) kural sayısı sınırı aşarsa, isteğe bağlı /api/v1/alerts ile tetiklenen uyarı sayısı sınırı aşarsa çalışmıyor sayılır.',
+    },
     tempo: {
       desc: 'Grafana Tempo iz (trace) sunucusunun hazır olup olmadığına ve servislerine bakar',
       about: '/ready okunur; ardından /status/services ile Running olmayan servis (Failed, Terminated, Starting) varsa çalışmıyor sayılır.',
@@ -823,6 +827,20 @@ export default {
       collectionsHelp: 'İsteğe bağlı, virgülle ayrılmış koleksiyon adları. Durumu red olan, iyileştirici hatası veren ya da bulunamayan koleksiyon çalışmıyor sayılır; yellow/grey (iyileştirme sürüyor) sayılmaz.',
       minPeers: 'En az eş',
       minPeersHelp: 'Kümedeki eş sayısı bunun altına düşerse çalışmıyor sayılır. 0 = denetlenmez; tek düğümde (dağıtık kip kapalı) 2 ve üstü çalışmıyor sayılır.',
+    },
+    vmalert: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'vmalert HTTP adresi (varsayılan 8880), ör. http://10.0.0.5:8880. vmselect/VictoriaMetrics adresi değildir.',
+      groups: 'Gruplar',
+      groupsHelp: 'İsteğe bağlı, virgülle ayrılmış kural grubu adları; yalnız bunlara bakılır, bulunamayan grup çalışmıyor sayılır.',
+      maxErrors: 'En çok hatalı kural',
+      maxErrorsHelp: 'Değerlendirmesi hata veren (health err) kural sayısı bunu aşarsa çalışmıyor sayılır.',
+      maxFiring: 'En çok tetiklenen uyarı',
+      maxFiringHelp: 'Tetiklenmiş (firing) uyarı sayısı bunu aşarsa çalışmıyor sayılır (0 = kapalı).',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'İsteğe bağlı; vmalert -httpAuth.username ile korunuyorsa.',
+      password: 'Parola',
     },
     tempo: {
       url: 'Adres',

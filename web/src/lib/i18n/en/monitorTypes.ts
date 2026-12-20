@@ -152,6 +152,10 @@ export default {
       desc: 'Checks whether a Qdrant vector database is ready, has a cluster leader and healthy collections',
       about: 'Reads /readyz; /cluster checks the raft leader, consensus and peer count, and optionally collection status (red or an optimizer error counts as down).',
     },
+    vmalert: {
+      desc: 'Checks a VictoriaMetrics vmalert rule engine for failing rules and firing alerts',
+      about: 'Reads /api/v1/rules; counts as down when failing (health err) rules exceed the limit, or optionally when firing alerts from /api/v1/alerts exceed the limit.',
+    },
     tempo: {
       desc: 'Checks whether a Grafana Tempo tracing server is ready and its services are running',
       about: 'Reads /ready; then /status/services is read and it counts as down if any service is not Running (Failed, Terminated, Starting).',
@@ -820,6 +824,20 @@ export default {
       collectionsHelp: 'Optional comma-separated collection names. A collection that is red, reports an optimizer error or is missing counts as down; yellow/grey (optimization in progress) does not.',
       minPeers: 'Minimum peers',
       minPeersHelp: 'Counts as down when the cluster has fewer peers. 0 = not checked; on a single node (distributed mode off) 2 or more counts as down.',
+    },
+    vmalert: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'vmalert HTTP address (default 8880), e.g. http://10.0.0.5:8880. Not the vmselect/VictoriaMetrics address.',
+      groups: 'Groups',
+      groupsHelp: 'Optional comma-separated rule group names; only these are checked and a missing group counts as down.',
+      maxErrors: 'Max failing rules',
+      maxErrorsHelp: 'Counts as down if rules whose evaluation fails (health err) exceed this.',
+      maxFiring: 'Max firing alerts',
+      maxFiringHelp: 'Counts as down if firing alerts exceed this (0 = off).',
+      username: 'Username',
+      usernameHelp: 'Optional; when vmalert is protected by -httpAuth.username.',
+      password: 'Password',
     },
     tempo: {
       url: 'Address',
