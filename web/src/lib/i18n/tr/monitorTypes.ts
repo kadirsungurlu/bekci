@@ -199,6 +199,10 @@ export default {
       desc: 'Ollama yerel dil modeli sunucusunun çalıştığına, modellerin indirilmiş ve bellekte olduğuna bakar',
       about: '/api/version okunur; yanıt yoksa çalışmıyor sayılır. Modeller girilirse /api/tags ile indirilmiş olmaları, Bellekte olsun açıksa /api/ps ile bellekte olmaları denetlenir.',
     },
+    zammad: {
+      desc: 'Zammad destek sisteminin sağlık denetimine bakar',
+      about: 'İzleme belirteciyle /api/v1/monitoring/health_check okunur; healthy false ise sorunlar (e-posta kanalı, zamanlanmış iş, arka plan kuyruğu) iletide görünür ve çalışmıyor sayılır.',
+    },
     mattermost: {
       desc: "Mattermost sunucusunun, veritabanı ve dosya deposu bağlantısının sağlığına bakar",
       about: "/api/v4/system/ping?get_server_status=true okunur; durum, veritabanı ya da dosya deposu OK değilse çalışmıyor sayılır. Sunucu ayrıntı vermezse yalnız genel durum değerlendirilir.",
@@ -991,6 +995,15 @@ export default {
       requireLoadedHelp: 'Modeller bellekte (yüklü) değilse çalışmıyor sayılır; model girilmemişse en az bir model bellekte olmalı.',
       token: 'Erişim belirteci',
       tokenHelp: 'İsteğe bağlı Bearer belirteci; Ollama kimlik isteyen bir ters vekil arkasındaysa.',
+    },
+    zammad: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Zammad kök adresi, ör. https://destek.ornek.com.',
+      token: 'İzleme belirteci',
+      tokenHelp: 'Yönetim > Sistem > İzleme sayfasındaki belirteç; sorgu parametresi olarak gönderilir.',
+      ignoreIssues: 'Yok sayılan sorunlar',
+      ignoreIssuesHelp: 'Virgülle ayrılmış metin parçaları; bunları içeren sorunlar çalışmıyor saymaz (ör. Email::Account).',
     },
     mattermost: {
       url: "Adres",

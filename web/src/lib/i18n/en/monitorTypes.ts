@@ -200,6 +200,10 @@ export default {
       desc: 'Checks that an Ollama local LLM server is running and that models are pulled and loaded in memory',
       about: 'Reads /api/version; no answer counts as down. If models are entered, /api/tags checks they are pulled; with Loaded in memory, /api/ps checks they are loaded.',
     },
+    zammad: {
+      desc: 'Checks the health check of a Zammad helpdesk',
+      about: 'Reads /api/v1/monitoring/health_check with the monitoring token; when healthy is false the issues (email channel, scheduled job, background queue) are shown in the message and it counts as down.',
+    },
     mattermost: {
       desc: "Checks the health of a Mattermost server and its database and file store connections",
       about: "Reads /api/v4/system/ping?get_server_status=true; the monitor is down when the status, database or file store is not OK. If the server does not report details, only the overall status is evaluated.",
@@ -988,6 +992,15 @@ export default {
       requireLoadedHelp: 'Down when the models are not loaded in memory; without models at least one model must be loaded.',
       token: 'Access token',
       tokenHelp: 'Optional Bearer token, if Ollama is behind a reverse proxy that requires authentication.',
+    },
+    zammad: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Zammad root address, e.g. https://support.example.com.',
+      token: 'Monitoring token',
+      tokenHelp: 'The token on the Admin > System > Monitoring page; sent as a query parameter.',
+      ignoreIssues: 'Ignored issues',
+      ignoreIssuesHelp: 'Comma-separated text fragments; issues containing them do not count as down (e.g. Email::Account).',
     },
     mattermost: {
       url: "Address",

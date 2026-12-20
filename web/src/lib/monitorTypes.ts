@@ -8829,6 +8829,66 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "zammad",
+    label: "Zammad",
+    badge: "ZMD",
+    get desc() {
+      return t("monitorTypes.types.zammad.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.zammad.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "zammad helpdesk destek ticket bilet health_check monitoring izleme",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.zammad.url");
+        },
+        kind: "text",
+        placeholder: "https://destek.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.zammad.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.zammad.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.zammad.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.zammad.tokenHelp");
+        },
+      },
+      {
+        key: "ignore_issues",
+        get label() {
+          return t("monitorTypes.f.zammad.ignoreIssues");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        wide: true,
+        get help() {
+          return t("monitorTypes.f.zammad.ignoreIssuesHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "arangodb",
     label: "ArangoDB",
     badge: "ADB",

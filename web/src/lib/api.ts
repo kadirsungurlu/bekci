@@ -104,6 +104,7 @@ export type MonitorType =
   | "maxscale"
   | "arangodb"
   | "mattermost"
+  | "zammad"
   | "ollama"
   | "yugabyte"
   | "yarn"
