@@ -231,6 +231,10 @@ export default {
       desc: 'Gitea ya da Forgejo sunucusunun sağlık ucuna bakar: veritabanı ve önbellek',
       about: 'Kimliksiz /api/healthz okunur. Durum ya da bir denetim fail ise çalışmıyor sayılır; warn iletiye yazılır. Sağlıklıyken /api/v1/version sürümü iletiye eklenir.',
     },
+    cloudflared: {
+      desc: 'Cloudflare Tunnel bağlayıcısının hazır bağlantılarına bakar',
+      about: 'Metrik adresinde /ready okunur. Hazır tünel bağlantısı en az sayının altındaysa çalışmıyor sayılır; beklenenden azsa iletiye yazılır. Sağlıklıyken /metrics sürümü eklenir.',
+    },
     netdata: {
       desc: 'Netdata ajanının tetiklenmiş sağlık uyarılarına bakar',
       about: '/api/v1/alarms okunur. CRITICAL uyarı varsa çalışmıyor sayılır; WARNING iletiye yazılır, susturulmuş uyarılar sayılmaz. Sağlıklıyken /api/v1/info sürümü eklenir.',
@@ -1220,6 +1224,17 @@ export default {
       urlHelp: 'Gitea ya da Forgejo adresi; alt yol varsa onu da yazın, ör. https://git.ornek.com.',
       warnDown: 'Uyarıyı çalışmıyor say',
       warnDownHelp: 'Açıksa warn durumundaki denetim de çalışmıyor sayılır.',
+    },
+    cloudflared: {
+      url: 'Metrik adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'cloudflared --metrics adresi, ör. http://127.0.0.1:2000 (sürüm 2023.x sonrası sabit port için --metrics verin).',
+      min: 'En az bağlantı',
+      minHelp: 'Hazır tünel bağlantısı bunun altına düşerse çalışmıyor sayılır.',
+      ha: 'Beklenen bağlantı',
+      haHelp: 'cloudflared --ha-connections değeri (varsayılan 4); daha azı iletiye yazılır.',
+      partialDown: 'Eksik bağlantıyı çalışmıyor say',
+      partialDownHelp: 'Kapalıyken beklenenden az bağlantı yalnız iletiye yazılır.',
     },
     netdata: {
       url: 'Adres',

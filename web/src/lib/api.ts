@@ -134,6 +134,7 @@ export type MonitorType =
   | "gitea"
   | "graylog"
   | "netdata"
+  | "cloudflared"
   | "argocd"
   | "openproject"
   | "chatwoot"

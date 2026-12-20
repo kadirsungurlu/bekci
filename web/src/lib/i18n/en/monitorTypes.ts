@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the Gitea or Forgejo health endpoint: database and cache',
       about: 'Reads the unauthenticated /api/healthz. Counts as down when the status or a check is fail; warn is noted in the message. When healthy the /api/v1/version version is added.',
     },
+    cloudflared: {
+      desc: 'Checks the ready connections of a Cloudflare Tunnel connector',
+      about: 'Reads /ready on the metrics address. Counts as down when ready tunnel connections fall below the minimum; fewer than expected is noted in the message. When healthy the /metrics version is added.',
+    },
     netdata: {
       desc: 'Checks the raised health alarms of a Netdata agent',
       about: 'Reads /api/v1/alarms. Counts as down when a CRITICAL alarm is raised; WARNING is noted in the message, silenced alarms are ignored. When healthy the /api/v1/info version is added.',
@@ -1217,6 +1221,17 @@ export default {
       urlHelp: 'Gitea or Forgejo address; include the sub-path if any, e.g. https://git.example.com.',
       warnDown: 'Count warnings as down',
       warnDownHelp: 'When on, a check in warn state also counts as down.',
+    },
+    cloudflared: {
+      url: 'Metrics address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'cloudflared --metrics address, e.g. http://127.0.0.1:2000 (pass --metrics for a fixed port on 2023.x and later).',
+      min: 'Minimum connections',
+      minHelp: 'Counts as down when ready tunnel connections fall below this.',
+      ha: 'Expected connections',
+      haHelp: 'The cloudflared --ha-connections value (default 4); fewer is noted in the message.',
+      partialDown: 'Count missing connections as down',
+      partialDownHelp: 'When off, fewer connections than expected are only noted in the message.',
     },
     netdata: {
       url: 'Address',

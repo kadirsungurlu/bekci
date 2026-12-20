@@ -9880,6 +9880,77 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "cloudflared",
+    label: "Cloudflare Tunnel",
+    badge: "CF",
+    get desc() {
+      return t("monitorTypes.types.cloudflared.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.cloudflared.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "cloudflare cloudflared tunnel tünel argo zero trust bağlayıcı connector",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.cloudflared.url");
+        },
+        kind: "text",
+        placeholder: "http://127.0.0.1:2000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.cloudflared.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.cloudflared.urlHelp");
+        },
+      },
+      {
+        key: "min_connections",
+        get label() {
+          return t("monitorTypes.f.cloudflared.min");
+        },
+        kind: "number",
+        def: 1,
+        min: 1,
+        max: 16,
+        get help() {
+          return t("monitorTypes.f.cloudflared.minHelp");
+        },
+      },
+      {
+        key: "ha_connections",
+        get label() {
+          return t("monitorTypes.f.cloudflared.ha");
+        },
+        kind: "number",
+        def: 4,
+        min: 1,
+        max: 16,
+        get help() {
+          return t("monitorTypes.f.cloudflared.haHelp");
+        },
+      },
+      {
+        key: "partial_down",
+        get label() {
+          return t("monitorTypes.f.cloudflared.partialDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.cloudflared.partialDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "netdata",
     label: "Netdata",
     badge: "ND",

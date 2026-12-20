@@ -259,6 +259,7 @@ var monitorSecretBound = map[string][]string{
 	"gitea":         {"ignore_tls"},
 	"graylog":       {"ignore_tls", "username"},
 	"netdata":       {"ignore_tls"},
+	"cloudflared":   {"ignore_tls"},
 	"openproject":   {"ignore_tls", "username"},
 	"chatwoot":      {"ignore_tls"},
 	"frigate":       {"ignore_tls"},
