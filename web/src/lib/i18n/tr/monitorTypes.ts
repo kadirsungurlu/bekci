@@ -195,6 +195,10 @@ export default {
       desc: 'YugabyteDB kümesinde kapalı düğüm ve eksik kopyalı tablet olup olmadığına bakar',
       about: 'yb-master /api/v1/health-check okunur; kapalı düğüm ya da eksik kopyalı tablet sayısı sınırı aşarsa, lidersiz tablet varsa çalışmıyor sayılır.',
     },
+    litellm: {
+      desc: 'LiteLLM vekilinin hazır olup olmadığına, isteğe bağlı veritabanına ve model sağlığına bakar',
+      about: '/health/readiness 200 değilse ya da durum connected değilse çalışmıyor sayılır. Model sağlığı açılırsa /health ile sağlıksız model sayısı sınırı aşınca çalışmıyor sayılır.',
+    },
     triton: {
       desc: 'NVIDIA Triton çıkarım sunucusunun hazır olup olmadığına ve isteğe bağlı bir modele bakar',
       about: '/v2/health/ready 200 değilse (hazır değilse Triton 400 verir) çalışmıyor sayılır. Model girilirse /v2/models/<ad>/ready (sürüm girilirse o sürüm) denetlenir.',
@@ -1008,6 +1012,19 @@ export default {
       maxDeadHelp: 'Bu sayıdan fazla tablet sunucusu kapalıysa çalışmıyor sayılır (0 = hiçbiri).',
       maxUnder: 'En çok eksik kopyalı tablet',
       maxUnderHelp: 'Bu sayıdan fazla tablet eksik kopyalıysa çalışmıyor sayılır; düğüm eklenirken ya da yeniden dengelenirken kısa süre artabilir.',
+    },
+    litellm: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'LiteLLM vekil adresi (varsayılan 4000), ör. http://10.0.0.5:4000.',
+      requireDb: 'Veritabanı bağlı olmalı',
+      requireDbHelp: 'Açıksa LiteLLM veritabanına bağlı değilse çalışmıyor sayılır.',
+      checkModels: 'Model sağlığını denetle',
+      checkModelsHelp: '/health her modele gerçek bir istek gönderir (sağlayıcı ücreti doğabilir); aralığı uzun tutun. Yönetici anahtarı gerekir.',
+      maxUnhealthy: 'Sağlıksız model sınırı',
+      maxUnhealthyHelp: 'Sağlıksız model sayısı bunu aşarsa çalışmıyor sayılır; 0 = biri bile sağlıksızsa.',
+      token: 'Yönetici anahtarı',
+      tokenHelp: 'LiteLLM master key (sk-...); yalnız model sağlığı için Bearer olarak gönderilir.',
     },
     triton: {
       url: 'Adres',

@@ -9146,6 +9146,88 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "litellm",
+    label: "LiteLLM",
+    badge: "LLM",
+    get desc() {
+      return t("monitorTypes.types.litellm.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.litellm.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "litellm llm proxy gateway vekil yapay zeka ai openai model router 4000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.litellm.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:4000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.litellm.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.litellm.urlHelp");
+        },
+      },
+      {
+        key: "require_db",
+        get label() {
+          return t("monitorTypes.f.litellm.requireDb");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.litellm.requireDbHelp");
+        },
+      },
+      {
+        key: "check_models",
+        get label() {
+          return t("monitorTypes.f.litellm.checkModels");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.litellm.checkModelsHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.litellm.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => v.check_models === "true",
+        get help() {
+          return t("monitorTypes.f.litellm.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.litellm.token");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => v.check_models === "true",
+        get help() {
+          return t("monitorTypes.f.litellm.tokenHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "mattermost",
     label: "Mattermost",
     badge: "MM",

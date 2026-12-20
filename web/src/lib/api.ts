@@ -112,6 +112,7 @@ export type MonitorType =
   | "ollama"
   | "vllm"
   | "triton"
+  | "litellm"
   | "yugabyte"
   | "yarn"
   | "storm"

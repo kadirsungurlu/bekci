@@ -196,6 +196,10 @@ export default {
       desc: 'Checks a YugabyteDB cluster for dead nodes and under-replicated tablets',
       about: 'Reads yb-master /api/v1/health-check; counts as down if dead nodes or under-replicated tablets exceed the limit, or if any tablet has no leader.',
     },
+    litellm: {
+      desc: 'Checks whether a LiteLLM proxy is ready, optionally its database and model health',
+      about: 'Anything other than /health/readiness 200 with status connected counts as down. With model health on, more unhealthy models in /health than the limit counts as down.',
+    },
     triton: {
       desc: 'Checks whether an NVIDIA Triton inference server and an optional model are ready',
       about: 'Anything other than /v2/health/ready 200 (Triton returns 400 when not ready) counts as down. If a model is entered, /v2/models/<name>/ready (or the entered version) is checked.',
@@ -1005,6 +1009,19 @@ export default {
       maxDeadHelp: 'Counts as down if more tablet servers than this are dead (0 = none).',
       maxUnder: 'Max under-replicated tablets',
       maxUnderHelp: 'Counts as down if more tablets than this are under-replicated; may rise briefly while adding nodes or rebalancing.',
+    },
+    litellm: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'LiteLLM proxy address (default 4000), e.g. http://10.0.0.5:4000.',
+      requireDb: 'Database must be connected',
+      requireDbHelp: 'When on, counts as down if LiteLLM is not connected to its database.',
+      checkModels: 'Check model health',
+      checkModelsHelp: '/health sends a real request to every model (provider charges may apply); keep the interval long. Requires the master key.',
+      maxUnhealthy: 'Unhealthy model limit',
+      maxUnhealthyHelp: 'Counts as down when more models than this are unhealthy; 0 = any unhealthy model.',
+      token: 'Master key',
+      tokenHelp: 'LiteLLM master key (sk-...); sent as a Bearer token only for model health.',
     },
     triton: {
       url: 'Address',
