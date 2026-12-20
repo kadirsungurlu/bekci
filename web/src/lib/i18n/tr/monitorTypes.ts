@@ -295,6 +295,10 @@ export default {
       desc: 'Ollama yerel dil modeli sunucusunun çalıştığına, modellerin indirilmiş ve bellekte olduğuna bakar',
       about: '/api/version okunur; yanıt yoksa çalışmıyor sayılır. Modeller girilirse /api/tags ile indirilmiş olmaları, Bellekte olsun açıksa /api/ps ile bellekte olmaları denetlenir.',
     },
+    healthchecks: {
+      desc: 'Healthchecks.io projesindeki zamanlanmış iş denetimlerinin durumuna bakar',
+      about: 'API anahtarıyla /api/v3/checks/ okunur; çalışmayan (down) denetim sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Ad ya da etiket süzgeciyle yalnız seçilen denetimler sayılır; duraklatılmışlar sayılmaz.',
+    },
     coder: {
       desc: 'Coder uzak geliştirme ortamı sunucusunun sağlık raporuna bakar',
       about: 'Oturum belirteciyle /api/v2/debug/health okunur; veritabanı, DERP, WebSocket, erişim adresi, çalışma alanı vekili ya da sağlayıcı bölümlerinden biri hata verirse çalışmıyor sayılır. Uyarılar iletiye yazılır.',
@@ -1318,6 +1322,21 @@ export default {
       requireLoadedHelp: 'Modeller bellekte (yüklü) değilse çalışmıyor sayılır; model girilmemişse en az bir model bellekte olmalı.',
       token: 'Erişim belirteci',
       tokenHelp: 'İsteğe bağlı Bearer belirteci; Ollama kimlik isteyen bir ters vekil arkasındaysa.',
+    },
+    healthchecks: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Bulutta https://healthchecks.io, kendi barındırılanda sunucu adresi (SITE_ROOT), ör. https://hc.ornek.com.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'Proje Ayarları > API Access; salt okunur anahtar yeter. X-Api-Key başlığıyla gönderilir.',
+      names: 'Denetimler',
+      namesHelp: 'İsteğe bağlı, virgülle denetim adları ya da slug; sonda * önek demektir, ör. yedek-*. Boşsa tüm denetimler.',
+      tags: 'Etiketler',
+      tagsHelp: 'İsteğe bağlı, boşlukla; yalnız bu etiketlerin hepsini taşıyan denetimler sayılır, ör. prod db.',
+      maxDown: 'En çok çalışmayan denetim',
+      maxDownHelp: 'Çalışmayan denetim sayısı bunu aşarsa çalışmıyor sayılır (0: tek denetim bile yeter).',
+      graceDown: 'Süre aşımında çalışmıyor say',
+      graceDownHelp: 'Açıksa ek süredeki (grace) denetimler de çalışmayan sayılır; kapalıysa yalnız iletiye yazılır.',
     },
     coder: {
       url: 'Adres',

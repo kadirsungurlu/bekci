@@ -111,6 +111,7 @@ export type MonitorType =
   | "dnsdist"
   | "netbird"
   | "coder"
+  | "healthchecks"
   | "ollama"
   | "vllm"
   | "triton"

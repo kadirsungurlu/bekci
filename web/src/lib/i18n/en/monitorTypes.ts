@@ -296,6 +296,10 @@ export default {
       desc: 'Checks that an Ollama local LLM server is running and that models are pulled and loaded in memory',
       about: 'Reads /api/version; no answer counts as down. If models are entered, /api/tags checks they are pulled; with Loaded in memory, /api/ps checks they are loaded.',
     },
+    healthchecks: {
+      desc: 'Checks the status of scheduled job checks in a Healthchecks.io project',
+      about: 'Reads /api/v3/checks/ with the API key; counts as down when the number of down checks exceeds the limit, and their names are noted. A name or tag filter counts only the selected checks; paused checks are not counted.',
+    },
     coder: {
       desc: 'Checks the health report of a Coder remote development server',
       about: 'Reads /api/v2/debug/health with a session token; counts as down when the database, DERP, WebSocket, access URL, workspace proxy or provisioner section reports an error. Warnings are noted in the message.',
@@ -1315,6 +1319,21 @@ export default {
       requireLoadedHelp: 'Down when the models are not loaded in memory; without models at least one model must be loaded.',
       token: 'Access token',
       tokenHelp: 'Optional Bearer token, if Ollama is behind a reverse proxy that requires authentication.',
+    },
+    healthchecks: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'https://healthchecks.io for the cloud, the server address (SITE_ROOT) when self-hosted, e.g. https://hc.example.com.',
+      apiKey: 'API key',
+      apiKeyHelp: 'Project Settings > API Access; a read-only key is enough. Sent with the X-Api-Key header.',
+      names: 'Checks',
+      namesHelp: 'Optional, comma separated check names or slugs; a trailing * means prefix, e.g. backup-*. When empty all checks.',
+      tags: 'Tags',
+      tagsHelp: 'Optional, space separated; only checks carrying all of these tags are counted, e.g. prod db.',
+      maxDown: 'Maximum down checks',
+      maxDownHelp: 'Counts as down when more checks than this are down (0: a single check is enough).',
+      graceDown: 'Count grace period as down',
+      graceDownHelp: 'When on, checks in their grace period also count as down; otherwise they are only noted in the message.',
     },
     coder: {
       url: 'Address',

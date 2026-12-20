@@ -10967,6 +10967,100 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "healthchecks",
+    label: "Healthchecks.io",
+    badge: "HCIO",
+    get desc() {
+      return t("monitorTypes.types.healthchecks.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.healthchecks.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "healthchecks healthchecks.io cron heartbeat dead man switch zamanlanmış iş sinyal",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.healthchecks.url");
+        },
+        kind: "text",
+        placeholder: "https://healthchecks.io",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.healthchecks.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.healthchecks.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.healthchecks.apiKey");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.healthchecks.apiKeyHelp");
+        },
+      },
+      {
+        key: "names",
+        get label() {
+          return t("monitorTypes.f.healthchecks.names");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.healthchecks.namesHelp");
+        },
+      },
+      {
+        key: "tags",
+        get label() {
+          return t("monitorTypes.f.healthchecks.tags");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.healthchecks.tagsHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.healthchecks.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.healthchecks.maxDownHelp");
+        },
+      },
+      {
+        key: "grace_down",
+        get label() {
+          return t("monitorTypes.f.healthchecks.graceDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.healthchecks.graceDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "coder",
     label: "Coder",
     badge: "CDR",
