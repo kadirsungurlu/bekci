@@ -228,6 +228,10 @@ export default {
       desc: 'Checks the Chatwoot status endpoint: queue (Redis) and data (PostgreSQL) services',
       about: 'Reads the unauthenticated /api. Counts as down when queue_services or data_services is not ok or the response is not 200; the version is noted in the message.',
     },
+    gatus: {
+      desc: 'Checks the latest result of the endpoints on a Gatus status page',
+      about: 'Reads /api/v1/endpoints/statuses. When more endpoints than the limit have a failing latest result it counts as down; failing endpoints are named in the message.',
+    },
     frigate: {
       desc: 'Checks Frigate NVR stats: camera frames and detector speed',
       about: 'Reads /api/stats. A camera with camera_fps 0 or a detector inference time above the limit counts as down; the version is noted in the message.',
@@ -1142,6 +1146,18 @@ export default {
       url: 'Address',
       urlMsg: 'The address must start with http:// or https:// and contain no query.',
       urlHelp: 'Chatwoot address; include the sub-path if any, e.g. https://support.example.com.',
+    },
+    gatus: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Gatus address (default 8080), e.g. http://10.0.0.5:8080.',
+      groups: 'Groups',
+      groupsHelp: 'Optional comma-separated group names; only these are checked and a group with no endpoints counts as down.',
+      maxFailed: 'Max failing endpoints',
+      maxFailedHelp: 'When more endpoints than this have a failing latest result it counts as down.',
+      username: 'Username',
+      usernameHelp: 'Optional; when Gatus is protected with security.basic.',
+      password: 'Password',
     },
     frigate: {
       url: 'Address',

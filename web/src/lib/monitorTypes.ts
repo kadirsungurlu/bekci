@@ -9638,6 +9638,88 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "gatus",
+    label: "Gatus",
+    badge: "GTS",
+    get desc() {
+      return t("monitorTypes.types.gatus.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.gatus.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "gatus status durum sayfası endpoint uç health sağlık 8080",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.gatus.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.gatus.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gatus.urlHelp");
+        },
+      },
+      {
+        key: "groups",
+        get label() {
+          return t("monitorTypes.f.gatus.groups");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "core, web",
+        get help() {
+          return t("monitorTypes.f.gatus.groupsHelp");
+        },
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.gatus.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.gatus.maxFailedHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.gatus.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.gatus.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.gatus.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "frigate",
     label: "Frigate NVR",
     badge: "FRG",

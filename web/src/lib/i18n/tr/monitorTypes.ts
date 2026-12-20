@@ -227,6 +227,10 @@ export default {
       desc: 'Chatwoot durum ucuna bakar: kuyruk (Redis) ve veri (PostgreSQL) servisleri',
       about: 'Kimliksiz /api okunur. queue_services ya da data_services ok değilse veya yanıt 200 değilse çalışmıyor sayılır; sürüm iletiye yazılır.',
     },
+    gatus: {
+      desc: 'Gatus durum sayfasındaki uçların son sonucuna bakar',
+      about: '/api/v1/endpoints/statuses okunur. Son sonucu başarısız uç sayısı sınırı aşarsa çalışmıyor sayılır; başarısız uçlar iletiye yazılır.',
+    },
     frigate: {
       desc: 'Frigate NVR istatistiklerine bakar: kamera görüntüsü ve dedektör hızı',
       about: '/api/stats okunur. camera_fps 0 olan kamera ya da sınırı aşan dedektör çıkarım süresi çalışmıyor sayılır; sürüm iletiye yazılır.',
@@ -1145,6 +1149,18 @@ export default {
       url: 'Adres',
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
       urlHelp: 'Chatwoot adresi; alt yol varsa onu da yazın, ör. https://destek.ornek.com.',
+    },
+    gatus: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Gatus adresi (varsayılan 8080), ör. http://10.0.0.5:8080.',
+      groups: 'Gruplar',
+      groupsHelp: 'İsteğe bağlı, virgülle ayrılmış grup adları; yalnız bunlara bakılır, uç bulunamayan grup çalışmıyor sayılır.',
+      maxFailed: 'En çok başarısız uç',
+      maxFailedHelp: 'Son sonucu başarısız uç sayısı bunu aşarsa çalışmıyor sayılır.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'İsteğe bağlı; Gatus security.basic ile korunuyorsa.',
+      password: 'Parola',
     },
     frigate: {
       url: 'Adres',
