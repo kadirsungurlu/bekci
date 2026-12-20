@@ -211,6 +211,10 @@ export default {
       desc: 'Paperless-ngx durum ucuna bakar: veritabanı, Redis, Celery, dizin, sınıflandırıcı',
       about: "/api/status/ yönetici API belirteciyle okunur. Bileşenlerden biri ERROR ise çalışmıyor sayılır. WARNING (ör. sınıflandırıcı henüz eğitilmedi) ve uygulanmamış migration çalışıyor sayılır, iletide belirtilir; 'Uyarıyı çalışmıyor say' açıksa çalışmıyor sayılır.",
     },
+    listmonk: {
+      desc: 'Listmonk bülten sunucusunun sağlık ucuna bakar',
+      about: '/api/health 200 ve data true değilse çalışmıyor sayılır. API kullanıcısı ve belirteç verilirse /api/config okunur: sürüm ve bekleyen yeniden başlatma iletiye yazılır, kimlik reddedilirse çalışmıyor sayılır.',
+    },
     supabase: {
       desc: 'Kendi barındırılan Supabase bileşenlerine bakar: Auth, REST (PostgREST), Storage',
       about: "Kong ağ geçidi üzerinden anon anahtarla /auth/v1/health, /rest/v1/ ve /storage/v1/status okunur. Bileşenlerden biri 200 dönmezse çalışmıyor sayılır ve düşen bileşen iletide adıyla yazılır; REST 503 genellikle veritabanına ulaşılamadığını gösterir. Auth sürümü iletiye eklenir.",
@@ -1101,6 +1105,15 @@ export default {
       tokenHelp: 'Yönetici (superuser) kullanıcının API belirteci; Paperless profil sayfasından alınır.',
       warnDown: 'Uyarıyı çalışmıyor say',
       warnDownHelp: 'Açıksa WARNING durumu ve uygulanmamış migration da çalışmıyor sayılır.',
+    },
+    listmonk: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Listmonk adresi (varsayılan 9000), ör. http://10.0.0.5:9000. Alt yolda çalışıyorsa yolu da yazın.',
+      apiUser: 'API kullanıcısı',
+      apiUserMsg: 'Kullanıcı adı boşluk ve iki nokta içermemeli.',
+      apiUserHelp: 'İsteğe bağlı. Ayarlar > Kullanıcılar altında açılan API kullanıcısı; verilirse sürüm okunur.',
+      token: 'Belirteç',
     },
     supabase: {
       url: 'Adres',

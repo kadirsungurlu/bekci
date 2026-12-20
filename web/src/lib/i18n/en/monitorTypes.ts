@@ -212,6 +212,10 @@ export default {
       desc: 'Checks the Paperless-ngx status endpoint: database, Redis, Celery, index, classifier',
       about: "Reads /api/status/ with an admin API token. Counts as down when any component is ERROR. WARNING (e.g. classifier not trained yet) and unapplied migrations count as up and are noted in the message; with 'Treat warnings as down' they count as down.",
     },
+    listmonk: {
+      desc: 'Checks the Listmonk newsletter server health endpoint',
+      about: 'Counts as down unless /api/health returns 200 with data true. With an API user and token, /api/config is read: the version and any pending restart are added to the message; rejected credentials count as down.',
+    },
     supabase: {
       desc: 'Checks self-hosted Supabase components: Auth, REST (PostgREST), Storage',
       about: 'Reads /auth/v1/health, /rest/v1/ and /storage/v1/status through the Kong gateway with the anon key. Counts as down when any component does not return 200, and the failing component is named in the message; REST 503 usually means the database is unreachable. The Auth version is added to the message.',
@@ -1098,6 +1102,15 @@ export default {
       tokenHelp: 'API token of an admin (superuser) user; found on the Paperless profile page.',
       warnDown: 'Treat warnings as down',
       warnDownHelp: 'When on, WARNING status and unapplied migrations also count as down.',
+    },
+    listmonk: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Listmonk address (default 9000), e.g. http://10.0.0.5:9000. Include the path if it runs under a sub-path.',
+      apiUser: 'API user',
+      apiUserMsg: 'The user name must not contain spaces or colons.',
+      apiUserHelp: 'Optional. An API user created under Settings > Users; when given, the version is read.',
+      token: 'Token',
     },
     supabase: {
       url: 'Address',

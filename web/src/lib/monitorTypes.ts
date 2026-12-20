@@ -9505,6 +9505,67 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "listmonk",
+    label: "Listmonk",
+    badge: "LM",
+    get desc() {
+      return t("monitorTypes.types.listmonk.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.listmonk.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "listmonk newsletter bülten mailing liste e-posta kampanya 9000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.listmonk.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:9000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.listmonk.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.listmonk.urlHelp");
+        },
+      },
+      {
+        key: "api_user",
+        get label() {
+          return t("monitorTypes.f.listmonk.apiUser");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        pattern: /^[^:\s]{1,256}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.listmonk.apiUserMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.listmonk.apiUserHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.listmonk.token");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.api_user ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "kratos",
     label: "Ory Kratos",
     badge: "KR",
