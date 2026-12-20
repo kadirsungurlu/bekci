@@ -137,6 +137,7 @@ export type MonitorType =
   | "glances"
   | "scrutiny"
   | "changedetection"
+  | "sabnzbd"
   | "cloudflared"
   | "kuma_status"
   | "argocd"

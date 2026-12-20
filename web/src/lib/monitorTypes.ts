@@ -10105,6 +10105,75 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "sabnzbd",
+    label: "SABnzbd",
+    badge: "SB",
+    get desc() {
+      return t("monitorTypes.types.sabnzbd.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.sabnzbd.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "sabnzbd sab usenet nzb indirme download kuyruk queue disk 8080",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.sabnzbd.url");
+        },
+        kind: "text",
+        placeholder: "http://sab:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.sabnzbd.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.sabnzbd.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.sabnzbd.apiKey");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.sabnzbd.apiKeyHelp");
+        },
+      },
+      {
+        key: "min_free_gb",
+        get label() {
+          return t("monitorTypes.f.sabnzbd.minFree");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.sabnzbd.minFreeHelp");
+        },
+      },
+      {
+        key: "paused_down",
+        get label() {
+          return t("monitorTypes.f.sabnzbd.pausedDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.sabnzbd.pausedDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "scrutiny",
     label: "Scrutiny",
     badge: "SC",

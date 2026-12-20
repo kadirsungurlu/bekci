@@ -240,6 +240,10 @@ export default {
       desc: 'Checks the ready connections of a Cloudflare Tunnel connector',
       about: 'Reads /ready on the metrics address. Counts as down when ready tunnel connections fall below the minimum; fewer than expected is noted in the message. When healthy the /metrics version is added.',
     },
+    sabnzbd: {
+      desc: 'Checks the SABnzbd download queue and free disk space',
+      about: 'Reads mode=queue with the API key. Counts as down when free space drops below the limit; a paused queue is noted in the message.',
+    },
     changedetection: {
       desc: 'Checks the watches of a changedetection.io server for fetch errors',
       about: 'Reads /api/v1/watch with the API key. Counts as down when watches reporting an error exceed the limit; paused watches are ignored.',
@@ -1261,6 +1265,17 @@ export default {
       haHelp: 'The cloudflared --ha-connections value (default 4); fewer is noted in the message.',
       partialDown: 'Count missing connections as down',
       partialDownHelp: 'When off, fewer connections than expected are only noted in the message.',
+    },
+    sabnzbd: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Address of the SABnzbd web UI including any sub path, e.g. http://sab:8080 or https://home.example/sabnzbd.',
+      apiKey: 'API key',
+      apiKeyHelp: 'API Key under Config > General > Security in SABnzbd (the NZB key is not enough).',
+      minFree: 'Minimum free space (GB)',
+      minFreeHelp: 'Counts as down when free space in the temporary or completed folder drops below this; 0 disables the check.',
+      pausedDown: 'Treat a paused queue as down',
+      pausedDownHelp: 'When off, a pause is only noted in the message.',
     },
     changedetection: {
       url: 'Address',

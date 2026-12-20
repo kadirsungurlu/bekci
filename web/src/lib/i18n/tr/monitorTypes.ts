@@ -239,6 +239,10 @@ export default {
       desc: 'Cloudflare Tunnel bağlayıcısının hazır bağlantılarına bakar',
       about: 'Metrik adresinde /ready okunur. Hazır tünel bağlantısı en az sayının altındaysa çalışmıyor sayılır; beklenenden azsa iletiye yazılır. Sağlıklıyken /metrics sürümü eklenir.',
     },
+    sabnzbd: {
+      desc: 'SABnzbd indirme kuyruğunu ve boş disk alanını denetler',
+      about: 'API anahtarıyla mode=queue okunur. Boş alan sınırın altına inince çalışmıyor sayılır; duraklatılmış kuyruk iletiye yazılır.',
+    },
     changedetection: {
       desc: 'changedetection.io sunucusundaki izlemelerin hata durumuna bakar',
       about: 'API anahtarıyla /api/v1/watch okunur. Hata bildiren izleme sayısı sınırı aşınca çalışmıyor sayılır; duraklatılmış izlemeler sayılmaz.',
@@ -1264,6 +1268,17 @@ export default {
       haHelp: 'cloudflared --ha-connections değeri (varsayılan 4); daha azı iletiye yazılır.',
       partialDown: 'Eksik bağlantıyı çalışmıyor say',
       partialDownHelp: 'Kapalıyken beklenenden az bağlantı yalnız iletiye yazılır.',
+    },
+    sabnzbd: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'SABnzbd web arayüzünün adresi, alt yol dahil; ör. http://sab:8080 ya da https://ev.example/sabnzbd.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'SABnzbd Config > General > Security bölümündeki API Key (NZB anahtarı yetmez).',
+      minFree: 'En az boş alan (GB)',
+      minFreeHelp: 'Geçici ya da tamamlanan klasördeki boş alan bunun altına inince çalışmıyor sayılır; 0 ise denetlenmez.',
+      pausedDown: 'Duraklatılmış kuyruk çalışmıyor sayılsın',
+      pausedDownHelp: 'Kapalıyken duraklatma yalnız iletiye yazılır.',
     },
     changedetection: {
       url: 'Adres',
