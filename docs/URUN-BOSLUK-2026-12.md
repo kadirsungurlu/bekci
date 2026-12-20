@@ -647,6 +647,23 @@ Kanıt (internal/check altında grep -rli -w, test hariç dosya sayısı): vmale
 | 338 | Airbyte bağlantı eşitleme hataları (karar: talep) | Datadog Airbyte | yok (airbyte 0) | P1 |
 | 339 | Grafana Mimir/Cortex halka durumu (/ingester/ring ACTIVE dışı) (karar: HTML sayfa, JSON yok) | Datadog Mimir | yok (mimir 1: yalnız yorum) | P1 |
 
+## 34. tur (2026-12-20, ÜRÜN-1)
+33. turun yapılabilir maddeleri bitti (330-333); 334-339 P1 (karar). Envanter yeniden tarandı (gelistirme 9b332f1): izleyici dosyaları internal/check altında 142 (test hariç).
+Kanıt (internal/check altında grep -rli -w, test hariç dosya sayısı): doris 0, pinot 0, manticore 0, zammad 0, starrocks 0, chroma 0, teleport 0, stalwart 0, foundationdb 0, infisical 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 340 | Apache Doris izleyici türü (FE /api/health çevrim içi/toplam BE; isteğe bağlı /rest/v2/manager/node/frontends Alive) | Datadog Doris | yok (doris 0) | P0 |
+| 341 | Apache Pinot izleyici türü (controller /health; /tables + /tables/{ad}/externalview ONLINE dışı parça) | Datadog Pinot | yok (pinot 0) | P0 |
+| 342 | Manticore Search izleyici türü (/sql SHOW STATUS: küme node_state synced, uptime) | - | yok (manticore 0) | P0 |
+| 343 | Zammad izleyici türü (/api/v1/monitoring/health_check?token= healthy + issues) | - | yok (zammad 0) | P0 |
+| 344 | StarRocks (karar: Doris türü /api/health ile kapsanır mı) | Datadog StarRocks | yok (starrocks 0) | P1 |
+| 345 | Chroma vektör DB (karar: /api/v2/heartbeat, http yeterli mi) | - | yok (chroma 0) | P1 |
+| 346 | Teleport /readyz tanılama (karar: http yeterli mi) | Datadog Teleport | yok (teleport 0) | P1 |
+| 347 | Stalwart posta sunucusu (karar: /healthz/ready, http yeterli mi) | - | yok (stalwart 0) | P1 |
+| 348 | FoundationDB küme durumu (karar: yerel fdbcli status json, ajan denetimi) | Datadog FoundationDB | yok (foundationdb 0) | P1 |
+| 349 | Infisical sır yöneticisi (karar: /api/status, http yeterli mi) | - | yok (infisical 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
