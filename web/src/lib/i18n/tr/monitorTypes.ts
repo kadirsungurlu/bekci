@@ -291,6 +291,10 @@ export default {
       desc: 'Ollama yerel dil modeli sunucusunun çalıştığına, modellerin indirilmiş ve bellekte olduğuna bakar',
       about: '/api/version okunur; yanıt yoksa çalışmıyor sayılır. Modeller girilirse /api/tags ile indirilmiş olmaları, Bellekte olsun açıksa /api/ps ile bellekte olmaları denetlenir.',
     },
+    netbird: {
+      desc: 'NetBird ağındaki eşlerin bağlantı durumuna bakar',
+      about: 'Yönetim API ile /api/peers okunur; bağlı olmayan eş sayısı sınırı aşarsa çalışmıyor sayılır, çevrim dışı eşlerin adları iletiye yazılır. Eş adı ya da grup süzgeciyle yalnız seçilen eşler sayılır.',
+    },
     dnsdist: {
       desc: 'dnsdist DNS yük dengeleyicisinin arka uç sunucularının durumuna bakar',
       about: 'Web API ile /api/v1/servers/localhost okunur; durumu down olan sunucu sayısı sınırı aşarsa çalışmıyor sayılır. Havuz girilirse yalnız o havuzdaki sunucular sayılır.',
@@ -1301,6 +1305,19 @@ export default {
       requireLoadedHelp: 'Modeller bellekte (yüklü) değilse çalışmıyor sayılır; model girilmemişse en az bir model bellekte olmalı.',
       token: 'Erişim belirteci',
       tokenHelp: 'İsteğe bağlı Bearer belirteci; Ollama kimlik isteyen bir ters vekil arkasındaysa.',
+    },
+    netbird: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'NetBird yönetim adresi: bulutta https://api.netbird.io, kendi barındırılanda yönetim sunucusu adresi, ör. https://netbird.ornek.com.',
+      token: 'Erişim belirteci',
+      tokenHelp: 'Kişisel erişim belirteci (PAT); hizmet kullanıcısına salt okunur rol verin. Authorization: Token başlığıyla gönderilir.',
+      peers: 'Eşler',
+      peersHelp: 'İsteğe bağlı, virgülle eş adları; sonda * önek demektir, ör. sunucu-*. Boşsa tüm eşler.',
+      group: 'Grup',
+      groupHelp: 'İsteğe bağlı; yalnız bu gruptaki eşler sayılır.',
+      maxOffline: 'En çok çevrim dışı eş',
+      maxOfflineHelp: 'Bağlı olmayan eş sayısı bunu aşarsa çalışmıyor sayılır (0: tek eş bile yeter). Dizüstü gibi kapanan cihazlar varsa süzgeç ya da sınır kullanın.',
     },
     dnsdist: {
       url: 'Adres',

@@ -109,6 +109,7 @@ export type MonitorType =
   | "quickwit"
   | "vespa"
   | "dnsdist"
+  | "netbird"
   | "ollama"
   | "vllm"
   | "triton"

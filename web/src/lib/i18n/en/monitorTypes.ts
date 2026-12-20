@@ -292,6 +292,10 @@ export default {
       desc: 'Checks that an Ollama local LLM server is running and that models are pulled and loaded in memory',
       about: 'Reads /api/version; no answer counts as down. If models are entered, /api/tags checks they are pulled; with Loaded in memory, /api/ps checks they are loaded.',
     },
+    netbird: {
+      desc: 'Checks the connection state of peers in a NetBird network',
+      about: 'Reads /api/peers from the management API; counts as down when the number of disconnected peers exceeds the limit, and offline peer names are noted. A peer name or group filter counts only the selected peers.',
+    },
     dnsdist: {
       desc: 'Checks the backend servers of a dnsdist DNS load balancer',
       about: 'Reads /api/v1/servers/localhost via the web API; if more servers are down than the limit, the monitor counts as down. If a pool is entered, only servers in that pool are counted.',
@@ -1298,6 +1302,19 @@ export default {
       requireLoadedHelp: 'Down when the models are not loaded in memory; without models at least one model must be loaded.',
       token: 'Access token',
       tokenHelp: 'Optional Bearer token, if Ollama is behind a reverse proxy that requires authentication.',
+    },
+    netbird: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'NetBird management address: https://api.netbird.io for the cloud, the management server address when self-hosted, e.g. https://netbird.example.com.',
+      token: 'Access token',
+      tokenHelp: 'Personal access token (PAT); give the service user a read-only role. Sent with the Authorization: Token header.',
+      peers: 'Peers',
+      peersHelp: 'Optional, comma separated peer names; a trailing * means prefix, e.g. server-*. When empty all peers.',
+      group: 'Group',
+      groupHelp: 'Optional; only peers in this group are counted.',
+      maxOffline: 'Maximum offline peers',
+      maxOfflineHelp: 'Counts as down when more peers than this are disconnected (0: a single peer is enough). Use a filter or limit if laptops and similar devices go offline.',
     },
     dnsdist: {
       url: 'Address',

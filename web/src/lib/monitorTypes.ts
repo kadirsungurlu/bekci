@@ -10931,6 +10931,89 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "netbird",
+    label: "NetBird",
+    badge: "NBRD",
+    get desc() {
+      return t("monitorTypes.types.netbird.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.netbird.about");
+    },
+    icon: "router",
+    category: "network",
+    keywords: "netbird wireguard vpn mesh peer eş overlay zero trust",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.netbird.url");
+        },
+        kind: "text",
+        placeholder: "https://api.netbird.io",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.netbird.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.netbird.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.netbird.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.netbird.tokenHelp");
+        },
+      },
+      {
+        key: "peers",
+        get label() {
+          return t("monitorTypes.f.netbird.peers");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.netbird.peersHelp");
+        },
+      },
+      {
+        key: "group",
+        get label() {
+          return t("monitorTypes.f.netbird.group");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.netbird.groupHelp");
+        },
+      },
+      {
+        key: "max_offline",
+        get label() {
+          return t("monitorTypes.f.netbird.maxOffline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.netbird.maxOfflineHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "dnsdist",
     label: "dnsdist",
     badge: "DDST",
