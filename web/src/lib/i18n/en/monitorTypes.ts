@@ -200,6 +200,10 @@ export default {
       desc: 'Checks that an Ollama local LLM server is running and that models are pulled and loaded in memory',
       about: 'Reads /api/version; no answer counts as down. If models are entered, /api/tags checks they are pulled; with Loaded in memory, /api/ps checks they are loaded.',
     },
+    vespa: {
+      desc: 'Checks the health of a Vespa search and ranking engine container node and optionally its config server',
+      about: 'Reads /state/v1/health; anything other than status.code up (initializing, down) counts as down. If a config server address is entered, the same endpoint is checked there too.',
+    },
     quickwit: {
       desc: 'Checks that a Quickwit search engine is ready and optionally its cluster nodes',
       about: 'Reads /health/readyz; anything other than 200 counts as down. With Check cluster, /api/v1/cluster compares ready and dead node counts against the limits.',
@@ -1000,6 +1004,15 @@ export default {
       requireLoadedHelp: 'Down when the models are not loaded in memory; without models at least one model must be loaded.',
       token: 'Access token',
       tokenHelp: 'Optional Bearer token, if Ollama is behind a reverse proxy that requires authentication.',
+    },
+    vespa: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Vespa container node address (default 8080), e.g. http://10.0.0.5:8080.',
+      configUrl: 'Config server address',
+      configUrlHelp: 'Optional; the config server (default 19071) is checked too, e.g. http://10.0.0.5:19071.',
+      token: 'Access token',
+      tokenHelp: 'Optional Bearer token, if Vespa is behind a reverse proxy that requires authentication.',
     },
     quickwit: {
       url: 'Address',

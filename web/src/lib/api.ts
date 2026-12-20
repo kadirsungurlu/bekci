@@ -107,6 +107,7 @@ export type MonitorType =
   | "zammad"
   | "ksqldb"
   | "quickwit"
+  | "vespa"
   | "ollama"
   | "yugabyte"
   | "yarn"

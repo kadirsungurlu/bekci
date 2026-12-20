@@ -4319,6 +4319,71 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "vespa",
+    label: "Vespa",
+    badge: "VS",
+    get desc() {
+      return t("monitorTypes.types.vespa.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.vespa.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "vespa search arama ranking sıralama vector vektör state health config 8080 19071",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.vespa.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.vespa.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.vespa.urlHelp");
+        },
+      },
+      {
+        key: "config_url",
+        get label() {
+          return t("monitorTypes.f.vespa.configUrl");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:19071",
+        optional: true,
+        wide: true,
+        mono: true,
+        pattern: /^(https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.vespa.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.vespa.configUrlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.vespa.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.vespa.tokenHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) || /^https:/i.test(String(v.config_url ?? "")) }),
+    ],
+  },
+  {
     key: "quickwit",
     label: "Quickwit",
     badge: "QW",

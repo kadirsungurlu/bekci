@@ -199,6 +199,10 @@ export default {
       desc: 'Ollama yerel dil modeli sunucusunun çalıştığına, modellerin indirilmiş ve bellekte olduğuna bakar',
       about: '/api/version okunur; yanıt yoksa çalışmıyor sayılır. Modeller girilirse /api/tags ile indirilmiş olmaları, Bellekte olsun açıksa /api/ps ile bellekte olmaları denetlenir.',
     },
+    vespa: {
+      desc: 'Vespa arama ve sıralama motorunun container düğümünün ve isteğe bağlı config sunucusunun sağlığına bakar',
+      about: '/state/v1/health okunur; status.code up değilse (initializing, down) çalışmıyor sayılır. Config sunucusu adresi girilirse orada da aynı uç denetlenir.',
+    },
     quickwit: {
       desc: 'Quickwit arama motorunun hazır olduğuna ve isteğe bağlı küme düğümlerine bakar',
       about: '/health/readyz okunur; 200 değilse çalışmıyor sayılır. Kümeyi denetle açıksa /api/v1/cluster ile hazır ve ölü düğüm sayısı sınırlarla karşılaştırılır.',
@@ -1003,6 +1007,15 @@ export default {
       requireLoadedHelp: 'Modeller bellekte (yüklü) değilse çalışmıyor sayılır; model girilmemişse en az bir model bellekte olmalı.',
       token: 'Erişim belirteci',
       tokenHelp: 'İsteğe bağlı Bearer belirteci; Ollama kimlik isteyen bir ters vekil arkasındaysa.',
+    },
+    vespa: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Vespa container düğümü adresi (varsayılan 8080), ör. http://10.0.0.5:8080.',
+      configUrl: 'Config sunucusu adresi',
+      configUrlHelp: 'İsteğe bağlı; config sunucusu (varsayılan 19071) da denetlenir, ör. http://10.0.0.5:19071.',
+      token: 'Erişim belirteci',
+      tokenHelp: 'İsteğe bağlı Bearer belirteci; Vespa kimlik isteyen bir ters vekil arkasındaysa.',
     },
     quickwit: {
       url: 'Adres',
