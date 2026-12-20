@@ -143,6 +143,10 @@ export default {
       desc: 'Apache NiFi kümesinin düğüm bağlantısına ve akış bileşenlerinin durumuna bakar',
       about: 'NiFi REST API\'de /nifi-api/flow/cluster/summary ve /nifi-api/flow/status okunur; kümeye bağlı olmayan düğüm ya da geçersiz bileşen sınırı aşılırsa, isteğe bağlı durmuş bileşen ya da kuyruktaki FlowFile sınırı aşılırsa çalışmıyor sayılır.',
     },
+    dgraph: {
+      desc: 'Dgraph kümesindeki alpha ve zero örneklerinin sağlığına ve grup liderlerine bakar',
+      about: 'Alpha adresinde /health?all okunur; sağlıksız örnek sınırı aşılırsa ya da sağlıklı alpha sayısı alt sınırın altına düşerse, Zero adresi verilmişse /state ile lidersiz grup, ölü üye ya da lider Zero yoksa çalışmıyor sayılır.',
+    },
     storm: {
       desc: 'Apache Storm kümesinin Nimbus liderine, supervisor sayısına ve topolojilerin durumuna bakar',
       about: 'Storm UI adresinde /api/v1/cluster/summary ve /api/v1/nimbus/summary okunur; lider Nimbus yoksa, supervisor ya da boş yuva sayısı alt sınırın altına düşerse, adı verilen topoloji yoksa ya da etkin değilse çalışmıyor sayılır.',
@@ -785,6 +789,19 @@ export default {
       maxStoppedHelp: 'Durmuş bileşen sayısı bunu aşarsa çalışmıyor sayılır (0 = denetleme).',
       maxQueued: 'En çok kuyruktaki FlowFile',
       maxQueuedHelp: 'Tüm akıştaki kuyrukta bekleyen FlowFile sayısı bunu aşarsa çalışmıyor sayılır (0 = denetleme).',
+    },
+    dgraph: {
+      url: 'Alpha adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Dgraph alpha HTTP adresi (varsayılan 8080), ör. http://10.0.0.5:8080.',
+      zeroUrl: 'Zero adresi',
+      zeroUrlHelp: 'İsteğe bağlı Zero HTTP adresi (varsayılan 6080); verilirse /state ile grup liderleri ve ölü üyeler denetlenir.',
+      minAlphas: 'En az sağlıklı alpha',
+      minAlphasHelp: 'Sağlıklı alpha sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetleme).',
+      maxUnhealthy: 'En çok sağlıksız örnek',
+      maxUnhealthyHelp: 'Sağlıklı olmayan alpha ve zero örneği sayısı bunu aşarsa çalışmıyor sayılır.',
+      token: 'Belirteç',
+      tokenHelp: 'Dgraph --security token ile başlatıldıysa; X-Dgraph-AuthToken başlığıyla gönderilir.',
     },
     storm: {
       url: 'Storm UI adresi',

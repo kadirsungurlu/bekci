@@ -65,7 +65,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, Redpanda, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
-| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, MariaDB MaxScale, ArangoDB, YugabyteDB, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB | Veritabanına bağlanıp basit bir sorgu çalıştırır |
+| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, MariaDB MaxScale, ArangoDB, YugabyteDB, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB, Dgraph | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, TeamCity, Portainer, Rundeck, Camunda 8 / Zeebe, Mattermost, Ollama, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Hadoop YARN, Apache NiFi, Fluentd, Apache Storm, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
@@ -650,6 +650,17 @@ Spark standalone master web arayüzünün `/json/` ucu okunur. **Spark adresi** 
 - **En az çalışan işçi**: `ALIVE` işçi sayısı bunun altına düşerse çalışmıyor sayılır.
 - **Ölü işçileri say**: açıkken `DEAD` işçi sayısı **Ölü işçi sınırı**nı aşarsa çalışmıyor sayılır. Yeniden başlayan işçi yeni kimlikle kaydolur, eski kaydı bir süre (`spark.dead.worker.persistence`) `DEAD` kalır; bu yüzden varsayılan kapalıdır.
 - **Uygulamalar**: virgülle ayrılmış uygulama adı ya da kimliği; etkin uygulamalarda bulunmayan ya da `RUNNING` olmayan (ör. kaynak bekleyen `WAITING`) uygulama çalışmıyor sayılır.
+
+#### Dgraph {#dgraph}
+
+Her denetimde alpha HTTP adresinde (varsayılan 8080) `GET /health?all` okunur; kümedeki tüm alpha ve zero örnekleri listelenir. Çalışmıyor sayılır:
+
+- `healthy` olmayan örnek sayısı **En çok sağlıksız örnek** değerini (varsayılan 0) aşarsa (ilk 5 adres iletide),
+- Sağlıklı alpha sayısı **En az sağlıklı alpha** değerinin (formda 1) altına düşerse,
+- Alpha 503 dönerse (başlıyor ya da boşaltma kipinde),
+- **Zero adresi** verilmişse (varsayılan 6080) `GET /state` okunur: lideri olmayan grup, ölü (`amDead`) üye ya da lider Zero yoksa.
+
+Yönlendirmeler izlenmez. Dgraph `--security token=...` ile başlatıldıysa belirteç `X-Dgraph-AuthToken` başlığıyla gönderilir.
 
 #### ScyllaDB {#scylla}
 

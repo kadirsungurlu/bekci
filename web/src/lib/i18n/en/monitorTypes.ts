@@ -144,6 +144,10 @@ export default {
       desc: 'Checks Apache NiFi cluster node connectivity and the state of flow components',
       about: 'Reads /nifi-api/flow/cluster/summary and /nifi-api/flow/status from the NiFi REST API; counts as down if disconnected nodes or invalid components exceed the limit, or optionally if stopped components or queued FlowFiles exceed the limit.',
     },
+    dgraph: {
+      desc: 'Checks the health of alpha and zero instances and group leaders in a Dgraph cluster',
+      about: 'Reads /health?all from the alpha address; counts as down if unhealthy instances exceed the limit or healthy alphas fall below the minimum, and, when a Zero address is given, if /state shows a group without a leader, a dead member or no leader Zero.',
+    },
     storm: {
       desc: 'Checks the Apache Storm Nimbus leader, supervisor count and topology status',
       about: 'Reads /api/v1/cluster/summary and /api/v1/nimbus/summary from the Storm UI address; counts as down if there is no leader Nimbus, if supervisors or free slots fall below the minimum, or if a named topology is missing or not active.',
@@ -782,6 +786,19 @@ export default {
       maxStoppedHelp: 'Counts as down if more components than this are stopped (0 = do not check).',
       maxQueued: 'Max queued FlowFiles',
       maxQueuedHelp: 'Counts as down if FlowFiles queued across the whole flow exceed this (0 = do not check).',
+    },
+    dgraph: {
+      url: 'Alpha address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Dgraph alpha HTTP address (default 8080), e.g. http://10.0.0.5:8080.',
+      zeroUrl: 'Zero address',
+      zeroUrlHelp: 'Optional Zero HTTP address (default 6080); when set, group leaders and dead members are checked via /state.',
+      minAlphas: 'Min healthy alphas',
+      minAlphasHelp: 'Counts as down if healthy alphas fall below this (0 = do not check).',
+      maxUnhealthy: 'Max unhealthy instances',
+      maxUnhealthyHelp: 'Counts as down if unhealthy alpha and zero instances exceed this.',
+      token: 'Token',
+      tokenHelp: 'If Dgraph was started with --security token; sent in the X-Dgraph-AuthToken header.',
     },
     storm: {
       url: 'Storm UI address',

@@ -108,6 +108,7 @@ export type MonitorType =
   | "yugabyte"
   | "yarn"
   | "storm"
+  | "dgraph"
   | "nifi"
   | "fluentd"
   | "pgpool"

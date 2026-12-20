@@ -3738,6 +3738,97 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "dgraph",
+    label: "Dgraph",
+    badge: "DGR",
+    get desc() {
+      return t("monitorTypes.types.dgraph.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.dgraph.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "dgraph graph graphql alpha zero raft grup group 8080 6080",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.dgraph.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.dgraph.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.dgraph.urlHelp");
+        },
+      },
+      {
+        key: "zero_url",
+        get label() {
+          return t("monitorTypes.f.dgraph.zeroUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "http://10.0.0.5:6080",
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.dgraph.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.dgraph.zeroUrlHelp");
+        },
+      },
+      {
+        key: "min_alphas",
+        get label() {
+          return t("monitorTypes.f.dgraph.minAlphas");
+        },
+        kind: "number",
+        def: 1,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.dgraph.minAlphasHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.dgraph.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.dgraph.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.dgraph.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.dgraph.tokenHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) || /^https:/i.test(String(v.zero_url ?? "")) }),
+    ],
+  },
+  {
     key: "storm",
     label: "Apache Storm",
     badge: "STM",
