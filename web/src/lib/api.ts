@@ -121,6 +121,7 @@ export type MonitorType =
   | "mlflow"
   | "hasura"
   | "pocketbase"
+  | "directus"
   | "yugabyte"
   | "yarn"
   | "storm"

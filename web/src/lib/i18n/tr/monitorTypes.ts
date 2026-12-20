@@ -207,6 +207,10 @@ export default {
       desc: 'OpenFGA yetkilendirme sunucusunun sağlık ucuna ve isteğe bağlı bir mağazaya bakar',
       about: "/healthz 200 değilse ya da durum SERVING değilse çalışmıyor sayılır. Mağaza kimliği verilirse mağaza verilen anahtarla okunabilmeli ve silinmemiş olmalıdır.",
     },
+    directus: {
+      desc: 'Directus sağlık ucuna bakar, belirteçle sorunlu denetimleri iletiye yazar',
+      about: "/server/health durumu error ise ya da 200 değilse çalışmıyor sayılır. warn çalışıyor sayılır ve iletide belirtilir; 'Uyarıyı çalışmıyor say' açıksa çalışmıyor sayılır. Yönetici belirteci verilirse sürüm ve sorunlu denetimler (veritabanı, önbellek, depolama, e-posta) iletiye yazılır.",
+    },
     pocketbase: {
       desc: 'PocketBase sağlık ucuna bakar',
       about: '/api/health 200 değilse ya da JSON code alanı 200 değilse çalışmıyor sayılır.',
@@ -1076,6 +1080,15 @@ export default {
       storeHelp: 'İsteğe bağlı. Verilirse GET /stores/{id} okunur; mağaza yoksa ya da silinmişse çalışmıyor sayılır.',
       token: 'Ön paylaşımlı anahtar',
       tokenHelp: 'İsteğe bağlı. OpenFGA kimlik yöntemi preshared ise mağaza denetiminde Bearer anahtarı olarak gönderilir.',
+    },
+    directus: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Directus adresi (varsayılan 8055), ör. http://10.0.0.5:8055.',
+      token: 'Yönetici belirteci',
+      tokenHelp: 'İsteğe bağlı. Yönetici rolündeki bir kullanıcının statik belirteci; verilirse sürüm ve ayrıntılı denetimler okunur.',
+      warnDown: 'Uyarıyı çalışmıyor say',
+      warnDownHelp: 'Açıksa warn durumu (ör. yavaş veritabanı) da çalışmıyor sayılır.',
     },
     pocketbase: {
       url: 'Adres',

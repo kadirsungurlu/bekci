@@ -208,6 +208,10 @@ export default {
       desc: 'Checks the OpenFGA authorization server health endpoint and optionally a store',
       about: 'Counts as down when /healthz is not 200 or the status is not SERVING. With a store ID, the store must be readable with the given key and not deleted.',
     },
+    directus: {
+      desc: 'Checks the Directus health endpoint; with a token, reports failing checks',
+      about: "Counts as down when the /server/health status is error or the response is not 200. warn counts as up and is noted in the message; with 'Treat warnings as down' it counts as down. With an admin token, the version and failing checks (database, cache, storage, email) are shown in the message.",
+    },
     pocketbase: {
       desc: 'Checks the PocketBase health endpoint',
       about: 'Counts as down when /api/health is not 200 or the JSON code field is not 200.',
@@ -1073,6 +1077,15 @@ export default {
       storeHelp: 'Optional. When set, GET /stores/{id} is read; counts as down when the store is missing or deleted.',
       token: 'Pre-shared key',
       tokenHelp: 'Optional. Sent as a Bearer key for the store check when OpenFGA authn method is preshared.',
+    },
+    directus: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Directus address (default 8055), e.g. http://10.0.0.5:8055.',
+      token: 'Admin token',
+      tokenHelp: 'Optional. Static token of a user with the admin role; when set, the version and detailed checks are read.',
+      warnDown: 'Treat warnings as down',
+      warnDownHelp: 'When on, the warn status (e.g. slow database) also counts as down.',
     },
     pocketbase: {
       url: 'Address',

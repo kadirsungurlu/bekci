@@ -9386,6 +9386,64 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "directus",
+    label: "Directus",
+    badge: "DI",
+    get desc() {
+      return t("monitorTypes.types.directus.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.directus.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "directus headless cms 8055",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.directus.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8055",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.directus.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.directus.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.directus.token");
+        },
+        kind: "secret",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.directus.tokenHelp");
+        },
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.directus.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.directus.warnDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "pocketbase",
     label: "PocketBase",
     badge: "PB",
