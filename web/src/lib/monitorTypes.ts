@@ -3629,6 +3629,115 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "fluentd",
+    label: "Fluentd",
+    badge: "FLD",
+    get desc() {
+      return t("monitorTypes.types.fluentd.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.fluentd.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "fluentd td-agent fluent log günlük monitor_agent buffer arabellek retry output 24220",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.fluentd.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:24220",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.fluentd.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.fluentd.urlHelp");
+        },
+      },
+      {
+        key: "plugins",
+        get label() {
+          return t("monitorTypes.f.fluentd.plugins");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "es_out,s3",
+        get help() {
+          return t("monitorTypes.f.fluentd.pluginsHelp");
+        },
+      },
+      {
+        key: "max_retry",
+        get label() {
+          return t("monitorTypes.f.fluentd.maxRetry");
+        },
+        kind: "number",
+        def: 5,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.fluentd.maxRetryHelp");
+        },
+      },
+      {
+        key: "max_queue",
+        get label() {
+          return t("monitorTypes.f.fluentd.maxQueue");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.fluentd.maxQueueHelp");
+        },
+      },
+      {
+        key: "min_free_pct",
+        get label() {
+          return t("monitorTypes.f.fluentd.minFreePct");
+        },
+        kind: "number",
+        def: 10,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.fluentd.minFreePctHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.fluentd.username");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        get help() {
+          return t("monitorTypes.f.fluentd.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.fluentd.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "yarn",
     label: "Hadoop YARN",
     badge: "YRN",

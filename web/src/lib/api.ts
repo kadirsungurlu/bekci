@@ -108,6 +108,7 @@ export type MonitorType =
   | "yugabyte"
   | "yarn"
   | "nifi"
+  | "fluentd"
   | "pgpool"
   | "nexus"
   | "cockroach"

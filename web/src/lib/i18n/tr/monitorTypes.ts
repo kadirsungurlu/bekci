@@ -135,6 +135,10 @@ export default {
       desc: 'Alertmanager ve Grafana uyarılarını webhook ile alıp olay açar',
       about: 'Bekci bir şeyi denetlemez: Alertmanager ya da Grafana uyarıyı bu monitörün adresine gönderir. Her uyarı ayrı bir olay açar, resolved gelince kapanır. Seçilen şiddetlerden açık uyarı varsa monitör çalışmıyor görünür. Kaydettikten sonra ayrıntı sayfasında bağlantı bilgileri ve belirteç yer alır.',
     },
+    fluentd: {
+      desc: 'Fluentd çıkış eklentilerinin yeniden deneme ve arabellek durumuna bakar',
+      about: 'monitor_agent ucunda /api/plugins.json okunur; çıkış eklentisi sınırın üstünde yeniden deniyorsa, arabellek kuyruğu uzarsa ya da boş arabellek alanı azalırsa çalışmıyor sayılır.',
+    },
     nifi: {
       desc: 'Apache NiFi kümesinin düğüm bağlantısına ve akış bileşenlerinin durumuna bakar',
       about: 'NiFi REST API\'de /nifi-api/flow/cluster/summary ve /nifi-api/flow/status okunur; kümeye bağlı olmayan düğüm ya da geçersiz bileşen sınırı aşılırsa, isteğe bağlı durmuş bileşen ya da kuyruktaki FlowFile sınırı aşılırsa çalışmıyor sayılır.',
@@ -743,6 +747,22 @@ export default {
       mapSeverityHelp: 'Değeri yukarıdaki şiddet listesiyle karşılaştırılır. Boşsa critical. Uyarının diğer alanları etiket olur (ör. host), yönlendirme kuralları ve sunucu etiketi bunları kullanabilir.',
       mapUrl: 'Eşleme: bağlantı alanı',
       mapUrlHelp: 'Kaynaktaki uyarıya bağlantı (http/https).',
+    },
+    fluentd: {
+      url: 'monitor_agent adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Fluentd yapılandırmasında <source> @type monitor_agent girdisinin adresi (varsayılan 24220), ör. http://10.0.0.5:24220.',
+      plugins: 'Eklentiler',
+      pluginsHelp: 'Virgülle ayrılmış @id ya da @type (ör. es_out,s3); boşsa tüm çıkış eklentileri. Bulunamayan eklenti çalışmıyor sayılır.',
+      maxRetry: 'En çok başarısız gönderim',
+      maxRetryHelp: 'Çıkış eklentisi şu an yeniden deniyorsa ve art arda başarısız gönderim bunu aşarsa çalışmıyor sayılır (0 = her yeniden deneme).',
+      maxQueue: 'En çok kuyruktaki parça',
+      maxQueueHelp: 'Bir çıkış eklentisinin buffer_queue_length değeri bunu aşarsa çalışmıyor sayılır (0 = denetleme).',
+      minFreePct: 'En az boş arabellek (%)',
+      minFreePctHelp: 'Boş arabellek oranı (buffer_available_buffer_space_ratios) bunun altına düşerse çalışmıyor sayılır (0 = denetleme).',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'monitor_agent ters vekil arkasında Basic kimlik istiyorsa.',
+      password: 'Parola',
     },
     nifi: {
       url: 'NiFi adresi',

@@ -136,6 +136,10 @@ export default {
       desc: 'Receives Alertmanager and Grafana alerts via webhook and opens incidents',
       about: 'Bekci does not check anything itself: Alertmanager or Grafana sends alerts to this monitor\'s URL. Each alert opens its own incident and closes when resolved arrives. The monitor shows as down while an alert with one of the selected severities is open. After saving, the detail page shows the connection details and the token.',
     },
+    fluentd: {
+      desc: 'Checks retries and buffers of Fluentd output plugins',
+      about: 'Reads /api/plugins.json from the monitor_agent endpoint; counts as down when an output plugin keeps retrying beyond the limit, the buffer queue grows or free buffer space runs low.',
+    },
     nifi: {
       desc: 'Checks Apache NiFi cluster node connectivity and the state of flow components',
       about: 'Reads /nifi-api/flow/cluster/summary and /nifi-api/flow/status from the NiFi REST API; counts as down if disconnected nodes or invalid components exceed the limit, or optionally if stopped components or queued FlowFiles exceed the limit.',
@@ -740,6 +744,22 @@ export default {
       mapSeverityHelp: 'Its value is compared with the severity list above. If empty, critical. Other fields of the alert become labels (e.g. host) that routing rules and the server label can use.',
       mapUrl: 'Mapping: link field',
       mapUrlHelp: 'Link to the alert at the source (http/https).',
+    },
+    fluentd: {
+      url: 'monitor_agent address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Address of the <source> @type monitor_agent input in the Fluentd configuration (default 24220), e.g. http://10.0.0.5:24220.',
+      plugins: 'Plugins',
+      pluginsHelp: 'Comma-separated @id or @type (e.g. es_out,s3); empty means all output plugins. A plugin that is not found counts as down.',
+      maxRetry: 'Max failed flushes',
+      maxRetryHelp: 'Counts as down when an output plugin is retrying and consecutive failed flushes exceed this (0 = any retry).',
+      maxQueue: 'Max queued chunks',
+      maxQueueHelp: 'Counts as down when the buffer_queue_length of an output plugin exceeds this (0 = do not check).',
+      minFreePct: 'Min free buffer (%)',
+      minFreePctHelp: 'Counts as down when the free buffer ratio (buffer_available_buffer_space_ratios) drops below this (0 = do not check).',
+      username: 'Username',
+      usernameHelp: 'If monitor_agent sits behind a reverse proxy requiring basic auth.',
+      password: 'Password',
     },
     nifi: {
       url: 'NiFi address',
