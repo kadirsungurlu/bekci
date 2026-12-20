@@ -207,6 +207,10 @@ export default {
       desc: 'OpenFGA yetkilendirme sunucusunun sağlık ucuna ve isteğe bağlı bir mağazaya bakar',
       about: "/healthz 200 değilse ya da durum SERVING değilse çalışmıyor sayılır. Mağaza kimliği verilirse mağaza verilen anahtarla okunabilmeli ve silinmemiş olmalıdır.",
     },
+    pocketbase: {
+      desc: 'PocketBase sağlık ucuna bakar',
+      about: '/api/health 200 değilse ya da JSON code alanı 200 değilse çalışmıyor sayılır.',
+    },
     hasura: {
       desc: 'Hasura GraphQL Engine sağlık ucuna bakar, sürümü iletiye yazar',
       about: "/healthz 200 değilse ya da yanıt OK değilse çalışmıyor sayılır. Meta veri tutarsızsa (WARN) çalışıyor sayılır ve iletide belirtilir; katı denetim açıksa çalışmıyor sayılır.",
@@ -1072,6 +1076,11 @@ export default {
       storeHelp: 'İsteğe bağlı. Verilirse GET /stores/{id} okunur; mağaza yoksa ya da silinmişse çalışmıyor sayılır.',
       token: 'Ön paylaşımlı anahtar',
       tokenHelp: 'İsteğe bağlı. OpenFGA kimlik yöntemi preshared ise mağaza denetiminde Bearer anahtarı olarak gönderilir.',
+    },
+    pocketbase: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'PocketBase adresi (varsayılan 8090), ör. http://10.0.0.5:8090; alt yolda yayınlanıyorsa yolu da yazın.',
     },
     hasura: {
       url: 'Adres',

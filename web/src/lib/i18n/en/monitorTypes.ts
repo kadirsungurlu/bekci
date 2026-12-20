@@ -208,6 +208,10 @@ export default {
       desc: 'Checks the OpenFGA authorization server health endpoint and optionally a store',
       about: 'Counts as down when /healthz is not 200 or the status is not SERVING. With a store ID, the store must be readable with the given key and not deleted.',
     },
+    pocketbase: {
+      desc: 'Checks the PocketBase health endpoint',
+      about: 'Counts as down when /api/health is not 200 or the JSON code field is not 200.',
+    },
     hasura: {
       desc: 'Checks the Hasura GraphQL Engine health endpoint and reports the version',
       about: 'Counts as down when /healthz is not 200 or the response is not OK. Inconsistent metadata (WARN) counts as up and is noted in the message; with the strict check it counts as down.',
@@ -1069,6 +1073,11 @@ export default {
       storeHelp: 'Optional. When set, GET /stores/{id} is read; counts as down when the store is missing or deleted.',
       token: 'Pre-shared key',
       tokenHelp: 'Optional. Sent as a Bearer key for the store check when OpenFGA authn method is preshared.',
+    },
+    pocketbase: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'PocketBase address (default 8090), e.g. http://10.0.0.5:8090; include the sub-path if served under one.',
     },
     hasura: {
       url: 'Address',

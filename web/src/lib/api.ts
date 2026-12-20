@@ -120,6 +120,7 @@ export type MonitorType =
   | "openfga"
   | "mlflow"
   | "hasura"
+  | "pocketbase"
   | "yugabyte"
   | "yarn"
   | "storm"

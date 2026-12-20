@@ -228,6 +228,7 @@ var monitorSecretBound = map[string][]string{
 	"openfga":       {"ignore_tls", "store_id"},
 	"mlflow":        {"ignore_tls", "username"},
 	"hasura":        {"ignore_tls"},
+	"pocketbase":    {"ignore_tls"},
 	"n8n":           {"ignore_tls"},
 	"sonarqube":     {"ignore_tls"},
 	"prefect":       {"ignore_tls"},

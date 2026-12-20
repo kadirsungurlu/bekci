@@ -1435,7 +1435,16 @@ var checkEN = map[string]string{
 	"Hasura sağlık yanıtı beklenmedik: %s":                                              "Unexpected Hasura health response: %s",
 	"Hasura çalışıyor, meta veri tutarsız (sürüm %s)":                                   "Hasura is running, metadata is inconsistent (version %s)",
 	"Hasura çalışıyor, meta veri tutarsız":                                              "Hasura is running, metadata is inconsistent",
-	"Hasura sağlıklı (sürüm %s)":                                                        "Hasura is healthy (version %s)",
+	// pocketbase
+	"PocketBase adresi gerekli": "PocketBase address is required",
+	"PocketBase adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "PocketBase address must start with http:// or https:// and contain no query or credentials",
+	"PocketBase sağlık ucu bulunamadı (HTTP 404): adresi denetleyin":                        "PocketBase health endpoint not found (HTTP 404): check the address",
+	"PocketBase yönlendirdi (HTTP %d): adresi denetleyin":                                   "PocketBase redirected (HTTP %d): check the address",
+	"PocketBase sağlıksız (HTTP %d): %s":                                                    "PocketBase is unhealthy (HTTP %d): %s",
+	"PocketBase yanıtı HTTP %d":                                                             "PocketBase responded with HTTP %d",
+	"PocketBase sağlık yanıtı okunamadı: adres PocketBase değil olabilir":                   "Could not read the PocketBase health response: the address may not be PocketBase",
+	"PocketBase sağlık kodu %d":                                                             "PocketBase health code %d",
+	"Hasura sağlıklı (sürüm %s)":                                                            "Hasura is healthy (version %s)",
 	// mlflow
 	"MLflow adresi gerekli": "MLflow address is required",
 	"MLflow adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "MLflow address must start with http:// or https:// and contain no query or credentials",

@@ -9386,6 +9386,42 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "pocketbase",
+    label: "PocketBase",
+    badge: "PB",
+    get desc() {
+      return t("monitorTypes.types.pocketbase.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.pocketbase.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "pocketbase backend sqlite 8090",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.pocketbase.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8090",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.pocketbase.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.pocketbase.urlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "mlflow",
     label: "MLflow",
     badge: "ML",
