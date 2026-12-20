@@ -113,6 +113,7 @@ export type MonitorType =
   | "tempo"
   | "vmalert"
   | "qdrant"
+  | "weaviate"
   | "nifi"
   | "fluentd"
   | "pgpool"

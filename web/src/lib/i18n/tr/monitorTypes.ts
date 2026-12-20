@@ -147,6 +147,10 @@ export default {
       desc: 'Centrifugo gerçek zamanlı mesaj sunucusunun sağlığına ve düğüm sayısına bakar',
       about: '/health okunur; API anahtarı verilirse /api/info ile düğüm sayısı alt sınırın altına düşerse ya da toplam istemci üst sınırı aşarsa çalışmıyor sayılır.',
     },
+    weaviate: {
+      desc: 'Weaviate vektör veritabanının hazır olup olmadığına ve düğümlerinin sağlığına bakar',
+      about: '/v1/.well-known/ready okunur; /v1/nodes ile HEALTHY olmayan düğüm ve düğüm sayısı, isteğe bağlı salt okunur (READONLY) parçalar denetlenir.',
+    },
     qdrant: {
       desc: 'Qdrant vektör veritabanının hazır olup olmadığına, küme lideri ve koleksiyon durumuna bakar',
       about: '/readyz okunur; /cluster ile raft lideri, uzlaşma ve eş sayısı, isteğe bağlı koleksiyonların durumu (red ya da iyileştirici hatası çalışmıyor sayılır) denetlenir.',
@@ -816,6 +820,19 @@ export default {
       minNodesHelp: 'Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetleme).',
       maxClients: 'En çok istemci',
       maxClientsHelp: 'Tüm düğümlerdeki bağlı istemci toplamı bunu aşarsa çalışmıyor sayılır (0 = kapalı).',
+    },
+    weaviate: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Weaviate REST adresi (varsayılan 8080), ör. http://10.0.0.5:8080. gRPC portu 50051 değildir.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'İsteğe bağlı; API anahtarı kimlik doğrulaması açıksa Authorization: Bearer ile gönderilir.',
+      minNodes: 'En az düğüm',
+      minNodesHelp: 'Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetlenmez).',
+      maxUnhealthy: 'En çok sağlıksız düğüm',
+      maxUnhealthyHelp: 'HEALTHY olmayan düğüm sayısı bunu aşarsa çalışmıyor sayılır (INDEXING sayılmaz).',
+      checkShards: 'Salt okunur parçaları denetle',
+      checkShardsHelp: 'READONLY durumunda parça varsa (disk kullanımı eşiği aşılınca yazma durur) çalışmıyor sayılır.',
     },
     qdrant: {
       url: 'Adres',

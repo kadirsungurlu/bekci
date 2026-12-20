@@ -4068,6 +4068,89 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "weaviate",
+    label: "Weaviate",
+    badge: "WVT",
+    get desc() {
+      return t("monitorTypes.types.weaviate.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.weaviate.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "weaviate vector vektör veritabanı embedding nodes düğüm shard parça readonly ready 8080",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.weaviate.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.weaviate.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.weaviate.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.weaviate.apiKey");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.weaviate.apiKeyHelp");
+        },
+      },
+      {
+        key: "min_nodes",
+        get label() {
+          return t("monitorTypes.f.weaviate.minNodes");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.weaviate.minNodesHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.weaviate.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.weaviate.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "check_shards",
+        get label() {
+          return t("monitorTypes.f.weaviate.checkShards");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.weaviate.checkShardsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "qdrant",
     label: "Qdrant",
     badge: "QDR",

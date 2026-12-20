@@ -148,6 +148,10 @@ export default {
       desc: 'Checks the health and node count of a Centrifugo real-time messaging server',
       about: 'Reads /health; when an API key is given, /api/info is read and it counts as down if the node count falls below the minimum or total clients exceed the maximum.',
     },
+    weaviate: {
+      desc: 'Checks whether a Weaviate vector database is ready and its nodes are healthy',
+      about: 'Reads /v1/.well-known/ready; /v1/nodes counts nodes that are not HEALTHY and the node count, and optionally read-only (READONLY) shards.',
+    },
     qdrant: {
       desc: 'Checks whether a Qdrant vector database is ready, has a cluster leader and healthy collections',
       about: 'Reads /readyz; /cluster checks the raft leader, consensus and peer count, and optionally collection status (red or an optimizer error counts as down).',
@@ -813,6 +817,19 @@ export default {
       minNodesHelp: 'Counts as down if the cluster node count falls below this (0 = do not check).',
       maxClients: 'Max clients',
       maxClientsHelp: 'Counts as down if connected clients across all nodes exceed this (0 = off).',
+    },
+    weaviate: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Weaviate REST address (default 8080), e.g. http://10.0.0.5:8080. Not the gRPC port 50051.',
+      apiKey: 'API key',
+      apiKeyHelp: 'Optional; sent as Authorization: Bearer when API key authentication is enabled.',
+      minNodes: 'Minimum nodes',
+      minNodesHelp: 'Counts as down when the cluster has fewer nodes (0 = not checked).',
+      maxUnhealthy: 'Max unhealthy nodes',
+      maxUnhealthyHelp: 'Counts as down when more nodes than this are not HEALTHY (INDEXING is not counted).',
+      checkShards: 'Check read-only shards',
+      checkShardsHelp: 'Counts as down when any shard is READONLY (writes stopped after the disk usage threshold).',
     },
     qdrant: {
       url: 'Address',
