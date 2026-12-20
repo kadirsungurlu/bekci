@@ -9274,6 +9274,72 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "openfga",
+    label: "OpenFGA",
+    badge: "FG",
+    get desc() {
+      return t("monitorTypes.types.openfga.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.openfga.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "openfga fga authorization yetkilendirme zanzibar rebac 8080",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.openfga.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.openfga.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.openfga.urlHelp");
+        },
+      },
+      {
+        key: "store_id",
+        get label() {
+          return t("monitorTypes.f.openfga.store");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "01HVMMBCMGZNT3SED4Z17ECXCA",
+        pattern: /^[0-9A-Za-z]{1,64}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.openfga.storeMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.openfga.storeHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.openfga.token");
+        },
+        kind: "secret",
+        optional: true,
+        mono: true,
+        showIf: (v) => String(v.store_id ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.openfga.tokenHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "unleash",
     label: "Unleash",
     badge: "UL",

@@ -117,6 +117,7 @@ export type MonitorType =
   | "tgi"
   | "langfuse"
   | "unleash"
+  | "openfga"
   | "yugabyte"
   | "yarn"
   | "storm"

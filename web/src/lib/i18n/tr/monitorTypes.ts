@@ -203,6 +203,10 @@ export default {
       desc: 'Tyk Gateway sağlık ucuna ve Redis, Dashboard, RPC bileşenlerine bakar',
       about: '/hello yanıtında durum fail ya da bir bileşen fail ise çalışmıyor sayılır; warn varsayılan olarak çalışıyor sayılır, iletide bileşen görünür.',
     },
+    openfga: {
+      desc: 'OpenFGA yetkilendirme sunucusunun sağlık ucuna ve isteğe bağlı bir mağazaya bakar',
+      about: "/healthz 200 değilse ya da durum SERVING değilse çalışmıyor sayılır. Mağaza kimliği verilirse mağaza verilen anahtarla okunabilmeli ve silinmemiş olmalıdır.",
+    },
     unleash: {
       desc: "Unleash özellik bayrağı sunucusunun ya da Unleash Edge'in sağlık ucuna bakar",
       about: '/health 200 değilse ya da health GOOD değilse (veritabanı kopunca Unleash 500 BAD verir) çalışmıyor sayılır. Edge seçeneğinde /internal-backstage/ready READY olmalıdır.',
@@ -1050,6 +1054,16 @@ export default {
       pathHelp: 'Boşsa /hello; gateway ayarında health_check_endpoint_name değiştirildiyse onu yazın.',
       warnDown: 'Uyarıyı kesinti say',
       warnDownHelp: 'Açıksa durum warn (ör. Dashboard ya da RPC yanıt vermiyor) çalışmıyor sayılır.',
+    },
+    openfga: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'OpenFGA HTTP adresi (varsayılan 8080, gRPC portu 8081 değil), ör. http://10.0.0.5:8080.',
+      store: 'Mağaza kimliği',
+      storeMsg: 'Mağaza kimliği yalnız harf ve rakam içermeli.',
+      storeHelp: 'İsteğe bağlı. Verilirse GET /stores/{id} okunur; mağaza yoksa ya da silinmişse çalışmıyor sayılır.',
+      token: 'Ön paylaşımlı anahtar',
+      tokenHelp: 'İsteğe bağlı. OpenFGA kimlik yöntemi preshared ise mağaza denetiminde Bearer anahtarı olarak gönderilir.',
     },
     unleash: {
       url: 'Adres',

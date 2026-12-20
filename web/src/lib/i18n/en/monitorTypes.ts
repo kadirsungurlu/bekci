@@ -204,6 +204,10 @@ export default {
       desc: 'Checks the Tyk Gateway health endpoint and its Redis, Dashboard and RPC components',
       about: 'Counts as down when the /hello status is fail or a component fails; warn counts as up by default, with the component shown in the message.',
     },
+    openfga: {
+      desc: 'Checks the OpenFGA authorization server health endpoint and optionally a store',
+      about: 'Counts as down when /healthz is not 200 or the status is not SERVING. With a store ID, the store must be readable with the given key and not deleted.',
+    },
     unleash: {
       desc: 'Checks the health endpoint of an Unleash feature flag server or Unleash Edge',
       about: 'Counts as down when /health is not 200 or health is not GOOD (Unleash returns 500 BAD when the database is lost). With the Edge option, /internal-backstage/ready must be READY.',
@@ -1047,6 +1051,16 @@ export default {
       pathHelp: 'Defaults to /hello; enter it if health_check_endpoint_name was changed in the gateway config.',
       warnDown: 'Treat warning as down',
       warnDownHelp: 'When on, a warn status (e.g. Dashboard or RPC not answering) counts as down.',
+    },
+    openfga: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'OpenFGA HTTP address (default 8080, not the gRPC port 8081), e.g. http://10.0.0.5:8080.',
+      store: 'Store ID',
+      storeMsg: 'The store ID must contain only letters and digits.',
+      storeHelp: 'Optional. When set, GET /stores/{id} is read; counts as down when the store is missing or deleted.',
+      token: 'Pre-shared key',
+      tokenHelp: 'Optional. Sent as a Bearer key for the store check when OpenFGA authn method is preshared.',
     },
     unleash: {
       url: 'Address',
