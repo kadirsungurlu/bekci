@@ -126,6 +126,7 @@ export type MonitorType =
   | "kratos"
   | "bookstack"
   | "chatwoot"
+  | "frigate"
   | "supabase"
   | "listmonk"
   | "yugabyte"

@@ -9636,6 +9636,68 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
+  },
+  {
+    key: "frigate",
+    label: "Frigate NVR",
+    badge: "FRG",
+    get desc() {
+      return t("monitorTypes.types.frigate.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.frigate.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "frigate nvr kamera camera cctv güvenlik video coral dedektör detector 5000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.frigate.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:5000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.frigate.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.frigate.urlHelp");
+        },
+      },
+      {
+        key: "cameras",
+        get label() {
+          return t("monitorTypes.f.frigate.cameras");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "kapi, bahce",
+        get help() {
+          return t("monitorTypes.f.frigate.camerasHelp");
+        },
+      },
+      {
+        key: "max_inference_ms",
+        get label() {
+          return t("monitorTypes.f.frigate.maxInference");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.frigate.maxInferenceHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
   },  {
     key: "kratos",
     label: "Ory Kratos",

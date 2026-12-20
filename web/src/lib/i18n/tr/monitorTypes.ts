@@ -227,6 +227,10 @@ export default {
       desc: 'Chatwoot durum ucuna bakar: kuyruk (Redis) ve veri (PostgreSQL) servisleri',
       about: 'Kimliksiz /api okunur. queue_services ya da data_services ok değilse veya yanıt 200 değilse çalışmıyor sayılır; sürüm iletiye yazılır.',
     },
+    frigate: {
+      desc: 'Frigate NVR istatistiklerine bakar: kamera görüntüsü ve dedektör hızı',
+      about: '/api/stats okunur. camera_fps 0 olan kamera ya da sınırı aşan dedektör çıkarım süresi çalışmıyor sayılır; sürüm iletiye yazılır.',
+    },
     kratos: {
       desc: 'Ory Kratos hazır olma ucuna bakar (veritabanı dahil)',
       about: "/health/ready okunur. 200 değilse ya da status ok değilse çalışmıyor sayılır; hata (ör. veritabanı) iletiye yazılır, /health/alive ile sürecin ayakta olup olmadığı belirtilir. /version'dan okunan sürüm iletiye eklenir.",
@@ -1141,6 +1145,15 @@ export default {
       url: 'Adres',
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
       urlHelp: 'Chatwoot adresi; alt yol varsa onu da yazın, ör. https://destek.ornek.com.',
+    },
+    frigate: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Frigate adresi; kimliksiz iç port 5000, ör. http://10.0.0.5:5000.',
+      cameras: 'Kameralar',
+      camerasHelp: 'Virgülle ayrılmış kamera adları; boşsa tüm kameralar denetlenir.',
+      maxInference: 'En çok çıkarım süresi (ms)',
+      maxInferenceHelp: 'Dedektör inference_speed bu değeri aşarsa çalışmıyor sayılır; 0 kapalı.',
     },
     kratos: {
       url: 'Adres',
