@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the Gitea or Forgejo health endpoint: database and cache',
       about: 'Reads the unauthenticated /api/healthz. Counts as down when the status or a check is fail; warn is noted in the message. When healthy the /api/v1/version version is added.',
     },
+    graylog: {
+      desc: 'Checks the Graylog node and the health of its index cluster',
+      about: 'Counts as down when the unauthenticated /api/system/lbstatus is DEAD; /api/system/indexer/cluster/health red counts as down, yellow is noted in the message. When healthy the /api/system version is added.',
+    },
     gotify: {
       desc: 'Checks the Gotify server health endpoint: application and database',
       about: 'Reads the unauthenticated /health. Counts as down when health or database is not green or the response is not 200; when healthy the /version version is noted.',
@@ -1209,6 +1213,19 @@ export default {
       urlHelp: 'Gitea or Forgejo address; include the sub-path if any, e.g. https://git.example.com.',
       warnDown: 'Count warnings as down',
       warnDownHelp: 'When on, a check in warn state also counts as down.',
+    },
+    graylog: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Graylog address (without /api); include the sub-path if any, e.g. https://graylog.example.com.',
+      token: 'API token',
+      tokenHelp: 'Recommended: a token created for a read-only user. When empty, the username and password are used.',
+      username: 'Username',
+      usernameMsg: 'The username must not contain spaces or colons.',
+      usernameHelp: 'When there is no token; the indexercluster:read permission is enough.',
+      password: 'Password',
+      yellowDown: 'Count yellow as down',
+      yellowDownHelp: 'When off, unassigned shards (yellow) are only noted in the message.',
     },
     gotify: {
       url: 'Address',

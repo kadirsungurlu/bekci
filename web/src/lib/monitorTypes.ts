@@ -9879,6 +9879,88 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
+  },{
+    key: "graylog",
+    label: "Graylog",
+    badge: "GL",
+    get desc() {
+      return t("monitorTypes.types.graylog.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.graylog.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "graylog log günlük opensearch elasticsearch indexer",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.graylog.url");
+        },
+        kind: "text",
+        placeholder: "https://graylog.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.graylog.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.graylog.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.graylog.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.graylog.tokenHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.graylog.username");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        showIf: (v) => String(v.token ?? "").trim() === "",
+        pattern: /^[^:\s]{1,256}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.graylog.usernameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.graylog.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.graylog.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.token ?? "").trim() === "" && String(v.username ?? "").trim() !== "",
+      },
+      {
+        key: "yellow_down",
+        get label() {
+          return t("monitorTypes.f.graylog.yellowDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.graylog.yellowDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
   },
   {
     key: "chatwoot",

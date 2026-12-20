@@ -231,6 +231,10 @@ export default {
       desc: 'Gitea ya da Forgejo sunucusunun sağlık ucuna bakar: veritabanı ve önbellek',
       about: 'Kimliksiz /api/healthz okunur. Durum ya da bir denetim fail ise çalışmıyor sayılır; warn iletiye yazılır. Sağlıklıyken /api/v1/version sürümü iletiye eklenir.',
     },
+    graylog: {
+      desc: 'Graylog düğümüne ve dizin kümesinin sağlığına bakar',
+      about: 'Kimliksiz /api/system/lbstatus DEAD ise çalışmıyor sayılır; /api/system/indexer/cluster/health red ise çalışmıyor, yellow iletiye yazılır. Sağlıklıyken /api/system sürümü eklenir.',
+    },
     gotify: {
       desc: 'Gotify sunucusunun sağlık ucuna bakar: uygulama ve veritabanı',
       about: 'Kimliksiz /health okunur. health ya da database green değilse veya yanıt 200 değilse çalışmıyor sayılır; sağlıklıyken /version sürümü iletiye yazılır.',
@@ -1212,6 +1216,19 @@ export default {
       urlHelp: 'Gitea ya da Forgejo adresi; alt yol varsa onu da yazın, ör. https://git.ornek.com.',
       warnDown: 'Uyarıyı çalışmıyor say',
       warnDownHelp: 'Açıksa warn durumundaki denetim de çalışmıyor sayılır.',
+    },
+    graylog: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Graylog adresi (/api olmadan); alt yol varsa onu da yazın, ör. https://graylog.ornek.com.',
+      token: 'API belirteci',
+      tokenHelp: 'Önerilen: salt okunur kullanıcı için oluşturulan belirteç. Boşsa kullanıcı adı ve parola kullanılır.',
+      username: 'Kullanıcı adı',
+      usernameMsg: 'Kullanıcı adı boşluk ve iki nokta içermemeli.',
+      usernameHelp: 'Belirteç yoksa; kullanıcıya indexercluster:read izni yeterli.',
+      password: 'Parola',
+      yellowDown: 'Yellow durumunu çalışmıyor say',
+      yellowDownHelp: 'Kapalıyken atanmamış parça (yellow) yalnız iletiye yazılır.',
     },
     gotify: {
       url: 'Adres',

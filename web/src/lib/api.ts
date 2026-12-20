@@ -132,6 +132,7 @@ export type MonitorType =
   | "plausible"
   | "gotify"
   | "gitea"
+  | "graylog"
   | "argocd"
   | "openproject"
   | "chatwoot"
