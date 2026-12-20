@@ -135,6 +135,7 @@ export type MonitorType =
   | "graylog"
   | "netdata"
   | "cloudflared"
+  | "kuma_status"
   | "argocd"
   | "openproject"
   | "chatwoot"

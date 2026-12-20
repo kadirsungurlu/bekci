@@ -231,6 +231,10 @@ export default {
       desc: 'Gitea ya da Forgejo sunucusunun sağlık ucuna bakar: veritabanı ve önbellek',
       about: 'Kimliksiz /api/healthz okunur. Durum ya da bir denetim fail ise çalışmıyor sayılır; warn iletiye yazılır. Sağlıklıyken /api/v1/version sürümü iletiye eklenir.',
     },
+    kuma_status: {
+      desc: 'Uptime Kuma durum sayfasındaki izleyicilere bakar',
+      about: 'Durum sayfasının kalp atışı ucunu kimliksiz okur. Son durumu çalışmıyor olan izleyici sayısı izin verileni aşarsa çalışmıyor sayılır; bekleyenler iletiye yazılır, bakımdakiler sayılmaz.',
+    },
     cloudflared: {
       desc: 'Cloudflare Tunnel bağlayıcısının hazır bağlantılarına bakar',
       about: 'Metrik adresinde /ready okunur. Hazır tünel bağlantısı en az sayının altındaysa çalışmıyor sayılır; beklenenden azsa iletiye yazılır. Sağlıklıyken /metrics sürümü eklenir.',
@@ -1224,6 +1228,19 @@ export default {
       urlHelp: 'Gitea ya da Forgejo adresi; alt yol varsa onu da yazın, ör. https://git.ornek.com.',
       warnDown: 'Uyarıyı çalışmıyor say',
       warnDownHelp: 'Açıksa warn durumundaki denetim de çalışmıyor sayılır.',
+    },
+    kuma_status: {
+      url: 'Uptime Kuma adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Uptime Kuma kökü (https://kuma.ornek.com) ya da durum sayfasının tam adresi (…/status/ana-sayfa).',
+      slug: 'Durum sayfası kısa adı',
+      slugHelp: 'Adresteki /status/ sonrası; tam adres yazdıysanız boş bırakın.',
+      names: 'İzleyici adı süzgeci',
+      namesHelp: 'Virgülle adlar; sonda * önek demektir (web*). Boşsa sayfadaki tüm izleyiciler.',
+      maxDown: 'İzin verilen çalışmayan',
+      maxDownHelp: 'Bu sayıdan fazla izleyici çalışmıyorsa çalışmıyor sayılır (0: biri bile).',
+      pendingDown: 'Bekleyeni çalışmıyor say',
+      pendingDownHelp: 'Kapalıyken bekleyen (pending) izleyiciler yalnız iletiye yazılır.',
     },
     cloudflared: {
       url: 'Metrik adresi',

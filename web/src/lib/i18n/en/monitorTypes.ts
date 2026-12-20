@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the Gitea or Forgejo health endpoint: database and cache',
       about: 'Reads the unauthenticated /api/healthz. Counts as down when the status or a check is fail; warn is noted in the message. When healthy the /api/v1/version version is added.',
     },
+    kuma_status: {
+      desc: 'Checks the monitors on an Uptime Kuma status page',
+      about: 'Reads the status page heartbeat endpoint without credentials. Counts as down when more monitors than allowed are down in their latest heartbeat; pending ones are noted in the message, maintenance is not counted.',
+    },
     cloudflared: {
       desc: 'Checks the ready connections of a Cloudflare Tunnel connector',
       about: 'Reads /ready on the metrics address. Counts as down when ready tunnel connections fall below the minimum; fewer than expected is noted in the message. When healthy the /metrics version is added.',
@@ -1221,6 +1225,19 @@ export default {
       urlHelp: 'Gitea or Forgejo address; include the sub-path if any, e.g. https://git.example.com.',
       warnDown: 'Count warnings as down',
       warnDownHelp: 'When on, a check in warn state also counts as down.',
+    },
+    kuma_status: {
+      url: 'Uptime Kuma address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Uptime Kuma root (https://kuma.example.com) or the full status page address (…/status/main).',
+      slug: 'Status page slug',
+      slugHelp: 'The part after /status/ in the address; leave empty if you entered the full address.',
+      names: 'Monitor name filter',
+      namesHelp: 'Comma-separated names; a trailing * means prefix (web*). Empty means every monitor on the page.',
+      maxDown: 'Allowed down',
+      maxDownHelp: 'Counts as down when more monitors than this are down (0: any one).',
+      pendingDown: 'Count pending as down',
+      pendingDownHelp: 'When off, pending monitors are only noted in the message.',
     },
     cloudflared: {
       url: 'Metrics address',

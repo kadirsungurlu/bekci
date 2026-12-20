@@ -876,6 +876,90 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "kuma_status",
+    label: "Uptime Kuma",
+    badge: "KUMA",
+    get desc() {
+      return t("monitorTypes.types.kuma_status.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.kuma_status.about");
+    },
+    icon: "globe",
+    category: "web",
+    keywords: "uptime kuma durum sayfası status page heartbeat kalp atışı",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.kuma_status.url");
+        },
+        kind: "text",
+        placeholder: "https://kuma.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.kuma_status.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.kuma_status.urlHelp");
+        },
+      },
+      {
+        key: "slug",
+        get label() {
+          return t("monitorTypes.f.kuma_status.slug");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "ana-sayfa",
+        get help() {
+          return t("monitorTypes.f.kuma_status.slugHelp");
+        },
+      },
+      {
+        key: "names",
+        get label() {
+          return t("monitorTypes.f.kuma_status.names");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.kuma_status.namesHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.kuma_status.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.kuma_status.maxDownHelp");
+        },
+      },
+      {
+        key: "pending_down",
+        get label() {
+          return t("monitorTypes.f.kuma_status.pendingDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.kuma_status.pendingDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "snds",
     get label() {
       return t("monitorTypes.types.snds.label");
