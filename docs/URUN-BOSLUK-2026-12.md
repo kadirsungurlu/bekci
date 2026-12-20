@@ -834,6 +834,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belg
 | 448 | Mosquitto $SYS konuları (karar: mqtt türüne ek mi ayrı tür mü) | - | yok (mqtt.go yalnız bağlantı) | P1 |
 | 449 | Wallabag (karar: /api/info, http yeterli mi) | - | yok (0) | P1 |
 
+## 45. tur (2026-12-21, ÜRÜN-1)
+44. turun yapılabilir maddeleri bitti (440-442); 443-449 P1 (karar). Envanter yeniden tarandı (gelistirme a6f459e). Ev/küçük sunucu işletmecilerinin günlük kullandığı, yapılandırılmış durum yanıtı veren araçlar seçildi.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belge 07 grep -ic): scrutiny 0/0, changedetection 0/0, sabnzbd 0/0, speedtest 0/0, tautulli 0/0, onlyoffice 0/0, collabora 0/0, searxng 0/0, openobserve 0/0, audiobookshelf 0/0, komga 0/0, kavita 0/0, moonraker 0/0, octoprint 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 450 | Scrutiny (S.M.A.R.T. disk sağlığı) izleyici türü (kimliksiz GET /api/summary: device_status sıfır değilse disk başarısız, sayısı > max_failed down; max_temp aşan disk down; disk süzgeci) | - | yok (scrutiny 0) | P0 |
+| 451 | changedetection.io izleyici türü (GET /api/v1/watch x-api-key: last_error dolu izleme sayısı > max_errors down, ilk 5 ad iletide; etiket süzgeci) | - | yok (changedetection 0) | P0 |
+| 452 | SABnzbd izleyici türü (GET /api?mode=queue&output=json&apikey=: duraklatılmış kuyruk iletide (paused_down), boş disk < min_free_gb down; mode=warnings sayısı iletide) | - | yok (sabnzbd 0) | P0 |
+| 453 | Speedtest Tracker (karar: /api/v1/results/latest Bearer, indirme/yükleme eşiği; sürüm farkları) | - | yok (0) | P1 |
+| 454 | Tautulli (karar: cmd=server_status Plex bağlantısı, Plex 444 ile birlikte) | - | yok (0) | P1 |
+| 455 | OnlyOffice / Collabora (karar: /healthcheck true, http yeterli mi) | - | yok (0) | P1 |
+| 456 | SearXNG (karar: /healthz OK, http yeterli mi) | - | yok (0) | P1 |
+| 457 | OpenObserve (karar: /healthz, http yeterli mi) | - | yok (0) | P1 |
+| 458 | Audiobookshelf / Komga / Kavita (karar: yalnız sağlık ucu, http yeterli mi) | - | yok (0) | P1 |
+| 459 | Moonraker / OctoPrint (karar: yazıcı durumu klippy_state/error, API anahtarı) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
