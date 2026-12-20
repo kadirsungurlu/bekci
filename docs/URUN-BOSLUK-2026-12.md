@@ -766,6 +766,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı; belge
 | 408 | Miniflux (karar: /healthcheck OK, http yeterli mi) | - | yok (miniflux 0) | P1 |
 | 409 | Rocket.Chat (karar: /api/info success + sürüm, http yeterli mi) | - | yok (rocketchat 0) | P1 |
 
+## 41. tur (2026-12-20, ÜRÜN-1)
+40. turun yapılabilir maddeleri bitti (400-403); 404-409 P1 (karar). Envanter yeniden tarandı (gelistirme 705650d). Yapılandırılmış sağlık yanıtı veren, belgede geçmeyen adaylar seçildi; yalnız ping/OK dönenler P1.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı; belgede grep -ic): sonarr 0/0, radarr 0/0, prowlarr 0/0, plausible 0/1 (yalnız durum sayfası analitiği ÜRÜN-44), openproject 0/0, netbird 0/0, umami 0/1 (ÜRÜN-44), wikijs 0/0, vikunja 0/0, navidrome 0/0, seafile 0/0, zigbee2mqtt 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 410 | *arr izleyici türü (Sonarr/Radarr/Lidarr/Readarr/Prowlarr; X-Api-Key, /api/v3 ya da v1 /health sorun listesi: error down, warning iletide; /system/status sürüm) | - | yok (sonarr 0) | P0 |
+| 411 | Plausible CE izleyici türü (kimliksiz /api/health: postgres, clickhouse, sites_cache) | - | yok (plausible yalnız analitik) | P0 |
+| 412 | OpenProject izleyici türü (/health_checks/all.json okcomputer: success false denetim down) | - | yok (openproject 0) | P0 |
+| 413 | NetBird izleyici türü (yönetim API /api/peers: bağlı olmayan eş sayısı, ad süzgeci) | - | yok (netbird 0) | P0 |
+| 414 | Umami (karar: /api/heartbeat, http yeterli mi) | - | yok (umami yalnız analitik) | P1 |
+| 415 | Wiki.js (karar: /healthz, http yeterli mi) | - | yok (wikijs 0) | P1 |
+| 416 | Vikunja (karar: /api/v1/info sürüm, http yeterli mi) | - | yok (vikunja 0) | P1 |
+| 417 | Navidrome (karar: /ping, http yeterli mi) | - | yok (navidrome 0) | P1 |
+| 418 | Seafile (karar: /api2/ping pong, http yeterli mi) | - | yok (seafile 0) | P1 |
+| 419 | Zigbee2MQTT (karar: MQTT bridge/state online, mqtt izleyicisi yeterli mi) | - | yok (zigbee2mqtt 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
