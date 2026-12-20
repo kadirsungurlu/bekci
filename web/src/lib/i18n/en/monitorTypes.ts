@@ -220,6 +220,10 @@ export default {
       desc: 'Checks self-hosted Supabase components: Auth, REST (PostgREST), Storage',
       about: 'Reads /auth/v1/health, /rest/v1/ and /storage/v1/status through the Kong gateway with the anon key. Counts as down when any component does not return 200, and the failing component is named in the message; REST 503 usually means the database is unreachable. The Auth version is added to the message.',
     },
+    bookstack: {
+      desc: 'Checks the BookStack status endpoint: database, cache, session',
+      about: 'Reads the unauthenticated /status. Counts as down when database, cache or session is false or the response is not 200; failing components are noted in the message.',
+    },
     kratos: {
       desc: 'Checks the Ory Kratos readiness endpoint (database included)',
       about: 'Reads /health/ready. Counts as down when it is not 200 or status is not ok; the error (e.g. database) is noted and /health/alive tells whether the process is still alive. The version from /version is added to the message.',
@@ -1120,6 +1124,11 @@ export default {
       anonKeyHelp: 'ANON_KEY from the .env file. Sent with every request in the apikey and Authorization headers.',
       components: 'Components',
       componentsHelp: 'Optional, comma separated: auth, rest, storage. When empty all three are checked.',
+    },
+    bookstack: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'BookStack address; include the sub-path if any, e.g. https://wiki.example.com.',
     },
     kratos: {
       url: 'Address',

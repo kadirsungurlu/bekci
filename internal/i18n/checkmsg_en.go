@@ -1494,6 +1494,15 @@ var checkEN = map[string]string{
 	"Supabase sağlıklı: %s (auth sürüm %s)":                                 "Supabase is healthy: %s (auth version %s)",
 	"auth (JSON değil)":                                                     "auth (not JSON)",
 	"Supabase sağlıklı: %s":                                                 "Supabase is healthy: %s",
+	// bookstack
+	"BookStack adresi gerekli": "BookStack address is required",
+	"BookStack adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "BookStack address must start with http:// or https:// and contain no query or credentials",
+	"BookStack durum ucu bulunamadı (HTTP 404): adresi denetleyin":                         "BookStack status endpoint not found (HTTP 404): check the address",
+	"BookStack yönlendirdi (HTTP %d): adresi denetleyin":                                   "BookStack redirected (HTTP %d): check the address",
+	"BookStack yanıtı HTTP %d":                                                             "BookStack responded with HTTP %d",
+	"BookStack durum yanıtı okunamadı: adres BookStack değil olabilir":                     "Could not read the BookStack status response: the address may not be BookStack",
+	"BookStack sağlıksız (HTTP %d): %s":                                                    "BookStack is unhealthy (HTTP %d): %s",
+	"BookStack sağlıklı (veritabanı, önbellek, oturum)":                                    "BookStack is healthy (database, cache, session)",
 	// kratos
 	"Kratos adresi gerekli": "Kratos address is required",
 	"Kratos adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Kratos address must start with http:// or https:// and contain no query or credentials",

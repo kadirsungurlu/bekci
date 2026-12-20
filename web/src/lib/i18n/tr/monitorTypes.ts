@@ -219,6 +219,10 @@ export default {
       desc: 'Kendi barındırılan Supabase bileşenlerine bakar: Auth, REST (PostgREST), Storage',
       about: "Kong ağ geçidi üzerinden anon anahtarla /auth/v1/health, /rest/v1/ ve /storage/v1/status okunur. Bileşenlerden biri 200 dönmezse çalışmıyor sayılır ve düşen bileşen iletide adıyla yazılır; REST 503 genellikle veritabanına ulaşılamadığını gösterir. Auth sürümü iletiye eklenir.",
     },
+    bookstack: {
+      desc: 'BookStack durum ucuna bakar: veritabanı, önbellek, oturum',
+      about: 'Kimliksiz /status okunur. database, cache ya da session false ise veya yanıt 200 değilse çalışmıyor sayılır; düşen bileşenler iletiye yazılır.',
+    },
     kratos: {
       desc: 'Ory Kratos hazır olma ucuna bakar (veritabanı dahil)',
       about: "/health/ready okunur. 200 değilse ya da status ok değilse çalışmıyor sayılır; hata (ör. veritabanı) iletiye yazılır, /health/alive ile sürecin ayakta olup olmadığı belirtilir. /version'dan okunan sürüm iletiye eklenir.",
@@ -1123,6 +1127,11 @@ export default {
       anonKeyHelp: '.env dosyasındaki ANON_KEY. Her istekte apikey ve Authorization başlığıyla gönderilir.',
       components: 'Bileşenler',
       componentsHelp: 'İsteğe bağlı, virgülle: auth, rest, storage. Boşsa üçü de denetlenir.',
+    },
+    bookstack: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'BookStack adresi; alt yol varsa onu da yazın, ör. https://wiki.ornek.com.',
     },
     kratos: {
       url: 'Adres',

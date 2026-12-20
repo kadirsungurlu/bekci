@@ -9566,6 +9566,41 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "bookstack",
+    label: "BookStack",
+    badge: "BS",
+    get desc() {
+      return t("monitorTypes.types.bookstack.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.bookstack.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "bookstack wiki belge dokuman docs",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.bookstack.url");
+        },
+        kind: "text",
+        placeholder: "https://wiki.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.bookstack.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.bookstack.urlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },  {
     key: "kratos",
     label: "Ory Kratos",
     badge: "KR",
