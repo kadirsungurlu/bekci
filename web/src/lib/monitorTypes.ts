@@ -4175,6 +4175,67 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "manticore",
+    label: "Manticore Search",
+    badge: "MNT",
+    get desc() {
+      return t("monitorTypes.types.manticore.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.manticore.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "manticore manticoresearch sphinx search arama full-text galera cluster küme 9308 searchd",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.manticore.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:9308",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.manticore.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.manticore.urlHelp");
+        },
+      },
+      {
+        key: "cluster",
+        get label() {
+          return t("monitorTypes.f.manticore.cluster");
+        },
+        kind: "text",
+        optional: true,
+        placeholder: "posts_cluster",
+        get help() {
+          return t("monitorTypes.f.manticore.clusterHelp");
+        },
+      },
+      {
+        key: "min_size",
+        get label() {
+          return t("monitorTypes.f.manticore.minSize");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.manticore.minSizeHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "pinot",
     label: "Apache Pinot",
     badge: "PNT",

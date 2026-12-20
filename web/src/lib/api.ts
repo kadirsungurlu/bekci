@@ -117,6 +117,7 @@ export type MonitorType =
   | "milvus"
   | "doris"
   | "pinot"
+  | "manticore"
   | "nifi"
   | "fluentd"
   | "pgpool"

@@ -148,6 +148,10 @@ export default {
       desc: 'Checks the health and node count of a Centrifugo real-time messaging server',
       about: 'Reads /health; when an API key is given, /api/info is read and it counts as down if the node count falls below the minimum or total clients exceed the maximum.',
     },
+    manticore: {
+      desc: 'Checks a Manticore Search server and its replication cluster',
+      about: 'Runs SHOW STATUS via /sql on the HTTP address; with a cluster, down when the node state is not synced, the cluster is not primary or its size is below the minimum.',
+    },
     pinot: {
       desc: 'Checks Apache Pinot controller health and optionally table segments',
       about: 'Reads /health on the controller; when tables are given, down when segments in ERROR or without an online replica in the external view exceed the limit.',
@@ -829,6 +833,15 @@ export default {
       minNodesHelp: 'Counts as down if the cluster node count falls below this (0 = do not check).',
       maxClients: 'Max clients',
       maxClientsHelp: 'Counts as down if connected clients across all nodes exceed this (0 = off).',
+    },
+    manticore: {
+      url: 'HTTP address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Manticore HTTP address (default 9308), e.g. http://10.0.0.5:9308.',
+      cluster: 'Cluster name',
+      clusterHelp: 'Optional; when given only this cluster is checked and it counts as down if missing. When empty all clusters found are checked.',
+      minSize: 'Min cluster size',
+      minSizeHelp: 'Counts as down if the cluster node count drops below this (0 = off).',
     },
     pinot: {
       url: 'Controller address',

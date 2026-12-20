@@ -147,6 +147,10 @@ export default {
       desc: 'Centrifugo gerçek zamanlı mesaj sunucusunun sağlığına ve düğüm sayısına bakar',
       about: '/health okunur; API anahtarı verilirse /api/info ile düğüm sayısı alt sınırın altına düşerse ya da toplam istemci üst sınırı aşarsa çalışmıyor sayılır.',
     },
+    manticore: {
+      desc: 'Manticore Search sunucusunun durumuna ve replikasyon kümesine bakar',
+      about: 'HTTP adresinde /sql ile SHOW STATUS okunur; küme varsa düğüm durumu synced değilse, küme primary değilse ya da boyutu en az değerin altındaysa çalışmıyor sayılır.',
+    },
     pinot: {
       desc: 'Apache Pinot controller sağlığına ve isteğe bağlı tablo parçalarına bakar',
       about: 'Controller adresinde /health okunur; tablo verilirse externalview içinde ERROR ya da çevrim içi kopyası olmayan parça sayısı sınırı aşarsa çalışmıyor sayılır.',
@@ -832,6 +836,15 @@ export default {
       minNodesHelp: 'Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetleme).',
       maxClients: 'En çok istemci',
       maxClientsHelp: 'Tüm düğümlerdeki bağlı istemci toplamı bunu aşarsa çalışmıyor sayılır (0 = kapalı).',
+    },
+    manticore: {
+      url: 'HTTP adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Manticore HTTP adresi (varsayılan 9308), ör. http://10.0.0.5:9308.',
+      cluster: 'Küme adı',
+      clusterHelp: 'İsteğe bağlı; verilirse yalnız bu küme denetlenir ve yoksa çalışmıyor sayılır. Boşsa bulunan tüm kümeler denetlenir.',
+      minSize: 'En az küme boyutu',
+      minSizeHelp: 'Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır (0 = kapalı).',
     },
     pinot: {
       url: 'Controller adresi',
