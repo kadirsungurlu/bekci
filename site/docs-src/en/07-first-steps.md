@@ -67,7 +67,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, Redpanda, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, Redpanda, Centrifugo, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, MariaDB MaxScale, ArangoDB, YugabyteDB, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB, Dgraph | Connects to the database and runs a simple query |
 | System and signals | Docker container, Prometheus targets, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, TeamCity, Portainer, Rundeck, Camunda 8 / Zeebe, Mattermost, Ollama, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Hadoop YARN, Apache NiFi, Fluentd, Apache Storm, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -796,6 +796,17 @@ Each check reads `GET /v2/topology` from the Zeebe gateway REST API (default 808
 - **Expected brokers**: down when the gateway sees fewer brokers; 0 means the size the cluster reports (`clusterSize`).
 - **Max unhealthy partition replicas**: down when `unhealthy` or `dead` partition replicas exceed this (default 0).
 - **Access token** or **username / password** (advanced): a Bearer token for an OIDC-protected gateway, a user for installations with Basic authentication (8.8+); not both, stored as secrets. Leave empty when authentication is off.
+
+#### Centrifugo {#centrifugo}
+
+Each check reads `GET /health` (Centrifugo needs `health.enabled`; if `internal_port` is used, give that address). Any non-200 response counts as down.
+
+When an **API key** (`http_api.key`) is given, `POST /api/info` is read from the server API and it counts as down if:
+
+- the cluster node count falls below **Min nodes** (1 in the form),
+- connected clients across all nodes exceed **Max clients** (0 = off).
+
+Redirects are not followed. The key is sent in both the `X-API-Key` and `Authorization: apikey` headers.
 
 #### Redpanda {#redpanda}
 

@@ -64,7 +64,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, Redpanda, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, Redpanda, Centrifugo, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, MariaDB MaxScale, ArangoDB, YugabyteDB, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB, Dgraph | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, TeamCity, Portainer, Rundeck, Camunda 8 / Zeebe, Mattermost, Ollama, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Hadoop YARN, Apache NiFi, Fluentd, Apache Storm, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -793,6 +793,17 @@ Her denetimde Zeebe ağ geçidinin REST API'sinden (varsayılan 8080; gRPC 26500
 - **Beklenen broker sayısı**: ağ geçidinin gördüğü broker bundan azsa çalışmıyor sayılır; 0 ise kümenin bildirdiği boyut (`clusterSize`).
 - **En çok sağlıksız bölüm kopyası**: `unhealthy` ya da `dead` bölüm kopyası sayısı bunu aşarsa çalışmıyor sayılır (varsayılan 0).
 - **Erişim belirteci** ya da **kullanıcı adı / parola** (gelişmiş): OIDC ile korunan ağ geçidinde Bearer belirteci, Basic kimlik doğrulaması açık kurulumda (8.8+) kullanıcı; ikisi birlikte verilmez, gizli saklanır. Kimlik doğrulama kapalıysa boş bırakılır.
+
+#### Centrifugo {#centrifugo}
+
+Her denetimde `GET /health` okunur (Centrifugo `health.enabled` açık olmalı; `internal_port` kullanılıyorsa o adres verilir). 200 dışı yanıt çalışmıyor sayılır.
+
+**API anahtarı** (`http_api.key`) verilirse sunucu API'sinde `POST /api/info` okunur ve çalışmıyor sayılır:
+
+- kümedeki düğüm sayısı **En az düğüm** değerinin (formda 1) altına düşerse,
+- tüm düğümlerdeki bağlı istemci toplamı **En çok istemci** değerini aşarsa (0 = kapalı).
+
+Yönlendirmeler izlenmez. Anahtar hem `X-API-Key` hem `Authorization: apikey` başlığıyla gönderilir.
 
 #### Redpanda {#redpanda}
 

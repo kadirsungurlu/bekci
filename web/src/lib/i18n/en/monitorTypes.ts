@@ -144,6 +144,10 @@ export default {
       desc: 'Checks Apache NiFi cluster node connectivity and the state of flow components',
       about: 'Reads /nifi-api/flow/cluster/summary and /nifi-api/flow/status from the NiFi REST API; counts as down if disconnected nodes or invalid components exceed the limit, or optionally if stopped components or queued FlowFiles exceed the limit.',
     },
+    centrifugo: {
+      desc: 'Checks the health and node count of a Centrifugo real-time messaging server',
+      about: 'Reads /health; when an API key is given, /api/info is read and it counts as down if the node count falls below the minimum or total clients exceed the maximum.',
+    },
     dgraph: {
       desc: 'Checks the health of alpha and zero instances and group leaders in a Dgraph cluster',
       about: 'Reads /health?all from the alpha address; counts as down if unhealthy instances exceed the limit or healthy alphas fall below the minimum, and, when a Zero address is given, if /state shows a group without a leader, a dead member or no leader Zero.',
@@ -786,6 +790,17 @@ export default {
       maxStoppedHelp: 'Counts as down if more components than this are stopped (0 = do not check).',
       maxQueued: 'Max queued FlowFiles',
       maxQueuedHelp: 'Counts as down if FlowFiles queued across the whole flow exceed this (0 = do not check).',
+    },
+    centrifugo: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Centrifugo HTTP address (default 8000; the internal_port if used), e.g. http://10.0.0.5:8000.',
+      apiKey: 'API key',
+      apiKeyHelp: 'Optional server API key (http_api.key); when set, node and client counts are checked via /api/info.',
+      minNodes: 'Min nodes',
+      minNodesHelp: 'Counts as down if the cluster node count falls below this (0 = do not check).',
+      maxClients: 'Max clients',
+      maxClientsHelp: 'Counts as down if connected clients across all nodes exceed this (0 = off).',
     },
     dgraph: {
       url: 'Alpha address',

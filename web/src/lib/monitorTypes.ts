@@ -3829,6 +3829,81 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "centrifugo",
+    label: "Centrifugo",
+    badge: "CFG",
+    get desc() {
+      return t("monitorTypes.types.centrifugo.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.centrifugo.about");
+    },
+    icon: "layers",
+    category: "network",
+    keywords: "centrifugo websocket realtime gerçek zamanlı pubsub sse 8000 api info",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.centrifugo.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.centrifugo.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.centrifugo.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.centrifugo.apiKey");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.centrifugo.apiKeyHelp");
+        },
+      },
+      {
+        key: "min_nodes",
+        get label() {
+          return t("monitorTypes.f.centrifugo.minNodes");
+        },
+        kind: "number",
+        def: 1,
+        min: 0,
+        max: 10000,
+        showIf: (v) => String(v.api_key ?? "") !== "",
+        get help() {
+          return t("monitorTypes.f.centrifugo.minNodesHelp");
+        },
+      },
+      {
+        key: "max_clients",
+        get label() {
+          return t("monitorTypes.f.centrifugo.maxClients");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000000,
+        showIf: (v) => String(v.api_key ?? "") !== "",
+        get help() {
+          return t("monitorTypes.f.centrifugo.maxClientsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "storm",
     label: "Apache Storm",
     badge: "STM",

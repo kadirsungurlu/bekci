@@ -143,6 +143,10 @@ export default {
       desc: 'Apache NiFi kümesinin düğüm bağlantısına ve akış bileşenlerinin durumuna bakar',
       about: 'NiFi REST API\'de /nifi-api/flow/cluster/summary ve /nifi-api/flow/status okunur; kümeye bağlı olmayan düğüm ya da geçersiz bileşen sınırı aşılırsa, isteğe bağlı durmuş bileşen ya da kuyruktaki FlowFile sınırı aşılırsa çalışmıyor sayılır.',
     },
+    centrifugo: {
+      desc: 'Centrifugo gerçek zamanlı mesaj sunucusunun sağlığına ve düğüm sayısına bakar',
+      about: '/health okunur; API anahtarı verilirse /api/info ile düğüm sayısı alt sınırın altına düşerse ya da toplam istemci üst sınırı aşarsa çalışmıyor sayılır.',
+    },
     dgraph: {
       desc: 'Dgraph kümesindeki alpha ve zero örneklerinin sağlığına ve grup liderlerine bakar',
       about: 'Alpha adresinde /health?all okunur; sağlıksız örnek sınırı aşılırsa ya da sağlıklı alpha sayısı alt sınırın altına düşerse, Zero adresi verilmişse /state ile lidersiz grup, ölü üye ya da lider Zero yoksa çalışmıyor sayılır.',
@@ -789,6 +793,17 @@ export default {
       maxStoppedHelp: 'Durmuş bileşen sayısı bunu aşarsa çalışmıyor sayılır (0 = denetleme).',
       maxQueued: 'En çok kuyruktaki FlowFile',
       maxQueuedHelp: 'Tüm akıştaki kuyrukta bekleyen FlowFile sayısı bunu aşarsa çalışmıyor sayılır (0 = denetleme).',
+    },
+    centrifugo: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Centrifugo HTTP adresi (varsayılan 8000; internal_port kullanılıyorsa o port), ör. http://10.0.0.5:8000.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'İsteğe bağlı sunucu API anahtarı (http_api.key); verilirse /api/info ile düğüm ve istemci sayısı denetlenir.',
+      minNodes: 'En az düğüm',
+      minNodesHelp: 'Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetleme).',
+      maxClients: 'En çok istemci',
+      maxClientsHelp: 'Tüm düğümlerdeki bağlı istemci toplamı bunu aşarsa çalışmıyor sayılır (0 = kapalı).',
     },
     dgraph: {
       url: 'Alpha adresi',

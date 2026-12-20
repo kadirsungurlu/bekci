@@ -109,6 +109,7 @@ export type MonitorType =
   | "yarn"
   | "storm"
   | "dgraph"
+  | "centrifugo"
   | "nifi"
   | "fluentd"
   | "pgpool"
