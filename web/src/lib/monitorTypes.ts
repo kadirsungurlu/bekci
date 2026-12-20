@@ -9228,6 +9228,66 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "tyk",
+    label: "Tyk Gateway",
+    badge: "TYK",
+    get desc() {
+      return t("monitorTypes.types.tyk.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.tyk.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "tyk gateway api ağ geçidi apigateway hello redis dashboard rpc 8080",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.tyk.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.tyk.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.tyk.urlHelp");
+        },
+      },
+      {
+        key: "path",
+        get label() {
+          return t("monitorTypes.f.tyk.path");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "/hello",
+        pattern: /^\/?[A-Za-z0-9._~\-/]{0,200}$/,
+        get help() {
+          return t("monitorTypes.f.tyk.pathHelp");
+        },
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.tyk.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.tyk.warnDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "mattermost",
     label: "Mattermost",
     badge: "MM",

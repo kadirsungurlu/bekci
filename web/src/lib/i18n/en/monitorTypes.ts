@@ -200,6 +200,10 @@ export default {
       desc: 'Checks whether a LiteLLM proxy is ready, optionally its database and model health',
       about: 'Anything other than /health/readiness 200 with status connected counts as down. With model health on, more unhealthy models in /health than the limit counts as down.',
     },
+    tyk: {
+      desc: 'Checks the Tyk Gateway health endpoint and its Redis, Dashboard and RPC components',
+      about: 'Counts as down when the /hello status is fail or a component fails; warn counts as up by default, with the component shown in the message.',
+    },
     triton: {
       desc: 'Checks whether an NVIDIA Triton inference server and an optional model are ready',
       about: 'Anything other than /v2/health/ready 200 (Triton returns 400 when not ready) counts as down. If a model is entered, /v2/models/<name>/ready (or the entered version) is checked.',
@@ -1022,6 +1026,15 @@ export default {
       maxUnhealthyHelp: 'Counts as down when more models than this are unhealthy; 0 = any unhealthy model.',
       token: 'Master key',
       tokenHelp: 'LiteLLM master key (sk-...); sent as a Bearer token only for model health.',
+    },
+    tyk: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Tyk Gateway address (default 8080), e.g. http://10.0.0.5:8080.',
+      path: 'Health path',
+      pathHelp: 'Defaults to /hello; enter it if health_check_endpoint_name was changed in the gateway config.',
+      warnDown: 'Treat warning as down',
+      warnDownHelp: 'When on, a warn status (e.g. Dashboard or RPC not answering) counts as down.',
     },
     triton: {
       url: 'Address',

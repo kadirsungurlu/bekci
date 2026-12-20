@@ -113,6 +113,7 @@ export type MonitorType =
   | "vllm"
   | "triton"
   | "litellm"
+  | "tyk"
   | "yugabyte"
   | "yarn"
   | "storm"

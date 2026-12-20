@@ -199,6 +199,10 @@ export default {
       desc: 'LiteLLM vekilinin hazır olup olmadığına, isteğe bağlı veritabanına ve model sağlığına bakar',
       about: '/health/readiness 200 değilse ya da durum connected değilse çalışmıyor sayılır. Model sağlığı açılırsa /health ile sağlıksız model sayısı sınırı aşınca çalışmıyor sayılır.',
     },
+    tyk: {
+      desc: 'Tyk Gateway sağlık ucuna ve Redis, Dashboard, RPC bileşenlerine bakar',
+      about: '/hello yanıtında durum fail ya da bir bileşen fail ise çalışmıyor sayılır; warn varsayılan olarak çalışıyor sayılır, iletide bileşen görünür.',
+    },
     triton: {
       desc: 'NVIDIA Triton çıkarım sunucusunun hazır olup olmadığına ve isteğe bağlı bir modele bakar',
       about: '/v2/health/ready 200 değilse (hazır değilse Triton 400 verir) çalışmıyor sayılır. Model girilirse /v2/models/<ad>/ready (sürüm girilirse o sürüm) denetlenir.',
@@ -1025,6 +1029,15 @@ export default {
       maxUnhealthyHelp: 'Sağlıksız model sayısı bunu aşarsa çalışmıyor sayılır; 0 = biri bile sağlıksızsa.',
       token: 'Yönetici anahtarı',
       tokenHelp: 'LiteLLM master key (sk-...); yalnız model sağlığı için Bearer olarak gönderilir.',
+    },
+    tyk: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Tyk Gateway adresi (varsayılan 8080), ör. http://10.0.0.5:8080.',
+      path: 'Sağlık yolu',
+      pathHelp: 'Boşsa /hello; gateway ayarında health_check_endpoint_name değiştirildiyse onu yazın.',
+      warnDown: 'Uyarıyı kesinti say',
+      warnDownHelp: 'Açıksa durum warn (ör. Dashboard ya da RPC yanıt vermiyor) çalışmıyor sayılır.',
     },
     triton: {
       url: 'Adres',
