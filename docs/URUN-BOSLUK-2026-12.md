@@ -630,6 +630,23 @@ Kanıt (internal/check altında grep -rli -w, test hariç dosya sayısı): storm
 | 328 | LiveKit sunucu durumu (karar: Twirp API + JWT imzası) | - | yok (livekit 0) | P1 |
 | 329 | Zabbix sunucu API (problem.get önem sınırı) (karar: başka izleme sisteminden okuma, 315 Icinga ile birlikte) | - | yok (zabbix 0) | P1 |
 
+## 33. tur (2026-12-20, ÜRÜN-1)
+32. turun yapılabilir maddeleri bitti (320-323); 324-329 P1 (karar). Envanter yeniden tarandı (gelistirme b9dea6a): izleyici dosyaları internal/check altında 136 (test hariç).
+Kanıt (internal/check altında grep -rli -w, test hariç dosya sayısı): vmalert 0 (victoriametrics 1: yalnız promtargets.go yorumu), qdrant 0, weaviate 0, milvus 0, gocd 0, drone 0, buildkite 0, kestra 0, airbyte 0, mimir 1 (yalnız promtargets.go yorumu).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 330 | VictoriaMetrics vmalert izleyici türü (/api/v1/rules: health err kural sayısı sınırı, grup süzgeci; /api/v1/alerts firing sayısı) | Datadog VictoriaMetrics | yok (vmalert 0) | P0 |
+| 331 | Qdrant izleyici türü (/readyz; /cluster status, raft lideri, eş sayısı en az; /collections/{ad} status green dışı) | Datadog Qdrant | yok (qdrant 0) | P0 |
+| 332 | Weaviate izleyici türü (/v1/.well-known/ready; /v1/nodes HEALTHY dışı düğüm sınırı) | Datadog Weaviate | yok (weaviate 0) | P0 |
+| 333 | Milvus izleyici türü (:9091/healthz; /api/v1/health bileşen durumu) | Datadog Milvus | yok (milvus 0) | P0 |
+| 334 | GoCD sunucu sağlığı (/go/api/v1/health, ajan durumu) (karar: talep) | - | yok (gocd 0) | P1 |
+| 335 | Drone CI kuyruğu (karar: Woodpecker 273 yeterli mi) | - | yok (drone 0) | P1 |
+| 336 | Buildkite ajan/kuyruk (karar: SaaS API, belirteç) | Datadog Buildkite | yok (buildkite 0) | P1 |
+| 337 | Kestra yürütme hataları (karar: n8n/Prefect benzeri, talep) | - | yok (kestra 0) | P1 |
+| 338 | Airbyte bağlantı eşitleme hataları (karar: talep) | Datadog Airbyte | yok (airbyte 0) | P1 |
+| 339 | Grafana Mimir/Cortex halka durumu (/ingester/ring ACTIVE dışı) (karar: HTML sayfa, JSON yok) | Datadog Mimir | yok (mimir 1: yalnız yorum) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
