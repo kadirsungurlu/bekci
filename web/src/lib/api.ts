@@ -138,6 +138,7 @@ export type MonitorType =
   | "scrutiny"
   | "changedetection"
   | "sabnzbd"
+  | "pbs"
   | "cloudflared"
   | "kuma_status"
   | "argocd"

@@ -239,6 +239,10 @@ export default {
       desc: 'Cloudflare Tunnel bağlayıcısının hazır bağlantılarına bakar',
       about: 'Metrik adresinde /ready okunur. Hazır tünel bağlantısı en az sayının altındaysa çalışmıyor sayılır; beklenenden azsa iletiye yazılır. Sağlıklıyken /metrics sürümü eklenir.',
     },
+    pbs: {
+      desc: 'Proxmox Backup Server datastore doluluğunu ve başarısız yedek görevlerini denetler',
+      about: 'API belirteciyle datastore-usage ve hatalı görev listesi okunur. Doluluk sınırı aşılırsa ya da pencerede başarısız yedek, doğrulama veya çöp toplama görevi varsa çalışmıyor sayılır; uyarılı görevler iletiye yazılır.',
+    },
     sabnzbd: {
       desc: 'SABnzbd indirme kuyruğunu ve boş disk alanını denetler',
       about: 'API anahtarıyla mode=queue okunur. Boş alan sınırın altına inince çalışmıyor sayılır; duraklatılmış kuyruk iletiye yazılır.',
@@ -1268,6 +1272,20 @@ export default {
       haHelp: 'cloudflared --ha-connections değeri (varsayılan 4); daha azı iletiye yazılır.',
       partialDown: 'Eksik bağlantıyı çalışmıyor say',
       partialDownHelp: 'Kapalıyken beklenenden az bağlantı yalnız iletiye yazılır.',
+    },
+    pbs: {
+      url: 'Adres',
+      urlMsg: 'Adres yalnız şema, ad ve bağlantı noktası içermeli (ör. https://pbs:8007).',
+      tokenId: 'API belirteci kimliği',
+      tokenIdMsg: 'Biçim kullanici@realm!belirtec olmalı.',
+      tokenIdHelp: 'Configuration > Access Control > API Token; belirtece datastore ve /system/tasks üzerinde Audit rolü verin.',
+      tokenSecret: 'Belirteç sırrı',
+      datastores: 'Datastore süzgeci',
+      datastoresHelp: 'Virgülle datastore adları; boşsa tümü. Listede olup bulunmayan datastore çalışmıyor sayılır.',
+      maxUsed: 'En çok doluluk (%)',
+      maxUsedHelp: 'Bir datastore bunun üstüne çıkınca çalışmıyor sayılır; 0 ise denetlenmez.',
+      failedHours: 'Başarısız görev penceresi (saat)',
+      failedHoursHelp: 'Son bu kadar saatte başarısız görev varsa çalışmıyor sayılır; 0 ise görevlere bakılmaz.',
     },
     sabnzbd: {
       url: 'Adres',

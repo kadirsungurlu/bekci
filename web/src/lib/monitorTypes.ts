@@ -10105,6 +10105,103 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "pbs",
+    label: "Proxmox Backup Server",
+    badge: "PBS",
+    get desc() {
+      return t("monitorTypes.types.pbs.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.pbs.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "proxmox backup server pbs yedek yedekleme backup datastore görev task 8007",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.pbs.url");
+        },
+        kind: "text",
+        placeholder: "https://pbs.example.com:8007",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.pbs.urlMsg");
+        },
+      },
+      {
+        key: "token_id",
+        get label() {
+          return t("monitorTypes.f.pbs.tokenId");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "bekci@pbs!izle",
+        pattern: /^[^\s!@]+@[A-Za-z0-9._-]+![A-Za-z][A-Za-z0-9._-]*$/,
+        get patternMsg() {
+          return t("monitorTypes.f.pbs.tokenIdMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.pbs.tokenIdHelp");
+        },
+      },
+      {
+        key: "token_secret",
+        get label() {
+          return t("monitorTypes.f.pbs.tokenSecret");
+        },
+        kind: "secret",
+        required: true,
+        mono: true,
+      },
+      {
+        key: "datastores",
+        get label() {
+          return t("monitorTypes.f.pbs.datastores");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "ds1,ds2",
+        get help() {
+          return t("monitorTypes.f.pbs.datastoresHelp");
+        },
+      },
+      {
+        key: "max_used_pct",
+        get label() {
+          return t("monitorTypes.f.pbs.maxUsed");
+        },
+        kind: "number",
+        def: 90,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.pbs.maxUsedHelp");
+        },
+      },
+      {
+        key: "failed_hours",
+        get label() {
+          return t("monitorTypes.f.pbs.failedHours");
+        },
+        kind: "number",
+        def: 24,
+        min: 0,
+        max: 720,
+        get help() {
+          return t("monitorTypes.f.pbs.failedHoursHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "sabnzbd",
     label: "SABnzbd",
     badge: "SB",

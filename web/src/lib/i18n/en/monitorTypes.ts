@@ -240,6 +240,10 @@ export default {
       desc: 'Checks the ready connections of a Cloudflare Tunnel connector',
       about: 'Reads /ready on the metrics address. Counts as down when ready tunnel connections fall below the minimum; fewer than expected is noted in the message. When healthy the /metrics version is added.',
     },
+    pbs: {
+      desc: 'Checks Proxmox Backup Server datastore usage and failed backup tasks',
+      about: 'Reads datastore-usage and the failed task list with an API token. Counts as down when usage exceeds the limit or a backup, verification or garbage collection task failed in the window; tasks with warnings are noted in the message.',
+    },
     sabnzbd: {
       desc: 'Checks the SABnzbd download queue and free disk space',
       about: 'Reads mode=queue with the API key. Counts as down when free space drops below the limit; a paused queue is noted in the message.',
@@ -1265,6 +1269,20 @@ export default {
       haHelp: 'The cloudflared --ha-connections value (default 4); fewer is noted in the message.',
       partialDown: 'Count missing connections as down',
       partialDownHelp: 'When off, fewer connections than expected are only noted in the message.',
+    },
+    pbs: {
+      url: 'Address',
+      urlMsg: 'The address must contain only scheme, host and port (e.g. https://pbs:8007).',
+      tokenId: 'API token ID',
+      tokenIdMsg: 'Format must be user@realm!token.',
+      tokenIdHelp: 'Configuration > Access Control > API Token; give the token the Audit role on the datastores and /system/tasks.',
+      tokenSecret: 'Token secret',
+      datastores: 'Datastore filter',
+      datastoresHelp: 'Comma separated datastore names; empty means all. A listed datastore that is missing counts as down.',
+      maxUsed: 'Maximum usage (%)',
+      maxUsedHelp: 'Counts as down when a datastore goes above this; 0 disables the check.',
+      failedHours: 'Failed task window (hours)',
+      failedHoursHelp: 'Counts as down when a task failed in this many recent hours; 0 skips tasks.',
     },
     sabnzbd: {
       url: 'Address',
