@@ -123,6 +123,7 @@ export type MonitorType =
   | "pocketbase"
   | "directus"
   | "paperless"
+  | "kratos"
   | "yugabyte"
   | "yarn"
   | "storm"

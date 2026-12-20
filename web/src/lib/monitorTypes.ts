@@ -9444,6 +9444,42 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "kratos",
+    label: "Ory Kratos",
+    badge: "KR",
+    get desc() {
+      return t("monitorTypes.types.kratos.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.kratos.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "ory kratos identity kimlik auth 4433 4434",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.kratos.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:4434",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.kratos.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.kratos.urlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "directus",
     label: "Directus",
     badge: "DI",

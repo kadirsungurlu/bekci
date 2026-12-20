@@ -233,6 +233,7 @@ var monitorSecretBound = map[string][]string{
 	"pocketbase":    {"ignore_tls"},
 	"directus":      {"ignore_tls"},
 	"paperless":     {"ignore_tls"},
+	"kratos":        {"ignore_tls"},
 	"n8n":           {"ignore_tls"},
 	"sonarqube":     {"ignore_tls"},
 	"prefect":       {"ignore_tls"},

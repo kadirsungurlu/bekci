@@ -212,6 +212,10 @@ export default {
       desc: 'Checks the Paperless-ngx status endpoint: database, Redis, Celery, index, classifier',
       about: "Reads /api/status/ with an admin API token. Counts as down when any component is ERROR. WARNING (e.g. classifier not trained yet) and unapplied migrations count as up and are noted in the message; with 'Treat warnings as down' they count as down.",
     },
+    kratos: {
+      desc: 'Checks the Ory Kratos readiness endpoint (database included)',
+      about: 'Reads /health/ready. Counts as down when it is not 200 or status is not ok; the error (e.g. database) is noted and /health/alive tells whether the process is still alive. The version from /version is added to the message.',
+    },
     directus: {
       desc: 'Checks the Directus health endpoint; with a token, reports failing checks',
       about: "Counts as down when the /server/health status is error or the response is not 200. warn counts as up and is noted in the message; with 'Treat warnings as down' it counts as down. With an admin token, the version and failing checks (database, cache, storage, email) are shown in the message.",
@@ -1090,6 +1094,11 @@ export default {
       tokenHelp: 'API token of an admin (superuser) user; found on the Paperless profile page.',
       warnDown: 'Treat warnings as down',
       warnDownHelp: 'When on, WARNING status and unapplied migrations also count as down.',
+    },
+    kratos: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Kratos admin (default 4434) or public (default 4433) address, e.g. http://10.0.0.5:4434.',
     },
     directus: {
       url: 'Address',
