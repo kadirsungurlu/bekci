@@ -3973,6 +3973,79 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "qdrant",
+    label: "Qdrant",
+    badge: "QDR",
+    get desc() {
+      return t("monitorTypes.types.qdrant.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.qdrant.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "qdrant vector vektör veritabanı embedding raft cluster küme collection koleksiyon readyz 6333",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.qdrant.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:6333",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.qdrant.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.qdrant.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.qdrant.apiKey");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.qdrant.apiKeyHelp");
+        },
+      },
+      {
+        key: "collections",
+        get label() {
+          return t("monitorTypes.f.qdrant.collections");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "belgeler, urunler",
+        get help() {
+          return t("monitorTypes.f.qdrant.collectionsHelp");
+        },
+      },
+      {
+        key: "min_peers",
+        get label() {
+          return t("monitorTypes.f.qdrant.minPeers");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.qdrant.minPeersHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "storm",
     label: "Apache Storm",
     badge: "STM",

@@ -147,6 +147,10 @@ export default {
       desc: 'Centrifugo gerçek zamanlı mesaj sunucusunun sağlığına ve düğüm sayısına bakar',
       about: '/health okunur; API anahtarı verilirse /api/info ile düğüm sayısı alt sınırın altına düşerse ya da toplam istemci üst sınırı aşarsa çalışmıyor sayılır.',
     },
+    qdrant: {
+      desc: 'Qdrant vektör veritabanının hazır olup olmadığına, küme lideri ve koleksiyon durumuna bakar',
+      about: '/readyz okunur; /cluster ile raft lideri, uzlaşma ve eş sayısı, isteğe bağlı koleksiyonların durumu (red ya da iyileştirici hatası çalışmıyor sayılır) denetlenir.',
+    },
     tempo: {
       desc: 'Grafana Tempo iz (trace) sunucusunun hazır olup olmadığına ve servislerine bakar',
       about: '/ready okunur; ardından /status/services ile Running olmayan servis (Failed, Terminated, Starting) varsa çalışmıyor sayılır.',
@@ -808,6 +812,17 @@ export default {
       minNodesHelp: 'Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetleme).',
       maxClients: 'En çok istemci',
       maxClientsHelp: 'Tüm düğümlerdeki bağlı istemci toplamı bunu aşarsa çalışmıyor sayılır (0 = kapalı).',
+    },
+    qdrant: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Qdrant REST adresi (varsayılan 6333), ör. http://10.0.0.5:6333. gRPC portu 6334 değildir.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'İsteğe bağlı; Qdrant service.api_key ya da salt okunur anahtar ile korunuyorsa api-key başlığıyla gönderilir.',
+      collections: 'Koleksiyonlar',
+      collectionsHelp: 'İsteğe bağlı, virgülle ayrılmış koleksiyon adları. Durumu red olan, iyileştirici hatası veren ya da bulunamayan koleksiyon çalışmıyor sayılır; yellow/grey (iyileştirme sürüyor) sayılmaz.',
+      minPeers: 'En az eş',
+      minPeersHelp: 'Kümedeki eş sayısı bunun altına düşerse çalışmıyor sayılır. 0 = denetlenmez; tek düğümde (dağıtık kip kapalı) 2 ve üstü çalışmıyor sayılır.',
     },
     tempo: {
       url: 'Adres',

@@ -111,6 +111,7 @@ export type MonitorType =
   | "dgraph"
   | "centrifugo"
   | "tempo"
+  | "qdrant"
   | "nifi"
   | "fluentd"
   | "pgpool"

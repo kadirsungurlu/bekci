@@ -148,6 +148,10 @@ export default {
       desc: 'Checks the health and node count of a Centrifugo real-time messaging server',
       about: 'Reads /health; when an API key is given, /api/info is read and it counts as down if the node count falls below the minimum or total clients exceed the maximum.',
     },
+    qdrant: {
+      desc: 'Checks whether a Qdrant vector database is ready, has a cluster leader and healthy collections',
+      about: 'Reads /readyz; /cluster checks the raft leader, consensus and peer count, and optionally collection status (red or an optimizer error counts as down).',
+    },
     tempo: {
       desc: 'Checks whether a Grafana Tempo tracing server is ready and its services are running',
       about: 'Reads /ready; then /status/services is read and it counts as down if any service is not Running (Failed, Terminated, Starting).',
@@ -805,6 +809,17 @@ export default {
       minNodesHelp: 'Counts as down if the cluster node count falls below this (0 = do not check).',
       maxClients: 'Max clients',
       maxClientsHelp: 'Counts as down if connected clients across all nodes exceed this (0 = off).',
+    },
+    qdrant: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Qdrant REST address (default 6333), e.g. http://10.0.0.5:6333. Not the gRPC port 6334.',
+      apiKey: 'API key',
+      apiKeyHelp: 'Optional; sent in the api-key header when Qdrant is protected by service.api_key or a read-only key.',
+      collections: 'Collections',
+      collectionsHelp: 'Optional comma-separated collection names. A collection that is red, reports an optimizer error or is missing counts as down; yellow/grey (optimization in progress) does not.',
+      minPeers: 'Minimum peers',
+      minPeersHelp: 'Counts as down when the cluster has fewer peers. 0 = not checked; on a single node (distributed mode off) 2 or more counts as down.',
     },
     tempo: {
       url: 'Address',
