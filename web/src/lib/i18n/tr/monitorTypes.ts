@@ -223,6 +223,10 @@ export default {
       desc: 'OpenProject sağlık denetimlerine bakar: veritabanı, iş kuyruğu, e-posta',
       about: '/health_checks/all.json okunur. success false olan denetim çalışmıyor sayılır, ad ve ileti iletiye yazılır; worker_backed_up (iş kuyruğu birikmesi) uyarıdır.',
     },
+    argocd: {
+      desc: 'Argo CD uygulamalarının sağlık ve eşitlenme durumuna bakar',
+      about: 'API belirteciyle /api/v1/applications okunur; sağlığı Degraded ya da Missing olan uygulama sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. OutOfSync uygulamalar iletiye yazılır; proje ya da ad süzgeciyle yalnız seçilenler sayılır.',
+    },
     gitea: {
       desc: 'Gitea ya da Forgejo sunucusunun sağlık ucuna bakar: veritabanı ve önbellek',
       about: 'Kimliksiz /api/healthz okunur. Durum ya da bir denetim fail ise çalışmıyor sayılır; warn iletiye yazılır. Sağlıklıyken /api/v1/version sürümü iletiye eklenir.',
@@ -1186,6 +1190,21 @@ export default {
       password: 'Parola',
       warnDown: 'İş kuyruğu birikmesini kesinti say',
       warnDownHelp: 'Kapalıyken worker_backed_up uyarısı yalnız iletiye yazılır.',
+    },
+    argocd: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Argo CD sunucu adresi; --rootpath ile alt yolda yayınlanıyorsa onu da yazın, ör. https://argocd.ornek.com.',
+      token: 'API belirteci',
+      tokenHelp: 'apiKey yetkili yerel hesabın belirteci (argocd account generate-token); yalnız okuma (applications, get) yeter. Bearer başlığıyla gönderilir.',
+      projects: 'Projeler',
+      projectsHelp: 'İsteğe bağlı, virgülle proje adları; boşsa tüm projeler.',
+      names: 'Uygulamalar',
+      namesHelp: 'İsteğe bağlı, virgülle uygulama adları; sonda * önek demektir, ör. prod-*. Boşsa tüm uygulamalar.',
+      maxUnhealthy: 'En çok sağlıksız uygulama',
+      maxUnhealthyHelp: 'Degraded ya da Missing uygulama sayısı bunu aşarsa çalışmıyor sayılır (0: tek uygulama bile yeter).',
+      syncDown: 'Eşitlenmemişi sağlıksız say',
+      syncDownHelp: 'Açıksa OutOfSync uygulamalar da sağlıksız sayılır; kapalıysa yalnız iletiye yazılır.',
     },
     gitea: {
       url: 'Adres',

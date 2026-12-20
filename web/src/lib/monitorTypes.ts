@@ -9786,6 +9786,99 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
+  },{
+    key: "argocd",
+    label: "Argo CD",
+    badge: "ARGO",
+    get desc() {
+      return t("monitorTypes.types.argocd.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.argocd.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "argo argocd gitops kubernetes k8s deploy dağıtım helm kustomize",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.argocd.url");
+        },
+        kind: "text",
+        placeholder: "https://argocd.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.argocd.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.argocd.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.argocd.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.argocd.tokenHelp");
+        },
+      },
+      {
+        key: "projects",
+        get label() {
+          return t("monitorTypes.f.argocd.projects");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.argocd.projectsHelp");
+        },
+      },
+      {
+        key: "names",
+        get label() {
+          return t("monitorTypes.f.argocd.names");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.argocd.namesHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.argocd.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.argocd.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "sync_down",
+        get label() {
+          return t("monitorTypes.f.argocd.syncDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.argocd.syncDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
   },
   {
     key: "chatwoot",

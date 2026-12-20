@@ -224,6 +224,10 @@ export default {
       desc: 'Checks OpenProject health checks: database, job queue, mail',
       about: 'Reads /health_checks/all.json. A check with success false counts as down, its name and message are noted; worker_backed_up (job queue backlog) is a warning.',
     },
+    argocd: {
+      desc: 'Checks the health and sync state of Argo CD applications',
+      about: 'Reads /api/v1/applications with an API token; counts as down when more applications than the limit are Degraded or Missing, their names are noted. OutOfSync applications are noted; a project or name filter counts only the selected ones.',
+    },
     gitea: {
       desc: 'Checks the Gitea or Forgejo health endpoint: database and cache',
       about: 'Reads the unauthenticated /api/healthz. Counts as down when the status or a check is fail; warn is noted in the message. When healthy the /api/v1/version version is added.',
@@ -1183,6 +1187,21 @@ export default {
       password: 'Password',
       warnDown: 'Count job queue backlog as an outage',
       warnDownHelp: 'When off, the worker_backed_up warning is only noted in the message.',
+    },
+    argocd: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Argo CD server address; include the sub-path when served with --rootpath, e.g. https://argocd.example.com.',
+      token: 'API token',
+      tokenHelp: 'Token of a local account with apiKey capability (argocd account generate-token); read access (applications, get) is enough. Sent as a Bearer header.',
+      projects: 'Projects',
+      projectsHelp: 'Optional, comma separated project names; all projects when empty.',
+      names: 'Applications',
+      namesHelp: 'Optional, comma separated application names; a trailing * is a prefix, e.g. prod-*. All applications when empty.',
+      maxUnhealthy: 'Maximum unhealthy applications',
+      maxUnhealthyHelp: 'Counts as down when more applications than this are Degraded or Missing (0: a single one is enough).',
+      syncDown: 'Count out of sync as unhealthy',
+      syncDownHelp: 'When on, OutOfSync applications also count as unhealthy; when off they are only noted in the message.',
     },
     gitea: {
       url: 'Address',
