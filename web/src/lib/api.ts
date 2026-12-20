@@ -134,6 +134,7 @@ export type MonitorType =
   | "gitea"
   | "graylog"
   | "netdata"
+  | "glances"
   | "cloudflared"
   | "kuma_status"
   | "argocd"

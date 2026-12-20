@@ -239,6 +239,10 @@ export default {
       desc: 'Cloudflare Tunnel bağlayıcısının hazır bağlantılarına bakar',
       about: 'Metrik adresinde /ready okunur. Hazır tünel bağlantısı en az sayının altındaysa çalışmıyor sayılır; beklenenden azsa iletiye yazılır. Sağlıklıyken /metrics sürümü eklenir.',
     },
+    glances: {
+      desc: 'Glances ajanının süren sistem uyarılarına bakar',
+      about: 'REST API /api/4/alert okunur (eski sürümde /api/3). Bitmemiş CRITICAL uyarı varsa çalışmıyor sayılır; WARNING iletiye yazılır. Sağlıklıyken ana makine adı eklenir.',
+    },
     netdata: {
       desc: 'Netdata ajanının tetiklenmiş sağlık uyarılarına bakar',
       about: '/api/v1/alarms okunur. CRITICAL uyarı varsa çalışmıyor sayılır; WARNING iletiye yazılır, susturulmuş uyarılar sayılmaz. Sağlıklıyken /api/v1/info sürümü eklenir.',
@@ -1252,6 +1256,19 @@ export default {
       haHelp: 'cloudflared --ha-connections değeri (varsayılan 4); daha azı iletiye yazılır.',
       partialDown: 'Eksik bağlantıyı çalışmıyor say',
       partialDownHelp: 'Kapalıyken beklenenden az bağlantı yalnız iletiye yazılır.',
+    },
+    glances: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'glances -w ile çalışan sunucunun adresi, ör. http://sunucu:61208; vekil arkasındaysa alt yolu da yazın.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'Glances --username ile ayarlandıysa; boşsa glances kullanılır.',
+      password: 'Parola',
+      passwordHelp: 'Yalnız Glances --password ile korunuyorsa gerekli.',
+      types: 'Tür süzgeci',
+      typesHelp: 'Virgülle uyarı türü (MEM, CPU, LOAD, FS, SENSORS...); sonda * önek eşler. Boşsa tüm uyarılar.',
+      warnDown: 'Uyarıyı (WARNING) çalışmıyor say',
+      warnDownHelp: 'Kapalıyken WARNING uyarıları yalnız iletiye yazılır.',
     },
     netdata: {
       url: 'Adres',

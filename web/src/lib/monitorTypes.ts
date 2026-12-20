@@ -10035,6 +10035,90 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "glances",
+    label: "Glances",
+    badge: "GL",
+    get desc() {
+      return t("monitorTypes.types.glances.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.glances.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "glances alert uyarı sistem cpu bellek disk load ajan",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.glances.url");
+        },
+        kind: "text",
+        placeholder: "http://sunucu:61208",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.glances.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.glances.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.glances.username");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "glances",
+        pattern: /^[^:\s]{1,200}$/,
+        get help() {
+          return t("monitorTypes.f.glances.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.glances.password");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.glances.passwordHelp");
+        },
+      },
+      {
+        key: "types",
+        get label() {
+          return t("monitorTypes.f.glances.types");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "MEM, FS, LOAD",
+        get help() {
+          return t("monitorTypes.f.glances.typesHelp");
+        },
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.glances.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.glances.warnDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "netdata",
     label: "Netdata",
     badge: "ND",

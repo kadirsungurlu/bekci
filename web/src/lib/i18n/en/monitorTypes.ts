@@ -240,6 +240,10 @@ export default {
       desc: 'Checks the ready connections of a Cloudflare Tunnel connector',
       about: 'Reads /ready on the metrics address. Counts as down when ready tunnel connections fall below the minimum; fewer than expected is noted in the message. When healthy the /metrics version is added.',
     },
+    glances: {
+      desc: 'Checks the ongoing system alerts of a Glances agent',
+      about: 'Reads the REST API /api/4/alert (/api/3 on older versions). Counts as down when an unfinished CRITICAL alert exists; WARNING is noted in the message. When healthy the host name is added.',
+    },
     netdata: {
       desc: 'Checks the raised health alarms of a Netdata agent',
       about: 'Reads /api/v1/alarms. Counts as down when a CRITICAL alarm is raised; WARNING is noted in the message, silenced alarms are ignored. When healthy the /api/v1/info version is added.',
@@ -1249,6 +1253,19 @@ export default {
       haHelp: 'The cloudflared --ha-connections value (default 4); fewer is noted in the message.',
       partialDown: 'Count missing connections as down',
       partialDownHelp: 'When off, fewer connections than expected are only noted in the message.',
+    },
+    glances: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Address of the server running glances -w, e.g. http://server:61208; include the sub-path behind a proxy.',
+      username: 'Username',
+      usernameHelp: 'If set with Glances --username; glances is used when empty.',
+      password: 'Password',
+      passwordHelp: 'Only needed when Glances runs with --password.',
+      types: 'Type filter',
+      typesHelp: 'Comma-separated alert types (MEM, CPU, LOAD, FS, SENSORS...); a trailing * matches a prefix. Empty means every alert.',
+      warnDown: 'Count warnings (WARNING) as down',
+      warnDownHelp: 'When off, WARNING alerts are only noted in the message.',
     },
     netdata: {
       url: 'Address',
