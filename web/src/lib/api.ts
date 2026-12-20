@@ -110,6 +110,7 @@ export type MonitorType =
   | "vespa"
   | "dnsdist"
   | "netbird"
+  | "coder"
   | "ollama"
   | "vllm"
   | "triton"

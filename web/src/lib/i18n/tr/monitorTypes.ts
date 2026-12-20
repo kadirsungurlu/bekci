@@ -295,6 +295,10 @@ export default {
       desc: 'Ollama yerel dil modeli sunucusunun çalıştığına, modellerin indirilmiş ve bellekte olduğuna bakar',
       about: '/api/version okunur; yanıt yoksa çalışmıyor sayılır. Modeller girilirse /api/tags ile indirilmiş olmaları, Bellekte olsun açıksa /api/ps ile bellekte olmaları denetlenir.',
     },
+    coder: {
+      desc: 'Coder uzak geliştirme ortamı sunucusunun sağlık raporuna bakar',
+      about: 'Oturum belirteciyle /api/v2/debug/health okunur; veritabanı, DERP, WebSocket, erişim adresi, çalışma alanı vekili ya da sağlayıcı bölümlerinden biri hata verirse çalışmıyor sayılır. Uyarılar iletiye yazılır.',
+    },
     netbird: {
       desc: 'NetBird ağındaki eşlerin bağlantı durumuna bakar',
       about: 'Yönetim API ile /api/peers okunur; bağlı olmayan eş sayısı sınırı aşarsa çalışmıyor sayılır, çevrim dışı eşlerin adları iletiye yazılır. Eş adı ya da grup süzgeciyle yalnız seçilen eşler sayılır.',
@@ -1314,6 +1318,17 @@ export default {
       requireLoadedHelp: 'Modeller bellekte (yüklü) değilse çalışmıyor sayılır; model girilmemişse en az bir model bellekte olmalı.',
       token: 'Erişim belirteci',
       tokenHelp: 'İsteğe bağlı Bearer belirteci; Ollama kimlik isteyen bir ters vekil arkasındaysa.',
+    },
+    coder: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Coder erişim adresi (CODER_ACCESS_URL), ör. https://coder.ornek.com.',
+      token: 'Oturum belirteci',
+      tokenHelp: 'Owner rolündeki bir kullanıcının belirteci (coder tokens create); sağlık raporu yalnız Owner\'a açıktır. Coder-Session-Token başlığıyla gönderilir.',
+      ignore: 'Yok sayılan bölümler',
+      ignoreHelp: 'İsteğe bağlı, virgülle: access_url, database, derp, websocket, workspace_proxy, provisioner_daemons. Panelde susturulan bölümler zaten sayılmaz.',
+      warnDown: 'Uyarıda çalışmıyor say',
+      warnDownHelp: 'Açıksa uyarı düzeyindeki bölümler de (ör. sağlayıcı yok, yavaş DERP bölgesi) çalışmıyor sayılır.',
     },
     netbird: {
       url: 'Adres',

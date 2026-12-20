@@ -296,6 +296,10 @@ export default {
       desc: 'Checks that an Ollama local LLM server is running and that models are pulled and loaded in memory',
       about: 'Reads /api/version; no answer counts as down. If models are entered, /api/tags checks they are pulled; with Loaded in memory, /api/ps checks they are loaded.',
     },
+    coder: {
+      desc: 'Checks the health report of a Coder remote development server',
+      about: 'Reads /api/v2/debug/health with a session token; counts as down when the database, DERP, WebSocket, access URL, workspace proxy or provisioner section reports an error. Warnings are noted in the message.',
+    },
     netbird: {
       desc: 'Checks the connection state of peers in a NetBird network',
       about: 'Reads /api/peers from the management API; counts as down when the number of disconnected peers exceeds the limit, and offline peer names are noted. A peer name or group filter counts only the selected peers.',
@@ -1311,6 +1315,17 @@ export default {
       requireLoadedHelp: 'Down when the models are not loaded in memory; without models at least one model must be loaded.',
       token: 'Access token',
       tokenHelp: 'Optional Bearer token, if Ollama is behind a reverse proxy that requires authentication.',
+    },
+    coder: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Coder access URL (CODER_ACCESS_URL), e.g. https://coder.example.com.',
+      token: 'Session token',
+      tokenHelp: 'Token of a user with the Owner role (coder tokens create); the health report is only available to Owners. Sent with the Coder-Session-Token header.',
+      ignore: 'Ignored sections',
+      ignoreHelp: 'Optional, comma separated: access_url, database, derp, websocket, workspace_proxy, provisioner_daemons. Sections dismissed in the dashboard are not counted anyway.',
+      warnDown: 'Count warnings as down',
+      warnDownHelp: 'When on, warning level sections (e.g. no provisioners, slow DERP region) also count as down.',
     },
     netbird: {
       url: 'Address',

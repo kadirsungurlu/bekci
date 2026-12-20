@@ -10967,6 +10967,76 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "coder",
+    label: "Coder",
+    badge: "CDR",
+    get desc() {
+      return t("monitorTypes.types.coder.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.coder.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "coder workspace geliştirme ortamı devcontainer cde remote development",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.coder.url");
+        },
+        kind: "text",
+        placeholder: "https://coder.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.coder.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.coder.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.coder.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.coder.tokenHelp");
+        },
+      },
+      {
+        key: "ignore_sections",
+        get label() {
+          return t("monitorTypes.f.coder.ignore");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "workspace_proxy",
+        get help() {
+          return t("monitorTypes.f.coder.ignoreHelp");
+        },
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.coder.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.coder.warnDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "netbird",
     label: "NetBird",
     badge: "NBRD",
