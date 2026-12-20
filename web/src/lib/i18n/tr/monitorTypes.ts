@@ -223,6 +223,10 @@ export default {
       desc: 'OpenProject sağlık denetimlerine bakar: veritabanı, iş kuyruğu, e-posta',
       about: '/health_checks/all.json okunur. success false olan denetim çalışmıyor sayılır, ad ve ileti iletiye yazılır; worker_backed_up (iş kuyruğu birikmesi) uyarıdır.',
     },
+    gitea: {
+      desc: 'Gitea ya da Forgejo sunucusunun sağlık ucuna bakar: veritabanı ve önbellek',
+      about: 'Kimliksiz /api/healthz okunur. Durum ya da bir denetim fail ise çalışmıyor sayılır; warn iletiye yazılır. Sağlıklıyken /api/v1/version sürümü iletiye eklenir.',
+    },
     gotify: {
       desc: 'Gotify sunucusunun sağlık ucuna bakar: uygulama ve veritabanı',
       about: 'Kimliksiz /health okunur. health ya da database green değilse veya yanıt 200 değilse çalışmıyor sayılır; sağlıklıyken /version sürümü iletiye yazılır.',
@@ -1182,6 +1186,13 @@ export default {
       password: 'Parola',
       warnDown: 'İş kuyruğu birikmesini kesinti say',
       warnDownHelp: 'Kapalıyken worker_backed_up uyarısı yalnız iletiye yazılır.',
+    },
+    gitea: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Gitea ya da Forgejo adresi; alt yol varsa onu da yazın, ör. https://git.ornek.com.',
+      warnDown: 'Uyarıyı çalışmıyor say',
+      warnDownHelp: 'Açıksa warn durumundaki denetim de çalışmıyor sayılır.',
     },
     gotify: {
       url: 'Adres',

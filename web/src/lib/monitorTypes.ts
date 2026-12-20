@@ -9741,6 +9741,51 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
+  },{
+    key: "gitea",
+    label: "Gitea / Forgejo",
+    badge: "GT",
+    get desc() {
+      return t("monitorTypes.types.gitea.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.gitea.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "gitea forgejo git depo repository codeberg",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.gitea.url");
+        },
+        kind: "text",
+        placeholder: "https://git.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.gitea.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gitea.urlHelp");
+        },
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.gitea.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.gitea.warnDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
   },
   {
     key: "chatwoot",

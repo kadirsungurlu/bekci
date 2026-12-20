@@ -131,6 +131,7 @@ export type MonitorType =
   | "bookstack"
   | "plausible"
   | "gotify"
+  | "gitea"
   | "openproject"
   | "chatwoot"
   | "frigate"

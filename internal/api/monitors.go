@@ -252,6 +252,7 @@ var monitorSecretBound = map[string][]string{
 	"bookstack":     {"ignore_tls"},
 	"plausible":     {"ignore_tls"},
 	"gotify":        {"ignore_tls"},
+	"gitea":         {"ignore_tls"},
 	"openproject":   {"ignore_tls", "username"},
 	"chatwoot":      {"ignore_tls"},
 	"frigate":       {"ignore_tls"},
