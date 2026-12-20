@@ -681,6 +681,23 @@ Kanıt (internal/check altında grep -rli, test hariç dosya sayısı; dosya ad�
 | 358 | GreptimeDB (karar: /health + /v1/sql, http yeterli mi) | - | yok (greptime 0) | P1 |
 | 359 | Riak KV (karar: /stats, ürün bakımda) | Datadog Riak | yok (riak 0) | P1 |
 
+## 36. tur (2026-12-20, ÜRÜN-1)
+35. turun yapılabilir maddeleri bitti (350-353); 354-359 P1 (karar). Envanter yeniden tarandı (gelistirme 2e1a0de): izleyici dosyaları internal/check altında 150 (test hariç).
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): vllm 0, triton 0, litellm 0, tyk 0, pyroscope 0, signoz 0, kopia 0, velero 0, netbox 0, telegraf 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 360 | vLLM izleyici türü (/health 200; /metrics vllm:num_requests_waiting > en çok bekleyen, isteğe bağlı model adı /v1/models) | Datadog vLLM | yok (vllm 0) | P0 |
+| 361 | NVIDIA Triton izleyici türü (/v2/health/ready; isteğe bağlı model /v2/models/{ad}/ready) | Datadog Triton | yok (triton 0) | P0 |
+| 362 | LiteLLM vekil izleyici türü (/health/readiness status + db; isteğe bağlı /health sağlıksız uç sayısı, anahtar) | - | yok (litellm 0) | P0 |
+| 363 | Tyk ağ geçidi izleyici türü (/hello status pass/warn/fail + details bileşenleri) | Datadog Tyk | yok (tyk 0) | P0 |
+| 364 | Grafana Pyroscope (karar: /ready, http yeterli mi) | - | yok (pyroscope 0) | P1 |
+| 365 | SigNoz (karar: /api/v1/health, http yeterli mi) | - | yok (signoz 0) | P1 |
+| 366 | Kopia yedek tazeliği (karar: sunucu API kimliği, restic/borg 187 ile birlikte) | - | yok (kopia 0) | P1 |
+| 367 | Velero yedek durumu (karar: Kubernetes API, 161 kapsam kararı) | - | yok (velero 0) | P1 |
+| 368 | NetBox (karar: /api/status/, http yeterli mi) | - | yok (netbox 0) | P1 |
+| 369 | Telegraf (karar: health çıktı eklentisi, http yeterli mi) | - | yok (telegraf 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
