@@ -140,6 +140,7 @@ export type MonitorType =
   | "sabnzbd"
   | "pbs"
   | "beszel"
+  | "coolify"
   | "cloudflared"
   | "kuma_status"
   | "argocd"

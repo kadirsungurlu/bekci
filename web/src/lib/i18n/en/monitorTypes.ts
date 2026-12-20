@@ -224,6 +224,10 @@ export default {
       desc: 'Checks OpenProject health checks: database, job queue, mail',
       about: 'Reads /health_checks/all.json. A check with success false counts as down, its name and message are noted; worker_backed_up (job queue backlog) is a warning.',
     },
+    coolify: {
+      desc: 'Checks the running and health state of Coolify applications',
+      about: 'Reads /api/v1/applications with an API token; counts as down when more applications than the limit are exited, degraded or unhealthy, their names are noted. A name filter counts only the selected ones; the version is added to the message.',
+    },
     argocd: {
       desc: 'Checks the health and sync state of Argo CD applications',
       about: 'Reads /api/v1/applications with an API token; counts as down when more applications than the limit are Degraded or Missing, their names are noted. OutOfSync applications are noted; a project or name filter counts only the selected ones.',
@@ -1227,6 +1231,19 @@ export default {
       password: 'Password',
       warnDown: 'Count job queue backlog as an outage',
       warnDownHelp: 'When off, the worker_backed_up warning is only noted in the message.',
+    },
+    coolify: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Coolify panel address, e.g. https://coolify.example.com.',
+      token: 'API token',
+      tokenHelp: 'A token created under Keys & Tokens > API tokens; read permission is enough. Settings > Advanced > API Access must be enabled. Sent as a Bearer header.',
+      names: 'Applications',
+      namesHelp: 'Optional, comma separated application names; a trailing * is a prefix, e.g. prod-*. All applications the token can see when empty.',
+      maxUnhealthy: 'Maximum unhealthy applications',
+      maxUnhealthyHelp: 'Counts as down when more applications than this are exited, degraded or unhealthy (0: a single one is enough).',
+      ignoreExited: 'Ignore stopped applications',
+      ignoreExitedHelp: 'When on, deliberately stopped (exited) applications do not count as unhealthy and are only noted in the message.',
     },
     argocd: {
       url: 'Address',

@@ -9964,6 +9964,87 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "coolify",
+    label: "Coolify",
+    badge: "CLFY",
+    get desc() {
+      return t("monitorTypes.types.coolify.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.coolify.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "coolify paas self-hosted heroku vercel deploy dağıtım docker uygulama",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.coolify.url");
+        },
+        kind: "text",
+        placeholder: "https://coolify.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.coolify.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.coolify.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.coolify.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.coolify.tokenHelp");
+        },
+      },
+      {
+        key: "names",
+        get label() {
+          return t("monitorTypes.f.coolify.names");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.coolify.namesHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.coolify.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.coolify.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "ignore_exited",
+        get label() {
+          return t("monitorTypes.f.coolify.ignoreExited");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.coolify.ignoreExitedHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "cloudflared",
     label: "Cloudflare Tunnel",
     badge: "CF",
