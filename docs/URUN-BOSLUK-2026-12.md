@@ -715,6 +715,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı; belge
 | 378 | oauth2-proxy (karar: /ready, http yeterli mi) | - | yok (oauth2-proxy 0) | P1 |
 | 379 | Dremio (karar: /apiv2/server_status, kimlik) | - | yok (dremio 0) | P1 |
 
+## 38. tur (2026-12-20, ÜRÜN-1)
+37. turun yapılabilir maddeleri bitti (370-373); 374-379 P1 (karar). Envanter yeniden tarandı (gelistirme 2535d9f). Bu belgede de geçmeyen adaylar seçildi.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı; belgede grep -ic): mlflow 0/0, hasura 0/0, pocketbase 0/0, directus 0/0, bentoml 0/0, "ray " 0/0, appwrite 0/0, windmill 0/0, openwebui 0/0, localai 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 380 | MLflow izleyici türü (kimliksiz /health gövdesi OK; isteğe bağlı /version sürümü iletiye) | - | yok (mlflow 0) | P0 |
+| 381 | Hasura GraphQL Engine izleyici türü (/healthz OK; strict seçeneği ?strict=true, tutarsız üst veri 500 down) | - | yok (hasura 0) | P0 |
+| 382 | PocketBase izleyici türü (/api/health code 200, message iletiye) | - | yok (pocketbase 0) | P0 |
+| 383 | Directus izleyici türü (/server/health status ok; warn ayrı ileti, error down; isteğe bağlı yönetici belirteci ayrıntı) | - | yok (directus 0) | P0 |
+| 384 | BentoML (karar: /readyz, http yeterli mi) | - | yok (bentoml 0) | P1 |
+| 385 | Ray (karar: /api/gcs_healthz, düğüm sayısı) | - | yok (ray 0) | P1 |
+| 386 | Appwrite (karar: /v1/health API anahtarı ister) | - | yok (appwrite 0) | P1 |
+| 387 | Windmill (karar: /api/version, işçi sayısı kimlik ister) | - | yok (windmill 0) | P1 |
+| 388 | Open WebUI (karar: /health status true, http yeterli mi) | - | yok (openwebui 0) | P1 |
+| 389 | LocalAI (karar: /readyz, http yeterli mi) | - | yok (localai 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
