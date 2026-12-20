@@ -211,6 +211,10 @@ export default {
       desc: 'Paperless-ngx durum ucuna bakar: veritabanı, Redis, Celery, dizin, sınıflandırıcı',
       about: "/api/status/ yönetici API belirteciyle okunur. Bileşenlerden biri ERROR ise çalışmıyor sayılır. WARNING (ör. sınıflandırıcı henüz eğitilmedi) ve uygulanmamış migration çalışıyor sayılır, iletide belirtilir; 'Uyarıyı çalışmıyor say' açıksa çalışmıyor sayılır.",
     },
+    supabase: {
+      desc: 'Kendi barındırılan Supabase bileşenlerine bakar: Auth, REST (PostgREST), Storage',
+      about: "Kong ağ geçidi üzerinden anon anahtarla /auth/v1/health, /rest/v1/ ve /storage/v1/status okunur. Bileşenlerden biri 200 dönmezse çalışmıyor sayılır ve düşen bileşen iletide adıyla yazılır; REST 503 genellikle veritabanına ulaşılamadığını gösterir. Auth sürümü iletiye eklenir.",
+    },
     kratos: {
       desc: 'Ory Kratos hazır olma ucuna bakar (veritabanı dahil)',
       about: "/health/ready okunur. 200 değilse ya da status ok değilse çalışmıyor sayılır; hata (ör. veritabanı) iletiye yazılır, /health/alive ile sürecin ayakta olup olmadığı belirtilir. /version'dan okunan sürüm iletiye eklenir.",
@@ -1097,6 +1101,15 @@ export default {
       tokenHelp: 'Yönetici (superuser) kullanıcının API belirteci; Paperless profil sayfasından alınır.',
       warnDown: 'Uyarıyı çalışmıyor say',
       warnDownHelp: 'Açıksa WARNING durumu ve uygulanmamış migration da çalışmıyor sayılır.',
+    },
+    supabase: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Supabase ağ geçidi (Kong, varsayılan 8000) adresi, ör. http://10.0.0.5:8000.',
+      anonKey: 'Anon anahtarı',
+      anonKeyHelp: '.env dosyasındaki ANON_KEY. Her istekte apikey ve Authorization başlığıyla gönderilir.',
+      components: 'Bileşenler',
+      componentsHelp: 'İsteğe bağlı, virgülle: auth, rest, storage. Boşsa üçü de denetlenir.',
     },
     kratos: {
       url: 'Adres',

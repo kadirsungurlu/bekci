@@ -9444,6 +9444,67 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "supabase",
+    label: "Supabase",
+    badge: "SB",
+    get desc() {
+      return t("monitorTypes.types.supabase.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.supabase.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "supabase postgrest gotrue storage kong baas 8000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.supabase.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.supabase.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.supabase.urlHelp");
+        },
+      },
+      {
+        key: "anon_key",
+        get label() {
+          return t("monitorTypes.f.supabase.anonKey");
+        },
+        kind: "secret",
+        required: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.supabase.anonKeyHelp");
+        },
+      },
+      {
+        key: "components",
+        get label() {
+          return t("monitorTypes.f.supabase.components");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "auth,rest,storage",
+        get help() {
+          return t("monitorTypes.f.supabase.componentsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "kratos",
     label: "Ory Kratos",
     badge: "KR",

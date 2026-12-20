@@ -124,6 +124,7 @@ export type MonitorType =
   | "directus"
   | "paperless"
   | "kratos"
+  | "supabase"
   | "yugabyte"
   | "yarn"
   | "storm"

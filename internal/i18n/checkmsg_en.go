@@ -1464,6 +1464,17 @@ var checkEN = map[string]string{
 	"Paperless sağlıksız: %s":                                              "Paperless is unhealthy: %s",
 	"Paperless çalışıyor, uyarı: %s":                                       "Paperless is running with warnings: %s",
 	"Paperless sağlıklı (sürüm %s)":                                        "Paperless is healthy (version %s)",
+	// supabase
+	"Supabase adresi gerekli": "Supabase address is required",
+	"Supabase adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Supabase address must start with http:// or https:// and contain no query or credentials",
+	"Supabase anon anahtarı gerekli":                                        "Supabase anon key is required",
+	"Supabase anahtarı boşluk içermemeli":                                   "Supabase key must not contain spaces",
+	"Supabase bileşeni auth, rest ya da storage olmalı":                     "Supabase component must be auth, rest or storage",
+	"Supabase anahtarı reddedildi (HTTP 401/403): anon anahtarı denetleyin": "Supabase key was rejected (HTTP 401/403): check the anon key",
+	"Supabase bileşeni çalışmıyor: %s":                                      "Supabase component down: %s",
+	"Supabase sağlıklı: %s (auth sürüm %s)":                                 "Supabase is healthy: %s (auth version %s)",
+	"auth (JSON değil)":                                                     "auth (not JSON)",
+	"Supabase sağlıklı: %s":                                                 "Supabase is healthy: %s",
 	// kratos
 	"Kratos adresi gerekli": "Kratos address is required",
 	"Kratos adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Kratos address must start with http:// or https:// and contain no query or credentials",
