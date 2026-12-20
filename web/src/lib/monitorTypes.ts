@@ -9386,6 +9386,64 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "paperless",
+    label: "Paperless-ngx",
+    badge: "PL",
+    get desc() {
+      return t("monitorTypes.types.paperless.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.paperless.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "paperless ngx document management belge arşiv 8000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.paperless.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.paperless.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.paperless.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.paperless.token");
+        },
+        kind: "secret",
+        required: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.paperless.tokenHelp");
+        },
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.paperless.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.paperless.warnDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "directus",
     label: "Directus",
     badge: "DI",

@@ -122,6 +122,7 @@ export type MonitorType =
   | "hasura"
   | "pocketbase"
   | "directus"
+  | "paperless"
   | "yugabyte"
   | "yarn"
   | "storm"

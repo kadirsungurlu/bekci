@@ -207,6 +207,10 @@ export default {
       desc: 'OpenFGA yetkilendirme sunucusunun sağlık ucuna ve isteğe bağlı bir mağazaya bakar',
       about: "/healthz 200 değilse ya da durum SERVING değilse çalışmıyor sayılır. Mağaza kimliği verilirse mağaza verilen anahtarla okunabilmeli ve silinmemiş olmalıdır.",
     },
+    paperless: {
+      desc: 'Paperless-ngx durum ucuna bakar: veritabanı, Redis, Celery, dizin, sınıflandırıcı',
+      about: "/api/status/ yönetici API belirteciyle okunur. Bileşenlerden biri ERROR ise çalışmıyor sayılır. WARNING (ör. sınıflandırıcı henüz eğitilmedi) ve uygulanmamış migration çalışıyor sayılır, iletide belirtilir; 'Uyarıyı çalışmıyor say' açıksa çalışmıyor sayılır.",
+    },
     directus: {
       desc: 'Directus sağlık ucuna bakar, belirteçle sorunlu denetimleri iletiye yazar',
       about: "/server/health durumu error ise ya da 200 değilse çalışmıyor sayılır. warn çalışıyor sayılır ve iletide belirtilir; 'Uyarıyı çalışmıyor say' açıksa çalışmıyor sayılır. Yönetici belirteci verilirse sürüm ve sorunlu denetimler (veritabanı, önbellek, depolama, e-posta) iletiye yazılır.",
@@ -1080,6 +1084,15 @@ export default {
       storeHelp: 'İsteğe bağlı. Verilirse GET /stores/{id} okunur; mağaza yoksa ya da silinmişse çalışmıyor sayılır.',
       token: 'Ön paylaşımlı anahtar',
       tokenHelp: 'İsteğe bağlı. OpenFGA kimlik yöntemi preshared ise mağaza denetiminde Bearer anahtarı olarak gönderilir.',
+    },
+    paperless: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Paperless-ngx adresi (varsayılan 8000), ör. http://10.0.0.5:8000.',
+      token: 'API belirteci',
+      tokenHelp: 'Yönetici (superuser) kullanıcının API belirteci; Paperless profil sayfasından alınır.',
+      warnDown: 'Uyarıyı çalışmıyor say',
+      warnDownHelp: 'Açıksa WARNING durumu ve uygulanmamış migration da çalışmıyor sayılır.',
     },
     directus: {
       url: 'Adres',

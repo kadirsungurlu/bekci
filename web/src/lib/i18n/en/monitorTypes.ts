@@ -208,6 +208,10 @@ export default {
       desc: 'Checks the OpenFGA authorization server health endpoint and optionally a store',
       about: 'Counts as down when /healthz is not 200 or the status is not SERVING. With a store ID, the store must be readable with the given key and not deleted.',
     },
+    paperless: {
+      desc: 'Checks the Paperless-ngx status endpoint: database, Redis, Celery, index, classifier',
+      about: "Reads /api/status/ with an admin API token. Counts as down when any component is ERROR. WARNING (e.g. classifier not trained yet) and unapplied migrations count as up and are noted in the message; with 'Treat warnings as down' they count as down.",
+    },
     directus: {
       desc: 'Checks the Directus health endpoint; with a token, reports failing checks',
       about: "Counts as down when the /server/health status is error or the response is not 200. warn counts as up and is noted in the message; with 'Treat warnings as down' it counts as down. With an admin token, the version and failing checks (database, cache, storage, email) are shown in the message.",
@@ -1077,6 +1081,15 @@ export default {
       storeHelp: 'Optional. When set, GET /stores/{id} is read; counts as down when the store is missing or deleted.',
       token: 'Pre-shared key',
       tokenHelp: 'Optional. Sent as a Bearer key for the store check when OpenFGA authn method is preshared.',
+    },
+    paperless: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Paperless-ngx address (default 8000), e.g. http://10.0.0.5:8000.',
+      token: 'API token',
+      tokenHelp: 'API token of an admin (superuser) user; found on the Paperless profile page.',
+      warnDown: 'Treat warnings as down',
+      warnDownHelp: 'When on, WARNING status and unapplied migrations also count as down.',
     },
     directus: {
       url: 'Address',
