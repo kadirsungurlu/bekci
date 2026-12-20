@@ -239,6 +239,10 @@ export default {
       desc: 'Cloudflare Tunnel bağlayıcısının hazır bağlantılarına bakar',
       about: 'Metrik adresinde /ready okunur. Hazır tünel bağlantısı en az sayının altındaysa çalışmıyor sayılır; beklenenden azsa iletiye yazılır. Sağlıklıyken /metrics sürümü eklenir.',
     },
+    changedetection: {
+      desc: 'changedetection.io sunucusundaki izlemelerin hata durumuna bakar',
+      about: 'API anahtarıyla /api/v1/watch okunur. Hata bildiren izleme sayısı sınırı aşınca çalışmıyor sayılır; duraklatılmış izlemeler sayılmaz.',
+    },
     scrutiny: {
       desc: 'Scrutiny ile izlenen disklerin S.M.A.R.T. sağlığına bakar',
       about: 'Kimliksiz /api/summary okunur. Durumu başarısız disk sayısı sınırı aşınca ya da sıcaklık sınırını aşan disk varsa çalışmıyor sayılır; arşivlenmiş diskler sayılmaz.',
@@ -1260,6 +1264,17 @@ export default {
       haHelp: 'cloudflared --ha-connections değeri (varsayılan 4); daha azı iletiye yazılır.',
       partialDown: 'Eksik bağlantıyı çalışmıyor say',
       partialDownHelp: 'Kapalıyken beklenenden az bağlantı yalnız iletiye yazılır.',
+    },
+    changedetection: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'changedetection.io web arayüzünün adresi, ör. http://cd:5000.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'changedetection.io Ayarlar > API bölümünde.',
+      tag: 'Etiket süzgeci',
+      tagHelp: 'Yalnız bu etiket (grup) adındaki izlemeler; boşsa tüm izlemeler.',
+      maxErrors: 'İzin verilen hatalı izleme',
+      maxErrorsHelp: 'Hata bildiren izleme sayısı bunu aşınca çalışmıyor sayılır; 0 ise tek hata yeter.',
     },
     scrutiny: {
       url: 'Adres',

@@ -240,6 +240,10 @@ export default {
       desc: 'Checks the ready connections of a Cloudflare Tunnel connector',
       about: 'Reads /ready on the metrics address. Counts as down when ready tunnel connections fall below the minimum; fewer than expected is noted in the message. When healthy the /metrics version is added.',
     },
+    changedetection: {
+      desc: 'Checks the watches of a changedetection.io server for fetch errors',
+      about: 'Reads /api/v1/watch with the API key. Counts as down when watches reporting an error exceed the limit; paused watches are ignored.',
+    },
     scrutiny: {
       desc: 'Checks the S.M.A.R.T. health of disks monitored by Scrutiny',
       about: 'Reads /api/summary without credentials. Counts as down when failed disks exceed the limit or a disk is above the temperature limit; archived disks are ignored.',
@@ -1257,6 +1261,17 @@ export default {
       haHelp: 'The cloudflared --ha-connections value (default 4); fewer is noted in the message.',
       partialDown: 'Count missing connections as down',
       partialDownHelp: 'When off, fewer connections than expected are only noted in the message.',
+    },
+    changedetection: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Address of the changedetection.io web UI, e.g. http://cd:5000.',
+      apiKey: 'API key',
+      apiKeyHelp: 'Settings > API in changedetection.io.',
+      tag: 'Tag filter',
+      tagHelp: 'Only watches with this tag (group) name; empty means every watch.',
+      maxErrors: 'Allowed failing watches',
+      maxErrorsHelp: 'Counts as down when watches reporting an error exceed this; 0 means a single error is enough.',
     },
     scrutiny: {
       url: 'Address',

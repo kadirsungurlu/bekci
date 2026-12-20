@@ -136,6 +136,7 @@ export type MonitorType =
   | "netdata"
   | "glances"
   | "scrutiny"
+  | "changedetection"
   | "cloudflared"
   | "kuma_status"
   | "argocd"

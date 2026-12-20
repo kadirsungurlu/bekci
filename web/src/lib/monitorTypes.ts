@@ -10035,6 +10035,76 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "changedetection",
+    label: "changedetection.io",
+    badge: "CD",
+    get desc() {
+      return t("monitorTypes.types.changedetection.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.changedetection.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "changedetection changedetection.io web sayfa değişiklik değişim izleme watch scrape 5000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.changedetection.url");
+        },
+        kind: "text",
+        placeholder: "http://cd:5000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.changedetection.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.changedetection.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.changedetection.apiKey");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.changedetection.apiKeyHelp");
+        },
+      },
+      {
+        key: "tag",
+        get label() {
+          return t("monitorTypes.f.changedetection.tag");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.changedetection.tagHelp");
+        },
+      },
+      {
+        key: "max_errors",
+        get label() {
+          return t("monitorTypes.f.changedetection.maxErrors");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.changedetection.maxErrorsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "scrutiny",
     label: "Scrutiny",
     badge: "SC",
