@@ -1424,6 +1424,17 @@ var checkEN = map[string]string{
 	"OpenFGA mağaza yanıtı okunamadı":                                             "Could not read the OpenFGA store response",
 	"OpenFGA mağazası silinmiş: %s":                                               "OpenFGA store has been deleted: %s",
 	"OpenFGA sağlıklı (mağaza %s)":                                                "OpenFGA is healthy (store %s)",
+	// mlflow
+	"MLflow adresi gerekli": "MLflow address is required",
+	"MLflow adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "MLflow address must start with http:// or https:// and contain no query or credentials",
+	"MLflow kullanıcı adı geçersiz":                                                     "MLflow username is invalid",
+	"MLflow parolası geçersiz":                                                          "MLflow password is invalid",
+	"MLflow sağlık ucu bulunamadı (HTTP 404): adresi denetleyin":                        "MLflow health endpoint not found (HTTP 404): check the address",
+	"MLflow yönlendirdi (HTTP %d): adresi denetleyin":                                   "MLflow redirected (HTTP %d): check the address",
+	"MLflow kimliği reddedildi (HTTP %d)":                                               "MLflow credentials were rejected (HTTP %d)",
+	"MLflow yanıtı HTTP %d":                                                             "MLflow responded with HTTP %d",
+	"MLflow sağlık yanıtı beklenmedik: %s":                                              "Unexpected MLflow health response: %s",
+	"MLflow sağlıklı (sürüm %s)":                                                        "MLflow is healthy (version %s)",
 	// unleash (%s ortak kalıpların bir kısmı vespa bölümünde)
 	"Unleash adresi gerekli": "Unleash address is required",
 	"Unleash adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Unleash address must start with http:// or https:// and contain no query or credentials",

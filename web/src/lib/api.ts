@@ -118,6 +118,7 @@ export type MonitorType =
   | "langfuse"
   | "unleash"
   | "openfga"
+  | "mlflow"
   | "yugabyte"
   | "yarn"
   | "storm"

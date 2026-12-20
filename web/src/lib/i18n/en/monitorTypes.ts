@@ -208,6 +208,10 @@ export default {
       desc: 'Checks the OpenFGA authorization server health endpoint and optionally a store',
       about: 'Counts as down when /healthz is not 200 or the status is not SERVING. With a store ID, the store must be readable with the given key and not deleted.',
     },
+    mlflow: {
+      desc: 'Checks the MLflow tracking server health endpoint and reports the version',
+      about: 'Counts as down when /health is not 200 or the body is not OK. With a username, the version endpoint is read with Basic credentials; a rejection counts as down.',
+    },
     unleash: {
       desc: 'Checks the health endpoint of an Unleash feature flag server or Unleash Edge',
       about: 'Counts as down when /health is not 200 or health is not GOOD (Unleash returns 500 BAD when the database is lost). With the Edge option, /internal-backstage/ready must be READY.',
@@ -1061,6 +1065,15 @@ export default {
       storeHelp: 'Optional. When set, GET /stores/{id} is read; counts as down when the store is missing or deleted.',
       token: 'Pre-shared key',
       tokenHelp: 'Optional. Sent as a Bearer key for the store check when OpenFGA authn method is preshared.',
+    },
+    mlflow: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'MLflow server address (default 5000), e.g. http://10.0.0.5:5000.',
+      username: 'Username',
+      usernameMsg: 'The username must not contain spaces or colons.',
+      usernameHelp: 'Optional. Set it when MLflow runs with --app-name basic-auth; the version endpoint is read with Basic credentials.',
+      password: 'Password',
     },
     unleash: {
       url: 'Address',

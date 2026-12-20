@@ -207,6 +207,10 @@ export default {
       desc: 'OpenFGA yetkilendirme sunucusunun sağlık ucuna ve isteğe bağlı bir mağazaya bakar',
       about: "/healthz 200 değilse ya da durum SERVING değilse çalışmıyor sayılır. Mağaza kimliği verilirse mağaza verilen anahtarla okunabilmeli ve silinmemiş olmalıdır.",
     },
+    mlflow: {
+      desc: 'MLflow izleme sunucusunun sağlık ucuna bakar, sürümü iletiye yazar',
+      about: "/health 200 değilse ya da gövde OK değilse çalışmıyor sayılır. Kullanıcı adı verilirse sürüm ucu Basic kimlikle okunur; kimlik reddedilirse çalışmıyor sayılır.",
+    },
     unleash: {
       desc: "Unleash özellik bayrağı sunucusunun ya da Unleash Edge'in sağlık ucuna bakar",
       about: '/health 200 değilse ya da health GOOD değilse (veritabanı kopunca Unleash 500 BAD verir) çalışmıyor sayılır. Edge seçeneğinde /internal-backstage/ready READY olmalıdır.',
@@ -1064,6 +1068,15 @@ export default {
       storeHelp: 'İsteğe bağlı. Verilirse GET /stores/{id} okunur; mağaza yoksa ya da silinmişse çalışmıyor sayılır.',
       token: 'Ön paylaşımlı anahtar',
       tokenHelp: 'İsteğe bağlı. OpenFGA kimlik yöntemi preshared ise mağaza denetiminde Bearer anahtarı olarak gönderilir.',
+    },
+    mlflow: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'MLflow sunucu adresi (varsayılan 5000), ör. http://10.0.0.5:5000.',
+      username: 'Kullanıcı adı',
+      usernameMsg: 'Kullanıcı adı boşluk ve iki nokta içermemeli.',
+      usernameHelp: 'İsteğe bağlı. MLflow --app-name basic-auth ile çalışıyorsa verin; sürüm ucu Basic kimlikle okunur.',
+      password: 'Parola',
     },
     unleash: {
       url: 'Adres',

@@ -9340,6 +9340,67 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "mlflow",
+    label: "MLflow",
+    badge: "ML",
+    get desc() {
+      return t("monitorTypes.types.mlflow.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.mlflow.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "mlflow tracking model registry experiment deney 5000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.mlflow.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:5000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.mlflow.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.mlflow.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.mlflow.username");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        pattern: /^[^:\s]{1,256}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.mlflow.usernameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.mlflow.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.mlflow.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "unleash",
     label: "Unleash",
     badge: "UL",
