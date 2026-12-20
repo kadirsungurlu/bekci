@@ -195,6 +195,10 @@ export default {
       desc: 'YugabyteDB kümesinde kapalı düğüm ve eksik kopyalı tablet olup olmadığına bakar',
       about: 'yb-master /api/v1/health-check okunur; kapalı düğüm ya da eksik kopyalı tablet sayısı sınırı aşarsa, lidersiz tablet varsa çalışmıyor sayılır.',
     },
+    vllm: {
+      desc: 'vLLM yapay zeka çıkarım sunucusunun sağlığına, sunduğu modele ve istek kuyruğuna bakar',
+      about: '/health 200 değilse (motor hazır değil 503) çalışmıyor sayılır. Model girilirse /v1/models listesinde aranır; en çok bekleyen istek girilirse /metrics içindeki vllm:num_requests_waiting bu sınırı aşınca çalışmıyor sayılır.',
+    },
     ollama: {
       desc: 'Ollama yerel dil modeli sunucusunun çalıştığına, modellerin indirilmiş ve bellekte olduğuna bakar',
       about: '/api/version okunur; yanıt yoksa çalışmıyor sayılır. Modeller girilirse /api/tags ile indirilmiş olmaları, Bellekte olsun açıksa /api/ps ile bellekte olmaları denetlenir.',
@@ -1000,6 +1004,17 @@ export default {
       maxDeadHelp: 'Bu sayıdan fazla tablet sunucusu kapalıysa çalışmıyor sayılır (0 = hiçbiri).',
       maxUnder: 'En çok eksik kopyalı tablet',
       maxUnderHelp: 'Bu sayıdan fazla tablet eksik kopyalıysa çalışmıyor sayılır; düğüm eklenirken ya da yeniden dengelenirken kısa süre artabilir.',
+    },
+    vllm: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'vLLM sunucusu adresi (varsayılan 8000), ör. http://10.0.0.5:8000.',
+      model: 'Model',
+      modelHelp: 'İsteğe bağlı; /v1/models listesinde aranır (sunulan ad ya da Hugging Face adı), ör. Qwen/Qwen3-8B.',
+      maxWaiting: 'En çok bekleyen istek',
+      maxWaitingHelp: 'Kuyrukta bundan fazla istek beklerse çalışmıyor sayılır; 0 kapalı.',
+      token: 'Erişim belirteci',
+      tokenHelp: 'İsteğe bağlı Bearer belirteci; vLLM --api-key ile başlatıldıysa model denetimi için gerekir.',
     },
     ollama: {
       url: 'Adres',

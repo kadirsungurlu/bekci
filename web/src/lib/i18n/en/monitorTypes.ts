@@ -196,6 +196,10 @@ export default {
       desc: 'Checks a YugabyteDB cluster for dead nodes and under-replicated tablets',
       about: 'Reads yb-master /api/v1/health-check; counts as down if dead nodes or under-replicated tablets exceed the limit, or if any tablet has no leader.',
     },
+    vllm: {
+      desc: 'Checks the health, served model and request queue of a vLLM AI inference server',
+      about: 'Anything other than /health 200 (engine not ready 503) counts as down. If a model is entered it is looked up in /v1/models; if a maximum waiting count is entered, vllm:num_requests_waiting in /metrics above it counts as down.',
+    },
     ollama: {
       desc: 'Checks that an Ollama local LLM server is running and that models are pulled and loaded in memory',
       about: 'Reads /api/version; no answer counts as down. If models are entered, /api/tags checks they are pulled; with Loaded in memory, /api/ps checks they are loaded.',
@@ -997,6 +1001,17 @@ export default {
       maxDeadHelp: 'Counts as down if more tablet servers than this are dead (0 = none).',
       maxUnder: 'Max under-replicated tablets',
       maxUnderHelp: 'Counts as down if more tablets than this are under-replicated; may rise briefly while adding nodes or rebalancing.',
+    },
+    vllm: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'vLLM server address (default 8000), e.g. http://10.0.0.5:8000.',
+      model: 'Model',
+      modelHelp: 'Optional; looked up in /v1/models (served name or Hugging Face name), e.g. Qwen/Qwen3-8B.',
+      maxWaiting: 'Maximum waiting requests',
+      maxWaitingHelp: 'Counts as down when more requests than this wait in the queue; 0 disables.',
+      token: 'Access token',
+      tokenHelp: 'Optional Bearer token; needed for the model check if vLLM was started with --api-key.',
     },
     ollama: {
       url: 'Address',

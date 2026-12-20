@@ -110,6 +110,7 @@ export type MonitorType =
   | "vespa"
   | "dnsdist"
   | "ollama"
+  | "vllm"
   | "yugabyte"
   | "yarn"
   | "storm"

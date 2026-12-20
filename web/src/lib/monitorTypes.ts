@@ -9001,6 +9001,78 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "vllm",
+    label: "vLLM",
+    badge: "VLLM",
+    get desc() {
+      return t("monitorTypes.types.vllm.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.vllm.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "vllm llm yapay zeka ai model openai inference çıkarım gpu kuyruk queue 8000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.vllm.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.vllm.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.vllm.urlHelp");
+        },
+      },
+      {
+        key: "model",
+        get label() {
+          return t("monitorTypes.f.vllm.model");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.vllm.modelHelp");
+        },
+      },
+      {
+        key: "max_waiting",
+        get label() {
+          return t("monitorTypes.f.vllm.maxWaiting");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.vllm.maxWaitingHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.vllm.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.vllm.tokenHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "mattermost",
     label: "Mattermost",
     badge: "MM",
