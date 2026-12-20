@@ -9274,6 +9274,52 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "unleash",
+    label: "Unleash",
+    badge: "UL",
+    get desc() {
+      return t("monitorTypes.types.unleash.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.unleash.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "unleash edge feature flag özellik bayrağı toggle 4242 3063",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.unleash.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:4242",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.unleash.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.unleash.urlHelp");
+        },
+      },
+      {
+        key: "edge",
+        get label() {
+          return t("monitorTypes.f.unleash.edge");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.unleash.edgeHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "tgi",
     label: "Hugging Face TGI",
     badge: "TGI",

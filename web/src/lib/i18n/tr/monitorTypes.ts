@@ -203,6 +203,10 @@ export default {
       desc: 'Tyk Gateway sağlık ucuna ve Redis, Dashboard, RPC bileşenlerine bakar',
       about: '/hello yanıtında durum fail ya da bir bileşen fail ise çalışmıyor sayılır; warn varsayılan olarak çalışıyor sayılır, iletide bileşen görünür.',
     },
+    unleash: {
+      desc: "Unleash özellik bayrağı sunucusunun ya da Unleash Edge'in sağlık ucuna bakar",
+      about: '/health 200 değilse ya da health GOOD değilse (veritabanı kopunca Unleash 500 BAD verir) çalışmıyor sayılır. Edge seçeneğinde /internal-backstage/ready READY olmalıdır.',
+    },
     langfuse: {
       desc: 'Langfuse LLM gözlemleme platformunun sağlık ucuna ve isteğe bağlı veritabanı bağlantısına bakar',
       about: "/api/public/health 200 değilse ya da durum OK değilse çalışmıyor sayılır. Veritabanı seçeneği açıksa Postgres'e ulaşılamadığında da (HTTP 503) çalışmıyor sayılır.",
@@ -1046,6 +1050,13 @@ export default {
       pathHelp: 'Boşsa /hello; gateway ayarında health_check_endpoint_name değiştirildiyse onu yazın.',
       warnDown: 'Uyarıyı kesinti say',
       warnDownHelp: 'Açıksa durum warn (ör. Dashboard ya da RPC yanıt vermiyor) çalışmıyor sayılır.',
+    },
+    unleash: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Unleash adresi (varsayılan 4242, Edge 3063), ör. http://10.0.0.5:4242. Alt yolda çalışıyorsa yolu da yazın.',
+      edge: 'Unleash Edge',
+      edgeHelp: "Açıksa Edge hazır olma ucu okunur; Edge bayrakları üst Unleash'ten çekemediyse çalışmıyor sayılır.",
     },
     langfuse: {
       url: 'Adres',

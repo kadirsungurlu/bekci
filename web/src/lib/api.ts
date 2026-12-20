@@ -116,6 +116,7 @@ export type MonitorType =
   | "tyk"
   | "tgi"
   | "langfuse"
+  | "unleash"
   | "yugabyte"
   | "yarn"
   | "storm"

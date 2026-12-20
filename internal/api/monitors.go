@@ -222,6 +222,7 @@ var monitorSecretBound = map[string][]string{
 	"tyk":           {"ignore_tls"},
 	"tgi":           {"ignore_tls"},
 	"langfuse":      {"ignore_tls"},
+	"unleash":       {"ignore_tls"},
 	"n8n":           {"ignore_tls"},
 	"sonarqube":     {"ignore_tls"},
 	"prefect":       {"ignore_tls"},

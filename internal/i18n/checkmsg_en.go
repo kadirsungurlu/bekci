@@ -1410,6 +1410,13 @@ var checkEN = map[string]string{
 	"Langfuse durumu: %s":                                                                 "Langfuse status: %s",
 	"Langfuse sağlıklı (sürüm %s)":                                                        "Langfuse is healthy (version %s)",
 	"Langfuse sağlıklı":                                                                   "Langfuse is healthy",
+	// unleash (%s ortak kalıpların bir kısmı vespa bölümünde)
+	"Unleash adresi gerekli": "Unleash address is required",
+	"Unleash adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Unleash address must start with http:// or https:// and contain no query or credentials",
+	"%s sağlıksız (HTTP %d): %s": "%s is unhealthy (HTTP %d): %s",
+	"%s yanıtı okunamadı":        "Could not read the %s response",
+	"%s durumu: %s":              "%s status: %s",
+	"%s sağlıklı":                "%s is healthy",
 	// tgi
 	"TGI adresi gerekli": "TGI address is required",
 	"TGI adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "TGI address must start with http:// or https:// and contain no query or credentials",

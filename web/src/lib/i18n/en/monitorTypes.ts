@@ -204,6 +204,10 @@ export default {
       desc: 'Checks the Tyk Gateway health endpoint and its Redis, Dashboard and RPC components',
       about: 'Counts as down when the /hello status is fail or a component fails; warn counts as up by default, with the component shown in the message.',
     },
+    unleash: {
+      desc: 'Checks the health endpoint of an Unleash feature flag server or Unleash Edge',
+      about: 'Counts as down when /health is not 200 or health is not GOOD (Unleash returns 500 BAD when the database is lost). With the Edge option, /internal-backstage/ready must be READY.',
+    },
     langfuse: {
       desc: 'Checks the Langfuse LLM observability platform health endpoint and optionally its database connection',
       about: 'Counts as down when /api/public/health is not 200 or the status is not OK. With the database option on, it also counts as down when Postgres is unreachable (HTTP 503).',
@@ -1043,6 +1047,13 @@ export default {
       pathHelp: 'Defaults to /hello; enter it if health_check_endpoint_name was changed in the gateway config.',
       warnDown: 'Treat warning as down',
       warnDownHelp: 'When on, a warn status (e.g. Dashboard or RPC not answering) counts as down.',
+    },
+    unleash: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Unleash address (default 4242, Edge 3063), e.g. http://10.0.0.5:4242. Include the path if it runs under a sub-path.',
+      edge: 'Unleash Edge',
+      edgeHelp: 'When on, the Edge readiness endpoint is read; counts as down when Edge could not fetch flags from upstream Unleash.',
     },
     langfuse: {
       url: 'Address',
