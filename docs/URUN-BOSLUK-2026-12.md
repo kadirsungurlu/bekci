@@ -698,6 +698,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): vllm
 | 368 | NetBox (karar: /api/status/, http yeterli mi) | - | yok (netbox 0) | P1 |
 | 369 | Telegraf (karar: health çıktı eklentisi, http yeterli mi) | - | yok (telegraf 0) | P1 |
 
+## 37. tur (2026-12-20, ÜRÜN-1)
+36. turun yapılabilir maddeleri bitti (360-363); 364-369 P1 (karar). Envanter yeniden tarandı (gelistirme 7d3a32a). Bu belgede de geçmeyen adaylar seçildi.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı; belgede grep -ic): text-generation 0/0, tgi 0/0, langfuse 0/0, unleash 0/0, openfga 0/0, flagsmith 0/0, surrealdb 0/0, alloy -/0, kanidm -/0, oauth2-proxy -/0, dremio 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 370 | Hugging Face TGI izleyici türü (/health 200, 503 model yükleniyor; isteğe bağlı /info model_id eşleşmesi) | Datadog TGI | yok (tgi 0) | P0 |
+| 371 | Langfuse izleyici türü (/api/public/health status OK; isteğe bağlı failIfDatabaseUnavailable, sürüm iletiye) | - | yok (langfuse 0) | P0 |
+| 372 | Unleash izleyici türü (/health health GOOD; isteğe bağlı /api/admin/... yok, kimliksiz) | - | yok (unleash 0) | P0 |
+| 373 | OpenFGA izleyici türü (/healthz status SERVING; isteğe bağlı mağaza kimliği /stores/{id} Bearer) | - | yok (openfga 0) | P0 |
+| 374 | Flagsmith (karar: /health, http yeterli mi) | - | yok (flagsmith 0) | P1 |
+| 375 | SurrealDB (karar: /health, http yeterli mi) | - | yok (surrealdb 0) | P1 |
+| 376 | Grafana Alloy (karar: /-/ready, bileşen sağlığı /api/v0/web/components) | - | yok (alloy 0) | P1 |
+| 377 | Kanidm (karar: /status true/false, http yeterli mi) | - | yok (kanidm 0) | P1 |
+| 378 | oauth2-proxy (karar: /ready, http yeterli mi) | - | yok (oauth2-proxy 0) | P1 |
+| 379 | Dremio (karar: /apiv2/server_status, kimlik) | - | yok (dremio 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
