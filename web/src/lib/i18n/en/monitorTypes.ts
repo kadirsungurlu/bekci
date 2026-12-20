@@ -224,6 +224,10 @@ export default {
       desc: 'Checks the BookStack status endpoint: database, cache, session',
       about: 'Reads the unauthenticated /status. Counts as down when database, cache or session is false or the response is not 200; failing components are noted in the message.',
     },
+    chatwoot: {
+      desc: 'Checks the Chatwoot status endpoint: queue (Redis) and data (PostgreSQL) services',
+      about: 'Reads the unauthenticated /api. Counts as down when queue_services or data_services is not ok or the response is not 200; the version is noted in the message.',
+    },
     kratos: {
       desc: 'Checks the Ory Kratos readiness endpoint (database included)',
       about: 'Reads /health/ready. Counts as down when it is not 200 or status is not ok; the error (e.g. database) is noted and /health/alive tells whether the process is still alive. The version from /version is added to the message.',
@@ -1129,6 +1133,11 @@ export default {
       url: 'Address',
       urlMsg: 'The address must start with http:// or https:// and contain no query.',
       urlHelp: 'BookStack address; include the sub-path if any, e.g. https://wiki.example.com.',
+    },
+    chatwoot: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Chatwoot address; include the sub-path if any, e.g. https://support.example.com.',
     },
     kratos: {
       url: 'Address',

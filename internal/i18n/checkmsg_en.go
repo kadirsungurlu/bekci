@@ -1494,6 +1494,16 @@ var checkEN = map[string]string{
 	"Supabase sağlıklı: %s (auth sürüm %s)":                                 "Supabase is healthy: %s (auth version %s)",
 	"auth (JSON değil)":                                                     "auth (not JSON)",
 	"Supabase sağlıklı: %s":                                                 "Supabase is healthy: %s",
+	// chatwoot
+	"Chatwoot adresi gerekli": "Chatwoot address is required",
+	"Chatwoot adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Chatwoot address must start with http:// or https:// and contain no query or credentials",
+	"Chatwoot durum ucu bulunamadı (HTTP 404): adresi denetleyin":                         "Chatwoot status endpoint not found (HTTP 404): check the address",
+	"Chatwoot yönlendirdi (HTTP %d): adresi denetleyin":                                   "Chatwoot redirected (HTTP %d): check the address",
+	"Chatwoot yanıtı HTTP %d":                                                             "Chatwoot responded with HTTP %d",
+	"Chatwoot durum yanıtı okunamadı: adres Chatwoot değil olabilir":                      "Could not read the Chatwoot status response: the address may not be Chatwoot",
+	"Chatwoot sağlıksız (HTTP %d): %s":                                                    "Chatwoot is unhealthy (HTTP %d): %s",
+	"Chatwoot %s sağlıklı (kuyruk, veri)":                                                 "Chatwoot %s is healthy (queue, data)",
+	"Chatwoot sağlıklı (kuyruk, veri)":                                                    "Chatwoot is healthy (queue, data)",
 	// bookstack
 	"BookStack adresi gerekli": "BookStack address is required",
 	"BookStack adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "BookStack address must start with http:// or https:// and contain no query or credentials",

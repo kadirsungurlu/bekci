@@ -125,6 +125,7 @@ export type MonitorType =
   | "paperless"
   | "kratos"
   | "bookstack"
+  | "chatwoot"
   | "supabase"
   | "listmonk"
   | "yugabyte"

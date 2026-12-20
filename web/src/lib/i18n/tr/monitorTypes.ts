@@ -223,6 +223,10 @@ export default {
       desc: 'BookStack durum ucuna bakar: veritabanı, önbellek, oturum',
       about: 'Kimliksiz /status okunur. database, cache ya da session false ise veya yanıt 200 değilse çalışmıyor sayılır; düşen bileşenler iletiye yazılır.',
     },
+    chatwoot: {
+      desc: 'Chatwoot durum ucuna bakar: kuyruk (Redis) ve veri (PostgreSQL) servisleri',
+      about: 'Kimliksiz /api okunur. queue_services ya da data_services ok değilse veya yanıt 200 değilse çalışmıyor sayılır; sürüm iletiye yazılır.',
+    },
     kratos: {
       desc: 'Ory Kratos hazır olma ucuna bakar (veritabanı dahil)',
       about: "/health/ready okunur. 200 değilse ya da status ok değilse çalışmıyor sayılır; hata (ör. veritabanı) iletiye yazılır, /health/alive ile sürecin ayakta olup olmadığı belirtilir. /version'dan okunan sürüm iletiye eklenir.",
@@ -1132,6 +1136,11 @@ export default {
       url: 'Adres',
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
       urlHelp: 'BookStack adresi; alt yol varsa onu da yazın, ör. https://wiki.ornek.com.',
+    },
+    chatwoot: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Chatwoot adresi; alt yol varsa onu da yazın, ör. https://destek.ornek.com.',
     },
     kratos: {
       url: 'Adres',

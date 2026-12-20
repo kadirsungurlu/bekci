@@ -9600,6 +9600,42 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
+  },
+  {
+    key: "chatwoot",
+    label: "Chatwoot",
+    badge: "CW",
+    get desc() {
+      return t("monitorTypes.types.chatwoot.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.chatwoot.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "chatwoot destek musteri canli sohbet support chat helpdesk",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.chatwoot.url");
+        },
+        kind: "text",
+        placeholder: "https://destek.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.chatwoot.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.chatwoot.urlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
   },  {
     key: "kratos",
     label: "Ory Kratos",
