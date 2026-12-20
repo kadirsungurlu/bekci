@@ -817,6 +817,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belg
 | 438 | Vaultwarden (karar: /alive zaman damgası, http yeterli mi) | - | yok (0) | P1 |
 | 439 | Sentry kendi barındırılan (karar: /_health/?full ayrıntısı, kimlik gereksinimi) | - | yok (sentry check 0) | P1 |
 
+## 44. tur (2026-12-21, ÜRÜN-1)
+43. turun yapılabilir maddeleri bitti (430-433); 434-439 P1 (karar). Envanter yeniden tarandı (gelistirme c8cf3bf). AdGuard/Pi-hole 223'te yapılmıştı (dnsfilter.go), elendi. Yapılandırılmış sağlık yanıtı veren, belgede geçmeyen adaylar seçildi.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belge 07 grep -ic): cloudflared 0/0, status-page/heartbeat (Uptime Kuma durum sayfası) 0/0, glances 0/0, traccar 0/0, plex 0/0, node-red 0/0, openhab 0/0, ntopng 0/0, wallabag 0/0, mosquitto 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 440 | Cloudflare Tunnel (cloudflared) izleyici türü (metrik adresinde /ready: readyConnections < min_connections down, beklenen 4 bağlantıdan az ise iletide (partial_down); /metrics build_info sürümü) | - | yok (cloudflared 0) | P0 |
+| 441 | Uptime Kuma durum sayfası izleyici türü (GET /api/status-page/heartbeat/{slug}: son kalp atışı 0 olan izleyici sayısı > max_down down, bekleyen (2) iletide, bakım (3) sayılmaz; ad süzgeci) | - | yok (0; statuspage.go yalnız Atlassian) | P0 |
+| 442 | Glances izleyici türü (REST /api/4/alert: bitmemiş CRITICAL uyarı down, WARNING iletide (warn_down); /api/4/system ana makine adı; v3 /api/3 geri dönüş) | - | yok (glances 0) | P0 |
+| 443 | Traccar (karar: /api/devices çevrimdışı cihaz sayısı, oturum/belirteç kimliği) | - | yok (0) | P1 |
+| 444 | Plex (karar: /identity yalnız sürüm, http yeterli mi) | - | yok (0) | P1 |
+| 445 | Node-RED (karar: yönetici API kimlik gerektirir, /flows durumu yok; http yeterli mi) | - | yok (0) | P1 |
+| 446 | openHAB (karar: /rest/things ONLINE/OFFLINE sayısı, API belirteci) | - | yok (0) | P1 |
+| 447 | ntopng (karar: /lua/rest/v2 uyarı API'si sürüme bağlı) | - | yok (0) | P1 |
+| 448 | Mosquitto $SYS konuları (karar: mqtt türüne ek mi ayrı tür mü) | - | yok (mqtt.go yalnız bağlantı) | P1 |
+| 449 | Wallabag (karar: /api/info, http yeterli mi) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
