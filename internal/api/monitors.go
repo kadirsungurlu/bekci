@@ -261,6 +261,7 @@ var monitorSecretBound = map[string][]string{
 	"graylog":       {"ignore_tls", "username"},
 	"netdata":       {"ignore_tls"},
 	"glances":       {"ignore_tls", "username"},
+	"scrutiny":      {"ignore_tls"},
 	"cloudflared":   {"ignore_tls"},
 	"kuma_status":   {"ignore_tls"},
 	"openproject":   {"ignore_tls", "username"},

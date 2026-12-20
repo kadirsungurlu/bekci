@@ -240,6 +240,10 @@ export default {
       desc: 'Checks the ready connections of a Cloudflare Tunnel connector',
       about: 'Reads /ready on the metrics address. Counts as down when ready tunnel connections fall below the minimum; fewer than expected is noted in the message. When healthy the /metrics version is added.',
     },
+    scrutiny: {
+      desc: 'Checks the S.M.A.R.T. health of disks monitored by Scrutiny',
+      about: 'Reads /api/summary without credentials. Counts as down when failed disks exceed the limit or a disk is above the temperature limit; archived disks are ignored.',
+    },
     glances: {
       desc: 'Checks the ongoing system alerts of a Glances agent',
       about: 'Reads the REST API /api/4/alert (/api/3 on older versions). Counts as down when an unfinished CRITICAL alert exists; WARNING is noted in the message. When healthy the host name is added.',
@@ -1253,6 +1257,17 @@ export default {
       haHelp: 'The cloudflared --ha-connections value (default 4); fewer is noted in the message.',
       partialDown: 'Count missing connections as down',
       partialDownHelp: 'When off, fewer connections than expected are only noted in the message.',
+    },
+    scrutiny: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Address of the Scrutiny web UI, e.g. http://nas:8080; include the sub-path when basepath is set.',
+      devices: 'Disk filter',
+      devicesHelp: 'Comma-separated device name (sda), serial number or WWN; a trailing * matches a prefix. Empty means every disk.',
+      maxFailed: 'Allowed failed disks',
+      maxFailedHelp: 'Counts as down when failed disks exceed this; 0 means a single failed disk is enough.',
+      maxTemp: 'Temperature limit (°C)',
+      maxTempHelp: 'Counts as down when a disk last measured above this; 0 turns it off.',
     },
     glances: {
       url: 'Address',

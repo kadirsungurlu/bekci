@@ -239,6 +239,10 @@ export default {
       desc: 'Cloudflare Tunnel bağlayıcısının hazır bağlantılarına bakar',
       about: 'Metrik adresinde /ready okunur. Hazır tünel bağlantısı en az sayının altındaysa çalışmıyor sayılır; beklenenden azsa iletiye yazılır. Sağlıklıyken /metrics sürümü eklenir.',
     },
+    scrutiny: {
+      desc: 'Scrutiny ile izlenen disklerin S.M.A.R.T. sağlığına bakar',
+      about: 'Kimliksiz /api/summary okunur. Durumu başarısız disk sayısı sınırı aşınca ya da sıcaklık sınırını aşan disk varsa çalışmıyor sayılır; arşivlenmiş diskler sayılmaz.',
+    },
     glances: {
       desc: 'Glances ajanının süren sistem uyarılarına bakar',
       about: 'REST API /api/4/alert okunur (eski sürümde /api/3). Bitmemiş CRITICAL uyarı varsa çalışmıyor sayılır; WARNING iletiye yazılır. Sağlıklıyken ana makine adı eklenir.',
@@ -1256,6 +1260,17 @@ export default {
       haHelp: 'cloudflared --ha-connections değeri (varsayılan 4); daha azı iletiye yazılır.',
       partialDown: 'Eksik bağlantıyı çalışmıyor say',
       partialDownHelp: 'Kapalıyken beklenenden az bağlantı yalnız iletiye yazılır.',
+    },
+    scrutiny: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Scrutiny web arayüzünün adresi, ör. http://nas:8080; basepath ayarlıysa alt yolu da yazın.',
+      devices: 'Disk süzgeci',
+      devicesHelp: 'Virgülle aygıt adı (sda), seri no ya da WWN; sonda * önek eşler. Boşsa tüm diskler.',
+      maxFailed: 'İzin verilen başarısız disk',
+      maxFailedHelp: 'Başarısız disk sayısı bunu aşınca çalışmıyor sayılır; 0 ise tek başarısız disk yeter.',
+      maxTemp: 'Sıcaklık sınırı (°C)',
+      maxTempHelp: 'Son ölçülen sıcaklığı bunu aşan disk varsa çalışmıyor sayılır; 0 kapalı.',
     },
     glances: {
       url: 'Adres',

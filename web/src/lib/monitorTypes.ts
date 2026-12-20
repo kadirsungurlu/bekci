@@ -10035,6 +10035,81 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "scrutiny",
+    label: "Scrutiny",
+    badge: "SC",
+    get desc() {
+      return t("monitorTypes.types.scrutiny.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.scrutiny.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "scrutiny smart s.m.a.r.t. disk sağlık hdd ssd nvme sıcaklık nas",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.scrutiny.url");
+        },
+        kind: "text",
+        placeholder: "http://nas:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.scrutiny.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.scrutiny.urlHelp");
+        },
+      },
+      {
+        key: "devices",
+        get label() {
+          return t("monitorTypes.f.scrutiny.devices");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "sda, nvme*",
+        get help() {
+          return t("monitorTypes.f.scrutiny.devicesHelp");
+        },
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.scrutiny.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.scrutiny.maxFailedHelp");
+        },
+      },
+      {
+        key: "max_temp",
+        get label() {
+          return t("monitorTypes.f.scrutiny.maxTemp");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 150,
+        get help() {
+          return t("monitorTypes.f.scrutiny.maxTempHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "glances",
     label: "Glances",
     badge: "GL",
