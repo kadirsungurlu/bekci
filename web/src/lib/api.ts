@@ -115,6 +115,7 @@ export type MonitorType =
   | "qdrant"
   | "weaviate"
   | "milvus"
+  | "doris"
   | "nifi"
   | "fluentd"
   | "pgpool"

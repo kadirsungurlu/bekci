@@ -148,6 +148,10 @@ export default {
       desc: 'Checks the health and node count of a Centrifugo real-time messaging server',
       about: 'Reads /health; when an API key is given, /api/info is read and it counts as down if the node count falls below the minimum or total clients exceed the maximum.',
     },
+    doris: {
+      desc: 'Checks online BEs and optionally FE nodes in an Apache Doris cluster',
+      about: 'Reads /api/health on the FE; down when offline BEs exceed the limit or online BEs fall below the minimum, and optionally when FEs are down.',
+    },
     milvus: {
       desc: 'Checks the health of the components of a Milvus vector database',
       about: 'Reads /healthz on the metrics port; a component (rootcoord, datanode, querynode and so on) that is not Healthy or StandBy counts as down, optionally only the selected components are checked.',
@@ -821,6 +825,22 @@ export default {
       minNodesHelp: 'Counts as down if the cluster node count falls below this (0 = do not check).',
       maxClients: 'Max clients',
       maxClientsHelp: 'Counts as down if connected clients across all nodes exceed this (0 = off).',
+    },
+    doris: {
+      url: 'FE address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Doris FE HTTP address (default 8030), e.g. http://10.0.0.5:8030. Not the MySQL port 9030.',
+      minBackends: 'Min online BEs',
+      minBackendsHelp: 'Down when the number of online BEs (backends) falls below this.',
+      maxOffline: 'Max offline BEs',
+      maxOfflineHelp: 'Down when the number of offline BEs exceeds this.',
+      username: 'Username',
+      usernameHelp: 'Optional; required to check FE nodes (e.g. a read-only user).',
+      password: 'Password',
+      checkFrontends: 'Check FE nodes',
+      checkFrontendsHelp: 'Reads /rest/v2/manager/node/frontends and counts FEs that are not Alive.',
+      maxFeDown: 'Max down FEs',
+      maxFeDownHelp: 'Down when the number of down FEs exceeds this.',
     },
     milvus: {
       url: 'Address',

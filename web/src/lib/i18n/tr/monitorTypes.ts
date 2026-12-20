@@ -147,6 +147,10 @@ export default {
       desc: 'Centrifugo gerçek zamanlı mesaj sunucusunun sağlığına ve düğüm sayısına bakar',
       about: '/health okunur; API anahtarı verilirse /api/info ile düğüm sayısı alt sınırın altına düşerse ya da toplam istemci üst sınırı aşarsa çalışmıyor sayılır.',
     },
+    doris: {
+      desc: 'Apache Doris kümesinde çevrim içi BE ve isteğe bağlı FE düğümlerine bakar',
+      about: 'FE adresinde /api/health okunur; kapalı BE sayısı sınırı aşarsa ya da çevrim içi BE en az değerin altındaysa, isteğe bağlı kapalı FE varsa çalışmıyor sayılır.',
+    },
     milvus: {
       desc: 'Milvus vektör veritabanının bileşenlerinin sağlığına bakar',
       about: 'Metrik portunda /healthz okunur; Healthy ya da StandBy olmayan bileşen (rootcoord, datanode, querynode vb.) çalışmıyor sayılır, isteğe bağlı yalnız seçilen bileşenlere bakılır.',
@@ -824,6 +828,22 @@ export default {
       minNodesHelp: 'Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetleme).',
       maxClients: 'En çok istemci',
       maxClientsHelp: 'Tüm düğümlerdeki bağlı istemci toplamı bunu aşarsa çalışmıyor sayılır (0 = kapalı).',
+    },
+    doris: {
+      url: 'FE adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Doris FE HTTP adresi (varsayılan 8030), ör. http://10.0.0.5:8030. MySQL portu 9030 değildir.',
+      minBackends: 'En az çevrim içi BE',
+      minBackendsHelp: 'Çevrim içi BE (backend) sayısı bunun altına düşerse çalışmıyor sayılır.',
+      maxOffline: 'En çok kapalı BE',
+      maxOfflineHelp: 'Kapalı BE sayısı bunu aşarsa çalışmıyor sayılır.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'İsteğe bağlı; FE düğümlerini denetlemek için gerekir (ör. yalnız okuma yetkili bir kullanıcı).',
+      password: 'Parola',
+      checkFrontends: 'FE düğümlerini denetle',
+      checkFrontendsHelp: '/rest/v2/manager/node/frontends okunur; Alive olmayan FE sayılır.',
+      maxFeDown: 'En çok kapalı FE',
+      maxFeDownHelp: 'Kapalı FE sayısı bunu aşarsa çalışmıyor sayılır.',
     },
     milvus: {
       url: 'Adres',

@@ -4068,6 +4068,113 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "doris",
+    label: "Apache Doris",
+    badge: "DRS",
+    get desc() {
+      return t("monitorTypes.types.doris.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.doris.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "doris apache doris olap analytics analitik fe be backend frontend mpp 8030 starrocks",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.doris.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8030",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.doris.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.doris.urlHelp");
+        },
+      },
+      {
+        key: "min_backends",
+        get label() {
+          return t("monitorTypes.f.doris.minBackends");
+        },
+        kind: "number",
+        def: 1,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.doris.minBackendsHelp");
+        },
+      },
+      {
+        key: "max_offline",
+        get label() {
+          return t("monitorTypes.f.doris.maxOffline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.doris.maxOfflineHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.doris.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.doris.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.doris.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      {
+        key: "check_frontends",
+        get label() {
+          return t("monitorTypes.f.doris.checkFrontends");
+        },
+        kind: "bool",
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.doris.checkFrontendsHelp");
+        },
+      },
+      {
+        key: "max_fe_down",
+        get label() {
+          return t("monitorTypes.f.doris.maxFeDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        showIf: (v) => !!v.check_frontends && String(v.username ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.doris.maxFeDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "milvus",
     label: "Milvus",
     badge: "MLV",
