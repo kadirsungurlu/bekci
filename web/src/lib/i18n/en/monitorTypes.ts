@@ -200,6 +200,10 @@ export default {
       desc: 'Checks that an Ollama local LLM server is running and that models are pulled and loaded in memory',
       about: 'Reads /api/version; no answer counts as down. If models are entered, /api/tags checks they are pulled; with Loaded in memory, /api/ps checks they are loaded.',
     },
+    ksqldb: {
+      desc: 'Checks the health of a ksqlDB stream processing server and optionally its persistent queries',
+      about: 'Reads /healthcheck; down when isHealthy is false or a component (metastore, kafka, commandRunner) is unhealthy. With Check queries, SHOW QUERIES counts queries in ERROR/UNRESPONSIVE state against the limit.',
+    },
     zammad: {
       desc: 'Checks the health check of a Zammad helpdesk',
       about: 'Reads /api/v1/monitoring/health_check with the monitoring token; when healthy is false the issues (email channel, scheduled job, background queue) are shown in the message and it counts as down.',
@@ -992,6 +996,18 @@ export default {
       requireLoadedHelp: 'Down when the models are not loaded in memory; without models at least one model must be loaded.',
       token: 'Access token',
       tokenHelp: 'Optional Bearer token, if Ollama is behind a reverse proxy that requires authentication.',
+    },
+    ksqldb: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'ksqlDB server address (default 8088), e.g. http://10.0.0.5:8088.',
+      checkQueries: 'Check queries',
+      checkQueriesHelp: 'Reads the state of persistent queries with SHOW QUERIES.',
+      maxFailed: 'Max failed queries',
+      maxFailedHelp: 'Down when queries in ERROR or UNRESPONSIVE state exceed this.',
+      username: 'Username',
+      usernameHelp: 'Optional; when Basic authentication is enabled.',
+      password: 'Password',
     },
     zammad: {
       url: 'Address',

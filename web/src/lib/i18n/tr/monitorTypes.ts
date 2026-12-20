@@ -199,6 +199,10 @@ export default {
       desc: 'Ollama yerel dil modeli sunucusunun çalıştığına, modellerin indirilmiş ve bellekte olduğuna bakar',
       about: '/api/version okunur; yanıt yoksa çalışmıyor sayılır. Modeller girilirse /api/tags ile indirilmiş olmaları, Bellekte olsun açıksa /api/ps ile bellekte olmaları denetlenir.',
     },
+    ksqldb: {
+      desc: 'ksqlDB akış işleme sunucusunun sağlığına ve isteğe bağlı kalıcı sorgularına bakar',
+      about: '/healthcheck okunur; isHealthy false ya da bir bileşen (metastore, kafka, commandRunner) sağlıksızsa çalışmıyor sayılır. Sorguları denetle açıksa SHOW QUERIES ile ERROR/UNRESPONSIVE sorgu sayısı sınırla karşılaştırılır.',
+    },
     zammad: {
       desc: 'Zammad destek sisteminin sağlık denetimine bakar',
       about: 'İzleme belirteciyle /api/v1/monitoring/health_check okunur; healthy false ise sorunlar (e-posta kanalı, zamanlanmış iş, arka plan kuyruğu) iletide görünür ve çalışmıyor sayılır.',
@@ -995,6 +999,18 @@ export default {
       requireLoadedHelp: 'Modeller bellekte (yüklü) değilse çalışmıyor sayılır; model girilmemişse en az bir model bellekte olmalı.',
       token: 'Erişim belirteci',
       tokenHelp: 'İsteğe bağlı Bearer belirteci; Ollama kimlik isteyen bir ters vekil arkasındaysa.',
+    },
+    ksqldb: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'ksqlDB sunucu adresi (varsayılan 8088), ör. http://10.0.0.5:8088.',
+      checkQueries: 'Sorguları denetle',
+      checkQueriesHelp: 'SHOW QUERIES ile kalıcı sorguların durumu okunur.',
+      maxFailed: 'En çok hatalı sorgu',
+      maxFailedHelp: 'ERROR ya da UNRESPONSIVE durumdaki sorgu sayısı bunu aşarsa çalışmıyor sayılır.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'İsteğe bağlı; Basic kimlik açıksa.',
+      password: 'Parola',
     },
     zammad: {
       url: 'Adres',

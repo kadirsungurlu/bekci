@@ -4319,6 +4319,86 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "ksqldb",
+    label: "ksqlDB",
+    badge: "KSQ",
+    get desc() {
+      return t("monitorTypes.types.ksqldb.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.ksqldb.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "ksqldb ksql confluent kafka streams stream processing akış sorgu query healthcheck 8088",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.ksqldb.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8088",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.ksqldb.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.ksqldb.urlHelp");
+        },
+      },
+      {
+        key: "check_queries",
+        get label() {
+          return t("monitorTypes.f.ksqldb.checkQueries");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.ksqldb.checkQueriesHelp");
+        },
+      },
+      {
+        key: "max_failed_queries",
+        get label() {
+          return t("monitorTypes.f.ksqldb.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        showIf: (v) => !!v.check_queries,
+        get help() {
+          return t("monitorTypes.f.ksqldb.maxFailedHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.ksqldb.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.ksqldb.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.ksqldb.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "milvus",
     label: "Milvus",
     badge: "MLV",

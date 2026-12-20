@@ -105,6 +105,7 @@ export type MonitorType =
   | "arangodb"
   | "mattermost"
   | "zammad"
+  | "ksqldb"
   | "ollama"
   | "yugabyte"
   | "yarn"

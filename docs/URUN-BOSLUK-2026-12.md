@@ -664,6 +664,23 @@ Kanıt (internal/check altında grep -rli -w, test hariç dosya sayısı): doris
 | 348 | FoundationDB küme durumu (karar: yerel fdbcli status json, ajan denetimi) | Datadog FoundationDB | yok (foundationdb 0) | P1 |
 | 349 | Infisical sır yöneticisi (karar: /api/status, http yeterli mi) | - | yok (infisical 0) | P1 |
 
+## 35. tur (2026-12-20, ÜRÜN-1)
+34. turun yapılabilir maddeleri bitti (340-343); 344-349 P1 (karar). Envanter yeniden tarandı (gelistirme 188c63a): izleyici dosyaları internal/check altında 146 (test hariç).
+Kanıt (internal/check altında grep -rli, test hariç dosya sayısı; dosya adı da yok): ksql 0, quickwit 0, vespa 0, dnsdist 0, kapacitor 0, rethinkdb 0, tikv 0, databend 0, greptime 0, riak 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 350 | ksqlDB izleyici türü (/healthcheck isHealthy + bileşenler; isteğe bağlı SHOW QUERIES ERROR/UNRESPONSIVE sayısı) | Datadog Confluent Platform | yok (ksql 0) | P0 |
+| 351 | Quickwit izleyici türü (/health/readyz; /api/v1/cluster hazır düğüm sayısı) | - | yok (quickwit 0) | P0 |
+| 352 | Vespa izleyici türü (/state/v1/health status.code up; config sunucusu isteğe bağlı) | - | yok (vespa 0) | P0 |
+| 353 | dnsdist izleyici türü (web API /api/v1/servers/localhost X-API-Key; arka uç state down sayısı) | Datadog dnsdist | yok (dnsdist 0) | P0 |
+| 354 | Kapacitor (karar: /kapacitor/v1/ping + görev hataları, InfluxDB 1.x yığını eskiyor) | - | yok (kapacitor 0) | P1 |
+| 355 | RethinkDB (karar: yönetici sorgusu için sürücü protokolü gerekir) | - | yok (rethinkdb 0) | P1 |
+| 356 | TiKV (karar: TiDB PD 258 ile birlikte; PD /pd/api/v1/stores yeterli mi) | Datadog TiDB | yok (tikv 0) | P1 |
+| 357 | Databend (karar: /v1/health, http yeterli mi) | - | yok (databend 0) | P1 |
+| 358 | GreptimeDB (karar: /health + /v1/sql, http yeterli mi) | - | yok (greptime 0) | P1 |
+| 359 | Riak KV (karar: /stats, ürün bakımda) | Datadog Riak | yok (riak 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
