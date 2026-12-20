@@ -220,6 +220,10 @@ export default {
       desc: 'Checks self-hosted Supabase components: Auth, REST (PostgREST), Storage',
       about: 'Reads /auth/v1/health, /rest/v1/ and /storage/v1/status through the Kong gateway with the anon key. Counts as down when any component does not return 200, and the failing component is named in the message; REST 503 usually means the database is unreachable. The Auth version is added to the message.',
     },
+    openproject: {
+      desc: 'Checks OpenProject health checks: database, job queue, mail',
+      about: 'Reads /health_checks/all.json. A check with success false counts as down, its name and message are noted; worker_backed_up (job queue backlog) is a warning.',
+    },
     plausible: {
       desc: 'Checks the Plausible CE health endpoint: PostgreSQL, ClickHouse, sites cache',
       about: 'Reads the unauthenticated /api/health. Counts as down when postgres, clickhouse or sites_cache is not ok or the response is not 200; failing components are noted in the message.',
@@ -1144,6 +1148,17 @@ export default {
       anonKeyHelp: 'ANON_KEY from the .env file. Sent with every request in the apikey and Authorization headers.',
       components: 'Components',
       componentsHelp: 'Optional, comma separated: auth, rest, storage. When empty all three are checked.',
+    },
+    openproject: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'OpenProject address; include the sub-path if any, e.g. https://openproject.example.com.',
+      username: 'Username',
+      usernameMsg: 'The username must not contain spaces or colons.',
+      usernameHelp: 'Optional. Set it as Basic credentials when OPENPROJECT_HEALTH__CHECKS__AUTHENTICATION__PASSWORD is configured.',
+      password: 'Password',
+      warnDown: 'Count job queue backlog as an outage',
+      warnDownHelp: 'When off, the worker_backed_up warning is only noted in the message.',
     },
     plausible: {
       url: 'Address',

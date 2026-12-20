@@ -126,6 +126,7 @@ export type MonitorType =
   | "kratos"
   | "bookstack"
   | "plausible"
+  | "openproject"
   | "chatwoot"
   | "frigate"
   | "gatus"

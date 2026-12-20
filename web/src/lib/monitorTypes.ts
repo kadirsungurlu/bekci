@@ -9601,6 +9601,76 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },  {
+    key: "openproject",
+    label: "OpenProject",
+    badge: "OP",
+    get desc() {
+      return t("monitorTypes.types.openproject.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.openproject.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "openproject proje yönetimi project management okcomputer",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.openproject.url");
+        },
+        kind: "text",
+        placeholder: "https://openproject.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.openproject.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.openproject.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.openproject.username");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        pattern: /^[^:\s]{1,256}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.openproject.usernameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.openproject.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.openproject.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.openproject.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.openproject.warnDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },  {
     key: "plausible",
     label: "Plausible CE",
     badge: "PL",

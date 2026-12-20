@@ -1555,6 +1555,18 @@ var checkEN = map[string]string{
 	"Chatwoot sağlıksız (HTTP %d): %s":                                                    "Chatwoot is unhealthy (HTTP %d): %s",
 	"Chatwoot %s sağlıklı (kuyruk, veri)":                                                 "Chatwoot %s is healthy (queue, data)",
 	"Chatwoot sağlıklı (kuyruk, veri)":                                                    "Chatwoot is healthy (queue, data)",
+	// openproject
+	"OpenProject adresi gerekli": "OpenProject address is required",
+	"OpenProject adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "OpenProject address must start with http:// or https:// and contain no query or credentials",
+	"OpenProject kullanıcı adı boşluk ve iki nokta içermemeli": "OpenProject username must not contain spaces or colons",
+	"OpenProject sağlık denetimi kimlik reddetti (HTTP %d): kullanıcı adı ve parolayı denetleyin": "OpenProject health check rejected the credentials (HTTP %d): check the username and password",
+	"OpenProject sağlık ucu bulunamadı (HTTP 404): adresi denetleyin": "OpenProject health endpoint not found (HTTP 404): check the address",
+	"OpenProject yönlendirdi (HTTP %d): adresi denetleyin": "OpenProject redirected (HTTP %d): check the address",
+	"OpenProject yanıtı HTTP %d": "OpenProject responded with HTTP %d",
+	"OpenProject sağlık yanıtı okunamadı: adres OpenProject değil olabilir": "Could not read the OpenProject health response: the address may not be OpenProject",
+	"OpenProject sağlıksız: %s": "OpenProject is unhealthy: %s",
+	"OpenProject çalışıyor, uyarı: %s": "OpenProject is running, warning: %s",
+	"OpenProject sağlıklı (%d denetim)": "OpenProject is healthy (%d checks)",
 	// plausible
 	"Plausible adresi gerekli": "Plausible address is required",
 	"Plausible adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Plausible address must start with http:// or https:// and contain no query or credentials",
