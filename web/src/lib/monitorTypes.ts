@@ -9073,6 +9073,79 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "triton",
+    label: "NVIDIA Triton",
+    badge: "TRT",
+    get desc() {
+      return t("monitorTypes.types.triton.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.triton.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "triton nvidia tritonserver inference çıkarım llm yapay zeka ai model gpu kserve tensorrt onnx 8000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.triton.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.triton.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.triton.urlHelp");
+        },
+      },
+      {
+        key: "model",
+        get label() {
+          return t("monitorTypes.f.triton.model");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.triton.modelHelp");
+        },
+      },
+      {
+        key: "version",
+        get label() {
+          return t("monitorTypes.f.triton.version");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "1",
+        pattern: /^[0-9]{1,9}$/,
+        get help() {
+          return t("monitorTypes.f.triton.versionHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.triton.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.triton.tokenHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "mattermost",
     label: "Mattermost",
     badge: "MM",

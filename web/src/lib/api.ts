@@ -111,6 +111,7 @@ export type MonitorType =
   | "dnsdist"
   | "ollama"
   | "vllm"
+  | "triton"
   | "yugabyte"
   | "yarn"
   | "storm"

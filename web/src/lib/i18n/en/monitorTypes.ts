@@ -196,6 +196,10 @@ export default {
       desc: 'Checks a YugabyteDB cluster for dead nodes and under-replicated tablets',
       about: 'Reads yb-master /api/v1/health-check; counts as down if dead nodes or under-replicated tablets exceed the limit, or if any tablet has no leader.',
     },
+    triton: {
+      desc: 'Checks whether an NVIDIA Triton inference server and an optional model are ready',
+      about: 'Anything other than /v2/health/ready 200 (Triton returns 400 when not ready) counts as down. If a model is entered, /v2/models/<name>/ready (or the entered version) is checked.',
+    },
     vllm: {
       desc: 'Checks the health, served model and request queue of a vLLM AI inference server',
       about: 'Anything other than /health 200 (engine not ready 503) counts as down. If a model is entered it is looked up in /v1/models; if a maximum waiting count is entered, vllm:num_requests_waiting in /metrics above it counts as down.',
@@ -1001,6 +1005,17 @@ export default {
       maxDeadHelp: 'Counts as down if more tablet servers than this are dead (0 = none).',
       maxUnder: 'Max under-replicated tablets',
       maxUnderHelp: 'Counts as down if more tablets than this are under-replicated; may rise briefly while adding nodes or rebalancing.',
+    },
+    triton: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Triton HTTP address (default 8000), e.g. http://10.0.0.5:8000.',
+      model: 'Model',
+      modelHelp: 'Optional; the name in the model repository, e.g. resnet50. Counts as down when it is not ready.',
+      version: 'Model version',
+      versionHelp: 'Optional number; when empty Triton decides by its version policy.',
+      token: 'Access token',
+      tokenHelp: 'Optional Bearer token; when Triton sits behind an authenticating proxy.',
     },
     vllm: {
       url: 'Address',

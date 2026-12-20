@@ -195,6 +195,10 @@ export default {
       desc: 'YugabyteDB kümesinde kapalı düğüm ve eksik kopyalı tablet olup olmadığına bakar',
       about: 'yb-master /api/v1/health-check okunur; kapalı düğüm ya da eksik kopyalı tablet sayısı sınırı aşarsa, lidersiz tablet varsa çalışmıyor sayılır.',
     },
+    triton: {
+      desc: 'NVIDIA Triton çıkarım sunucusunun hazır olup olmadığına ve isteğe bağlı bir modele bakar',
+      about: '/v2/health/ready 200 değilse (hazır değilse Triton 400 verir) çalışmıyor sayılır. Model girilirse /v2/models/<ad>/ready (sürüm girilirse o sürüm) denetlenir.',
+    },
     vllm: {
       desc: 'vLLM yapay zeka çıkarım sunucusunun sağlığına, sunduğu modele ve istek kuyruğuna bakar',
       about: '/health 200 değilse (motor hazır değil 503) çalışmıyor sayılır. Model girilirse /v1/models listesinde aranır; en çok bekleyen istek girilirse /metrics içindeki vllm:num_requests_waiting bu sınırı aşınca çalışmıyor sayılır.',
@@ -1004,6 +1008,17 @@ export default {
       maxDeadHelp: 'Bu sayıdan fazla tablet sunucusu kapalıysa çalışmıyor sayılır (0 = hiçbiri).',
       maxUnder: 'En çok eksik kopyalı tablet',
       maxUnderHelp: 'Bu sayıdan fazla tablet eksik kopyalıysa çalışmıyor sayılır; düğüm eklenirken ya da yeniden dengelenirken kısa süre artabilir.',
+    },
+    triton: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Triton HTTP adresi (varsayılan 8000), ör. http://10.0.0.5:8000.',
+      model: 'Model',
+      modelHelp: 'İsteğe bağlı; model deposundaki ad, ör. resnet50. Hazır değilse çalışmıyor sayılır.',
+      version: 'Model sürümü',
+      versionHelp: 'İsteğe bağlı sayı; boşsa Triton sürüm politikasına göre karar verir.',
+      token: 'Erişim belirteci',
+      tokenHelp: 'İsteğe bağlı Bearer belirteci; Triton bir kimlik doğrulayan vekilin arkasındaysa.',
     },
     vllm: {
       url: 'Adres',
