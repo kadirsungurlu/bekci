@@ -203,6 +203,10 @@ export default {
       desc: 'Tyk Gateway sağlık ucuna ve Redis, Dashboard, RPC bileşenlerine bakar',
       about: '/hello yanıtında durum fail ya da bir bileşen fail ise çalışmıyor sayılır; warn varsayılan olarak çalışıyor sayılır, iletide bileşen görünür.',
     },
+    tgi: {
+      desc: 'Hugging Face Text Generation Inference sunucusunun hazır olup olmadığına ve yüklü modele bakar',
+      about: '/health 200 değilse (model yüklenirken ya da sağlıksızken TGI 503 verir) çalışmıyor sayılır. Model girilirse /info içindeki model_id ile karşılaştırılır.',
+    },
     triton: {
       desc: 'NVIDIA Triton çıkarım sunucusunun hazır olup olmadığına ve isteğe bağlı bir modele bakar',
       about: '/v2/health/ready 200 değilse (hazır değilse Triton 400 verir) çalışmıyor sayılır. Model girilirse /v2/models/<ad>/ready (sürüm girilirse o sürüm) denetlenir.',
@@ -1038,6 +1042,15 @@ export default {
       pathHelp: 'Boşsa /hello; gateway ayarında health_check_endpoint_name değiştirildiyse onu yazın.',
       warnDown: 'Uyarıyı kesinti say',
       warnDownHelp: 'Açıksa durum warn (ör. Dashboard ya da RPC yanıt vermiyor) çalışmıyor sayılır.',
+    },
+    tgi: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'TGI adresi (kapsayıcıda 80, ana makinede çoğunlukla 8080), ör. http://10.0.0.5:8080.',
+      model: 'Beklenen model',
+      modelHelp: 'İsteğe bağlı; Hugging Face model kimliği, ör. meta-llama/Llama-3.1-8B-Instruct. Farklı model yüklüyse çalışmıyor sayılır.',
+      token: 'Erişim belirteci',
+      tokenHelp: 'İsteğe bağlı Bearer belirteci; TGI --api-key ile ya da kimlik doğrulayan bir vekilin arkasında çalışıyorsa.',
     },
     triton: {
       url: 'Adres',

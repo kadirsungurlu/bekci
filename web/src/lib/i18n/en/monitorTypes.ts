@@ -204,6 +204,10 @@ export default {
       desc: 'Checks the Tyk Gateway health endpoint and its Redis, Dashboard and RPC components',
       about: 'Counts as down when the /hello status is fail or a component fails; warn counts as up by default, with the component shown in the message.',
     },
+    tgi: {
+      desc: 'Checks whether a Hugging Face Text Generation Inference server is ready and which model it serves',
+      about: 'Anything other than /health 200 (TGI returns 503 while the model loads or is unhealthy) counts as down. If a model is entered it is compared with model_id from /info.',
+    },
     triton: {
       desc: 'Checks whether an NVIDIA Triton inference server and an optional model are ready',
       about: 'Anything other than /v2/health/ready 200 (Triton returns 400 when not ready) counts as down. If a model is entered, /v2/models/<name>/ready (or the entered version) is checked.',
@@ -1035,6 +1039,15 @@ export default {
       pathHelp: 'Defaults to /hello; enter it if health_check_endpoint_name was changed in the gateway config.',
       warnDown: 'Treat warning as down',
       warnDownHelp: 'When on, a warn status (e.g. Dashboard or RPC not answering) counts as down.',
+    },
+    tgi: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'TGI address (80 inside the container, usually 8080 on the host), e.g. http://10.0.0.5:8080.',
+      model: 'Expected model',
+      modelHelp: 'Optional; the Hugging Face model id, e.g. meta-llama/Llama-3.1-8B-Instruct. Counts as down when a different model is loaded.',
+      token: 'Access token',
+      tokenHelp: 'Optional Bearer token; when TGI runs with --api-key or behind an authenticating proxy.',
     },
     triton: {
       url: 'Address',

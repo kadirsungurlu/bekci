@@ -114,6 +114,7 @@ export type MonitorType =
   | "triton"
   | "litellm"
   | "tyk"
+  | "tgi"
   | "yugabyte"
   | "yarn"
   | "storm"

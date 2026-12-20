@@ -9228,6 +9228,65 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "tgi",
+    label: "Hugging Face TGI",
+    badge: "TGI",
+    get desc() {
+      return t("monitorTypes.types.tgi.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.tgi.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "tgi text generation inference hugging face huggingface llm yapay zeka ai model gpu 8080",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.tgi.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.tgi.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.tgi.urlHelp");
+        },
+      },
+      {
+        key: "model",
+        get label() {
+          return t("monitorTypes.f.tgi.model");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.tgi.modelHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.tgi.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.tgi.tokenHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "tyk",
     label: "Tyk Gateway",
     badge: "TYK",
