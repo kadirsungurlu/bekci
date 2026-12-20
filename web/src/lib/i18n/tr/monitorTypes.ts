@@ -147,6 +147,10 @@ export default {
       desc: 'Centrifugo gerçek zamanlı mesaj sunucusunun sağlığına ve düğüm sayısına bakar',
       about: '/health okunur; API anahtarı verilirse /api/info ile düğüm sayısı alt sınırın altına düşerse ya da toplam istemci üst sınırı aşarsa çalışmıyor sayılır.',
     },
+    tempo: {
+      desc: 'Grafana Tempo iz (trace) sunucusunun hazır olup olmadığına ve servislerine bakar',
+      about: '/ready okunur; ardından /status/services ile Running olmayan servis (Failed, Terminated, Starting) varsa çalışmıyor sayılır.',
+    },
     dgraph: {
       desc: 'Dgraph kümesindeki alpha ve zero örneklerinin sağlığına ve grup liderlerine bakar',
       about: 'Alpha adresinde /health?all okunur; sağlıksız örnek sınırı aşılırsa ya da sağlıklı alpha sayısı alt sınırın altına düşerse, Zero adresi verilmişse /state ile lidersiz grup, ölü üye ya da lider Zero yoksa çalışmıyor sayılır.',
@@ -804,6 +808,16 @@ export default {
       minNodesHelp: 'Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetleme).',
       maxClients: 'En çok istemci',
       maxClientsHelp: 'Tüm düğümlerdeki bağlı istemci toplamı bunu aşarsa çalışmıyor sayılır (0 = kapalı).',
+    },
+    tempo: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Tempo HTTP adresi (varsayılan 3200), ör. http://10.0.0.5:3200. Mikroservis kipinde her bileşen ayrı izleyiciyle denetlenebilir.',
+      services: 'Servisler',
+      servicesHelp: 'İsteğe bağlı, virgülle ayrılmış servis adları (ör. ingester, querier). Boşsa tüm servisler Running olmalı; listedeki servis yoksa çalışmıyor sayılır.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'İsteğe bağlı; Tempo bir vekilin (ör. nginx Basic kimlik) arkasındaysa.',
+      password: 'Parola',
     },
     dgraph: {
       url: 'Alpha adresi',

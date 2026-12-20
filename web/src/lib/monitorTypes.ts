@@ -3904,6 +3904,75 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "tempo",
+    label: "Grafana Tempo",
+    badge: "TMP",
+    get desc() {
+      return t("monitorTypes.types.tempo.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.tempo.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "tempo grafana tracing iz trace otel opentelemetry ready status services 3200",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.tempo.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:3200",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.tempo.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.tempo.urlHelp");
+        },
+      },
+      {
+        key: "services",
+        get label() {
+          return t("monitorTypes.f.tempo.services");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "distributor, ingester, querier",
+        get help() {
+          return t("monitorTypes.f.tempo.servicesHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.tempo.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.tempo.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.tempo.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "storm",
     label: "Apache Storm",
     badge: "STM",

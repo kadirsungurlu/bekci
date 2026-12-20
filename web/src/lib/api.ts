@@ -110,6 +110,7 @@ export type MonitorType =
   | "storm"
   | "dgraph"
   | "centrifugo"
+  | "tempo"
   | "nifi"
   | "fluentd"
   | "pgpool"

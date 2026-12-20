@@ -148,6 +148,10 @@ export default {
       desc: 'Checks the health and node count of a Centrifugo real-time messaging server',
       about: 'Reads /health; when an API key is given, /api/info is read and it counts as down if the node count falls below the minimum or total clients exceed the maximum.',
     },
+    tempo: {
+      desc: 'Checks whether a Grafana Tempo tracing server is ready and its services are running',
+      about: 'Reads /ready; then /status/services is read and it counts as down if any service is not Running (Failed, Terminated, Starting).',
+    },
     dgraph: {
       desc: 'Checks the health of alpha and zero instances and group leaders in a Dgraph cluster',
       about: 'Reads /health?all from the alpha address; counts as down if unhealthy instances exceed the limit or healthy alphas fall below the minimum, and, when a Zero address is given, if /state shows a group without a leader, a dead member or no leader Zero.',
@@ -801,6 +805,16 @@ export default {
       minNodesHelp: 'Counts as down if the cluster node count falls below this (0 = do not check).',
       maxClients: 'Max clients',
       maxClientsHelp: 'Counts as down if connected clients across all nodes exceed this (0 = off).',
+    },
+    tempo: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Tempo HTTP address (default 3200), e.g. http://10.0.0.5:3200. In microservices mode each component can be checked with its own monitor.',
+      services: 'Services',
+      servicesHelp: 'Optional comma-separated service names (e.g. ingester, querier). When empty every service must be Running; a listed service that is missing counts as down.',
+      username: 'Username',
+      usernameHelp: 'Optional; when Tempo is behind a proxy (e.g. nginx Basic auth).',
+      password: 'Password',
     },
     dgraph: {
       url: 'Alpha address',
