@@ -231,6 +231,10 @@ export default {
       desc: 'Gitea ya da Forgejo sunucusunun sağlık ucuna bakar: veritabanı ve önbellek',
       about: 'Kimliksiz /api/healthz okunur. Durum ya da bir denetim fail ise çalışmıyor sayılır; warn iletiye yazılır. Sağlıklıyken /api/v1/version sürümü iletiye eklenir.',
     },
+    netdata: {
+      desc: 'Netdata ajanının tetiklenmiş sağlık uyarılarına bakar',
+      about: '/api/v1/alarms okunur. CRITICAL uyarı varsa çalışmıyor sayılır; WARNING iletiye yazılır, susturulmuş uyarılar sayılmaz. Sağlıklıyken /api/v1/info sürümü eklenir.',
+    },
     graylog: {
       desc: 'Graylog düğümüne ve dizin kümesinin sağlığına bakar',
       about: 'Kimliksiz /api/system/lbstatus DEAD ise çalışmıyor sayılır; /api/system/indexer/cluster/health red ise çalışmıyor, yellow iletiye yazılır. Sağlıklıyken /api/system sürümü eklenir.',
@@ -1216,6 +1220,17 @@ export default {
       urlHelp: 'Gitea ya da Forgejo adresi; alt yol varsa onu da yazın, ör. https://git.ornek.com.',
       warnDown: 'Uyarıyı çalışmıyor say',
       warnDownHelp: 'Açıksa warn durumundaki denetim de çalışmıyor sayılır.',
+    },
+    netdata: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Netdata ajanının adresi, ör. http://sunucu:19999; vekil arkasındaysa alt yolu da yazın.',
+      token: 'Bearer belirteci',
+      tokenHelp: 'Yalnız Bearer koruması açıksa gerekli; boşsa kimliksiz okunur.',
+      names: 'Uyarı süzgeci',
+      namesHelp: 'Virgülle uyarı adı, grafik ya da grafik.ad; sonda * önek eşler (ör. disk_*). Boşsa tüm uyarılar.',
+      warnDown: 'Uyarıyı (WARNING) çalışmıyor say',
+      warnDownHelp: 'Kapalıyken WARNING uyarıları yalnız iletiye yazılır.',
     },
     graylog: {
       url: 'Adres',

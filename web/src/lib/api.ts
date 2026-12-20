@@ -133,6 +133,7 @@ export type MonitorType =
   | "gotify"
   | "gitea"
   | "graylog"
+  | "netdata"
   | "argocd"
   | "openproject"
   | "chatwoot"

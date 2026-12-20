@@ -9880,6 +9880,76 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "netdata",
+    label: "Netdata",
+    badge: "ND",
+    get desc() {
+      return t("monitorTypes.types.netdata.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.netdata.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "netdata alarm uyarı health sağlık metrik ajan",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.netdata.url");
+        },
+        kind: "text",
+        placeholder: "http://sunucu:19999",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.netdata.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.netdata.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.netdata.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.netdata.tokenHelp");
+        },
+      },
+      {
+        key: "names",
+        get label() {
+          return t("monitorTypes.f.netdata.names");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "disk_*, ram_in_use",
+        get help() {
+          return t("monitorTypes.f.netdata.namesHelp");
+        },
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.netdata.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.netdata.warnDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "graylog",
     label: "Graylog",
     badge: "GL",

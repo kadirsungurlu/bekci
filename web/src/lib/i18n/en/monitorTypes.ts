@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the Gitea or Forgejo health endpoint: database and cache',
       about: 'Reads the unauthenticated /api/healthz. Counts as down when the status or a check is fail; warn is noted in the message. When healthy the /api/v1/version version is added.',
     },
+    netdata: {
+      desc: 'Checks the raised health alarms of a Netdata agent',
+      about: 'Reads /api/v1/alarms. Counts as down when a CRITICAL alarm is raised; WARNING is noted in the message, silenced alarms are ignored. When healthy the /api/v1/info version is added.',
+    },
     graylog: {
       desc: 'Checks the Graylog node and the health of its index cluster',
       about: 'Counts as down when the unauthenticated /api/system/lbstatus is DEAD; /api/system/indexer/cluster/health red counts as down, yellow is noted in the message. When healthy the /api/system version is added.',
@@ -1213,6 +1217,17 @@ export default {
       urlHelp: 'Gitea or Forgejo address; include the sub-path if any, e.g. https://git.example.com.',
       warnDown: 'Count warnings as down',
       warnDownHelp: 'When on, a check in warn state also counts as down.',
+    },
+    netdata: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Netdata agent address, e.g. http://server:19999; include the sub-path when behind a proxy.',
+      token: 'Bearer token',
+      tokenHelp: 'Only needed when bearer protection is on; when empty the alarms are read without authentication.',
+      names: 'Alarm filter',
+      namesHelp: 'Comma-separated alarm name, chart or chart.name; a trailing * matches a prefix (e.g. disk_*). When empty, all alarms.',
+      warnDown: 'Count warnings (WARNING) as down',
+      warnDownHelp: 'When off, WARNING alarms are only noted in the message.',
     },
     graylog: {
       url: 'Address',
