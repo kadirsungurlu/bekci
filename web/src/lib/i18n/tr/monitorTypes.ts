@@ -203,6 +203,10 @@ export default {
       desc: 'Tyk Gateway sağlık ucuna ve Redis, Dashboard, RPC bileşenlerine bakar',
       about: '/hello yanıtında durum fail ya da bir bileşen fail ise çalışmıyor sayılır; warn varsayılan olarak çalışıyor sayılır, iletide bileşen görünür.',
     },
+    langfuse: {
+      desc: 'Langfuse LLM gözlemleme platformunun sağlık ucuna ve isteğe bağlı veritabanı bağlantısına bakar',
+      about: "/api/public/health 200 değilse ya da durum OK değilse çalışmıyor sayılır. Veritabanı seçeneği açıksa Postgres'e ulaşılamadığında da (HTTP 503) çalışmıyor sayılır.",
+    },
     tgi: {
       desc: 'Hugging Face Text Generation Inference sunucusunun hazır olup olmadığına ve yüklü modele bakar',
       about: '/health 200 değilse (model yüklenirken ya da sağlıksızken TGI 503 verir) çalışmıyor sayılır. Model girilirse /info içindeki model_id ile karşılaştırılır.',
@@ -1042,6 +1046,13 @@ export default {
       pathHelp: 'Boşsa /hello; gateway ayarında health_check_endpoint_name değiştirildiyse onu yazın.',
       warnDown: 'Uyarıyı kesinti say',
       warnDownHelp: 'Açıksa durum warn (ör. Dashboard ya da RPC yanıt vermiyor) çalışmıyor sayılır.',
+    },
+    langfuse: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Langfuse web adresi (varsayılan 3000), ör. http://10.0.0.5:3000.',
+      requireDb: 'Veritabanını da denetle',
+      requireDbHelp: "Açıksa istek failIfDatabaseUnavailable ile gider; Langfuse Postgres'e ulaşamıyorsa çalışmıyor sayılır.",
     },
     tgi: {
       url: 'Adres',

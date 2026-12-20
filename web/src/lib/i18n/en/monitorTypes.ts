@@ -204,6 +204,10 @@ export default {
       desc: 'Checks the Tyk Gateway health endpoint and its Redis, Dashboard and RPC components',
       about: 'Counts as down when the /hello status is fail or a component fails; warn counts as up by default, with the component shown in the message.',
     },
+    langfuse: {
+      desc: 'Checks the Langfuse LLM observability platform health endpoint and optionally its database connection',
+      about: 'Counts as down when /api/public/health is not 200 or the status is not OK. With the database option on, it also counts as down when Postgres is unreachable (HTTP 503).',
+    },
     tgi: {
       desc: 'Checks whether a Hugging Face Text Generation Inference server is ready and which model it serves',
       about: 'Anything other than /health 200 (TGI returns 503 while the model loads or is unhealthy) counts as down. If a model is entered it is compared with model_id from /info.',
@@ -1039,6 +1043,13 @@ export default {
       pathHelp: 'Defaults to /hello; enter it if health_check_endpoint_name was changed in the gateway config.',
       warnDown: 'Treat warning as down',
       warnDownHelp: 'When on, a warn status (e.g. Dashboard or RPC not answering) counts as down.',
+    },
+    langfuse: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Langfuse web address (default 3000), e.g. http://10.0.0.5:3000.',
+      requireDb: 'Also check the database',
+      requireDbHelp: 'When on, the request uses failIfDatabaseUnavailable; counts as down when Langfuse cannot reach Postgres.',
     },
     tgi: {
       url: 'Address',

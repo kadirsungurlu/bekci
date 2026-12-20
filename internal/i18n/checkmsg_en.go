@@ -1398,6 +1398,18 @@ var checkEN = map[string]string{
 	"Tyk durumu bilinmiyor: %s":                                       "Unknown Tyk status: %s",
 	"Tyk sağlıklı (sürüm %s)":                                         "Tyk is healthy (version %s)",
 	"Tyk sağlıklı":                                                    "Tyk is healthy",
+	// langfuse
+	"Langfuse adresi gerekli": "Langfuse address is required",
+	"Langfuse adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Langfuse address must start with http:// or https:// and contain no query or credentials",
+	"Langfuse veritabanına ulaşamıyor (HTTP 503)":                                         "Langfuse cannot reach its database (HTTP 503)",
+	"Langfuse sağlık ucu bulunamadı (HTTP 404): adresi denetleyin":                        "Langfuse health endpoint not found (HTTP 404): check the address",
+	"Langfuse yönlendirdi (HTTP %d): adresi denetleyin":                                   "Langfuse redirected (HTTP %d): check the address",
+	"Langfuse sağlıksız (HTTP %d): %s":                                                    "Langfuse is unhealthy (HTTP %d): %s",
+	"Langfuse yanıtı HTTP %d":                                                             "Langfuse response HTTP %d",
+	"Langfuse yanıtı okunamadı":                                                           "Could not read the Langfuse response",
+	"Langfuse durumu: %s":                                                                 "Langfuse status: %s",
+	"Langfuse sağlıklı (sürüm %s)":                                                        "Langfuse is healthy (version %s)",
+	"Langfuse sağlıklı":                                                                   "Langfuse is healthy",
 	// tgi
 	"TGI adresi gerekli": "TGI address is required",
 	"TGI adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "TGI address must start with http:// or https:// and contain no query or credentials",

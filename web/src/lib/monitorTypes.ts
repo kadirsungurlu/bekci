@@ -9228,6 +9228,52 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "langfuse",
+    label: "Langfuse",
+    badge: "LF",
+    get desc() {
+      return t("monitorTypes.types.langfuse.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.langfuse.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "langfuse llm observability gözlemleme izleme trace yapay zeka ai 3000",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.langfuse.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:3000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.langfuse.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.langfuse.urlHelp");
+        },
+      },
+      {
+        key: "require_db",
+        get label() {
+          return t("monitorTypes.f.langfuse.requireDb");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.langfuse.requireDbHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "tgi",
     label: "Hugging Face TGI",
     badge: "TGI",

@@ -115,6 +115,7 @@ export type MonitorType =
   | "litellm"
   | "tyk"
   | "tgi"
+  | "langfuse"
   | "yugabyte"
   | "yarn"
   | "storm"
