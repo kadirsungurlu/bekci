@@ -64,7 +64,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 | Grup | Tipler | Ne için |
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
-| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, Redpanda, Centrifugo, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
+| Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, Redpanda, Centrifugo, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP, dnsdist | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
 | Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, MariaDB MaxScale, ArangoDB, YugabyteDB, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB, Dgraph, Qdrant, Weaviate, Milvus, Apache Doris, Apache Pinot, ksqlDB, Quickwit, Vespa, Manticore Search | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, TeamCity, Portainer, Rundeck, Camunda 8 / Zeebe, Mattermost, Zammad, Ollama, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Hadoop YARN, Apache NiFi, Fluentd, Apache Storm, Grafana Tempo, VictoriaMetrics vmalert, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
@@ -408,6 +408,13 @@ OpenVPN yönetim arayüzüne TCP ile bağlanır (varsayılan port 7505; sunucu a
 - **En az / en çok bağlı istemci**: sunucu kipinde `CLIENT_LIST` satırları sayılır; sayı sınırların dışındaysa çalışmıyor sayılır (0 kapalı).
 - **Bağlı olması gereken istemciler**: virgülle ayrılmış Common Name listesi (ör. şube yönlendiricileri); biri bağlı değilse ileti adını söyler.
 - İstemci kipindeki bir OpenVPN'de (`status 3` içinde `CLIENT_LIST` yok) yalnız tünel durumu denetlenir ve iletide uzak sunucu adresi görünür; istemci sınırları verilmişse çalışmıyor sayılır.
+
+#### dnsdist {#dnsdist}
+
+Her denetimde dnsdist web sunucusundan (`setWebserverConfig`, ör. 8083) `GET /api/v1/servers/localhost` okunur ve `X-API-Key` başlığıyla **API anahtarı** gönderilir. Arka uç sunuculardan durumu `down` olanların (sağlık denetimi `DOWN` ya da elle `down`) sayısı **En çok çalışmayan sunucu** (varsayılan 0) sınırını aşarsa çalışmıyor sayılır; ileti ilk sunucuların adını içerir.
+
+- **Havuz**: girilirse yalnız o havuzdaki sunucular sayılır; havuzda hiç sunucu yoksa da çalışmıyor sayılır.
+- Anahtar yanlışsa (HTTP 401) ileti bunu söyler. Yönlendirmeler izlenmez; web sunucusunu yalnız iç ağa açın (`acl`).
 
 #### Rspamd {#rspamd}
 

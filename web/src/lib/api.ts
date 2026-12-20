@@ -108,6 +108,7 @@ export type MonitorType =
   | "ksqldb"
   | "quickwit"
   | "vespa"
+  | "dnsdist"
   | "ollama"
   | "yugabyte"
   | "yarn"

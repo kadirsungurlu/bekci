@@ -9605,6 +9605,77 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "dnsdist",
+    label: "dnsdist",
+    badge: "DDST",
+    get desc() {
+      return t("monitorTypes.types.dnsdist.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.dnsdist.about");
+    },
+    icon: "router",
+    category: "network",
+    keywords: "dnsdist dns load balancer yük dengeleyici powerdns pdns backend pool havuz 8083",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.dnsdist.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8083",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.dnsdist.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.dnsdist.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.dnsdist.apiKey");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.dnsdist.apiKeyHelp");
+        },
+      },
+      {
+        key: "pool",
+        get label() {
+          return t("monitorTypes.f.dnsdist.pool");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.dnsdist.poolHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.dnsdist.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.dnsdist.maxDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "rspamd",
     label: "Rspamd",
     badge: "RSPD",

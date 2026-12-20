@@ -199,6 +199,10 @@ export default {
       desc: 'Ollama yerel dil modeli sunucusunun çalıştığına, modellerin indirilmiş ve bellekte olduğuna bakar',
       about: '/api/version okunur; yanıt yoksa çalışmıyor sayılır. Modeller girilirse /api/tags ile indirilmiş olmaları, Bellekte olsun açıksa /api/ps ile bellekte olmaları denetlenir.',
     },
+    dnsdist: {
+      desc: 'dnsdist DNS yük dengeleyicisinin arka uç sunucularının durumuna bakar',
+      about: 'Web API ile /api/v1/servers/localhost okunur; durumu down olan sunucu sayısı sınırı aşarsa çalışmıyor sayılır. Havuz girilirse yalnız o havuzdaki sunucular sayılır.',
+    },
     vespa: {
       desc: 'Vespa arama ve sıralama motorunun container düğümünün ve isteğe bağlı config sunucusunun sağlığına bakar',
       about: '/state/v1/health okunur; status.code up değilse (initializing, down) çalışmıyor sayılır. Config sunucusu adresi girilirse orada da aynı uç denetlenir.',
@@ -1007,6 +1011,17 @@ export default {
       requireLoadedHelp: 'Modeller bellekte (yüklü) değilse çalışmıyor sayılır; model girilmemişse en az bir model bellekte olmalı.',
       token: 'Erişim belirteci',
       tokenHelp: 'İsteğe bağlı Bearer belirteci; Ollama kimlik isteyen bir ters vekil arkasındaysa.',
+    },
+    dnsdist: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'dnsdist web sunucusu adresi (webserver, ör. varsayılan 8083), ör. http://10.0.0.5:8083.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'setWebserverConfig içindeki apiKey değeri; X-API-Key başlığıyla gönderilir.',
+      pool: 'Havuz',
+      poolHelp: 'İsteğe bağlı; yalnız bu havuzdaki sunucular sayılır. Boşsa tüm sunucular.',
+      maxDown: 'En çok çalışmayan sunucu',
+      maxDownHelp: 'Durumu down olan sunucu sayısı bunu aşarsa çalışmıyor sayılır (0: tek sunucu bile yeter).',
     },
     vespa: {
       url: 'Adres',

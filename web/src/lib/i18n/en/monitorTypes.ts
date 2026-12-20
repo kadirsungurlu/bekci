@@ -200,6 +200,10 @@ export default {
       desc: 'Checks that an Ollama local LLM server is running and that models are pulled and loaded in memory',
       about: 'Reads /api/version; no answer counts as down. If models are entered, /api/tags checks they are pulled; with Loaded in memory, /api/ps checks they are loaded.',
     },
+    dnsdist: {
+      desc: 'Checks the backend servers of a dnsdist DNS load balancer',
+      about: 'Reads /api/v1/servers/localhost via the web API; if more servers are down than the limit, the monitor counts as down. If a pool is entered, only servers in that pool are counted.',
+    },
     vespa: {
       desc: 'Checks the health of a Vespa search and ranking engine container node and optionally its config server',
       about: 'Reads /state/v1/health; anything other than status.code up (initializing, down) counts as down. If a config server address is entered, the same endpoint is checked there too.',
@@ -1004,6 +1008,17 @@ export default {
       requireLoadedHelp: 'Down when the models are not loaded in memory; without models at least one model must be loaded.',
       token: 'Access token',
       tokenHelp: 'Optional Bearer token, if Ollama is behind a reverse proxy that requires authentication.',
+    },
+    dnsdist: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'dnsdist web server address (webserver, e.g. 8083), e.g. http://10.0.0.5:8083.',
+      apiKey: 'API key',
+      apiKeyHelp: 'The apiKey value from setWebserverConfig; sent as the X-API-Key header.',
+      pool: 'Pool',
+      poolHelp: 'Optional; only servers in this pool are counted. Empty means all servers.',
+      maxDown: 'Max down servers',
+      maxDownHelp: 'If more servers than this are down, the monitor counts as down (0: a single one is enough).',
     },
     vespa: {
       url: 'Address',

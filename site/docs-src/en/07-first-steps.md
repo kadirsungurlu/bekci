@@ -67,7 +67,7 @@ The **Monitor type** picker offers 34 types in four groups:
 | Group | Types | What for |
 |---|---|---|
 | Web | HTTP(S), HTTP (multi-step), Certificate transparency, External status page | Websites and APIs, status pages of services you depend on; headers, body, authentication, keyword and JSON query checks, SSL and domain expiry alerts |
-| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, Redpanda, Centrifugo, SIP (OPTIONS), RADIUS, Game server, SNMP | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
+| Network and protocols | TCP Port, UDP Port, Ping, DNS, TLS certificate, SMTP, IMAP, POP3, Mail round-trip, RBL blacklist, Email domain (SPF/DMARC/DKIM), Microsoft SNDS, NTP time server, SFTP, SSH host key, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, Redpanda, Centrifugo, SIP (OPTIONS), RADIUS, Game server, SNMP, dnsdist | Servers, ports, domains, mail servers, time servers, PBXs, file transfer, message queues, event streams and network devices |
 | Database | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, MariaDB MaxScale, ArangoDB, YugabyteDB, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB, Dgraph, Qdrant, Weaviate, Milvus, Apache Doris, Apache Pinot, ksqlDB, Quickwit, Vespa, Manticore Search | Connects to the database and runs a simple query |
 | System and signals | Docker container, Prometheus targets, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, TeamCity, Portainer, Rundeck, Camunda 8 / Zeebe, Mattermost, Zammad, Ollama, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Hadoop YARN, Apache NiFi, Fluentd, Apache Storm, Grafana Tempo, VictoriaMetrics vmalert, Celery, PowerDNS, BIND, Unbound, Push, Incoming alert, Manual, Group | Container health; cron jobs sending regular signals; turning Alertmanager/Grafana alerts into incidents; combining several monitors into one status (group rules: "any", "all" or "more than N% down") |
 
@@ -411,6 +411,13 @@ Connects to the OpenVPN management interface over TCP (default port 7505; the se
 - **Minimum / maximum connected clients**: in server mode the `CLIENT_LIST` lines are counted; the monitor is down when the count is outside the limits (0 is off).
 - **Clients that must be connected**: comma separated Common Names (e.g. branch routers); the message names the one that is not connected.
 - On an OpenVPN in client mode (no `CLIENT_LIST` in `status 3`) only the tunnel state is checked and the message shows the remote server address; client limits mark the monitor down.
+
+#### dnsdist {#dnsdist}
+
+Each check reads `GET /api/v1/servers/localhost` from the dnsdist web server (`setWebserverConfig`, e.g. 8083), sending the **API key** in the `X-API-Key` header. When the number of backend servers in state `down` (health check `DOWN` or manually `down`) exceeds **Max down servers** (default 0) the monitor is down and the message lists the first server names.
+
+- **Pool**: when entered, only servers in that pool are counted; a pool with no servers also counts as down.
+- A wrong key (HTTP 401) is reported in the message. Redirects are not followed; expose the web server only on the internal network (`acl`).
 
 #### Rspamd {#rspamd}
 
