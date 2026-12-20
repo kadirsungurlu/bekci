@@ -851,6 +851,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belg
 | 458 | Audiobookshelf / Komga / Kavita (karar: yalnız sağlık ucu, http yeterli mi) | - | yok (0) | P1 |
 | 459 | Moonraker / OctoPrint (karar: yazıcı durumu klippy_state/error, API anahtarı) | - | yok (0) | P1 |
 
+## 46. tur (2026-12-21, ÜRÜN-1)
+45. turun yapılabilir maddeleri bitti (450-452); 453-459 P1 (karar). Envanter yeniden tarandı (gelistirme 67072dc). Yedekleme ve kendi barındırılan dağıtım/izleme araçları seçildi.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belge 07 grep -ic): "proxmox backup"/pbs 0/0 (proxmox.go yalnız PVE /api2/json/cluster/resources), beszel 0/0, coolify 0/0 (belgede yalnız alan adı metni), duplicati 0/0, watchtower 0/0, dokploy 0/0, caprover 0/0, pterodactyl 0/0, overseerr 0/0, jellyseerr 0/0, tdarr 0/0, rclone 0/0, gluetun 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 460 | Proxmox Backup Server izleyici türü (API belirteci PBSAPIToken=; GET /api2/json/status/datastore-usage: kullanım > max_used_pct down; GET /api2/json/nodes/localhost/tasks?errors=1&since= son N saatte başarısız yedek/doğrulama/çöp toplama görevi down; datastore süzgeci) | - | yok (pbs 0) | P0 |
+| 461 | Beszel izleyici türü (PocketBase kimliği: kullanıcı/parola ile /api/collections/users/auth-with-password, GET /api/collections/systems/records: status down olan sistem > max_down down, paused sayılmaz, ad süzgeci) | - | yok (beszel 0) | P0 |
+| 462 | Coolify izleyici türü (GET /api/v1/applications Bearer: status exited/unhealthy/degraded uygulama > max_unhealthy down, ilk 5 ad iletide; /api/v1/version sürümü; ad süzgeci) | - | yok (coolify 0) | P0 |
+| 463 | Duplicati (karar: oturum tabanlı API, 2.1 sürüm farkları; son yedek sonucu) | - | yok (0) | P1 |
+| 464 | Watchtower (karar: /v1/metrics Bearer, prom metrik eşiği yeterli mi) | - | yok (0) | P1 |
+| 465 | Dokploy / CapRover (karar: API biçimi, Coolify 462 ile birlikte) | - | yok (0) | P1 |
+| 466 | Pterodactyl / Wings (karar: istemci API anahtarı, sunucu durumu) | - | yok (0) | P1 |
+| 467 | Overseerr / Jellyseerr (karar: /api/v1/status, http yeterli mi) | - | yok (0) | P1 |
+| 468 | Tdarr (karar: /api/v2/status, düğüm sayısı) | - | yok (0) | P1 |
+| 469 | rclone rc / Gluetun (karar: core/stats hata sayısı; VPN durum ucu) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
