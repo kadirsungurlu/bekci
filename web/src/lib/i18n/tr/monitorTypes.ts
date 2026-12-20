@@ -295,6 +295,10 @@ export default {
       desc: 'Ollama yerel dil modeli sunucusunun çalıştığına, modellerin indirilmiş ve bellekte olduğuna bakar',
       about: '/api/version okunur; yanıt yoksa çalışmıyor sayılır. Modeller girilirse /api/tags ile indirilmiş olmaları, Bellekte olsun açıksa /api/ps ile bellekte olmaları denetlenir.',
     },
+    redash: {
+      desc: 'Redash sunucusunun durum ucuna bakar: veritabanı, Redis, çalışanlar, kuyruk',
+      about: 'Yönetici API anahtarıyla /status.json okunur; veritabanı ya da Redis erişilemezse çalışmıyor sayılır. İsteğe bağlı olarak RQ çalışan sayısı ve kuyrukta bekleyen iş sınırı denetlenir.',
+    },
     healthchecks: {
       desc: 'Healthchecks.io projesindeki zamanlanmış iş denetimlerinin durumuna bakar',
       about: 'API anahtarıyla /api/v3/checks/ okunur; çalışmayan (down) denetim sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Ad ya da etiket süzgeciyle yalnız seçilen denetimler sayılır; duraklatılmışlar sayılmaz.',
@@ -1322,6 +1326,19 @@ export default {
       requireLoadedHelp: 'Modeller bellekte (yüklü) değilse çalışmıyor sayılır; model girilmemişse en az bir model bellekte olmalı.',
       token: 'Erişim belirteci',
       tokenHelp: 'İsteğe bağlı Bearer belirteci; Ollama kimlik isteyen bir ters vekil arkasındaysa.',
+    },
+    redash: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Redash adresi; alt yol varsa onu da yazın, ör. https://redash.ornek.com.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'Yönetici kullanıcının API anahtarı (Profil > API Key); Authorization: Key başlığıyla gönderilir.',
+      workers: 'Çalışanları denetle',
+      workersHelp: 'Açıksa /api/admin/queries/rq_status ile çalışan sayısına bakılır (Redash 10 ve sonrası).',
+      minWorkers: 'En az çalışan',
+      minWorkersHelp: 'Askıda olmayan çalışan sayısı bunun altındaysa çalışmıyor sayılır.',
+      maxQueue: 'Kuyruk sınırı',
+      maxQueueHelp: 'Kuyruklarda bekleyen iş toplamı bunu aşarsa çalışmıyor sayılır (0: kapalı).',
     },
     healthchecks: {
       url: 'Adres',

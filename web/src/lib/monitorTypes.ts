@@ -10967,6 +10967,90 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "redash",
+    label: "Redash",
+    badge: "RDSH",
+    get desc() {
+      return t("monitorTypes.types.redash.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.redash.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "redash dashboard sorgu query bi rapor rq worker çalışan kuyruk",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.redash.url");
+        },
+        kind: "text",
+        placeholder: "https://redash.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.redash.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.redash.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.redash.apiKey");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.redash.apiKeyHelp");
+        },
+      },
+      {
+        key: "workers",
+        get label() {
+          return t("monitorTypes.f.redash.workers");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.redash.workersHelp");
+        },
+      },
+      {
+        key: "min_workers",
+        get label() {
+          return t("monitorTypes.f.redash.minWorkers");
+        },
+        kind: "number",
+        def: 1,
+        min: 0,
+        max: 1000,
+        showIf: (v) => String(v.workers) === "true",
+        get help() {
+          return t("monitorTypes.f.redash.minWorkersHelp");
+        },
+      },
+      {
+        key: "max_queue",
+        get label() {
+          return t("monitorTypes.f.redash.maxQueue");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000000,
+        get help() {
+          return t("monitorTypes.f.redash.maxQueueHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "healthchecks",
     label: "Healthchecks.io",
     badge: "HCIO",

@@ -112,6 +112,7 @@ export type MonitorType =
   | "netbird"
   | "coder"
   | "healthchecks"
+  | "redash"
   | "ollama"
   | "vllm"
   | "triton"

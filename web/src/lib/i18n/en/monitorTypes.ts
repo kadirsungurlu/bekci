@@ -296,6 +296,10 @@ export default {
       desc: 'Checks that an Ollama local LLM server is running and that models are pulled and loaded in memory',
       about: 'Reads /api/version; no answer counts as down. If models are entered, /api/tags checks they are pulled; with Loaded in memory, /api/ps checks they are loaded.',
     },
+    redash: {
+      desc: 'Checks the Redash status endpoint: database, Redis, workers, queue',
+      about: 'Reads /status.json with an admin API key; counts as down when the database or Redis is unreachable. Optionally checks the RQ worker count and a limit on queued jobs.',
+    },
     healthchecks: {
       desc: 'Checks the status of scheduled job checks in a Healthchecks.io project',
       about: 'Reads /api/v3/checks/ with the API key; counts as down when the number of down checks exceeds the limit, and their names are noted. A name or tag filter counts only the selected checks; paused checks are not counted.',
@@ -1319,6 +1323,19 @@ export default {
       requireLoadedHelp: 'Down when the models are not loaded in memory; without models at least one model must be loaded.',
       token: 'Access token',
       tokenHelp: 'Optional Bearer token, if Ollama is behind a reverse proxy that requires authentication.',
+    },
+    redash: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Redash address; include the sub-path if any, e.g. https://redash.example.com.',
+      apiKey: 'API key',
+      apiKeyHelp: "An admin user's API key (Profile > API Key); sent in the Authorization: Key header.",
+      workers: 'Check workers',
+      workersHelp: 'When on, the worker count is read from /api/admin/queries/rq_status (Redash 10 and later).',
+      minWorkers: 'Minimum workers',
+      minWorkersHelp: 'Counts as down when fewer workers than this are running (suspended ones excluded).',
+      maxQueue: 'Queue limit',
+      maxQueueHelp: 'Counts as down when the total of queued jobs exceeds this (0: off).',
     },
     healthchecks: {
       url: 'Address',
