@@ -732,6 +732,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı; belge
 | 388 | Open WebUI (karar: /health status true, http yeterli mi) | - | yok (openwebui 0) | P1 |
 | 389 | LocalAI (karar: /readyz, http yeterli mi) | - | yok (localai 0) | P1 |
 
+## 39. tur (2026-12-20, ÜRÜN-1)
+38. turun yapılabilir maddeleri bitti (380-383); 384-389 P1 (karar). Envanter yeniden tarandı (gelistirme b1b099b). Bu belgede de geçmeyen adaylar seçildi.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı; belgede grep -ic): paperless 0/0, "ory.kratos" 0/0, supabase 0/0, listmonk 0/0, strapi 0/0, outline 0/0, nocodb 0/0, logto 0/0, casdoor 0/0, "label.studio" 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 390 | Paperless-ngx izleyici türü (/api/status/ yönetici belirteci: veritabanı, uygulanmamış migration, Redis, Celery, arama dizini, sınıflandırıcı durumları) | - | yok (paperless 0) | P0 |
+| 391 | Ory Kratos izleyici türü (/health/ready veritabanı dahil hazır; /health/alive ayrımı, isteğe bağlı /version) | - | yok (kratos 0) | P0 |
+| 392 | Supabase (kendi barındırılan) izleyici türü (anon anahtarla /auth/v1/health, /rest/v1/, /storage/v1/status; hangi bileşenin düştüğü iletide) | - | yok (supabase 0) | P0 |
+| 393 | Listmonk izleyici türü (/api/health data true; isteğe bağlı API kimliğiyle sürüm) | - | yok (listmonk 0) | P0 |
+| 394 | Strapi (karar: /_health 204, http yeterli mi) | - | yok (strapi 0) | P1 |
+| 395 | Outline (karar: /_health OK, http yeterli mi) | - | yok (outline 0) | P1 |
+| 396 | NocoDB (karar: /api/v1/health, http yeterli mi) | - | yok (nocodb 0) | P1 |
+| 397 | Logto (karar: /api/status 204, http yeterli mi) | - | yok (logto 0) | P1 |
+| 398 | Casdoor (karar: /api/health, http yeterli mi) | - | yok (casdoor 0) | P1 |
+| 399 | Label Studio (karar: /health UP, http yeterli mi) | - | yok (label studio 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
