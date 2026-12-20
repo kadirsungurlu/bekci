@@ -220,6 +220,10 @@ export default {
       desc: 'Checks self-hosted Supabase components: Auth, REST (PostgREST), Storage',
       about: 'Reads /auth/v1/health, /rest/v1/ and /storage/v1/status through the Kong gateway with the anon key. Counts as down when any component does not return 200, and the failing component is named in the message; REST 503 usually means the database is unreachable. The Auth version is added to the message.',
     },
+    plausible: {
+      desc: 'Checks the Plausible CE health endpoint: PostgreSQL, ClickHouse, sites cache',
+      about: 'Reads the unauthenticated /api/health. Counts as down when postgres, clickhouse or sites_cache is not ok or the response is not 200; failing components are noted in the message.',
+    },
     bookstack: {
       desc: 'Checks the BookStack status endpoint: database, cache, session',
       about: 'Reads the unauthenticated /status. Counts as down when database, cache or session is false or the response is not 200; failing components are noted in the message.',
@@ -1140,6 +1144,11 @@ export default {
       anonKeyHelp: 'ANON_KEY from the .env file. Sent with every request in the apikey and Authorization headers.',
       components: 'Components',
       componentsHelp: 'Optional, comma separated: auth, rest, storage. When empty all three are checked.',
+    },
+    plausible: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Plausible address; include the sub-path if any, e.g. https://plausible.example.com.',
     },
     bookstack: {
       url: 'Address',

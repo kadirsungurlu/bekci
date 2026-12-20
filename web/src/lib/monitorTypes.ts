@@ -9600,6 +9600,41 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
+  },  {
+    key: "plausible",
+    label: "Plausible CE",
+    badge: "PL",
+    get desc() {
+      return t("monitorTypes.types.plausible.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.plausible.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "plausible analitik analytics ziyaretci clickhouse",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.plausible.url");
+        },
+        kind: "text",
+        placeholder: "https://plausible.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.plausible.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.plausible.urlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
   },
   {
     key: "chatwoot",

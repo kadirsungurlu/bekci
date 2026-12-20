@@ -1555,6 +1555,15 @@ var checkEN = map[string]string{
 	"Chatwoot sağlıksız (HTTP %d): %s":                                                    "Chatwoot is unhealthy (HTTP %d): %s",
 	"Chatwoot %s sağlıklı (kuyruk, veri)":                                                 "Chatwoot %s is healthy (queue, data)",
 	"Chatwoot sağlıklı (kuyruk, veri)":                                                    "Chatwoot is healthy (queue, data)",
+	// plausible
+	"Plausible adresi gerekli": "Plausible address is required",
+	"Plausible adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Plausible address must start with http:// or https:// and contain no query or credentials",
+	"Plausible sağlık ucu bulunamadı (HTTP 404): adresi denetleyin": "Plausible health endpoint not found (HTTP 404): check the address",
+	"Plausible yönlendirdi (HTTP %d): adresi denetleyin": "Plausible redirected (HTTP %d): check the address",
+	"Plausible yanıtı HTTP %d": "Plausible responded with HTTP %d",
+	"Plausible sağlık yanıtı okunamadı: adres Plausible değil olabilir": "Could not read the Plausible health response: the address may not be Plausible",
+	"Plausible sağlıksız (HTTP %d): %s": "Plausible is unhealthy (HTTP %d): %s",
+	"Plausible sağlıklı (PostgreSQL, ClickHouse, site önbelleği)": "Plausible is healthy (PostgreSQL, ClickHouse, sites cache)",
 	// bookstack
 	"BookStack adresi gerekli": "BookStack address is required",
 	"BookStack adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "BookStack address must start with http:// or https:// and contain no query or credentials",

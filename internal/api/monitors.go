@@ -241,6 +241,7 @@ var monitorSecretBound = map[string][]string{
 	"paperless":     {"ignore_tls"},
 	"kratos":        {"ignore_tls"},
 	"bookstack":     {"ignore_tls"},
+	"plausible":     {"ignore_tls"},
 	"chatwoot":      {"ignore_tls"},
 	"frigate":       {"ignore_tls"},
 	"supabase":      {"ignore_tls"},
