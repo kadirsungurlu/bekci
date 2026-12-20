@@ -613,6 +613,23 @@ Kanıt (internal/check altında grep -rli -w, .go, test hariç dosya sayısı): 
 | 317 | Apache Guacamole oturum/bağlantı durumu (karar: kimlik, kapsam) | - | yok (guacamole 0) | P1 |
 | 318 | Apache Kudu master/tablet sunucusu sağlığı (karar: kapsam) | Datadog Kudu | yok (kudu 0) | P1 |
 
+## 32. tur (2026-12-20, ÜRÜN-1)
+31. turun yapılabilir maddeleri bitti (310, 311, 313, 319); 312, 314-318 P1 (karar). Envanter yeniden tarandı (gelistirme d9e1a1c): izleyici dosyaları internal/check altında 134 (test hariç).
+Kanıt (internal/check altında grep -rli -w, test hariç dosya sayısı): storm 0, dgraph 0, centrifugo 0, tempo 0 (yalnız "Temporal" 217 P1), schema_registry 0, ravendb 0, bookkeeper 0, tarantool 0, livekit 0, zabbix 0 (docs'ta yalnız "Kimde var" sütununda).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 320 | Apache Storm izleyici türü (UI REST /api/v1/cluster/summary: supervisor en az sınırı, boş yuva; /api/v1/topology/summary ACTIVE olmayan topoloji, topoloji süzgeci) | Datadog Storm | yok (storm 0) | P0 |
+| 321 | Dgraph izleyici türü (alpha /health?all instance başına status healthy dışı; zero /state grup üyeleri) | Datadog Dgraph | yok (dgraph 0) | P0 |
+| 322 | Centrifugo izleyici türü (/health; API anahtarıyla /api/info düğüm sayısı en az sınırı, istemci sayısı) | - | yok (centrifugo 0) | P0 |
+| 323 | Grafana Tempo izleyici türü (/ready; /status/services Running olmayan servis listesi) | Datadog Tempo | yok (tempo 0) | P0 |
+| 324 | Confluent Schema Registry (/subjects erişimi, /mode READONLY) (karar: http + içerik yeterli mi) | Datadog Confluent | yok (schema_registry 0) | P1 |
+| 325 | RavenDB küme topolojisi (/cluster/topology düğüm durumu) (karar: istemci sertifikası kimliği) | Datadog RavenDB | yok (ravendb 0) | P1 |
+| 326 | Apache BookKeeper bookie durumu (/api/v1/bookie/state salt okunur) (karar: Pulsar 206 ile birlikte) | - | yok (bookkeeper 0) | P1 |
+| 327 | Tarantool (karar: iproto/msgpack protokolü, talep) | - | yok (tarantool 0) | P1 |
+| 328 | LiveKit sunucu durumu (karar: Twirp API + JWT imzası) | - | yok (livekit 0) | P1 |
+| 329 | Zabbix sunucu API (problem.get önem sınırı) (karar: başka izleme sisteminden okuma, 315 Icinga ile birlikte) | - | yok (zabbix 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
