@@ -783,6 +783,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı; belge
 | 418 | Seafile (karar: /api2/ping pong, http yeterli mi) | - | yok (seafile 0) | P1 |
 | 419 | Zigbee2MQTT (karar: MQTT bridge/state online, mqtt izleyicisi yeterli mi) | - | yok (zigbee2mqtt 0) | P1 |
 
+## 42. tur (2026-12-20, ÜRÜN-1)
+41. turun yapılabilir maddeleri bitti (410-413); 414-419 P1 (karar). Envanter yeniden tarandı (gelistirme 5972f85). Yapılandırılmış sağlık yanıtı veren, belgede geçmeyen adaylar seçildi; yalnız ping/OK dönenler P1.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı; belgede grep -ic): gotify 0/2 (yalnız bildirim kanalı), coder-session 0/0, healthchecks 0 (yalnız içe aktarma ve push karşılaştırması), redash 0/0, ntfy 0/1 (yalnız kanal), odoo 0/0, mealie 0/0, semaphore 0/0, nginx proxy 0/0; ghost yalnız http.go'da başka anlamda.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 420 | Gotify sunucu izleyici türü (kimliksiz /health: health + database green değilse down; /version sürüm) | - | yok (gotify yalnız kanal) | P0 |
+| 421 | Coder izleyici türü (/api/v2/debug/health, Coder-Session-Token: healthy false ya da severity error down, sorunlu bölümler iletide; warning iletide) | - | yok (coder 0) | P0 |
+| 422 | Healthchecks.io izleyici türü (API v3 /api/v3/checks/ X-Api-Key: status down sayısı > max_down down, ad/etiket süzgeci, adlar iletide; bulut ya da kendi barındırılan) | - | yok (yalnız içe aktarma) | P0 |
+| 423 | Redash izleyici türü (/status.json api_key: veritabanı/redis/çalışan durumu, kuyruk uzunluğu sınırı) | - | yok (redash 0) | P0 |
+| 424 | ntfy sunucu (karar: /v1/health healthy, http yeterli mi) | - | yok (ntfy yalnız kanal) | P1 |
+| 425 | Odoo (karar: /web/health status pass, http yeterli mi) | - | yok (odoo 0) | P1 |
+| 426 | Mealie (karar: /api/app/about sürüm, http yeterli mi) | - | yok (mealie 0) | P1 |
+| 427 | Semaphore UI (karar: /api/ping pong, http yeterli mi) | - | yok (semaphore 0) | P1 |
+| 428 | Nginx Proxy Manager (karar: /api/ status OK, http yeterli mi) | - | yok (0) | P1 |
+| 429 | Ghost (karar: yönetici API site bilgisi, http yeterli mi) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
