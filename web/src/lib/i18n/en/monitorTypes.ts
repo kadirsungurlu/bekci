@@ -200,6 +200,10 @@ export default {
       desc: 'Checks that an Ollama local LLM server is running and that models are pulled and loaded in memory',
       about: 'Reads /api/version; no answer counts as down. If models are entered, /api/tags checks they are pulled; with Loaded in memory, /api/ps checks they are loaded.',
     },
+    quickwit: {
+      desc: 'Checks that a Quickwit search engine is ready and optionally its cluster nodes',
+      about: 'Reads /health/readyz; anything other than 200 counts as down. With Check cluster, /api/v1/cluster compares ready and dead node counts against the limits.',
+    },
     ksqldb: {
       desc: 'Checks the health of a ksqlDB stream processing server and optionally its persistent queries',
       about: 'Reads /healthcheck; down when isHealthy is false or a component (metastore, kafka, commandRunner) is unhealthy. With Check queries, SHOW QUERIES counts queries in ERROR/UNRESPONSIVE state against the limit.',
@@ -996,6 +1000,19 @@ export default {
       requireLoadedHelp: 'Down when the models are not loaded in memory; without models at least one model must be loaded.',
       token: 'Access token',
       tokenHelp: 'Optional Bearer token, if Ollama is behind a reverse proxy that requires authentication.',
+    },
+    quickwit: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Quickwit REST address (default 7280), e.g. http://10.0.0.5:7280.',
+      checkCluster: 'Check cluster',
+      checkClusterHelp: 'Reads ready and dead nodes from /api/v1/cluster.',
+      minReady: 'Min ready nodes',
+      minReadyHelp: 'Down when ready nodes fall below this (0 = off).',
+      maxDead: 'Max dead nodes',
+      maxDeadHelp: 'Down when dead nodes exceed this.',
+      token: 'Access token',
+      tokenHelp: 'Optional Bearer token, if Quickwit is behind a reverse proxy that requires authentication.',
     },
     ksqldb: {
       url: 'Address',

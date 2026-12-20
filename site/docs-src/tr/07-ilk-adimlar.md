@@ -65,7 +65,7 @@ Paneli ilk açtığınızda **Hoş geldiniz** ekranı yönetici hesabını oluş
 |---|---|---|
 | Web | HTTP(S), HTTP (çok adımlı), Sertifika şeffaflığı, Dış durum sayfası | Web siteleri ve API'ler, bağlı olunan hizmetlerin durum sayfaları; başlık, gövde, kimlik doğrulama, kelime ve JSON sorgusu kontrolü, SSL ve alan adı bitiş uyarısı |
 | Ağ ve protokoller | TCP Port, UDP Port, Ping, DNS, TLS sertifikası, SMTP, IMAP, POP3, E-posta gidiş-dönüş, RBL kara liste, E-posta alan adı (SPF/DMARC/DKIM), Microsoft SNDS, NTP saat sunucusu, SFTP, SSH sunucu anahtarı, FTP / FTPS, WebSocket, gRPC, MQTT, RabbitMQ, Beanstalkd, Gearman, ClamAV, Rspamd, OpenVPN, Kafka, Kafka Connect, Redpanda, Centrifugo, SIP (OPTIONS), RADIUS, Oyun sunucusu, SNMP | Sunucular, portlar, alan adları, posta sunucuları, saat sunucuları, santraller, dosya aktarımı, mesaj kuyrukları, olay akışları ve ağ cihazları |
-| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, MariaDB MaxScale, ArangoDB, YugabyteDB, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB, Dgraph, Qdrant, Weaviate, Milvus, Apache Doris, Apache Pinot, ksqlDB, Manticore Search | Veritabanına bağlanıp basit bir sorgu çalıştırır |
+| Veritabanı | MySQL / MariaDB, PostgreSQL, Microsoft SQL Server, Redis, Memcached, MongoDB, Elasticsearch / OpenSearch, ZooKeeper, HashiCorp Vault / OpenBao, Consul, Nomad, CouchDB, Couchbase, PgBouncer, Pgpool-II, ProxySQL, MariaDB MaxScale, ArangoDB, YugabyteDB, etcd, NATS, ClickHouse, Patroni, CockroachDB, Apache Solr, Trino / Presto, ScyllaDB, Dgraph, Qdrant, Weaviate, Milvus, Apache Doris, Apache Pinot, ksqlDB, Quickwit, Manticore Search | Veritabanına bağlanıp basit bir sorgu çalıştırır |
 | Sistem ve sinyaller | Docker konteyner, Prometheus hedefleri, Prometheus Pushgateway, Alertmanager, Traefik, Caddy, Envoy, Kong Gateway, Apache APISIX, Woodpecker CI, TeamCity, Portainer, Rundeck, Camunda 8 / Zeebe, Mattermost, Zammad, Ollama, SonarQube, Prefect, n8n, Syncthing, AdGuard Home / Pi-hole, Nextcloud, Jenkins, Apache Airflow, Harbor, MinIO, SeaweedFS, Garage, Jitsi Videobridge, Keycloak, GitLab, Apache Tomcat, Sonatype Nexus, Logstash, Apache Flink, Apache Spark, Hadoop HDFS, Hadoop YARN, Apache NiFi, Fluentd, Apache Storm, Grafana Tempo, VictoriaMetrics vmalert, Celery, PowerDNS, BIND, Unbound, Push, Gelen uyarı, Elle, Grup | Konteyner sağlığı; cron işlerinin düzenli sinyal göndermesi; Alertmanager/Grafana uyarılarının olaya dönüşmesi; birden çok monitörün tek durumda toplanması (grup "biri bile", "hepsi" ya da "%N'den fazlası çalışmıyorsa" kurallarıyla) |
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
@@ -684,6 +684,13 @@ Her denetimde ksqlDB sunucusunda (varsayılan 8088) `GET /healthcheck` okunur. `
 
 - **Sorguları denetle**: `POST /ksql` ile `SHOW QUERIES;` çalıştırılır; `ERROR` ya da `UNRESPONSIVE` durumdaki kalıcı sorgu sayısı **En çok hatalı sorgu** (varsayılan 0) sınırını aşarsa çalışmıyor sayılır, ileti ilk sorguların kimliğini içerir.
 - **Kullanıcı adı / Parola**: ksqlDB'de Basic kimlik açıksa. Kullanıcının sorgu listeleme yetkisi yoksa ileti bunu söyler.
+
+#### Quickwit {#quickwit}
+
+Her denetimde REST adresinde (varsayılan 7280) `GET /health/readyz` okunur; 200 değilse (hazır değilken 503) çalışmıyor sayılır.
+
+- **Kümeyi denetle**: `GET /api/v1/cluster` okunur. Hazır düğüm sayısı **En az hazır düğüm** değerinin (0 = kapalı) altındaysa ya da ölü düğüm sayısı **En çok ölü düğüm** (varsayılan 0) sınırını aşarsa çalışmıyor sayılır; ölü düğümlerin kimliği iletide görünür.
+- **Erişim belirteci**: Quickwit'in kendi kimlik doğrulaması yoktur; adres kimlik isteyen bir ters vekil arkasındaysa Bearer belirteci gönderilir. Yönlendirmeler izlenmez.
 
 #### Apache Pinot {#pinot}
 

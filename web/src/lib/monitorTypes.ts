@@ -4319,6 +4319,91 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "quickwit",
+    label: "Quickwit",
+    badge: "QW",
+    get desc() {
+      return t("monitorTypes.types.quickwit.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.quickwit.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "quickwit search arama log tantivy readyz cluster küme 7280",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.quickwit.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:7280",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.quickwit.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.quickwit.urlHelp");
+        },
+      },
+      {
+        key: "check_cluster",
+        get label() {
+          return t("monitorTypes.f.quickwit.checkCluster");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.quickwit.checkClusterHelp");
+        },
+      },
+      {
+        key: "min_ready_nodes",
+        get label() {
+          return t("monitorTypes.f.quickwit.minReady");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => !!v.check_cluster,
+        get help() {
+          return t("monitorTypes.f.quickwit.minReadyHelp");
+        },
+      },
+      {
+        key: "max_dead_nodes",
+        get label() {
+          return t("monitorTypes.f.quickwit.maxDead");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        showIf: (v) => !!v.check_cluster,
+        get help() {
+          return t("monitorTypes.f.quickwit.maxDeadHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.quickwit.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.quickwit.tokenHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "ksqldb",
     label: "ksqlDB",
     badge: "KSQ",

@@ -199,6 +199,10 @@ export default {
       desc: 'Ollama yerel dil modeli sunucusunun çalıştığına, modellerin indirilmiş ve bellekte olduğuna bakar',
       about: '/api/version okunur; yanıt yoksa çalışmıyor sayılır. Modeller girilirse /api/tags ile indirilmiş olmaları, Bellekte olsun açıksa /api/ps ile bellekte olmaları denetlenir.',
     },
+    quickwit: {
+      desc: 'Quickwit arama motorunun hazır olduğuna ve isteğe bağlı küme düğümlerine bakar',
+      about: '/health/readyz okunur; 200 değilse çalışmıyor sayılır. Kümeyi denetle açıksa /api/v1/cluster ile hazır ve ölü düğüm sayısı sınırlarla karşılaştırılır.',
+    },
     ksqldb: {
       desc: 'ksqlDB akış işleme sunucusunun sağlığına ve isteğe bağlı kalıcı sorgularına bakar',
       about: '/healthcheck okunur; isHealthy false ya da bir bileşen (metastore, kafka, commandRunner) sağlıksızsa çalışmıyor sayılır. Sorguları denetle açıksa SHOW QUERIES ile ERROR/UNRESPONSIVE sorgu sayısı sınırla karşılaştırılır.',
@@ -999,6 +1003,19 @@ export default {
       requireLoadedHelp: 'Modeller bellekte (yüklü) değilse çalışmıyor sayılır; model girilmemişse en az bir model bellekte olmalı.',
       token: 'Erişim belirteci',
       tokenHelp: 'İsteğe bağlı Bearer belirteci; Ollama kimlik isteyen bir ters vekil arkasındaysa.',
+    },
+    quickwit: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Quickwit REST adresi (varsayılan 7280), ör. http://10.0.0.5:7280.',
+      checkCluster: 'Kümeyi denetle',
+      checkClusterHelp: '/api/v1/cluster ile hazır ve ölü düğümler okunur.',
+      minReady: 'En az hazır düğüm',
+      minReadyHelp: 'Hazır düğüm sayısı bunun altındaysa çalışmıyor sayılır (0 = kapalı).',
+      maxDead: 'En çok ölü düğüm',
+      maxDeadHelp: 'Ölü düğüm sayısı bunu aşarsa çalışmıyor sayılır.',
+      token: 'Erişim belirteci',
+      tokenHelp: 'İsteğe bağlı Bearer belirteci; Quickwit kimlik isteyen bir ters vekil arkasındaysa.',
     },
     ksqldb: {
       url: 'Adres',
