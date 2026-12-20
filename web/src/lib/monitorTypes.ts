@@ -9638,6 +9638,91 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "arr",
+    label: "Sonarr / Radarr (*arr)",
+    badge: "ARR",
+    get desc() {
+      return t("monitorTypes.types.arr.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.arr.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "arr sonarr radarr lidarr readarr prowlarr servarr health sağlık medya 8989 7878 9696",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.arr.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8989",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.arr.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.arr.urlHelp");
+        },
+      },
+      {
+        key: "app",
+        get label() {
+          return t("monitorTypes.f.arr.app");
+        },
+        kind: "select",
+        def: "sonarr",
+        options: [
+          { v: "sonarr", l: "Sonarr" },
+          { v: "radarr", l: "Radarr" },
+          { v: "lidarr", l: "Lidarr" },
+          { v: "readarr", l: "Readarr" },
+          { v: "prowlarr", l: "Prowlarr" },
+        ],
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.arr.apiKey");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.arr.apiKeyHelp");
+        },
+      },
+      {
+        key: "ignore_sources",
+        get label() {
+          return t("monitorTypes.f.arr.ignoreSources");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "UpdateCheck",
+        get help() {
+          return t("monitorTypes.f.arr.ignoreSourcesHelp");
+        },
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.arr.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.arr.warnDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "gatus",
     label: "Gatus",
     badge: "GTS",

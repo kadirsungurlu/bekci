@@ -128,6 +128,7 @@ export type MonitorType =
   | "chatwoot"
   | "frigate"
   | "gatus"
+  | "arr"
   | "supabase"
   | "listmonk"
   | "yugabyte"

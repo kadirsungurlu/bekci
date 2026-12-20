@@ -227,6 +227,10 @@ export default {
       desc: 'Chatwoot durum ucuna bakar: kuyruk (Redis) ve veri (PostgreSQL) servisleri',
       about: 'Kimliksiz /api okunur. queue_services ya da data_services ok değilse veya yanıt 200 değilse çalışmıyor sayılır; sürüm iletiye yazılır.',
     },
+    arr: {
+      desc: 'Sonarr, Radarr, Lidarr, Readarr ya da Prowlarr sağlık denetimine bakar',
+      about: 'API anahtarıyla /health okunur. Hata türündeki sorun çalışmıyor sayılır, uyarılar iletiye yazılır; sürüm /system/status ucundan.',
+    },
     gatus: {
       desc: 'Gatus durum sayfasındaki uçların son sonucuna bakar',
       about: '/api/v1/endpoints/statuses okunur. Son sonucu başarısız uç sayısı sınırı aşarsa çalışmıyor sayılır; başarısız uçlar iletiye yazılır.',
@@ -1149,6 +1153,18 @@ export default {
       url: 'Adres',
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
       urlHelp: 'Chatwoot adresi; alt yol varsa onu da yazın, ör. https://destek.ornek.com.',
+    },
+    arr: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Uygulama adresi (URL Base dahil), ör. http://10.0.0.5:8989 (Sonarr), 7878 (Radarr), 9696 (Prowlarr).',
+      app: 'Uygulama',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'Uygulamada Ayarlar > Genel > Güvenlik altındaki API anahtarı.',
+      ignoreSources: 'Yok sayılan kaynaklar',
+      ignoreSourcesHelp: 'İsteğe bağlı, virgülle ayrılmış denetim adları (ör. UpdateCheck); bunlardan gelen sorunlar sayılmaz.',
+      warnDown: 'Uyarıda çalışmıyor say',
+      warnDownHelp: 'Açıksa uyarı türündeki sorunlar da (ör. dizinleyici erişilemiyor) çalışmıyor sayılır.',
     },
     gatus: {
       url: 'Adres',

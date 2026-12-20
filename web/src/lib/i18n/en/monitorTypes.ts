@@ -228,6 +228,10 @@ export default {
       desc: 'Checks the Chatwoot status endpoint: queue (Redis) and data (PostgreSQL) services',
       about: 'Reads the unauthenticated /api. Counts as down when queue_services or data_services is not ok or the response is not 200; the version is noted in the message.',
     },
+    arr: {
+      desc: 'Checks the health of Sonarr, Radarr, Lidarr, Readarr or Prowlarr',
+      about: 'Reads /health with the API key. An error-level issue counts as down, warnings go into the message; the version comes from /system/status.',
+    },
     gatus: {
       desc: 'Checks the latest result of the endpoints on a Gatus status page',
       about: 'Reads /api/v1/endpoints/statuses. When more endpoints than the limit have a failing latest result it counts as down; failing endpoints are named in the message.',
@@ -1146,6 +1150,18 @@ export default {
       url: 'Address',
       urlMsg: 'The address must start with http:// or https:// and contain no query.',
       urlHelp: 'Chatwoot address; include the sub-path if any, e.g. https://support.example.com.',
+    },
+    arr: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Application address (including URL Base), e.g. http://10.0.0.5:8989 (Sonarr), 7878 (Radarr), 9696 (Prowlarr).',
+      app: 'Application',
+      apiKey: 'API key',
+      apiKeyHelp: 'The API key under Settings > General > Security in the application.',
+      ignoreSources: 'Ignored sources',
+      ignoreSourcesHelp: 'Optional comma-separated check names (e.g. UpdateCheck); issues from these are not counted.',
+      warnDown: 'Count warnings as down',
+      warnDownHelp: 'When on, warning-level issues (e.g. indexer unavailable) also count as down.',
     },
     gatus: {
       url: 'Address',
