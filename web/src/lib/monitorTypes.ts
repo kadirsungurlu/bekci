@@ -3738,6 +3738,101 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "storm",
+    label: "Apache Storm",
+    badge: "STM",
+    get desc() {
+      return t("monitorTypes.types.storm.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.storm.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "storm apache nimbus supervisor topology topoloji slot yuva stream akış 8080",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.storm.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.storm.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.storm.urlHelp");
+        },
+      },
+      {
+        key: "min_supervisors",
+        get label() {
+          return t("monitorTypes.f.storm.minSupervisors");
+        },
+        kind: "number",
+        def: 1,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.storm.minSupervisorsHelp");
+        },
+      },
+      {
+        key: "min_free_slots",
+        get label() {
+          return t("monitorTypes.f.storm.minFreeSlots");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.storm.minFreeSlotsHelp");
+        },
+      },
+      {
+        key: "topologies",
+        get label() {
+          return t("monitorTypes.f.storm.topologies");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        placeholder: "wordcount, etl",
+        get help() {
+          return t("monitorTypes.f.storm.topologiesHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.storm.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.storm.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.storm.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "yarn",
     label: "Hadoop YARN",
     badge: "YRN",

@@ -107,6 +107,7 @@ export type MonitorType =
   | "ollama"
   | "yugabyte"
   | "yarn"
+  | "storm"
   | "nifi"
   | "fluentd"
   | "pgpool"

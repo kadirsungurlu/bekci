@@ -143,6 +143,10 @@ export default {
       desc: 'Apache NiFi kümesinin düğüm bağlantısına ve akış bileşenlerinin durumuna bakar',
       about: 'NiFi REST API\'de /nifi-api/flow/cluster/summary ve /nifi-api/flow/status okunur; kümeye bağlı olmayan düğüm ya da geçersiz bileşen sınırı aşılırsa, isteğe bağlı durmuş bileşen ya da kuyruktaki FlowFile sınırı aşılırsa çalışmıyor sayılır.',
     },
+    storm: {
+      desc: 'Apache Storm kümesinin Nimbus liderine, supervisor sayısına ve topolojilerin durumuna bakar',
+      about: 'Storm UI adresinde /api/v1/cluster/summary ve /api/v1/nimbus/summary okunur; lider Nimbus yoksa, supervisor ya da boş yuva sayısı alt sınırın altına düşerse, adı verilen topoloji yoksa ya da etkin değilse çalışmıyor sayılır.',
+    },
     yarn: {
       desc: 'Hadoop YARN ResourceManager durumuna ve NodeManager düğümlerinin sağlığına bakar',
       about: 'ResourceManager web adresinde /ws/v1/cluster/info ve /ws/v1/cluster/metrics okunur; RM başlamamışsa ya da yedek (STANDBY) durumdaysa, sağlıksız ya da kayıp düğüm sınırı aşılırsa, etkin düğüm alt sınırın altına düşerse çalışmıyor sayılır.',
@@ -781,6 +785,20 @@ export default {
       maxStoppedHelp: 'Durmuş bileşen sayısı bunu aşarsa çalışmıyor sayılır (0 = denetleme).',
       maxQueued: 'En çok kuyruktaki FlowFile',
       maxQueuedHelp: 'Tüm akıştaki kuyrukta bekleyen FlowFile sayısı bunu aşarsa çalışmıyor sayılır (0 = denetleme).',
+    },
+    storm: {
+      url: 'Storm UI adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Storm UI adresi (ui.port, varsayılan 8080), ör. http://10.0.0.5:8080.',
+      minSupervisors: 'En az supervisor',
+      minSupervisorsHelp: 'Bağlı supervisor sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetleme).',
+      minFreeSlots: 'En az boş yuva',
+      minFreeSlotsHelp: 'Boş işçi yuvası (slot) sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetleme).',
+      topologies: 'Topolojiler',
+      topologiesHelp: 'Virgülle ayrılmış topoloji adı ya da kimliği; biri yoksa ya da durumu ACTIVE (ya da REBALANCING) değilse çalışmıyor sayılır. Boşsa topolojilere bakılmaz.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'UI ya da ters vekil Basic kimlik istiyorsa; Kerberos desteklenmez.',
+      password: 'Parola',
     },
     yarn: {
       url: 'ResourceManager adresi',

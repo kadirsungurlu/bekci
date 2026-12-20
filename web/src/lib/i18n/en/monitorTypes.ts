@@ -144,6 +144,10 @@ export default {
       desc: 'Checks Apache NiFi cluster node connectivity and the state of flow components',
       about: 'Reads /nifi-api/flow/cluster/summary and /nifi-api/flow/status from the NiFi REST API; counts as down if disconnected nodes or invalid components exceed the limit, or optionally if stopped components or queued FlowFiles exceed the limit.',
     },
+    storm: {
+      desc: 'Checks the Apache Storm Nimbus leader, supervisor count and topology status',
+      about: 'Reads /api/v1/cluster/summary and /api/v1/nimbus/summary from the Storm UI address; counts as down if there is no leader Nimbus, if supervisors or free slots fall below the minimum, or if a named topology is missing or not active.',
+    },
     yarn: {
       desc: 'Checks the Hadoop YARN ResourceManager state and NodeManager health',
       about: 'Reads /ws/v1/cluster/info and /ws/v1/cluster/metrics from the ResourceManager web address; counts as down if the RM is not started or is in standby, if unhealthy or lost nodes exceed the limit, or if active nodes fall below the minimum.',
@@ -778,6 +782,20 @@ export default {
       maxStoppedHelp: 'Counts as down if more components than this are stopped (0 = do not check).',
       maxQueued: 'Max queued FlowFiles',
       maxQueuedHelp: 'Counts as down if FlowFiles queued across the whole flow exceed this (0 = do not check).',
+    },
+    storm: {
+      url: 'Storm UI address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Storm UI address (ui.port, default 8080), e.g. http://10.0.0.5:8080.',
+      minSupervisors: 'Min supervisors',
+      minSupervisorsHelp: 'Counts as down if connected supervisors fall below this (0 = do not check).',
+      minFreeSlots: 'Min free slots',
+      minFreeSlotsHelp: 'Counts as down if free worker slots fall below this (0 = do not check).',
+      topologies: 'Topologies',
+      topologiesHelp: 'Comma-separated topology names or IDs; counts as down if one is missing or its status is not ACTIVE (or REBALANCING). Empty = topologies are not checked.',
+      username: 'Username',
+      usernameHelp: 'If the UI or a reverse proxy requires basic auth; Kerberos is not supported.',
+      password: 'Password',
     },
     yarn: {
       url: 'ResourceManager address',
