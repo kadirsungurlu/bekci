@@ -223,6 +223,10 @@ export default {
       desc: 'OpenProject sağlık denetimlerine bakar: veritabanı, iş kuyruğu, e-posta',
       about: '/health_checks/all.json okunur. success false olan denetim çalışmıyor sayılır, ad ve ileti iletiye yazılır; worker_backed_up (iş kuyruğu birikmesi) uyarıdır.',
     },
+    gotify: {
+      desc: 'Gotify sunucusunun sağlık ucuna bakar: uygulama ve veritabanı',
+      about: 'Kimliksiz /health okunur. health ya da database green değilse veya yanıt 200 değilse çalışmıyor sayılır; sağlıklıyken /version sürümü iletiye yazılır.',
+    },
     plausible: {
       desc: 'Plausible CE sağlık ucuna bakar: PostgreSQL, ClickHouse, site önbelleği',
       about: 'Kimliksiz /api/health okunur. postgres, clickhouse ya da sites_cache ok değilse veya yanıt 200 değilse çalışmıyor sayılır; düşen bileşenler iletiye yazılır.',
@@ -1166,6 +1170,11 @@ export default {
       password: 'Parola',
       warnDown: 'İş kuyruğu birikmesini kesinti say',
       warnDownHelp: 'Kapalıyken worker_backed_up uyarısı yalnız iletiye yazılır.',
+    },
+    gotify: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Gotify adresi; alt yol varsa onu da yazın, ör. https://gotify.ornek.com.',
     },
     plausible: {
       url: 'Adres',

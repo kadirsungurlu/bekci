@@ -1584,6 +1584,16 @@ var checkEN = map[string]string{
 	"OpenProject sağlıksız: %s": "OpenProject is unhealthy: %s",
 	"OpenProject çalışıyor, uyarı: %s": "OpenProject is running, warning: %s",
 	"OpenProject sağlıklı (%d denetim)": "OpenProject is healthy (%d checks)",
+	// gotify
+	"Gotify adresi gerekli": "Gotify address is required",
+	"Gotify adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Gotify address must start with http:// or https:// and contain no query or credentials",
+	"Gotify sağlık ucu bulunamadı (HTTP 404): adresi denetleyin": "Gotify health endpoint not found (HTTP 404): check the address",
+	"Gotify yönlendirdi (HTTP %d): adresi denetleyin": "Gotify redirected (HTTP %d): check the address",
+	"Gotify yanıtı HTTP %d": "Gotify responded with HTTP %d",
+	"Gotify sağlık yanıtı okunamadı: adres Gotify değil olabilir": "Could not read the Gotify health response: the address may not be Gotify",
+	"Gotify sağlıksız (HTTP %d): %s": "Gotify is unhealthy (HTTP %d): %s",
+	"Gotify %s sağlıklı (veritabanı)": "Gotify %s is healthy (database)",
+	"Gotify sağlıklı (veritabanı)": "Gotify is healthy (database)",
 	// plausible
 	"Plausible adresi gerekli": "Plausible address is required",
 	"Plausible adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Plausible address must start with http:// or https:// and contain no query or credentials",

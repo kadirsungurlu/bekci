@@ -9706,6 +9706,42 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },
+{
+    key: "gotify",
+    label: "Gotify",
+    badge: "GF",
+    get desc() {
+      return t("monitorTypes.types.gotify.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.gotify.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "gotify bildirim notification push mesaj",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.gotify.url");
+        },
+        kind: "text",
+        placeholder: "https://gotify.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.gotify.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gotify.urlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
   {
     key: "chatwoot",
     label: "Chatwoot",

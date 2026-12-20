@@ -224,6 +224,10 @@ export default {
       desc: 'Checks OpenProject health checks: database, job queue, mail',
       about: 'Reads /health_checks/all.json. A check with success false counts as down, its name and message are noted; worker_backed_up (job queue backlog) is a warning.',
     },
+    gotify: {
+      desc: 'Checks the Gotify server health endpoint: application and database',
+      about: 'Reads the unauthenticated /health. Counts as down when health or database is not green or the response is not 200; when healthy the /version version is noted.',
+    },
     plausible: {
       desc: 'Checks the Plausible CE health endpoint: PostgreSQL, ClickHouse, sites cache',
       about: 'Reads the unauthenticated /api/health. Counts as down when postgres, clickhouse or sites_cache is not ok or the response is not 200; failing components are noted in the message.',
@@ -1163,6 +1167,11 @@ export default {
       password: 'Password',
       warnDown: 'Count job queue backlog as an outage',
       warnDownHelp: 'When off, the worker_backed_up warning is only noted in the message.',
+    },
+    gotify: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Gotify address; include the sub-path if any, e.g. https://gotify.example.com.',
     },
     plausible: {
       url: 'Address',
