@@ -800,6 +800,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı; belge
 | 428 | Nginx Proxy Manager (karar: /api/ status OK, http yeterli mi) | - | yok (0) | P1 |
 | 429 | Ghost (karar: yönetici API site bilgisi, http yeterli mi) | - | yok (0) | P1 |
 
+## 43. tur (2026-12-20, ÜRÜN-1)
+42. turun yapılabilir maddeleri bitti (420-423); 424-429 P1 (karar). Envanter yeniden tarandı (gelistirme d4eb353). Yapılandırılmış sağlık/uyarı yanıtı veren, belgede geçmeyen adaylar seçildi; yalnız ping/OK dönenler P1.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belge 07 grep -ic): gitea 0/0, forgejo 0/0, argocd 0/0, graylog 0/0, netdata 0/0, zabbix 0/1, immich 0/0, authentik 0/0, jellyfin 0/0, vaultwarden 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 430 | Gitea/Forgejo izleyici türü (kimliksiz /api/healthz: status fail ya da checks içinde fail (database:ping, cache:ping) down, warn iletide; /api/v1/version sürüm) | - | yok (gitea/forgejo 0) | P0 |
+| 431 | Argo CD izleyici türü (/api/v1/applications Bearer: health Degraded/Missing uygulama sayısı > max_unhealthy down, OutOfSync iletide (sync_down), proje/ad süzgeci) | - | yok (argocd 0) | P0 |
+| 432 | Graylog izleyici türü (/api/system/indexer/cluster/health temel kimlik ya da belirteç: red down, yellow iletide (yellow_down); /api/system/lbstatus DEAD down) | - | yok (graylog 0) | P0 |
+| 433 | Netdata izleyici türü (kimliksiz ya da Bearer /api/v1/alarms: CRITICAL uyarı varsa down, WARNING iletide (warn_down), uyarı adı süzgeci, adlar iletide) | - | yok (netdata 0) | P0 |
+| 434 | Zabbix (karar: JSON-RPC problem.get önem eşiği; API sürümü 6/7 kimlik farkı, ayrı tasarım) | - | yok (zabbix check 0) | P1 |
+| 435 | Immich (karar: /api/server/ping pong, http yeterli mi) | - | yok (0) | P1 |
+| 436 | authentik (karar: /-/health/ready/ 204, http yeterli mi) | - | yok (0) | P1 |
+| 437 | Jellyfin (karar: /health Healthy metni, http anahtar sözcük yeterli mi) | - | yok (0) | P1 |
+| 438 | Vaultwarden (karar: /alive zaman damgası, http yeterli mi) | - | yok (0) | P1 |
+| 439 | Sentry kendi barındırılan (karar: /_health/?full ayrıntısı, kimlik gereksinimi) | - | yok (sentry check 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
