@@ -9340,6 +9340,52 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "hasura",
+    label: "Hasura",
+    badge: "HS",
+    get desc() {
+      return t("monitorTypes.types.hasura.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.hasura.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "hasura graphql engine metadata meta veri 8080",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.hasura.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.hasura.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.hasura.urlHelp");
+        },
+      },
+      {
+        key: "strict",
+        get label() {
+          return t("monitorTypes.f.hasura.strict");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.hasura.strictHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "mlflow",
     label: "MLflow",
     badge: "ML",

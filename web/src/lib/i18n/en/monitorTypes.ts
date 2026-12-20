@@ -208,6 +208,10 @@ export default {
       desc: 'Checks the OpenFGA authorization server health endpoint and optionally a store',
       about: 'Counts as down when /healthz is not 200 or the status is not SERVING. With a store ID, the store must be readable with the given key and not deleted.',
     },
+    hasura: {
+      desc: 'Checks the Hasura GraphQL Engine health endpoint and reports the version',
+      about: 'Counts as down when /healthz is not 200 or the response is not OK. Inconsistent metadata (WARN) counts as up and is noted in the message; with the strict check it counts as down.',
+    },
     mlflow: {
       desc: 'Checks the MLflow tracking server health endpoint and reports the version',
       about: 'Counts as down when /health is not 200 or the body is not OK. With a username, the version endpoint is read with Basic credentials; a rejection counts as down.',
@@ -1065,6 +1069,13 @@ export default {
       storeHelp: 'Optional. When set, GET /stores/{id} is read; counts as down when the store is missing or deleted.',
       token: 'Pre-shared key',
       tokenHelp: 'Optional. Sent as a Bearer key for the store check when OpenFGA authn method is preshared.',
+    },
+    hasura: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Hasura GraphQL Engine address (default 8080), e.g. http://10.0.0.5:8080.',
+      strict: 'Strict check',
+      strictHelp: 'When on, ?strict=true is sent; inconsistent metadata (missing table, broken remote schema) counts as down.',
     },
     mlflow: {
       url: 'Address',

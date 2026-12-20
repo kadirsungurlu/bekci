@@ -1424,6 +1424,18 @@ var checkEN = map[string]string{
 	"OpenFGA mağaza yanıtı okunamadı":                                             "Could not read the OpenFGA store response",
 	"OpenFGA mağazası silinmiş: %s":                                               "OpenFGA store has been deleted: %s",
 	"OpenFGA sağlıklı (mağaza %s)":                                                "OpenFGA is healthy (store %s)",
+	// hasura
+	"Hasura adresi gerekli": "Hasura address is required",
+	"Hasura adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Hasura address must start with http:// or https:// and contain no query or credentials",
+	"Hasura sağlık ucu bulunamadı (HTTP 404): adresi denetleyin":                        "Hasura health endpoint not found (HTTP 404): check the address",
+	"Hasura yönlendirdi (HTTP %d): adresi denetleyin":                                   "Hasura redirected (HTTP %d): check the address",
+	"Hasura meta verisi tutarsız":                                                       "Hasura metadata is inconsistent",
+	"Hasura sağlıksız (HTTP %d): %s":                                                    "Hasura is unhealthy (HTTP %d): %s",
+	"Hasura yanıtı HTTP %d":                                                             "Hasura responded with HTTP %d",
+	"Hasura sağlık yanıtı beklenmedik: %s":                                              "Unexpected Hasura health response: %s",
+	"Hasura çalışıyor, meta veri tutarsız (sürüm %s)":                                   "Hasura is running, metadata is inconsistent (version %s)",
+	"Hasura çalışıyor, meta veri tutarsız":                                              "Hasura is running, metadata is inconsistent",
+	"Hasura sağlıklı (sürüm %s)":                                                        "Hasura is healthy (version %s)",
 	// mlflow
 	"MLflow adresi gerekli": "MLflow address is required",
 	"MLflow adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "MLflow address must start with http:// or https:// and contain no query or credentials",
