@@ -240,6 +240,10 @@ export default {
       desc: 'Checks the ready connections of a Cloudflare Tunnel connector',
       about: 'Reads /ready on the metrics address. Counts as down when ready tunnel connections fall below the minimum; fewer than expected is noted in the message. When healthy the /metrics version is added.',
     },
+    beszel: {
+      desc: 'Checks the connection state of systems in a Beszel monitoring hub',
+      about: 'Logs in with a username and password and reads /api/collections/systems/records; counts as down when the number of down systems exceeds the limit, their names go into the message. Paused systems are not counted.',
+    },
     pbs: {
       desc: 'Checks Proxmox Backup Server datastore usage and failed backup tasks',
       about: 'Reads datastore-usage and the failed task list with an API token. Counts as down when usage exceeds the limit or a backup, verification or garbage collection task failed in the window; tasks with warnings are noted in the message.',
@@ -1269,6 +1273,18 @@ export default {
       haHelp: 'The cloudflared --ha-connections value (default 4); fewer is noted in the message.',
       partialDown: 'Count missing connections as down',
       partialDownHelp: 'When off, fewer connections than expected are only noted in the message.',
+    },
+    beszel: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Address of the Beszel hub, e.g. https://beszel.example.com or http://10.0.0.5:8090.',
+      username: 'Username (email)',
+      usernameHelp: 'A Beszel user; the read-only role is enough. Only systems this user can see are counted.',
+      password: 'Password',
+      names: 'Systems',
+      namesHelp: 'Optional, comma separated system names; a trailing * means prefix, e.g. web-*. Empty means all systems.',
+      maxDown: 'Maximum down systems',
+      maxDownHelp: 'Counts as down when more systems than this are down (0: a single system is enough).',
     },
     pbs: {
       url: 'Address',

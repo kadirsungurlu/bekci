@@ -139,6 +139,7 @@ export type MonitorType =
   | "changedetection"
   | "sabnzbd"
   | "pbs"
+  | "beszel"
   | "cloudflared"
   | "kuma_status"
   | "argocd"

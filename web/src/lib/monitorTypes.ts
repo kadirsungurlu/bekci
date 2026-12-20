@@ -10104,6 +10104,86 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
+  },
+  {
+    key: "beszel",
+    label: "Beszel",
+    badge: "BSZL",
+    get desc() {
+      return t("monitorTypes.types.beszel.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.beszel.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "beszel sunucu izleme hub agent sistem server monitoring pocketbase",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.beszel.url");
+        },
+        kind: "text",
+        placeholder: "https://beszel.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.beszel.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.beszel.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.beszel.username");
+        },
+        kind: "text",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.beszel.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.beszel.password");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "names",
+        get label() {
+          return t("monitorTypes.f.beszel.names");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.beszel.namesHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.beszel.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.beszel.maxDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
   },{
     key: "pbs",
     label: "Proxmox Backup Server",

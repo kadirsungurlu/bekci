@@ -239,6 +239,10 @@ export default {
       desc: 'Cloudflare Tunnel bağlayıcısının hazır bağlantılarına bakar',
       about: 'Metrik adresinde /ready okunur. Hazır tünel bağlantısı en az sayının altındaysa çalışmıyor sayılır; beklenenden azsa iletiye yazılır. Sağlıklıyken /metrics sürümü eklenir.',
     },
+    beszel: {
+      desc: 'Beszel sunucu izleme merkezindeki sistemlerin bağlantı durumuna bakar',
+      about: 'Kullanıcı adı ve parolayla giriş yapılır, /api/collections/systems/records okunur; çalışmayan (down) sistem sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Duraklatılmış sistemler sayılmaz.',
+    },
     pbs: {
       desc: 'Proxmox Backup Server datastore doluluğunu ve başarısız yedek görevlerini denetler',
       about: 'API belirteciyle datastore-usage ve hatalı görev listesi okunur. Doluluk sınırı aşılırsa ya da pencerede başarısız yedek, doğrulama veya çöp toplama görevi varsa çalışmıyor sayılır; uyarılı görevler iletiye yazılır.',
@@ -1272,6 +1276,18 @@ export default {
       haHelp: 'cloudflared --ha-connections değeri (varsayılan 4); daha azı iletiye yazılır.',
       partialDown: 'Eksik bağlantıyı çalışmıyor say',
       partialDownHelp: 'Kapalıyken beklenenden az bağlantı yalnız iletiye yazılır.',
+    },
+    beszel: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Beszel merkezinin adresi, ör. https://beszel.ornek.com ya da http://10.0.0.5:8090.',
+      username: 'Kullanıcı adı (e-posta)',
+      usernameHelp: 'Beszel kullanıcısı; salt okunur rolü yeter. Yalnız bu kullanıcının görebildiği sistemler sayılır.',
+      password: 'Parola',
+      names: 'Sistemler',
+      namesHelp: 'İsteğe bağlı, virgülle sistem adları; sonda * önek demektir, ör. web-*. Boşsa tüm sistemler.',
+      maxDown: 'En çok çalışmayan sistem',
+      maxDownHelp: 'Çalışmayan sistem sayısı bunu aşarsa çalışmıyor sayılır (0: tek sistem bile yeter).',
     },
     pbs: {
       url: 'Adres',
