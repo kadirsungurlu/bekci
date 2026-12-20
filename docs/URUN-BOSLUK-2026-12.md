@@ -749,6 +749,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı; belge
 | 398 | Casdoor (karar: /api/health, http yeterli mi) | - | yok (casdoor 0) | P1 |
 | 399 | Label Studio (karar: /health UP, http yeterli mi) | - | yok (label studio 0) | P1 |
 
+## 40. tur (2026-12-20, ÜRÜN-1)
+39. turun yapılabilir maddeleri bitti (390-393); 394-399 P1 (karar). Envanter yeniden tarandı (gelistirme 4546032). Bu belgede de geçmeyen adaylar seçildi (zammad 343'te yapıldığı için elendi).
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı; belgede grep -ic): bookstack 0/0, chatwoot 0/0, frigate 0/0, gatus 0/0, mastodon 0/0, discourse 0/0, photoprism 0/0, krakend 0/0, miniflux 0/0, rocketchat 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 400 | BookStack izleyici türü (kimliksiz /status JSON: database, cache, session true değilse down, düşen bileşen iletide) | - | yok (bookstack 0) | P0 |
+| 401 | Chatwoot izleyici türü (kimliksiz /api JSON: queue_services ve data_services ok değilse down; version iletiye) | - | yok (chatwoot 0) | P0 |
+| 402 | Frigate NVR izleyici türü (/api/stats: kamera camera_fps 0 = kamera düştü, dedektör inference_speed eşiği, isteğe bağlı kamera süzgeci; sürüm iletiye) | - | yok (frigate 0) | P0 |
+| 403 | Gatus izleyici türü (/api/v1/endpoints/statuses: son sonucu başarısız uç sayısı ve adları iletide, grup süzgeci; başka izleyiciyi tek izleyicide toplama) | - | yok (gatus 0) | P0 |
+| 404 | Mastodon (karar: /health OK + /api/v2/instance sürüm, http yeterli mi) | - | yok (mastodon 0) | P1 |
+| 405 | Discourse (karar: /srv/status ok, http yeterli mi) | - | yok (discourse 0) | P1 |
+| 406 | PhotoPrism (karar: /api/v1/status operational, http yeterli mi) | - | yok (photoprism 0) | P1 |
+| 407 | KrakenD (karar: /__health status ok, http yeterli mi) | - | yok (krakend 0) | P1 |
+| 408 | Miniflux (karar: /healthcheck OK, http yeterli mi) | - | yok (miniflux 0) | P1 |
+| 409 | Rocket.Chat (karar: /api/info success + sürüm, http yeterli mi) | - | yok (rocketchat 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
