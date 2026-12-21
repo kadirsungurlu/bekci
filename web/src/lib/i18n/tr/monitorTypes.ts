@@ -735,6 +735,10 @@ export default {
       desc: 'InfluxDB sunucusunun sağlığına ve isteğe bağlı görevlerin son çalışmasına bakar',
       about: "/health ucu (v1 için /ping) okunur; durum pass değilse çalışmıyor sayılır. Belirteç verilirse v2 görevleri okunur: son çalışması başarısız etkin görev sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Yalnız okuma yapılır.",
     },
+    kapacitor: {
+      desc: "Kapacitor sunucusunun yanıt verdiğine ve uyarı görevlerinin çalıştığına bakar",
+      about: "/kapacitor/v1/ping ucu okunur, sürüm başlıktan alınır. Ardından görevler okunur: etkin olup çalışmayan ya da hata veren görev sayısı sınırı aşarsa çalışmıyor sayılır, kimlikleri iletiye yazılır. Yalnız okuma yapılır.",
+    },
     clickhouse: {
       desc: 'ClickHouse sunucusunun yanıt verdiğine ve replikaların gecikmesine bakar',
       about: 'HTTP arayüzündeki (genelde 8123) /ping ucu Ok. dönmezse çalışmıyor sayılır. Replika denetimi açıksa system.replicas tablosu okunur: salt okunur ya da Keeper oturumu düşmüş replika varsa, gecikme sınırı girildiyse en geri tablonun gecikmesi bunu aşarsa çalışmıyor sayılır. Bu sorgu için kullanıcının system.replicas üzerinde SELECT izni olmalı.',
@@ -2952,6 +2956,18 @@ export default {
       tasksHelp: 'İsteğe bağlı, virgülle görev adları; sonda * önektir. Boşsa tüm etkin görevler.',
       maxFailed: 'En çok başarısız görev',
       maxFailedHelp: 'Son çalışması başarısız etkin görev sayısı bunu aşarsa çalışmıyor sayılır (0: tek biri yeter).',
+    },
+    kapacitor: {
+      url: "Adres",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Kapacitor HTTP adresi, ör. http://kapacitor.ornek.com:9092.",
+      username: "Kullanıcı adı",
+      usernameHelp: "İsteğe bağlı; [http] auth-enabled açıksa girin, Basic kimlik gönderilir.",
+      password: "Parola",
+      tasks: "Görevler",
+      tasksHelp: "İsteğe bağlı, virgülle görev kimlikleri; sonda * önektir. Boşsa tüm etkin görevler.",
+      maxFailed: "En çok çalışmayan görev",
+      maxFailedHelp: "Etkin olup çalışmayan ya da hata veren görev sayısı bunu aşarsa çalışmıyor sayılır (0: tek biri yeter).",
     },
     clickhouse: {
       url: 'HTTP adresi',

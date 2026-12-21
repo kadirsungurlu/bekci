@@ -2769,6 +2769,87 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "kapacitor",
+    label: "Kapacitor",
+    badge: "KAP",
+    get desc() {
+      return t("monitorTypes.types.kapacitor.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.kapacitor.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "kapacitor influxdata tick uyarı alert tickscript görev task akış stream",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.kapacitor.url");
+        },
+        kind: "text",
+        placeholder: "http://kapacitor.ornek.com:9092",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.kapacitor.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.kapacitor.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.kapacitor.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.kapacitor.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.kapacitor.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      {
+        key: "tasks",
+        get label() {
+          return t("monitorTypes.f.kapacitor.tasks");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.kapacitor.tasksHelp");
+        },
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.kapacitor.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.kapacitor.maxFailedHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "clickhouse",
     label: "ClickHouse",
     badge: "CH",

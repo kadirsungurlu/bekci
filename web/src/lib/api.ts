@@ -160,6 +160,7 @@ export type MonitorType =
   | "sentry"
   | "xenorchestra"
   | "influxdb"
+  | "kapacitor"
   | "omada"
   | "immich"
   | "jellyfin"

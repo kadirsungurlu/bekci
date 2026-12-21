@@ -736,6 +736,10 @@ export default {
       desc: 'Checks InfluxDB server health and optionally the last run of its tasks',
       about: 'The /health endpoint (/ping for v1) is read; counts as down when the status is not pass. With a token the v2 tasks are read: counts as down when more active tasks than the limit failed on their last run, their names are noted. Read only.',
     },
+    kapacitor: {
+      desc: "Checks that the Kapacitor server responds and its alert tasks are running",
+      about: "The /kapacitor/v1/ping endpoint is read and the version is taken from the header. Then the tasks are read: counts as down when more enabled tasks than the limit are not executing or report an error, their IDs are noted. Read only.",
+    },
     clickhouse: {
       desc: 'Checks that the ClickHouse server responds and how far replicas lag',
       about: 'The /ping endpoint on the HTTP interface (usually 8123) must return Ok. With the replica check on, system.replicas is read: a read-only replica or one whose Keeper session expired makes it down, and with a delay limit set the most lagging table must stay under it. The user needs SELECT on system.replicas for this query.',
@@ -2949,6 +2953,18 @@ export default {
       tasksHelp: 'Optional, comma separated task names; a trailing * is a prefix. All active tasks when empty.',
       maxFailed: 'Maximum failed tasks',
       maxFailedHelp: 'Counts as down when more active tasks than this failed on their last run (0: a single one is enough).',
+    },
+    kapacitor: {
+      url: "Address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Kapacitor HTTP address, e.g. http://kapacitor.example.com:9092.",
+      username: "Username",
+      usernameHelp: "Optional; enter when [http] auth-enabled is on, sent as basic auth.",
+      password: "Password",
+      tasks: "Tasks",
+      tasksHelp: "Optional, comma separated task IDs; a trailing * is a prefix. All enabled tasks when empty.",
+      maxFailed: "Maximum tasks not running",
+      maxFailedHelp: "Counts as down when more enabled tasks than this are not executing or report an error (0: a single one is enough).",
     },
     clickhouse: {
       url: 'HTTP address',
