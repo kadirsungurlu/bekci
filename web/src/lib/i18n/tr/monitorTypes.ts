@@ -223,6 +223,10 @@ export default {
       desc: 'OpenProject sağlık denetimlerine bakar: veritabanı, iş kuyruğu, e-posta',
       about: '/health_checks/all.json okunur. success false olan denetim çalışmıyor sayılır, ad ve ileti iletiye yazılır; worker_backed_up (iş kuyruğu birikmesi) uyarıdır.',
     },
+    octopus: {
+      desc: 'Octopus Deploy dağıtım hedeflerinin sağlık durumuna API ile bakar',
+      about: 'X-Octopus-ApiKey ile /api/{alan}/machines okunur. Unhealthy ya da Unavailable olan (devre dışı olmayan) hedef sayısı sınırı aşarsa çalışmıyor sayılır; HasWarnings yalnız iletiye yazılır. Sürüm iletiye eklenir.',
+    },
     librenms: {
       desc: 'LibreNMS ağ izleme sisteminde kapalı cihazlara bakar',
       about: 'API belirteciyle /api/v0/devices?type=down okunur; yoksayılan ve devre dışı cihazlar dışında kapalı cihaz sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Açık uyarı sayısı ve sürüm iletiye eklenir; istenirse açık uyarı varken de çalışmıyor sayılır.',
@@ -1250,6 +1254,22 @@ export default {
       password: 'Parola',
       warnDown: 'İş kuyruğu birikmesini kesinti say',
       warnDownHelp: 'Kapalıyken worker_backed_up uyarısı yalnız iletiye yazılır.',
+    },
+    octopus: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Octopus Server adresi, ör. https://octopus.ornek.com ya da https://ornek.octopus.app.',
+      token: 'API anahtarı',
+      tokenHelp: 'Profil > My API Keys bölümünde açılan API- ile başlayan anahtar; MachineView izni yeter (salt okunur bir hizmet hesabı önerilir). X-Octopus-ApiKey başlığıyla gönderilir.',
+      space: 'Alan (space)',
+      spaceMsg: 'Alan kimliği Spaces-<sayı> biçiminde olmalı.',
+      spaceHelp: 'İsteğe bağlı, ör. Spaces-2. Boşsa varsayılan alan okunur.',
+      names: 'Dağıtım hedefleri',
+      namesHelp: 'İsteğe bağlı, virgülle hedef adları; sonda * önek demektir, ör. web-*. Boşsa tüm hedefler; hiçbiri uymazsa çalışmıyor sayılır.',
+      maxUnhealthy: 'En çok sorunlu hedef',
+      maxUnhealthyHelp: 'Unhealthy ya da Unavailable hedef sayısı bunu aşarsa çalışmıyor sayılır (0: tek hedef bile yeter). Devre dışı hedefler sayılmaz.',
+      warnDown: 'Uyarılı hedefi sorunlu say',
+      warnDownHelp: 'Açıksa HasWarnings durumundaki hedefler de sorunlu sayılır; kapalıyken yalnız sayısı iletiye yazılır.',
     },
     librenms: {
       url: 'Adres',

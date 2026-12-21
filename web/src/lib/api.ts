@@ -145,6 +145,7 @@ export type MonitorType =
   | "beszel"
   | "coolify"
   | "librenms"
+  | "octopus"
   | "cloudflared"
   | "kuma_status"
   | "argocd"

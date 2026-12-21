@@ -224,6 +224,10 @@ export default {
       desc: 'Checks OpenProject health checks: database, job queue, mail',
       about: 'Reads /health_checks/all.json. A check with success false counts as down, its name and message are noted; worker_backed_up (job queue backlog) is a warning.',
     },
+    octopus: {
+      desc: 'Checks the health status of Octopus Deploy deployment targets over the API',
+      about: 'Reads /api/{space}/machines with X-Octopus-ApiKey. Counts as down when the number of Unhealthy or Unavailable (not disabled) targets exceeds the limit; HasWarnings is only noted in the message. The version is added to the message.',
+    },
     librenms: {
       desc: 'Checks for down devices in the LibreNMS network monitoring system',
       about: 'Reads /api/v0/devices?type=down with an API token; counts as down when more devices than the limit are down (ignored and disabled devices excluded), their names are noted. The open alert count and version are added to the message; optionally open alerts also count as down.',
@@ -1247,6 +1251,22 @@ export default {
       password: 'Password',
       warnDown: 'Count job queue backlog as an outage',
       warnDownHelp: 'When off, the worker_backed_up warning is only noted in the message.',
+    },
+    octopus: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Octopus Server address, e.g. https://octopus.example.com or https://example.octopus.app.',
+      token: 'API key',
+      tokenHelp: 'A key starting with API- created under Profile > My API Keys; the MachineView permission is enough (a read-only service account is recommended). Sent in the X-Octopus-ApiKey header.',
+      space: 'Space',
+      spaceMsg: 'The space ID must look like Spaces-<number>.',
+      spaceHelp: 'Optional, e.g. Spaces-2. Empty reads the default space.',
+      names: 'Deployment targets',
+      namesHelp: 'Optional, comma separated target names; a trailing * means prefix, e.g. web-*. Empty counts all targets; if none match, it counts as down.',
+      maxUnhealthy: 'Max unhealthy targets',
+      maxUnhealthyHelp: 'Counts as down when the number of Unhealthy or Unavailable targets exceeds this value (0: a single target is enough). Disabled targets are not counted.',
+      warnDown: 'Count targets with warnings as unhealthy',
+      warnDownHelp: 'When on, targets in the HasWarnings state also count as unhealthy; when off only their count is noted in the message.',
     },
     librenms: {
       url: 'Address',

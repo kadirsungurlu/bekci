@@ -10303,6 +10303,104 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "octopus",
+    label: "Octopus Deploy",
+    badge: "OCTO",
+    get desc() {
+      return t("monitorTypes.types.octopus.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.octopus.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "octopus deploy dağıtım deployment target hedef tentacle ci cd release sürüm",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.octopus.url");
+        },
+        kind: "text",
+        placeholder: "https://octopus.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.octopus.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.octopus.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.octopus.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.octopus.tokenHelp");
+        },
+      },
+      {
+        key: "space",
+        get label() {
+          return t("monitorTypes.f.octopus.space");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "Spaces-1",
+        pattern: /^Spaces-[0-9]{1,9}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.octopus.spaceMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.octopus.spaceHelp");
+        },
+      },
+      {
+        key: "names",
+        get label() {
+          return t("monitorTypes.f.octopus.names");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.octopus.namesHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.octopus.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.octopus.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.octopus.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.octopus.warnDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "coolify",
     label: "Coolify",
     badge: "CLFY",
