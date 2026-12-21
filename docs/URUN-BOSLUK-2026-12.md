@@ -1104,6 +1104,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): tail
 | 608 | Cassandra (karar: CQL sürücüsü bağımlılığı; 179/579/599) | - | yok (0) | P1 |
 | 609 | Uptime Kuma (karar: /metrics monitor_status http prom_metric (ÜRÜN-100) ile yeterli mi) | - | yok (uptimekuma 0) | P1 |
 
+## 61. tur (2026-12-21, ÜRÜN-1)
+60. turun yapılabilir maddeleri bitti (600-602); 603-609 P1 (karar). Bu turda yedekleme tazeliği ve medya sunucusu boşlukları öne alındı: Kopia (364/508; son anlık görüntünün yaşı ve hata sayısı yalnız sunucu API'sinde), UrBackup (463/483/508; istemci başına son yedek zamanı yalnız web arayüzü JSON ucunda) ve Plex (443/556/566/586/593/603; etkin akış ve güncelleme durumu belirteçle görülür, /identity tek başına sürüm verir).
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): kopia 0, urbackup 0, plex 0, tautulli 0, guacamole 0, vaultwarden 0, pfsense 0, qnap 0, centreon 0, observium 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 610 | Kopia izleyici türü (kopia server denetim API'si Basic --server-control-username; GET /api/v1/control/sources, 404'te /api/v1/sources; kaynak başına lastSnapshot.startTime yaşı > max_age_h (26) ya da hiç anlık görüntü yok, rootEntry.summ.numFailed/errors > 0 olan kaynak > max_stale (0) down, ilk 5 user@host:path; kaynak süzgeci) | Healthchecks benzeri yedek tazeliği, Zabbix restic/borg | yok (kopia 0; 364/508 karar) | P0 |
+| 611 | UrBackup izleyici türü (web arayüzü JSON x?a=login + x?a=status; istemci lastbackup yaşı > max_age_h (26) ya da file_ok/image_ok false olan istemci > max_stale (0) down, çevrimdışı iletide; istemci süzgeci) | Zabbix UrBackup şablonu (topluluk) | yok (urbackup 0; 463/483/508 karar) | P0 |
+| 612 | Plex izleyici türü (X-Plex-Token; /identity sürüm, /status/sessions etkin akış iletide, /updater/status güncelleme iletide; isteğe bağlı max_sessions down; belirteç iletiye sızmaz) | Tautulli, Home Assistant | yok (plex 0; 556/566/586/593/603 karar) | P0 |
+| 613 | Apache Guacamole (karar: etkin bağlantı sayısı izleme mi) | - | yok (0) | P1 |
+| 614 | Vaultwarden (karar: /alive http yeterli mi) | - | yok (0) | P1 |
+| 615 | pfSense (karar: resmi REST API yok, üçüncü taraf paket) | - | yok (0) | P1 |
+| 616 | QNAP QTS (karar: belgelenmemiş CGI API) | - | yok (0) | P1 |
+| 617 | Centreon (karar: Nagios XI/Icinga ile örtüşme) | - | yok (0) | P1 |
+| 618 | Tautulli (karar: Plex 612 sonrası gerekli mi) | - | yok (0) | P1 |
+| 619 | Observium (karar: LibreNMS ile örtüşme) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -1129,3 +1146,4 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): tail
 - 54. tur: Headscale API (/api/v1/node, API anahtarı), Wazuh server API belgesi (security/user/authenticate, agents status, manager/status), Nginx Proxy Manager API şeması (backend/schema: tokens, nginx/proxy-hosts, certificates)
 - 57. tur: FortiOS REST API (monitor/system/status, resource/usage, ha-peer; REST API yönetici belirteci), Grafana Loki HTTP API (/ready, /ring, /loki/api/v1/status/buildinfo), EMQX 5 REST API (/api/v5/nodes, API anahtarı)
 - 60. tur: Tailscale API belgesi (tailscale.com/api: tailnet devices, connectedToControl, lastSeen, keyExpiry), Kapacitor HTTP API (/kapacitor/v1/ping, /kapacitor/v1/tasks executing/error), Emby REST API (System/Info/Public, ScheduledTasks)
+- 61. tur: Kopia server API (internal/server: /api/v1/control/sources, serverapi.SourcesResponse lastSnapshot), UrBackup web arayüzü JSON (x?a=status), Plex Media Server API (/identity, /status/sessions, /updater/status)
