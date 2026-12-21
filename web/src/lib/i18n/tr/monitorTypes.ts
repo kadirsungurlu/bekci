@@ -295,6 +295,10 @@ export default {
       desc: 'Wazuh yöneticisinin süreçlerine ve ajanların bağlantısına bakar',
       about: 'Wazuh sunucu API\'sinde oturum açılır; çekirdek yönetici süreci durmuşsa ya da bağlı olmayan ajan sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Ad süzgeciyle yalnız seçilen ajanlar sayılır.',
     },
+    grafana: {
+      desc: 'Grafana sağlığına ve uyarı kurallarına bakar',
+      about: 'Kimliksiz /api/health ile veritabanı durumu okunur; belirteç verilirse Grafana uyarı kurallarından tetiklenenler sayılır, sınırı aşarsa çalışmıyor sayılır ve adları iletiye yazılır.',
+    },
     npm: {
       desc: 'Nginx Proxy Manager vekillerinin ve sertifikalarının durumuna bakar',
       about: 'API\'ye e-posta ve parolayla girilir; nginx yapılandırması hatalı (çevrimdışı) vekil sayısı sınırı aşarsa ya da kullanılan bir sertifikanın bitişine az kalmışsa çalışmıyor sayılır. Alan adı süzgeciyle yalnız seçilen vekiller sayılır.',
@@ -1577,6 +1581,19 @@ export default {
       maxDisconnectedHelp: 'Bağlı olmayan ajan sayısı bunu aşarsa çalışmıyor sayılır (0: tek ajan bile yeter).',
       ignoreNever: 'Hiç bağlanmamışları sayma',
       ignoreNeverHelp: 'Açıkken kaydı olup hiç bağlanmamış ajanlar yalnız iletiye yazılır.',
+    },
+    grafana: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Grafana adresi (alt yolda çalışıyorsa yol dahil), ör. https://grafana.ornek.com.',
+      token: 'Hizmet hesabı belirteci',
+      tokenHelp: 'İsteğe bağlı. Viewer rolündeki hizmet hesabının glsa_ belirteci; verilirse uyarı kuralları da denetlenir. Boşsa yalnız sağlık ucu okunur.',
+      rules: 'Kurallar',
+      rulesHelp: 'İsteğe bağlı, virgülle uyarı kuralı adları; sonda * önek demektir, ör. disk-*. Boşsa tüm kurallar. Belirteç gerekir.',
+      maxFiring: 'En çok tetiklenen kural',
+      maxFiringHelp: 'Tetiklenen (firing) kural sayısı bunu aşarsa çalışmıyor sayılır (0: tek kural bile yeter).',
+      errorDown: 'Hatalı kuralları kesinti say',
+      errorDownHelp: 'Kapalıyken sorgusu hata veren ya da veri gelmeyen (error/nodata) kurallar yalnız iletiye yazılır.',
     },
     npm: {
       url: 'Adres',

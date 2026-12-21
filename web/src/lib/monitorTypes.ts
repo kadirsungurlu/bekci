@@ -12113,6 +12113,87 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "grafana",
+    label: "Grafana",
+    badge: "GRFN",
+    get desc() {
+      return t("monitorTypes.types.grafana.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.grafana.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "grafana alerting uyarı alert kural rule dashboard pano health",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.grafana.url");
+        },
+        kind: "text",
+        placeholder: "https://grafana.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.grafana.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.grafana.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.grafana.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.grafana.tokenHelp");
+        },
+      },
+      {
+        key: "rules",
+        get label() {
+          return t("monitorTypes.f.grafana.rules");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.grafana.rulesHelp");
+        },
+      },
+      {
+        key: "max_firing",
+        get label() {
+          return t("monitorTypes.f.grafana.maxFiring");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.grafana.maxFiringHelp");
+        },
+      },
+      {
+        key: "error_down",
+        get label() {
+          return t("monitorTypes.f.grafana.errorDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.grafana.errorDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "coolify",
     label: "Coolify",
     badge: "CLFY",

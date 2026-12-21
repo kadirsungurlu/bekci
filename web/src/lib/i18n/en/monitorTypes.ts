@@ -296,6 +296,10 @@ export default {
       desc: 'Checks the Wazuh manager processes and agent connections',
       about: 'Logs in to the Wazuh server API; counts as down when a core manager process is stopped or more agents than the limit are disconnected, their names are noted. A name filter counts only the selected agents.',
     },
+    grafana: {
+      desc: 'Checks Grafana health and its alert rules',
+      about: 'Reads the database state from /api/health without credentials; with a token, firing Grafana alert rules are counted and the check goes down above the limit, their names are noted.',
+    },
     npm: {
       desc: 'Checks the proxy hosts and certificates of Nginx Proxy Manager',
       about: 'Logs in to the API with email and password; counts as down when more proxy hosts than the limit are offline (broken nginx config) or a certificate in use is about to expire. With a domain filter only the selected proxy hosts are counted.',
@@ -1574,6 +1578,19 @@ export default {
       maxDisconnectedHelp: 'Counts as down when more agents than this are disconnected (0: a single one is enough).',
       ignoreNever: 'Ignore never connected agents',
       ignoreNeverHelp: 'When on, registered agents that never connected are only noted in the message.',
+    },
+    grafana: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Grafana address (including the path when served under a sub path), e.g. https://grafana.example.com.',
+      token: 'Service account token',
+      tokenHelp: 'Optional. The glsa_ token of a service account with the Viewer role; when set, alert rules are checked too. When empty only the health endpoint is read.',
+      rules: 'Rules',
+      rulesHelp: 'Optional, comma separated alert rule names; a trailing * is a prefix, e.g. disk-*. All rules when empty. Needs a token.',
+      maxFiring: 'Maximum firing rules',
+      maxFiringHelp: 'Counts as down when more rules than this are firing (0: a single one is enough).',
+      errorDown: 'Count failing rules as down',
+      errorDownHelp: 'When off, rules whose query fails or returns no data (error/nodata) are only noted in the message.',
     },
     npm: {
       url: 'Address',
