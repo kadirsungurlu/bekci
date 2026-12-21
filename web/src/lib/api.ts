@@ -163,6 +163,7 @@ export type MonitorType =
   | "kapacitor"
   | "kopia"
   | "duplicati"
+  | "speedtest"
   | "urbackup"
   | "omada"
   | "immich"

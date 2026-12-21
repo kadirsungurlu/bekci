@@ -3032,6 +3032,105 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "speedtest",
+    label: "Speedtest Tracker",
+    badge: "SPD",
+    get desc() {
+      return t("monitorTypes.types.speedtest.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.speedtest.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "speedtest tracker hız internet bant genişliği indirme yükleme ping isp bandwidth",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.speedtest.url");
+        },
+        kind: "text",
+        placeholder: "http://hiz.ornek.lan:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.speedtest.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.speedtest.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.speedtest.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.speedtest.tokenHelp");
+        },
+      },
+      {
+        key: "min_download_mbps",
+        get label() {
+          return t("monitorTypes.f.speedtest.minDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.speedtest.minDownHelp");
+        },
+      },
+      {
+        key: "min_upload_mbps",
+        get label() {
+          return t("monitorTypes.f.speedtest.minUp");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.speedtest.minUpHelp");
+        },
+      },
+      {
+        key: "max_ping_ms",
+        get label() {
+          return t("monitorTypes.f.speedtest.maxPing");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 60000,
+        get help() {
+          return t("monitorTypes.f.speedtest.maxPingHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.speedtest.maxAge");
+        },
+        kind: "number",
+        def: 24,
+        min: 1,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.speedtest.maxAgeHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "urbackup",
     label: "UrBackup",
     badge: "URB",

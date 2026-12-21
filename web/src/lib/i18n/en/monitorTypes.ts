@@ -756,6 +756,10 @@ export default {
       desc: "Checks that Duplicati backup jobs are recent and error free",
       about: "Backup jobs are read from the Duplicati 2.1+ REST API. Counts as down when more jobs than the limit have a last backup older than the age limit or failed on their last run; the jobs are noted. Read only.",
     },
+    speedtest: {
+      desc: "Checks that the latest Speedtest Tracker result is recent and fast enough",
+      about: "The latest result is read from the Speedtest Tracker 1.x API. Counts as down when the test failed, is older than the age limit, or download, upload or ping is out of bounds. Read only.",
+    },
     urbackup: {
       desc: "Checks that UrBackup client backups are recent and error free",
       about: "Client status is read from the JSON endpoint of the UrBackup web interface. Counts as down when more clients than the limit have a last file backup older than the age limit or a failed backup; the clients are noted. Read only.",
@@ -3035,6 +3039,21 @@ export default {
       maxAgeHelp: "A job is stale when its last successful backup is older than this.",
       maxStale: "Maximum problem jobs",
       maxStaleHelp: "Counts as down when more jobs than this are stale or failed (0: a single one is enough).",
+    },
+    speedtest: {
+      url: "Address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Speedtest Tracker address, e.g. http://speed.example.lan:8080.",
+      token: "API token",
+      tokenHelp: "A token with results:read from Speedtest Tracker > API Tokens.",
+      minDown: "Minimum download (Mbps)",
+      minDownHelp: "Counts as down when the latest download is below this (0: off).",
+      minUp: "Minimum upload (Mbps)",
+      minUpHelp: "Counts as down when the latest upload is below this (0: off).",
+      maxPing: "Maximum ping (ms)",
+      maxPingHelp: "Counts as down when the latest ping is above this (0: off).",
+      maxAge: "Maximum age (hours)",
+      maxAgeHelp: "Counts as down when the latest test is older than this (scheduled tests may have stopped).",
     },
     urbackup: {
       url: "Address",

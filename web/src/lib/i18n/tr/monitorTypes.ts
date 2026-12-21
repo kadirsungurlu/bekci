@@ -755,6 +755,10 @@ export default {
       desc: "Duplicati yedek işlerinin güncel ve hatasız olduğuna bakar",
       about: "Duplicati 2.1+ REST API'sinden yedek işleri okunur. Son yedeği yaş sınırından eski olan ya da son çalışması hata veren iş sayısı sınırı aşarsa çalışmıyor sayılır, işler iletiye yazılır. Yalnız okuma yapılır.",
     },
+    speedtest: {
+      desc: "Speedtest Tracker son ölçümünün güncel ve yeterli hızda olduğuna bakar",
+      about: "Speedtest Tracker 1.x API'sinden son ölçüm okunur. Ölçüm başarısızsa, yaş sınırından eskiyse ya da indirme, yükleme veya ping sınırı aşılırsa çalışmıyor sayılır. Yalnız okuma yapılır.",
+    },
     urbackup: {
       desc: "UrBackup istemcilerinin yedeklerinin güncel ve hatasız olduğuna bakar",
       about: "UrBackup web arayüzünün JSON ucundan istemci durumları okunur. Son dosya yedeği yaş sınırından eski olan ya da hatalı biten istemci sayısı sınırı aşarsa çalışmıyor sayılır, istemciler iletiye yazılır. Yalnız okuma yapılır.",
@@ -3038,6 +3042,21 @@ export default {
       maxAgeHelp: "Son başarılı yedek bundan eskiyse iş bayat sayılır.",
       maxStale: "En çok sorunlu iş",
       maxStaleHelp: "Bayat ya da hatalı iş sayısı bunu aşarsa çalışmıyor sayılır (0: tek biri yeter).",
+    },
+    speedtest: {
+      url: "Adres",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Speedtest Tracker adresi, ör. http://hiz.ornek.lan:8080.",
+      token: "API belirteci",
+      tokenHelp: "Speedtest Tracker > API Tokens altında results:read yetkili belirteç.",
+      minDown: "En az indirme (Mbps)",
+      minDownHelp: "Son ölçümde indirme bunun altındaysa çalışmıyor sayılır (0: kapalı).",
+      minUp: "En az yükleme (Mbps)",
+      minUpHelp: "Son ölçümde yükleme bunun altındaysa çalışmıyor sayılır (0: kapalı).",
+      maxPing: "En çok ping (ms)",
+      maxPingHelp: "Son ölçümde ping bunu aşarsa çalışmıyor sayılır (0: kapalı).",
+      maxAge: "En çok yaş (saat)",
+      maxAgeHelp: "Son ölçüm bundan eskiyse çalışmıyor sayılır (zamanlanmış ölçüm durmuş olabilir).",
     },
     urbackup: {
       url: "Adres",
