@@ -152,6 +152,7 @@ export type MonitorType =
   | "prtg"
   | "nagiosxi"
   | "zabbix"
+  | "icinga2"
   | "openwrt"
   | "opnsense"
   | "unifi"

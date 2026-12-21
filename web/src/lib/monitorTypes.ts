@@ -10619,6 +10619,91 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "icinga2",
+    label: "Icinga 2",
+    badge: "I2",
+    get desc() {
+      return t("monitorTypes.types.icinga2.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.icinga2.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "icinga icinga2 nagios host service servis ana makine critical warning api 5665",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.icinga2.url");
+        },
+        kind: "text",
+        placeholder: "https://icinga.ornek.com:5665",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.icinga2.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.icinga2.urlHelp");
+        },
+      },
+      username({ required: true }),
+      password(),
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.icinga2.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.icinga2.maxDownHelp");
+        },
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.icinga2.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.icinga2.warnDownHelp");
+        },
+      },
+      {
+        key: "include_handled",
+        get label() {
+          return t("monitorTypes.f.icinga2.includeHandled");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.icinga2.includeHandledHelp");
+        },
+      },
+      {
+        key: "hosts",
+        get label() {
+          return t("monitorTypes.f.icinga2.hosts");
+        },
+        kind: "text",
+        wide: true,
+        optional: true,
+        mono: true,
+        placeholder: "web1, db*",
+        get help() {
+          return t("monitorTypes.f.icinga2.hostsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "unifi",
     label: "UniFi Network",
     badge: "UN",
