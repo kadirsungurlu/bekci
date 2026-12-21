@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the gateways and update state of an OPNsense firewall via the API',
       about: 'Reads /api/routes/gateway/status with an API key and secret. When the number of gateways that are not Online (Offline, Packetloss, Latency) exceeds the limit, the monitor counts as down and the first 5 names are noted in the message. A pending firmware update is added to the message and can optionally count as down. The version is added to the message.',
     },
+    fortigate: {
+      desc: 'Checks FortiGate firewall CPU, memory and HA cluster status',
+      about: 'System status, CPU and memory usage are read with a REST API administrator token; when a limit is exceeded or the HA cluster has fewer members than expected the monitor counts as down. Model and version are added to the message. Only reads are made.',
+    },
     artifactory: {
       desc: 'Checks JFrog Artifactory availability and file store usage',
       about: 'When the unauthenticated /api/system/ping endpoint does not return OK, the monitor counts as down. With an administrator access token /api/storageinfo is read: when file store usage exceeds the limit the monitor counts as down; the version is added to the message. Only reads are made.',
@@ -1383,6 +1387,19 @@ export default {
       gatewaysHelp: 'Optional, comma separated gateway names; a trailing * means prefix. Empty counts all gateways.',
       upgradeDown: 'Count a pending update as down',
       upgradeDownHelp: 'When on, the monitor counts as down while a firmware update is pending; the user needs the System: Firmware privilege.',
+    },
+    fortigate: {
+      url: 'FortiGate address',
+      urlMsg: 'The address must start with http:// or https:// and contain no path or query.',
+      urlHelp: 'Management interface address including the port. E.g. https://fw.example.com:4443',
+      token: 'REST API token',
+      tokenHelp: 'Generated under System > Administrators > REST API Admin; a read-only profile is enough. The Bekci address must be in the trusted hosts (trusthost) list.',
+      maxCpuPct: 'CPU limit (%)',
+      maxCpuPctHelp: 'When CPU usage over the last minute exceeds this the monitor counts as down; 0 turns it off.',
+      maxMemPct: 'Memory limit (%)',
+      maxMemPctHelp: 'When memory usage exceeds this the monitor counts as down; 0 turns it off.',
+      minHaPeers: 'Minimum HA members',
+      minHaPeersHelp: 'When the HA cluster has fewer members (including this unit) the monitor counts as down; 0 turns the HA check off.',
     },
     artifactory: {
       url: 'Artifactory address',

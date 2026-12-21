@@ -10862,6 +10862,92 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },  {
+    key: "fortigate",
+    label: "FortiGate",
+    badge: "FGT",
+    get desc() {
+      return t("monitorTypes.types.fortigate.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.fortigate.about");
+    },
+    icon: "server",
+    category: "network",
+    keywords: "fortigate fortinet fortios firewall güvenlik duvarı ha küme cluster cpu bellek memory utm",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.fortigate.url");
+        },
+        kind: "text",
+        placeholder: "https://fw.example.com:4443",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.fortigate.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.fortigate.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.fortigate.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.fortigate.tokenHelp");
+        },
+      },
+      {
+        key: "max_cpu_pct",
+        get label() {
+          return t("monitorTypes.f.fortigate.maxCpuPct");
+        },
+        kind: "number",
+        def: 90,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.fortigate.maxCpuPctHelp");
+        },
+      },
+      {
+        key: "max_mem_pct",
+        get label() {
+          return t("monitorTypes.f.fortigate.maxMemPct");
+        },
+        kind: "number",
+        def: 90,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.fortigate.maxMemPctHelp");
+        },
+      },
+      {
+        key: "min_ha_peers",
+        get label() {
+          return t("monitorTypes.f.fortigate.minHaPeers");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 16,
+        get help() {
+          return t("monitorTypes.f.fortigate.minHaPeersHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "artifactory",
     label: "JFrog Artifactory",
     badge: "ART",

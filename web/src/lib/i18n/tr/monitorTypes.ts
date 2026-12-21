@@ -231,6 +231,10 @@ export default {
       desc: 'OPNsense güvenlik duvarının ağ geçitlerine ve güncelleme durumuna API ile bakar',
       about: 'API anahtarı ve gizli değeriyle /api/routes/gateway/status okunur. Online olmayan (Offline, Packetloss, Latency) ağ geçidi sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Bekleyen yazılım güncellemesi iletiye eklenir; istenirse çalışmıyor sayılır. Sürüm iletiye eklenir.',
     },
+    fortigate: {
+      desc: 'FortiGate güvenlik duvarının CPU, bellek ve HA kümesi durumuna bakar',
+      about: 'REST API yönetici belirteciyle sistem durumu, CPU ve bellek kullanımı okunur; sınır aşılırsa ya da HA kümesinde beklenenden az üye varsa izleyici çalışmıyor sayılır. Model ve sürüm iletiye eklenir. Yalnız okuma yapılır.',
+    },
     artifactory: {
       desc: 'JFrog Artifactory erişilebilirliğine ve dosya deposu doluluğuna bakar',
       about: 'Kimliksiz /api/system/ping ucu OK dönmezse izleyici çalışmıyor sayılır. Yönetici erişim belirteci verilirse /api/storageinfo okunur: dosya deposu doluluğu sınırı aşarsa çalışmıyor sayılır; sürüm iletiye eklenir. Yalnız okuma yapılır.',
@@ -1386,6 +1390,19 @@ export default {
       gatewaysHelp: 'İsteğe bağlı, virgülle ağ geçidi adları; sonda * önek demektir. Boşsa tümü sayılır.',
       upgradeDown: 'Bekleyen güncellemede çalışmıyor say',
       upgradeDownHelp: 'Açıksa yazılım güncellemesi beklerken izleyici çalışmıyor sayılır; kullanıcıya System: Firmware yetkisi gerekir.',
+    },
+    fortigate: {
+      url: 'FortiGate adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, yol ve sorgu içermemeli.',
+      urlHelp: 'Yönetim arayüzü adresi, port dahil. Ör. https://fw.example.com:4443',
+      token: 'REST API belirteci',
+      tokenHelp: 'System > Administrators > REST API Admin ile üretilir; salt okunur profil yeterli. Bekci adresi güvenilir ana makine (trusthost) listesinde olmalı.',
+      maxCpuPct: 'CPU sınırı (%)',
+      maxCpuPctHelp: 'Son 1 dakikalık CPU kullanımı bunu aşarsa izleyici çalışmıyor sayılır; 0 kapatır.',
+      maxMemPct: 'Bellek sınırı (%)',
+      maxMemPctHelp: 'Bellek kullanımı bunu aşarsa izleyici çalışmıyor sayılır; 0 kapatır.',
+      minHaPeers: 'En az HA üyesi',
+      minHaPeersHelp: 'HA kümesindeki üye sayısı (bu cihaz dahil) bundan azsa izleyici çalışmıyor sayılır; 0 HA denetimini kapatır.',
     },
     artifactory: {
       url: 'Artifactory adresi',

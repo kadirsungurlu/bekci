@@ -115,6 +115,7 @@ export type MonitorType =
   | "openmediavault"
   | "synology"
   | "artifactory"
+  | "fortigate"
   | "coder"
   | "healthchecks"
   | "redash"
