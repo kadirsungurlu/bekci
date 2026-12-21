@@ -168,6 +168,7 @@ export type MonitorType =
   | "qbittorrent"
   | "transmission"
   | "watchtower"
+  | "nzbget"
   | "urbackup"
   | "omada"
   | "immich"

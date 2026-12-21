@@ -3284,6 +3284,108 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "nzbget",
+    label: "NZBGet",
+    badge: "NZB",
+    get desc() {
+      return t("monitorTypes.types.nzbget.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.nzbget.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "nzbget usenet nzb indirme download jsonrpc",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.nzbget.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:6789",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.nzbget.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.nzbget.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.nzbget.username");
+        },
+        kind: "text",
+        get help() {
+          return t("monitorTypes.f.nzbget.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.nzbget.password");
+        },
+        kind: "secret",
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.nzbget.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.nzbget.maxFailedHelp");
+        },
+      },
+      {
+        key: "window_h",
+        get label() {
+          return t("monitorTypes.f.nzbget.windowH");
+        },
+        kind: "number",
+        def: 24,
+        min: 1,
+        max: 720,
+        get help() {
+          return t("monitorTypes.f.nzbget.windowHHelp");
+        },
+      },
+      {
+        key: "min_free_mb",
+        get label() {
+          return t("monitorTypes.f.nzbget.minFreeMb");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000000,
+        get help() {
+          return t("monitorTypes.f.nzbget.minFreeMbHelp");
+        },
+      },
+      {
+        key: "paused_down",
+        get label() {
+          return t("monitorTypes.f.nzbget.pausedDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.nzbget.pausedDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "watchtower",
     label: "Watchtower",
     badge: "WTW",

@@ -771,6 +771,10 @@ export default {
       desc: "Transmission'da hatalı torrent olup olmadığına bakar",
       about: "Transmission RPC'sinden torrent hata durumları okunur. Hatalı torrent sayısı sınırı aşarsa çalışmıyor sayılır. Yalnız okuma yapılır.",
     },
+    nzbget: {
+      desc: "NZBGet'te başarısız indirme ve disk durumuna bakar",
+      about: "NZBGet JSON-RPC'sinden indirme geçmişi ve durum okunur. Pencere içindeki başarısız indirme sayısı sınırı aşarsa, isteğe bağlı olarak boş disk azaldığında ya da indirme duraklatıldığında çalışmıyor sayılır. Yalnız okuma yapılır.",
+    },
     speedtest: {
       desc: "Speedtest Tracker son ölçümünün güncel ve yeterli hızda olduğuna bakar",
       about: "Speedtest Tracker 1.x API'sinden son ölçüm okunur. Ölçüm başarısızsa, yaş sınırından eskiyse ya da indirme, yükleme veya ping sınırı aşılırsa çalışmıyor sayılır. Yalnız okuma yapılır.",
@@ -3109,6 +3113,22 @@ export default {
       password: "Parola",
       maxErrored: "En çok hatalı torrent",
       maxErroredHelp: "Hata bildiren (izleyici ya da yerel hata) torrent sayısı bunu aşarsa çalışmıyor sayılır.",
+    },
+    nzbget: {
+      url: "Adres",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "NZBGet adresi, ör. http://10.0.0.5:6789. RPC yolu /jsonrpc kendiliğinden eklenir.",
+      username: "Kullanıcı adı",
+      usernameHelp: "ControlUsername ya da salt okunur RestrictedUsername; kimlik kapalıysa boş bırakın.",
+      password: "Parola",
+      maxFailed: "En çok başarısız indirme",
+      maxFailedHelp: "Pencere içinde FAILURE durumuyla biten indirme sayısı bunu aşarsa çalışmıyor sayılır.",
+      windowH: "Zaman penceresi (saat)",
+      windowHHelp: "Geçmişte kaç saat geriye bakılacağı (1-720).",
+      minFreeMb: "En az boş disk (MB)",
+      minFreeMbHelp: "İndirme klasöründe boş alan bunun altına inerse çalışmıyor sayılır; 0 kapalı.",
+      pausedDown: "Duraklatılmış indirme çalışmıyor sayılsın",
+      pausedDownHelp: "NZBGet indirmeyi duraklattıysa (elle ya da disk dolunca) çalışmıyor sayılır.",
     },
     speedtest: {
       url: "Adres",

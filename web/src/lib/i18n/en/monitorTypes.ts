@@ -772,6 +772,10 @@ export default {
       desc: "Checks Transmission for torrents in error",
       about: "Torrent error states are read from the Transmission RPC. Counts as down when the number of torrents in error exceeds the limit. Read only.",
     },
+    nzbget: {
+      desc: "Checks NZBGet for failed downloads and disk space",
+      about: "Download history and status are read from the NZBGet JSON-RPC. Counts as down when failed downloads in the window exceed the limit and, optionally, when free disk space is low or downloading is paused. Read only.",
+    },
     speedtest: {
       desc: "Checks that the latest Speedtest Tracker result is recent and fast enough",
       about: "The latest result is read from the Speedtest Tracker 1.x API. Counts as down when the test failed, is older than the age limit, or download, upload or ping is out of bounds. Read only.",
@@ -3106,6 +3110,22 @@ export default {
       password: "Password",
       maxErrored: "Maximum torrents in error",
       maxErroredHelp: "Counts as down when the number of torrents reporting an error (tracker or local) exceeds this.",
+    },
+    nzbget: {
+      url: "Address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "NZBGet address, e.g. http://10.0.0.5:6789. The RPC path /jsonrpc is added automatically.",
+      username: "User name",
+      usernameHelp: "ControlUsername or the read-only RestrictedUsername; leave empty when authentication is off.",
+      password: "Password",
+      maxFailed: "Maximum failed downloads",
+      maxFailedHelp: "Counts as down when the number of downloads ending with a FAILURE status in the window exceeds this.",
+      windowH: "Time window (hours)",
+      windowHHelp: "How many hours of history to look at (1-720).",
+      minFreeMb: "Minimum free disk (MB)",
+      minFreeMbHelp: "Counts as down when free space in the download folder drops below this; 0 turns it off.",
+      pausedDown: "Treat paused downloading as down",
+      pausedDownHelp: "Counts as down when NZBGet has paused downloading (manually or because the disk filled up).",
     },
     speedtest: {
       url: "Address",
