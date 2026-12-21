@@ -236,6 +236,10 @@ export default {
       desc: 'Checks FortiGate firewall CPU, memory and HA cluster status',
       about: 'System status, CPU and memory usage are read with a REST API administrator token; when a limit is exceeded or the HA cluster has fewer members than expected the monitor counts as down. Model and version are added to the message. Only reads are made.',
     },
+    sentry: {
+      desc: 'Checks the health checks of a self-hosted Sentry server',
+      about: 'The Sentry health endpoint (/_health/?full=1) is read: when Sentry reports a problem (e.g. background workers not running) the monitor counts as down. With an optional API token the API and database path are tested too. Read only.',
+    },
     mailcow: {
       desc: 'Checks mailcow containers and the mail queue',
       about: 'Container states are read with an API key: when stopped containers exceed the limit the monitor counts as down. It also counts as down when the mail queue holds more messages than the limit. The version is added to the message. Only reads are made.',
@@ -1416,6 +1420,13 @@ export default {
       maxMemPctHelp: 'When memory usage exceeds this the monitor counts as down; 0 turns it off.',
       minHaPeers: 'Minimum HA members',
       minHaPeersHelp: 'When the HA cluster has fewer members (including this unit) the monitor counts as down; 0 turns the HA check off.',
+    },
+    sentry: {
+      url: 'Sentry address',
+      urlMsg: 'Address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Sentry web address, e.g. https://sentry.example.com.',
+      token: 'API token',
+      tokenHelp: 'Optional. User settings > Personal tokens; no scopes needed. When set, the API and database path are tested too.',
     },
     mailcow: {
       url: 'mailcow address',

@@ -12732,6 +12732,52 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "sentry",
+    label: "Sentry",
+    badge: "SNTR",
+    get desc() {
+      return t("monitorTypes.types.sentry.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.sentry.about");
+    },
+    icon: "alert",
+    category: "system",
+    keywords: "sentry hata error izleme tracking self-hosted kendi barındırılan sağlık health celery işçi worker",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.sentry.url");
+        },
+        kind: "text",
+        placeholder: "https://sentry.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.sentry.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.sentry.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.sentry.token");
+        },
+        kind: "secret",
+        get help() {
+          return t("monitorTypes.f.sentry.tokenHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "mailcow",
     label: "mailcow",
     badge: "MCOW",

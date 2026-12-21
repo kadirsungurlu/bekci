@@ -235,6 +235,10 @@ export default {
       desc: 'FortiGate güvenlik duvarının CPU, bellek ve HA kümesi durumuna bakar',
       about: 'REST API yönetici belirteciyle sistem durumu, CPU ve bellek kullanımı okunur; sınır aşılırsa ya da HA kümesinde beklenenden az üye varsa izleyici çalışmıyor sayılır. Model ve sürüm iletiye eklenir. Yalnız okuma yapılır.',
     },
+    sentry: {
+      desc: 'Kendi barındırılan Sentry sunucusunun sağlık denetimlerine bakar',
+      about: 'Sentry sağlık ucu (/_health/?full=1) okunur: Sentry bir sorun bildirirse (ör. arka plan işçileri çalışmıyor) izleyici çalışmıyor sayılır. İsteğe bağlı API belirteciyle API ve veritabanı yolu da sınanır. Yalnız okuma yapılır.',
+    },
     mailcow: {
       desc: 'mailcow kapsayıcılarına ve posta kuyruğuna bakar',
       about: 'API anahtarıyla kapsayıcı durumları okunur: çalışmayan kapsayıcı sınırı aşarsa izleyici çalışmıyor sayılır. Posta kuyruğundaki ileti sayısı sınırı aşarsa da çalışmıyor sayılır. Sürüm iletiye eklenir. Yalnız okuma yapılır.',
@@ -1419,6 +1423,13 @@ export default {
       maxMemPctHelp: 'Bellek kullanımı bunu aşarsa izleyici çalışmıyor sayılır; 0 kapatır.',
       minHaPeers: 'En az HA üyesi',
       minHaPeersHelp: 'HA kümesindeki üye sayısı (bu cihaz dahil) bundan azsa izleyici çalışmıyor sayılır; 0 HA denetimini kapatır.',
+    },
+    sentry: {
+      url: 'Sentry adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Sentry web adresi, ör. https://sentry.example.com.',
+      token: 'API belirteci',
+      tokenHelp: 'İsteğe bağlı. Kullanıcı ayarları > Kişisel belirteçler; kapsam gerekmez. Girilirse API ve veritabanı yolu da sınanır.',
     },
     mailcow: {
       url: 'mailcow adresi',
