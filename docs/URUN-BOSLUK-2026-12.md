@@ -985,6 +985,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): home
 | 538 | Pingdom/StatusCake içe aktarma (karar: backup içe aktarıcıları; UptimeRobot ve Kuma var) | - | yok (0) | P1 |
 | 539 | Synology DSM (karar: 523 ile aynı, 2FA) | - | yok (0) | P1 |
 
+## 54. tur (2026-12-21, ÜRÜN-1)
+53. turun yapılabilir maddeleri bitti (530-532); 533-539 P1 (karar). Bu turda daha önce "karar" diye bekleyen ve resmi, belirteçli, salt okunur API'si olan üç sistem P0'a alındı: ev/küçük ofis ağlarında yaygın Headscale (274), güvenlik ekiplerinin günlük kullandığı Wazuh (226) ve self-hosted kurulumların çoğunun önündeki Nginx Proxy Manager.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): headscale 0, wazuh 0, nginxproxymanager 0, proxy-hosts 0, technitium 0, authentik 0, netbox 0, tailscale 0, synology 0, mailcow 0, vaultwarden 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 540 | Headscale izleyici türü (GET /api/v1/node Bearer API anahtarı; online false düğüm > max_offline (0) down, ilk 5 ad; süresi dolmuş düğüm iletide/expired_down; kullanıcı/ad süzgeci sonda * önek; /health) | Homepage Headscale widget, Zabbix topluluk şablonu | yok (headscale 0; 274 karar: API resmi) | P0 |
+| 541 | Wazuh izleyici türü (POST /security/user/authenticate Basic -> JWT; GET /agents?status=disconnected,never_connected sayısı > max_disconnected (0) down, ilk 5 ad; /manager/status durmuş çekirdek süreç down; sürüm /) | Zabbix Wazuh şablonu, Grafana | yok (wazuh 0; 226 karar) | P0 |
+| 542 | Nginx Proxy Manager izleyici türü (POST /api/tokens kimlik -> belirteç; /api/nginx/proxy-hosts meta.nginx_online false > max_offline down; /api/nginx/certificates days_left < min_cert_days down; devre dışı sayılmaz) | Homepage NPM widget | yok (nginxproxymanager 0) | P0 |
+| 543 | Technitium DNS (karar: 279 ile aynı; http yeterli mi) | - | yok (0) | P1 |
+| 544 | authentik outpost/worker sağlığı (karar: 275 ile aynı) | - | yok (0) | P1 |
+| 545 | NetBox (karar: 369 ile aynı, envanter mi izleme mi) | - | yok (0) | P1 |
+| 546 | Tailscale API cihaz son görülme (karar: 122 ile aynı, bulut API) | - | yok (0) | P1 |
+| 547 | Synology DSM (karar: 523/539 ile aynı, 2FA) | - | yok (0) | P1 |
+| 548 | mailcow (karar: 306 ile aynı) | - | yok (0) | P1 |
+| 549 | Vaultwarden (karar: 317 ile aynı, /alive yeterli mi) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -1005,3 +1022,4 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): home
 - 51. tur: PRTG API belgesi (table.json content=sensors, status kodları, apitoken), Nagios XI REST API (objects/hoststatus, servicestatus), OpenWrt ubus JSON-RPC (rpcd session login, system board/info, network.interface dump)
 - 52. tur: Zabbix API belgesi (problem.get, apiinfo.version, API tokens), Icinga 2 REST API belgesi (/v1/objects, /v1/status), Checkmk REST API belgesi (domain-types/host, service collections)
 - 53. tur: Home Assistant REST API belgesi (developers.home-assistant.io/docs/api/rest: /api/, /api/config, /api/states), Unraid API belgesi (docs.unraid.net/API: GraphQL, API anahtarı), OpenMediaVault RPC (rpc.php, Session.login)
+- 54. tur: Headscale API (/api/v1/node, API anahtarı), Wazuh server API belgesi (security/user/authenticate, agents status, manager/status), Nginx Proxy Manager API şeması (backend/schema: tokens, nginx/proxy-hosts, certificates)
