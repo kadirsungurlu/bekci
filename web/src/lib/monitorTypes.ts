@@ -9889,7 +9889,104 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
+  },  {
+    key: "vcenter",
+    label: "VMware vCenter",
+    badge: "VC",
+    get desc() {
+      return t("monitorTypes.types.vcenter.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.vcenter.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "vmware vcenter vsphere esxi sanallaştırma virtualization host ana makine hipervizör hypervisor appliance",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.vcenter.url");
+        },
+        kind: "text",
+        placeholder: "https://vcenter.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.vcenter.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.vcenter.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.vcenter.username");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        pattern: /^[^:\s]{1,256}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.vcenter.usernameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.vcenter.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.vcenter.password");
+        },
+        kind: "secret",
+        optional: true,
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.vcenter.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.vcenter.maxDownHelp");
+        },
+      },
+      {
+        key: "yellow_down",
+        get label() {
+          return t("monitorTypes.f.vcenter.yellowDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.vcenter.yellowDownHelp");
+        },
+      },
+      {
+        key: "hosts",
+        get label() {
+          return t("monitorTypes.f.vcenter.hosts");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "esx01.example.com,esx-prod*",
+        get help() {
+          return t("monitorTypes.f.vcenter.hostsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
   },
+
   {
     key: "gotenberg",
     label: "Gotenberg",

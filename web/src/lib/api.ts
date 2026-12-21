@@ -133,6 +133,7 @@ export type MonitorType =
   | "gotify"
   | "gotenberg"
   | "routeros"
+  | "vcenter"
   | "gitea"
   | "graylog"
   | "netdata"

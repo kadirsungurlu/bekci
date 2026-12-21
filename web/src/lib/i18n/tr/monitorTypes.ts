@@ -279,6 +279,10 @@ export default {
       desc: 'Graylog düğümüne ve dizin kümesinin sağlığına bakar',
       about: 'Kimliksiz /api/system/lbstatus DEAD ise çalışmıyor sayılır; /api/system/indexer/cluster/health red ise çalışmıyor, yellow iletiye yazılır. Sağlıklıyken /api/system sürümü eklenir.',
     },
+    vcenter: {
+      desc: 'VMware vCenter Server ana makinelerinin bağlantı durumuna ve uygulama sağlığına REST API ile bakar',
+      about: 'Basic kimlikle oturum açılır (/api/session, eski sürümde /rest), ana makine listesi okunur ve oturum kapatılır. Bağlı (CONNECTED) olmayan ana makine sayısı sınırı aşarsa çalışmıyor sayılır; uygulama sağlığı orange ya da red ise de çalışmıyor sayılır, yellow iletide görünür. Sürüm iletiye eklenir.',
+    },
     routeros: {
       desc: 'MikroTik RouterOS v7 yönlendiricinin işlemci, bellek ve arayüz durumuna REST API ile bakar',
       about: 'Basic kimlikle /rest/system/resource okunur. İşlemci yükü sınırı aşarsa ya da boş bellek sınırın altına inerse çalışmıyor sayılır; arayüz listesi verilirse çalışmayan (running false) arayüz de çalışmıyor sayılır. Sürüm ve açık kalma süresi iletiye yazılır.',
@@ -1414,6 +1418,21 @@ export default {
       password: 'Parola',
       yellowDown: 'Yellow durumunu çalışmıyor say',
       yellowDownHelp: 'Kapalıyken atanmamış parça (yellow) yalnız iletiye yazılır.',
+    },
+    vcenter: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'vCenter Server adresi, ör. https://vcenter.example.com (ESXi doğrudan desteklenmez).',
+      username: 'Kullanıcı adı',
+      usernameMsg: 'Kullanıcı adı boşluk ve iki nokta içermemeli.',
+      usernameHelp: 'Salt okunur rolde bir kullanıcı önerilir, ör. izle@vsphere.local.',
+      password: 'Parola',
+      maxDown: 'En çok bağlı olmayan ana makine',
+      maxDownHelp: 'Bağlı olmayan ana makine sayısı bu değeri aşarsa çalışmıyor sayılır.',
+      yellowDown: 'Sarı uygulama sağlığında çalışmıyor say',
+      yellowDownHelp: 'Kapalıyken yellow yalnız iletide görünür; orange ve red her zaman çalışmıyor sayılır.',
+      hosts: 'İzlenecek ana makineler',
+      hostsHelp: 'İsteğe bağlı, virgülle; sonda * önek demektir. Boşsa tüm ana makineler sayılır, hiçbiri uymazsa çalışmıyor sayılır.',
     },
     routeros: {
       url: 'Adres',

@@ -280,6 +280,10 @@ export default {
       desc: 'Checks the Graylog node and the health of its index cluster',
       about: 'Counts as down when the unauthenticated /api/system/lbstatus is DEAD; /api/system/indexer/cluster/health red counts as down, yellow is noted in the message. When healthy the /api/system version is added.',
     },
+    vcenter: {
+      desc: 'Checks the connection state of VMware vCenter Server hosts and the appliance health over the REST API',
+      about: 'Opens a session with basic auth (/api/session, /rest on older versions), reads the host list and closes the session. Counts as down when the number of hosts that are not CONNECTED exceeds the limit, or when the appliance health is orange or red; yellow is shown in the message. The version is added to the message.',
+    },
     routeros: {
       desc: 'Checks CPU, memory and interface state of a MikroTik RouterOS v7 router over the REST API',
       about: 'Reads /rest/system/resource with basic auth. Counts as down when CPU load exceeds the limit or free memory drops below the limit; with an interface list, an interface that is not running also counts as down. The version and uptime are noted in the message.',
@@ -1411,6 +1415,21 @@ export default {
       password: 'Password',
       yellowDown: 'Count yellow as down',
       yellowDownHelp: 'When off, unassigned shards (yellow) are only noted in the message.',
+    },
+    vcenter: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'vCenter Server address, e.g. https://vcenter.example.com (ESXi directly is not supported).',
+      username: 'Username',
+      usernameMsg: 'The username must not contain spaces or colons.',
+      usernameHelp: 'A user with the read-only role is recommended, e.g. monitor@vsphere.local.',
+      password: 'Password',
+      maxDown: 'Max hosts not connected',
+      maxDownHelp: 'Counts as down when the number of hosts that are not connected exceeds this value.',
+      yellowDown: 'Count yellow appliance health as down',
+      yellowDownHelp: 'When off, yellow only shows in the message; orange and red always count as down.',
+      hosts: 'Hosts to watch',
+      hostsHelp: 'Optional, comma separated; a trailing * means prefix. Empty counts all hosts; if none match, it counts as down.',
     },
     routeros: {
       url: 'Address',
