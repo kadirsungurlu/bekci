@@ -231,57 +231,72 @@ func (vcenterChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			bad = append(bad, fmt.Sprintf("%s (%s)", clip(h.Name), strings.ToLower(clip(h.State))))
 		}
 	}
+	// İleti parçaları "; " ile ayrık ve her biri ayrı çevrilir (bitişik %s%s
+	// kalıbı i18n eşleyicide belirsiz kalır, ÜRÜN-480b). Ad listesi sonda %s
+	// ile biten kalıp olduğundan hep son parçadır: önde olursa eşleyici
+	// arkasındaki parçaları da listeye katar.
 	var problems []string
+	hostProblem := ""
 	if len(pats) > 0 && total == 0 {
-		problems = append(problems, "süzgece uyan ana makine yok")
+		problems = append(problems, "vCenter: süzgece uyan ana makine yok")
 	}
 	if len(bad) > c.MaxDown {
-		list := bad
-		extra := ""
-		if len(list) > 5 {
-			extra = fmt.Sprintf(" ve %d ana makine daha", len(list)-5)
-			list = list[:5]
+		if len(bad) > 5 {
+			hostProblem = fmt.Sprintf("vCenter: %d/%d ana makine bağlı değil: %s ve %d ana makine daha", len(bad), total, strings.Join(bad[:5], ", "), len(bad)-5)
+		} else {
+			hostProblem = fmt.Sprintf("vCenter: %d/%d ana makine bağlı değil: %s", len(bad), total, strings.Join(bad, ", "))
 		}
-		problems = append(problems, fmt.Sprintf("%d/%d ana makine bağlı değil: %s%s", len(bad), total, strings.Join(list, ", "), extra))
 	}
-	healthNote := ""
+	var notes []string
 	scode, sbody, err := do(ctx, http.MethodGet, prefix+"/appliance/health/system")
 	var health string
 	if err == nil && scode == http.StatusOK && unwrap(sbody, &health) == nil && health != "" {
-		switch strings.ToLower(health) {
-		case "green":
-			healthNote = ", uygulama sağlığı green"
+		switch h := strings.ToLower(clip(health)); h {
 		case "orange", "red":
-			problems = append(problems, fmt.Sprintf("uygulama sağlığı %s", strings.ToLower(clip(health))))
+			problems = append(problems, fmt.Sprintf("vCenter uygulama sağlığı %s", h))
 		case "yellow":
 			if c.YellowDown {
-				problems = append(problems, "uygulama sağlığı yellow")
+				problems = append(problems, "vCenter uygulama sağlığı yellow")
 			} else {
-				healthNote = ", uygulama sağlığı yellow (uyarı)"
+				notes = append(notes, "uygulama sağlığı yellow (uyarı)")
 			}
 		default:
-			healthNote = fmt.Sprintf(", uygulama sağlığı %s", strings.ToLower(clip(health)))
+			notes = append(notes, fmt.Sprintf("uygulama sağlığı %s", h))
 		}
 	} else if err == nil {
-		healthNote = fmt.Sprintf(", uygulama sağlığı okunamadı (HTTP %d)", scode)
+		notes = append(notes, fmt.Sprintf("uygulama sağlığı okunamadı (HTTP %d)", scode))
 	}
-	name := "vCenter"
+	version := ""
 	vcode, vbody, err := do(ctx, http.MethodGet, prefix+"/appliance/system/version")
 	if err == nil && vcode == http.StatusOK {
 		var v struct {
 			Version string `json:"version"`
 			Build   string `json:"build"`
 		}
-		if unwrap(vbody, &v) == nil && clip(v.Version) != "" {
-			name += " " + clip(v.Version)
+		if unwrap(vbody, &v) == nil {
+			version = clip(v.Version)
 		}
 	}
-	if len(problems) > 0 {
-		return fail(fmt.Sprintf("%s sorunlu: %s", name, strings.Join(problems, "; ")))
+	failed := len(problems) > 0 || hostProblem != ""
+	var parts []string
+	if failed {
+		parts = problems
+	} else {
+		parts = append(parts, fmt.Sprintf("vCenter çalışıyor: %d ana makine", total))
+		if len(bad) > 0 {
+			parts = append(parts, fmt.Sprintf("bağlı olmayan %d (sınır %d)", len(bad), c.MaxDown))
+		}
+		parts = append(parts, notes...)
 	}
-	downNote := ""
-	if len(bad) > 0 {
-		downNote = fmt.Sprintf(", bağlı olmayan %d (sınır %d)", len(bad), c.MaxDown)
+	if version != "" {
+		parts = append(parts, fmt.Sprintf("vCenter sürümü %s", version))
 	}
-	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("%s çalışıyor: %d ana makine%s%s", name, total, downNote, healthNote)}
+	if hostProblem != "" {
+		parts = append(parts, hostProblem)
+	}
+	msg := strings.Join(parts, "; ")
+	if failed {
+		return fail(msg)
+	}
+	return Result{Up: true, PingMs: ping, Message: msg}
 }

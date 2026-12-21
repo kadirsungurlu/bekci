@@ -3,6 +3,7 @@ package check
 import (
 	"context"
 	"encoding/json"
+	"github.com/kadirsungurlu/bekci/internal/i18n"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -83,6 +84,19 @@ func vcenterServer(t *testing.T, legacy bool, state, health *string, deleted *in
 	}))
 }
 
+func TestVCenterMessageEN(t *testing.T) {
+	for tr, want := range map[string]string{
+		"vCenter uygulama sağlığı orange; vCenter sürümü 8.0.3; vCenter: 7/9 ana makine bağlı değil: a (disconnected), b (disconnected), c (disconnected), d (disconnected), e (not_responding) ve 2 ana makine daha": "vCenter appliance health orange; vCenter version 8.0.3; vCenter: 7/9 hosts not connected: a (disconnected), b (disconnected), c (disconnected), d (disconnected), e (not_responding) and 2 more hosts",
+		"vCenter sürümü 8.0.3; vCenter: 1/3 ana makine bağlı değil: lab01 (disconnected)":                                                                                                                             "vCenter version 8.0.3; vCenter: 1/3 hosts not connected: lab01 (disconnected)",
+		"vCenter: süzgece uyan ana makine yok; vCenter uygulama sağlığı yellow":                                                                                                                                       "vCenter: no host matches the filter; vCenter appliance health yellow",
+		"vCenter çalışıyor: 4 ana makine; uygulama sağlığı okunamadı (HTTP 403)":                                                                                                                                      "vCenter is running: 4 hosts; appliance health unreadable (HTTP 403)",
+	} {
+		if en := i18n.Message("en", tr); en != want {
+			t.Errorf("%q\n got %q\nwant %q", tr, en, want)
+		}
+	}
+}
+
 func TestVCenterCheck(t *testing.T) {
 	for _, legacy := range []bool{false, true} {
 		state, health := "CONNECTED", "green"
@@ -98,8 +112,11 @@ func TestVCenterCheck(t *testing.T) {
 		}
 		base := `{"url":"` + srv.URL + `","username":"izle@vsphere.local","password":"gizli"`
 		r := run(base + `,"hosts":"esx*"}`)
-		if !r.Up || !strings.Contains(r.Message, "vCenter 8.0.2.00100") || !strings.Contains(r.Message, "2 ana makine") || !strings.Contains(r.Message, "green") {
+		if !r.Up || r.Message != "vCenter çalışıyor: 2 ana makine; uygulama sağlığı green; vCenter sürümü 8.0.2.00100" {
 			t.Fatalf("legacy=%v %+v", legacy, r)
+		}
+		if en := i18n.Message("en", r.Message); en != "vCenter is running: 2 hosts; appliance health green; vCenter version 8.0.2.00100" {
+			t.Fatalf("en: %q", en)
 		}
 		if atomic.LoadInt32(&deleted) != 1 {
 			t.Fatalf("oturum kapatılmadı: %d", deleted)
@@ -107,8 +124,14 @@ func TestVCenterCheck(t *testing.T) {
 		if r = run(base + `}`); r.Up || !strings.Contains(r.Message, "1/3") || !strings.Contains(r.Message, "lab01 (disconnected)") {
 			t.Fatalf("%+v", r)
 		}
+		if en := i18n.Message("en", r.Message); !strings.HasSuffix(en, "vCenter: 1/3 hosts not connected: lab01 (disconnected)") || strings.Contains(en, "sürümü") {
+			t.Fatalf("en: %q", en)
+		}
 		if r = run(base + `,"max_down":1}`); !r.Up || !strings.Contains(r.Message, "bağlı olmayan 1") {
 			t.Fatalf("%+v", r)
+		}
+		if en := i18n.Message("en", r.Message); !strings.HasPrefix(en, "vCenter is running: 3 hosts; 1 not connected (limit 1); appliance health green") {
+			t.Fatalf("en: %q", en)
 		}
 		state = "NOT_RESPONDING"
 		if r = run(base + `,"hosts":"esx01,esx02"}`); r.Up || !strings.Contains(r.Message, "esx02 (not_responding)") {
@@ -118,12 +141,18 @@ func TestVCenterCheck(t *testing.T) {
 		if r = run(base + `,"hosts":"esx*"}`); !r.Up || !strings.Contains(r.Message, "yellow (uyarı)") {
 			t.Fatalf("%+v", r)
 		}
+		if en := i18n.Message("en", r.Message); !strings.Contains(en, "; appliance health yellow (warning)") {
+			t.Fatalf("en: %q", en)
+		}
 		if r = run(base + `,"hosts":"esx*","yellow_down":true}`); r.Up {
 			t.Fatalf("%+v", r)
 		}
 		health = "red"
 		if r = run(base + `,"hosts":"esx*"}`); r.Up || !strings.Contains(r.Message, "uygulama sağlığı red") {
 			t.Fatalf("%+v", r)
+		}
+		if en := i18n.Message("en", r.Message); !strings.HasPrefix(en, "vCenter appliance health red; vCenter version") {
+			t.Fatalf("en: %q", en)
 		}
 		health = "green"
 		if r = run(base + `,"hosts":"yok*"}`); r.Up || !strings.Contains(r.Message, "süzgece uyan") {
