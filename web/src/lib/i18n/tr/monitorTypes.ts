@@ -231,6 +231,10 @@ export default {
       desc: 'OPNsense güvenlik duvarının ağ geçitlerine ve güncelleme durumuna API ile bakar',
       about: 'API anahtarı ve gizli değeriyle /api/routes/gateway/status okunur. Online olmayan (Offline, Packetloss, Latency) ağ geçidi sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Bekleyen yazılım güncellemesi iletiye eklenir; istenirse çalışmıyor sayılır. Sürüm iletiye eklenir.',
     },
+    homeassistant: {
+      desc: 'Home Assistant varlıklarının kullanılabilirliğini REST API ile denetler',
+      about: 'Uzun ömürlü erişim belirteciyle REST API üzerinden tüm varlık durumlarını okur. Kullanılamayan (unavailable) varlık sayısı sınırı aşarsa izleyici çalışmıyor sayılır ve ilk 5 varlık iletiye yazılır; bilinmeyen (unknown) durumdakiler iletide sayılır. Hiçbir servis çağrılmaz. Home Assistant sürümü iletiye eklenir.',
+    },
     checkmk: {
       desc: 'Checkmk ana makine ve servis durumlarına REST API ile bakar',
       about: 'Otomasyon kullanıcısıyla REST API üzerinden ana makineler ve sorunlu servisler okunur. DOWN/UNREACHABLE ana makine ve CRIT servis sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır; onaylı ve bakımdaki sorunlar sayılmaz, WARN ve UNKNOWN servisler iletide sayılır. Checkmk sürümü iletiye eklenir.',
@@ -1338,6 +1342,19 @@ export default {
       gatewaysHelp: 'İsteğe bağlı, virgülle ağ geçidi adları; sonda * önek demektir. Boşsa tümü sayılır.',
       upgradeDown: 'Bekleyen güncellemede çalışmıyor say',
       upgradeDownHelp: 'Açıksa yazılım güncellemesi beklerken izleyici çalışmıyor sayılır; kullanıcıya System: Firmware yetkisi gerekir.',
+    },
+    homeassistant: {
+      url: 'Home Assistant adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Home Assistant adresi, ör. http://homeassistant.local:8123 (REST API yolu /api eklenir).',
+      token: 'Uzun ömürlü erişim belirteci',
+      tokenHelp: 'Home Assistant profil sayfasının Güvenlik sekmesinde oluşturulur. Yalnız okuma yapılır; ayrı bir kullanıcı için oluşturmanız önerilir.',
+      maxUnavailable: 'En çok kullanılamayan varlık',
+      maxUnavailableHelp: 'Kullanılamayan varlık sayısı bunu aşarsa izleyici çalışmıyor sayılır (0: tek varlık yeter). Süzgeçle birlikte kullanmanız önerilir.',
+      includeUnknown: 'Bilinmeyen durumdakiler de sayılsın',
+      includeUnknownHelp: 'Kapalıyken unknown durumdaki varlıklar (ör. hiç basılmamış düğmeler) yalnız iletide sayılır.',
+      entities: 'İzlenecek varlıklar',
+      entitiesHelp: 'İsteğe bağlı, virgülle varlık kimlikleri; sonda * önek demektir (ör. sensor.* tüm sensörler). Boşsa tümü sayılır.',
     },
     checkmk: {
       url: 'Site adresi',

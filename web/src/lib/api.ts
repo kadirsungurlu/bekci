@@ -110,6 +110,7 @@ export type MonitorType =
   | "vespa"
   | "dnsdist"
   | "netbird"
+  | "homeassistant"
   | "coder"
   | "healthchecks"
   | "redash"

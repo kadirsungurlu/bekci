@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the gateways and update state of an OPNsense firewall via the API',
       about: 'Reads /api/routes/gateway/status with an API key and secret. When the number of gateways that are not Online (Offline, Packetloss, Latency) exceeds the limit, the monitor counts as down and the first 5 names are noted in the message. A pending firmware update is added to the message and can optionally count as down. The version is added to the message.',
     },
+    homeassistant: {
+      desc: 'Checks Home Assistant entity availability through the REST API',
+      about: 'Reads all entity states through the REST API using a long-lived access token. When the number of unavailable entities exceeds the limit the monitor counts as down and the first 5 entities are noted; entities in unknown state are counted in the message. No service is called. The Home Assistant version is added to the message.',
+    },
     checkmk: {
       desc: 'Checks Checkmk host and service states through the REST API',
       about: 'Reads the hosts and the services with problems through the REST API using an automation user. When the number of DOWN/UNREACHABLE hosts and CRIT services exceeds the limit the monitor counts as down and the first 5 names are noted; acknowledged and downtime problems are ignored, WARN and UNKNOWN services are counted in the message. The Checkmk version is added to the message.',
@@ -1335,6 +1339,19 @@ export default {
       gatewaysHelp: 'Optional, comma separated gateway names; a trailing * means prefix. Empty counts all gateways.',
       upgradeDown: 'Count a pending update as down',
       upgradeDownHelp: 'When on, the monitor counts as down while a firmware update is pending; the user needs the System: Firmware privilege.',
+    },
+    homeassistant: {
+      url: 'Home Assistant address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'The Home Assistant address, e.g. http://homeassistant.local:8123 (the REST API path /api is added).',
+      token: 'Long-lived access token',
+      tokenHelp: 'Created on the Security tab of the Home Assistant profile page. Only reads are made; creating it for a separate user is recommended.',
+      maxUnavailable: 'Max unavailable entities',
+      maxUnavailableHelp: 'When the number of unavailable entities exceeds this the monitor counts as down (0: a single entity is enough). Using it with a filter is recommended.',
+      includeUnknown: 'Count entities in unknown state too',
+      includeUnknownHelp: 'When off, entities in unknown state (e.g. buttons never pressed) are only counted in the message.',
+      entities: 'Entities to watch',
+      entitiesHelp: 'Optional, comma separated entity ids; a trailing * means prefix (e.g. sensor.* for all sensors). Empty counts all.',
     },
     checkmk: {
       url: 'Site address',

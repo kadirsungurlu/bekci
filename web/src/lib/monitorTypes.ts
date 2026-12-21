@@ -10789,6 +10789,90 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "homeassistant",
+    label: "Home Assistant",
+    badge: "HA",
+    get desc() {
+      return t("monitorTypes.types.homeassistant.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.homeassistant.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "home assistant homeassistant hass akıllı ev smart home entity varlık unavailable kullanılamaz sensor sensör",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.homeassistant.url");
+        },
+        kind: "text",
+        placeholder: "http://homeassistant.local:8123",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.homeassistant.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.homeassistant.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.homeassistant.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.homeassistant.tokenHelp");
+        },
+      },
+      {
+        key: "max_unavailable",
+        get label() {
+          return t("monitorTypes.f.homeassistant.maxUnavailable");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.homeassistant.maxUnavailableHelp");
+        },
+      },
+      {
+        key: "include_unknown",
+        get label() {
+          return t("monitorTypes.f.homeassistant.includeUnknown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.homeassistant.includeUnknownHelp");
+        },
+      },
+      {
+        key: "entities",
+        get label() {
+          return t("monitorTypes.f.homeassistant.entities");
+        },
+        kind: "text",
+        wide: true,
+        optional: true,
+        mono: true,
+        placeholder: "sensor.*, light.salon",
+        get help() {
+          return t("monitorTypes.f.homeassistant.entitiesHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "unifi",
     label: "UniFi Network",
     badge: "UN",
