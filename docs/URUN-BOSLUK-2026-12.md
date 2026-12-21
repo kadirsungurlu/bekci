@@ -1155,6 +1155,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): qbit
 | 638 | Vaultwarden (karar: /alive yeterli mi, yönetici belirteci) | - | yok (0) | P1 |
 | 639 | NetBox (karar: envanter kaynağı mı izleyici mi) | - | yok (0) | P1 |
 
+## 64. tur (2026-12-22, ÜRÜN-1)
+63. turun yapılabilir maddeleri bitti (630-632); 633-639 P1 (karar). Bu turda qBittorrent/Transmission ile başlayan indirme yığınının ("*arr" ailesi zaten var: sonarr, radarr, prowlarr, lidarr, sabnzbd) eksik kalan parçaları öne alındı: NZBGet (SABnzbd'nin karşılığı, belgelenmiş JSON-RPC), Bazarr (altyazı, *arr ile aynı sağlık API kalıbı) ve Matrix Synapse (kendi barındırılan sohbet; /health ve yönetici API'sinde federasyon hedefleri).
+Kanıt (internal/check altında grep -rliE, test hariç .go dosya sayısı): nzbget 0, bazarr 0, synapse 0, matrix 0, homebridge 0, esphome 0, observium 0, snipeit 0, glpi 0, rocketchat 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 640 | NZBGet izleyici türü (JSON-RPC POST /jsonrpc, Basic Control ya da Restricted kullanıcı; version, status DownloadPaused/FreeDiskSpaceMB/RemainingSizeMB, history son window_h (24) saatte FAILURE/* > max_failed (0) down, ilk 5 ad; min_free_mb (0 kapalı), paused_down) | Homepage widget, Uptime Kuma (yalnız HTTP) | yok (nzbget 0) | P0 |
+| 641 | Bazarr izleyici türü (X-API-KEY; GET /api/system/status sürüm, GET /api/system/health sorun sayısı > max_issues (0) down, ilk 5 ileti) | Homepage widget | yok (bazarr 0) | P0 |
+| 642 | Matrix Synapse izleyici türü (kimliksiz /health OK + /_matrix/federation/v1/version sürüm; isteğe bağlı yönetici belirteciyle /_synapse/admin/v1/federation/destinations failure_ts dolu hedef sayısı > max_failing (0 kapalı) down) | Synapse Prometheus metrikleri | yok (synapse 0, matrix 0) | P0 |
+| 643 | Homebridge (karar: UI API JWT, eklenti güncellemesi ve çocuk köprü durumu) | - | yok (0) | P1 |
+| 644 | ESPHome (karar: cihaz başına yerel API, panel tarafında native API istemcisi gerekir) | - | yok (0) | P1 |
+| 645 | Observium (karar: 513/523 LibreNMS köprüsü ile birlikte) | - | yok (0) | P1 |
+| 646 | Snipe-IT/GLPI (karar: envanter, izleme değil) | - | yok (0) | P1 |
+| 647 | Rocket.Chat (karar: /api/info yeterli, http ile örtüşme) | - | yok (0) | P1 |
+| 648 | Node-RED (karar: 633 ile aynı) | - | yok (0) | P1 |
+| 649 | Vaultwarden (karar: 638 ile aynı, /alive http yeterli) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
