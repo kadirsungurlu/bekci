@@ -9890,6 +9890,107 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },  {
+    key: "openwrt",
+    label: "OpenWrt",
+    badge: "OW",
+    get desc() {
+      return t("monitorTypes.types.openwrt.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.openwrt.about");
+    },
+    icon: "server",
+    category: "network",
+    keywords: "openwrt luci ubus rpcd router yönlendirici modem access point wan bellek memory yük load interface arayüz",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.openwrt.url");
+        },
+        kind: "text",
+        placeholder: "https://192.168.1.1",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.openwrt.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.openwrt.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.openwrt.username");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        def: "root",
+        pattern: /^\S{1,256}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.openwrt.usernameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.openwrt.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.openwrt.password");
+        },
+        kind: "secret",
+        optional: true,
+      },
+      {
+        key: "max_load",
+        get label() {
+          return t("monitorTypes.f.openwrt.maxLoad");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.openwrt.maxLoadHelp");
+        },
+      },
+      {
+        key: "min_free_mem_pct",
+        get label() {
+          return t("monitorTypes.f.openwrt.minFreeMem");
+        },
+        kind: "number",
+        def: 10,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.openwrt.minFreeMemHelp");
+        },
+      },
+      {
+        key: "interfaces",
+        get label() {
+          return t("monitorTypes.f.openwrt.interfaces");
+        },
+        kind: "text",
+        def: "wan",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "wan, wan6, wg*",
+        get help() {
+          return t("monitorTypes.f.openwrt.interfacesHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },  {
     key: "vcenter",
     label: "VMware vCenter",
     badge: "VC",

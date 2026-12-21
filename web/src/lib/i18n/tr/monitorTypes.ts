@@ -323,6 +323,10 @@ export default {
       desc: 'VMware vCenter Server ana makinelerinin bağlantı durumuna ve uygulama sağlığına REST API ile bakar',
       about: 'Basic kimlikle oturum açılır (/api/session, eski sürümde /rest), ana makine listesi okunur ve oturum kapatılır. Bağlı (CONNECTED) olmayan ana makine sayısı sınırı aşarsa çalışmıyor sayılır; uygulama sağlığı orange ya da red ise de çalışmıyor sayılır, yellow iletide görünür. Sürüm iletiye eklenir.',
     },
+    openwrt: {
+      desc: 'OpenWrt yönlendiricinin yük, bellek ve arayüz durumuna ubus JSON-RPC ile bakar',
+      about: 'Kullanıcı adı ve parolayla /ubus üzerinden oturum açılır; system board, system info ve network.interface dump okunur. 1 dakikalık yük sınırı aşarsa, boş bellek sınırın altına inerse ya da izlenen arayüz (varsayılan wan) up değilse çalışmıyor sayılır. Model, sürüm ve açık kalma süresi iletiye yazılır; cihaz yeni başladıysa iletide görünür.',
+    },
     routeros: {
       desc: 'MikroTik RouterOS v7 yönlendiricinin işlemci, bellek ve arayüz durumuna REST API ile bakar',
       about: 'Basic kimlikle /rest/system/resource okunur. İşlemci yükü sınırı aşarsa ya da boş bellek sınırın altına inerse çalışmıyor sayılır; arayüz listesi verilirse çalışmayan (running false) arayüz de çalışmıyor sayılır. Sürüm ve açık kalma süresi iletiye yazılır.',
@@ -1616,6 +1620,21 @@ export default {
       yellowDownHelp: 'Kapalıyken yellow yalnız iletide görünür; orange ve red her zaman çalışmıyor sayılır.',
       hosts: 'İzlenecek ana makineler',
       hostsHelp: 'İsteğe bağlı, virgülle; sonda * önek demektir. Boşsa tüm ana makineler sayılır, hiçbiri uymazsa çalışmıyor sayılır.',
+    },
+    openwrt: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Yönlendiricinin LuCI adresi, ör. https://192.168.1.1 (/ubus kendiliğinden eklenir).',
+      username: 'Kullanıcı adı',
+      usernameMsg: 'Kullanıcı adı boşluk içermemeli.',
+      usernameHelp: 'Varsayılan root; izleme için /etc/config/rpcd içinde salt okunur ACL ile ayrı kullanıcı önerilir.',
+      password: 'Parola',
+      maxLoad: 'En çok yük (1 dk)',
+      maxLoadHelp: '1 dakikalık yük ortalaması bu değeri aşarsa çalışmıyor sayılır; 0 kapatır.',
+      minFreeMem: 'En az boş bellek (%)',
+      minFreeMemHelp: 'Kullanılabilir bellek bu yüzdenin altına inerse çalışmıyor sayılır; 0 kapatır.',
+      interfaces: 'İzlenecek arayüzler',
+      interfacesHelp: 'Virgülle mantıksal arayüz adları (ör. wan, wan6); sonda * önek demektir. Up olmayan ya da bulunamayan ad çalışmıyor sayılır; boş bırakılırsa arayüz denetlenmez.',
     },
     routeros: {
       url: 'Adres',

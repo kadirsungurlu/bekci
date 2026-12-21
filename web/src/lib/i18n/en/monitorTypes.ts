@@ -324,6 +324,10 @@ export default {
       desc: 'Checks the connection state of VMware vCenter Server hosts and the appliance health over the REST API',
       about: 'Opens a session with basic auth (/api/session, /rest on older versions), reads the host list and closes the session. Counts as down when the number of hosts that are not CONNECTED exceeds the limit, or when the appliance health is orange or red; yellow is shown in the message. The version is added to the message.',
     },
+    openwrt: {
+      desc: 'Checks load, memory and interface state of an OpenWrt router over ubus JSON-RPC',
+      about: 'Logs in over /ubus with a username and password and reads system board, system info and network.interface dump. Counts as down when the 1-minute load exceeds the limit, free memory drops below the limit or a watched interface (wan by default) is not up. Model, version and uptime are noted in the message; a recent restart shows up there too.',
+    },
     routeros: {
       desc: 'Checks CPU, memory and interface state of a MikroTik RouterOS v7 router over the REST API',
       about: 'Reads /rest/system/resource with basic auth. Counts as down when CPU load exceeds the limit or free memory drops below the limit; with an interface list, an interface that is not running also counts as down. The version and uptime are noted in the message.',
@@ -1613,6 +1617,21 @@ export default {
       yellowDownHelp: 'When off, yellow only shows in the message; orange and red always count as down.',
       hosts: 'Hosts to watch',
       hostsHelp: 'Optional, comma separated; a trailing * means prefix. Empty counts all hosts; if none match, it counts as down.',
+    },
+    openwrt: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'The router\'s LuCI address, e.g. https://192.168.1.1 (/ubus is added automatically).',
+      username: 'Username',
+      usernameMsg: 'The username must not contain spaces.',
+      usernameHelp: 'Defaults to root; for monitoring a separate user with a read-only ACL in /etc/config/rpcd is recommended.',
+      password: 'Password',
+      maxLoad: 'Max load (1 min)',
+      maxLoadHelp: 'Counts as down when the 1-minute load average exceeds this value; 0 turns it off.',
+      minFreeMem: 'Min free memory (%)',
+      minFreeMemHelp: 'Counts as down when available memory drops below this percentage; 0 turns it off.',
+      interfaces: 'Interfaces to watch',
+      interfacesHelp: 'Comma separated logical interface names (e.g. wan, wan6); a trailing * means prefix. An interface that is not up or not found counts as down; leave empty to skip interface checks.',
     },
     routeros: {
       url: 'Address',

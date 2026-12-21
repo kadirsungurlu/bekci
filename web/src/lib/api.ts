@@ -151,6 +151,7 @@ export type MonitorType =
   | "truenas"
   | "prtg"
   | "nagiosxi"
+  | "openwrt"
   | "opnsense"
   | "unifi"
   | "veeam"
