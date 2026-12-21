@@ -919,6 +919,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belg
 | 498 | Unraid (karar: GraphQL API, dizi ve disk durumu) | - | yok (0) | P1 |
 | 499 | Xen Orchestra (karar: JSON-RPC/REST, ana makine durumu; xcp ile) | - | yok (0) | P1 |
 
+## 50. tur (2026-12-21, ÜRÜN-1)
+49. turun yapılabilir maddeleri bitti (490-492); 493-499 P1 (karar). Envanter yeniden tarandı (gelistirme 794f011). Ev/küçük ofis altyapısı (NAS, güvenlik duvarı, Wi-Fi denetleyicisi) ve izleme/güvenlik araçlarının kendisi seçildi; oturum el sıkışması karmaşık ya da yerel API'si olmayanlar P1.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belge 07 grep -ic): truenas 0/0, opnsense 0/0, unifi 0/0, synology 0/0, pfsense 0/0, wazuh 0/0, icinga 0/0, checkmk 0/0, urbackup 0/0, artifactory 0/0, netbox 0/0, kopia 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 500 | TrueNAS izleyici türü (Bearer API anahtarı; /api/v2.0/pool status ONLINE olmayan ya da healthy false havuz > max_down down, ilk 5 ad; /api/v2.0/alert/list dismissed olmayan CRITICAL/ERROR sayısı > max_alerts down, WARNING iletide; sürüm /api/v2.0/system/version) | Zabbix TrueNAS, Netdata | yok (truenas 0) | P0 |
+| 501 | OPNsense izleyici türü (Basic anahtar:gizli; /api/routes/gateway/status status_translated Online olmayan ağ geçidi > max_down down; /api/core/firmware/status güncelleme var iletide, upgrade_down ile down; ağ geçidi süzgeci) | Zabbix OPNsense (SNMP) | yok (opnsense 0) | P0 |
+| 502 | UniFi Network izleyici türü (X-API-KEY, yerel Integration API /proxy/network/integration/v1/sites, /sites/{id}/devices state ONLINE olmayan cihaz > max_offline down, ilk 5 ad; site ve cihaz süzgeci) | Zabbix UniFi (topluluk), UptimeRobot yok | yok (unifi 0) | P0 |
+| 503 | Synology DSM (karar: SYNO.API.Auth oturum + 2FA, depolama havuzu durumu) | Zabbix Synology (SNMP) | yok (0) | P1 |
+| 504 | pfSense (karar: yerel REST API yok, paket gerekir; SNMP yeterli mi) | Zabbix (SNMP) | yok (0) | P1 |
+| 505 | Wazuh manager (karar: JWT /security/user/authenticate, bağlantısı kopmuş ajan sayısı) | - | yok (0) | P1 |
+| 506 | Icinga 2 (karar: /v1/status, /v1/objects/services sorunlu sayısı; geçiş aracı mı) | - | yok (0) | P1 |
+| 507 | Checkmk (karar: REST sorunlu servis/ana makine sayısı) | - | yok (0) | P1 |
+| 508 | UrBackup / Kopia (karar: son yedek yaşı; push ile karşılanıyor mu) | - | yok (0) | P1 |
+| 509 | JFrog Artifactory / NetBox (karar: /api/system/ping, /api/status/; http yeterli mi) | Datadog Artifactory | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -935,3 +952,4 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belg
 - 18. tur: Zabbix MySQL (Galera wsrep), Redis, PostgreSQL (pgsql.db.age), Patroni, PowerDNS şablonları, Netdata collectors (traefik, prometheus), Grafana contact points (ilert)
 - 27. tur: Prometheus Pushgateway README (push_time_seconds), Garage admin API belgesi (GetClusterHealth), APISIX control API (/v1/healthcheck), Woodpecker API (/api/queue/info)
 - 31. tur: Datadog entegrasyon listesi (YugabyteDB, YARN, Fluentd, HBase, Ignite, Kudu), YugabyteDB yb-master /api/v1/health-check, Hadoop YARN RM REST API, NiFi REST API, Fluentd monitor_agent belgesi
+- 50. tur: TrueNAS REST API v2.0 belgesi (pool, alert/list), OPNsense API belgesi (routes/gateway/status, core/firmware/status), UniFi Network Integration API (X-API-KEY, sites/devices), Zabbix şablon listesi
