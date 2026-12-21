@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the gateways and update state of an OPNsense firewall via the API',
       about: 'Reads /api/routes/gateway/status with an API key and secret. When the number of gateways that are not Online (Offline, Packetloss, Latency) exceeds the limit, the monitor counts as down and the first 5 names are noted in the message. A pending firmware update is added to the message and can optionally count as down. The version is added to the message.',
     },
+    unifi: {
+      desc: 'Checks whether the devices (switches, access points, gateways) of a UniFi Network controller are online via the API',
+      about: 'Reads the local Integration API with an API key: when the number of adopted devices that are not ONLINE in each site exceeds the limit, the monitor counts as down and the first 5 names are noted in the message. Devices pending adoption are not counted. Site and device filters; the version is added to the message.',
+    },
     truenas: {
       desc: 'Checks the state of TrueNAS storage pools and alerts via the API',
       about: 'Reads /api/v2.0/pool and /api/v2.0/alert/list with an API key. When the number of pools that are not ONLINE or unhealthy, or the number of critical alerts that are not dismissed, exceeds the limit, the monitor counts as down; WARNING alerts are counted in the message. The version is added to the message.',
@@ -1307,6 +1311,19 @@ export default {
       gatewaysHelp: 'Optional, comma separated gateway names; a trailing * means prefix. Empty counts all gateways.',
       upgradeDown: 'Count a pending update as down',
       upgradeDownHelp: 'When on, the monitor counts as down while a firmware update is pending; the user needs the System: Firmware privilege.',
+    },
+    unifi: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'UniFi OS console (e.g. https://192.168.1.1) or self-hosted Network application (e.g. https://unifi.example.com:8443) address.',
+      apiKey: 'API key',
+      apiKeyHelp: 'The key created in the Network application under Settings > Control Plane > Integrations (Network 9.0 and later).',
+      maxOffline: 'Max offline devices',
+      maxOfflineHelp: 'When the number of devices that are not ONLINE exceeds this, the monitor counts as down (0: a single device is enough).',
+      sites: 'Sites to watch',
+      sitesHelp: 'Optional, comma separated site names or internal names (e.g. default); a trailing * means prefix. Empty means all sites.',
+      devices: 'Devices to watch',
+      devicesHelp: 'Optional, comma separated device names; a trailing * means prefix. Empty counts all devices.',
     },
     truenas: {
       url: 'Address',

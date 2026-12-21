@@ -231,6 +231,10 @@ export default {
       desc: 'OPNsense güvenlik duvarının ağ geçitlerine ve güncelleme durumuna API ile bakar',
       about: 'API anahtarı ve gizli değeriyle /api/routes/gateway/status okunur. Online olmayan (Offline, Packetloss, Latency) ağ geçidi sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Bekleyen yazılım güncellemesi iletiye eklenir; istenirse çalışmıyor sayılır. Sürüm iletiye eklenir.',
     },
+    unifi: {
+      desc: 'UniFi Network denetleyicisindeki cihazların (anahtar, erişim noktası, ağ geçidi) çevrimiçi durumuna API ile bakar',
+      about: 'API anahtarıyla yerel Integration API okunur: her sitenin cihaz listesinde ONLINE olmayan benimsenmiş cihaz sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Benimsenmeyi bekleyen cihazlar sayılmaz. Site ve cihaz süzgeci; sürüm iletiye eklenir.',
+    },
     truenas: {
       desc: 'TrueNAS depolama havuzlarının ve uyarılarının durumuna API ile bakar',
       about: 'API anahtarıyla /api/v2.0/pool ve /api/v2.0/alert/list okunur. ONLINE olmayan ya da sağlıksız havuz sayısı ya da kapatılmamış kritik uyarı sayısı sınırı aşarsa çalışmıyor sayılır; WARNING uyarılar iletide sayılır. Sürüm iletiye eklenir.',
@@ -1310,6 +1314,19 @@ export default {
       gatewaysHelp: 'İsteğe bağlı, virgülle ağ geçidi adları; sonda * önek demektir. Boşsa tümü sayılır.',
       upgradeDown: 'Bekleyen güncellemede çalışmıyor say',
       upgradeDownHelp: 'Açıksa yazılım güncellemesi beklerken izleyici çalışmıyor sayılır; kullanıcıya System: Firmware yetkisi gerekir.',
+    },
+    unifi: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'UniFi OS konsolu (ör. https://192.168.1.1) ya da kendi barındırılan Network uygulaması (ör. https://unifi.ornek.com:8443) adresi.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'Network uygulamasında Settings > Control Plane > Integrations bölümünde açılan anahtar (Network 9.0 ve sonrası).',
+      maxOffline: 'En çok çevrimdışı cihaz',
+      maxOfflineHelp: 'ONLINE olmayan cihaz sayısı bunu aşarsa çalışmıyor sayılır (0: tek cihaz bile yeter).',
+      sites: 'İzlenecek siteler',
+      sitesHelp: 'İsteğe bağlı, virgülle site adları ya da iç adları (ör. default); sonda * önek demektir. Boşsa tüm siteler.',
+      devices: 'İzlenecek cihazlar',
+      devicesHelp: 'İsteğe bağlı, virgülle cihaz adları; sonda * önek demektir. Boşsa tüm cihazlar sayılır.',
     },
     truenas: {
       url: 'Adres',

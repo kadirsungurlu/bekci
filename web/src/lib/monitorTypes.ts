@@ -10230,6 +10230,94 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "unifi",
+    label: "UniFi Network",
+    badge: "UN",
+    get desc() {
+      return t("monitorTypes.types.unifi.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.unifi.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "unifi ubiquiti network ag ağ switch anahtar access point erişim noktası ap gateway udm cloud key wifi",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.unifi.url");
+        },
+        kind: "text",
+        placeholder: "https://192.168.1.1",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.unifi.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.unifi.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.unifi.apiKey");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.unifi.apiKeyHelp");
+        },
+      },
+      {
+        key: "max_offline",
+        get label() {
+          return t("monitorTypes.f.unifi.maxOffline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.unifi.maxOfflineHelp");
+        },
+      },
+      {
+        key: "sites",
+        get label() {
+          return t("monitorTypes.f.unifi.sites");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "default",
+        get help() {
+          return t("monitorTypes.f.unifi.sitesHelp");
+        },
+      },
+      {
+        key: "devices",
+        get label() {
+          return t("monitorTypes.f.unifi.devices");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "USW*,AP-Ofis",
+        get help() {
+          return t("monitorTypes.f.unifi.devicesHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "veeam",
     label: "Veeam Backup & Replication",
     badge: "VB",

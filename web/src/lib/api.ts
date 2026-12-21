@@ -150,6 +150,7 @@ export type MonitorType =
   | "rancher"
   | "truenas"
   | "opnsense"
+  | "unifi"
   | "veeam"
   | "awx"
   | "cloudflared"
