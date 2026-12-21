@@ -968,6 +968,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): zabb
 | 526 | TP-Link Omada (karar: 478 ile aynı) | - | yok (0) | P1 |
 | 527 | NetBox / Observium / LibreNMS uyarı köprüsü (karar: 509, 513 ile aynı) | - | yok (0) | P1 |
 
+## 53. tur (2026-12-21, ÜRÜN-1)
+52. turun yapılabilir maddeleri bitti (520-522); 523-527 P1 (karar). Bu turda ev/küçük ofis sunucularında günlük kullanılan, daha önce "kapsam" ya da "API" kararında bekleyen üç sistem P0'a alındı: hepsinin resmi, belirteçli ve salt okunur kullanılabilen API'si var (Home Assistant uzun ömürlü belirteç, Unraid 7.2+ API anahtarı, OpenMediaVault RPC oturumu).
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): homeassistant 0, home_assistant 0, unraid 0, openmediavault 0, immich 0, jellyfin 0, plex 0, sentry 0, loki 0, thanos 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 530 | Home Assistant izleyici türü (GET /api/ Bearer uzun ömürlü belirteç "API running."; /api/config sürüm + konum adı; /api/states içinde unavailable/unknown varlık sayısı > max_unavailable down, ilk 5 entity_id; varlık süzgeci alan adı (sensor.) ya da sonda * önek; isteğe bağlı /api/config/core/check_config yok: salt okunur) | Uptime Kuma topluluk isteği (247), Homepage, Gatus | yok (homeassistant 0) | P0 |
+| 531 | Unraid izleyici türü (7.2+ resmi GraphQL /graphql, x-api-key; array state STARTED değilse down, disk status DISK_OK olmayan > max_bad down, en yüksek sıcaklık > max_temp down; parite denetimi sürüyorsa iletide) | Homepage Unraid widget, Unraid Connect | yok (unraid 0; 498 karar: GraphQL artık resmi) | P0 |
+| 532 | OpenMediaVault izleyici türü (/rpc.php Session.login, FileSystemMgmt.getList bağlı olmayan/dolu dosya sistemi > max_used_pct, Smart.getList kötü disk, RaidMgmt.getList degraded; System.getInformation sürüm) | Homepage OMV widget | yok (openmediavault 0) | P0 |
+| 533 | Immich iş kuyrukları (karar: 435 ile aynı, API anahtarı) | - | yok (0) | P1 |
+| 534 | Jellyfin / Plex / Tautulli (karar: 437, 444, 454 ile aynı) | - | yok (0) | P1 |
+| 535 | Sentry self-hosted (karar: 259 ile aynı) | - | yok (0) | P1 |
+| 536 | Grafana Loki ring (karar: 228 ile aynı) | - | yok (0) | P1 |
+| 537 | Thanos bileşenleri (karar: 295 ile aynı) | - | yok (0) | P1 |
+| 538 | Pingdom/StatusCake içe aktarma (karar: backup içe aktarıcıları; UptimeRobot ve Kuma var) | - | yok (0) | P1 |
+| 539 | Synology DSM (karar: 523 ile aynı, 2FA) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -987,3 +1004,4 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): zabb
 - 50. tur: TrueNAS REST API v2.0 belgesi (pool, alert/list), OPNsense API belgesi (routes/gateway/status, core/firmware/status), UniFi Network Integration API (X-API-KEY, sites/devices), Zabbix şablon listesi
 - 51. tur: PRTG API belgesi (table.json content=sensors, status kodları, apitoken), Nagios XI REST API (objects/hoststatus, servicestatus), OpenWrt ubus JSON-RPC (rpcd session login, system board/info, network.interface dump)
 - 52. tur: Zabbix API belgesi (problem.get, apiinfo.version, API tokens), Icinga 2 REST API belgesi (/v1/objects, /v1/status), Checkmk REST API belgesi (domain-types/host, service collections)
+- 53. tur: Home Assistant REST API belgesi (developers.home-assistant.io/docs/api/rest: /api/, /api/config, /api/states), Unraid API belgesi (docs.unraid.net/API: GraphQL, API anahtarı), OpenMediaVault RPC (rpc.php, Session.login)
