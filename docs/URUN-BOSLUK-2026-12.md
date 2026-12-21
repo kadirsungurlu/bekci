@@ -885,6 +885,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belg
 | 478 | TP-Link Omada denetleyici (karar: OpenAPI istemci kimliği, çevrimdışı cihaz) | - | yok (0) | P1 |
 | 479 | pgBackRest / Barman (karar: ajan tarafı komut, son yedek yaşı; eklenti yeterli mi) | - | yok (0) | P1 |
 
+## 48. tur (2026-12-21, ÜRÜN-1)
+47. turun yapılabilir maddeleri bitti (470-472); 473-479 P1 (karar). Envanter yeniden tarandı (gelistirme 87fa84d). Sanallaştırma/dağıtım altyapısı ve yedekleme seçildi; tek alanlı durum uçları (http + JSON beklentisi yeterli) P1.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belge 07 grep -ic): vcenter/vsphere/vmware/esxi 0/0, octopus 0/0, ovirt 0/0, urbackup 0/0, conductor 0/0, openstack 0/0, pritunl 0/0, tekton/flux 0/0, opensearch-dashboards 0/0, filebrowser/mailpit 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 480 | VMware vCenter izleyici türü (POST /api/session Basic, eski /rest yolu; /api/vcenter/host connection_state CONNECTED olmayan > max_down (0) down, ilk 5 ad; /api/appliance/health/system orange/red down, yellow iletide; sürüm; oturum DELETE ile kapatılır) | Zabbix VMware, PRTG | yok (vcenter 0) | P0 |
+| 481 | Octopus Deploy izleyici türü (X-Octopus-ApiKey; /api/machines Unhealthy/Unavailable hedef > max_unhealthy down, devre dışı sayılmaz, ilk 5 ad; space süzgeci) | - | yok (octopus 0) | P0 |
+| 482 | oVirt / OLVM izleyici türü (Basic, Accept JSON; /ovirt-engine/api/hosts up olmayan (bakım hariç) > max_down down; sürüm /ovirt-engine/api) | Zabbix oVirt | yok (ovirt 0) | P0 |
+| 483 | UrBackup (karar: salt + pbkdf2 oturum el sıkışması, istemci son yedek yaşı) | - | yok (0) | P1 |
+| 484 | Netflix/Orkes Conductor (karar: /health healthy tek alan, http yeterli mi) | - | yok (0) | P1 |
+| 485 | OpenStack (karar: Keystone belirteci, Nova hizmet/hipervizör durumu) | Zabbix OpenStack | yok (0) | P1 |
+| 486 | Pritunl (karar: API imzalı istek, sunucu çevrimiçi) | - | yok (0) | P1 |
+| 487 | Tekton / Flux (karar: Kubernetes kapsamı, 161 ile) | - | yok (0) | P1 |
+| 488 | OpenSearch Dashboards (karar: /api/status tek alan, 245 Kibana ile) | - | yok (0) | P1 |
+| 489 | File Browser / Mailpit (karar: /health tek alan, http yeterli) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
