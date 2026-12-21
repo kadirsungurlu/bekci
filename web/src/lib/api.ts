@@ -155,6 +155,7 @@ export type MonitorType =
   | "loki"
   | "emqx"
   | "technitium"
+  | "mailcow"
   | "immich"
   | "jellyfin"
   | "authentik"

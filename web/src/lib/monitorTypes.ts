@@ -12732,6 +12732,91 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "mailcow",
+    label: "mailcow",
+    badge: "MCOW",
+    get desc() {
+      return t("monitorTypes.types.mailcow.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.mailcow.about");
+    },
+    icon: "mail",
+    category: "network",
+    keywords: "mailcow posta e-posta mail sunucu server kapsayıcı container docker kuyruk queue postfix dovecot",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.mailcow.url");
+        },
+        kind: "text",
+        placeholder: "https://mail.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.mailcow.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.mailcow.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.mailcow.apiKey");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.mailcow.apiKeyHelp");
+        },
+      },
+      {
+        key: "max_stopped",
+        get label() {
+          return t("monitorTypes.f.mailcow.maxStopped");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.mailcow.maxStoppedHelp");
+        },
+      },
+      {
+        key: "max_queue",
+        get label() {
+          return t("monitorTypes.f.mailcow.maxQueue");
+        },
+        kind: "number",
+        def: 100,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.mailcow.maxQueueHelp");
+        },
+      },
+      {
+        key: "ignore",
+        get label() {
+          return t("monitorTypes.f.mailcow.ignore");
+        },
+        kind: "text",
+        wide: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.mailcow.ignoreHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "loki",
     label: "Grafana Loki",
     badge: "LOKI",

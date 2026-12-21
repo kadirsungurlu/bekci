@@ -236,6 +236,10 @@ export default {
       desc: 'Checks FortiGate firewall CPU, memory and HA cluster status',
       about: 'System status, CPU and memory usage are read with a REST API administrator token; when a limit is exceeded or the HA cluster has fewer members than expected the monitor counts as down. Model and version are added to the message. Only reads are made.',
     },
+    mailcow: {
+      desc: 'Checks mailcow containers and the mail queue',
+      about: 'Container states are read with an API key: when stopped containers exceed the limit the monitor counts as down. It also counts as down when the mail queue holds more messages than the limit. The version is added to the message. Only reads are made.',
+    },
     technitium: {
       desc: 'Checks the Technitium DNS server failure rate and block list',
       about: 'Last-hour statistics are read with an API token: when the server failure (ServerFailure) rate exceeds the limit the monitor counts as down. Optionally the age of the last block list update is checked. Query count and version are added to the message. Only reads are made.',
@@ -1412,6 +1416,19 @@ export default {
       maxMemPctHelp: 'When memory usage exceeds this the monitor counts as down; 0 turns it off.',
       minHaPeers: 'Minimum HA members',
       minHaPeersHelp: 'When the HA cluster has fewer members (including this unit) the monitor counts as down; 0 turns the HA check off.',
+    },
+    mailcow: {
+      url: 'mailcow address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'mailcow UI address, e.g. https://mail.example.com.',
+      apiKey: 'API key',
+      apiKeyHelp: 'System > Configuration > Access > API: a read-only key is enough. Add the Bekci IP address to the allowed list.',
+      maxStopped: 'Stopped container limit',
+      maxStoppedHelp: 'When the number of stopped containers exceeds this the monitor counts as down.',
+      maxQueue: 'Mail queue limit',
+      maxQueueHelp: 'When the queue holds more messages than this the monitor counts as down; 0 turns it off.',
+      ignore: 'Ignored containers',
+      ignoreHelp: 'Comma separated name parts, e.g. ipv6nat, solr. Matching containers are not counted.',
     },
     technitium: {
       url: 'Technitium address',

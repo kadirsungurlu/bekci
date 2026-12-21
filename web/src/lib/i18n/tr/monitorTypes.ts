@@ -235,6 +235,10 @@ export default {
       desc: 'FortiGate güvenlik duvarının CPU, bellek ve HA kümesi durumuna bakar',
       about: 'REST API yönetici belirteciyle sistem durumu, CPU ve bellek kullanımı okunur; sınır aşılırsa ya da HA kümesinde beklenenden az üye varsa izleyici çalışmıyor sayılır. Model ve sürüm iletiye eklenir. Yalnız okuma yapılır.',
     },
+    mailcow: {
+      desc: 'mailcow kapsayıcılarına ve posta kuyruğuna bakar',
+      about: 'API anahtarıyla kapsayıcı durumları okunur: çalışmayan kapsayıcı sınırı aşarsa izleyici çalışmıyor sayılır. Posta kuyruğundaki ileti sayısı sınırı aşarsa da çalışmıyor sayılır. Sürüm iletiye eklenir. Yalnız okuma yapılır.',
+    },
     technitium: {
       desc: 'Technitium DNS sunucusunun hata oranına ve blok listesine bakar',
       about: 'API belirteciyle son bir saatin istatistikleri okunur: sunucu hatası (ServerFailure) oranı sınırı aşarsa izleyici çalışmıyor sayılır. İsteğe bağlı olarak blok listesinin son güncelleme yaşı denetlenir. Sorgu sayısı ve sürüm iletiye eklenir. Yalnız okuma yapılır.',
@@ -1415,6 +1419,19 @@ export default {
       maxMemPctHelp: 'Bellek kullanımı bunu aşarsa izleyici çalışmıyor sayılır; 0 kapatır.',
       minHaPeers: 'En az HA üyesi',
       minHaPeersHelp: 'HA kümesindeki üye sayısı (bu cihaz dahil) bundan azsa izleyici çalışmıyor sayılır; 0 HA denetimini kapatır.',
+    },
+    mailcow: {
+      url: 'mailcow adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'mailcow arayüzünün adresi, ör. https://mail.example.com.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: "Sistem > Yapılandırma > Erişim > API: salt okunur anahtar yeterli. Bekci'nin IP adresini izinli listeye ekleyin.",
+      maxStopped: 'Çalışmayan kapsayıcı sınırı',
+      maxStoppedHelp: 'Çalışmayan kapsayıcı sayısı bunu aşarsa izleyici çalışmıyor sayılır.',
+      maxQueue: 'Posta kuyruğu sınırı',
+      maxQueueHelp: 'Kuyruktaki ileti sayısı bunu aşarsa izleyici çalışmıyor sayılır; 0 kapatır.',
+      ignore: 'Yok sayılan kapsayıcılar',
+      ignoreHelp: 'Virgülle ayrılmış ad parçaları, ör. ipv6nat, solr. Eşleşen kapsayıcılar sayılmaz.',
     },
     technitium: {
       url: 'Technitium adresi',
