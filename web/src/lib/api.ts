@@ -149,6 +149,7 @@ export type MonitorType =
   | "coolify"
   | "headscale"
   | "grafana"
+  | "immich"
   | "wazuh"
   | "npm"
   | "librenms"

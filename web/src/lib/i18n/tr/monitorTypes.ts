@@ -295,6 +295,10 @@ export default {
       desc: 'Wazuh yöneticisinin süreçlerine ve ajanların bağlantısına bakar',
       about: 'Wazuh sunucu API\'sinde oturum açılır; çekirdek yönetici süreci durmuşsa ya da bağlı olmayan ajan sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Ad süzgeciyle yalnız seçilen ajanlar sayılır.',
     },
+    immich: {
+      desc: 'Immich fotoğraf sunucusuna ve iş kuyruklarına bakar',
+      about: 'Kimliksiz /api/server/ping okunur; API anahtarı verilirse iş kuyruklarındaki başarısız işler sayılır, sınırı aşarsa çalışmıyor sayılır ve kuyruk adları iletiye yazılır.',
+    },
     grafana: {
       desc: 'Grafana sağlığına ve uyarı kurallarına bakar',
       about: 'Kimliksiz /api/health ile veritabanı durumu okunur; belirteç verilirse Grafana uyarı kurallarından tetiklenenler sayılır, sınırı aşarsa çalışmıyor sayılır ve adları iletiye yazılır.',
@@ -1581,6 +1585,17 @@ export default {
       maxDisconnectedHelp: 'Bağlı olmayan ajan sayısı bunu aşarsa çalışmıyor sayılır (0: tek ajan bile yeter).',
       ignoreNever: 'Hiç bağlanmamışları sayma',
       ignoreNeverHelp: 'Açıkken kaydı olup hiç bağlanmamış ajanlar yalnız iletiye yazılır.',
+    },
+    immich: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Immich adresi, ör. https://foto.ornek.com.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'İsteğe bağlı. Yönetici hesabının job.read izinli API anahtarı; verilirse iş kuyrukları da denetlenir. Boşsa yalnız ping ucu okunur.',
+      queues: 'Kuyruklar',
+      queuesHelp: 'İsteğe bağlı, virgülle kuyruk adları; sonda * önek demektir, ör. thumbnail*. Boşsa tüm kuyruklar. API anahtarı gerekir.',
+      maxFailed: 'En çok başarısız iş',
+      maxFailedHelp: 'Kuyruklardaki başarısız iş toplamı bunu aşarsa çalışmıyor sayılır (0: tek iş bile yeter).',
     },
     grafana: {
       url: 'Adres',

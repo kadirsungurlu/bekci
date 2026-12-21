@@ -296,6 +296,10 @@ export default {
       desc: 'Checks the Wazuh manager processes and agent connections',
       about: 'Logs in to the Wazuh server API; counts as down when a core manager process is stopped or more agents than the limit are disconnected, their names are noted. A name filter counts only the selected agents.',
     },
+    immich: {
+      desc: 'Checks the Immich photo server and its job queues',
+      about: 'Reads /api/server/ping without credentials; with an API key, failed jobs in the job queues are counted and the check goes down above the limit, the queue names are noted.',
+    },
     grafana: {
       desc: 'Checks Grafana health and its alert rules',
       about: 'Reads the database state from /api/health without credentials; with a token, firing Grafana alert rules are counted and the check goes down above the limit, their names are noted.',
@@ -1578,6 +1582,17 @@ export default {
       maxDisconnectedHelp: 'Counts as down when more agents than this are disconnected (0: a single one is enough).',
       ignoreNever: 'Ignore never connected agents',
       ignoreNeverHelp: 'When on, registered agents that never connected are only noted in the message.',
+    },
+    immich: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Immich address, e.g. https://photos.example.com.',
+      apiKey: 'API key',
+      apiKeyHelp: 'Optional. An admin API key with the job.read permission; when set, job queues are checked too. When empty only the ping endpoint is read.',
+      queues: 'Queues',
+      queuesHelp: 'Optional, comma separated queue names; a trailing * is a prefix, e.g. thumbnail*. All queues when empty. Needs an API key.',
+      maxFailed: 'Maximum failed jobs',
+      maxFailedHelp: 'Counts as down when the failed jobs across the queues exceed this (0: a single one is enough).',
     },
     grafana: {
       url: 'Address',

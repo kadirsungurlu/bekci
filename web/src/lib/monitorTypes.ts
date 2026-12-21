@@ -12113,6 +12113,77 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "immich",
+    label: "Immich",
+    badge: "IMCH",
+    get desc() {
+      return t("monitorTypes.types.immich.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.immich.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "immich foto fotoğraf photo galeri gallery job iş kuyruk queue",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.immich.url");
+        },
+        kind: "text",
+        placeholder: "https://foto.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.immich.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.immich.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.immich.apiKey");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.immich.apiKeyHelp");
+        },
+      },
+      {
+        key: "queues",
+        get label() {
+          return t("monitorTypes.f.immich.queues");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.immich.queuesHelp");
+        },
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.immich.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.immich.maxFailedHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "grafana",
     label: "Grafana",
     badge: "GRFN",
