@@ -279,6 +279,10 @@ export default {
       desc: 'Graylog düğümüne ve dizin kümesinin sağlığına bakar',
       about: 'Kimliksiz /api/system/lbstatus DEAD ise çalışmıyor sayılır; /api/system/indexer/cluster/health red ise çalışmıyor, yellow iletiye yazılır. Sağlıklıyken /api/system sürümü eklenir.',
     },
+    routeros: {
+      desc: 'MikroTik RouterOS v7 yönlendiricinin işlemci, bellek ve arayüz durumuna REST API ile bakar',
+      about: 'Basic kimlikle /rest/system/resource okunur. İşlemci yükü sınırı aşarsa ya da boş bellek sınırın altına inerse çalışmıyor sayılır; arayüz listesi verilirse çalışmayan (running false) arayüz de çalışmıyor sayılır. Sürüm ve açık kalma süresi iletiye yazılır.',
+    },
     gotenberg: {
       desc: 'Gotenberg PDF dönüştürme API\'sinin sağlık ucuna bakar: Chromium, LibreOffice',
       about: 'Kimliksiz /health okunur. status ya da bir bileşen up değilse veya yanıt 200 değilse çalışmıyor sayılır; düşen bileşen hatasıyla iletiye yazılır, sağlıklıyken /version sürümü eklenir.',
@@ -1410,6 +1414,21 @@ export default {
       password: 'Parola',
       yellowDown: 'Yellow durumunu çalışmıyor say',
       yellowDownHelp: 'Kapalıyken atanmamış parça (yellow) yalnız iletiye yazılır.',
+    },
+    routeros: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Yönlendiricinin www-ssl (önerilir) ya da www adresi, ör. https://192.168.88.1.',
+      username: 'Kullanıcı adı',
+      usernameMsg: 'Kullanıcı adı boşluk ve iki nokta içermemeli.',
+      usernameHelp: 'read ve rest-api izinli bir grupta salt okunur kullanıcı önerilir.',
+      password: 'Parola',
+      maxCpu: 'En çok işlemci yükü (%)',
+      maxCpuHelp: 'cpu-load bu değeri aşarsa çalışmıyor sayılır; 0 kapatır.',
+      minFreeMem: 'En az boş bellek (%)',
+      minFreeMemHelp: 'Boş bellek bu yüzdenin altına inerse çalışmıyor sayılır; 0 kapatır.',
+      interfaces: 'İzlenecek arayüzler',
+      interfacesHelp: 'İsteğe bağlı, virgülle; sonda * önek demektir. Devre dışı arayüz sayılmaz, bulunamayan ad çalışmıyor sayılır.',
     },
     gotenberg: {
       url: 'Adres',

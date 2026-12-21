@@ -132,6 +132,7 @@ export type MonitorType =
   | "plausible"
   | "gotify"
   | "gotenberg"
+  | "routeros"
   | "gitea"
   | "graylog"
   | "netdata"

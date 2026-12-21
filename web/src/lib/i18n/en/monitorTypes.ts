@@ -280,6 +280,10 @@ export default {
       desc: 'Checks the Graylog node and the health of its index cluster',
       about: 'Counts as down when the unauthenticated /api/system/lbstatus is DEAD; /api/system/indexer/cluster/health red counts as down, yellow is noted in the message. When healthy the /api/system version is added.',
     },
+    routeros: {
+      desc: 'Checks CPU, memory and interface state of a MikroTik RouterOS v7 router over the REST API',
+      about: 'Reads /rest/system/resource with basic auth. Counts as down when CPU load exceeds the limit or free memory drops below the limit; with an interface list, an interface that is not running also counts as down. The version and uptime are noted in the message.',
+    },
     gotenberg: {
       desc: 'Checks the Gotenberg PDF conversion API health endpoint: Chromium, LibreOffice',
       about: 'Reads the unauthenticated /health. Counts as down when status or a component is not up or the response is not 200; failing components are noted with their error, and when healthy the /version version is added.',
@@ -1407,6 +1411,21 @@ export default {
       password: 'Password',
       yellowDown: 'Count yellow as down',
       yellowDownHelp: 'When off, unassigned shards (yellow) are only noted in the message.',
+    },
+    routeros: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'The router\'s www-ssl (recommended) or www address, e.g. https://192.168.88.1.',
+      username: 'Username',
+      usernameMsg: 'The username must not contain spaces or colons.',
+      usernameHelp: 'A read-only user in a group with the read and rest-api policies is recommended.',
+      password: 'Password',
+      maxCpu: 'Max CPU load (%)',
+      maxCpuHelp: 'Counts as down when cpu-load exceeds this value; 0 turns it off.',
+      minFreeMem: 'Min free memory (%)',
+      minFreeMemHelp: 'Counts as down when free memory drops below this percentage; 0 turns it off.',
+      interfaces: 'Interfaces to watch',
+      interfacesHelp: 'Optional, comma separated; a trailing * means prefix. Disabled interfaces are skipped, a name that is not found counts as down.',
     },
     gotenberg: {
       url: 'Address',

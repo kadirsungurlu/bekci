@@ -9791,6 +9791,106 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "routeros",
+    label: "MikroTik RouterOS",
+    badge: "MT",
+    get desc() {
+      return t("monitorTypes.types.routeros.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.routeros.about");
+    },
+    icon: "server",
+    category: "network",
+    keywords: "mikrotik routeros router yönlendirici rest api cpu bellek memory interface arayüz ether sfp",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.routeros.url");
+        },
+        kind: "text",
+        placeholder: "https://192.168.88.1",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.routeros.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.routeros.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.routeros.username");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        pattern: /^[^:\s]{1,256}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.routeros.usernameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.routeros.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.routeros.password");
+        },
+        kind: "secret",
+        optional: true,
+      },
+      {
+        key: "max_cpu",
+        get label() {
+          return t("monitorTypes.f.routeros.maxCpu");
+        },
+        kind: "number",
+        def: 90,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.routeros.maxCpuHelp");
+        },
+      },
+      {
+        key: "min_free_mem_pct",
+        get label() {
+          return t("monitorTypes.f.routeros.minFreeMem");
+        },
+        kind: "number",
+        def: 10,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.routeros.minFreeMemHelp");
+        },
+      },
+      {
+        key: "interfaces",
+        get label() {
+          return t("monitorTypes.f.routeros.interfaces");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "ether1,sfp-sfpplus*",
+        get help() {
+          return t("monitorTypes.f.routeros.interfacesHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "gotenberg",
     label: "Gotenberg",
     badge: "GB",
