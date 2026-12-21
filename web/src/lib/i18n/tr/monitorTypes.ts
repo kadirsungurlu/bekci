@@ -231,6 +231,10 @@ export default {
       desc: 'OPNsense güvenlik duvarının ağ geçitlerine ve güncelleme durumuna API ile bakar',
       about: 'API anahtarı ve gizli değeriyle /api/routes/gateway/status okunur. Online olmayan (Offline, Packetloss, Latency) ağ geçidi sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Bekleyen yazılım güncellemesi iletiye eklenir; istenirse çalışmıyor sayılır. Sürüm iletiye eklenir.',
     },
+    checkmk: {
+      desc: 'Checkmk ana makine ve servis durumlarına REST API ile bakar',
+      about: 'Otomasyon kullanıcısıyla REST API üzerinden ana makineler ve sorunlu servisler okunur. DOWN/UNREACHABLE ana makine ve CRIT servis sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır; onaylı ve bakımdaki sorunlar sayılmaz, WARN ve UNKNOWN servisler iletide sayılır. Checkmk sürümü iletiye eklenir.',
+    },
     icinga2: {
       desc: 'Icinga 2 ana makine ve servis durumlarına REST API ile bakar',
       about: 'API kullanıcısıyla /v1/objects/hosts ve sorunlu servisler okunur. DOWN ana makine ve CRITICAL servis sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır; onaylı ve bakımdaki sorunlar sayılmaz, WARNING ve UNKNOWN servisler iletide sayılır. Icinga sürümü iletiye eklenir.',
@@ -1334,6 +1338,19 @@ export default {
       gatewaysHelp: 'İsteğe bağlı, virgülle ağ geçidi adları; sonda * önek demektir. Boşsa tümü sayılır.',
       upgradeDown: 'Bekleyen güncellemede çalışmıyor say',
       upgradeDownHelp: 'Açıksa yazılım güncellemesi beklerken izleyici çalışmıyor sayılır; kullanıcıya System: Firmware yetkisi gerekir.',
+    },
+    checkmk: {
+      url: 'Site adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, site adını içermeli, sorgu içermemeli.',
+      urlHelp: 'Checkmk site adresi, ör. https://checkmk.ornek.com/mysite (REST API yolu /check_mk/api/1.0 eklenir).',
+      maxDown: 'En çok sorun',
+      maxDownHelp: 'DOWN/UNREACHABLE ana makine ve CRIT servis sayısı bunu aşarsa çalışmıyor sayılır (0: tek sorun bile yeter).',
+      warnDown: 'WARN servisler de sorun sayılsın',
+      warnDownHelp: 'Kapalıyken WARN durumundaki servisler yalnız iletide sayılır.',
+      includeHandled: 'Onaylı ve bakımdaki sorunlar da sayılsın',
+      includeHandledHelp: 'Kapalıyken onaylanmış (acknowledged) ya da planlı bakımdaki (downtime) sorunlar yalnız iletide sayılır.',
+      hosts: 'İzlenecek ana makineler',
+      hostsHelp: 'İsteğe bağlı, virgülle ana makine adları; sonda * önek demektir. Servisler de ana makinelerine göre süzülür. Boşsa tümü sayılır.',
     },
     icinga2: {
       url: 'Adres',

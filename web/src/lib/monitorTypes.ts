@@ -10704,6 +10704,91 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "checkmk",
+    label: "Checkmk",
+    badge: "CK",
+    get desc() {
+      return t("monitorTypes.types.checkmk.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.checkmk.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "checkmk check_mk cmk nagios host service servis ana makine crit warn rest api otomasyon automation",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.checkmk.url");
+        },
+        kind: "text",
+        placeholder: "https://checkmk.ornek.com/mysite",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+\/[^\s?#]+$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.checkmk.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.checkmk.urlHelp");
+        },
+      },
+      username({ required: true }),
+      password(),
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.checkmk.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.checkmk.maxDownHelp");
+        },
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.checkmk.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.checkmk.warnDownHelp");
+        },
+      },
+      {
+        key: "include_handled",
+        get label() {
+          return t("monitorTypes.f.checkmk.includeHandled");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.checkmk.includeHandledHelp");
+        },
+      },
+      {
+        key: "hosts",
+        get label() {
+          return t("monitorTypes.f.checkmk.hosts");
+        },
+        kind: "text",
+        wide: true,
+        optional: true,
+        mono: true,
+        placeholder: "web1, db*",
+        get help() {
+          return t("monitorTypes.f.checkmk.hostsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "unifi",
     label: "UniFi Network",
     badge: "UN",

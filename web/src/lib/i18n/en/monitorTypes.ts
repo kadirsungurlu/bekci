@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the gateways and update state of an OPNsense firewall via the API',
       about: 'Reads /api/routes/gateway/status with an API key and secret. When the number of gateways that are not Online (Offline, Packetloss, Latency) exceeds the limit, the monitor counts as down and the first 5 names are noted in the message. A pending firmware update is added to the message and can optionally count as down. The version is added to the message.',
     },
+    checkmk: {
+      desc: 'Checks Checkmk host and service states through the REST API',
+      about: 'Reads the hosts and the services with problems through the REST API using an automation user. When the number of DOWN/UNREACHABLE hosts and CRIT services exceeds the limit the monitor counts as down and the first 5 names are noted; acknowledged and downtime problems are ignored, WARN and UNKNOWN services are counted in the message. The Checkmk version is added to the message.',
+    },
     icinga2: {
       desc: 'Checks Icinga 2 host and service states through the REST API',
       about: 'Reads /v1/objects/hosts and the services with problems using an API user. When the number of DOWN hosts and CRITICAL services exceeds the limit the monitor counts as down and the first 5 names are noted; acknowledged and downtime problems are ignored, WARNING and UNKNOWN services are counted in the message. The Icinga version is added to the message.',
@@ -1331,6 +1335,19 @@ export default {
       gatewaysHelp: 'Optional, comma separated gateway names; a trailing * means prefix. Empty counts all gateways.',
       upgradeDown: 'Count a pending update as down',
       upgradeDownHelp: 'When on, the monitor counts as down while a firmware update is pending; the user needs the System: Firmware privilege.',
+    },
+    checkmk: {
+      url: 'Site address',
+      urlMsg: 'The address must start with http:// or https://, include the site name and contain no query.',
+      urlHelp: 'The Checkmk site address, e.g. https://checkmk.example.com/mysite (the REST API path /check_mk/api/1.0 is added).',
+      maxDown: 'Max problems',
+      maxDownHelp: 'When the number of DOWN/UNREACHABLE hosts and CRIT services exceeds this the monitor counts as down (0: a single problem is enough).',
+      warnDown: 'Count WARN services as problems too',
+      warnDownHelp: 'When off, services in WARN state are only counted in the message.',
+      includeHandled: 'Count acknowledged and downtime problems too',
+      includeHandledHelp: 'When off, acknowledged problems and problems in scheduled downtime are only counted in the message.',
+      hosts: 'Hosts to watch',
+      hostsHelp: 'Optional, comma separated host names; a trailing * means prefix. Services are filtered by their host. Empty counts all.',
     },
     icinga2: {
       url: 'Address',

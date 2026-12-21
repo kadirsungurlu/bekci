@@ -153,6 +153,7 @@ export type MonitorType =
   | "nagiosxi"
   | "zabbix"
   | "icinga2"
+  | "checkmk"
   | "openwrt"
   | "opnsense"
   | "unifi"
