@@ -227,6 +227,10 @@ export default {
       desc: 'AWX / Ansible Automation Platform örneklerine ve başarısız işlere REST API ile bakar',
       about: 'Önce /api/v2/ping/ okunur (AAP 2.5 ağ geçidinde /api/controller/v2/ping/): kapasitesi 0 olan örnek varsa çalışmıyor sayılır. Sonra son dakikalarda başarısız (failed, error) biten işler sayılır; sayı sınırı aşarsa çalışmıyor sayılır, ilk 5 iş adı iletiye yazılır. Sürüm iletiye eklenir.',
     },
+    truenas: {
+      desc: 'TrueNAS depolama havuzlarının ve uyarılarının durumuna API ile bakar',
+      about: 'API anahtarıyla /api/v2.0/pool ve /api/v2.0/alert/list okunur. ONLINE olmayan ya da sağlıksız havuz sayısı ya da kapatılmamış kritik uyarı sayısı sınırı aşarsa çalışmıyor sayılır; WARNING uyarılar iletide sayılır. Sürüm iletiye eklenir.',
+    },
     rancher: {
       desc: 'Rancher ile yönetilen Kubernetes kümelerinin durumuna API ile bakar',
       about: 'API anahtarıyla /v3/clusters okunur. Durumu active olmayan ya da Ready koşulu False olan küme sayısı sınırı aşarsa çalışmıyor sayılır; güncellenen kümeler iletide sayılır. Sürüm iletiye eklenir.',
@@ -1287,6 +1291,17 @@ export default {
       maxFailedHelp: 'Penceredeki başarısız iş sayısı bunu aşarsa çalışmıyor sayılır (0: tek iş bile yeter).',
       jobs: 'İzlenecek işler',
       jobsHelp: 'İsteğe bağlı, virgülle iş adları; sonda * önek demektir. Boşsa tüm işler sayılır.',
+    },
+    truenas: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'TrueNAS adresi, ör. https://nas.ornek.com. https kullanın: TrueNAS düz HTTP ile kullanılan anahtarı iptal eder.',
+      token: 'API anahtarı',
+      tokenHelp: 'Credentials > API Keys bölümünde Read-Only Admin rolündeki kullanıcı için açılan anahtar.',
+      maxDown: 'En çok sorunlu havuz',
+      maxDownHelp: 'ONLINE olmayan ya da sağlıksız havuz sayısı bunu aşarsa çalışmıyor sayılır (0: tek havuz bile yeter).',
+      maxAlerts: 'En çok kritik uyarı',
+      maxAlertsHelp: 'Kapatılmamış CRITICAL/ERROR uyarı sayısı bunu aşarsa çalışmıyor sayılır (0: tek uyarı bile yeter).',
     },
     rancher: {
       url: 'Adres',

@@ -10060,6 +10060,78 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
+  },  {
+    key: "truenas",
+    label: "TrueNAS",
+    badge: "TN",
+    get desc() {
+      return t("monitorTypes.types.truenas.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.truenas.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "truenas freenas ixsystems nas zfs pool havuz depolama storage scale core",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.truenas.url");
+        },
+        kind: "text",
+        placeholder: "https://nas.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.truenas.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.truenas.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.truenas.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.truenas.tokenHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.truenas.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.truenas.maxDownHelp");
+        },
+      },
+      {
+        key: "max_alerts",
+        get label() {
+          return t("monitorTypes.f.truenas.maxAlerts");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.truenas.maxAlertsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
   },
   {
     key: "veeam",

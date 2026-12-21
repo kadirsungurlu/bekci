@@ -148,6 +148,7 @@ export type MonitorType =
   | "octopus"
   | "ovirt"
   | "rancher"
+  | "truenas"
   | "veeam"
   | "awx"
   | "cloudflared"

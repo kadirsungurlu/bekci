@@ -228,6 +228,10 @@ export default {
       desc: 'Checks AWX / Ansible Automation Platform instances and failed jobs via the REST API',
       about: 'First reads /api/v2/ping/ (/api/controller/v2/ping/ on the AAP 2.5 gateway): an instance with zero capacity makes the monitor count as down. Then jobs that finished as failed or error in the last minutes are counted; when the count exceeds the limit the monitor counts as down and the first 5 job names are noted in the message. The version is added to the message.',
     },
+    truenas: {
+      desc: 'Checks the state of TrueNAS storage pools and alerts via the API',
+      about: 'Reads /api/v2.0/pool and /api/v2.0/alert/list with an API key. When the number of pools that are not ONLINE or unhealthy, or the number of critical alerts that are not dismissed, exceeds the limit, the monitor counts as down; WARNING alerts are counted in the message. The version is added to the message.',
+    },
     rancher: {
       desc: 'Checks the state of Kubernetes clusters managed by Rancher via the API',
       about: 'Reads /v3/clusters with an API key. When the number of clusters that are not active or whose Ready condition is False exceeds the limit, the monitor counts as down; updating clusters are counted in the message. The version is added to the message.',
@@ -1284,6 +1288,17 @@ export default {
       maxFailedHelp: 'When the number of failed jobs in the window exceeds this, the monitor counts as down (0: a single job is enough).',
       jobs: 'Jobs to watch',
       jobsHelp: 'Optional, comma separated job names; a trailing * means prefix. Empty counts all jobs.',
+    },
+    truenas: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'TrueNAS address, e.g. https://nas.example.com. Use https: TrueNAS revokes a key used over plain HTTP.',
+      token: 'API key',
+      tokenHelp: 'A key created under Credentials > API Keys for a user with the Read-Only Admin role.',
+      maxDown: 'Max unhealthy pools',
+      maxDownHelp: 'When the number of pools that are not ONLINE or unhealthy exceeds this, the monitor counts as down (0: a single pool is enough).',
+      maxAlerts: 'Max critical alerts',
+      maxAlertsHelp: 'When the number of CRITICAL/ERROR alerts that are not dismissed exceeds this, the monitor counts as down (0: a single alert is enough).',
     },
     rancher: {
       url: 'Address',
