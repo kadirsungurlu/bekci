@@ -12562,7 +12562,109 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
-  },{
+  },
+  {
+    key: "loki",
+    label: "Grafana Loki",
+    badge: "LOKI",
+    get desc() {
+      return t("monitorTypes.types.loki.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.loki.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "loki grafana log günlük ingester distributor ring halka promtail alloy",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.loki.url");
+        },
+        kind: "text",
+        placeholder: "http://loki:3100",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.loki.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.loki.urlHelp");
+        },
+      },
+      {
+        key: "ring",
+        get label() {
+          return t("monitorTypes.f.loki.ring");
+        },
+        kind: "select",
+        def: "",
+        options: [
+          opt("", "monitorTypes.f.loki.ringNone"),
+          { v: "ingester", l: "ingester" },
+          { v: "distributor", l: "distributor" },
+          { v: "compactor", l: "compactor" },
+          { v: "scheduler", l: "scheduler" },
+          { v: "ruler", l: "ruler" },
+          { v: "index_gateway", l: "index-gateway" },
+        ],
+        get help() {
+          return t("monitorTypes.f.loki.ringHelp");
+        },
+      },
+      {
+        key: "max_unhealthy",
+        get label() {
+          return t("monitorTypes.f.loki.maxUnhealthy");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        showIf: (v) => String(v.ring ?? "") !== "",
+        get help() {
+          return t("monitorTypes.f.loki.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "tenant",
+        get label() {
+          return t("monitorTypes.f.loki.tenant");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.loki.tenantHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.loki.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.loki.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.loki.password");
+        },
+        kind: "secret",
+        optional: true,
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "grafana",
     label: "Grafana",
     badge: "GRFN",

@@ -152,6 +152,7 @@ export type MonitorType =
   | "coolify"
   | "headscale"
   | "grafana"
+  | "loki"
   | "immich"
   | "jellyfin"
   | "authentik"

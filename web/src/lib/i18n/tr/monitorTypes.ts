@@ -235,6 +235,10 @@ export default {
       desc: 'FortiGate güvenlik duvarının CPU, bellek ve HA kümesi durumuna bakar',
       about: 'REST API yönetici belirteciyle sistem durumu, CPU ve bellek kullanımı okunur; sınır aşılırsa ya da HA kümesinde beklenenden az üye varsa izleyici çalışmıyor sayılır. Model ve sürüm iletiye eklenir. Yalnız okuma yapılır.',
     },
+    loki: {
+      desc: 'Grafana Loki hazır olma durumuna ve halka üyelerinin sağlığına bakar',
+      about: '/ready ucu 200 dönmezse izleyici çalışmıyor sayılır (hazır değil iletisi yazılır). Halka seçilirse o halkanın üyeleri okunur: sağlıksız (UNHEALTHY) üye sayısı sınırı aşarsa ya da halkada üye yoksa çalışmıyor sayılır, ilk 5 kimlik iletiye yazılır. Sürüm iletiye eklenir. Yalnız okuma yapılır.',
+    },
     artifactory: {
       desc: 'JFrog Artifactory erişilebilirliğine ve dosya deposu doluluğuna bakar',
       about: 'Kimliksiz /api/system/ping ucu OK dönmezse izleyici çalışmıyor sayılır. Yönetici erişim belirteci verilirse /api/storageinfo okunur: dosya deposu doluluğu sınırı aşarsa çalışmıyor sayılır; sürüm iletiye eklenir. Yalnız okuma yapılır.',
@@ -1403,6 +1407,21 @@ export default {
       maxMemPctHelp: 'Bellek kullanımı bunu aşarsa izleyici çalışmıyor sayılır; 0 kapatır.',
       minHaPeers: 'En az HA üyesi',
       minHaPeersHelp: 'HA kümesindeki üye sayısı (bu cihaz dahil) bundan azsa izleyici çalışmıyor sayılır; 0 HA denetimini kapatır.',
+    },
+    loki: {
+      url: 'Loki adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Ör. http://loki:3100; ağ geçidi arkasındaysa ağ geçidi adresi.',
+      tenant: 'Kiracı (X-Scope-OrgID)',
+      tenantHelp: 'İsteğe bağlı. Çok kiracılı kurulumda ya da ağ geçidi istiyorsa yazın.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'İsteğe bağlı. Loki Basic kimlikli bir vekil ya da ağ geçidi arkasındaysa.',
+      password: 'Parola',
+      ring: 'Halka',
+      ringHelp: 'Seçilirse halka üyelerinin sağlığı denetlenir; tek ikili kurulumda ingester halkası vardır.',
+      ringNone: 'Denetleme',
+      maxUnhealthy: 'Sağlıksız üye sınırı',
+      maxUnhealthyHelp: 'UNHEALTHY üye sayısı bunu aşarsa izleyici çalışmıyor sayılır.',
     },
     artifactory: {
       url: 'Artifactory adresi',

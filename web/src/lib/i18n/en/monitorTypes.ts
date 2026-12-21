@@ -236,6 +236,10 @@ export default {
       desc: 'Checks FortiGate firewall CPU, memory and HA cluster status',
       about: 'System status, CPU and memory usage are read with a REST API administrator token; when a limit is exceeded or the HA cluster has fewer members than expected the monitor counts as down. Model and version are added to the message. Only reads are made.',
     },
+    loki: {
+      desc: 'Checks Grafana Loki readiness and ring member health',
+      about: 'When the /ready endpoint does not return 200 the monitor counts as down (the not ready message is noted). When a ring is selected its members are read: when the number of UNHEALTHY members exceeds the limit or the ring has no members the monitor counts as down and the first 5 IDs are noted in the message. The version is added to the message. Only reads are made.',
+    },
     artifactory: {
       desc: 'Checks JFrog Artifactory availability and file store usage',
       about: 'When the unauthenticated /api/system/ping endpoint does not return OK, the monitor counts as down. With an administrator access token /api/storageinfo is read: when file store usage exceeds the limit the monitor counts as down; the version is added to the message. Only reads are made.',
@@ -1400,6 +1404,21 @@ export default {
       maxMemPctHelp: 'When memory usage exceeds this the monitor counts as down; 0 turns it off.',
       minHaPeers: 'Minimum HA members',
       minHaPeersHelp: 'When the HA cluster has fewer members (including this unit) the monitor counts as down; 0 turns the HA check off.',
+    },
+    loki: {
+      url: 'Loki address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'E.g. http://loki:3100; the gateway address when Loki is behind a gateway.',
+      tenant: 'Tenant (X-Scope-OrgID)',
+      tenantHelp: 'Optional. Enter it for multi-tenant setups or when the gateway requires it.',
+      username: 'Username',
+      usernameHelp: 'Optional. When Loki is behind a proxy or gateway with basic auth.',
+      password: 'Password',
+      ring: 'Ring',
+      ringHelp: 'When selected the health of the ring members is checked; a single binary install has the ingester ring.',
+      ringNone: 'Do not check',
+      maxUnhealthy: 'Unhealthy member limit',
+      maxUnhealthyHelp: 'When the number of UNHEALTHY members exceeds this the monitor counts as down.',
     },
     artifactory: {
       url: 'Artifactory address',
