@@ -224,6 +224,10 @@ export default {
       desc: 'Checks OpenProject health checks: database, job queue, mail',
       about: 'Reads /health_checks/all.json. A check with success false counts as down, its name and message are noted; worker_backed_up (job queue backlog) is a warning.',
     },
+    librenms: {
+      desc: 'Checks for down devices in the LibreNMS network monitoring system',
+      about: 'Reads /api/v0/devices?type=down with an API token; counts as down when more devices than the limit are down (ignored and disabled devices excluded), their names are noted. The open alert count and version are added to the message; optionally open alerts also count as down.',
+    },
     coolify: {
       desc: 'Checks the running and health state of Coolify applications',
       about: 'Reads /api/v1/applications with an API token; counts as down when more applications than the limit are exited, degraded or unhealthy, their names are noted. A name filter counts only the selected ones; the version is added to the message.',
@@ -1231,6 +1235,19 @@ export default {
       password: 'Password',
       warnDown: 'Count job queue backlog as an outage',
       warnDownHelp: 'When off, the worker_backed_up warning is only noted in the message.',
+    },
+    librenms: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'LibreNMS address, including the sub-path if served under one, e.g. https://librenms.example.com.',
+      token: 'API token',
+      tokenHelp: 'A token created under Settings > API > API Settings; a read-only (global read) user is enough. Sent in the X-Auth-Token header.',
+      names: 'Devices',
+      namesHelp: 'Optional, comma separated device names (hostname, sysName or display name); a trailing * is a prefix, e.g. core-*. All devices when empty.',
+      maxDown: 'Maximum down devices',
+      maxDownHelp: 'Counts as down when more devices than this are down (0: a single one is enough).',
+      alertsDown: 'Count open alerts as down',
+      alertsDownHelp: 'When on, it also counts as down while LibreNMS has open (unacknowledged) alerts; when off only their count is noted.',
     },
     coolify: {
       url: 'Address',

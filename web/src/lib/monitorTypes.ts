@@ -9964,6 +9964,87 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "librenms",
+    label: "LibreNMS",
+    badge: "LNMS",
+    get desc() {
+      return t("monitorTypes.types.librenms.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.librenms.about");
+    },
+    icon: "router",
+    category: "network",
+    keywords: "librenms observium snmp ağ network cihaz device switch router nms",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.librenms.url");
+        },
+        kind: "text",
+        placeholder: "https://librenms.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.librenms.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.librenms.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.librenms.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.librenms.tokenHelp");
+        },
+      },
+      {
+        key: "names",
+        get label() {
+          return t("monitorTypes.f.librenms.names");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.librenms.namesHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.librenms.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.librenms.maxDownHelp");
+        },
+      },
+      {
+        key: "alerts_down",
+        get label() {
+          return t("monitorTypes.f.librenms.alertsDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.librenms.alertsDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "coolify",
     label: "Coolify",
     badge: "CLFY",

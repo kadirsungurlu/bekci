@@ -223,6 +223,10 @@ export default {
       desc: 'OpenProject sağlık denetimlerine bakar: veritabanı, iş kuyruğu, e-posta',
       about: '/health_checks/all.json okunur. success false olan denetim çalışmıyor sayılır, ad ve ileti iletiye yazılır; worker_backed_up (iş kuyruğu birikmesi) uyarıdır.',
     },
+    librenms: {
+      desc: 'LibreNMS ağ izleme sisteminde kapalı cihazlara bakar',
+      about: 'API belirteciyle /api/v0/devices?type=down okunur; yoksayılan ve devre dışı cihazlar dışında kapalı cihaz sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Açık uyarı sayısı ve sürüm iletiye eklenir; istenirse açık uyarı varken de çalışmıyor sayılır.',
+    },
     coolify: {
       desc: 'Coolify uygulamalarının çalışma ve sağlık durumuna bakar',
       about: 'API belirteciyle /api/v1/applications okunur; durdurulmuş (exited), bozulmuş (degraded) ya da sağlıksız (unhealthy) uygulama sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Ad süzgeciyle yalnız seçilenler sayılır; sürüm iletiye eklenir.',
@@ -1234,6 +1238,19 @@ export default {
       password: 'Parola',
       warnDown: 'İş kuyruğu birikmesini kesinti say',
       warnDownHelp: 'Kapalıyken worker_backed_up uyarısı yalnız iletiye yazılır.',
+    },
+    librenms: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'LibreNMS adresi, alt yolda çalışıyorsa yoluyla, ör. https://librenms.ornek.com.',
+      token: 'API belirteci',
+      tokenHelp: 'Ayarlar > API > API Settings bölümünde açılan belirteç; salt okunur (global read) kullanıcı yeter. X-Auth-Token başlığıyla gönderilir.',
+      names: 'Cihazlar',
+      namesHelp: 'İsteğe bağlı, virgülle cihaz adları (hostname, sysName ya da görünen ad); sonda * önek demektir, ör. core-*. Boşsa tüm cihazlar.',
+      maxDown: 'En çok kapalı cihaz',
+      maxDownHelp: 'Kapalı cihaz sayısı bunu aşarsa çalışmıyor sayılır (0: tek cihaz bile yeter).',
+      alertsDown: 'Açık uyarıda çalışmıyor say',
+      alertsDownHelp: 'Açıksa LibreNMS\'te açık (onaylanmamış) uyarı varken de çalışmıyor sayılır; kapalıyken yalnız sayısı iletiye yazılır.',
     },
     coolify: {
       url: 'Adres',
