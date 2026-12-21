@@ -224,6 +224,10 @@ export default {
       desc: 'Checks OpenProject health checks: database, job queue, mail',
       about: 'Reads /health_checks/all.json. A check with success false counts as down, its name and message are noted; worker_backed_up (job queue backlog) is a warning.',
     },
+    ovirt: {
+      desc: 'Checks the state of oVirt / Oracle Linux Virtualization Manager hosts via the REST API',
+      about: 'Reads /ovirt-engine/api/hosts with Basic credentials. When the number of hosts that are not up (hosts in maintenance excluded) exceeds the limit, the monitor counts as down; hosts in maintenance are counted in the message. The version is added to the message.',
+    },
     octopus: {
       desc: 'Checks the health status of Octopus Deploy deployment targets over the API',
       about: 'Reads /api/{space}/machines with X-Octopus-ApiKey. Counts as down when the number of Unhealthy or Unavailable (not disabled) targets exceeds the limit; HasWarnings is only noted in the message. The version is added to the message.',
@@ -1251,6 +1255,19 @@ export default {
       password: 'Password',
       warnDown: 'Count job queue backlog as an outage',
       warnDownHelp: 'When off, the worker_backed_up warning is only noted in the message.',
+    },
+    ovirt: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'oVirt Engine / OLVM manager address, e.g. https://engine.example.com (do not add /ovirt-engine).',
+      username: 'User name',
+      usernameMsg: 'The user name must not contain spaces or colons.',
+      usernameHelp: 'In user@domain form, e.g. admin@internal or monitor@internal-authz; a read-only role (ReadOnlyAdmin) is enough.',
+      password: 'Password',
+      maxDown: 'Max down hosts',
+      maxDownHelp: 'When the number of hosts that are not up exceeds this, the monitor counts as down (0: a single host is enough). Hosts in maintenance are not counted.',
+      hosts: 'Hosts to watch',
+      hostsHelp: 'Optional, comma separated; a trailing * means prefix. Empty counts all hosts; if none match, the monitor counts as down.',
     },
     octopus: {
       url: 'Address',

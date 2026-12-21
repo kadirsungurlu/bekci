@@ -9988,6 +9988,94 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
   },
 
   {
+    key: "ovirt",
+    label: "oVirt / OLVM",
+    badge: "OV",
+    get desc() {
+      return t("monitorTypes.types.ovirt.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.ovirt.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "ovirt olvm oracle linux virtualization manager rhv red hat sanallaştırma virtualization kvm host ana makine hipervizör hypervisor engine",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.ovirt.url");
+        },
+        kind: "text",
+        placeholder: "https://engine.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.ovirt.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.ovirt.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.ovirt.username");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        pattern: /^[^:\s]{1,256}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.ovirt.usernameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.ovirt.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.ovirt.password");
+        },
+        kind: "secret",
+        optional: true,
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.ovirt.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.ovirt.maxDownHelp");
+        },
+      },
+      {
+        key: "hosts",
+        get label() {
+          return t("monitorTypes.f.ovirt.hosts");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "kvm01.ornek.com,kvm-prod*",
+        get help() {
+          return t("monitorTypes.f.ovirt.hostsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+
+  {
     key: "gotenberg",
     label: "Gotenberg",
     badge: "GB",

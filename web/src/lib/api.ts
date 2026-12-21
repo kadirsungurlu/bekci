@@ -146,6 +146,7 @@ export type MonitorType =
   | "coolify"
   | "librenms"
   | "octopus"
+  | "ovirt"
   | "cloudflared"
   | "kuma_status"
   | "argocd"

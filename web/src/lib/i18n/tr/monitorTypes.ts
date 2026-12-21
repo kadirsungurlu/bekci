@@ -223,6 +223,10 @@ export default {
       desc: 'OpenProject sağlık denetimlerine bakar: veritabanı, iş kuyruğu, e-posta',
       about: '/health_checks/all.json okunur. success false olan denetim çalışmıyor sayılır, ad ve ileti iletiye yazılır; worker_backed_up (iş kuyruğu birikmesi) uyarıdır.',
     },
+    ovirt: {
+      desc: 'oVirt / Oracle Linux Virtualization Manager ana makinelerinin durumuna REST API ile bakar',
+      about: 'Basic kimlikle /ovirt-engine/api/hosts okunur. Durumu up olmayan (bakımdakiler hariç) ana makine sayısı sınırı aşarsa çalışmıyor sayılır; bakımdakiler iletide sayılır. Sürüm iletiye eklenir.',
+    },
     octopus: {
       desc: 'Octopus Deploy dağıtım hedeflerinin sağlık durumuna API ile bakar',
       about: 'X-Octopus-ApiKey ile /api/{alan}/machines okunur. Unhealthy ya da Unavailable olan (devre dışı olmayan) hedef sayısı sınırı aşarsa çalışmıyor sayılır; HasWarnings yalnız iletiye yazılır. Sürüm iletiye eklenir.',
@@ -1254,6 +1258,19 @@ export default {
       password: 'Parola',
       warnDown: 'İş kuyruğu birikmesini kesinti say',
       warnDownHelp: 'Kapalıyken worker_backed_up uyarısı yalnız iletiye yazılır.',
+    },
+    ovirt: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'oVirt Engine / OLVM yönetici adresi, ör. https://engine.ornek.com (/ovirt-engine eklenmez).',
+      username: 'Kullanıcı adı',
+      usernameMsg: 'Kullanıcı adı boşluk ve iki nokta içermemeli.',
+      usernameHelp: 'kullanici@alan biçiminde, ör. admin@internal ya da izle@internal-authz; salt okunur rol (ReadOnlyAdmin) yeter.',
+      password: 'Parola',
+      maxDown: 'En çok çalışmayan ana makine',
+      maxDownHelp: 'Durumu up olmayan ana makine sayısı bunu aşarsa çalışmıyor sayılır (0: tek makine bile yeter). Bakımdakiler sayılmaz.',
+      hosts: 'İzlenecek ana makineler',
+      hostsHelp: 'İsteğe bağlı, virgülle; sonda * önek demektir. Boşsa tüm ana makineler sayılır, hiçbiri uymazsa çalışmıyor sayılır.',
     },
     octopus: {
       url: 'Adres',
