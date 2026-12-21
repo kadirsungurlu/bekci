@@ -166,6 +166,7 @@ export type MonitorType =
   | "speedtest"
   | "traccar"
   | "qbittorrent"
+  | "transmission"
   | "urbackup"
   | "omada"
   | "immich"

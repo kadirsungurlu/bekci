@@ -3218,6 +3218,72 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "transmission",
+    label: "Transmission",
+    badge: "TRM",
+    get desc() {
+      return t("monitorTypes.types.transmission.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.transmission.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "transmission torrent indirme bittorrent seedbox download rpc",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.transmission.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:9091",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.transmission.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.transmission.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.transmission.username");
+        },
+        kind: "text",
+        get help() {
+          return t("monitorTypes.f.transmission.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.transmission.password");
+        },
+        kind: "secret",
+      },
+      {
+        key: "max_errored",
+        get label() {
+          return t("monitorTypes.f.transmission.maxErrored");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.transmission.maxErroredHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "speedtest",
     label: "Speedtest Tracker",
     badge: "SPD",

@@ -764,6 +764,10 @@ export default {
       desc: "Checks qBittorrent for torrents in error or stalled",
       about: "Torrent states are read from the qBittorrent WebUI API. Counts as down when the number of torrents in error or with missing files exceeds the limit. Read only.",
     },
+    transmission: {
+      desc: "Checks Transmission for torrents in error",
+      about: "Torrent error states are read from the Transmission RPC. Counts as down when the number of torrents in error exceeds the limit. Read only.",
+    },
     speedtest: {
       desc: "Checks that the latest Speedtest Tracker result is recent and fast enough",
       about: "The latest result is read from the Speedtest Tracker 1.x API. Counts as down when the test failed, is older than the age limit, or download, upload or ping is out of bounds. Read only.",
@@ -3077,6 +3081,16 @@ export default {
       maxErroredHelp: "Counts as down when the number of torrents in error or with missing files exceeds this.",
       maxStalled: "Maximum stalled downloads",
       maxStalledHelp: "Counts as down when the number of stalled downloads exceeds this. 0 is off.",
+    },
+    transmission: {
+      url: "Address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Transmission address, e.g. http://10.0.0.5:9091. The RPC path /transmission/rpc is added automatically.",
+      username: "User name",
+      usernameHelp: "RPC user when rpc-authentication-required is on; leave empty otherwise.",
+      password: "Password",
+      maxErrored: "Maximum torrents in error",
+      maxErroredHelp: "Counts as down when the number of torrents reporting an error (tracker or local) exceeds this.",
     },
     speedtest: {
       url: "Address",
