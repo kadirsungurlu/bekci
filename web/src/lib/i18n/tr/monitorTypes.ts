@@ -743,6 +743,10 @@ export default {
       desc: "Kapacitor sunucusunun yanıt verdiğine ve uyarı görevlerinin çalıştığına bakar",
       about: "/kapacitor/v1/ping ucu okunur, sürüm başlıktan alınır. Ardından görevler okunur: etkin olup çalışmayan ya da hata veren görev sayısı sınırı aşarsa çalışmıyor sayılır, kimlikleri iletiye yazılır. Yalnız okuma yapılır.",
     },
+    kopia: {
+      desc: "Kopia yedeklerinin güncel ve hatasız olduğuna bakar",
+      about: "kopia server denetim API'sinden kaynak listesi okunur. Son anlık görüntüsü yaş sınırından eski olan ya da dosya hatası veren kaynak sayısı sınırı aşarsa çalışmıyor sayılır, kaynaklar iletiye yazılır. Yalnız okuma yapılır.",
+    },
     clickhouse: {
       desc: 'ClickHouse sunucusunun yanıt verdiğine ve replikaların gecikmesine bakar',
       about: 'HTTP arayüzündeki (genelde 8123) /ping ucu Ok. dönmezse çalışmıyor sayılır. Replika denetimi açıksa system.replicas tablosu okunur: salt okunur ya da Keeper oturumu düşmüş replika varsa, gecikme sınırı girildiyse en geri tablonun gecikmesi bunu aşarsa çalışmıyor sayılır. Bu sorgu için kullanıcının system.replicas üzerinde SELECT izni olmalı.',
@@ -2985,6 +2989,21 @@ export default {
       tasksHelp: "İsteğe bağlı, virgülle görev kimlikleri; sonda * önektir. Boşsa tüm etkin görevler.",
       maxFailed: "En çok çalışmayan görev",
       maxFailedHelp: "Etkin olup çalışmayan ya da hata veren görev sayısı bunu aşarsa çalışmıyor sayılır (0: tek biri yeter).",
+    },
+    kopia: {
+      url: "Adres",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "kopia server adresi, ör. https://yedek.ornek.com:51515.",
+      username: "Denetim kullanıcısı",
+      usernameHelp: "--server-control-username değeri; boşsa server-control.",
+      password: "Denetim parolası",
+      passwordHelp: "--server-control-password değeri.",
+      sources: "Kaynaklar",
+      sourcesHelp: "İsteğe bağlı, virgülle yol ya da kullanıcı@makine:yol; sonda * önektir. Boşsa tüm kaynaklar.",
+      maxAge: "En çok yaş (saat)",
+      maxAgeHelp: "Son anlık görüntü bundan eskiyse kaynak bayat sayılır.",
+      maxStale: "En çok sorunlu kaynak",
+      maxStaleHelp: "Bayat ya da hatalı kaynak sayısı bunu aşarsa çalışmıyor sayılır (0: tek biri yeter).",
     },
     clickhouse: {
       url: 'HTTP adresi',

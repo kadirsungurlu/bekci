@@ -161,6 +161,7 @@ export type MonitorType =
   | "xenorchestra"
   | "influxdb"
   | "kapacitor"
+  | "kopia"
   | "omada"
   | "immich"
   | "jellyfin"

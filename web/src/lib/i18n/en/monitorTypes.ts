@@ -744,6 +744,10 @@ export default {
       desc: "Checks that the Kapacitor server responds and its alert tasks are running",
       about: "The /kapacitor/v1/ping endpoint is read and the version is taken from the header. Then the tasks are read: counts as down when more enabled tasks than the limit are not executing or report an error, their IDs are noted. Read only.",
     },
+    kopia: {
+      desc: "Checks that Kopia backups are recent and error free",
+      about: "The source list is read from the kopia server control API. Counts as down when more sources than the limit have a last snapshot older than the age limit or report file errors; the sources are noted. Read only.",
+    },
     clickhouse: {
       desc: 'Checks that the ClickHouse server responds and how far replicas lag',
       about: 'The /ping endpoint on the HTTP interface (usually 8123) must return Ok. With the replica check on, system.replicas is read: a read-only replica or one whose Keeper session expired makes it down, and with a delay limit set the most lagging table must stay under it. The user needs SELECT on system.replicas for this query.',
@@ -2982,6 +2986,21 @@ export default {
       tasksHelp: "Optional, comma separated task IDs; a trailing * is a prefix. All enabled tasks when empty.",
       maxFailed: "Maximum tasks not running",
       maxFailedHelp: "Counts as down when more enabled tasks than this are not executing or report an error (0: a single one is enough).",
+    },
+    kopia: {
+      url: "Address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "kopia server address, e.g. https://backup.example.com:51515.",
+      username: "Control user",
+      usernameHelp: "The --server-control-username value; server-control when empty.",
+      password: "Control password",
+      passwordHelp: "The --server-control-password value.",
+      sources: "Sources",
+      sourcesHelp: "Optional, comma separated paths or user@host:path; a trailing * is a prefix. All sources when empty.",
+      maxAge: "Maximum age (hours)",
+      maxAgeHelp: "A source is stale when its last snapshot is older than this.",
+      maxStale: "Maximum problem sources",
+      maxStaleHelp: "Counts as down when more sources than this are stale or have errors (0: a single one is enough).",
     },
     clickhouse: {
       url: 'HTTP address',

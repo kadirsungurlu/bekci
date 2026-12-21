@@ -2850,6 +2850,103 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "kopia",
+    label: "Kopia",
+    badge: "KOP",
+    get desc() {
+      return t("monitorTypes.types.kopia.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.kopia.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "kopia yedek backup snapshot anlık görüntü restic borg tazelik",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.kopia.url");
+        },
+        kind: "text",
+        placeholder: "https://yedek.ornek.com:51515",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.kopia.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.kopia.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.kopia.username");
+        },
+        kind: "text",
+        optional: true,
+        placeholder: "server-control",
+        get help() {
+          return t("monitorTypes.f.kopia.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.kopia.password");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.kopia.passwordHelp");
+        },
+      },
+      {
+        key: "sources",
+        get label() {
+          return t("monitorTypes.f.kopia.sources");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.kopia.sourcesHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.kopia.maxAge");
+        },
+        kind: "number",
+        def: 26,
+        min: 1,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.kopia.maxAgeHelp");
+        },
+      },
+      {
+        key: "max_stale",
+        get label() {
+          return t("monitorTypes.f.kopia.maxStale");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.kopia.maxStaleHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "clickhouse",
     label: "ClickHouse",
     badge: "CH",
