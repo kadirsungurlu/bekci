@@ -1053,6 +1053,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): fort
 | 578 | Temporal (karar: 217 ile aynı) | - | yok (0) | P1 |
 | 579 | Cassandra (karar: 179 ile aynı) | - | yok (0) | P1 |
 
+## 58. tur (2026-12-21, ÜRÜN-1)
+57. turun yapılabilir maddeleri bitti (570-572); 573-579 P1 (karar). Bu turda iki ve daha fazla turdur "karar" diye bekleyen, resmi salt okunur API'si olan ve küçük ekiplerde sık kurulan sistemler P0'a alındı: Technitium DNS (543/559/563; dns izleyicisi yalnız yanıtı görür, bölge/blok listesi güncelliği API ister), mailcow (548/567; smtp/imap izleyicisi kapsayıcı düşmesini ve kuyruğu göremez) ve Sentry self-hosted (554/565; http yalnız sayfayı görür, iç sistem denetimi API ister).
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): technitium 0, mailcow 0, sentry 0, guacamole 0, vaultwarden 0, tailscale 0, plex 0, emby 0, xenorchestra 0, omada 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 580 | Technitium DNS izleyici türü (API belirteci ?token=; /api/dashboard/stats/get?type=LastHour sorgu/hata (ServerFailure) oranı > max_fail_pct (5) down; /api/user/session/get sürüm; isteğe bağlı blok listesi son güncelleme yaşı > max_blocklist_age_h down; belirteç iletiye sızmaz) | Zabbix şablonu, Home Assistant | yok (technitium 0; 543/559/563 karar) | P0 |
+| 581 | mailcow izleyici türü (X-API-Key salt okunur anahtar; /api/v1/get/status/containers state running değilse down, ilk 5 ad; /api/v1/get/mailq kuyruk > max_queue down; /api/v1/get/status/version sürüm) | Zabbix mailcow, Netdata | yok (mailcow 0; 548/567 karar) | P0 |
+| 582 | Sentry self-hosted izleyici türü (GET /_health/ 200; Bearer org belirteci /api/0/internal/health/ ya da /_health/?full=1 problems listesi boş değilse down, ilk 5; isteğe bağlı /api/0/organizations/{org}/stats_v2 reddedilen olay oranı iletide) | Datadog Sentry, Zabbix | yok (sentry 0; 554/565 karar) | P0 |
+| 583 | Apache Guacamole (karar: 558/564 ile aynı) | - | yok (0) | P1 |
+| 584 | Vaultwarden (karar: /alive http yeterli mi) | - | yok (0) | P1 |
+| 585 | Tailscale (karar: 122/546 ile aynı) | - | yok (0) | P1 |
+| 586 | Plex (karar: 556/566 ile aynı) | - | yok (0) | P1 |
+| 587 | Emby (karar: jellyfin türü yeterli mi) | - | yok (0) | P1 |
+| 588 | Xen Orchestra (karar: 499/573 ile aynı) | - | yok (0) | P1 |
+| 589 | TP-Link Omada (karar: 527/574 ile aynı) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
