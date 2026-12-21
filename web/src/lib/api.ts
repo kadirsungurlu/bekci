@@ -169,6 +169,7 @@ export type MonitorType =
   | "transmission"
   | "watchtower"
   | "nzbget"
+  | "bazarr"
   | "urbackup"
   | "omada"
   | "immich"

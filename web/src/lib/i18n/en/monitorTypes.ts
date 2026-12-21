@@ -772,6 +772,10 @@ export default {
       desc: "Checks Transmission for torrents in error",
       about: "Torrent error states are read from the Transmission RPC. Counts as down when the number of torrents in error exceeds the limit. Read only.",
     },
+    bazarr: {
+      desc: "Checks that the Bazarr health check reports no issues",
+      about: "Health issues (Sonarr/Radarr connection, subtitle providers) are read from the Bazarr API. Counts as down when issues that are not ignored exceed the limit; the first 5 issues appear in the message. Read only.",
+    },
     nzbget: {
       desc: "Checks NZBGet for failed downloads and disk space",
       about: "Download history and status are read from the NZBGet JSON-RPC. Counts as down when failed downloads in the window exceed the limit and, optionally, when free disk space is low or downloading is paused. Read only.",
@@ -3110,6 +3114,17 @@ export default {
       password: "Password",
       maxErrored: "Maximum torrents in error",
       maxErroredHelp: "Counts as down when the number of torrents reporting an error (tracker or local) exceeds this.",
+    },
+    bazarr: {
+      url: "Address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Bazarr address, e.g. http://10.0.0.5:6767. Include the URL Base if one is set (e.g. /bazarr).",
+      apiKey: "API key",
+      apiKeyHelp: "The API key under Bazarr > Settings > General > Security.",
+      maxIssues: "Maximum health issues",
+      maxIssuesHelp: "Counts as down when the number of health issues that are not ignored exceeds this.",
+      ignore: "Ignored objects",
+      ignoreHelp: "Comma-separated parts of object names (e.g. a provider name); issues of these objects are not counted.",
     },
     nzbget: {
       url: "Address",

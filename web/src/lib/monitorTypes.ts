@@ -3386,6 +3386,77 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "bazarr",
+    label: "Bazarr",
+    badge: "BZR",
+    get desc() {
+      return t("monitorTypes.types.bazarr.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.bazarr.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "bazarr altyazı subtitle sonarr radarr arr health sağlık",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.bazarr.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:6767",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.bazarr.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.bazarr.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.bazarr.apiKey");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.bazarr.apiKeyHelp");
+        },
+      },
+      {
+        key: "max_issues",
+        get label() {
+          return t("monitorTypes.f.bazarr.maxIssues");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.bazarr.maxIssuesHelp");
+        },
+      },
+      {
+        key: "ignore",
+        get label() {
+          return t("monitorTypes.f.bazarr.ignore");
+        },
+        kind: "text",
+        placeholder: "OpenSubtitles, Addic7ed",
+        get help() {
+          return t("monitorTypes.f.bazarr.ignoreHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "watchtower",
     label: "Watchtower",
     badge: "WTW",

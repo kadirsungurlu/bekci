@@ -771,6 +771,10 @@ export default {
       desc: "Transmission'da hatalı torrent olup olmadığına bakar",
       about: "Transmission RPC'sinden torrent hata durumları okunur. Hatalı torrent sayısı sınırı aşarsa çalışmıyor sayılır. Yalnız okuma yapılır.",
     },
+    bazarr: {
+      desc: "Bazarr sağlık denetiminde sorun olmadığına bakar",
+      about: "Bazarr API'sinden sağlık sorunları (Sonarr/Radarr bağlantısı, altyazı sağlayıcıları) okunur. Yok sayılmayan sorun sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 sorun iletiye yazılır. Yalnız okuma yapılır.",
+    },
     nzbget: {
       desc: "NZBGet'te başarısız indirme ve disk durumuna bakar",
       about: "NZBGet JSON-RPC'sinden indirme geçmişi ve durum okunur. Pencere içindeki başarısız indirme sayısı sınırı aşarsa, isteğe bağlı olarak boş disk azaldığında ya da indirme duraklatıldığında çalışmıyor sayılır. Yalnız okuma yapılır.",
@@ -3113,6 +3117,17 @@ export default {
       password: "Parola",
       maxErrored: "En çok hatalı torrent",
       maxErroredHelp: "Hata bildiren (izleyici ya da yerel hata) torrent sayısı bunu aşarsa çalışmıyor sayılır.",
+    },
+    bazarr: {
+      url: "Adres",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Bazarr adresi, ör. http://10.0.0.5:6767. URL Base kullanılıyorsa onu da ekleyin (ör. /bazarr).",
+      apiKey: "API anahtarı",
+      apiKeyHelp: "Bazarr > Settings > General > Security altındaki API anahtarı.",
+      maxIssues: "En çok sağlık sorunu",
+      maxIssuesHelp: "Yok sayılmayan sağlık sorunu sayısı bunu aşarsa çalışmıyor sayılır.",
+      ignore: "Yok sayılan nesneler",
+      ignoreHelp: "Virgülle ayrılmış nesne adı parçaları (ör. sağlayıcı adı); bu nesnelerin sorunları sayılmaz.",
     },
     nzbget: {
       url: "Adres",
