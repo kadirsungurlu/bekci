@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -39,24 +40,26 @@ func dnsAnswer(w dns.ResponseWriter, r *dns.Msg, ad bool, rrs ...string) {
 
 func TestDNSSECAndAllNS(t *testing.T) {
 	// Yetkili sunucular: 127.0.0.2 ve 127.0.0.3 aynı portta.
-	auth2 := "1.2.3.4"
-	auth3 := "1.2.3.4"
-	authH := func(val *string) dns.HandlerFunc {
+	// Değerler test gövdesinde değişir, DNS sunucusu goroutine'inde okunur: UDP üzerinden
+	// geçen sıra yarış denetleyicisine görünmez, atomik tutulur.
+	auth2, auth3 := dnsVal("1.2.3.4"), dnsVal("1.2.3.4")
+	authH := func(val *atomic.Value) dns.HandlerFunc {
 		return func(w dns.ResponseWriter, r *dns.Msg) {
 			if r.RecursionDesired {
 				t.Errorf("yetkili sunucuya RD ile soruldu")
 			}
-			dnsAnswer(w, r, false, "www.example.test. 60 IN A "+*val)
+			dnsAnswer(w, r, false, "www.example.test. 60 IN A "+val.Load().(string))
 		}
 	}
-	a2 := dnsTestServer(t, "127.0.0.2:0", authH(&auth2))
+	a2 := dnsTestServer(t, "127.0.0.2:0", authH(auth2))
 	_, port, _ := net.SplitHostPort(a2)
-	dnsTestServer(t, "127.0.0.3:"+port, authH(&auth3))
+	dnsTestServer(t, "127.0.0.3:"+port, authH(auth3))
 	old := dnsNSPort
 	dnsNSPort, _ = strconv.Atoi(port)
 	t.Cleanup(func() { dnsNSPort = old })
 
-	ad := true
+	var ad atomic.Bool
+	ad.Store(true)
 	res := dnsTestServer(t, "127.0.0.1:0", func(w dns.ResponseWriter, r *dns.Msg) {
 		q := r.Question[0]
 		switch {
@@ -70,7 +73,7 @@ func TestDNSSECAndAllNS(t *testing.T) {
 			dnsAnswer(w, r, false, "ns2.example.test. 60 IN A 127.0.0.3")
 		case q.Name == "www.example.test.":
 			opt := r.IsEdns0()
-			dnsAnswer(w, r, ad && opt != nil && opt.Do(), "www.example.test. 60 IN A 1.2.3.4")
+			dnsAnswer(w, r, ad.Load() && opt != nil && opt.Do(), "www.example.test. 60 IN A 1.2.3.4")
 		default:
 			dnsAnswer(w, r, false)
 		}
@@ -92,7 +95,7 @@ func TestDNSSECAndAllNS(t *testing.T) {
 	if r := run(DNSConfig{DNSSEC: true}); !r.Up {
 		t.Fatalf("dnssec AD var, up beklenirdi: %s", r.Message)
 	}
-	ad = false
+	ad.Store(false)
 	if r := run(DNSConfig{DNSSEC: true}); r.Up || !strings.Contains(r.Message, "DNSSEC") {
 		t.Fatalf("AD yok, down beklenirdi: %+v", r)
 	}
@@ -102,7 +105,7 @@ func TestDNSSECAndAllNS(t *testing.T) {
 	if r := run(DNSConfig{AllNS: true}); !r.Up {
 		t.Fatalf("aynı yanıt, up beklenirdi: %s", r.Message)
 	}
-	auth3 = "5.6.7.8"
+	auth3.Store("5.6.7.8")
 	r := run(DNSConfig{AllNS: true})
 	if r.Up || !strings.Contains(r.Message, "farklı") || !strings.Contains(r.Message, "ns2.example.test = 5.6.7.8") {
 		t.Fatalf("farklı yanıt, down beklenirdi: %+v", r)
@@ -150,15 +153,15 @@ func TestDNSChangeAlert(t *testing.T) {
 
 // ÜRÜN-99: yayılım denetimi ek çözümleyicilerin yanıtını ana sunucuyla karşılaştırır.
 func TestDNSResolvers(t *testing.T) {
-	ans := func(val *string) dns.HandlerFunc {
+	ans := func(val *atomic.Value) dns.HandlerFunc {
 		return func(w dns.ResponseWriter, r *dns.Msg) {
-			dnsAnswer(w, r, false, "www.example.test. 60 IN A "+*val)
+			dnsAnswer(w, r, false, "www.example.test. 60 IN A "+val.Load().(string))
 		}
 	}
-	mainVal, r1, r2 := "1.2.3.4", "1.2.3.4", "1.2.3.4"
-	main := dnsTestServer(t, "127.0.0.1:0", ans(&mainVal))
-	a1 := dnsTestServer(t, "127.0.0.1:0", ans(&r1))
-	a2 := dnsTestServer(t, "127.0.0.1:0", ans(&r2))
+	mainVal, r1, r2 := dnsVal("1.2.3.4"), dnsVal("1.2.3.4"), dnsVal("1.2.3.4")
+	main := dnsTestServer(t, "127.0.0.1:0", ans(mainVal))
+	a1 := dnsTestServer(t, "127.0.0.1:0", ans(r1))
+	a2 := dnsTestServer(t, "127.0.0.1:0", ans(r2))
 	host, port, _ := net.SplitHostPort(main)
 	run := func(expected string, rs ...string) Result {
 		c := DNSConfig{Host: "www.example.test", Server: host, RecordType: "A", Expected: expected, Resolvers: rs}
@@ -175,13 +178,13 @@ func TestDNSResolvers(t *testing.T) {
 	if r := run("", a1, a2); !r.Up {
 		t.Fatalf("aynı yanıt, up beklenirdi: %s", r.Message)
 	}
-	r2 = "5.6.7.8"
+	r2.Store("5.6.7.8")
 	r := run("", a1, a2)
 	if r.Up || !strings.Contains(r.Message, "1/2") || !strings.Contains(r.Message, a2+" = 5.6.7.8") {
 		t.Fatalf("farklı yanıt, down beklenirdi: %+v", r)
 	}
 	// Beklenen değer doluysa küme eşitliği değil içerik aranır.
-	mainVal = "1.2.3.4"
+	mainVal.Store("1.2.3.4")
 	if r := run("1.2.3", a1); !r.Up {
 		t.Fatalf("beklenen var, up beklenirdi: %s", r.Message)
 	}
@@ -200,4 +203,10 @@ func TestDNSResolvers(t *testing.T) {
 			t.Fatalf("geçersiz kabul edildi: %v", bad)
 		}
 	}
+}
+
+func dnsVal(s string) *atomic.Value {
+	v := new(atomic.Value)
+	v.Store(s)
+	return v
 }
