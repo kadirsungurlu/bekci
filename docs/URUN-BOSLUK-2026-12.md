@@ -953,6 +953,21 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / bu b
 | 518 | Cachet / Statping-ng (karar: izleme değil içe aktarma; durum sayfası taşıma aracı mı) | - | yok (0) | P1 |
 | 519 | k3s / Firezone (karar: k3s = Kubernetes 161 kararına bağlı; Firezone 1.x bulut kontrol düzlemi) | - | yok (0) | P1 |
 
+## 52. tur (2026-12-21, ÜRÜN-1)
+51. turun yapılabilir maddeleri bitti (510-512); 513-519 P1 (karar). 51. turda PRTG ve Nagios XI köprüleri yapılınca "başka izleme sisteminden okuma" kararı (329, 434, 473, 506, 507'de bekleyen) uygulamada verilmiş oldu: aynı kalıpla en yaygın üç sistem P0'a alındı.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): zabbix 0, icinga 0, checkmk 0, synology 0, wazuh 0, fortigate 0, omada 0, netbox 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 520 | Zabbix izleyici türü (JSON-RPC api_jsonrpc.php; belirteç 6.4+ Authorization: Bearer, eskisinde auth alanı; problem.get severities >= min_severity, onaylılar seçenekle hariç, groupids süzgeci; sayı > max_down down, ilk 5 ad; apiinfo.version iletide) | Grafana Zabbix eklentisi | yok (zabbix 0) | P0 |
+| 521 | Icinga 2 izleyici türü (REST /v1/objects/hosts ve services, Basic API kullanıcısı; DOWN + CRITICAL, warn_down, handled seçeneği; /v1/status sürüm) | Grafana, Thruk | yok (icinga 0) | P0 |
+| 522 | Checkmk izleyici türü (REST /check_mk/api/1.0, otomasyon kullanıcısı Bearer; host ve service collections state; /version) | Grafana Checkmk eklentisi | yok (checkmk 0) | P0 |
+| 523 | Synology DSM (karar: SYNO.API.Auth oturum + 2FA, depolama havuzu; 503 ile aynı) | - | yok (0) | P1 |
+| 524 | Wazuh manager (karar: 505 ile aynı) | - | yok (0) | P1 |
+| 525 | FortiGate REST (karar: 477 ile aynı, HA durumu) | - | yok (0) | P1 |
+| 526 | TP-Link Omada (karar: 478 ile aynı) | - | yok (0) | P1 |
+| 527 | NetBox / Observium / LibreNMS uyarı köprüsü (karar: 509, 513 ile aynı) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -971,3 +986,4 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / bu b
 - 31. tur: Datadog entegrasyon listesi (YugabyteDB, YARN, Fluentd, HBase, Ignite, Kudu), YugabyteDB yb-master /api/v1/health-check, Hadoop YARN RM REST API, NiFi REST API, Fluentd monitor_agent belgesi
 - 50. tur: TrueNAS REST API v2.0 belgesi (pool, alert/list), OPNsense API belgesi (routes/gateway/status, core/firmware/status), UniFi Network Integration API (X-API-KEY, sites/devices), Zabbix şablon listesi
 - 51. tur: PRTG API belgesi (table.json content=sensors, status kodları, apitoken), Nagios XI REST API (objects/hoststatus, servicestatus), OpenWrt ubus JSON-RPC (rpcd session login, system board/info, network.interface dump)
+- 52. tur: Zabbix API belgesi (problem.get, apiinfo.version, API tokens), Icinga 2 REST API belgesi (/v1/objects, /v1/status), Checkmk REST API belgesi (domain-types/host, service collections)
