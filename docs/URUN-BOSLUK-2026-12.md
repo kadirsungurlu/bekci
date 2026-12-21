@@ -1002,6 +1002,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): head
 | 548 | mailcow (karar: 306 ile aynı) | - | yok (0) | P1 |
 | 549 | Vaultwarden (karar: 317 ile aynı, /alive yeterli mi) | - | yok (0) | P1 |
 
+## 55. tur (2026-12-21, ÜRÜN-1)
+54. turun yapılabilir maddeleri bitti (540-542); 543-549 P1 (karar). Bu turda daha önce "http yeterli mi" diye bekleyen ve resmi, belirteçli, salt okunur API'si olan üç sistem P0'a alındı: izleme yığınlarının neredeyse hepsinde bulunan Grafana (218; yalnız gelen uyarı vardı), kendi barındırılan fotoğraf arşivi Immich (286) ve medya sunucusu Jellyfin (287). Üçünde de http izleyicisi yalnız "sayfa açılıyor"u görür; veritabanı, uyarı kuralı, iş kuyruğu ve kütüphane taraması durumu API anahtarı ister.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): grafana 2 (yalnız incoming.go gelen uyarı ve tempo.go yorum), immich 0, jellyfin 0, loki 0, sentry 0, thanos 0, technitium 0, plex 0, emby 0, guacamole 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 550 | Grafana izleyici türü (kimliksiz GET /api/health database ok değilse down, sürüm; isteğe bağlı hizmet hesabı belirteciyle /api/prometheus/grafana/api/v1/rules firing kural sayısı > max_firing (0) down, ilk 5 ad; health error/nodata kurallar iletide, error_down; kural adı süzgeci sonda * önek) | Zabbix Grafana şablonu, Netdata | yok (grafana yalnız gelen uyarı; 218 karar) | P0 |
+| 551 | Immich izleyici türü (GET /api/server/ping pong; x-api-key ile /api/jobs her kuyruğun failed sayısı > max_failed (0) down, bekleyen iletide; /api/server/version) | Homepage Immich widget | yok (immich 0; 286 karar) | P0 |
+| 552 | Jellyfin izleyici türü (GET /health Healthy; X-Emby-Token ile /System/Info sürüm + HasPendingRestart iletide/restart_down; /ScheduledTasks kütüphane taraması Failed son sonuç down) | Homepage Jellyfin widget | yok (jellyfin 0; 287 karar) | P0 |
+| 553 | Grafana Loki (karar: 228 ile aynı, /ready + ring) | - | yok (0) | P1 |
+| 554 | Sentry kendi barındırılan (karar: 439 ile aynı) | - | yok (0) | P1 |
+| 555 | Thanos / Mimir bileşen sağlığı (karar: prom_targets yeterli mi) | - | yok (0) | P1 |
+| 556 | Plex Media Server (karar: plex.tv belirteci gerekir) | - | yok (0) | P1 |
+| 557 | Emby (karar: Jellyfin ile ortak kod mu) | - | yok (0) | P1 |
+| 558 | Apache Guacamole (karar: oturum belirteci, yalnız giriş denetimi) | - | yok (0) | P1 |
+| 559 | Technitium DNS (karar: 543 ile aynı) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -1022,4 +1039,5 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): head
 - 51. tur: PRTG API belgesi (table.json content=sensors, status kodları, apitoken), Nagios XI REST API (objects/hoststatus, servicestatus), OpenWrt ubus JSON-RPC (rpcd session login, system board/info, network.interface dump)
 - 52. tur: Zabbix API belgesi (problem.get, apiinfo.version, API tokens), Icinga 2 REST API belgesi (/v1/objects, /v1/status), Checkmk REST API belgesi (domain-types/host, service collections)
 - 53. tur: Home Assistant REST API belgesi (developers.home-assistant.io/docs/api/rest: /api/, /api/config, /api/states), Unraid API belgesi (docs.unraid.net/API: GraphQL, API anahtarı), OpenMediaVault RPC (rpc.php, Session.login)
+- 55. tur: Grafana HTTP API (/api/health, alerting Prometheus uyumlu /api/prometheus/grafana/api/v1/rules), Immich API (/api/server/ping, /api/jobs), Jellyfin API (/health, /System/Info, /ScheduledTasks)
 - 54. tur: Headscale API (/api/v1/node, API anahtarı), Wazuh server API belgesi (security/user/authenticate, agents status, manager/status), Nginx Proxy Manager API şeması (backend/schema: tokens, nginx/proxy-hosts, certificates)
