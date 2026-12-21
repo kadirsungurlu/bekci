@@ -759,6 +759,10 @@ export default {
       desc: "Traccar GPS sunucusunda cihazların çevrimiçi olduğuna bakar",
       about: "Traccar REST API'sinden cihazlar okunur. Etkin olup çevrimiçi olmayan cihaz sayısı sınırı aşarsa çalışmıyor sayılır. Yalnız okuma yapılır.",
     },
+    qbittorrent: {
+      desc: "qBittorrent'te hatalı ya da takılı torrent olup olmadığına bakar",
+      about: "qBittorrent WebUI API'sinden torrent durumları okunur. Hatalı ya da dosyası eksik torrent sayısı sınırı aşarsa çalışmıyor sayılır. Yalnız okuma yapılır.",
+    },
     speedtest: {
       desc: "Speedtest Tracker son ölçümünün güncel ve yeterli hızda olduğuna bakar",
       about: "Speedtest Tracker 1.x API'sinden son ölçüm okunur. Ölçüm başarısızsa, yaş sınırından eskiyse ya da indirme, yükleme veya ping sınırı aşılırsa çalışmıyor sayılır. Yalnız okuma yapılır.",
@@ -3062,6 +3066,20 @@ export default {
       groupHelp: "Yalnız bu gruptaki cihazlar (isteğe bağlı).",
       maxOffline: "En çok çevrimdışı cihaz",
       maxOfflineHelp: "Çevrimiçi olmayan etkin cihaz sayısı bunu aşarsa çalışmıyor sayılır.",
+    },
+    qbittorrent: {
+      url: "Adres",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "qBittorrent WebUI adresi, ör. http://10.0.0.5:8080.",
+      username: "Kullanıcı adı",
+      usernameHelp: "WebUI kullanıcısı. Panelin adresi için kimlik doğrulaması kapalıysa boş bırakın.",
+      password: "Parola",
+      category: "Kategori",
+      categoryHelp: "Yalnız bu kategorideki torrentler (isteğe bağlı).",
+      maxErrored: "En çok hatalı torrent",
+      maxErroredHelp: "Hatalı ya da dosyası eksik torrent sayısı bunu aşarsa çalışmıyor sayılır.",
+      maxStalled: "En çok takılı indirme",
+      maxStalledHelp: "İndirmede takılı torrent sayısı bunu aşarsa çalışmıyor sayılır. 0 kapalı.",
     },
     speedtest: {
       url: "Adres",

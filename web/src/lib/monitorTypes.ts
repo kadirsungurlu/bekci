@@ -3129,6 +3129,95 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "qbittorrent",
+    label: "qBittorrent",
+    badge: "QBT",
+    get desc() {
+      return t("monitorTypes.types.qbittorrent.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.qbittorrent.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "qbittorrent torrent indirme bittorrent seedbox download webui",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.qbittorrent.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.qbittorrent.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.qbittorrent.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.qbittorrent.username");
+        },
+        kind: "text",
+        get help() {
+          return t("monitorTypes.f.qbittorrent.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.qbittorrent.password");
+        },
+        kind: "secret",
+      },
+      {
+        key: "category",
+        get label() {
+          return t("monitorTypes.f.qbittorrent.category");
+        },
+        kind: "text",
+        get help() {
+          return t("monitorTypes.f.qbittorrent.categoryHelp");
+        },
+      },
+      {
+        key: "max_errored",
+        get label() {
+          return t("monitorTypes.f.qbittorrent.maxErrored");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.qbittorrent.maxErroredHelp");
+        },
+      },
+      {
+        key: "max_stalled",
+        get label() {
+          return t("monitorTypes.f.qbittorrent.maxStalled");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.qbittorrent.maxStalledHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "speedtest",
     label: "Speedtest Tracker",
     badge: "SPD",

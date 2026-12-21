@@ -760,6 +760,10 @@ export default {
       desc: "Checks that devices on a Traccar GPS server are online",
       about: "Devices are read from the Traccar REST API. Counts as down when the number of enabled devices that are not online exceeds the limit. Read only.",
     },
+    qbittorrent: {
+      desc: "Checks qBittorrent for torrents in error or stalled",
+      about: "Torrent states are read from the qBittorrent WebUI API. Counts as down when the number of torrents in error or with missing files exceeds the limit. Read only.",
+    },
     speedtest: {
       desc: "Checks that the latest Speedtest Tracker result is recent and fast enough",
       about: "The latest result is read from the Speedtest Tracker 1.x API. Counts as down when the test failed, is older than the age limit, or download, upload or ping is out of bounds. Read only.",
@@ -3059,6 +3063,20 @@ export default {
       groupHelp: "Only devices in this group (optional).",
       maxOffline: "Maximum offline devices",
       maxOfflineHelp: "Counts as down when the number of enabled devices that are not online exceeds this.",
+    },
+    qbittorrent: {
+      url: "Address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "qBittorrent WebUI address, e.g. http://10.0.0.5:8080.",
+      username: "User name",
+      usernameHelp: "WebUI user. Leave empty when authentication is bypassed for the panel's address.",
+      password: "Password",
+      category: "Category",
+      categoryHelp: "Only torrents in this category (optional).",
+      maxErrored: "Maximum torrents in error",
+      maxErroredHelp: "Counts as down when the number of torrents in error or with missing files exceeds this.",
+      maxStalled: "Maximum stalled downloads",
+      maxStalledHelp: "Counts as down when the number of stalled downloads exceeds this. 0 is off.",
     },
     speedtest: {
       url: "Address",
