@@ -10076,6 +10076,118 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
   },
 
   {
+    key: "awx",
+    label: "AWX / Ansible Automation Platform",
+    badge: "AX",
+    get desc() {
+      return t("monitorTypes.types.awx.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.awx.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "awx ansible automation platform tower aap controller red hat otomasyon automation playbook job template iş",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.awx.url");
+        },
+        kind: "text",
+        placeholder: "https://awx.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.awx.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.awx.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.awx.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.awx.tokenHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.awx.username");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        pattern: /^[^:\s]{1,256}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.awx.usernameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.awx.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.awx.password");
+        },
+        kind: "secret",
+        optional: true,
+      },
+      {
+        key: "window_min",
+        get label() {
+          return t("monitorTypes.f.awx.windowMin");
+        },
+        kind: "number",
+        def: 60,
+        min: 5,
+        max: 10080,
+        get help() {
+          return t("monitorTypes.f.awx.windowMinHelp");
+        },
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.awx.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.awx.maxFailedHelp");
+        },
+      },
+      {
+        key: "jobs",
+        get label() {
+          return t("monitorTypes.f.awx.jobs");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "Yedek al,Yama*",
+        get help() {
+          return t("monitorTypes.f.awx.jobsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+
+  {
     key: "gotenberg",
     label: "Gotenberg",
     badge: "GB",
