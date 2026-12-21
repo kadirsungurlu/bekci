@@ -12659,6 +12659,79 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "technitium",
+    label: "Technitium DNS",
+    badge: "TDNS",
+    get desc() {
+      return t("monitorTypes.types.technitium.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.technitium.about");
+    },
+    icon: "globe",
+    category: "network",
+    keywords: "technitium dns sunucu server servfail hata failure blok engel block list reklam ad blocker",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.technitium.url");
+        },
+        kind: "text",
+        placeholder: "http://dns:5380",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.technitium.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.technitium.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.technitium.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.technitium.tokenHelp");
+        },
+      },
+      {
+        key: "max_fail_pct",
+        get label() {
+          return t("monitorTypes.f.technitium.maxFailPct");
+        },
+        kind: "number",
+        def: 5,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.technitium.maxFailPctHelp");
+        },
+      },
+      {
+        key: "max_blocklist_age_h",
+        get label() {
+          return t("monitorTypes.f.technitium.maxBlocklistAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.technitium.maxBlocklistAgeHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "loki",
     label: "Grafana Loki",
     badge: "LOKI",

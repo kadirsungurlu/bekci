@@ -236,6 +236,10 @@ export default {
       desc: 'Checks FortiGate firewall CPU, memory and HA cluster status',
       about: 'System status, CPU and memory usage are read with a REST API administrator token; when a limit is exceeded or the HA cluster has fewer members than expected the monitor counts as down. Model and version are added to the message. Only reads are made.',
     },
+    technitium: {
+      desc: 'Checks the Technitium DNS server failure rate and block list',
+      about: 'Last-hour statistics are read with an API token: when the server failure (ServerFailure) rate exceeds the limit the monitor counts as down. Optionally the age of the last block list update is checked. Query count and version are added to the message. Only reads are made.',
+    },
     emqx: {
       desc: 'Checks EMQX MQTT broker cluster nodes and connection count',
       about: 'With an API key /api/v5/nodes is read: when the number of stopped nodes exceeds the limit the monitor counts as down and the first 5 nodes are noted in the message. Total connections are added to the message; when a capacity is entered the monitor counts as down once usage exceeds the percentage limit. The version is added to the message. Only reads are made.',
@@ -1408,6 +1412,17 @@ export default {
       maxMemPctHelp: 'When memory usage exceeds this the monitor counts as down; 0 turns it off.',
       minHaPeers: 'Minimum HA members',
       minHaPeersHelp: 'When the HA cluster has fewer members (including this unit) the monitor counts as down; 0 turns the HA check off.',
+    },
+    technitium: {
+      url: 'Technitium address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Web console address, e.g. http://dns:5380.',
+      token: 'API token',
+      tokenHelp: 'In the console, top right user menu > Create API Token. Dashboard view permission is enough; the block list check also needs Settings view permission.',
+      maxFailPct: 'Failure rate limit (%)',
+      maxFailPctHelp: 'When the share of server failure (ServerFailure) responses in the last hour exceeds this the monitor counts as down; not computed under 20 queries; 0 turns it off.',
+      maxBlocklistAge: 'Block list age limit (hours)',
+      maxBlocklistAgeHelp: 'Optional. When the block list has not been updated for this many hours the monitor counts as down; 0 turns it off.',
     },
     emqx: {
       url: 'EMQX address',

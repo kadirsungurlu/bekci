@@ -235,6 +235,10 @@ export default {
       desc: 'FortiGate güvenlik duvarının CPU, bellek ve HA kümesi durumuna bakar',
       about: 'REST API yönetici belirteciyle sistem durumu, CPU ve bellek kullanımı okunur; sınır aşılırsa ya da HA kümesinde beklenenden az üye varsa izleyici çalışmıyor sayılır. Model ve sürüm iletiye eklenir. Yalnız okuma yapılır.',
     },
+    technitium: {
+      desc: 'Technitium DNS sunucusunun hata oranına ve blok listesine bakar',
+      about: 'API belirteciyle son bir saatin istatistikleri okunur: sunucu hatası (ServerFailure) oranı sınırı aşarsa izleyici çalışmıyor sayılır. İsteğe bağlı olarak blok listesinin son güncelleme yaşı denetlenir. Sorgu sayısı ve sürüm iletiye eklenir. Yalnız okuma yapılır.',
+    },
     emqx: {
       desc: 'EMQX MQTT aracısının küme düğümlerine ve bağlantı sayısına bakar',
       about: 'API anahtarıyla /api/v5/nodes okunur: çalışmayan düğüm sayısı sınırı aşarsa izleyici çalışmıyor sayılır, ilk 5 düğüm iletiye yazılır. Toplam bağlantı iletiye eklenir; kapasite girilirse doluluk yüzdesi sınırı aşınca çalışmıyor sayılır. Sürüm iletiye eklenir. Yalnız okuma yapılır.',
@@ -1411,6 +1415,17 @@ export default {
       maxMemPctHelp: 'Bellek kullanımı bunu aşarsa izleyici çalışmıyor sayılır; 0 kapatır.',
       minHaPeers: 'En az HA üyesi',
       minHaPeersHelp: 'HA kümesindeki üye sayısı (bu cihaz dahil) bundan azsa izleyici çalışmıyor sayılır; 0 HA denetimini kapatır.',
+    },
+    technitium: {
+      url: 'Technitium adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Web konsolu adresi, ör. http://dns:5380.',
+      token: 'API belirteci',
+      tokenHelp: 'Konsolda sağ üst kullanıcı menüsü > Create API Token. Dashboard görüntüleme izni yeterli; blok listesi denetimi için Settings görüntüleme izni de gerekir.',
+      maxFailPct: 'Hata oranı sınırı (%)',
+      maxFailPctHelp: 'Son bir saatte sunucu hatası (ServerFailure) yanıtlarının oranı bunu aşarsa izleyici çalışmıyor sayılır; 20 sorgudan azsa hesaplanmaz; 0 kapatır.',
+      maxBlocklistAge: 'Blok listesi yaşı sınırı (saat)',
+      maxBlocklistAgeHelp: 'İsteğe bağlı. Blok listesi bu kadar saattir güncellenmediyse izleyici çalışmıyor sayılır; 0 kapatır.',
     },
     emqx: {
       url: 'EMQX adresi',

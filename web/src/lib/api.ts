@@ -154,6 +154,7 @@ export type MonitorType =
   | "grafana"
   | "loki"
   | "emqx"
+  | "technitium"
   | "immich"
   | "jellyfin"
   | "authentik"
