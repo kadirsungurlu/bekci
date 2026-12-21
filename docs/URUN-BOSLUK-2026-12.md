@@ -1121,6 +1121,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): kopi
 | 618 | Tautulli (karar: Plex 612 sonrası gerekli mi) | - | yok (0) | P1 |
 | 619 | Observium (karar: LibreNMS ile örtüşme) | - | yok (0) | P1 |
 
+## 62. tur (2026-12-21, ÜRÜN-1)
+61. turun yapılabilir maddeleri bitti (610-612); 613-619 P1 (karar). Bu turda yedekleme tazeliği (Kopia/UrBackup sonrası en yaygın ev/KOBİ yedek aracı), internet hızı ve araç filosu boşlukları öne alındı: Duplicati (463; 2.1+ REST API'de iş başına son yedek ve son hata zamanı), Speedtest Tracker (453; son ölçümün indirme/yükleme/ping değerleri belirteçli API'de) ve Traccar (443; cihaz çevrimdışı durumu /api/devices'ta).
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): duplicati 0, speedtest 0, traccar 0, qbittorrent 0, transmission 0, nodered 0, ntopng 0, openhab 0, pterodactyl 0, watchtower 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 620 | Duplicati izleyici türü (2.1+ REST: POST /api/v1/auth/login parola -> AccessToken, GET /api/v1/backups; iş başına Backup.Metadata LastBackupDate yaşı > max_age_h (26) ya da hiç yedek yok = bayat, LastErrorDate son yedekten yeni = hatalı; > max_stale (0) down, ilk 5 ad; iş süzgeci; parola iletiye sızmaz) | Duplicati Monitoring (dupReport), Healthchecks | yok (duplicati 0; 463 karar) | P0 |
+| 621 | Speedtest Tracker izleyici türü (Bearer API belirteci; GET /api/v1/results/latest indirme/yükleme Mbps + ping ms, min_download_mbps/min_upload_mbps/max_ping_ms altı/üstü down, son ölçüm yaşı > max_age_h bayat down; sürüm iletide) | Speedtest Tracker bildirimleri, Home Assistant | yok (speedtest 0; 453 karar) | P0 |
+| 622 | Traccar izleyici türü (Basic ya da Bearer; GET /api/server sürüm, GET /api/devices status online olmayan (disabled hariç) > max_offline (0) down, ilk 5 ad; cihaz/grup süzgeci) | Traccar olay bildirimleri | yok (traccar 0; 443 karar) | P0 |
+| 623 | qBittorrent/Transmission (karar: ev kullanımı, hata durumundaki torrent sayısı) | - | yok (0) | P1 |
+| 624 | Node-RED (karar: /admin uç kimliği, akış hatası API'de yok) | - | yok (0) | P1 |
+| 625 | ntopng (karar: Pro API anahtarı, uyarı sayısı) | - | yok (0) | P1 |
+| 626 | openHAB (karar: Home Assistant ile örtüşme, şey durumu OFFLINE) | - | yok (0) | P1 |
+| 627 | Pterodactyl (karar: düğüm sağlığı Wings'te, panel API vermiyor) | - | yok (0) | P1 |
+| 628 | Watchtower (karar: HTTP API yalnız metrik, prom yeterli mi) | - | yok (0) | P1 |
+| 629 | Apache Guacamole (karar: 613 ile birleşik, etkin bağlantı) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -1147,3 +1164,4 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): kopi
 - 57. tur: FortiOS REST API (monitor/system/status, resource/usage, ha-peer; REST API yönetici belirteci), Grafana Loki HTTP API (/ready, /ring, /loki/api/v1/status/buildinfo), EMQX 5 REST API (/api/v5/nodes, API anahtarı)
 - 60. tur: Tailscale API belgesi (tailscale.com/api: tailnet devices, connectedToControl, lastSeen, keyExpiry), Kapacitor HTTP API (/kapacitor/v1/ping, /kapacitor/v1/tasks executing/error), Emby REST API (System/Info/Public, ScheduledTasks)
 - 61. tur: Kopia server API (internal/server: /api/v1/control/sources, serverapi.SourcesResponse lastSnapshot), UrBackup web arayüzü JSON (x?a=status), Plex Media Server API (/identity, /status/sessions, /updater/status)
+- 62. tur: Duplicati REST API (docs.duplicati.com: /api/v1/auth/login, /api/v1/backups Metadata), Speedtest Tracker API (/api/v1/results/latest, API belirteçleri), Traccar API (api/server, api/devices status)
