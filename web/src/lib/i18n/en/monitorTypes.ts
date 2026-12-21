@@ -772,6 +772,10 @@ export default {
       desc: "Checks Transmission for torrents in error",
       about: "Torrent error states are read from the Transmission RPC. Counts as down when the number of torrents in error exceeds the limit. Read only.",
     },
+    synapse: {
+      desc: "Checks that a Matrix Synapse server and its federation are healthy",
+      about: "The Synapse health endpoint and version are read. With an admin token, federation servers whose last send failed are counted; when the limit is above 0 and exceeded, the monitor counts as down. Read only.",
+    },
     bazarr: {
       desc: "Checks that the Bazarr health check reports no issues",
       about: "Health issues (Sonarr/Radarr connection, subtitle providers) are read from the Bazarr API. Counts as down when issues that are not ignored exceed the limit; the first 5 issues appear in the message. Read only.",
@@ -3114,6 +3118,15 @@ export default {
       password: "Password",
       maxErrored: "Maximum torrents in error",
       maxErroredHelp: "Counts as down when the number of torrents reporting an error (tracker or local) exceeds this.",
+    },
+    synapse: {
+      url: "Address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Synapse client address, e.g. https://matrix.example.com or http://10.0.0.5:8008.",
+      adminToken: "Admin token",
+      adminTokenHelp: "Optional: the access token of a server admin account (Element > Settings > Help & About). Needed to read federation status.",
+      maxFailing: "Maximum failing servers",
+      maxFailingHelp: "0: informational only. Above 0, counts as down when federation servers whose last send failed exceed this (needs an admin token).",
     },
     bazarr: {
       url: "Address",

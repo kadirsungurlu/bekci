@@ -3386,6 +3386,65 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "synapse",
+    label: "Matrix Synapse",
+    badge: "MTX",
+    get desc() {
+      return t("monitorTypes.types.synapse.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.synapse.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "matrix synapse element federation federasyon homeserver chat sohbet",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.synapse.url");
+        },
+        kind: "text",
+        placeholder: "https://matrix.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.synapse.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.synapse.urlHelp");
+        },
+      },
+      {
+        key: "admin_token",
+        get label() {
+          return t("monitorTypes.f.synapse.adminToken");
+        },
+        kind: "secret",
+        get help() {
+          return t("monitorTypes.f.synapse.adminTokenHelp");
+        },
+      },
+      {
+        key: "max_failing",
+        get label() {
+          return t("monitorTypes.f.synapse.maxFailing");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.synapse.maxFailingHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "bazarr",
     label: "Bazarr",
     badge: "BZR",

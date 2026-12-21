@@ -170,6 +170,7 @@ export type MonitorType =
   | "watchtower"
   | "nzbget"
   | "bazarr"
+  | "synapse"
   | "urbackup"
   | "omada"
   | "immich"

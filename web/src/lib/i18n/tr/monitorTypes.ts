@@ -771,6 +771,10 @@ export default {
       desc: "Transmission'da hatalı torrent olup olmadığına bakar",
       about: "Transmission RPC'sinden torrent hata durumları okunur. Hatalı torrent sayısı sınırı aşarsa çalışmıyor sayılır. Yalnız okuma yapılır.",
     },
+    synapse: {
+      desc: "Matrix Synapse sunucusunun çalıştığına ve federasyonuna bakar",
+      about: "Synapse sağlık ucu ve sürümü okunur. Yönetici belirteci verilirse son gönderimi başarısız federasyon sunucuları sayılır; sınır 0'dan büyükse aşıldığında çalışmıyor sayılır. Yalnız okuma yapılır.",
+    },
     bazarr: {
       desc: "Bazarr sağlık denetiminde sorun olmadığına bakar",
       about: "Bazarr API'sinden sağlık sorunları (Sonarr/Radarr bağlantısı, altyazı sağlayıcıları) okunur. Yok sayılmayan sorun sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 sorun iletiye yazılır. Yalnız okuma yapılır.",
@@ -3117,6 +3121,15 @@ export default {
       password: "Parola",
       maxErrored: "En çok hatalı torrent",
       maxErroredHelp: "Hata bildiren (izleyici ya da yerel hata) torrent sayısı bunu aşarsa çalışmıyor sayılır.",
+    },
+    synapse: {
+      url: "Adres",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Synapse istemci adresi, ör. https://matrix.ornek.com ya da http://10.0.0.5:8008.",
+      adminToken: "Yönetici belirteci",
+      adminTokenHelp: "İsteğe bağlı: sunucu yöneticisi hesabın erişim belirteci (Element > Ayarlar > Yardım ve Hakkında). Federasyon durumunu okumak için gerekir.",
+      maxFailing: "En çok hatalı sunucu",
+      maxFailingHelp: "0: yalnız bilgi. 0'dan büyükse son gönderimi başarısız federasyon sunucusu sayısı bunu aşınca çalışmıyor sayılır (yönetici belirteci gerekir).",
     },
     bazarr: {
       url: "Adres",
