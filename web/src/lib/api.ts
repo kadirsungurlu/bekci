@@ -158,6 +158,7 @@ export type MonitorType =
   | "mailcow"
   | "sentry"
   | "xenorchestra"
+  | "influxdb"
   | "omada"
   | "immich"
   | "jellyfin"

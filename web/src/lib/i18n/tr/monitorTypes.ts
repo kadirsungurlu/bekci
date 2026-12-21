@@ -727,6 +727,10 @@ export default {
       desc: 'Patroni ile yönetilen PostgreSQL kümesinin liderine, üyelerine ve replika gecikmesine bakar',
       about: 'Herhangi bir üyenin REST API ucundan (genelde 8008) /cluster okunur. Çalışan lider yoksa çalışmıyor sayılır. running ya da streaming dışındaki üyeler sağlıksızdır; sayıları sınırı aşarsa, gecikme sınırı girildiyse en geri replika bunu aşarsa çalışmıyor sayılır.',
     },
+    influxdb: {
+      desc: 'InfluxDB sunucusunun sağlığına ve isteğe bağlı görevlerin son çalışmasına bakar',
+      about: "/health ucu (v1 için /ping) okunur; durum pass değilse çalışmıyor sayılır. Belirteç verilirse v2 görevleri okunur: son çalışması başarısız etkin görev sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Yalnız okuma yapılır.",
+    },
     clickhouse: {
       desc: 'ClickHouse sunucusunun yanıt verdiğine ve replikaların gecikmesine bakar',
       about: 'HTTP arayüzündeki (genelde 8123) /ping ucu Ok. dönmezse çalışmıyor sayılır. Replika denetimi açıksa system.replicas tablosu okunur: salt okunur ya da Keeper oturumu düşmüş replika varsa, gecikme sınırı girildiyse en geri tablonun gecikmesi bunu aşarsa çalışmıyor sayılır. Bu sorgu için kullanıcının system.replicas üzerinde SELECT izni olmalı.',
@@ -2910,6 +2914,19 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'restapi.authentication ayarlıysa ve GET istekleri de kimlik istiyorsa girin.',
       password: 'Parola',
+    },
+    influxdb: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'InfluxDB HTTP adresi, ör. http://influx.ornek.com:8086 (v3 için 8181).',
+      token: 'Belirteç',
+      tokenHelp: "İsteğe bağlı API belirteci (v2'de okuma izinli; v3'te /health için gerekir). Authorization: Token başlığıyla gönderilir; v2'de görevler denetlenir.",
+      org: 'Kuruluş',
+      orgHelp: 'İsteğe bağlı v2 kuruluş adı; görevler yalnız bu kuruluştan okunur.',
+      tasks: 'Görevler',
+      tasksHelp: 'İsteğe bağlı, virgülle görev adları; sonda * önektir. Boşsa tüm etkin görevler.',
+      maxFailed: 'En çok başarısız görev',
+      maxFailedHelp: 'Son çalışması başarısız etkin görev sayısı bunu aşarsa çalışmıyor sayılır (0: tek biri yeter).',
     },
     clickhouse: {
       url: 'HTTP adresi',

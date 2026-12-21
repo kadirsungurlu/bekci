@@ -728,6 +728,10 @@ export default {
       desc: 'Checks the leader, members and replica lag of a PostgreSQL cluster managed by Patroni',
       about: 'Reads /cluster from the REST API of any member (usually port 8008). With no running leader the monitor is down. Members not in running or streaming state are unhealthy; above the limit, or when the most lagging replica exceeds the lag limit, the monitor is down.',
     },
+    influxdb: {
+      desc: 'Checks InfluxDB server health and optionally the last run of its tasks',
+      about: 'The /health endpoint (/ping for v1) is read; counts as down when the status is not pass. With a token the v2 tasks are read: counts as down when more active tasks than the limit failed on their last run, their names are noted. Read only.',
+    },
     clickhouse: {
       desc: 'Checks that the ClickHouse server responds and how far replicas lag',
       about: 'The /ping endpoint on the HTTP interface (usually 8123) must return Ok. With the replica check on, system.replicas is read: a read-only replica or one whose Keeper session expired makes it down, and with a delay limit set the most lagging table must stay under it. The user needs SELECT on system.replicas for this query.',
@@ -2907,6 +2911,19 @@ export default {
       username: 'Username',
       usernameHelp: 'Enter when restapi.authentication is set and GET requests also require it.',
       password: 'Password',
+    },
+    influxdb: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'InfluxDB HTTP address, e.g. http://influx.example.com:8086 (8181 for v3).',
+      token: 'Token',
+      tokenHelp: 'Optional API token (read access on v2; required for /health on v3). Sent in the Authorization: Token header; on v2 tasks are checked.',
+      org: 'Organization',
+      orgHelp: 'Optional v2 organization name; tasks are read from this organization only.',
+      tasks: 'Tasks',
+      tasksHelp: 'Optional, comma separated task names; a trailing * is a prefix. All active tasks when empty.',
+      maxFailed: 'Maximum failed tasks',
+      maxFailedHelp: 'Counts as down when more active tasks than this failed on their last run (0: a single one is enough).',
     },
     clickhouse: {
       url: 'HTTP address',

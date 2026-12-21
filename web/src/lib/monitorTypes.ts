@@ -2686,6 +2686,89 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "influxdb",
+    label: "InfluxDB",
+    badge: "IFX",
+    get desc() {
+      return t("monitorTypes.types.influxdb.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.influxdb.about");
+    },
+    icon: "database",
+    category: "database",
+    keywords: "influxdb influx tsdb zaman serisi time series flux telegraf görev task",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.influxdb.url");
+        },
+        kind: "text",
+        placeholder: "http://influx.ornek.com:8086",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.influxdb.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.influxdb.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.influxdb.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.influxdb.tokenHelp");
+        },
+      },
+      {
+        key: "org",
+        get label() {
+          return t("monitorTypes.f.influxdb.org");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.influxdb.orgHelp");
+        },
+      },
+      {
+        key: "tasks",
+        get label() {
+          return t("monitorTypes.f.influxdb.tasks");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.influxdb.tasksHelp");
+        },
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.influxdb.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.influxdb.maxFailedHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "clickhouse",
     label: "ClickHouse",
     badge: "CH",
