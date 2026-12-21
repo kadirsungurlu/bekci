@@ -296,6 +296,10 @@ export default {
       desc: 'Checks the Wazuh manager processes and agent connections',
       about: 'Logs in to the Wazuh server API; counts as down when a core manager process is stopped or more agents than the limit are disconnected, their names are noted. A name filter counts only the selected agents.',
     },
+    npm: {
+      desc: 'Checks the proxy hosts and certificates of Nginx Proxy Manager',
+      about: 'Logs in to the API with email and password; counts as down when more proxy hosts than the limit are offline (broken nginx config) or a certificate in use is about to expire. With a domain filter only the selected proxy hosts are counted.',
+    },
     headscale: {
       desc: 'Checks whether the nodes of a Headscale network are online',
       about: 'Reads /api/v1/node with an API key; counts as down when more nodes than the limit are offline, their names are noted. Expired nodes are counted in the message; name and user filters count only the selected ones.',
@@ -1570,6 +1574,21 @@ export default {
       maxDisconnectedHelp: 'Counts as down when more agents than this are disconnected (0: a single one is enough).',
       ignoreNever: 'Ignore never connected agents',
       ignoreNeverHelp: 'When on, registered agents that never connected are only noted in the message.',
+    },
+    npm: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Nginx Proxy Manager admin address (default port 81), e.g. http://npm.example.com:81.',
+      email: 'Email address',
+      emailHelp: 'An Nginx Proxy Manager user; permission to view proxy hosts and certificates is enough. Create a separate user without two-factor authentication.',
+      password: 'Password',
+      passwordHelp: 'Each check obtains a short-lived token from /api/tokens.',
+      names: 'Domains',
+      namesHelp: 'Optional, comma separated domain names; a trailing * is a prefix, e.g. api.*. All enabled proxy hosts when empty.',
+      maxOffline: 'Maximum offline proxy hosts',
+      maxOfflineHelp: 'Counts as down when more proxy hosts than this are offline (0: a single one is enough).',
+      minCertDays: 'Minimum certificate days left',
+      minCertDaysHelp: 'Counts as down when a certificate in use expires in fewer days than this (0: off).',
     },
     headscale: {
       url: 'Address',

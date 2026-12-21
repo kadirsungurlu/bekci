@@ -295,6 +295,10 @@ export default {
       desc: 'Wazuh yöneticisinin süreçlerine ve ajanların bağlantısına bakar',
       about: 'Wazuh sunucu API\'sinde oturum açılır; çekirdek yönetici süreci durmuşsa ya da bağlı olmayan ajan sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Ad süzgeciyle yalnız seçilen ajanlar sayılır.',
     },
+    npm: {
+      desc: 'Nginx Proxy Manager vekillerinin ve sertifikalarının durumuna bakar',
+      about: 'API\'ye e-posta ve parolayla girilir; nginx yapılandırması hatalı (çevrimdışı) vekil sayısı sınırı aşarsa ya da kullanılan bir sertifikanın bitişine az kalmışsa çalışmıyor sayılır. Alan adı süzgeciyle yalnız seçilen vekiller sayılır.',
+    },
     headscale: {
       desc: 'Headscale ağındaki düğümlerin çevrimiçi durumuna bakar',
       about: 'API anahtarıyla /api/v1/node okunur; çevrimdışı düğüm sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Süresi dolmuş düğümler iletide sayılır; ad ve kullanıcı süzgeciyle yalnız seçilenler sayılır.',
@@ -1573,6 +1577,21 @@ export default {
       maxDisconnectedHelp: 'Bağlı olmayan ajan sayısı bunu aşarsa çalışmıyor sayılır (0: tek ajan bile yeter).',
       ignoreNever: 'Hiç bağlanmamışları sayma',
       ignoreNeverHelp: 'Açıkken kaydı olup hiç bağlanmamış ajanlar yalnız iletiye yazılır.',
+    },
+    npm: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Nginx Proxy Manager yönetim adresi (varsayılan port 81), ör. http://npm.ornek.com:81.',
+      email: 'E-posta adresi',
+      emailHelp: 'Nginx Proxy Manager kullanıcısı; vekil ana makine ve sertifikaları görme izni yeterlidir. İki adımlı doğrulaması kapalı ayrı bir kullanıcı açın.',
+      password: 'Parola',
+      passwordHelp: 'Her denetimde /api/tokens ile kısa ömürlü belirteç alınır.',
+      names: 'Alan adları',
+      namesHelp: 'İsteğe bağlı, virgülle alan adları; sonda * önek demektir, ör. api.*. Boşsa tüm etkin vekiller.',
+      maxOffline: 'En çok çevrimdışı vekil',
+      maxOfflineHelp: 'Çevrimdışı vekil sayısı bunu aşarsa çalışmıyor sayılır (0: tek vekil bile yeter).',
+      minCertDays: 'Sertifika için en az kalan gün',
+      minCertDaysHelp: 'Kullanılan bir sertifikanın bitişine bundan az gün kalmışsa çalışmıyor sayılır (0: kapalı).',
     },
     headscale: {
       url: 'Adres',

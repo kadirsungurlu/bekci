@@ -12018,6 +12018,101 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "npm",
+    label: "Nginx Proxy Manager",
+    badge: "NPM",
+    get desc() {
+      return t("monitorTypes.types.npm.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.npm.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "nginx proxy manager npm reverse proxy vekil ssl sertifika certificate letsencrypt",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.npm.url");
+        },
+        kind: "text",
+        placeholder: "https://npm.ornek.com:55000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.npm.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.npm.urlHelp");
+        },
+      },
+      {
+        key: "email",
+        get label() {
+          return t("monitorTypes.f.npm.email");
+        },
+        kind: "text",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.npm.emailHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.npm.password");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.npm.passwordHelp");
+        },
+      },
+      {
+        key: "names",
+        get label() {
+          return t("monitorTypes.f.npm.names");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.npm.namesHelp");
+        },
+      },
+      {
+        key: "max_offline",
+        get label() {
+          return t("monitorTypes.f.npm.maxOffline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.npm.maxOfflineHelp");
+        },
+      },
+      {
+        key: "min_cert_days",
+        get label() {
+          return t("monitorTypes.f.npm.minCertDays");
+        },
+        kind: "number",
+        def: 7,
+        min: 0,
+        max: 365,
+        get help() {
+          return t("monitorTypes.f.npm.minCertDaysHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "coolify",
     label: "Coolify",
     badge: "CLFY",
