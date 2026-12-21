@@ -2947,6 +2947,112 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "urbackup",
+    label: "UrBackup",
+    badge: "URB",
+    get desc() {
+      return t("monitorTypes.types.urbackup.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.urbackup.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "urbackup yedek backup istemci image görüntü tazelik",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.urbackup.url");
+        },
+        kind: "text",
+        placeholder: "http://yedek.ornek.com:55414",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.urbackup.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.urbackup.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.urbackup.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.urbackup.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.urbackup.password");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.urbackup.passwordHelp");
+        },
+      },
+      {
+        key: "clients",
+        get label() {
+          return t("monitorTypes.f.urbackup.clients");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.urbackup.clientsHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.urbackup.maxAge");
+        },
+        kind: "number",
+        def: 26,
+        min: 1,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.urbackup.maxAgeHelp");
+        },
+      },
+      {
+        key: "max_stale",
+        get label() {
+          return t("monitorTypes.f.urbackup.maxStale");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.urbackup.maxStaleHelp");
+        },
+      },
+      {
+        key: "check_images",
+        get label() {
+          return t("monitorTypes.f.urbackup.checkImages");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.urbackup.checkImagesHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "clickhouse",
     label: "ClickHouse",
     badge: "CH",

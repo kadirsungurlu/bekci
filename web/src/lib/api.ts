@@ -162,6 +162,7 @@ export type MonitorType =
   | "influxdb"
   | "kapacitor"
   | "kopia"
+  | "urbackup"
   | "omada"
   | "immich"
   | "jellyfin"
