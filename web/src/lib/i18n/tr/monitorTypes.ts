@@ -235,6 +235,10 @@ export default {
       desc: 'FortiGate güvenlik duvarının CPU, bellek ve HA kümesi durumuna bakar',
       about: 'REST API yönetici belirteciyle sistem durumu, CPU ve bellek kullanımı okunur; sınır aşılırsa ya da HA kümesinde beklenenden az üye varsa izleyici çalışmıyor sayılır. Model ve sürüm iletiye eklenir. Yalnız okuma yapılır.',
     },
+    xenorchestra: {
+      desc: "Xen Orchestra havuzundaki ana makinelerin ve seçili VM'lerin çalışıp çalışmadığına bakar",
+      about: "REST API belirteciyle /rest/v0/hosts okunur; çalışmayan ana makine sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. VM adı verilirse yalnız o VM'ler de sayılır.",
+    },
     sentry: {
       desc: 'Kendi barındırılan Sentry sunucusunun sağlık denetimlerine bakar',
       about: 'Sentry sağlık ucu (/_health/?full=1) okunur: Sentry bir sorun bildirirse (ör. arka plan işçileri çalışmıyor) izleyici çalışmıyor sayılır. İsteğe bağlı API belirteciyle API ve veritabanı yolu da sınanır. Yalnız okuma yapılır.',
@@ -1423,6 +1427,19 @@ export default {
       maxMemPctHelp: 'Bellek kullanımı bunu aşarsa izleyici çalışmıyor sayılır; 0 kapatır.',
       minHaPeers: 'En az HA üyesi',
       minHaPeersHelp: 'HA kümesindeki üye sayısı (bu cihaz dahil) bundan azsa izleyici çalışmıyor sayılır; 0 HA denetimini kapatır.',
+    },
+    xenorchestra: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Xen Orchestra arayüz adresi, ör. https://xo.ornek.com.',
+      token: 'Belirteç',
+      tokenHelp: 'Kullanıcı > Kimlik doğrulama belirteçleri ya da xo-cli --createToken ile açılan belirteç; authenticationToken çerezi olarak gönderilir.',
+      hosts: 'Ana makineler',
+      hostsHelp: 'İsteğe bağlı, virgülle ana makine adları; sonda * önektir, ör. xcp-*. Boşsa tümü.',
+      vms: "VM'ler",
+      vmsHelp: "İsteğe bağlı, virgülle VM adları (sonda * önek). Yalnız verilen VM'ler sayılır; boşsa VM'lere bakılmaz.",
+      maxDown: 'En çok kapalı makine',
+      maxDownHelp: 'Çalışmayan (Running olmayan) makine sayısı bunu aşarsa çalışmıyor sayılır (0: tek biri yeter).',
     },
     sentry: {
       url: 'Sentry adresi',

@@ -12732,6 +12732,90 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "xenorchestra",
+    label: "Xen Orchestra",
+    badge: "XO",
+    get desc() {
+      return t("monitorTypes.types.xenorchestra.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.xenorchestra.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "xen orchestra xo xcp-ng xcpng xenserver citrix hypervisor sanallaştırma virtualization vm host",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.xenorchestra.url");
+        },
+        kind: "text",
+        placeholder: "https://xo.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.xenorchestra.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.xenorchestra.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.xenorchestra.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.xenorchestra.tokenHelp");
+        },
+      },
+      {
+        key: "hosts",
+        get label() {
+          return t("monitorTypes.f.xenorchestra.hosts");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.xenorchestra.hostsHelp");
+        },
+      },
+      {
+        key: "vms",
+        get label() {
+          return t("monitorTypes.f.xenorchestra.vms");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.xenorchestra.vmsHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.xenorchestra.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.xenorchestra.maxDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "sentry",
     label: "Sentry",
     badge: "SNTR",

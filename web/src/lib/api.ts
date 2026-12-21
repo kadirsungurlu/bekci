@@ -157,6 +157,7 @@ export type MonitorType =
   | "technitium"
   | "mailcow"
   | "sentry"
+  | "xenorchestra"
   | "immich"
   | "jellyfin"
   | "authentik"

@@ -236,6 +236,10 @@ export default {
       desc: 'Checks FortiGate firewall CPU, memory and HA cluster status',
       about: 'System status, CPU and memory usage are read with a REST API administrator token; when a limit is exceeded or the HA cluster has fewer members than expected the monitor counts as down. Model and version are added to the message. Only reads are made.',
     },
+    xenorchestra: {
+      desc: 'Checks whether the hosts and selected VMs of a Xen Orchestra pool are running',
+      about: 'Reads /rest/v0/hosts with a REST API token; counts as down when more hosts than the limit are not running, their names are noted. When VM names are given those VMs are counted too.',
+    },
     sentry: {
       desc: 'Checks the health checks of a self-hosted Sentry server',
       about: 'The Sentry health endpoint (/_health/?full=1) is read: when Sentry reports a problem (e.g. background workers not running) the monitor counts as down. With an optional API token the API and database path are tested too. Read only.',
@@ -1420,6 +1424,19 @@ export default {
       maxMemPctHelp: 'When memory usage exceeds this the monitor counts as down; 0 turns it off.',
       minHaPeers: 'Minimum HA members',
       minHaPeersHelp: 'When the HA cluster has fewer members (including this unit) the monitor counts as down; 0 turns the HA check off.',
+    },
+    xenorchestra: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Xen Orchestra web address, e.g. https://xo.example.com.',
+      token: 'Token',
+      tokenHelp: 'A token from User > Authentication tokens or xo-cli --createToken; sent as the authenticationToken cookie.',
+      hosts: 'Hosts',
+      hostsHelp: 'Optional, comma separated host names; a trailing * is a prefix, e.g. xcp-*. All hosts when empty.',
+      vms: 'VMs',
+      vmsHelp: 'Optional, comma separated VM names (trailing * is a prefix). Only the given VMs are counted; VMs are not checked when empty.',
+      maxDown: 'Maximum machines down',
+      maxDownHelp: 'Counts as down when more machines than this are not Running (0: a single one is enough).',
     },
     sentry: {
       url: 'Sentry address',
