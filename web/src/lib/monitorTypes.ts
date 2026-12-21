@@ -12194,6 +12194,90 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "authentik",
+    label: "authentik",
+    badge: "AUTK",
+    get desc() {
+      return t("monitorTypes.types.authentik.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.authentik.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "authentik sso kimlik identity idp oidc saml ldap outpost proxy worker işçi giriş login",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.authentik.url");
+        },
+        kind: "text",
+        placeholder: "https://sso.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.authentik.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.authentik.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.authentik.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.authentik.tokenHelp");
+        },
+      },
+      {
+        key: "outposts",
+        get label() {
+          return t("monitorTypes.f.authentik.outposts");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.authentik.outpostsHelp");
+        },
+      },
+      {
+        key: "max_outpost_age_min",
+        get label() {
+          return t("monitorTypes.f.authentik.maxAge");
+        },
+        kind: "number",
+        def: 5,
+        min: 1,
+        max: 1440,
+        get help() {
+          return t("monitorTypes.f.authentik.maxAgeHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.authentik.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.authentik.maxDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "immich",
     label: "Immich",
     badge: "IMCH",

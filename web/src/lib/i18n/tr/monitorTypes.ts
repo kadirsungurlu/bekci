@@ -295,6 +295,10 @@ export default {
       desc: 'Wazuh yöneticisinin süreçlerine ve ajanların bağlantısına bakar',
       about: 'Wazuh sunucu API\'sinde oturum açılır; çekirdek yönetici süreci durmuşsa ya da bağlı olmayan ajan sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Ad süzgeciyle yalnız seçilen ajanlar sayılır.',
     },
+    authentik: {
+      desc: 'authentik kimlik sağlayıcısına, outpost ve işçilerine bakar',
+      about: 'Kimliksiz /-/health/live ve /-/health/ready okunur; API belirteci verilirse uzun süredir görülmeyen outpost\'lar sayılır, sınırı aşarsa ya da çalışan işçi yoksa çalışmıyor sayılır.',
+    },
     jellyfin: {
       desc: 'Jellyfin medya sunucusuna ve zamanlanmış görevlerine bakar',
       about: 'Kimliksiz /health okunur; API anahtarı verilirse son çalışması başarısız olan zamanlanmış görevler (kütüphane taraması gibi) sayılır, sınırı aşarsa çalışmıyor sayılır ve adları iletiye yazılır.',
@@ -1589,6 +1593,19 @@ export default {
       maxDisconnectedHelp: 'Bağlı olmayan ajan sayısı bunu aşarsa çalışmıyor sayılır (0: tek ajan bile yeter).',
       ignoreNever: 'Hiç bağlanmamışları sayma',
       ignoreNeverHelp: 'Açıkken kaydı olup hiç bağlanmamış ajanlar yalnız iletiye yazılır.',
+    },
+    authentik: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'authentik adresi, ör. https://sso.ornek.com.',
+      token: 'API belirteci',
+      tokenHelp: 'İsteğe bağlı. Directory > Tokens altında amaç API olan belirteç (outpost ve sistem görme izni olan kullanıcıyla); verilirse outpost bağlantısı ve işçiler de denetlenir. Boşsa yalnız sağlık uçları okunur.',
+      outposts: 'Outpost\'lar',
+      outpostsHelp: 'İsteğe bağlı, virgülle outpost adları; sonda * önek demektir, ör. ldap*. Boşsa tümü. API belirteci gerekir.',
+      maxAge: 'Son görülme sınırı (dk)',
+      maxAgeHelp: 'Outpost bu süreden uzun görülmezse bağlı değil sayılır.',
+      maxDown: 'En çok bağlı olmayan outpost',
+      maxDownHelp: 'Bağlı olmayan outpost sayısı bunu aşarsa çalışmıyor sayılır (0: tek outpost bile yeter).',
     },
     jellyfin: {
       url: 'Adres',

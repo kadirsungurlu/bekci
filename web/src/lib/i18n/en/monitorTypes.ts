@@ -296,6 +296,10 @@ export default {
       desc: 'Checks the Wazuh manager processes and agent connections',
       about: 'Logs in to the Wazuh server API; counts as down when a core manager process is stopped or more agents than the limit are disconnected, their names are noted. A name filter counts only the selected agents.',
     },
+    authentik: {
+      desc: 'Checks the authentik identity provider, its outposts and workers',
+      about: 'Reads the unauthenticated /-/health/live and /-/health/ready; with an API token, outposts not seen recently are counted and the monitor is down above the limit or when no worker is running.',
+    },
     jellyfin: {
       desc: 'Checks the Jellyfin media server and its scheduled tasks',
       about: 'Reads /health without credentials; with an API key, scheduled tasks whose last run failed (such as the library scan) are counted and the check goes down above the limit, their names are noted.',
@@ -1586,6 +1590,19 @@ export default {
       maxDisconnectedHelp: 'Counts as down when more agents than this are disconnected (0: a single one is enough).',
       ignoreNever: 'Ignore never connected agents',
       ignoreNeverHelp: 'When on, registered agents that never connected are only noted in the message.',
+    },
+    authentik: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'authentik address, e.g. https://sso.example.com.',
+      token: 'API token',
+      tokenHelp: 'Optional. A token with intent API under Directory > Tokens (for a user who can view outposts and system info); when set, outpost connectivity and workers are also checked. When empty, only the health endpoints are read.',
+      outposts: 'Outposts',
+      outpostsHelp: 'Optional, comma separated outpost names; a trailing * means prefix, e.g. ldap*. Empty means all. Needs an API token.',
+      maxAge: 'Last seen limit (min)',
+      maxAgeHelp: 'An outpost not seen for longer than this counts as not connected.',
+      maxDown: 'Max not connected outposts',
+      maxDownHelp: 'The monitor is down when more outposts than this are not connected (0: a single one is enough).',
     },
     jellyfin: {
       url: 'Address',

@@ -151,6 +151,7 @@ export type MonitorType =
   | "grafana"
   | "immich"
   | "jellyfin"
+  | "authentik"
   | "wazuh"
   | "npm"
   | "librenms"
