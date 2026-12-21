@@ -98,7 +98,7 @@ try {
 
   // İptal: arayüzden, sonra anahtar 401.
   await page.locator('tr', { hasText: NAME }).getByRole('button', { name: /İptal et|Revoke/ }).click();
-  await page.locator('.box button.danger').click();
+  await page.locator('dialog[open] .box button.danger').click();
   await page.locator('tr', { hasText: NAME }).getByText(/İptal edildi|Revoked/).waitFor();
   const gone = await get('/api/servers');
   if (gone.status() !== 401) fail('iptal sonrası: ' + gone.status());

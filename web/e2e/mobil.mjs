@@ -103,7 +103,7 @@ try {
 
   // Yönetimi kapat: arayüzden; düzey Müdahale, yönetim ucu 403 mobile_manage_off.
   await row.getByTestId('mobile-manage-off').click();
-  await page.locator('.box button').last().click();
+  await page.locator('dialog[open] .box button').last().click();
   await row.getByTestId('mobile-manage-off').waitFor({ state: 'detached' });
   if (!/Müdahale|Respond/.test(await lvl.textContent())) fail('kapatma sonrası düzey: ' + (await lvl.textContent()));
   const off = await k.request.get(BASE + '/api/users', { headers: bearer });
@@ -111,7 +111,7 @@ try {
 
   // İptal: arayüzden; sonra belirteç 401, satır kaybolur.
   await btn.click();
-  await page.locator('.box button.danger').click();
+  await page.locator('dialog[open] .box button.danger').click();
   await row.waitFor({ state: 'detached' });
   const gone = await k.request.get(BASE + '/api/mobile/home', { headers: bearer });
   if (gone.status() !== 401) fail('iptal sonrası: ' + gone.status());
