@@ -12564,6 +12564,101 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "emqx",
+    label: "EMQX",
+    badge: "EMQX",
+    get desc() {
+      return t("monitorTypes.types.emqx.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.emqx.about");
+    },
+    icon: "rss",
+    category: "network",
+    keywords: "emqx mqtt broker aracı küme cluster node düğüm bağlantı connection iot",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.emqx.url");
+        },
+        kind: "text",
+        placeholder: "http://emqx:18083",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.emqx.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.emqx.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.emqx.apiKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.emqx.apiKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.emqx.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "max_stopped",
+        get label() {
+          return t("monitorTypes.f.emqx.maxStopped");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.emqx.maxStoppedHelp");
+        },
+      },
+      {
+        key: "max_connections",
+        get label() {
+          return t("monitorTypes.f.emqx.maxConnections");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        get help() {
+          return t("monitorTypes.f.emqx.maxConnectionsHelp");
+        },
+      },
+      {
+        key: "max_conn_pct",
+        get label() {
+          return t("monitorTypes.f.emqx.maxConnPct");
+        },
+        kind: "number",
+        def: 90,
+        min: 0,
+        max: 100,
+        showIf: (v) => Number(v.max_connections ?? 0) > 0,
+        get help() {
+          return t("monitorTypes.f.emqx.maxConnPctHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "loki",
     label: "Grafana Loki",
     badge: "LOKI",

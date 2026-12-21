@@ -235,6 +235,10 @@ export default {
       desc: 'FortiGate güvenlik duvarının CPU, bellek ve HA kümesi durumuna bakar',
       about: 'REST API yönetici belirteciyle sistem durumu, CPU ve bellek kullanımı okunur; sınır aşılırsa ya da HA kümesinde beklenenden az üye varsa izleyici çalışmıyor sayılır. Model ve sürüm iletiye eklenir. Yalnız okuma yapılır.',
     },
+    emqx: {
+      desc: 'EMQX MQTT aracısının küme düğümlerine ve bağlantı sayısına bakar',
+      about: 'API anahtarıyla /api/v5/nodes okunur: çalışmayan düğüm sayısı sınırı aşarsa izleyici çalışmıyor sayılır, ilk 5 düğüm iletiye yazılır. Toplam bağlantı iletiye eklenir; kapasite girilirse doluluk yüzdesi sınırı aşınca çalışmıyor sayılır. Sürüm iletiye eklenir. Yalnız okuma yapılır.',
+    },
     loki: {
       desc: 'Grafana Loki hazır olma durumuna ve halka üyelerinin sağlığına bakar',
       about: '/ready ucu 200 dönmezse izleyici çalışmıyor sayılır (hazır değil iletisi yazılır). Halka seçilirse o halkanın üyeleri okunur: sağlıksız (UNHEALTHY) üye sayısı sınırı aşarsa ya da halkada üye yoksa çalışmıyor sayılır, ilk 5 kimlik iletiye yazılır. Sürüm iletiye eklenir. Yalnız okuma yapılır.',
@@ -1407,6 +1411,20 @@ export default {
       maxMemPctHelp: 'Bellek kullanımı bunu aşarsa izleyici çalışmıyor sayılır; 0 kapatır.',
       minHaPeers: 'En az HA üyesi',
       minHaPeersHelp: 'HA kümesindeki üye sayısı (bu cihaz dahil) bundan azsa izleyici çalışmıyor sayılır; 0 HA denetimini kapatır.',
+    },
+    emqx: {
+      url: 'EMQX adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Pano/API adresi, ör. http://emqx:18083.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'Pano > Sistem > API Anahtarları ekranında oluşturulur; Viewer rolü yeterli.',
+      secretKey: 'Gizli anahtar',
+      maxStopped: 'Çalışmayan düğüm sınırı',
+      maxStoppedHelp: 'Durmuş (running olmayan) düğüm sayısı bunu aşarsa izleyici çalışmıyor sayılır.',
+      maxConnections: 'Bağlantı kapasitesi',
+      maxConnectionsHelp: 'İsteğe bağlı. Lisans ya da planlanan en çok bağlantı; 0 yüzde denetimini kapatır.',
+      maxConnPct: 'Bağlantı yüzdesi sınırı',
+      maxConnPctHelp: 'Bağlantılar kapasitenin bu yüzdesini aşarsa izleyici çalışmıyor sayılır; 0 kapatır.',
     },
     loki: {
       url: 'Loki adresi',

@@ -236,6 +236,10 @@ export default {
       desc: 'Checks FortiGate firewall CPU, memory and HA cluster status',
       about: 'System status, CPU and memory usage are read with a REST API administrator token; when a limit is exceeded or the HA cluster has fewer members than expected the monitor counts as down. Model and version are added to the message. Only reads are made.',
     },
+    emqx: {
+      desc: 'Checks EMQX MQTT broker cluster nodes and connection count',
+      about: 'With an API key /api/v5/nodes is read: when the number of stopped nodes exceeds the limit the monitor counts as down and the first 5 nodes are noted in the message. Total connections are added to the message; when a capacity is entered the monitor counts as down once usage exceeds the percentage limit. The version is added to the message. Only reads are made.',
+    },
     loki: {
       desc: 'Checks Grafana Loki readiness and ring member health',
       about: 'When the /ready endpoint does not return 200 the monitor counts as down (the not ready message is noted). When a ring is selected its members are read: when the number of UNHEALTHY members exceeds the limit or the ring has no members the monitor counts as down and the first 5 IDs are noted in the message. The version is added to the message. Only reads are made.',
@@ -1404,6 +1408,20 @@ export default {
       maxMemPctHelp: 'When memory usage exceeds this the monitor counts as down; 0 turns it off.',
       minHaPeers: 'Minimum HA members',
       minHaPeersHelp: 'When the HA cluster has fewer members (including this unit) the monitor counts as down; 0 turns the HA check off.',
+    },
+    emqx: {
+      url: 'EMQX address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Dashboard/API address, e.g. http://emqx:18083.',
+      apiKey: 'API key',
+      apiKeyHelp: 'Created in Dashboard > System > API Keys; the Viewer role is enough.',
+      secretKey: 'Secret key',
+      maxStopped: 'Stopped node limit',
+      maxStoppedHelp: 'When the number of stopped (not running) nodes exceeds this the monitor counts as down.',
+      maxConnections: 'Connection capacity',
+      maxConnectionsHelp: 'Optional. Licensed or planned maximum connections; 0 turns the percentage check off.',
+      maxConnPct: 'Connection percentage limit',
+      maxConnPctHelp: 'When connections exceed this percentage of capacity the monitor counts as down; 0 turns it off.',
     },
     loki: {
       url: 'Loki address',

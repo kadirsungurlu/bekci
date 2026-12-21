@@ -153,6 +153,7 @@ export type MonitorType =
   | "headscale"
   | "grafana"
   | "loki"
+  | "emqx"
   | "immich"
   | "jellyfin"
   | "authentik"
