@@ -148,6 +148,7 @@ export type MonitorType =
   | "octopus"
   | "ovirt"
   | "rancher"
+  | "veeam"
   | "awx"
   | "cloudflared"
   | "kuma_status"

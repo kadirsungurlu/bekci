@@ -10062,6 +10062,118 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "veeam",
+    label: "Veeam Backup & Replication",
+    badge: "VB",
+    get desc() {
+      return t("monitorTypes.types.veeam.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.veeam.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "veeam vbr backup replication yedek yedekleme job iş rest",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.veeam.url");
+        },
+        kind: "text",
+        placeholder: "https://vbr.ornek.com:9419",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.veeam.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.veeam.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.veeam.username");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "ALAN\\izleme",
+        get help() {
+          return t("monitorTypes.f.veeam.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.veeam.password");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.veeam.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.veeam.maxFailedHelp");
+        },
+      },
+      {
+        key: "jobs",
+        get label() {
+          return t("monitorTypes.f.veeam.jobs");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "SQL-*,Dosya sunucusu",
+        get help() {
+          return t("monitorTypes.f.veeam.jobsHelp");
+        },
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.veeam.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.veeam.warnDownHelp");
+        },
+      },
+      {
+        key: "api_version",
+        get label() {
+          return t("monitorTypes.f.veeam.apiVersion");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: "1.1-rev0",
+        pattern: /^\d{1,2}\.\d{1,2}-rev\d{1,2}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.veeam.apiVersionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.veeam.apiVersionHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "ovirt",
     label: "oVirt / OLVM",
     badge: "OV",
