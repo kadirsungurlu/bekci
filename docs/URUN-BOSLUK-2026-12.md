@@ -1138,6 +1138,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): dupl
 | 628 | Watchtower (karar: HTTP API yalnız metrik, prom yeterli mi) | - | yok (0) | P1 |
 | 629 | Apache Guacamole (karar: 613 ile birleşik, etkin bağlantı) | - | yok (0) | P1 |
 
+## 63. tur (2026-12-22, ÜRÜN-1)
+62. turun yapılabilir maddeleri bitti (620-622); 623-629 P1 (karar). Bu turda 623 (qBittorrent/Transmission) ve 628 (Watchtower) kararları açıldı: üçü de ev/KOBİ sunucularında yaygın, belgelenmiş HTTP API'si olan ve "sessizce bozulma" sorunu yaşayan araçlar (hatalı torrent, başarısız konteyner güncellemesi). Node-RED (akış hatası API'de yok), ntopng (Pro), openHAB (Home Assistant ile örtüşme), Pterodactyl (sağlık Wings'te), Guacamole, Vaultwarden, NetBox yine karar ister.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): qbittorrent 0, transmission 0, watchtower 0, nodered 0, node-red 0, guacamole 0, vaultwarden 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 630 | qBittorrent izleyici türü (WebUI API v2: kullanıcı/parola verilirse POST /api/v2/auth/login SID çerezi, GET /api/v2/app/version, GET /api/v2/torrents/info durum error/missingFiles > max_errored (0) down, ilk 5 ad; stalledDL > max_stalled (0 kapalı) down; kategori süzgeci) | Uptime Kuma (yalnız HTTP), Homepage widget | yok (qbittorrent 0; 623 karar) | P0 |
+| 631 | Transmission izleyici türü (RPC /transmission/rpc, 409 X-Transmission-Session-Id el sıkışması, Basic; session-get version, torrent-get error != 0 > max_errored (0) down, ilk 5 ad) | Homepage widget | yok (transmission 0; 623 karar) | P0 |
+| 632 | Watchtower izleyici türü (GET /v1/metrics Bearer; watchtower_scans_failed artışı > max_failed down, tarama sayacı max_age_h boyunca artmazsa bayat down) | Watchtower bildirimleri | yok (watchtower 0; 628 karar) | P0 |
+| 633 | Node-RED (karar: akış hatası API'de yok, yalnız /settings erişimi) | - | yok (0) | P1 |
+| 634 | ntopng (karar: Pro API, uyarı sayısı) | - | yok (0) | P1 |
+| 635 | openHAB (karar: Home Assistant ile örtüşme, şey durumu OFFLINE) | - | yok (0) | P1 |
+| 636 | Pterodactyl Wings (karar: düğüm belirteci, /api/system) | - | yok (0) | P1 |
+| 637 | Apache Guacamole (karar: etkin bağlantı, 613/629 ile birleşik) | - | yok (0) | P1 |
+| 638 | Vaultwarden (karar: /alive yeterli mi, yönetici belirteci) | - | yok (0) | P1 |
+| 639 | NetBox (karar: envanter kaynağı mı izleyici mi) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
