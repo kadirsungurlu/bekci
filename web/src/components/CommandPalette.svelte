@@ -148,6 +148,9 @@
   const GROUPS: Group[] = ['go', 'monitors', 'servers', 'incidents', 'pages', 'settings'];
   // Boş sorguda her gruptan ilk birkaçı; sorguda puana göre, grup başına en çok 8.
   const results = $derived.by<Item[]>(() => {
+    // Kapalıyken liste çizilmez: canlı veri her değiştiğinde gizli listeyi yeniden kurmasın,
+    // sayfada görünmeyen sunucu/izleyici adları kalmasın (e2e getByText bunları da sayıyordu).
+    if (!open) return [];
     const fq = fold(q.trim());
     const per = fq ? 8 : 5;
     const out: Item[] = [];
