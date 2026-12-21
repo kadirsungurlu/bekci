@@ -147,6 +147,7 @@ export type MonitorType =
   | "librenms"
   | "octopus"
   | "ovirt"
+  | "rancher"
   | "awx"
   | "cloudflared"
   | "kuma_status"

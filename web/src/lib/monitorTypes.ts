@@ -9988,6 +9988,80 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
   },
 
   {
+    key: "rancher",
+    label: "Rancher",
+    badge: "RA",
+    get desc() {
+      return t("monitorTypes.types.rancher.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.rancher.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "rancher suse kubernetes k8s rke rke2 k3s cluster küme downstream",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.rancher.url");
+        },
+        kind: "text",
+        placeholder: "https://rancher.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.rancher.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.rancher.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.rancher.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.rancher.tokenHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.rancher.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.rancher.maxDownHelp");
+        },
+      },
+      {
+        key: "clusters",
+        get label() {
+          return t("monitorTypes.f.rancher.clusters");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "prod-*,edge01",
+        get help() {
+          return t("monitorTypes.f.rancher.clustersHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "ovirt",
     label: "oVirt / OLVM",
     badge: "OV",

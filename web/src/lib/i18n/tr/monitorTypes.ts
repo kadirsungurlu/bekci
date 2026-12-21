@@ -227,6 +227,10 @@ export default {
       desc: 'AWX / Ansible Automation Platform örneklerine ve başarısız işlere REST API ile bakar',
       about: 'Önce /api/v2/ping/ okunur (AAP 2.5 ağ geçidinde /api/controller/v2/ping/): kapasitesi 0 olan örnek varsa çalışmıyor sayılır. Sonra son dakikalarda başarısız (failed, error) biten işler sayılır; sayı sınırı aşarsa çalışmıyor sayılır, ilk 5 iş adı iletiye yazılır. Sürüm iletiye eklenir.',
     },
+    rancher: {
+      desc: 'Rancher ile yönetilen Kubernetes kümelerinin durumuna API ile bakar',
+      about: 'API anahtarıyla /v3/clusters okunur. Durumu active olmayan ya da Ready koşulu False olan küme sayısı sınırı aşarsa çalışmıyor sayılır; güncellenen kümeler iletide sayılır. Sürüm iletiye eklenir.',
+    },
     ovirt: {
       desc: 'oVirt / Oracle Linux Virtualization Manager ana makinelerinin durumuna REST API ile bakar',
       about: 'Basic kimlikle /ovirt-engine/api/hosts okunur. Durumu up olmayan (bakımdakiler hariç) ana makine sayısı sınırı aşarsa çalışmıyor sayılır; bakımdakiler iletide sayılır. Sürüm iletiye eklenir.',
@@ -1279,6 +1283,17 @@ export default {
       maxFailedHelp: 'Penceredeki başarısız iş sayısı bunu aşarsa çalışmıyor sayılır (0: tek iş bile yeter).',
       jobs: 'İzlenecek işler',
       jobsHelp: 'İsteğe bağlı, virgülle iş adları; sonda * önek demektir. Boşsa tüm işler sayılır.',
+    },
+    rancher: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Rancher sunucusunun adresi, ör. https://rancher.ornek.com (/v3 eklenmez).',
+      token: 'API anahtarı',
+      tokenHelp: 'Account & API Keys bölümünde kapsamsız (No scope) açılan token-xxxxx:gizli biçimindeki anahtar; kümeleri görebilen kullanıcı yeter.',
+      maxDown: 'En çok sorunlu küme',
+      maxDownHelp: 'Durumu active olmayan ya da Ready olmayan küme sayısı bunu aşarsa çalışmıyor sayılır (0: tek küme bile yeter).',
+      clusters: 'İzlenecek kümeler',
+      clustersHelp: 'İsteğe bağlı, virgülle; sonda * önek demektir. Boşsa tüm kümeler sayılır, hiçbiri uymazsa çalışmıyor sayılır.',
     },
     ovirt: {
       url: 'Adres',

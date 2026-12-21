@@ -228,6 +228,10 @@ export default {
       desc: 'Checks AWX / Ansible Automation Platform instances and failed jobs via the REST API',
       about: 'First reads /api/v2/ping/ (/api/controller/v2/ping/ on the AAP 2.5 gateway): an instance with zero capacity makes the monitor count as down. Then jobs that finished as failed or error in the last minutes are counted; when the count exceeds the limit the monitor counts as down and the first 5 job names are noted in the message. The version is added to the message.',
     },
+    rancher: {
+      desc: 'Checks the state of Kubernetes clusters managed by Rancher via the API',
+      about: 'Reads /v3/clusters with an API key. When the number of clusters that are not active or whose Ready condition is False exceeds the limit, the monitor counts as down; updating clusters are counted in the message. The version is added to the message.',
+    },
     ovirt: {
       desc: 'Checks the state of oVirt / Oracle Linux Virtualization Manager hosts via the REST API',
       about: 'Reads /ovirt-engine/api/hosts with Basic credentials. When the number of hosts that are not up (hosts in maintenance excluded) exceeds the limit, the monitor counts as down; hosts in maintenance are counted in the message. The version is added to the message.',
@@ -1276,6 +1280,17 @@ export default {
       maxFailedHelp: 'When the number of failed jobs in the window exceeds this, the monitor counts as down (0: a single job is enough).',
       jobs: 'Jobs to watch',
       jobsHelp: 'Optional, comma separated job names; a trailing * means prefix. Empty counts all jobs.',
+    },
+    rancher: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Rancher server address, e.g. https://rancher.example.com (do not add /v3).',
+      token: 'API key',
+      tokenHelp: 'A token-xxxxx:secret key created under Account & API Keys with No scope; a user that can view the clusters is enough.',
+      maxDown: 'Max unhealthy clusters',
+      maxDownHelp: 'When the number of clusters that are not active or not Ready exceeds this, the monitor counts as down (0: a single cluster is enough).',
+      clusters: 'Clusters to watch',
+      clustersHelp: 'Optional, comma separated; a trailing * means prefix. Empty counts all clusters; if none match, the monitor counts as down.',
     },
     ovirt: {
       url: 'Address',
