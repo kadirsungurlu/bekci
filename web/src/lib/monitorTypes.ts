@@ -2947,6 +2947,91 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "duplicati",
+    label: "Duplicati",
+    badge: "DUP",
+    get desc() {
+      return t("monitorTypes.types.duplicati.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.duplicati.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "duplicati yedek backup iş job tazelik nas",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.duplicati.url");
+        },
+        kind: "text",
+        placeholder: "http://nas.ornek.lan:8200",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.duplicati.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.duplicati.urlHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.duplicati.password");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.duplicati.passwordHelp");
+        },
+      },
+      {
+        key: "backups",
+        get label() {
+          return t("monitorTypes.f.duplicati.backups");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.duplicati.backupsHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.duplicati.maxAge");
+        },
+        kind: "number",
+        def: 26,
+        min: 1,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.duplicati.maxAgeHelp");
+        },
+      },
+      {
+        key: "max_stale",
+        get label() {
+          return t("monitorTypes.f.duplicati.maxStale");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.duplicati.maxStaleHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "urbackup",
     label: "UrBackup",
     badge: "URB",

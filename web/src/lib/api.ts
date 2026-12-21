@@ -162,6 +162,7 @@ export type MonitorType =
   | "influxdb"
   | "kapacitor"
   | "kopia"
+  | "duplicati"
   | "urbackup"
   | "omada"
   | "immich"

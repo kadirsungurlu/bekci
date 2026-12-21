@@ -751,6 +751,10 @@ export default {
       desc: "Kopia yedeklerinin güncel ve hatasız olduğuna bakar",
       about: "kopia server denetim API'sinden kaynak listesi okunur. Son anlık görüntüsü yaş sınırından eski olan ya da dosya hatası veren kaynak sayısı sınırı aşarsa çalışmıyor sayılır, kaynaklar iletiye yazılır. Yalnız okuma yapılır.",
     },
+    duplicati: {
+      desc: "Duplicati yedek işlerinin güncel ve hatasız olduğuna bakar",
+      about: "Duplicati 2.1+ REST API'sinden yedek işleri okunur. Son yedeği yaş sınırından eski olan ya da son çalışması hata veren iş sayısı sınırı aşarsa çalışmıyor sayılır, işler iletiye yazılır. Yalnız okuma yapılır.",
+    },
     urbackup: {
       desc: "UrBackup istemcilerinin yedeklerinin güncel ve hatasız olduğuna bakar",
       about: "UrBackup web arayüzünün JSON ucundan istemci durumları okunur. Son dosya yedeği yaş sınırından eski olan ya da hatalı biten istemci sayısı sınırı aşarsa çalışmıyor sayılır, istemciler iletiye yazılır. Yalnız okuma yapılır.",
@@ -3021,6 +3025,19 @@ export default {
       maxAgeHelp: "Son anlık görüntü bundan eskiyse kaynak bayat sayılır.",
       maxStale: "En çok sorunlu kaynak",
       maxStaleHelp: "Bayat ya da hatalı kaynak sayısı bunu aşarsa çalışmıyor sayılır (0: tek biri yeter).",
+    },
+    duplicati: {
+      url: "Adres",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Duplicati arayüz adresi, ör. http://nas.ornek.lan:8200.",
+      password: "Arayüz parolası",
+      passwordHelp: "Duplicati web arayüzü parolası; erişim belirteci almak için kullanılır.",
+      backups: "Yedek işleri",
+      backupsHelp: "İsteğe bağlı, virgülle iş adı ya da kimliği; sonda * önektir. Boşsa tüm işler.",
+      maxAge: "En çok yaş (saat)",
+      maxAgeHelp: "Son başarılı yedek bundan eskiyse iş bayat sayılır.",
+      maxStale: "En çok sorunlu iş",
+      maxStaleHelp: "Bayat ya da hatalı iş sayısı bunu aşarsa çalışmıyor sayılır (0: tek biri yeter).",
     },
     urbackup: {
       url: "Adres",

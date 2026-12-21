@@ -752,6 +752,10 @@ export default {
       desc: "Checks that Kopia backups are recent and error free",
       about: "The source list is read from the kopia server control API. Counts as down when more sources than the limit have a last snapshot older than the age limit or report file errors; the sources are noted. Read only.",
     },
+    duplicati: {
+      desc: "Checks that Duplicati backup jobs are recent and error free",
+      about: "Backup jobs are read from the Duplicati 2.1+ REST API. Counts as down when more jobs than the limit have a last backup older than the age limit or failed on their last run; the jobs are noted. Read only.",
+    },
     urbackup: {
       desc: "Checks that UrBackup client backups are recent and error free",
       about: "Client status is read from the JSON endpoint of the UrBackup web interface. Counts as down when more clients than the limit have a last file backup older than the age limit or a failed backup; the clients are noted. Read only.",
@@ -3018,6 +3022,19 @@ export default {
       maxAgeHelp: "A source is stale when its last snapshot is older than this.",
       maxStale: "Maximum problem sources",
       maxStaleHelp: "Counts as down when more sources than this are stale or have errors (0: a single one is enough).",
+    },
+    duplicati: {
+      url: "Address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Duplicati web UI address, e.g. http://nas.example.lan:8200.",
+      password: "Web UI password",
+      passwordHelp: "The Duplicati web UI password; used to obtain an access token.",
+      backups: "Backup jobs",
+      backupsHelp: "Optional, comma separated job names or IDs; a trailing * is a prefix. All jobs when empty.",
+      maxAge: "Maximum age (hours)",
+      maxAgeHelp: "A job is stale when its last successful backup is older than this.",
+      maxStale: "Maximum problem jobs",
+      maxStaleHelp: "Counts as down when more jobs than this are stale or failed (0: a single one is enough).",
     },
     urbackup: {
       url: "Address",
