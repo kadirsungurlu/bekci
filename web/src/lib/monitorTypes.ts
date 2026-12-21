@@ -10327,6 +10327,100 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "nagiosxi",
+    label: "Nagios XI",
+    badge: "NX",
+    get desc() {
+      return t("monitorTypes.types.nagiosxi.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.nagiosxi.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "nagios xi nagiosxi icinga checkmk host service servis ana makine critical warning",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.nagiosxi.url");
+        },
+        kind: "text",
+        placeholder: "https://nagios.ornek.com/nagiosxi",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.nagiosxi.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.nagiosxi.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.nagiosxi.apiKey");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.nagiosxi.apiKeyHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.nagiosxi.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.nagiosxi.maxDownHelp");
+        },
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.nagiosxi.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.nagiosxi.warnDownHelp");
+        },
+      },
+      {
+        key: "include_handled",
+        get label() {
+          return t("monitorTypes.f.nagiosxi.includeHandled");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.nagiosxi.includeHandledHelp");
+        },
+      },
+      {
+        key: "hosts",
+        get label() {
+          return t("monitorTypes.f.nagiosxi.hosts");
+        },
+        kind: "text",
+        wide: true,
+        optional: true,
+        mono: true,
+        placeholder: "web1, db*",
+        get help() {
+          return t("monitorTypes.f.nagiosxi.hostsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "unifi",
     label: "UniFi Network",
     badge: "UN",

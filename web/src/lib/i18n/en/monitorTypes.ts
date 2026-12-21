@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the gateways and update state of an OPNsense firewall via the API',
       about: 'Reads /api/routes/gateway/status with an API key and secret. When the number of gateways that are not Online (Offline, Packetloss, Latency) exceeds the limit, the monitor counts as down and the first 5 names are noted in the message. A pending firmware update is added to the message and can optionally count as down. The version is added to the message.',
     },
+    nagiosxi: {
+      desc: 'Checks Nagios XI host and service states through the API',
+      about: 'Reads hoststatus and servicestatus with the API key. When the number of DOWN/UNREACHABLE hosts and CRITICAL services exceeds the limit the monitor counts as down and the first 5 names are noted; acknowledged and downtime problems are ignored, WARNING services are counted in the message. A stopped Nagios core counts as down.',
+    },
     prtg: {
       desc: 'Checks the state of PRTG Network Monitor sensors through the API',
       about: 'Reads /api/table.json?content=sensors with the API token. When the number of Down sensors (including acknowledged and partial) exceeds the limit the monitor counts as down and the first 5 device / sensor names are noted; Warning and Unusual sensors are counted in the message, paused ones are ignored. The version is added to the message.',
@@ -1315,6 +1319,21 @@ export default {
       gatewaysHelp: 'Optional, comma separated gateway names; a trailing * means prefix. Empty counts all gateways.',
       upgradeDown: 'Count a pending update as down',
       upgradeDownHelp: 'When on, the monitor counts as down while a firmware update is pending; the user needs the System: Firmware privilege.',
+    },
+    nagiosxi: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'The Nagios XI address, e.g. https://nagios.example.com/nagiosxi (/nagiosxi is added when only the host is given).',
+      apiKey: 'API key',
+      apiKeyHelp: "The Nagios XI user's API key (My Account > API Key); the user needs API access, a read-only user is enough.",
+      maxDown: 'Max problems',
+      maxDownHelp: 'When the number of DOWN/UNREACHABLE hosts and CRITICAL services exceeds this the monitor counts as down (0: a single problem is enough).',
+      warnDown: 'Count WARNING services as problems too',
+      warnDownHelp: 'When off, services in WARNING state are only counted in the message.',
+      includeHandled: 'Count acknowledged and downtime problems too',
+      includeHandledHelp: 'When off, acknowledged problems and problems in scheduled downtime are only counted in the message.',
+      hosts: 'Hosts to watch',
+      hostsHelp: 'Optional, comma separated host names; a trailing * means prefix. Services are filtered by their host. Empty counts all.',
     },
     prtg: {
       url: 'Address',

@@ -150,6 +150,7 @@ export type MonitorType =
   | "rancher"
   | "truenas"
   | "prtg"
+  | "nagiosxi"
   | "opnsense"
   | "unifi"
   | "veeam"

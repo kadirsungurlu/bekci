@@ -231,6 +231,10 @@ export default {
       desc: 'OPNsense güvenlik duvarının ağ geçitlerine ve güncelleme durumuna API ile bakar',
       about: 'API anahtarı ve gizli değeriyle /api/routes/gateway/status okunur. Online olmayan (Offline, Packetloss, Latency) ağ geçidi sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Bekleyen yazılım güncellemesi iletiye eklenir; istenirse çalışmıyor sayılır. Sürüm iletiye eklenir.',
     },
+    nagiosxi: {
+      desc: 'Nagios XI ana makine ve servis durumlarına API ile bakar',
+      about: 'API anahtarıyla hoststatus ve servicestatus okunur. DOWN/UNREACHABLE ana makine ve CRITICAL servis sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır; onaylı ve bakımdaki sorunlar sayılmaz, WARNING servisler iletide sayılır. Nagios çekirdeği durmuşsa çalışmıyor sayılır.',
+    },
     prtg: {
       desc: 'PRTG Network Monitor sensörlerinin durumuna API ile bakar',
       about: 'API belirteciyle /api/table.json?content=sensors okunur. Down (onaylı ve kısmi dahil) sensör sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 cihaz / sensör iletiye yazılır; Warning ve Unusual sensörler iletide sayılır, duraklatılmışlar sayılmaz. Sürüm iletiye eklenir.',
@@ -1318,6 +1322,21 @@ export default {
       gatewaysHelp: 'İsteğe bağlı, virgülle ağ geçidi adları; sonda * önek demektir. Boşsa tümü sayılır.',
       upgradeDown: 'Bekleyen güncellemede çalışmıyor say',
       upgradeDownHelp: 'Açıksa yazılım güncellemesi beklerken izleyici çalışmıyor sayılır; kullanıcıya System: Firmware yetkisi gerekir.',
+    },
+    nagiosxi: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Nagios XI adresi, ör. https://nagios.ornek.com/nagiosxi (yalnız sunucu adı yazılırsa /nagiosxi eklenir).',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'Nagios XI kullanıcısının API anahtarı (Hesabım > API anahtarı); kullanıcıya API erişimi verilmiş olmalı, salt okunur kullanıcı yeterli.',
+      maxDown: 'En çok sorun',
+      maxDownHelp: 'DOWN/UNREACHABLE ana makine ve CRITICAL servis sayısı bunu aşarsa çalışmıyor sayılır (0: tek sorun bile yeter).',
+      warnDown: 'WARNING servisler de sorun sayılsın',
+      warnDownHelp: 'Kapalıyken WARNING durumundaki servisler yalnız iletide sayılır.',
+      includeHandled: 'Onaylı ve bakımdaki sorunlar da sayılsın',
+      includeHandledHelp: 'Kapalıyken onaylanmış (acknowledged) ya da planlı bakımdaki sorunlar yalnız iletide sayılır.',
+      hosts: 'İzlenecek ana makineler',
+      hostsHelp: 'İsteğe bağlı, virgülle ana makine adları; sonda * önek demektir. Servisler de ana makinelerine göre süzülür. Boşsa tümü sayılır.',
     },
     prtg: {
       url: 'Adres',
