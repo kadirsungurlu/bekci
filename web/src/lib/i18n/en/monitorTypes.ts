@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the gateways and update state of an OPNsense firewall via the API',
       about: 'Reads /api/routes/gateway/status with an API key and secret. When the number of gateways that are not Online (Offline, Packetloss, Latency) exceeds the limit, the monitor counts as down and the first 5 names are noted in the message. A pending firmware update is added to the message and can optionally count as down. The version is added to the message.',
     },
+    zabbix: {
+      desc: 'Checks open Zabbix problems through the API',
+      about: 'Reads problem.get with the API token. When the number of open problems at or above the chosen severity exceeds the limit the monitor counts as down and the first 5 names are noted; acknowledged and suppressed (maintenance) problems are ignored. Requires Zabbix 5.4 or later.',
+    },
     nagiosxi: {
       desc: 'Checks Nagios XI host and service states through the API',
       about: 'Reads hoststatus and servicestatus with the API key. When the number of DOWN/UNREACHABLE hosts and CRITICAL services exceeds the limit the monitor counts as down and the first 5 names are noted; acknowledged and downtime problems are ignored, WARNING services are counted in the message. A stopped Nagios core counts as down.',
@@ -1323,6 +1327,21 @@ export default {
       gatewaysHelp: 'Optional, comma separated gateway names; a trailing * means prefix. Empty counts all gateways.',
       upgradeDown: 'Count a pending update as down',
       upgradeDownHelp: 'When on, the monitor counts as down while a firmware update is pending; the user needs the System: Firmware privilege.',
+    },
+    zabbix: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'The Zabbix web interface address, e.g. https://zabbix.example.com/zabbix (api_jsonrpc.php is appended).',
+      apiToken: 'API token',
+      apiTokenHelp: "Created under Users > API tokens; the token's user must be able to read the host groups to watch.",
+      minSeverity: 'Minimum severity',
+      minSeverityHelp: '0 Not classified, 1 Information, 2 Warning, 3 Average, 4 High, 5 Disaster; this and above are counted.',
+      maxDown: 'Max problems',
+      maxDownHelp: 'When the number of open problems exceeds this the monitor counts as down (0: a single problem is enough).',
+      includeHandled: 'Count acknowledged and maintenance problems too',
+      includeHandledHelp: 'When off, acknowledged problems and problems suppressed by maintenance are only counted in the message.',
+      groups: 'Host groups to watch',
+      groupsHelp: 'Optional, comma separated group names; a trailing * means prefix. If none match the monitor counts as down. Empty means all.',
     },
     nagiosxi: {
       url: 'Address',

@@ -10522,6 +10522,103 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "zabbix",
+    label: "Zabbix",
+    badge: "ZB",
+    get desc() {
+      return t("monitorTypes.types.zabbix.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.zabbix.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "zabbix problem trigger sorun tetikleyici severity önem high disaster",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.zabbix.url");
+        },
+        kind: "text",
+        placeholder: "https://zabbix.ornek.com/zabbix",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.zabbix.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.zabbix.urlHelp");
+        },
+      },
+      {
+        key: "api_token",
+        get label() {
+          return t("monitorTypes.f.zabbix.apiToken");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.zabbix.apiTokenHelp");
+        },
+      },
+      {
+        key: "min_severity",
+        get label() {
+          return t("monitorTypes.f.zabbix.minSeverity");
+        },
+        kind: "number",
+        def: 3,
+        min: 0,
+        max: 5,
+        get help() {
+          return t("monitorTypes.f.zabbix.minSeverityHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.zabbix.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.zabbix.maxDownHelp");
+        },
+      },
+      {
+        key: "include_handled",
+        get label() {
+          return t("monitorTypes.f.zabbix.includeHandled");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.zabbix.includeHandledHelp");
+        },
+      },
+      {
+        key: "groups",
+        get label() {
+          return t("monitorTypes.f.zabbix.groups");
+        },
+        kind: "text",
+        wide: true,
+        optional: true,
+        mono: true,
+        placeholder: "Linux servers, Web*",
+        get help() {
+          return t("monitorTypes.f.zabbix.groupsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "unifi",
     label: "UniFi Network",
     badge: "UN",

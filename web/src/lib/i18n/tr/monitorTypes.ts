@@ -231,6 +231,10 @@ export default {
       desc: 'OPNsense güvenlik duvarının ağ geçitlerine ve güncelleme durumuna API ile bakar',
       about: 'API anahtarı ve gizli değeriyle /api/routes/gateway/status okunur. Online olmayan (Offline, Packetloss, Latency) ağ geçidi sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Bekleyen yazılım güncellemesi iletiye eklenir; istenirse çalışmıyor sayılır. Sürüm iletiye eklenir.',
     },
+    zabbix: {
+      desc: 'Zabbix açık sorunlarına (problem) API ile bakar',
+      about: 'API belirteciyle problem.get okunur. Seçilen önem ve üstündeki açık sorun sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır; onaylı ve bakımda bastırılan sorunlar sayılmaz. Zabbix 5.4 ve üstü gerekir.',
+    },
     nagiosxi: {
       desc: 'Nagios XI ana makine ve servis durumlarına API ile bakar',
       about: 'API anahtarıyla hoststatus ve servicestatus okunur. DOWN/UNREACHABLE ana makine ve CRITICAL servis sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır; onaylı ve bakımdaki sorunlar sayılmaz, WARNING servisler iletide sayılır. Nagios çekirdeği durmuşsa çalışmıyor sayılır.',
@@ -1326,6 +1330,21 @@ export default {
       gatewaysHelp: 'İsteğe bağlı, virgülle ağ geçidi adları; sonda * önek demektir. Boşsa tümü sayılır.',
       upgradeDown: 'Bekleyen güncellemede çalışmıyor say',
       upgradeDownHelp: 'Açıksa yazılım güncellemesi beklerken izleyici çalışmıyor sayılır; kullanıcıya System: Firmware yetkisi gerekir.',
+    },
+    zabbix: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Zabbix web arayüzünün adresi, ör. https://zabbix.ornek.com/zabbix (api_jsonrpc.php eklenir).',
+      apiToken: 'API belirteci',
+      apiTokenHelp: 'Kullanıcılar > API belirteçleri ile oluşturulur; belirtecin kullanıcısı izlenecek ana makine gruplarını okuyabilmeli.',
+      minSeverity: 'En düşük önem',
+      minSeverityHelp: '0 Not classified, 1 Information, 2 Warning, 3 Average, 4 High, 5 Disaster; bu ve üstü sayılır.',
+      maxDown: 'En çok sorun',
+      maxDownHelp: 'Açık sorun sayısı bunu aşarsa çalışmıyor sayılır (0: tek sorun bile yeter).',
+      includeHandled: 'Onaylı ve bakımdaki sorunlar da sayılsın',
+      includeHandledHelp: 'Kapalıyken onaylanmış (acknowledged) ya da bakımda bastırılmış sorunlar yalnız iletide sayılır.',
+      groups: 'İzlenecek ana makine grupları',
+      groupsHelp: 'İsteğe bağlı, virgülle grup adları; sonda * önek demektir. Hiçbiri uymazsa çalışmıyor sayılır. Boşsa tümü.',
     },
     nagiosxi: {
       url: 'Adres',

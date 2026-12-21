@@ -151,6 +151,7 @@ export type MonitorType =
   | "truenas"
   | "prtg"
   | "nagiosxi"
+  | "zabbix"
   | "openwrt"
   | "opnsense"
   | "unifi"
