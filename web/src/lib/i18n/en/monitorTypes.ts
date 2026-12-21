@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the gateways and update state of an OPNsense firewall via the API',
       about: 'Reads /api/routes/gateway/status with an API key and secret. When the number of gateways that are not Online (Offline, Packetloss, Latency) exceeds the limit, the monitor counts as down and the first 5 names are noted in the message. A pending firmware update is added to the message and can optionally count as down. The version is added to the message.',
     },
+    prtg: {
+      desc: 'Checks the state of PRTG Network Monitor sensors through the API',
+      about: 'Reads /api/table.json?content=sensors with the API token. When the number of Down sensors (including acknowledged and partial) exceeds the limit the monitor counts as down and the first 5 device / sensor names are noted; Warning and Unusual sensors are counted in the message, paused ones are ignored. The version is added to the message.',
+    },
     unifi: {
       desc: 'Checks whether the devices (switches, access points, gateways) of a UniFi Network controller are online via the API',
       about: 'Reads the local Integration API with an API key: when the number of adopted devices that are not ONLINE in each site exceeds the limit, the monitor counts as down and the first 5 names are noted in the message. Devices pending adoption are not counted. Site and device filters; the version is added to the message.',
@@ -1311,6 +1315,21 @@ export default {
       gatewaysHelp: 'Optional, comma separated gateway names; a trailing * means prefix. Empty counts all gateways.',
       upgradeDown: 'Count a pending update as down',
       upgradeDownHelp: 'When on, the monitor counts as down while a firmware update is pending; the user needs the System: Firmware privilege.',
+    },
+    prtg: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'The PRTG web interface address, e.g. https://prtg.example.com.',
+      token: 'API token',
+      tokenHelp: 'A read-only token created under Setup > Account Settings > API Keys (PRTG 22.2 and later).',
+      maxDown: 'Max down sensors',
+      maxDownHelp: 'When the number of sensors in Down state exceeds this the monitor counts as down (0: a single sensor is enough).',
+      warnDown: 'Count Warning sensors as problems too',
+      warnDownHelp: 'When off, sensors in Warning state are only counted in the message.',
+      devices: 'Devices to watch',
+      devicesHelp: 'Optional, comma separated device names; a trailing * means prefix. Empty counts all devices.',
+      groups: 'Groups to watch',
+      groupsHelp: 'Optional, comma separated group names; a trailing * means prefix. Empty counts all groups.',
     },
     unifi: {
       url: 'Address',

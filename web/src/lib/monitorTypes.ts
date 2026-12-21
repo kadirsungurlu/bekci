@@ -10230,6 +10230,103 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "prtg",
+    label: "PRTG",
+    badge: "PR",
+    get desc() {
+      return t("monitorTypes.types.prtg.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.prtg.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "prtg paessler network monitor sensor sensör ağ izleme down warning",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.prtg.url");
+        },
+        kind: "text",
+        placeholder: "https://prtg.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.prtg.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.prtg.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.prtg.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.prtg.tokenHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.prtg.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.prtg.maxDownHelp");
+        },
+      },
+      {
+        key: "warn_down",
+        get label() {
+          return t("monitorTypes.f.prtg.warnDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.prtg.warnDownHelp");
+        },
+      },
+      {
+        key: "devices",
+        get label() {
+          return t("monitorTypes.f.prtg.devices");
+        },
+        kind: "text",
+        wide: true,
+        optional: true,
+        mono: true,
+        placeholder: "web1, db*",
+        get help() {
+          return t("monitorTypes.f.prtg.devicesHelp");
+        },
+      },
+      {
+        key: "groups",
+        get label() {
+          return t("monitorTypes.f.prtg.groups");
+        },
+        kind: "text",
+        wide: true,
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.prtg.groupsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "unifi",
     label: "UniFi Network",
     badge: "UN",

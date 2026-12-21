@@ -231,6 +231,10 @@ export default {
       desc: 'OPNsense güvenlik duvarının ağ geçitlerine ve güncelleme durumuna API ile bakar',
       about: 'API anahtarı ve gizli değeriyle /api/routes/gateway/status okunur. Online olmayan (Offline, Packetloss, Latency) ağ geçidi sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Bekleyen yazılım güncellemesi iletiye eklenir; istenirse çalışmıyor sayılır. Sürüm iletiye eklenir.',
     },
+    prtg: {
+      desc: 'PRTG Network Monitor sensörlerinin durumuna API ile bakar',
+      about: 'API belirteciyle /api/table.json?content=sensors okunur. Down (onaylı ve kısmi dahil) sensör sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 cihaz / sensör iletiye yazılır; Warning ve Unusual sensörler iletide sayılır, duraklatılmışlar sayılmaz. Sürüm iletiye eklenir.',
+    },
     unifi: {
       desc: 'UniFi Network denetleyicisindeki cihazların (anahtar, erişim noktası, ağ geçidi) çevrimiçi durumuna API ile bakar',
       about: 'API anahtarıyla yerel Integration API okunur: her sitenin cihaz listesinde ONLINE olmayan benimsenmiş cihaz sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Benimsenmeyi bekleyen cihazlar sayılmaz. Site ve cihaz süzgeci; sürüm iletiye eklenir.',
@@ -1314,6 +1318,21 @@ export default {
       gatewaysHelp: 'İsteğe bağlı, virgülle ağ geçidi adları; sonda * önek demektir. Boşsa tümü sayılır.',
       upgradeDown: 'Bekleyen güncellemede çalışmıyor say',
       upgradeDownHelp: 'Açıksa yazılım güncellemesi beklerken izleyici çalışmıyor sayılır; kullanıcıya System: Firmware yetkisi gerekir.',
+    },
+    prtg: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'PRTG web arayüzünün adresi, ör. https://prtg.ornek.com.',
+      token: 'API belirteci',
+      tokenHelp: 'Kurulum > Hesap Ayarları > API Anahtarları bölümünde salt okunur olarak açılan belirteç (PRTG 22.2 ve sonrası).',
+      maxDown: 'En çok çalışmayan sensör',
+      maxDownHelp: 'Down durumundaki sensör sayısı bunu aşarsa çalışmıyor sayılır (0: tek sensör bile yeter).',
+      warnDown: 'Warning sensörler de sorunlu sayılsın',
+      warnDownHelp: 'Kapalıyken Warning durumundaki sensörler yalnız iletide sayılır.',
+      devices: 'İzlenecek cihazlar',
+      devicesHelp: 'İsteğe bağlı, virgülle cihaz adları; sonda * önek demektir. Boşsa tüm cihazlar sayılır.',
+      groups: 'İzlenecek gruplar',
+      groupsHelp: 'İsteğe bağlı, virgülle grup adları; sonda * önek demektir. Boşsa tüm gruplar sayılır.',
     },
     unifi: {
       url: 'Adres',

@@ -149,6 +149,7 @@ export type MonitorType =
   | "ovirt"
   | "rancher"
   | "truenas"
+  | "prtg"
   | "opnsense"
   | "unifi"
   | "veeam"
