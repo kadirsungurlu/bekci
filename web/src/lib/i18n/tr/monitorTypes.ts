@@ -291,6 +291,10 @@ export default {
       desc: 'LibreNMS ağ izleme sisteminde kapalı cihazlara bakar',
       about: 'API belirteciyle /api/v0/devices?type=down okunur; yoksayılan ve devre dışı cihazlar dışında kapalı cihaz sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Açık uyarı sayısı ve sürüm iletiye eklenir; istenirse açık uyarı varken de çalışmıyor sayılır.',
     },
+    headscale: {
+      desc: 'Headscale ağındaki düğümlerin çevrimiçi durumuna bakar',
+      about: 'API anahtarıyla /api/v1/node okunur; çevrimdışı düğüm sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Süresi dolmuş düğümler iletide sayılır; ad ve kullanıcı süzgeciyle yalnız seçilenler sayılır.',
+    },
     coolify: {
       desc: 'Coolify uygulamalarının çalışma ve sağlık durumuna bakar',
       about: 'API belirteciyle /api/v1/applications okunur; durdurulmuş (exited), bozulmuş (degraded) ya da sağlıksız (unhealthy) uygulama sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Ad süzgeciyle yalnız seçilenler sayılır; sürüm iletiye eklenir.',
@@ -1550,6 +1554,21 @@ export default {
       maxDownHelp: 'Kapalı cihaz sayısı bunu aşarsa çalışmıyor sayılır (0: tek cihaz bile yeter).',
       alertsDown: 'Açık uyarıda çalışmıyor say',
       alertsDownHelp: 'Açıksa LibreNMS\'te açık (onaylanmamış) uyarı varken de çalışmıyor sayılır; kapalıyken yalnız sayısı iletiye yazılır.',
+    },
+    headscale: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Headscale sunucu adresi (server_url), ör. https://hs.ornek.com.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'headscale apikeys create --expiration 365d ile açılan anahtar. Bearer başlığıyla gönderilir; süresi dolunca denetim çalışmıyor olur.',
+      names: 'Düğümler',
+      namesHelp: 'İsteğe bağlı, virgülle düğüm adları; sonda * önek demektir, ör. sunucu-*. Boşsa tüm düğümler.',
+      users: 'Kullanıcılar',
+      usersHelp: 'İsteğe bağlı, virgülle Headscale kullanıcı adları; yalnız bu kullanıcıların düğümleri sayılır.',
+      maxOffline: 'En çok çevrimdışı düğüm',
+      maxOfflineHelp: 'Çevrimdışı düğüm sayısı bunu aşarsa çalışmıyor sayılır (0: tek düğüm bile yeter).',
+      expiredDown: 'Süresi dolmuşları kesinti say',
+      expiredDownHelp: 'Kapalıyken anahtar süresi dolmuş düğümler yalnız iletiye yazılır.',
     },
     coolify: {
       url: 'Adres',

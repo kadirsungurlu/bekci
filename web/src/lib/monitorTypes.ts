@@ -11833,6 +11833,99 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "headscale",
+    label: "Headscale",
+    badge: "HSCL",
+    get desc() {
+      return t("monitorTypes.types.headscale.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.headscale.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "headscale tailscale wireguard vpn mesh tailnet düğüm node",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.headscale.url");
+        },
+        kind: "text",
+        placeholder: "https://hs.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.headscale.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.headscale.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.headscale.apiKey");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.headscale.apiKeyHelp");
+        },
+      },
+      {
+        key: "names",
+        get label() {
+          return t("monitorTypes.f.headscale.names");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.headscale.namesHelp");
+        },
+      },
+      {
+        key: "users",
+        get label() {
+          return t("monitorTypes.f.headscale.users");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.headscale.usersHelp");
+        },
+      },
+      {
+        key: "max_offline",
+        get label() {
+          return t("monitorTypes.f.headscale.maxOffline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.headscale.maxOfflineHelp");
+        },
+      },
+      {
+        key: "expired_down",
+        get label() {
+          return t("monitorTypes.f.headscale.expiredDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.headscale.expiredDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "coolify",
     label: "Coolify",
     badge: "CLFY",

@@ -292,6 +292,10 @@ export default {
       desc: 'Checks for down devices in the LibreNMS network monitoring system',
       about: 'Reads /api/v0/devices?type=down with an API token; counts as down when more devices than the limit are down (ignored and disabled devices excluded), their names are noted. The open alert count and version are added to the message; optionally open alerts also count as down.',
     },
+    headscale: {
+      desc: 'Checks whether the nodes of a Headscale network are online',
+      about: 'Reads /api/v1/node with an API key; counts as down when more nodes than the limit are offline, their names are noted. Expired nodes are counted in the message; name and user filters count only the selected ones.',
+    },
     coolify: {
       desc: 'Checks the running and health state of Coolify applications',
       about: 'Reads /api/v1/applications with an API token; counts as down when more applications than the limit are exited, degraded or unhealthy, their names are noted. A name filter counts only the selected ones; the version is added to the message.',
@@ -1547,6 +1551,21 @@ export default {
       maxDownHelp: 'Counts as down when more devices than this are down (0: a single one is enough).',
       alertsDown: 'Count open alerts as down',
       alertsDownHelp: 'When on, it also counts as down while LibreNMS has open (unacknowledged) alerts; when off only their count is noted.',
+    },
+    headscale: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Headscale server address (server_url), e.g. https://hs.example.com.',
+      apiKey: 'API key',
+      apiKeyHelp: 'A key created with headscale apikeys create --expiration 365d. Sent as a Bearer header; the check goes down when it expires.',
+      names: 'Nodes',
+      namesHelp: 'Optional, comma separated node names; a trailing * is a prefix, e.g. server-*. All nodes when empty.',
+      users: 'Users',
+      usersHelp: 'Optional, comma separated Headscale user names; only nodes of these users are counted.',
+      maxOffline: 'Maximum offline nodes',
+      maxOfflineHelp: 'Counts as down when more nodes than this are offline (0: a single one is enough).',
+      expiredDown: 'Count expired nodes as down',
+      expiredDownHelp: 'When off, nodes whose key has expired are only noted in the message.',
     },
     coolify: {
       url: 'Address',

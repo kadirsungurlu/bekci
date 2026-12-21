@@ -147,6 +147,7 @@ export type MonitorType =
   | "pbs"
   | "beszel"
   | "coolify"
+  | "headscale"
   | "librenms"
   | "octopus"
   | "ovirt"
