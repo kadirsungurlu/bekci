@@ -1070,6 +1070,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): tech
 | 588 | Xen Orchestra (karar: 499/573 ile aynı) | - | yok (0) | P1 |
 | 589 | TP-Link Omada (karar: 527/574 ile aynı) | - | yok (0) | P1 |
 
+## 59. tur (2026-12-21, ÜRÜN-1)
+58. turun yapılabilir maddeleri bitti (580-582); 583-589 P1 (karar). Bu turda üç ve daha fazla turdur "karar" diye bekleyen, resmi API'si olan sistemler P0'a alındı: Xen Orchestra (493/499/573/588; http yalnız arayüzü görür, havuzdaki ana makine ve VM durumunu REST API verir), TP-Link Omada (474/527/574/589; küçük işletme ağlarında yaygın, cihaz bağlantı durumu yalnız denetleyici API'sinde) ve InfluxDB (189/577; http /health yalnız süreci görür, başarısız görevler API ister).
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): xenorchestra 0, omada 0, influx 0, plex 0, guacamole 0, vaultwarden 0, tailscale 0, emby 0, netbox 0, kapacitor 0, temporal 0, cassandra 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 590 | Xen Orchestra izleyici türü (authenticationToken çerezi; /rest/v0/hosts?fields=name_label,power_state Running olmayan > max_down (0) down, ilk 5 ad; isteğe bağlı VM süzgeci /rest/v0/vms power_state Running olmayan; sürüm iletide yoksa atlanır) | Zabbix XO şablonu, Netdata | yok (xenorchestra 0; 499/573/588 karar) | P0 |
+| 591 | TP-Link Omada izleyici türü (OpenAPI istemci kimliği + gizli: /openapi/authorize/token client_credentials; /openapi/v1/{omadacId}/sites, sites/{id}/devices status bağlı değil > max_offline (0) down, ilk 5 ad; site süzgeci; sürüm /api/info kimliksiz) | Zabbix Omada şablonu, Home Assistant | yok (omada 0; 527/574/589 karar) | P0 |
+| 592 | InfluxDB izleyici türü (v2/v3: kimliksiz /health status pass değilse down, sürüm; isteğe bağlı belirteçle /api/v2/tasks?status=active son çalışma (latestCompleted/lastRunStatus failed) > max_failed (0) down, ilk 5 ad; v1 /ping 204 + X-Influxdb-Version) | Zabbix InfluxDB, Datadog | yok (influx 0; 189/577 karar) | P0 |
+| 593 | Plex (karar: /identity http yeterli mi; 556/566/586) | - | yok (0) | P1 |
+| 594 | Apache Guacamole (karar: 558/564/583 ile aynı) | - | yok (0) | P1 |
+| 595 | Vaultwarden (karar: /alive http yeterli mi; 584) | - | yok (0) | P1 |
+| 596 | Tailscale (karar: 122/546/585 ile aynı) | - | yok (0) | P1 |
+| 597 | Emby (karar: jellyfin türü yeterli mi; 587) | - | yok (0) | P1 |
+| 598 | NetBox (karar: 509/545/575 ile aynı; izleme değil envanter) | - | yok (0) | P1 |
+| 599 | Kapacitor / Temporal / Cassandra (karar: 576/578/579 ile aynı) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
