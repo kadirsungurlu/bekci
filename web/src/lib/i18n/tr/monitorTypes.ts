@@ -231,6 +231,10 @@ export default {
       desc: 'OPNsense güvenlik duvarının ağ geçitlerine ve güncelleme durumuna API ile bakar',
       about: 'API anahtarı ve gizli değeriyle /api/routes/gateway/status okunur. Online olmayan (Offline, Packetloss, Latency) ağ geçidi sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Bekleyen yazılım güncellemesi iletiye eklenir; istenirse çalışmıyor sayılır. Sürüm iletiye eklenir.',
     },
+    openmediavault: {
+      desc: 'OpenMediaVault dosya sistemlerine, SMART ve RAID durumuna RPC ile bakar',
+      about: 'Yönetici kullanıcıyla /rpc.php üzerinden oturum açılır. Eksik ya da kullanımda olup bağlı olmayan dosya sistemi, doluluk sınırını aşan dosya sistemi, SMART durumu kötü disk ya da bozuk (degraded) RAID dizisi varsa izleyici çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Yalnız okuma yapılır. Sürüm iletiye eklenir.',
+    },
     unraid: {
       desc: 'Unraid dizisinin ve disklerinin durumuna API ile bakar',
       about: 'Unraid 7.2+ yerleşik API\'si (GraphQL) üzerinden API anahtarıyla dizi durumu ve diskler okunur. Dizi başlatılmamışsa ya da sorunlu (devre dışı, eksik, geçersiz) disk sayısı sınırı aşarsa izleyici çalışmıyor sayılır, ilk 5 disk iletiye yazılır; istenirse sıcaklık sınırı da denetlenir. Parite denetimi ve Unraid sürümü iletiye eklenir.',
@@ -1346,6 +1350,17 @@ export default {
       gatewaysHelp: 'İsteğe bağlı, virgülle ağ geçidi adları; sonda * önek demektir. Boşsa tümü sayılır.',
       upgradeDown: 'Bekleyen güncellemede çalışmıyor say',
       upgradeDownHelp: 'Açıksa yazılım güncellemesi beklerken izleyici çalışmıyor sayılır; kullanıcıya System: Firmware yetkisi gerekir.',
+    },
+    openmediavault: {
+      url: 'OpenMediaVault adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Web arayüzünün adresi, ör. https://nas.local (RPC yolu /rpc.php eklenir).',
+      username: 'Kullanıcı adı',
+      usernameMsg: 'Kullanıcı adı boşluk içermemeli.',
+      usernameHelp: 'openmediavault-admin grubundaki bir kullanıcı; OMV salt okunur yönetici rolü sunmaz, izleme için ayrı bir kullanıcı açın.',
+      password: 'Parola',
+      maxUsedPct: 'Doluluk sınırı (%)',
+      maxUsedPctHelp: 'Bağlı bir dosya sisteminin doluluğu bunu aşarsa izleyici çalışmıyor sayılır; 0 kapatır.',
     },
     unraid: {
       url: 'Unraid adresi',

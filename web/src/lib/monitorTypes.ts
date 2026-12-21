@@ -10789,6 +10789,80 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "openmediavault",
+    label: "OpenMediaVault",
+    badge: "OMV",
+    get desc() {
+      return t("monitorTypes.types.openmediavault.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.openmediavault.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "openmediavault omv nas raid smart disk dosya sistemi filesystem depolama storage",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.openmediavault.url");
+        },
+        kind: "text",
+        placeholder: "https://nas.local",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.openmediavault.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.openmediavault.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.openmediavault.username");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        def: "admin",
+        pattern: /^\S{1,256}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.openmediavault.usernameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.openmediavault.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.openmediavault.password");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "max_used_pct",
+        get label() {
+          return t("monitorTypes.f.openmediavault.maxUsedPct");
+        },
+        kind: "number",
+        def: 90,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.openmediavault.maxUsedPctHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "unraid",
     label: "Unraid",
     badge: "UR",

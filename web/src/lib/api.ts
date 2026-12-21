@@ -112,6 +112,7 @@ export type MonitorType =
   | "netbird"
   | "homeassistant"
   | "unraid"
+  | "openmediavault"
   | "coder"
   | "healthchecks"
   | "redash"

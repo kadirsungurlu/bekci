@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the gateways and update state of an OPNsense firewall via the API',
       about: 'Reads /api/routes/gateway/status with an API key and secret. When the number of gateways that are not Online (Offline, Packetloss, Latency) exceeds the limit, the monitor counts as down and the first 5 names are noted in the message. A pending firmware update is added to the message and can optionally count as down. The version is added to the message.',
     },
+    openmediavault: {
+      desc: 'Checks OpenMediaVault filesystems, SMART and RAID state via RPC',
+      about: 'Signs in through /rpc.php with an administrator user. When a filesystem is missing or in use but not mounted, exceeds the usage limit, a disk has a bad SMART status or a RAID array is degraded, the monitor counts as down and the first 5 names are noted in the message. Only reads are made. The version is added to the message.',
+    },
     unraid: {
       desc: 'Checks the state of an Unraid array and its disks via the API',
       about: 'Reads the array state and disks through the Unraid 7.2+ built-in API (GraphQL) using an API key. When the array is not started or the number of disks with problems (disabled, missing, invalid) exceeds the limit the monitor counts as down and the first 5 disks are noted; a temperature limit can optionally be checked too. The parity check and the Unraid version are added to the message.',
@@ -1343,6 +1347,17 @@ export default {
       gatewaysHelp: 'Optional, comma separated gateway names; a trailing * means prefix. Empty counts all gateways.',
       upgradeDown: 'Count a pending update as down',
       upgradeDownHelp: 'When on, the monitor counts as down while a firmware update is pending; the user needs the System: Firmware privilege.',
+    },
+    openmediavault: {
+      url: 'OpenMediaVault address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'The web interface address, e.g. https://nas.local (the RPC path /rpc.php is added).',
+      username: 'Username',
+      usernameMsg: 'The username must not contain spaces.',
+      usernameHelp: 'A user in the openmediavault-admin group; OMV has no read-only administrator role, so create a separate user for monitoring.',
+      password: 'Password',
+      maxUsedPct: 'Usage limit (%)',
+      maxUsedPctHelp: 'When a mounted filesystem exceeds this usage the monitor counts as down; 0 turns it off.',
     },
     unraid: {
       url: 'Unraid address',
