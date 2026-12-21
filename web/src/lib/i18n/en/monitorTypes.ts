@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the gateways and update state of an OPNsense firewall via the API',
       about: 'Reads /api/routes/gateway/status with an API key and secret. When the number of gateways that are not Online (Offline, Packetloss, Latency) exceeds the limit, the monitor counts as down and the first 5 names are noted in the message. A pending firmware update is added to the message and can optionally count as down. The version is added to the message.',
     },
+    artifactory: {
+      desc: 'Checks JFrog Artifactory availability and file store usage',
+      about: 'When the unauthenticated /api/system/ping endpoint does not return OK, the monitor counts as down. With an administrator access token /api/storageinfo is read: when file store usage exceeds the limit the monitor counts as down; the version is added to the message. Only reads are made.',
+    },
     synology: {
       desc: 'Checks Synology DSM storage pool, volume, disk and usage state',
       about: 'Signs in to the DSM Web API with an administrator account (accounts with two-step verification are not accepted). When a storage pool or volume has failed, a volume exceeds the usage limit or a disk status or SMART result is not normal, the monitor counts as down and the first 5 names are noted in the message. Only reads are made. The version and temperature are added to the message.',
@@ -1379,6 +1383,15 @@ export default {
       gatewaysHelp: 'Optional, comma separated gateway names; a trailing * means prefix. Empty counts all gateways.',
       upgradeDown: 'Count a pending update as down',
       upgradeDownHelp: 'When on, the monitor counts as down while a firmware update is pending; the user needs the System: Firmware privilege.',
+    },
+    artifactory: {
+      url: 'Artifactory address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'E.g. https://art.example.com/artifactory; /artifactory is added when no path is given.',
+      token: 'Access token',
+      tokenHelp: 'Optional. The usage check needs an administrator scoped token; when empty only the ping is checked.',
+      maxUsedPct: 'Usage limit (%)',
+      maxUsedPctHelp: 'When file store usage exceeds this the monitor counts as down; 0 turns it off. Skipped when cloud storage reports no percentage.',
     },
     synology: {
       url: 'Synology address',

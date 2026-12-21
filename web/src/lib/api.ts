@@ -114,6 +114,7 @@ export type MonitorType =
   | "unraid"
   | "openmediavault"
   | "synology"
+  | "artifactory"
   | "coder"
   | "healthchecks"
   | "redash"

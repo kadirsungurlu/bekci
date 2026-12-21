@@ -231,6 +231,10 @@ export default {
       desc: 'OPNsense güvenlik duvarının ağ geçitlerine ve güncelleme durumuna API ile bakar',
       about: 'API anahtarı ve gizli değeriyle /api/routes/gateway/status okunur. Online olmayan (Offline, Packetloss, Latency) ağ geçidi sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Bekleyen yazılım güncellemesi iletiye eklenir; istenirse çalışmıyor sayılır. Sürüm iletiye eklenir.',
     },
+    artifactory: {
+      desc: 'JFrog Artifactory erişilebilirliğine ve dosya deposu doluluğuna bakar',
+      about: 'Kimliksiz /api/system/ping ucu OK dönmezse izleyici çalışmıyor sayılır. Yönetici erişim belirteci verilirse /api/storageinfo okunur: dosya deposu doluluğu sınırı aşarsa çalışmıyor sayılır; sürüm iletiye eklenir. Yalnız okuma yapılır.',
+    },
     synology: {
       desc: 'Synology DSM depolama havuzu, birim, disk ve doluluk durumunu denetler',
       about: 'DSM Web API ile yönetici hesabıyla oturum açar (iki adımlı doğrulama açık hesap kabul edilmez). Depolama havuzu ya da birim bozuksa, birim doluluk sınırını aşarsa ya da bir diskin durumu veya SMART sonucu normal değilse izleyici çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Yalnız okuma yapılır. Sürüm ve sıcaklık iletiye eklenir.',
@@ -1382,6 +1386,15 @@ export default {
       gatewaysHelp: 'İsteğe bağlı, virgülle ağ geçidi adları; sonda * önek demektir. Boşsa tümü sayılır.',
       upgradeDown: 'Bekleyen güncellemede çalışmıyor say',
       upgradeDownHelp: 'Açıksa yazılım güncellemesi beklerken izleyici çalışmıyor sayılır; kullanıcıya System: Firmware yetkisi gerekir.',
+    },
+    artifactory: {
+      url: 'Artifactory adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Ör. https://art.example.com/artifactory; yol yazılmazsa /artifactory eklenir.',
+      token: 'Erişim belirteci',
+      tokenHelp: 'İsteğe bağlı. Doluluk denetimi için yönetici kapsamlı belirteç gerekir; boşsa yalnız ping denetlenir.',
+      maxUsedPct: 'Doluluk sınırı (%)',
+      maxUsedPctHelp: 'Dosya deposu doluluğu bunu aşarsa izleyici çalışmıyor sayılır; 0 kapatır. Bulut depolamada yüzde yoksa atlanır.',
     },
     synology: {
       url: 'Synology adresi',

@@ -10862,6 +10862,66 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },  {
+    key: "artifactory",
+    label: "JFrog Artifactory",
+    badge: "ART",
+    get desc() {
+      return t("monitorTypes.types.artifactory.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.artifactory.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "artifactory jfrog maven npm docker registry depo repository artefakt artifact depolama storage",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.artifactory.url");
+        },
+        kind: "text",
+        placeholder: "https://art.example.com/artifactory",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.artifactory.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.artifactory.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.artifactory.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.artifactory.tokenHelp");
+        },
+      },
+      {
+        key: "max_used_pct",
+        get label() {
+          return t("monitorTypes.f.artifactory.maxUsedPct");
+        },
+        kind: "number",
+        def: 90,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.artifactory.maxUsedPctHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "synology",
     label: "Synology DSM",
     badge: "DSM",
