@@ -755,6 +755,10 @@ export default {
       desc: "Duplicati yedek işlerinin güncel ve hatasız olduğuna bakar",
       about: "Duplicati 2.1+ REST API'sinden yedek işleri okunur. Son yedeği yaş sınırından eski olan ya da son çalışması hata veren iş sayısı sınırı aşarsa çalışmıyor sayılır, işler iletiye yazılır. Yalnız okuma yapılır.",
     },
+    traccar: {
+      desc: "Traccar GPS sunucusunda cihazların çevrimiçi olduğuna bakar",
+      about: "Traccar REST API'sinden cihazlar okunur. Etkin olup çevrimiçi olmayan cihaz sayısı sınırı aşarsa çalışmıyor sayılır. Yalnız okuma yapılır.",
+    },
     speedtest: {
       desc: "Speedtest Tracker son ölçümünün güncel ve yeterli hızda olduğuna bakar",
       about: "Speedtest Tracker 1.x API'sinden son ölçüm okunur. Ölçüm başarısızsa, yaş sınırından eskiyse ya da indirme, yükleme veya ping sınırı aşılırsa çalışmıyor sayılır. Yalnız okuma yapılır.",
@@ -3042,6 +3046,22 @@ export default {
       maxAgeHelp: "Son başarılı yedek bundan eskiyse iş bayat sayılır.",
       maxStale: "En çok sorunlu iş",
       maxStaleHelp: "Bayat ya da hatalı iş sayısı bunu aşarsa çalışmıyor sayılır (0: tek biri yeter).",
+    },
+    traccar: {
+      url: "Adres",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Traccar adresi, ör. https://gps.ornek.com.",
+      token: "API belirteci",
+      tokenHelp: "Traccar > Hesap > Belirteç. Boşsa kullanıcı ve parola kullanılır.",
+      user: "Kullanıcı (e-posta)",
+      userHelp: "Belirteç yoksa cihazları görebilen Traccar kullanıcısı.",
+      password: "Parola",
+      devices: "Cihazlar",
+      devicesHelp: "Virgülle ad ya da benzersiz kimlik; sonda * önek eşler. Boşsa tüm etkin cihazlar.",
+      group: "Grup",
+      groupHelp: "Yalnız bu gruptaki cihazlar (isteğe bağlı).",
+      maxOffline: "En çok çevrimdışı cihaz",
+      maxOfflineHelp: "Çevrimiçi olmayan etkin cihaz sayısı bunu aşarsa çalışmıyor sayılır.",
     },
     speedtest: {
       url: "Adres",

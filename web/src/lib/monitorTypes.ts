@@ -3032,6 +3032,103 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "traccar",
+    label: "Traccar",
+    badge: "TRC",
+    get desc() {
+      return t("monitorTypes.types.traccar.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.traccar.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "traccar gps izleme araç filo cihaz konum tracking fleet vehicle device",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.traccar.url");
+        },
+        kind: "text",
+        placeholder: "https://gps.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.traccar.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.traccar.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.traccar.token");
+        },
+        kind: "secret",
+        get help() {
+          return t("monitorTypes.f.traccar.tokenHelp");
+        },
+      },
+      {
+        key: "user",
+        get label() {
+          return t("monitorTypes.f.traccar.user");
+        },
+        kind: "text",
+        get help() {
+          return t("monitorTypes.f.traccar.userHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.traccar.password");
+        },
+        kind: "secret",
+      },
+      {
+        key: "devices",
+        get label() {
+          return t("monitorTypes.f.traccar.devices");
+        },
+        kind: "text",
+        wide: true,
+        get help() {
+          return t("monitorTypes.f.traccar.devicesHelp");
+        },
+      },
+      {
+        key: "group",
+        get label() {
+          return t("monitorTypes.f.traccar.group");
+        },
+        kind: "text",
+        get help() {
+          return t("monitorTypes.f.traccar.groupHelp");
+        },
+      },
+      {
+        key: "max_offline",
+        get label() {
+          return t("monitorTypes.f.traccar.maxOffline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.traccar.maxOfflineHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "speedtest",
     label: "Speedtest Tracker",
     badge: "SPD",

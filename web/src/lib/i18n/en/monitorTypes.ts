@@ -756,6 +756,10 @@ export default {
       desc: "Checks that Duplicati backup jobs are recent and error free",
       about: "Backup jobs are read from the Duplicati 2.1+ REST API. Counts as down when more jobs than the limit have a last backup older than the age limit or failed on their last run; the jobs are noted. Read only.",
     },
+    traccar: {
+      desc: "Checks that devices on a Traccar GPS server are online",
+      about: "Devices are read from the Traccar REST API. Counts as down when the number of enabled devices that are not online exceeds the limit. Read only.",
+    },
     speedtest: {
       desc: "Checks that the latest Speedtest Tracker result is recent and fast enough",
       about: "The latest result is read from the Speedtest Tracker 1.x API. Counts as down when the test failed, is older than the age limit, or download, upload or ping is out of bounds. Read only.",
@@ -3039,6 +3043,22 @@ export default {
       maxAgeHelp: "A job is stale when its last successful backup is older than this.",
       maxStale: "Maximum problem jobs",
       maxStaleHelp: "Counts as down when more jobs than this are stale or failed (0: a single one is enough).",
+    },
+    traccar: {
+      url: "Address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Traccar address, e.g. https://gps.example.com.",
+      token: "API token",
+      tokenHelp: "Traccar > Account > Token. When empty the user and password are used.",
+      user: "User (email)",
+      userHelp: "Without a token, a Traccar user that can see the devices.",
+      password: "Password",
+      devices: "Devices",
+      devicesHelp: "Comma separated names or unique ids; a trailing * matches a prefix. Empty means all enabled devices.",
+      group: "Group",
+      groupHelp: "Only devices in this group (optional).",
+      maxOffline: "Maximum offline devices",
+      maxOfflineHelp: "Counts as down when the number of enabled devices that are not online exceeds this.",
     },
     speedtest: {
       url: "Address",
