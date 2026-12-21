@@ -347,6 +347,10 @@ export default {
       desc: 'Emby medya sunucusuna ve zamanlanmış görevlerine bakar',
       about: 'Kimliksiz /emby/System/Info/Public okunur; API anahtarı verilirse son çalışması başarısız olan zamanlanmış görevler (kütüphane taraması gibi) sayılır, sınırı aşarsa çalışmıyor sayılır ve adları iletiye yazılır.',
     },
+    plex: {
+      desc: 'Plex Media Server\'a ve etkin akışlarına bakar',
+      about: 'Kimliksiz /identity okunur; belirteç verilirse etkin akış ve dönüştürme sayısı ile bekleyen güncelleme iletiye yazılır, akış sınırı aşılırsa çalışmıyor sayılır.',
+    },
     immich: {
       desc: 'Immich fotoğraf sunucusuna ve iş kuyruklarına bakar',
       about: 'Kimliksiz /api/server/ping okunur; API anahtarı verilirse iş kuyruklarındaki başarısız işler sayılır, sınırı aşarsa çalışmıyor sayılır ve kuyruk adları iletiye yazılır.',
@@ -1818,6 +1822,15 @@ export default {
       maxFailedHelp: 'Son çalışması başarısız olan görev sayısı bunu aşarsa çalışmıyor sayılır (0: tek görev bile yeter).',
       restartDown: 'Yeniden başlatma bekliyorsa kesinti say',
       restartDownHelp: 'Açıkken yeniden başlatma bekleyen sunucu çalışmıyor sayılır; kapalıyken yalnız iletiye yazılır. API anahtarı gerekir.',
+    },
+    plex: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Plex adresi, ör. http://medya.ornek.com:32400.',
+      token: 'Belirteç (X-Plex-Token)',
+      tokenHelp: 'İsteğe bağlı. Sunucu sahibinin X-Plex-Token değeri; verilirse etkin akışlar ve bekleyen güncelleme de okunur. Boşsa yalnız kimlik ucu okunur.',
+      maxSessions: 'En çok akış',
+      maxSessionsHelp: '0 kapalı. Etkin akış sayısı bunu aşarsa çalışmıyor sayılır. Belirteç gerekir.',
     },
     immich: {
       url: 'Adres',

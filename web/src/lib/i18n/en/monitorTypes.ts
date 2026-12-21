@@ -348,6 +348,10 @@ export default {
       desc: 'Checks the Emby media server and its scheduled tasks',
       about: 'Reads the unauthenticated /emby/System/Info/Public; with an API key, scheduled tasks whose last run failed (such as a library scan) are counted, and above the limit it counts as down with their names in the message.',
     },
+    plex: {
+      desc: 'Checks Plex Media Server and its active streams',
+      about: 'Reads the unauthenticated /identity; with a token the active stream and transcode counts and a pending update go into the message, and above the stream limit it counts as down.',
+    },
     immich: {
       desc: 'Checks the Immich photo server and its job queues',
       about: 'Reads /api/server/ping without credentials; with an API key, failed jobs in the job queues are counted and the check goes down above the limit, the queue names are noted.',
@@ -1815,6 +1819,15 @@ export default {
       maxFailedHelp: 'Counts as down when the number of tasks whose last run failed exceeds this (0: a single one is enough).',
       restartDown: 'Count a pending restart as down',
       restartDownHelp: 'When on, a server waiting for a restart counts as down; when off it is only noted in the message. Needs an API key.',
+    },
+    plex: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Plex address, e.g. http://media.example.com:32400.',
+      token: 'Token (X-Plex-Token)',
+      tokenHelp: 'Optional. The server owner\'s X-Plex-Token; when set, active streams and a pending update are read too. When empty only the identity endpoint is read.',
+      maxSessions: 'Maximum streams',
+      maxSessionsHelp: '0 is off. Counts as down when the number of active streams exceeds this. Needs a token.',
     },
     immich: {
       url: 'Address',

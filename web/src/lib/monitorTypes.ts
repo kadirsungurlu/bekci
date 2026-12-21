@@ -12988,6 +12988,65 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "plex",
+    label: "Plex",
+    badge: "PLEX",
+    get desc() {
+      return t("monitorTypes.types.plex.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.plex.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "plex medya media film movie dizi tv akış stream transcode dönüştürme güncelleme update",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.plex.url");
+        },
+        kind: "text",
+        placeholder: "http://medya.ornek.com:32400",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.plex.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.plex.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.plex.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.plex.tokenHelp");
+        },
+      },
+      {
+        key: "max_sessions",
+        get label() {
+          return t("monitorTypes.f.plex.maxSessions");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.plex.maxSessionsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "authentik",
     label: "authentik",
     badge: "AUTK",

@@ -167,6 +167,7 @@ export type MonitorType =
   | "immich"
   | "jellyfin"
   | "emby"
+  | "plex"
   | "authentik"
   | "wazuh"
   | "npm"
