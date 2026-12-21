@@ -936,6 +936,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belg
 | 508 | UrBackup / Kopia (karar: son yedek yaşı; push ile karşılanıyor mu) | - | yok (0) | P1 |
 | 509 | JFrog Artifactory / NetBox (karar: /api/system/ping, /api/status/; http yeterli mi) | Datadog Artifactory | yok (0) | P1 |
 
+## 51. tur (2026-12-21, ÜRÜN-1)
+50. turun yapılabilir maddeleri bitti (500-502); 503-509 P1 (karar). Envanter yeniden tarandı (gelistirme a834bb7). Başka bir izleme sisteminin özetini Bekci'ye taşıyan köprüler (PRTG, Nagios XI) ve ev/küçük ofis yönlendiricisi (OpenWrt) seçildi; izleme dışı envanter ya da ev uygulamaları P1.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / bu belgede grep -ic): prtg 0/8 (yalnız "kimde var" sütununda), nagios 0/3 (aynı), openwrt 0/0, observium 0/0, glpi 0/0, snipe 0/0, qbittorrent 0/0, esphome 0/0, postal 0/0, cachet 0/0, statping 0/0, k3s 0/0, firezone 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 510 | PRTG izleyici türü (apitoken; /api/table.json?content=sensors&columns=objid,device,sensor,status,lastvalue, durum 5 Down / 13 Down onaylı / 14 kısmi Down sensör sayısı > max_down down, ilk 5 "cihaz / sensör"; 4 Warning ve 10 Unusual iletide, warn_down ile down; cihaz/grup süzgeci; sürüm /api/status.json) | Zabbix (geçiş), Datadog yok | yok (prtg 0) | P0 |
+| 511 | Nagios XI izleyici türü (apikey; /nagiosxi/api/v1/objects/hoststatus current_state 1 DOWN/2 UNREACHABLE ana makine + servicestatus current_state 2 CRITICAL servis sayısı > max_down down, ilk 5 ad; problem_has_been_acknowledged ve bakımda olanlar sayılmaz (seçenek); 1 WARNING iletide; ana makine süzgeci) | Checkmk (geçiş), Icinga | yok (nagios 0) | P0 |
+| 512 | OpenWrt izleyici türü (ubus JSON-RPC /ubus: session login kullanıcı+parola, system board + info: sürüm, çalışma süresi, yük, boş bellek %; network.interface dump up false arayüz (süzgeç, varsayılan wan) > 0 down; yeniden başlama algılama uptime düşüşü iletide; rpcd-mod/ACL ipucu 401/-32002) | Zabbix OpenWrt (topluluk) | yok (openwrt 0) | P0 |
+| 513 | Observium / LibreNMS uyarıları (karar: Observium API yalnız ücretli sürümde; LibreNMS türü var mı kapsıyor mu) | - | yok (observium 0) | P1 |
+| 514 | GLPI / Snipe-IT (karar: varlık envanteri, izleme değil; garanti/lisans bitişi uyarısı mı) | - | yok (0) | P1 |
+| 515 | qBittorrent / Transmission (karar: ev kullanıcısı; WebUI oturumu, hata durumundaki torrent) | - | yok (0) | P1 |
+| 516 | ESPHome cihazı (karar: yerel API protobuf + şifreleme; web_server /events yeterli mi) | Home Assistant | yok (0) | P1 |
+| 517 | Postal posta sunucusu (karar: kuyruk/held sayısı için resmi API yok) | - | yok (0) | P1 |
+| 518 | Cachet / Statping-ng (karar: izleme değil içe aktarma; durum sayfası taşıma aracı mı) | - | yok (0) | P1 |
+| 519 | k3s / Firezone (karar: k3s = Kubernetes 161 kararına bağlı; Firezone 1.x bulut kontrol düzlemi) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -953,3 +970,4 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belg
 - 27. tur: Prometheus Pushgateway README (push_time_seconds), Garage admin API belgesi (GetClusterHealth), APISIX control API (/v1/healthcheck), Woodpecker API (/api/queue/info)
 - 31. tur: Datadog entegrasyon listesi (YugabyteDB, YARN, Fluentd, HBase, Ignite, Kudu), YugabyteDB yb-master /api/v1/health-check, Hadoop YARN RM REST API, NiFi REST API, Fluentd monitor_agent belgesi
 - 50. tur: TrueNAS REST API v2.0 belgesi (pool, alert/list), OPNsense API belgesi (routes/gateway/status, core/firmware/status), UniFi Network Integration API (X-API-KEY, sites/devices), Zabbix şablon listesi
+- 51. tur: PRTG API belgesi (table.json content=sensors, status kodları, apitoken), Nagios XI REST API (objects/hoststatus, servicestatus), OpenWrt ubus JSON-RPC (rpcd session login, system board/info, network.interface dump)
