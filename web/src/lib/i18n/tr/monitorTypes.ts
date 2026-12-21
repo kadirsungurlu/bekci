@@ -227,6 +227,10 @@ export default {
       desc: 'AWX / Ansible Automation Platform örneklerine ve başarısız işlere REST API ile bakar',
       about: 'Önce /api/v2/ping/ okunur (AAP 2.5 ağ geçidinde /api/controller/v2/ping/): kapasitesi 0 olan örnek varsa çalışmıyor sayılır. Sonra son dakikalarda başarısız (failed, error) biten işler sayılır; sayı sınırı aşarsa çalışmıyor sayılır, ilk 5 iş adı iletiye yazılır. Sürüm iletiye eklenir.',
     },
+    opnsense: {
+      desc: 'OPNsense güvenlik duvarının ağ geçitlerine ve güncelleme durumuna API ile bakar',
+      about: 'API anahtarı ve gizli değeriyle /api/routes/gateway/status okunur. Online olmayan (Offline, Packetloss, Latency) ağ geçidi sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Bekleyen yazılım güncellemesi iletiye eklenir; istenirse çalışmıyor sayılır. Sürüm iletiye eklenir.',
+    },
     truenas: {
       desc: 'TrueNAS depolama havuzlarının ve uyarılarının durumuna API ile bakar',
       about: 'API anahtarıyla /api/v2.0/pool ve /api/v2.0/alert/list okunur. ONLINE olmayan ya da sağlıksız havuz sayısı ya da kapatılmamış kritik uyarı sayısı sınırı aşarsa çalışmıyor sayılır; WARNING uyarılar iletide sayılır. Sürüm iletiye eklenir.',
@@ -1291,6 +1295,21 @@ export default {
       maxFailedHelp: 'Penceredeki başarısız iş sayısı bunu aşarsa çalışmıyor sayılır (0: tek iş bile yeter).',
       jobs: 'İzlenecek işler',
       jobsHelp: 'İsteğe bağlı, virgülle iş adları; sonda * önek demektir. Boşsa tüm işler sayılır.',
+    },
+    opnsense: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'OPNsense arayüz adresi, ör. https://fw.ornek.com.',
+      key: 'API anahtarı',
+      keyHelp: 'System > Access > Users bölümünde kullanıcı için açılan anahtar (key).',
+      secret: 'API gizli değeri',
+      secretHelp: 'Anahtarla birlikte indirilen gizli değer (secret).',
+      maxDown: 'En çok sorunlu ağ geçidi',
+      maxDownHelp: 'Online olmayan ağ geçidi sayısı bunu aşarsa çalışmıyor sayılır (0: tek ağ geçidi bile yeter).',
+      gateways: 'İzlenecek ağ geçitleri',
+      gatewaysHelp: 'İsteğe bağlı, virgülle ağ geçidi adları; sonda * önek demektir. Boşsa tümü sayılır.',
+      upgradeDown: 'Bekleyen güncellemede çalışmıyor say',
+      upgradeDownHelp: 'Açıksa yazılım güncellemesi beklerken izleyici çalışmıyor sayılır; kullanıcıya System: Firmware yetkisi gerekir.',
     },
     truenas: {
       url: 'Adres',

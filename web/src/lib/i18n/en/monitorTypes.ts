@@ -228,6 +228,10 @@ export default {
       desc: 'Checks AWX / Ansible Automation Platform instances and failed jobs via the REST API',
       about: 'First reads /api/v2/ping/ (/api/controller/v2/ping/ on the AAP 2.5 gateway): an instance with zero capacity makes the monitor count as down. Then jobs that finished as failed or error in the last minutes are counted; when the count exceeds the limit the monitor counts as down and the first 5 job names are noted in the message. The version is added to the message.',
     },
+    opnsense: {
+      desc: 'Checks the gateways and update state of an OPNsense firewall via the API',
+      about: 'Reads /api/routes/gateway/status with an API key and secret. When the number of gateways that are not Online (Offline, Packetloss, Latency) exceeds the limit, the monitor counts as down and the first 5 names are noted in the message. A pending firmware update is added to the message and can optionally count as down. The version is added to the message.',
+    },
     truenas: {
       desc: 'Checks the state of TrueNAS storage pools and alerts via the API',
       about: 'Reads /api/v2.0/pool and /api/v2.0/alert/list with an API key. When the number of pools that are not ONLINE or unhealthy, or the number of critical alerts that are not dismissed, exceeds the limit, the monitor counts as down; WARNING alerts are counted in the message. The version is added to the message.',
@@ -1288,6 +1292,21 @@ export default {
       maxFailedHelp: 'When the number of failed jobs in the window exceeds this, the monitor counts as down (0: a single job is enough).',
       jobs: 'Jobs to watch',
       jobsHelp: 'Optional, comma separated job names; a trailing * means prefix. Empty counts all jobs.',
+    },
+    opnsense: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'OPNsense web interface address, e.g. https://fw.example.com.',
+      key: 'API key',
+      keyHelp: 'The key created for a user under System > Access > Users.',
+      secret: 'API secret',
+      secretHelp: 'The secret downloaded together with the key.',
+      maxDown: 'Max unhealthy gateways',
+      maxDownHelp: 'When the number of gateways that are not Online exceeds this, the monitor counts as down (0: a single gateway is enough).',
+      gateways: 'Gateways to watch',
+      gatewaysHelp: 'Optional, comma separated gateway names; a trailing * means prefix. Empty counts all gateways.',
+      upgradeDown: 'Count a pending update as down',
+      upgradeDownHelp: 'When on, the monitor counts as down while a firmware update is pending; the user needs the System: Firmware privilege.',
     },
     truenas: {
       url: 'Address',

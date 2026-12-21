@@ -10134,6 +10134,102 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "opnsense",
+    label: "OPNsense",
+    badge: "OP",
+    get desc() {
+      return t("monitorTypes.types.opnsense.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.opnsense.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "opnsense firewall güvenlik duvarı gateway ağ geçidi wan router yönlendirici firmware",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.opnsense.url");
+        },
+        kind: "text",
+        placeholder: "https://fw.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.opnsense.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.opnsense.urlHelp");
+        },
+      },
+      {
+        key: "key",
+        get label() {
+          return t("monitorTypes.f.opnsense.key");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.opnsense.keyHelp");
+        },
+      },
+      {
+        key: "secret",
+        get label() {
+          return t("monitorTypes.f.opnsense.secret");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.opnsense.secretHelp");
+        },
+      },
+      {
+        key: "max_down",
+        get label() {
+          return t("monitorTypes.f.opnsense.maxDown");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.opnsense.maxDownHelp");
+        },
+      },
+      {
+        key: "gateways",
+        get label() {
+          return t("monitorTypes.f.opnsense.gateways");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "WAN*,VPN_GW",
+        get help() {
+          return t("monitorTypes.f.opnsense.gatewaysHelp");
+        },
+      },
+      {
+        key: "upgrade_down",
+        get label() {
+          return t("monitorTypes.f.opnsense.upgradeDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.opnsense.upgradeDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "veeam",
     label: "Veeam Backup & Replication",
     badge: "VB",

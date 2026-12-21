@@ -149,6 +149,7 @@ export type MonitorType =
   | "ovirt"
   | "rancher"
   | "truenas"
+  | "opnsense"
   | "veeam"
   | "awx"
   | "cloudflared"
