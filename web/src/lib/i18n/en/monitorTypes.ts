@@ -764,6 +764,10 @@ export default {
       desc: "Checks qBittorrent for torrents in error or stalled",
       about: "Torrent states are read from the qBittorrent WebUI API. Counts as down when the number of torrents in error or with missing files exceeds the limit. Read only.",
     },
+    watchtower: {
+      desc: "Checks Watchtower for failed container updates",
+      about: "The latest scan results are read from the Watchtower HTTP API metrics endpoint. Counts as down when the number of containers that failed to update exceeds the limit or scans stop. Read only.",
+    },
     transmission: {
       desc: "Checks Transmission for torrents in error",
       about: "Torrent error states are read from the Transmission RPC. Counts as down when the number of torrents in error exceeds the limit. Read only.",
@@ -3081,6 +3085,17 @@ export default {
       maxErroredHelp: "Counts as down when the number of torrents in error or with missing files exceeds this.",
       maxStalled: "Maximum stalled downloads",
       maxStalledHelp: "Counts as down when the number of stalled downloads exceeds this. 0 is off.",
+    },
+    watchtower: {
+      url: "Address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Watchtower HTTP API address, e.g. http://10.0.0.5:8080. The metrics path /v1/metrics is added automatically.",
+      token: "API token",
+      tokenHelp: "The WATCHTOWER_HTTP_API_TOKEN value. Watchtower must run with --http-api-metrics.",
+      maxFailed: "Maximum failed updates",
+      maxFailedHelp: "Counts as down when the number of containers that failed to update in the last scan exceeds this.",
+      maxAgeH: "Scan age limit (hours)",
+      maxAgeHHelp: "Counts as down when the scan counter does not increase for this long. Choose a bit more than the scan interval (25 for daily). 0 is off.",
     },
     transmission: {
       url: "Address",

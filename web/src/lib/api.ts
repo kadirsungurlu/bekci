@@ -167,6 +167,7 @@ export type MonitorType =
   | "traccar"
   | "qbittorrent"
   | "transmission"
+  | "watchtower"
   | "urbackup"
   | "omada"
   | "immich"

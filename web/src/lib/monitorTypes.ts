@@ -3284,6 +3284,79 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "watchtower",
+    label: "Watchtower",
+    badge: "WTW",
+    get desc() {
+      return t("monitorTypes.types.watchtower.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.watchtower.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "watchtower docker container konteyner güncelleme update image imaj metrics",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.watchtower.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8080",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.watchtower.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.watchtower.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.watchtower.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.watchtower.tokenHelp");
+        },
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.watchtower.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.watchtower.maxFailedHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.watchtower.maxAgeH");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.watchtower.maxAgeHHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "speedtest",
     label: "Speedtest Tracker",
     badge: "SPD",

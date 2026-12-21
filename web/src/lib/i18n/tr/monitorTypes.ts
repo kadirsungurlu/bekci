@@ -763,6 +763,10 @@ export default {
       desc: "qBittorrent'te hatalı ya da takılı torrent olup olmadığına bakar",
       about: "qBittorrent WebUI API'sinden torrent durumları okunur. Hatalı ya da dosyası eksik torrent sayısı sınırı aşarsa çalışmıyor sayılır. Yalnız okuma yapılır.",
     },
+    watchtower: {
+      desc: "Watchtower'ın konteyner güncellemelerinde hata olup olmadığına bakar",
+      about: "Watchtower HTTP API'sinin metrik ucundan son tarama sonuçları okunur. Güncellenemeyen konteyner sayısı sınırı aşarsa ya da taramalar durursa çalışmıyor sayılır. Yalnız okuma yapılır.",
+    },
     transmission: {
       desc: "Transmission'da hatalı torrent olup olmadığına bakar",
       about: "Transmission RPC'sinden torrent hata durumları okunur. Hatalı torrent sayısı sınırı aşarsa çalışmıyor sayılır. Yalnız okuma yapılır.",
@@ -3084,6 +3088,17 @@ export default {
       maxErroredHelp: "Hatalı ya da dosyası eksik torrent sayısı bunu aşarsa çalışmıyor sayılır.",
       maxStalled: "En çok takılı indirme",
       maxStalledHelp: "İndirmede takılı torrent sayısı bunu aşarsa çalışmıyor sayılır. 0 kapalı.",
+    },
+    watchtower: {
+      url: "Adres",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Watchtower HTTP API adresi, ör. http://10.0.0.5:8080. Metrik yolu /v1/metrics kendiliğinden eklenir.",
+      token: "API belirteci",
+      tokenHelp: "WATCHTOWER_HTTP_API_TOKEN değeri. Watchtower --http-api-metrics ile çalışmalı.",
+      maxFailed: "En çok başarısız güncelleme",
+      maxFailedHelp: "Son taramada güncellenemeyen konteyner sayısı bunu aşarsa çalışmıyor sayılır.",
+      maxAgeH: "Tarama yaşı sınırı (saat)",
+      maxAgeHHelp: "Tarama sayacı bu süre boyunca artmazsa çalışmıyor sayılır. Tarama aralığından biraz uzun seçin (günlükse 25). 0 kapalı.",
     },
     transmission: {
       url: "Adres",
