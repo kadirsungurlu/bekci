@@ -148,6 +148,7 @@ export type MonitorType =
   | "beszel"
   | "coolify"
   | "headscale"
+  | "wazuh"
   | "librenms"
   | "octopus"
   | "ovirt"

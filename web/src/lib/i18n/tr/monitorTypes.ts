@@ -291,6 +291,10 @@ export default {
       desc: 'LibreNMS ağ izleme sisteminde kapalı cihazlara bakar',
       about: 'API belirteciyle /api/v0/devices?type=down okunur; yoksayılan ve devre dışı cihazlar dışında kapalı cihaz sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Açık uyarı sayısı ve sürüm iletiye eklenir; istenirse açık uyarı varken de çalışmıyor sayılır.',
     },
+    wazuh: {
+      desc: 'Wazuh yöneticisinin süreçlerine ve ajanların bağlantısına bakar',
+      about: 'Wazuh sunucu API\'sinde oturum açılır; çekirdek yönetici süreci durmuşsa ya da bağlı olmayan ajan sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Ad süzgeciyle yalnız seçilen ajanlar sayılır.',
+    },
     headscale: {
       desc: 'Headscale ağındaki düğümlerin çevrimiçi durumuna bakar',
       about: 'API anahtarıyla /api/v1/node okunur; çevrimdışı düğüm sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Süresi dolmuş düğümler iletide sayılır; ad ve kullanıcı süzgeciyle yalnız seçilenler sayılır.',
@@ -1554,6 +1558,21 @@ export default {
       maxDownHelp: 'Kapalı cihaz sayısı bunu aşarsa çalışmıyor sayılır (0: tek cihaz bile yeter).',
       alertsDown: 'Açık uyarıda çalışmıyor say',
       alertsDownHelp: 'Açıksa LibreNMS\'te açık (onaylanmamış) uyarı varken de çalışmıyor sayılır; kapalıyken yalnız sayısı iletiye yazılır.',
+    },
+    wazuh: {
+      url: 'API adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Wazuh sunucu API adresi (varsayılan port 55000), ör. https://wazuh.ornek.com:55000.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'Wazuh API kullanıcısı; readonly rolü (agents:read, manager:read) yeterlidir.',
+      password: 'Parola',
+      passwordHelp: 'Her denetimde /security/user/authenticate ile kısa ömürlü belirteç alınır.',
+      names: 'Ajanlar',
+      namesHelp: 'İsteğe bağlı, virgülle ajan adları; sonda * önek demektir, ör. web-*. Boşsa tüm ajanlar.',
+      maxDisconnected: 'En çok bağlı olmayan ajan',
+      maxDisconnectedHelp: 'Bağlı olmayan ajan sayısı bunu aşarsa çalışmıyor sayılır (0: tek ajan bile yeter).',
+      ignoreNever: 'Hiç bağlanmamışları sayma',
+      ignoreNeverHelp: 'Açıkken kaydı olup hiç bağlanmamış ajanlar yalnız iletiye yazılır.',
     },
     headscale: {
       url: 'Adres',

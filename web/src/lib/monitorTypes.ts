@@ -11926,6 +11926,98 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "wazuh",
+    label: "Wazuh",
+    badge: "WAZH",
+    get desc() {
+      return t("monitorTypes.types.wazuh.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.wazuh.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "wazuh siem xdr ossec ajan agent güvenlik security manager",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.wazuh.url");
+        },
+        kind: "text",
+        placeholder: "https://wazuh.ornek.com:55000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.wazuh.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.wazuh.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.wazuh.username");
+        },
+        kind: "text",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.wazuh.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.wazuh.password");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.wazuh.passwordHelp");
+        },
+      },
+      {
+        key: "names",
+        get label() {
+          return t("monitorTypes.f.wazuh.names");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.wazuh.namesHelp");
+        },
+      },
+      {
+        key: "max_disconnected",
+        get label() {
+          return t("monitorTypes.f.wazuh.maxDisconnected");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.wazuh.maxDisconnectedHelp");
+        },
+      },
+      {
+        key: "ignore_never",
+        get label() {
+          return t("monitorTypes.f.wazuh.ignoreNever");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.wazuh.ignoreNeverHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "coolify",
     label: "Coolify",
     badge: "CLFY",

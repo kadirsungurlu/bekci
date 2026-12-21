@@ -292,6 +292,10 @@ export default {
       desc: 'Checks for down devices in the LibreNMS network monitoring system',
       about: 'Reads /api/v0/devices?type=down with an API token; counts as down when more devices than the limit are down (ignored and disabled devices excluded), their names are noted. The open alert count and version are added to the message; optionally open alerts also count as down.',
     },
+    wazuh: {
+      desc: 'Checks the Wazuh manager processes and agent connections',
+      about: 'Logs in to the Wazuh server API; counts as down when a core manager process is stopped or more agents than the limit are disconnected, their names are noted. A name filter counts only the selected agents.',
+    },
     headscale: {
       desc: 'Checks whether the nodes of a Headscale network are online',
       about: 'Reads /api/v1/node with an API key; counts as down when more nodes than the limit are offline, their names are noted. Expired nodes are counted in the message; name and user filters count only the selected ones.',
@@ -1551,6 +1555,21 @@ export default {
       maxDownHelp: 'Counts as down when more devices than this are down (0: a single one is enough).',
       alertsDown: 'Count open alerts as down',
       alertsDownHelp: 'When on, it also counts as down while LibreNMS has open (unacknowledged) alerts; when off only their count is noted.',
+    },
+    wazuh: {
+      url: 'API address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Wazuh server API address (default port 55000), e.g. https://wazuh.example.com:55000.',
+      username: 'Username',
+      usernameHelp: 'A Wazuh API user; the readonly role (agents:read, manager:read) is enough.',
+      password: 'Password',
+      passwordHelp: 'Each check obtains a short-lived token from /security/user/authenticate.',
+      names: 'Agents',
+      namesHelp: 'Optional, comma separated agent names; a trailing * is a prefix, e.g. web-*. All agents when empty.',
+      maxDisconnected: 'Maximum disconnected agents',
+      maxDisconnectedHelp: 'Counts as down when more agents than this are disconnected (0: a single one is enough).',
+      ignoreNever: 'Ignore never connected agents',
+      ignoreNeverHelp: 'When on, registered agents that never connected are only noted in the message.',
     },
     headscale: {
       url: 'Address',
