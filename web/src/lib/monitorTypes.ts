@@ -9790,6 +9790,67 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },
+  {
+    key: "gotenberg",
+    label: "Gotenberg",
+    badge: "GB",
+    get desc() {
+      return t("monitorTypes.types.gotenberg.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.gotenberg.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "gotenberg pdf chromium libreoffice dönüştürme convert belge document",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.gotenberg.url");
+        },
+        kind: "text",
+        placeholder: "http://gotenberg:3000",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.gotenberg.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gotenberg.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.gotenberg.username");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        pattern: /^[^:\s]{1,256}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.gotenberg.usernameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gotenberg.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.gotenberg.password");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
 {
     key: "gotify",
     label: "Gotify",

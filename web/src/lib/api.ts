@@ -131,6 +131,7 @@ export type MonitorType =
   | "bookstack"
   | "plausible"
   | "gotify"
+  | "gotenberg"
   | "gitea"
   | "graylog"
   | "netdata"

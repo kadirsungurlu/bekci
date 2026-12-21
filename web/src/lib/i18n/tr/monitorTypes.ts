@@ -279,6 +279,10 @@ export default {
       desc: 'Graylog düğümüne ve dizin kümesinin sağlığına bakar',
       about: 'Kimliksiz /api/system/lbstatus DEAD ise çalışmıyor sayılır; /api/system/indexer/cluster/health red ise çalışmıyor, yellow iletiye yazılır. Sağlıklıyken /api/system sürümü eklenir.',
     },
+    gotenberg: {
+      desc: 'Gotenberg PDF dönüştürme API\'sinin sağlık ucuna bakar: Chromium, LibreOffice',
+      about: 'Kimliksiz /health okunur. status ya da bir bileşen up değilse veya yanıt 200 değilse çalışmıyor sayılır; düşen bileşen hatasıyla iletiye yazılır, sağlıklıyken /version sürümü eklenir.',
+    },
     gotify: {
       desc: 'Gotify sunucusunun sağlık ucuna bakar: uygulama ve veritabanı',
       about: 'Kimliksiz /health okunur. health ya da database green değilse veya yanıt 200 değilse çalışmıyor sayılır; sağlıklıyken /version sürümü iletiye yazılır.',
@@ -1406,6 +1410,15 @@ export default {
       password: 'Parola',
       yellowDown: 'Yellow durumunu çalışmıyor say',
       yellowDownHelp: 'Kapalıyken atanmamış parça (yellow) yalnız iletiye yazılır.',
+    },
+    gotenberg: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Gotenberg adresi; API_ROOT_PATH ayarlıysa yolu da yazın, ör. http://gotenberg:3000.',
+      username: 'Kullanıcı adı',
+      usernameMsg: 'Kullanıcı adı boşluk ve iki nokta içermemeli.',
+      usernameHelp: 'İsteğe bağlı. API_ENABLE_BASIC_AUTH açıksa GOTENBERG_API_BASIC_AUTH_USERNAME değeri.',
+      password: 'Parola',
     },
     gotify: {
       url: 'Adres',

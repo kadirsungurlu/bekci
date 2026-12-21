@@ -280,6 +280,10 @@ export default {
       desc: 'Checks the Graylog node and the health of its index cluster',
       about: 'Counts as down when the unauthenticated /api/system/lbstatus is DEAD; /api/system/indexer/cluster/health red counts as down, yellow is noted in the message. When healthy the /api/system version is added.',
     },
+    gotenberg: {
+      desc: 'Checks the Gotenberg PDF conversion API health endpoint: Chromium, LibreOffice',
+      about: 'Reads the unauthenticated /health. Counts as down when status or a component is not up or the response is not 200; failing components are noted with their error, and when healthy the /version version is added.',
+    },
     gotify: {
       desc: 'Checks the Gotify server health endpoint: application and database',
       about: 'Reads the unauthenticated /health. Counts as down when health or database is not green or the response is not 200; when healthy the /version version is noted.',
@@ -1403,6 +1407,15 @@ export default {
       password: 'Password',
       yellowDown: 'Count yellow as down',
       yellowDownHelp: 'When off, unassigned shards (yellow) are only noted in the message.',
+    },
+    gotenberg: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Gotenberg address; include the path if API_ROOT_PATH is set, e.g. http://gotenberg:3000.',
+      username: 'Username',
+      usernameMsg: 'The username must not contain spaces or colons.',
+      usernameHelp: 'Optional. The GOTENBERG_API_BASIC_AUTH_USERNAME value when API_ENABLE_BASIC_AUTH is on.',
+      password: 'Password',
     },
     gotify: {
       url: 'Address',
