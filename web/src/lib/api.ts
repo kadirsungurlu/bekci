@@ -113,6 +113,7 @@ export type MonitorType =
   | "homeassistant"
   | "unraid"
   | "openmediavault"
+  | "synology"
   | "coder"
   | "healthchecks"
   | "redash"

@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the gateways and update state of an OPNsense firewall via the API',
       about: 'Reads /api/routes/gateway/status with an API key and secret. When the number of gateways that are not Online (Offline, Packetloss, Latency) exceeds the limit, the monitor counts as down and the first 5 names are noted in the message. A pending firmware update is added to the message and can optionally count as down. The version is added to the message.',
     },
+    synology: {
+      desc: 'Checks Synology DSM storage pool, volume, disk and usage state',
+      about: 'Signs in to the DSM Web API with an administrator account (accounts with two-step verification are not accepted). When a storage pool or volume has failed, a volume exceeds the usage limit or a disk status or SMART result is not normal, the monitor counts as down and the first 5 names are noted in the message. Only reads are made. The version and temperature are added to the message.',
+    },
     openmediavault: {
       desc: 'Checks OpenMediaVault filesystems, SMART and RAID state via RPC',
       about: 'Signs in through /rpc.php with an administrator user. When a filesystem is missing or in use but not mounted, exceeds the usage limit, a disk has a bad SMART status or a RAID array is degraded, the monitor counts as down and the first 5 names are noted in the message. Only reads are made. The version is added to the message.',
@@ -1375,6 +1379,16 @@ export default {
       gatewaysHelp: 'Optional, comma separated gateway names; a trailing * means prefix. Empty counts all gateways.',
       upgradeDown: 'Count a pending update as down',
       upgradeDownHelp: 'When on, the monitor counts as down while a firmware update is pending; the user needs the System: Firmware privilege.',
+    },
+    synology: {
+      url: 'Synology address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'The DSM address, e.g. https://nas.local:5001 (the API path /webapi/entry.cgi is added).',
+      username: 'Username',
+      usernameHelp: 'An account in the administrators group without two-step verification; create a separate account for monitoring.',
+      password: 'Password',
+      maxUsedPct: 'Usage limit (%)',
+      maxUsedPctHelp: 'When a volume exceeds this usage the monitor counts as down; 0 turns it off.',
     },
     openmediavault: {
       url: 'OpenMediaVault address',

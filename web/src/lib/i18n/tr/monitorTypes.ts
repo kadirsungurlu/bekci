@@ -231,6 +231,10 @@ export default {
       desc: 'OPNsense güvenlik duvarının ağ geçitlerine ve güncelleme durumuna API ile bakar',
       about: 'API anahtarı ve gizli değeriyle /api/routes/gateway/status okunur. Online olmayan (Offline, Packetloss, Latency) ağ geçidi sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Bekleyen yazılım güncellemesi iletiye eklenir; istenirse çalışmıyor sayılır. Sürüm iletiye eklenir.',
     },
+    synology: {
+      desc: 'Synology DSM depolama havuzu, birim, disk ve doluluk durumunu denetler',
+      about: 'DSM Web API ile yönetici hesabıyla oturum açar (iki adımlı doğrulama açık hesap kabul edilmez). Depolama havuzu ya da birim bozuksa, birim doluluk sınırını aşarsa ya da bir diskin durumu veya SMART sonucu normal değilse izleyici çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Yalnız okuma yapılır. Sürüm ve sıcaklık iletiye eklenir.',
+    },
     openmediavault: {
       desc: 'OpenMediaVault dosya sistemlerine, SMART ve RAID durumuna RPC ile bakar',
       about: 'Yönetici kullanıcıyla /rpc.php üzerinden oturum açılır. Eksik ya da kullanımda olup bağlı olmayan dosya sistemi, doluluk sınırını aşan dosya sistemi, SMART durumu kötü disk ya da bozuk (degraded) RAID dizisi varsa izleyici çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Yalnız okuma yapılır. Sürüm iletiye eklenir.',
@@ -1378,6 +1382,16 @@ export default {
       gatewaysHelp: 'İsteğe bağlı, virgülle ağ geçidi adları; sonda * önek demektir. Boşsa tümü sayılır.',
       upgradeDown: 'Bekleyen güncellemede çalışmıyor say',
       upgradeDownHelp: 'Açıksa yazılım güncellemesi beklerken izleyici çalışmıyor sayılır; kullanıcıya System: Firmware yetkisi gerekir.',
+    },
+    synology: {
+      url: 'Synology adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'DSM adresi, ör. https://nas.local:5001 (API yolu /webapi/entry.cgi eklenir).',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'administrators grubunda, iki adımlı doğrulaması kapalı bir hesap; izleme için ayrı bir hesap açın.',
+      password: 'Parola',
+      maxUsedPct: 'Doluluk sınırı (%)',
+      maxUsedPctHelp: 'Bir birimin doluluğu bunu aşarsa izleyici çalışmıyor sayılır; 0 kapatır.',
     },
     openmediavault: {
       url: 'OpenMediaVault adresi',

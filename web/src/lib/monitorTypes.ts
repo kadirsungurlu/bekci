@@ -10861,6 +10861,74 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
+  },  {
+    key: "synology",
+    label: "Synology DSM",
+    badge: "DSM",
+    get desc() {
+      return t("monitorTypes.types.synology.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.synology.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "synology dsm nas raid smart disk birim volume havuz pool depolama storage",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.synology.url");
+        },
+        kind: "text",
+        placeholder: "https://nas.local:5001",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.synology.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.synology.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.synology.username");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+                get help() {
+          return t("monitorTypes.f.synology.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.synology.password");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "max_used_pct",
+        get label() {
+          return t("monitorTypes.f.synology.maxUsedPct");
+        },
+        kind: "number",
+        def: 90,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.synology.maxUsedPctHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
   },
   {
     key: "unraid",
