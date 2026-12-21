@@ -1019,6 +1019,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): graf
 | 558 | Apache Guacamole (karar: oturum belirteci, yalnız giriş denetimi) | - | yok (0) | P1 |
 | 559 | Technitium DNS (karar: 543 ile aynı) | - | yok (0) | P1 |
 
+## 56. tur (2026-12-21, ÜRÜN-1)
+55. turun yapılabilir maddeleri bitti (550-552); 553-559 P1 (karar). Bu turda üç turdur "http yeterli mi" kararında bekleyen ve resmi, belirteçli, salt okunur API'si olan sistemler P0'a alındı: kimlik sağlayıcı authentik (275/544; /-/health yalnız süreç, outpost ve işçi kopması API ister), NAS'larda en yaygın Synology DSM (503/523/539/547; 2FA'sız ayrı salt okunur hesapla SYNO.API.Auth oturumu) ve kurumsal depo JFrog Artifactory (276; ping yalnız ayakta, depolama dolması API ister).
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): authentik 0, synology 0, artifactory 0, jfrog 0, technitium 0, guacamole 0, sentry 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 560 | authentik izleyici türü (kimliksiz GET /-/health/live/ ve /-/health/ready/ 200 değilse down; isteğe bağlı API belirteciyle /api/v3/outposts/instances/ her outpost'un /api/v3/outposts/instances/{id}/health/ kaydı yoksa ya da son görülme > max_outpost_age_min (5) down, ilk 5 ad; /api/v3/admin/system/ sürüm + işçi sayısı 0 ise down; outpost adı süzgeci) | Zabbix authentik şablonu | yok (authentik 0; 275/544 karar) | P0 |
+| 561 | Synology DSM izleyici türü (SYNO.API.Auth login, 2FA hesabı açık iletiyle reddedilir; SYNO.Core.System info sürüm/sıcaklık; SYNO.Storage.CGI.Storage load_info havuz/birim durumu normal değilse ya da kullanım > max_used_pct (90) down, disk smart_status normal değilse down; logout) | Zabbix Synology SNMP, Netdata | yok (synology 0; 503/523 karar) | P0 |
+| 562 | JFrog Artifactory izleyici türü (GET /api/system/ping OK değilse down; Bearer erişim belirteciyle /api/storageinfo dosya deposu kullanım yüzdesi > max_used_pct (90) down, en büyük 5 depo iletide; /api/system/version sürüm) | Datadog Artifactory | yok (artifactory 0; 276 karar) | P0 |
+| 563 | Technitium DNS (karar: 279/543 ile aynı; dns izleyicisi yeterli mi) | - | yok (0) | P1 |
+| 564 | Apache Guacamole (karar: 558 ile aynı) | - | yok (0) | P1 |
+| 565 | Sentry self-hosted (karar: 259/554 ile aynı) | - | yok (0) | P1 |
+| 566 | Plex / Emby (karar: 556/557 ile aynı) | - | yok (0) | P1 |
+| 567 | mailcow (karar: 306/548 ile aynı) | - | yok (0) | P1 |
+| 568 | Vaultwarden (karar: 317/549 ile aynı, /alive yeterli mi) | - | yok (0) | P1 |
+| 569 | Tailscale bulut API (karar: 122/546 ile aynı) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -1040,4 +1057,5 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): graf
 - 52. tur: Zabbix API belgesi (problem.get, apiinfo.version, API tokens), Icinga 2 REST API belgesi (/v1/objects, /v1/status), Checkmk REST API belgesi (domain-types/host, service collections)
 - 53. tur: Home Assistant REST API belgesi (developers.home-assistant.io/docs/api/rest: /api/, /api/config, /api/states), Unraid API belgesi (docs.unraid.net/API: GraphQL, API anahtarı), OpenMediaVault RPC (rpc.php, Session.login)
 - 55. tur: Grafana HTTP API (/api/health, alerting Prometheus uyumlu /api/prometheus/grafana/api/v1/rules), Immich API (/api/server/ping, /api/jobs), Jellyfin API (/health, /System/Info, /ScheduledTasks)
+- 56. tur: authentik API belgesi (docs.goauthentik.io: /-/health/live, /-/health/ready, outposts instances health, admin/system), Synology DSM Web API (SYNO.API.Auth, SYNO.Storage.CGI.Storage load_info), JFrog REST API (api/system/ping, api/storageinfo, api/system/version)
 - 54. tur: Headscale API (/api/v1/node, API anahtarı), Wazuh server API belgesi (security/user/authenticate, agents status, manager/status), Nginx Proxy Manager API şeması (backend/schema: tokens, nginx/proxy-hosts, certificates)
