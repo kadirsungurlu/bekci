@@ -12816,6 +12816,114 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "omada",
+    label: "TP-Link Omada",
+    badge: "OM",
+    get desc() {
+      return t("monitorTypes.types.omada.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.omada.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "tp-link tplink omada sdn controller denetleyici erişim noktası access point switch gateway eap wifi kablosuz",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.omada.url");
+        },
+        kind: "text",
+        placeholder: "https://omada.ornek.com:8043",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.omada.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.omada.urlHelp");
+        },
+      },
+      {
+        key: "client_id",
+        get label() {
+          return t("monitorTypes.f.omada.clientId");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.omada.clientIdHelp");
+        },
+      },
+      {
+        key: "client_secret",
+        get label() {
+          return t("monitorTypes.f.omada.clientSecret");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.omada.clientSecretHelp");
+        },
+      },
+      {
+        key: "omadac_id",
+        get label() {
+          return t("monitorTypes.f.omada.omadacId");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.omada.omadacIdHelp");
+        },
+      },
+      {
+        key: "sites",
+        get label() {
+          return t("monitorTypes.f.omada.sites");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.omada.sitesHelp");
+        },
+      },
+      {
+        key: "devices",
+        get label() {
+          return t("monitorTypes.f.omada.devices");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.omada.devicesHelp");
+        },
+      },
+      {
+        key: "max_offline",
+        get label() {
+          return t("monitorTypes.f.omada.maxOffline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.omada.maxOfflineHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "sentry",
     label: "Sentry",
     badge: "SNTR",
