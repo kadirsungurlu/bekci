@@ -12223,6 +12223,138 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "tailscale",
+    label: "Tailscale",
+    badge: "TSCL",
+    get desc() {
+      return t("monitorTypes.types.tailscale.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.tailscale.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "tailscale tailnet wireguard vpn mesh cihaz device anahtar key",
+    fields: [
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.tailscale.apiKey");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.tailscale.apiKeyHelp");
+        },
+      },
+      {
+        key: "tailnet",
+        get label() {
+          return t("monitorTypes.f.tailscale.tailnet");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "-",
+        get help() {
+          return t("monitorTypes.f.tailscale.tailnetHelp");
+        },
+      },
+      {
+        key: "names",
+        get label() {
+          return t("monitorTypes.f.tailscale.names");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.tailscale.namesHelp");
+        },
+      },
+      {
+        key: "tags",
+        get label() {
+          return t("monitorTypes.f.tailscale.tags");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "tag:server",
+        get help() {
+          return t("monitorTypes.f.tailscale.tagsHelp");
+        },
+      },
+      {
+        key: "max_offline",
+        get label() {
+          return t("monitorTypes.f.tailscale.maxOffline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.tailscale.maxOfflineHelp");
+        },
+      },
+      {
+        key: "max_offline_min",
+        get label() {
+          return t("monitorTypes.f.tailscale.maxOfflineMin");
+        },
+        kind: "number",
+        def: 10,
+        min: 0,
+        max: 10080,
+        get help() {
+          return t("monitorTypes.f.tailscale.maxOfflineMinHelp");
+        },
+      },
+      {
+        key: "min_key_days",
+        get label() {
+          return t("monitorTypes.f.tailscale.minKeyDays");
+        },
+        kind: "number",
+        def: 7,
+        min: 0,
+        max: 365,
+        get help() {
+          return t("monitorTypes.f.tailscale.minKeyDaysHelp");
+        },
+      },
+      {
+        key: "key_down",
+        get label() {
+          return t("monitorTypes.f.tailscale.keyDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.tailscale.keyDownHelp");
+        },
+      },
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.tailscale.url");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://api.tailscale.com",
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.tailscale.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.tailscale.urlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "wazuh",
     label: "Wazuh",
     badge: "WAZH",

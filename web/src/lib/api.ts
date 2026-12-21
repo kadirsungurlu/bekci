@@ -151,6 +151,7 @@ export type MonitorType =
   | "beszel"
   | "coolify"
   | "headscale"
+  | "tailscale"
   | "grafana"
   | "loki"
   | "emqx"
