@@ -10789,6 +10789,79 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "unraid",
+    label: "Unraid",
+    badge: "UR",
+    get desc() {
+      return t("monitorTypes.types.unraid.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.unraid.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "unraid nas array dizi disk parity parite depolama storage graphql",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.unraid.url");
+        },
+        kind: "text",
+        placeholder: "https://tower.local",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.unraid.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.unraid.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.unraid.apiKey");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.unraid.apiKeyHelp");
+        },
+      },
+      {
+        key: "max_bad",
+        get label() {
+          return t("monitorTypes.f.unraid.maxBad");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.unraid.maxBadHelp");
+        },
+      },
+      {
+        key: "max_temp",
+        get label() {
+          return t("monitorTypes.f.unraid.maxTemp");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 120,
+        get help() {
+          return t("monitorTypes.f.unraid.maxTempHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "homeassistant",
     label: "Home Assistant",
     badge: "HA",

@@ -231,6 +231,10 @@ export default {
       desc: 'OPNsense güvenlik duvarının ağ geçitlerine ve güncelleme durumuna API ile bakar',
       about: 'API anahtarı ve gizli değeriyle /api/routes/gateway/status okunur. Online olmayan (Offline, Packetloss, Latency) ağ geçidi sayısı sınırı aşarsa çalışmıyor sayılır, ilk 5 ad iletiye yazılır. Bekleyen yazılım güncellemesi iletiye eklenir; istenirse çalışmıyor sayılır. Sürüm iletiye eklenir.',
     },
+    unraid: {
+      desc: 'Unraid dizisinin ve disklerinin durumuna API ile bakar',
+      about: 'Unraid 7.2+ yerleşik API\'si (GraphQL) üzerinden API anahtarıyla dizi durumu ve diskler okunur. Dizi başlatılmamışsa ya da sorunlu (devre dışı, eksik, geçersiz) disk sayısı sınırı aşarsa izleyici çalışmıyor sayılır, ilk 5 disk iletiye yazılır; istenirse sıcaklık sınırı da denetlenir. Parite denetimi ve Unraid sürümü iletiye eklenir.',
+    },
     homeassistant: {
       desc: 'Home Assistant varlıklarının kullanılabilirliğini REST API ile denetler',
       about: 'Uzun ömürlü erişim belirteciyle REST API üzerinden tüm varlık durumlarını okur. Kullanılamayan (unavailable) varlık sayısı sınırı aşarsa izleyici çalışmıyor sayılır ve ilk 5 varlık iletiye yazılır; bilinmeyen (unknown) durumdakiler iletide sayılır. Hiçbir servis çağrılmaz. Home Assistant sürümü iletiye eklenir.',
@@ -1342,6 +1346,17 @@ export default {
       gatewaysHelp: 'İsteğe bağlı, virgülle ağ geçidi adları; sonda * önek demektir. Boşsa tümü sayılır.',
       upgradeDown: 'Bekleyen güncellemede çalışmıyor say',
       upgradeDownHelp: 'Açıksa yazılım güncellemesi beklerken izleyici çalışmıyor sayılır; kullanıcıya System: Firmware yetkisi gerekir.',
+    },
+    unraid: {
+      url: 'Unraid adresi',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Unraid sunucusunun adresi, ör. https://tower.local (API yolu /graphql eklenir).',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'Settings > Management Access > API Keys bölümünde oluşturulur. Yalnız okuma yapılır; Viewer rolü ya da ARRAY okuma izni yeterli.',
+      maxBad: 'En çok sorunlu disk',
+      maxBadHelp: 'Durumu DISK_OK olmayan (boş yuvalar hariç) disk sayısı bunu aşarsa izleyici çalışmıyor sayılır (0: tek disk yeter).',
+      maxTemp: 'Disk sıcaklık sınırı (°C)',
+      maxTempHelp: 'Bir disk bu sıcaklığı aşarsa izleyici çalışmıyor sayılır; 0 kapatır (ör. 50). Uyuyan disklerin sıcaklığı okunmaz.',
     },
     homeassistant: {
       url: 'Home Assistant adresi',

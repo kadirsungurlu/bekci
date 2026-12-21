@@ -232,6 +232,10 @@ export default {
       desc: 'Checks the gateways and update state of an OPNsense firewall via the API',
       about: 'Reads /api/routes/gateway/status with an API key and secret. When the number of gateways that are not Online (Offline, Packetloss, Latency) exceeds the limit, the monitor counts as down and the first 5 names are noted in the message. A pending firmware update is added to the message and can optionally count as down. The version is added to the message.',
     },
+    unraid: {
+      desc: 'Checks the state of an Unraid array and its disks via the API',
+      about: 'Reads the array state and disks through the Unraid 7.2+ built-in API (GraphQL) using an API key. When the array is not started or the number of disks with problems (disabled, missing, invalid) exceeds the limit the monitor counts as down and the first 5 disks are noted; a temperature limit can optionally be checked too. The parity check and the Unraid version are added to the message.',
+    },
     homeassistant: {
       desc: 'Checks Home Assistant entity availability through the REST API',
       about: 'Reads all entity states through the REST API using a long-lived access token. When the number of unavailable entities exceeds the limit the monitor counts as down and the first 5 entities are noted; entities in unknown state are counted in the message. No service is called. The Home Assistant version is added to the message.',
@@ -1339,6 +1343,17 @@ export default {
       gatewaysHelp: 'Optional, comma separated gateway names; a trailing * means prefix. Empty counts all gateways.',
       upgradeDown: 'Count a pending update as down',
       upgradeDownHelp: 'When on, the monitor counts as down while a firmware update is pending; the user needs the System: Firmware privilege.',
+    },
+    unraid: {
+      url: 'Unraid address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'The Unraid server address, e.g. https://tower.local (the API path /graphql is added).',
+      apiKey: 'API key',
+      apiKeyHelp: 'Created under Settings > Management Access > API Keys. Only reads are made; the Viewer role or ARRAY read permission is enough.',
+      maxBad: 'Max disks with problems',
+      maxBadHelp: 'When the number of disks not in DISK_OK state (empty slots excluded) exceeds this the monitor counts as down (0: a single disk is enough).',
+      maxTemp: 'Disk temperature limit (°C)',
+      maxTempHelp: 'When a disk exceeds this temperature the monitor counts as down; 0 turns it off (e.g. 50). Spun-down disks report no temperature.',
     },
     homeassistant: {
       url: 'Home Assistant address',

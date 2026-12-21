@@ -111,6 +111,7 @@ export type MonitorType =
   | "dnsdist"
   | "netbird"
   | "homeassistant"
+  | "unraid"
   | "coder"
   | "healthchecks"
   | "redash"
