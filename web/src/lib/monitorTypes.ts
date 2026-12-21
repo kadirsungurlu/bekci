@@ -12704,6 +12704,87 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "emby",
+    label: "Emby",
+    badge: "EMBY",
+    get desc() {
+      return t("monitorTypes.types.emby.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.emby.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "emby medya media film movie dizi tv jellyfin görev task tarama scan kütüphane library",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.emby.url");
+        },
+        kind: "text",
+        placeholder: "https://medya.ornek.com:8096",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.emby.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.emby.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.emby.apiKey");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.emby.apiKeyHelp");
+        },
+      },
+      {
+        key: "tasks",
+        get label() {
+          return t("monitorTypes.f.emby.tasks");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.emby.tasksHelp");
+        },
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.emby.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.emby.maxFailedHelp");
+        },
+      },
+      {
+        key: "restart_down",
+        get label() {
+          return t("monitorTypes.f.emby.restartDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.emby.restartDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "authentik",
     label: "authentik",
     badge: "AUTK",

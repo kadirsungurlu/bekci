@@ -164,6 +164,7 @@ export type MonitorType =
   | "omada"
   | "immich"
   | "jellyfin"
+  | "emby"
   | "authentik"
   | "wazuh"
   | "npm"
