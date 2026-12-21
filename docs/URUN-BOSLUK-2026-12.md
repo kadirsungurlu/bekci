@@ -1087,6 +1087,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): xeno
 | 598 | NetBox (karar: 509/545/575 ile aynı; izleme değil envanter) | - | yok (0) | P1 |
 | 599 | Kapacitor / Temporal / Cassandra (karar: 576/578/579 ile aynı) | - | yok (0) | P1 |
 
+## 60. tur (2026-12-21, ÜRÜN-1)
+59. turun yapılabilir maddeleri bitti (590-592); 593-599 P1 (karar). Bu turda üç ve daha fazla turdur bekleyen, resmi API'si olan ve http ile görülemeyen durum veren üç sistem P0'a alındı: Tailscale (122/546/569/585/596; ajansız cihaz bağlantısı ve anahtar süresi yalnız yönetim API'sinde), Kapacitor (354/576/599; görevin etkin ama çalışmıyor olması yalnız /kapacitor/v1/tasks yanıtında) ve Emby (557/587/597; Jellyfin türüyle aynı yapı ama yollar /emby önekli ve X-Emby-Token).
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): tailscale 0, kapacitor 0, emby 0, plex 0, guacamole 0, vaultwarden 0, netbox 0, temporal 0, cassandra 0, uptimekuma 0 (netdata 1, pihole 1, adguard 1: var).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 600 | Tailscale izleyici türü (API anahtarı ya da OAuth istemcisi Bearer; GET api.tailscale.com/api/v2/tailnet/{tailnet}/devices: connectedToControl false ya da lastSeen > max_offline_min (10) olan cihaz > max_offline (0) down, ilk 5 ad; keyExpiry < min_key_days (7) iletide/key_down; ad/etiket süzgeci; tailnet boşsa "-") | Netdata, Home Assistant | yok (tailscale 0; 122/546/585/596 karar) | P0 |
+| 601 | Kapacitor izleyici türü (/kapacitor/v1/ping 204 + X-Kapacitor-Version; /kapacitor/v1/tasks status enabled iken executing false ya da error dolu > max_failed (0) down, ilk 5 id; görev süzgeci; Basic isteğe bağlı) | Zabbix InfluxDB/TICK, Datadog | yok (kapacitor 0; 576/599 karar) | P0 |
+| 602 | Emby izleyici türü (kimliksiz /emby/System/Info/Public sürüm; isteğe bağlı X-Emby-Token ile /emby/System/Info HasPendingRestart (restart_down) + /emby/ScheduledTasks LastExecutionResult Failed/Aborted > max_failed (0) down, görev süzgeci; jellyfin.go yapısı) | Home Assistant, Tautulli benzeri | yok (emby 0; 587/597 karar) | P0 |
+| 603 | Plex (karar: /identity http yeterli mi; 556/566/586/593) | - | yok (0) | P1 |
+| 604 | Apache Guacamole (karar: etkin bağlantı sayısı izleme mi; 558/564/583/594) | - | yok (0) | P1 |
+| 605 | Vaultwarden (karar: /alive http yeterli mi; 584/595) | - | yok (0) | P1 |
+| 606 | NetBox (karar: izleme değil envanter; 509/545/575/598) | - | yok (0) | P1 |
+| 607 | Temporal (karar: gRPC istemcisi bağımlılığı; 578/599) | - | yok (0) | P1 |
+| 608 | Cassandra (karar: CQL sürücüsü bağımlılığı; 179/579/599) | - | yok (0) | P1 |
+| 609 | Uptime Kuma (karar: /metrics monitor_status http prom_metric (ÜRÜN-100) ile yeterli mi) | - | yok (uptimekuma 0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -1111,3 +1128,4 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): xeno
 - 56. tur: authentik API belgesi (docs.goauthentik.io: /-/health/live, /-/health/ready, outposts instances health, admin/system), Synology DSM Web API (SYNO.API.Auth, SYNO.Storage.CGI.Storage load_info), JFrog REST API (api/system/ping, api/storageinfo, api/system/version)
 - 54. tur: Headscale API (/api/v1/node, API anahtarı), Wazuh server API belgesi (security/user/authenticate, agents status, manager/status), Nginx Proxy Manager API şeması (backend/schema: tokens, nginx/proxy-hosts, certificates)
 - 57. tur: FortiOS REST API (monitor/system/status, resource/usage, ha-peer; REST API yönetici belirteci), Grafana Loki HTTP API (/ready, /ring, /loki/api/v1/status/buildinfo), EMQX 5 REST API (/api/v5/nodes, API anahtarı)
+- 60. tur: Tailscale API belgesi (tailscale.com/api: tailnet devices, connectedToControl, lastSeen, keyExpiry), Kapacitor HTTP API (/kapacitor/v1/ping, /kapacitor/v1/tasks executing/error), Emby REST API (System/Info/Public, ScheduledTasks)
