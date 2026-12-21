@@ -12113,6 +12113,87 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
   },{
+    key: "jellyfin",
+    label: "Jellyfin",
+    badge: "JLFN",
+    get desc() {
+      return t("monitorTypes.types.jellyfin.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.jellyfin.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "jellyfin medya media film movie dizi tv emby görev task tarama scan kütüphane library",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.jellyfin.url");
+        },
+        kind: "text",
+        placeholder: "https://medya.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.jellyfin.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.jellyfin.urlHelp");
+        },
+      },
+      {
+        key: "api_key",
+        get label() {
+          return t("monitorTypes.f.jellyfin.apiKey");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.jellyfin.apiKeyHelp");
+        },
+      },
+      {
+        key: "tasks",
+        get label() {
+          return t("monitorTypes.f.jellyfin.tasks");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.jellyfin.tasksHelp");
+        },
+      },
+      {
+        key: "max_failed",
+        get label() {
+          return t("monitorTypes.f.jellyfin.maxFailed");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.jellyfin.maxFailedHelp");
+        },
+      },
+      {
+        key: "restart_down",
+        get label() {
+          return t("monitorTypes.f.jellyfin.restartDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.jellyfin.restartDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },{
     key: "immich",
     label: "Immich",
     badge: "IMCH",

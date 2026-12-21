@@ -295,6 +295,10 @@ export default {
       desc: 'Wazuh yöneticisinin süreçlerine ve ajanların bağlantısına bakar',
       about: 'Wazuh sunucu API\'sinde oturum açılır; çekirdek yönetici süreci durmuşsa ya da bağlı olmayan ajan sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Ad süzgeciyle yalnız seçilen ajanlar sayılır.',
     },
+    jellyfin: {
+      desc: 'Jellyfin medya sunucusuna ve zamanlanmış görevlerine bakar',
+      about: 'Kimliksiz /health okunur; API anahtarı verilirse son çalışması başarısız olan zamanlanmış görevler (kütüphane taraması gibi) sayılır, sınırı aşarsa çalışmıyor sayılır ve adları iletiye yazılır.',
+    },
     immich: {
       desc: 'Immich fotoğraf sunucusuna ve iş kuyruklarına bakar',
       about: 'Kimliksiz /api/server/ping okunur; API anahtarı verilirse iş kuyruklarındaki başarısız işler sayılır, sınırı aşarsa çalışmıyor sayılır ve kuyruk adları iletiye yazılır.',
@@ -1585,6 +1589,19 @@ export default {
       maxDisconnectedHelp: 'Bağlı olmayan ajan sayısı bunu aşarsa çalışmıyor sayılır (0: tek ajan bile yeter).',
       ignoreNever: 'Hiç bağlanmamışları sayma',
       ignoreNeverHelp: 'Açıkken kaydı olup hiç bağlanmamış ajanlar yalnız iletiye yazılır.',
+    },
+    jellyfin: {
+      url: 'Adres',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlHelp: 'Jellyfin adresi, ör. https://medya.ornek.com.',
+      apiKey: 'API anahtarı',
+      apiKeyHelp: 'İsteğe bağlı. Pano > API anahtarları altında açılan anahtar; verilirse zamanlanmış görevler ve bekleyen yeniden başlatma da denetlenir. Boşsa yalnız sağlık ucu okunur.',
+      tasks: 'Görevler',
+      tasksHelp: 'İsteğe bağlı, virgülle görev adları ya da anahtarları; sonda * önek demektir, ör. RefreshLibrary. Boşsa tüm görevler. API anahtarı gerekir.',
+      maxFailed: 'En çok başarısız görev',
+      maxFailedHelp: 'Son çalışması başarısız olan görev sayısı bunu aşarsa çalışmıyor sayılır (0: tek görev bile yeter).',
+      restartDown: 'Yeniden başlatma bekliyorsa kesinti say',
+      restartDownHelp: 'Açıkken yeniden başlatma bekleyen sunucu çalışmıyor sayılır; kapalıyken yalnız iletiye yazılır. API anahtarı gerekir.',
     },
     immich: {
       url: 'Adres',

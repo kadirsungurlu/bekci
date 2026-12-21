@@ -150,6 +150,7 @@ export type MonitorType =
   | "headscale"
   | "grafana"
   | "immich"
+  | "jellyfin"
   | "wazuh"
   | "npm"
   | "librenms"

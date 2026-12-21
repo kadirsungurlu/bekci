@@ -296,6 +296,10 @@ export default {
       desc: 'Checks the Wazuh manager processes and agent connections',
       about: 'Logs in to the Wazuh server API; counts as down when a core manager process is stopped or more agents than the limit are disconnected, their names are noted. A name filter counts only the selected agents.',
     },
+    jellyfin: {
+      desc: 'Checks the Jellyfin media server and its scheduled tasks',
+      about: 'Reads /health without credentials; with an API key, scheduled tasks whose last run failed (such as the library scan) are counted and the check goes down above the limit, their names are noted.',
+    },
     immich: {
       desc: 'Checks the Immich photo server and its job queues',
       about: 'Reads /api/server/ping without credentials; with an API key, failed jobs in the job queues are counted and the check goes down above the limit, the queue names are noted.',
@@ -1582,6 +1586,19 @@ export default {
       maxDisconnectedHelp: 'Counts as down when more agents than this are disconnected (0: a single one is enough).',
       ignoreNever: 'Ignore never connected agents',
       ignoreNeverHelp: 'When on, registered agents that never connected are only noted in the message.',
+    },
+    jellyfin: {
+      url: 'Address',
+      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlHelp: 'Jellyfin address, e.g. https://media.example.com.',
+      apiKey: 'API key',
+      apiKeyHelp: 'Optional. A key created under Dashboard > API Keys; when set, scheduled tasks and a pending restart are checked too. When empty only the health endpoint is read.',
+      tasks: 'Tasks',
+      tasksHelp: 'Optional, comma separated task names or keys; a trailing * is a prefix, e.g. RefreshLibrary. All tasks when empty. Needs an API key.',
+      maxFailed: 'Maximum failed tasks',
+      maxFailedHelp: 'Counts as down when the number of tasks whose last run failed exceeds this (0: a single one is enough).',
+      restartDown: 'Count a pending restart as down',
+      restartDownHelp: 'When on, a server waiting for a restart counts as down; when off it is only noted in the message. Needs an API key.',
     },
     immich: {
       url: 'Address',
