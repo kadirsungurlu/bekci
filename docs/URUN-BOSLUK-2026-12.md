@@ -1036,6 +1036,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): auth
 | 568 | Vaultwarden (karar: 317/549 ile aynı, /alive yeterli mi) | - | yok (0) | P1 |
 | 569 | Tailscale bulut API (karar: 122/546 ile aynı) | - | yok (0) | P1 |
 
+## 57. tur (2026-12-21, ÜRÜN-1)
+56. turun yapılabilir maddeleri bitti (560-562); 563-569 P1 (karar). Bu turda üç tur ve daha fazla "karar" diye bekleyen, resmi salt okunur API'si olan sistemler P0'a alındı: FortiGate (477/525; kullanıcının kendi ağında da var, HA ve kaynak bilgisi yalnız REST API'de), Grafana Loki (228/536/553; /ready yalnız süreç, ring üyesi kopması API ister) ve EMQX (225; mqtt izleyicisi yalnız bağlantı, düğüm durması API ister).
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): fortigate 0, fortios 0, loki 0, emqx 0, xenorchestra 0, omada 0, netbox 0, kapacitor 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 570 | FortiGate izleyici türü (REST API yönetici belirteci Bearer; /api/v2/monitor/system/status sürüm/model; /api/v2/monitor/system/resource/usage CPU/bellek > max_cpu_pct/max_mem_pct (90) down; /api/v2/monitor/system/ha-peer HA etkinse eş sayısı < min_ha_peers down; belirteç iletiye sızmaz) | Zabbix FortiGate HTTP şablonu, PRTG | yok (fortigate 0; 477/525 karar) | P0 |
+| 571 | Grafana Loki izleyici türü (GET /ready 200 değilse down; isteğe bağlı /ring JSON ya da /distributor/ring üyelerinden Unhealthy > max_unhealthy (0) down, ilk 5 ad; sürüm /loki/api/v1/status/buildinfo; isteğe bağlı X-Scope-OrgID) | Datadog Loki, Zabbix | yok (loki 0; 228/536/553 karar) | P0 |
+| 572 | EMQX izleyici türü (v5 API anahtarı Basic; /api/v5/nodes node_status running değilse down, ilk 5 ad; bağlantı sayısı iletide, max_connections_pct; sürüm) | Zabbix EMQX, Datadog | yok (emqx 0; 225 karar) | P0 |
+| 573 | Xen Orchestra (karar: 499 ile aynı) | - | yok (0) | P1 |
+| 574 | TP-Link Omada (karar: 527 ile aynı) | - | yok (0) | P1 |
+| 575 | NetBox (karar: envanter kaynağı mı izleyici mi) | - | yok (0) | P1 |
+| 576 | Kapacitor (karar: 354 ile aynı) | - | yok (0) | P1 |
+| 577 | InfluxDB (karar: 189 ile aynı) | - | yok (0) | P1 |
+| 578 | Temporal (karar: 217 ile aynı) | - | yok (0) | P1 |
+| 579 | Cassandra (karar: 179 ile aynı) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -1059,3 +1076,4 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı): auth
 - 55. tur: Grafana HTTP API (/api/health, alerting Prometheus uyumlu /api/prometheus/grafana/api/v1/rules), Immich API (/api/server/ping, /api/jobs), Jellyfin API (/health, /System/Info, /ScheduledTasks)
 - 56. tur: authentik API belgesi (docs.goauthentik.io: /-/health/live, /-/health/ready, outposts instances health, admin/system), Synology DSM Web API (SYNO.API.Auth, SYNO.Storage.CGI.Storage load_info), JFrog REST API (api/system/ping, api/storageinfo, api/system/version)
 - 54. tur: Headscale API (/api/v1/node, API anahtarı), Wazuh server API belgesi (security/user/authenticate, agents status, manager/status), Nginx Proxy Manager API şeması (backend/schema: tokens, nginx/proxy-hosts, certificates)
+- 57. tur: FortiOS REST API (monitor/system/status, resource/usage, ha-peer; REST API yönetici belirteci), Grafana Loki HTTP API (/ready, /ring, /loki/api/v1/status/buildinfo), EMQX 5 REST API (/api/v5/nodes, API anahtarı)
