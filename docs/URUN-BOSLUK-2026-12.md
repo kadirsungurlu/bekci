@@ -868,6 +868,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belg
 | 468 | Tdarr (karar: /api/v2/status, düğüm sayısı) | - | yok (0) | P1 |
 | 469 | rclone rc / Gluetun (karar: core/stats hata sayısı; VPN durum ucu) | - | yok (0) | P1 |
 
+## 47. tur (2026-12-21, ÜRÜN-1)
+46. turun yapılabilir maddeleri bitti (460-462); 463-469 P1 (karar). Envanter yeniden tarandı (gelistirme 6b464d0). Ağ/altyapı izleme araçları ve ağ cihazı API'leri seçildi.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belge 07 grep -ic): librenms 0/0 (bu belgede yalnız 119 "Kimde var"), gotenberg 0/0, routeros 0/0, mikrotik 0/0, checkmk 0/0, centreon 0/0, synology 0/0, qnap 0/0, fortigate/fortios 0/0, omada 0/0, pgbackrest 0/0, barman 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 470 | LibreNMS izleyici türü (X-Auth-Token; GET /api/v0/devices?type=down: kapalı cihaz > max_down (0) down, ilk 5 ad iletide; isteğe bağlı açık uyarı sayısı /api/v0/alerts?state=1 iletide, alerts_down; ad süzgeci) | - | yok (librenms 0) | P0 |
+| 471 | Gotenberg izleyici türü (kimliksiz GET /health: status up değilse ya da 503 down, details içinde down bileşen (chromium, libreoffice) iletide; /version sürümü) | - | yok (gotenberg 0) | P0 |
+| 472 | MikroTik RouterOS v7 REST izleyici türü (Basic; GET /rest/system/resource: cpu-load > max_cpu down, boş bellek % < min_free_mem_pct down, sürüm + uptime iletide; arayüz süzgeci /rest/interface running=false down) | - | yok (routeros 0) | P0 |
+| 473 | Checkmk (karar: REST API host/servis durumu sorgusu, sürüm farkları) | Checkmk | yok (0) | P1 |
+| 474 | Centreon (karar: API v2 kimlik, kaynak durumu) | - | yok (0) | P1 |
+| 475 | Synology DSM (karar: SYNO.API.Auth oturum, depolama havuzu/disk sağlığı) | - | yok (0) | P1 |
+| 476 | QNAP QTS (karar: oturumlu CGI, havuz durumu) | - | yok (0) | P1 |
+| 477 | FortiGate REST API (karar: belirteç, sistem kaynakları/HA durumu) | - | yok (0) | P1 |
+| 478 | TP-Link Omada denetleyici (karar: OpenAPI istemci kimliği, çevrimdışı cihaz) | - | yok (0) | P1 |
+| 479 | pgBackRest / Barman (karar: ajan tarafı komut, son yedek yaşı; eklenti yeterli mi) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
