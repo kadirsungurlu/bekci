@@ -902,6 +902,23 @@ Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belg
 | 488 | OpenSearch Dashboards (karar: /api/status tek alan, 245 Kibana ile) | - | yok (0) | P1 |
 | 489 | File Browser / Mailpit (karar: /health tek alan, http yeterli) | - | yok (0) | P1 |
 
+## 49. tur (2026-12-21, ÜRÜN-1)
+48. turun yapılabilir maddeleri bitti (480-482, 480b); 483-489 P1 (karar). Envanter yeniden tarandı (gelistirme 92dd7d0). Otomasyon/orkestrasyon ve yedekleme yönetimi seçildi; tek alanlı ya da oturum el sıkışması karmaşık olanlar P1.
+Kanıt (internal/check altında grep -rli, test hariç .go dosya sayısı / belge 07 grep -ic): awx/ansible 0/0, rancher 0/0, veeam 0/0, nutanix 0/0, foreman 0/0, puppet 0/0, stackstorm 0/0, komodo 0/0, unraid 0/0, xenorchestra 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 490 | AWX / Ansible Automation Platform izleyici türü (Bearer ya da Basic; /api/v2/ping: kapasitesi 0 ya da hatalı örnek down; son N dk başarısız iş sayısı > max_failed down, ilk 5 ad; sürüm) | Zabbix (şablon yok, kullanıcı betiği) | yok (awx 0) | P0 |
+| 491 | Rancher izleyici türü (Bearer; /v3/clusters state active olmayan ya da Ready koşulu False > max_down down, ilk 5 ad; küme süzgeci) | Zabbix Kubernetes | yok (rancher 0) | P0 |
+| 492 | Veeam Backup & Replication REST izleyici türü (POST /api/oauth2/token parola; x-api-version; /api/v1/jobs/states lastResult Failed > max_failed down, Warning iletide; iş süzgeci) | PRTG Veeam, Zabbix Veeam | yok (veeam 0) | P0 |
+| 493 | Nutanix Prism (karar: v3/v4 API seçimi, küme/ana makine sağlığı) | Zabbix Nutanix | yok (0) | P1 |
+| 494 | Foreman / Satellite (karar: host global_status, rapor yaşı) | - | yok (0) | P1 |
+| 495 | Puppet Server / PuppetDB (karar: /status/v1/services, düğüm son rapor yaşı) | - | yok (0) | P1 |
+| 496 | StackStorm (karar: /api/v1/executions failed) | - | yok (0) | P1 |
+| 497 | Komodo (karar: sunucu/yığın durumu API) | - | yok (0) | P1 |
+| 498 | Unraid (karar: GraphQL API, dizi ve disk durumu) | - | yok (0) | P1 |
+| 499 | Xen Orchestra (karar: JSON-RPC/REST, ana makine durumu; xcp ile) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
