@@ -791,6 +791,10 @@ export default {
       desc: 'Coolify uygulamasının son dağıtımının sonucuna bakar',
       about: 'Kendi Coolify kurulumunun API\'sinden uygulamanın son 20 dağıtımı okunur. En yeni biten dağıtım başarısız olduysa çalışmıyor sayılır, commit iletisi yazılır. Kuyruktaki ve süren dağıtım beklenmez, çekme isteği dağıtımları sayılmaz. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    northflank_build: {
+      desc: 'Northflank servisinin son derlemesinin sonucuna bakar',
+      about: 'Northflank API\'sinden servisin son 20 derlemesi okunur. En yeni biten derleme başarısız olduysa çalışmıyor sayılır, commit iletisi yazılır. Süren derleme beklenmez. Dal süzgeci ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     upsun_activity: {
       desc: 'Upsun (Platform.sh) ortamının son etkinliğinin sonucuna bakar',
       about: 'Upsun API\'sinden ortamın son etkinlikleri okunur. En yeni biten etkinlik (push, yeniden dağıtım, birleştirme, değişken değişikliği) başarısız bittiyse çalışmıyor sayılır, etkinlik türü ve açıklaması yazılır. Süren etkinlik beklenmez, yedek ve varsayılan olarak cron etkinlikleri sayılmaz. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3427,6 +3431,21 @@ export default {
       canceledDown: 'İptal edilen dağıtım hata sayılsın',
       canceledDownHelp: 'Kapalıyken iptal edilen dağıtımlar geçilir, ondan önceki sonuca bakılır.',
       maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
+    },
+    northflank_build: {
+      service: 'Servis',
+      serviceHelp: 'Panelde servis açıkken tarayıcı adresi; proje buradan alınır. Yalnız servis kimliği de girilebilir.',
+      serviceMsg: 'Servis kimliği ya da panelde servis açıkken tarayıcı adresi.',
+      project: 'Proje kimliği',
+      projectHelp: 'Servis alanına tarayıcı adresi yapıştırıldıysa boş bırakılabilir.',
+      projectMsg: 'Küçük harf, rakam ve tire.',
+      token: 'API belirteci',
+      tokenHelp: 'Team > API > Tokens bölümünden, yalnız derleme okuma izni olan bir rolle oluşturulur. Gizli saklanır.',
+      branch: 'Dal',
+      branchHelp: 'Boşsa servisin tüm derlemeleri sayılır.',
+      canceledDown: 'İptal edilen derleme hata sayılsın',
+      canceledDownHelp: 'Kapalıyken iptal edilen derlemeler geçilir, ondan önceki sonuca bakılır.',
+      maxAgeHelp: 'En yeni biten derleme bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
     },
     upsun_activity: {
       project: 'Proje',

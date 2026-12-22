@@ -11901,6 +11901,103 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "northflank_build",
+    label: "Northflank build",
+    badge: "NFB",
+    get desc() {
+      return t("monitorTypes.types.northflank_build.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.northflank_build.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "northflank build derleme deploy dagitim failed hata sonuc result paas",
+    fields: [
+      {
+        key: "service",
+        get label() {
+          return t("monitorTypes.f.northflank_build.service");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "https://app.northflank.com/t/ekip/project/proje/services/servis",
+        pattern: /^(https?:\/\/[^\s]+|[a-z0-9][a-z0-9-]{0,62})$/,
+        get patternMsg() {
+          return t("monitorTypes.f.northflank_build.serviceMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.northflank_build.serviceHelp");
+        },
+      },
+      {
+        key: "project",
+        get label() {
+          return t("monitorTypes.f.northflank_build.project");
+        },
+        kind: "text",
+        mono: true,
+        placeholder: "proje",
+        pattern: /^[a-z0-9][a-z0-9-]{0,62}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.northflank_build.projectMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.northflank_build.projectHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.northflank_build.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.northflank_build.tokenHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.northflank_build.branch");
+        },
+        kind: "text",
+        mono: true,
+        placeholder: "main",
+        get help() {
+          return t("monitorTypes.f.northflank_build.branchHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.northflank_build.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.northflank_build.canceledDownHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.northflank_build.maxAgeHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "coolify_deploy",
     label: "Coolify deploy",
     badge: "CLFD",

@@ -811,6 +811,16 @@ The last 20 deployments of the app are read from the Scalingo API (`GET https://
 - **Treat canceled deployments as failures**: when off, `aborted` deployments are skipped.
 - **Maximum age (hours)**: the monitor is down if the newest finished deployment is older than this. 0 disables.
 
+#### Northflank build result {#northflank-build}
+
+The last 20 builds of the service are read from the Northflank API (`GET https://api.northflank.com/v1/projects/<project>/services/<service>/build?per_page=20`, `Authorization: Bearer`). If the latest finished build has the status `FAILURE`, the monitor is down; the message shows the first line of the commit message, or the short commit. `SUCCESS` is a success; running builds (`PENDING`, `BUILDING` ...) are not waited for.
+
+- **Service**: the browser address with the service open in the dashboard (`app.northflank.com/t/<team>/project/<project>/services/<service>`); the project is taken from it. If only the service ID is entered, the project ID is entered separately.
+- **API token**: create it under *Team > API > Tokens* with an API role that can only read builds. The token is stored as a secret field.
+- **Branch**: when set, only builds of that branch are counted.
+- **Count canceled builds as failures**: when off, `ABORTED` builds are skipped.
+- **Max age (hours)**: if the latest finished build is older than this, the monitor is down. 0 disables it.
+
 #### Coolify deployment result {#coolify-deploy}
 
 The deployment queue of the application is read from the API of your own Coolify v4 installation (`GET <panel>/api/v1/deployments/applications/<uuid>?take=20`, `Authorization: Bearer`). If the latest finished deployment has the status `failed`, the monitor is down; the message shows the first line of the commit message, or the short commit. `finished` is a success; queued and running deployments (`queued`, `in_progress`) are not waited for, and pull request (preview) deployments are not counted. Whether the application is running is a separate type: [Coolify](#coolify).

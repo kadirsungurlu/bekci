@@ -203,6 +203,7 @@ export type MonitorType =
   | "scalingo_deploy"
   | "upsun_activity"
   | "coolify_deploy"
+  | "northflank_build"
   | "amplify_job"
   | "flyio_machines"
   | "doapp_deploy"

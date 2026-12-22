@@ -30,6 +30,26 @@ var checkEN = map[string]string{
 	"Coolify yönlendirme döndürdü (HTTP %d)":                                                    "Coolify returned a redirect (HTTP %d)",
 	"Yanıt Coolify API'si gibi görünmüyor (HTTP %d)":                                            "Response does not look like the API of Coolify (HTTP %d)",
 
+	// northflank_build
+	"Northflank servisi kimlik ya da panelde servis açıkken tarayıcı adresi (app.northflank.com/t/<ekip>/project/<proje>/services/<servis>) olmalı": "Northflank service must be an ID or the browser address with the service open in the dashboard (app.northflank.com/t/<team>/project/<project>/services/<service>)",
+	"Northflank servis kimliği gerekli":                                                          "Northflank service ID is required",
+	"Northflank proje kimliği gerekli":                                                           "Northflank project ID is required",
+	"Northflank proje kimliği küçük harf, rakam ve tire içermeli":                                "Northflank project ID must contain lowercase letters, digits and hyphens",
+	"Northflank API belirteci gerekli":                                                           "Northflank API token is required",
+	"Northflank API belirteci geçersiz":                                                          "Northflank API token is invalid",
+	"Northflank: %s son derlemesi başarısız, %s önce: %s":                                        "Northflank: %s latest build failed, %s ago: %s",
+	"Northflank: %s son derlemesi başarısız, %s önce":                                            "Northflank: %s latest build failed, %s ago",
+	"Northflank: %s son derlemesi iptal edildi, %s önce: %s":                                     "Northflank: %s latest build was canceled, %s ago: %s",
+	"Northflank: %s son derlemesi iptal edildi, %s önce":                                         "Northflank: %s latest build was canceled, %s ago",
+	"Northflank: %s son derleme %s önce, en fazla %d sa olmalı":                                  "Northflank: %s last build %s ago, at most %d h allowed",
+	"Northflank: %s derlemesi başarılı, %s önce":                                                 "Northflank: %s build succeeded, %s ago",
+	"Northflank: %s için biten derleme yok":                                                      "Northflank: no finished build for %s",
+	"Northflank yetki reddi (HTTP %d): API belirtecini ve rolün derleme okuma iznini denetleyin": "Northflank access denied (HTTP %d): check the API token and that its role can read builds",
+	"Northflank: proje ya da servis bulunamadı (kimlikleri denetleyin)":                          "Northflank: project or service not found (check the IDs)",
+	"Northflank istek sınırı aşıldı (HTTP 429): denetim aralığını artırın":                       "Northflank rate limit exceeded (HTTP 429): increase the check interval",
+	"Northflank yönlendirme döndürdü (HTTP %d)":                                                  "Northflank returned a redirect (HTTP %d)",
+	"Yanıt Northflank API'si gibi görünmüyor (HTTP %d)":                                          "Response does not look like the API of Northflank (HTTP %d)",
+
 	// upsun_activity
 	"Upsun projesi kimlik ya da konsolda ortam açıkken tarayıcı adresi (console.upsun.com/<kuruluş>/<proje>/<ortam>) olmalı": "Upsun project must be an ID or the browser address with the environment open in the console (console.upsun.com/<organization>/<project>/<environment>)",
 	"Upsun proje kimliği gerekli":                                                "Upsun project ID is required",

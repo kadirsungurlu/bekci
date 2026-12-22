@@ -808,6 +808,16 @@ Uygulamanın son 20 dağıtımı Scalingo API'sinden okunur (`GET https://api.<b
 - **İptal edilen dağıtım hata sayılsın**: kapalıyken `aborted` dağıtımlar geçilir.
 - **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
 
+#### Northflank derleme sonucu {#northflank-build}
+
+Servisin son 20 derlemesi Northflank API'sinden okunur (`GET https://api.northflank.com/v1/projects/<proje>/services/<servis>/build?per_page=20`, `Authorization: Bearer`). En yeni biten derlemenin durumu `FAILURE` ise çalışmıyor sayılır; ileti commit iletisinin ilk satırını, yoksa kısa commit'i gösterir. `SUCCESS` başarılıdır; süren derleme (`PENDING`, `BUILDING` ...) beklenmez.
+
+- **Servis**: panelde servis açıkken tarayıcı adresi (`app.northflank.com/t/<ekip>/project/<proje>/services/<servis>`); proje bu adresten alınır. Yalnız servis kimliği girilirse proje kimliği ayrıca yazılır.
+- **API belirteci**: *Team > API > Tokens* bölümünden, yalnız derleme okuma izni olan bir API rolüyle oluşturulur. Belirteç gizli alan olarak saklanır.
+- **Dal**: verilirse yalnız o dalın derlemeleri sayılır.
+- **İptal edilen derleme hata sayılsın**: kapalıyken `ABORTED` derlemeler geçilir.
+- **En fazla yaş (saat)**: en yeni biten derleme bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+
 #### Coolify dağıtım sonucu {#coolify-deploy}
 
 Kendi Coolify v4 kurulumunun API'sinden uygulamanın dağıtım kuyruğu okunur (`GET <panel>/api/v1/deployments/applications/<uuid>?take=20`, `Authorization: Bearer`). En yeni biten dağıtımın durumu `failed` ise çalışmıyor sayılır; ileti commit iletisinin ilk satırını, yoksa kısa commit'i gösterir. `finished` başarılıdır; kuyruktaki ve süren dağıtım (`queued`, `in_progress`) beklenmez, çekme isteği (önizleme) dağıtımları sayılmaz. Uygulamanın çalışıp çalışmadığı ayrı türdür: [Coolify](#coolify).

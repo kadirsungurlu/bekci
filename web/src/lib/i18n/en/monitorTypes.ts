@@ -792,6 +792,10 @@ export default {
       desc: 'Checks the result of the latest deployment of a Coolify application',
       about: 'The last 20 deployments of the application are read from the API of your own Coolify installation. If the latest finished deployment failed, the monitor is down and the commit message is shown. Queued and running deployments are not waited for, pull request deployments are not counted. A maximum age can be set. Read-only.',
     },
+    northflank_build: {
+      desc: 'Checks the result of the latest build of a Northflank service',
+      about: 'The last 20 builds of the service are read from the Northflank API. If the latest finished build failed, the monitor is down and the commit message is shown. Running builds are not waited for. A branch filter and a maximum age can be set. Read-only.',
+    },
     upsun_activity: {
       desc: 'Checks the result of the latest activity of an Upsun (Platform.sh) environment',
       about: 'The latest activities of the environment are read from the Upsun API. If the newest finished activity (push, redeploy, merge, variable change) failed the monitor is down and the activity type and description are shown. Running activities are not waited for; backups and, by default, cron activities are not counted. A maximum age can be chosen. Read-only.',
@@ -3424,6 +3428,21 @@ export default {
       canceledDown: 'Count canceled deployments as failures',
       canceledDownHelp: 'When off, canceled deployments are skipped and the result before them is used.',
       maxAgeHelp: 'If the latest finished deployment is older than this, the monitor is down. 0 disables it.',
+    },
+    northflank_build: {
+      service: 'Service',
+      serviceHelp: 'The browser address with the service open in the dashboard; the project is taken from it. A service ID alone can also be entered.',
+      serviceMsg: 'Service ID or the browser address with the service open in the dashboard.',
+      project: 'Project ID',
+      projectHelp: 'Can be left empty if a browser address was pasted into the service field.',
+      projectMsg: 'Lowercase letters, digits and hyphens.',
+      token: 'API token',
+      tokenHelp: 'Create it under Team > API > Tokens with a role that can only read builds. Stored as a secret.',
+      branch: 'Branch',
+      branchHelp: 'When empty, all builds of the service are counted.',
+      canceledDown: 'Count canceled builds as failures',
+      canceledDownHelp: 'When off, canceled builds are skipped and the result before them is used.',
+      maxAgeHelp: 'If the latest finished build is older than this, the monitor is down. 0 disables it.',
     },
     upsun_activity: {
       project: 'Project',
