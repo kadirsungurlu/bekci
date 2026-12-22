@@ -11794,6 +11794,93 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "coolify_deploy",
+    label: "Coolify deploy",
+    badge: "CLFD",
+    get desc() {
+      return t("monitorTypes.types.coolify_deploy.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.coolify_deploy.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "coolify deploy deployment dagitim yayin build failed hata sonuc result paas self-hosted",
+    fields: [
+      {
+        key: "app",
+        get label() {
+          return t("monitorTypes.f.coolify_deploy.app");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://coolify.ornek.com/project/.../application/...",
+        pattern: /^(https?:\/\/[^\s]+|[A-Za-z0-9-]{4,64})$/,
+        get patternMsg() {
+          return t("monitorTypes.f.coolify_deploy.appMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.coolify_deploy.appHelp");
+        },
+      },
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.coolify_deploy.url");
+        },
+        kind: "text",
+        placeholder: "https://coolify.ornek.com",
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.coolify_deploy.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.coolify_deploy.urlHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.coolify_deploy.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.coolify_deploy.tokenHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.coolify_deploy.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.coolify_deploy.canceledDownHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.coolify_deploy.maxAgeHelp");
+        },
+      },
+      ignoreTls(),
+    ],
+  },
+  {
     key: "amplify_job",
     label: "AWS Amplify",
     badge: "AMP",

@@ -787,6 +787,10 @@ export default {
       desc: 'Railway servisinin son dağıtımının sonucuna bakar',
       about: 'Railway GraphQL API\'sinden servisin seçilen ortamdaki son 20 dağıtımı okunur. En yeni biten dağıtım başarısız ya da çökmüş ise çalışmıyor sayılır, commit iletisi yazılır. Süren dağıtım beklenmez. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    coolify_deploy: {
+      desc: 'Coolify uygulamasının son dağıtımının sonucuna bakar',
+      about: 'Kendi Coolify kurulumunun API\'sinden uygulamanın son 20 dağıtımı okunur. En yeni biten dağıtım başarısız olduysa çalışmıyor sayılır, commit iletisi yazılır. Kuyruktaki ve süren dağıtım beklenmez, çekme isteği dağıtımları sayılmaz. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     scalingo_deploy: {
       desc: 'Scalingo uygulamasının son dağıtımının sonucuna bakar',
       about: 'Scalingo API\'sinden uygulamanın son 20 dağıtımı okunur. En yeni biten dağıtım derleme, başlatma, zaman aşımı ya da kanca hatasıyla bittiyse çalışmıyor sayılır, hata türü ve commit yazılır. Süren dağıtım beklenmez. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3405,6 +3409,19 @@ export default {
       tokenType: 'Belirteç türü',
       tokenProject: 'Proje belirteci',
       tokenAccount: 'Hesap ya da çalışma alanı belirteci',
+      maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
+    },
+    coolify_deploy: {
+      app: 'Uygulama',
+      appHelp: 'Panelde uygulama açıkken tarayıcı adresi; panel adresi buradan alınır. Yalnız UUID de girilebilir.',
+      appMsg: 'Uygulama UUID\'si ya da panelde uygulama açıkken tarayıcı adresi.',
+      url: 'Coolify adresi',
+      urlHelp: 'Panelin kök adresi. Uygulama alanına tarayıcı adresi yapıştırıldıysa boş bırakılabilir.',
+      urlMsg: 'http:// ya da https:// ile başlayan panel adresi.',
+      token: 'API belirteci',
+      tokenHelp: 'Keys & Tokens > API tokens bölümünden yalnız read yetkisiyle oluşturulur; Settings > Advanced > API Access açık olmalı. Gizli saklanır.',
+      canceledDown: 'İptal edilen dağıtım hata sayılsın',
+      canceledDownHelp: 'Kapalıyken iptal edilen dağıtımlar geçilir, ondan önceki sonuca bakılır.',
       maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
     },
     scalingo_deploy: {

@@ -788,6 +788,10 @@ export default {
       desc: 'Checks the result of the latest deployment of a Railway service',
       about: 'The last 20 deployments of the service in the chosen environment are read from the Railway GraphQL API. If the newest finished deployment failed or crashed the monitor is down and the commit message is shown. Running deployments are not waited for. A maximum age can be chosen. Read-only.',
     },
+    coolify_deploy: {
+      desc: 'Checks the result of the latest deployment of a Coolify application',
+      about: 'The last 20 deployments of the application are read from the API of your own Coolify installation. If the latest finished deployment failed, the monitor is down and the commit message is shown. Queued and running deployments are not waited for, pull request deployments are not counted. A maximum age can be set. Read-only.',
+    },
     scalingo_deploy: {
       desc: 'Checks the result of the latest deployment of a Scalingo app',
       about: 'The last 20 deployments of the app are read from the Scalingo API. If the newest finished deployment ended with a build, start, timeout or hook error the monitor is down and the error type and commit are shown. Running deployments are not waited for. A maximum age can be chosen. Read-only.',
@@ -3403,6 +3407,19 @@ export default {
       tokenProject: 'Project token',
       tokenAccount: 'Account or workspace token',
       maxAgeHelp: 'The monitor is down if the newest finished deployment is older than this. 0 disables.',
+    },
+    coolify_deploy: {
+      app: 'Application',
+      appHelp: 'The browser address with the application open in the panel; the panel address is taken from it. A UUID alone can also be entered.',
+      appMsg: 'Application UUID or the browser address with the application open in the panel.',
+      url: 'Coolify address',
+      urlHelp: 'Root address of the panel. Can be left empty if a browser address was pasted into the application field.',
+      urlMsg: 'Panel address starting with http:// or https://.',
+      token: 'API token',
+      tokenHelp: 'Create it under Keys & Tokens > API tokens with the read permission only; Settings > Advanced > API Access must be enabled. Stored as a secret.',
+      canceledDown: 'Count canceled deployments as failures',
+      canceledDownHelp: 'When off, canceled deployments are skipped and the result before them is used.',
+      maxAgeHelp: 'If the latest finished deployment is older than this, the monitor is down. 0 disables it.',
     },
     scalingo_deploy: {
       app: 'App',

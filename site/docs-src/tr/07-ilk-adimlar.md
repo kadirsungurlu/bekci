@@ -797,6 +797,15 @@ Uygulamanın son 20 dağıtımı Scalingo API'sinden okunur (`GET https://api.<b
 - **İptal edilen dağıtım hata sayılsın**: kapalıyken `aborted` dağıtımlar geçilir.
 - **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
 
+#### Coolify dağıtım sonucu {#coolify-deploy}
+
+Kendi Coolify v4 kurulumunun API'sinden uygulamanın dağıtım kuyruğu okunur (`GET <panel>/api/v1/deployments/applications/<uuid>?take=20`, `Authorization: Bearer`). En yeni biten dağıtımın durumu `failed` ise çalışmıyor sayılır; ileti commit iletisinin ilk satırını, yoksa kısa commit'i gösterir. `finished` başarılıdır; kuyruktaki ve süren dağıtım (`queued`, `in_progress`) beklenmez, çekme isteği (önizleme) dağıtımları sayılmaz. Uygulamanın çalışıp çalışmadığı ayrı türdür: [Coolify](#coolify).
+
+- **Uygulama**: panelde uygulama açıkken tarayıcı adresi (`.../application/<uuid>`); panel adresi bu adresten alınır. Yalnız UUID girilirse Coolify adresi ayrıca yazılır.
+- **API belirteci**: *Keys & Tokens > API tokens* bölümünden yalnız `read` yetkisiyle oluşturulur; *Settings > Advanced > API Access* açık olmalı. Belirteç gizli alan olarak saklanır.
+- **İptal edilen dağıtım hata sayılsın**: kapalıyken iptal edilen dağıtımlar geçilir.
+- **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+
 #### AWS Amplify iş sonucu {#amplify-job}
 
 Dalın son 20 işi AWS Amplify API'den okunur (`GET https://amplify.<bölge>.amazonaws.com/apps/<appId>/branches/<dal>/jobs`, istek AWS imza sürümü 4 ile imzalanır). Biten son iş başarısızsa (`FAILED`) çalışmıyor sayılır; ileti uygulama/dal adını, iş numarasını, ne kadar önce bittiğini ve commit iletisinin ilk satırını verir. Süren işler (`CREATED`, `PENDING`, `PROVISIONING`, `RUNNING`, `CANCELLING`) beklenmez.

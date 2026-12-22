@@ -1466,6 +1466,18 @@ Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): 
 | 842 | CapRover uygulama durumu (karar: parola girişi /api/v2/login, kalıcı anahtar yok; 465) | - | yok (0) | P1 |
 | 843 | Clever Cloud dağıtım sonucu (karar: OAuth1 imzası ya da API belirteci) | - | yok (0) | P1 |
 
+## 85. tur (2026-12-23, ÜRÜN-1)
+84. turun yapılabilir maddeleri bitti (840-841). 462'de kararı bekleyen Coolify için uygulama durumu türü (coolify) vardı, dağıtım sonucu yoktu: Coolify v4 API'si GET /api/v1/deployments/applications/<uuid> ile kuyruğu yalnız okuma belirteciyle veriyor (durum queued/in_progress/finished/failed/cancelled-by-user): P0, bu tur yapıldı. Upsun (Platform.sh) ortam etkinlikleri API belirteci auth.api.platform.sh'de kısa ömürlü Bearer'a çevrilerek okunur (Scalingo kalıbı): P0. Northflank servis derlemeleri Bearer ile düz GET: P0. Qovery (ortam dağıtım geçmişi, API sözleşmesi sık değişiyor) ve Sevalla/Kinsta uygulama dağıtımları (yeni API, kapsam belirsiz): P1 karar.
+Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): coolify 1 (coolify.go, uygulama durumu), upsun 0, platformsh 0, northflank 0, qovery 0, sevalla 0, kinsta 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 850 | Coolify dağıtım sonucu coolify_deploy (GET <panel>/api/v1/deployments/applications/<uuid>?skip=0&take=20, Bearer read; failed down + commit iletisi ya da kısa commit, finished başarılı, queued/in_progress beklenmez, çekme isteği sayılmaz, cancelled-* seçimli, max_age_h; panel adresinden adres + UUID; 462) | - | yok (coolify yalnız uygulama durumu) | P0 yapıldı (coolify_deploy) |
+| 851 | Upsun (Platform.sh) ortam etkinliği sonucu (POST auth.api.platform.sh/oauth2/token grant api_token -> Bearer; GET /projects/{p}/environments/{e}/activities?type=environment.push...; result failure down, max_age_h) | - | yok (0) | P0 |
+| 852 | Northflank servis derleme/dağıtım sonucu (GET api.northflank.com/v1/projects/{p}/services/{s}/builds, Bearer; FAILURE down + commit, max_age_h) | - | yok (0) | P0 |
+| 853 | Qovery ortam dağıtım geçmişi (karar: API sözleşmesi) | - | yok (0) | P1 |
+| 854 | Sevalla/Kinsta uygulama dağıtımları (karar: API kapsamı) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

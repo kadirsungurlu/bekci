@@ -800,6 +800,15 @@ The last 20 deployments of the app are read from the Scalingo API (`GET https://
 - **Treat canceled deployments as failures**: when off, `aborted` deployments are skipped.
 - **Maximum age (hours)**: the monitor is down if the newest finished deployment is older than this. 0 disables.
 
+#### Coolify deployment result {#coolify-deploy}
+
+The deployment queue of the application is read from the API of your own Coolify v4 installation (`GET <panel>/api/v1/deployments/applications/<uuid>?take=20`, `Authorization: Bearer`). If the latest finished deployment has the status `failed`, the monitor is down; the message shows the first line of the commit message, or the short commit. `finished` is a success; queued and running deployments (`queued`, `in_progress`) are not waited for, and pull request (preview) deployments are not counted. Whether the application is running is a separate type: [Coolify](#coolify).
+
+- **Application**: the browser address with the application open in the panel (`.../application/<uuid>`); the panel address is taken from it. If only the UUID is entered, the Coolify address is entered separately.
+- **API token**: create it under *Keys & Tokens > API tokens* with the `read` permission only; *Settings > Advanced > API Access* must be enabled. The token is stored as a secret field.
+- **Count canceled deployments as failures**: when off, canceled deployments are skipped.
+- **Max age (hours)**: if the latest finished deployment is older than this, the monitor is down. 0 disables it.
+
 #### AWS Amplify job result {#amplify-job}
 
 The last 20 jobs of the branch are read from the AWS Amplify API (`GET https://amplify.<region>.amazonaws.com/apps/<appId>/branches/<branch>/jobs`; the request is signed with AWS Signature Version 4). If the last finished job failed (`FAILED`), the monitor is down; the message gives the app/branch, the job number, how long ago it finished and the first line of the commit message. Running jobs (`CREATED`, `PENDING`, `PROVISIONING`, `RUNNING`, `CANCELLING`) are not waited for.

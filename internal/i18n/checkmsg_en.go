@@ -14,6 +14,22 @@ package i18n
 // noktası/konum → location, alt monitör → child monitor.
 var checkEN = map[string]string{
 
+	// coolify_deploy
+	"Coolify uygulaması UUID ya da panelde uygulama açıkken tarayıcı adresi (.../application/<uuid>) olmalı": "Coolify application must be a UUID or the browser address with the application open in the panel (.../application/<uuid>)",
+	"Coolify uygulama UUID'si gerekli":                                                          "Coolify application UUID is required",
+	"Coolify: %s son dağıtımı başarısız, %s önce: %s":                                           "Coolify: %s latest deployment failed, %s ago: %s",
+	"Coolify: %s son dağıtımı başarısız, %s önce":                                               "Coolify: %s latest deployment failed, %s ago",
+	"Coolify: %s son dağıtımı iptal edildi, %s önce: %s":                                        "Coolify: %s latest deployment was canceled, %s ago: %s",
+	"Coolify: %s son dağıtımı iptal edildi, %s önce":                                            "Coolify: %s latest deployment was canceled, %s ago",
+	"Coolify: %s son dağıtım %s önce, en fazla %d sa olmalı":                                    "Coolify: %s last deployment %s ago, at most %d h allowed",
+	"Coolify: %s dağıtımı başarılı, %s önce":                                                    "Coolify: %s deployment succeeded, %s ago",
+	"Coolify: %s için biten dağıtım yok":                                                        "Coolify: no finished deployment for %s",
+	"Coolify yetki reddi (HTTP %d): API belirtecini ve API erişiminin açık olduğunu denetleyin": "Coolify access denied (HTTP %d): check the API token and that API access is enabled",
+	"Coolify: uygulama ya da API bulunamadı (UUID'yi ve panel adresini denetleyin)":             "Coolify: application or API not found (check the UUID and the panel address)",
+	"Coolify istek sınırı aşıldı (HTTP 429): denetim aralığını artırın":                         "Coolify rate limit exceeded (HTTP 429): increase the check interval",
+	"Coolify yönlendirme döndürdü (HTTP %d)":                                                    "Coolify returned a redirect (HTTP %d)",
+	"Yanıt Coolify API'si gibi görünmüyor (HTTP %d)":                                            "Response does not look like the API of Coolify (HTTP %d)",
+
 	// scalingo_deploy
 	"Scalingo uygulaması ad ya da panelde uygulama açıkken tarayıcı adresi (dashboard.scalingo.com/apps/<bölge>/<uygulama>) olmalı": "Scalingo app must be a name or the browser address with the app open in the dashboard (dashboard.scalingo.com/apps/<region>/<app>)",
 	"Scalingo uygulama adı gerekli":                                               "Scalingo app name is required",
