@@ -11311,6 +11311,115 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
     ],
   },
+  {
+    key: "cfpages_deploy",
+    label: "Cloudflare Pages",
+    badge: "CFP",
+    get desc() {
+      return t("monitorTypes.types.cfpages_deploy.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.cfpages_deploy.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "cloudflare pages cf deploy deployment dagitim yayin production preview onizleme branch build derleme failed failure sonuc result jamstack",
+    fields: [
+      {
+        key: "account",
+        get label() {
+          return t("monitorTypes.f.cfpages_deploy.account");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "0123456789abcdef0123456789abcdef",
+        pattern: /^[0-9a-fA-F]{32}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.cfpages_deploy.accountMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.cfpages_deploy.accountHelp");
+        },
+      },
+      {
+        key: "project",
+        get label() {
+          return t("monitorTypes.f.cfpages_deploy.project");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "sitem",
+        pattern: /^(https?:\/\/[^\s]+|[A-Za-z0-9][A-Za-z0-9-]{0,57})$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.cfpages_deploy.projectMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.cfpages_deploy.projectHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.netlify_deploy.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "main",
+        get help() {
+          return t("monitorTypes.f.netlify_deploy.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.cfpages_deploy.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.cfpages_deploy.tokenHelp");
+        },
+      },
+      {
+        key: "preview",
+        get label() {
+          return t("monitorTypes.f.cfpages_deploy.preview");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.cfpages_deploy.previewHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.netlify_deploy.maxAgeHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.netlify_deploy.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.netlify_deploy.canceledDownHelp");
+        },
+      },
+    ],
+  },
 
   {
     key: "gocd_pipeline",

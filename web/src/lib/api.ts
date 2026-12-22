@@ -194,6 +194,7 @@ export type MonitorType =
   | "harness_pipeline"
   | "vercel_deployment"
   | "netlify_deploy"
+  | "cfpages_deploy"
   | "github_workflow"
   | "github_queue"
   | "gitea_actions"

@@ -763,6 +763,10 @@ export default {
       desc: 'Vercel projesinin son biten dağıtımının sonucuna bakar',
       about: 'Vercel API\'sinden projenin son 20 dağıtımı okunur. Varsayılan yalnız üretim dağıtımları sayılır; en yeni biten dağıtım ERROR ise çalışmıyor sayılır ve commit iletisi yazılır. Kuyruktaki ve derlenen dağıtımlar beklenmez. Önizleme dağıtımları, dal süzgeci, iptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    cfpages_deploy: {
+      desc: 'Cloudflare Pages projesinin son biten dağıtımının sonucuna bakar',
+      about: 'Cloudflare API\'sinden projenin son 20 dağıtımı okunur. Varsayılan yalnız üretim dağıtımları sayılır; en yeni biten dağıtım bir aşamada başarısız olduysa çalışmıyor sayılır, aşama ve commit iletisi yazılır. Süren dağıtımlar beklenmez. Önizleme dağıtımları, dal süzgeci, iptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     netlify_deploy: {
       desc: 'Netlify sitesinin son biten dağıtımının sonucuna bakar',
       about: 'Netlify API\'sinden sitenin son 20 dağıtımı okunur. Varsayılan yalnız üretim dağıtımları sayılır; en yeni biten dağıtım hata verdiyse çalışmıyor sayılır, hata iletisi ve commit başlığı yazılır. Kuyruktaki ve derlenen dağıtımlar beklenmez. Önizleme ve dal dağıtımları, dal süzgeci, iptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3291,6 +3295,18 @@ export default {
       maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
       canceledDown: 'İptal edilen dağıtım hata sayılsın',
       canceledDownHelp: 'Kapalıyken iptal edilen (CANCELED) dağıtımlar geçilir, ondan önceki sonuca bakılır.',
+    },
+    cfpages_deploy: {
+      account: 'Hesap kimliği',
+      accountHelp: 'Cloudflare panelinde Account ID (32 karakter). Proje alanına panel adresi yapıştırılırsa boş bırakılabilir.',
+      accountMsg: '32 karakterlik onaltılık hesap kimliği.',
+      project: 'Proje',
+      projectHelp: 'Pages proje adı ya da https://dash.cloudflare.com/<hesap>/pages/view/<proje> adresi.',
+      projectMsg: 'Proje adı ya da https://dash.cloudflare.com/<hesap>/pages/view/<proje> adresi.',
+      token: 'API belirteci',
+      tokenHelp: 'My Profile > API Tokens altında Account > Cloudflare Pages > Read izniyle oluşturulan belirteç. Bearer başlığıyla gönderilir.',
+      preview: 'Önizleme dağıtımları da sayılsın',
+      previewHelp: 'Kapalıyken yalnız üretim (production) dağıtımlarına bakılır.',
     },
     netlify_deploy: {
       site: 'Site',

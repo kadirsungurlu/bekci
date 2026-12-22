@@ -764,6 +764,10 @@ export default {
       desc: 'Checks the result of the latest finished deployment of a Vercel project',
       about: 'The last 20 deployments of the project are read from the Vercel API. By default only production deployments count; if the newest finished deployment is ERROR the monitor is down and the commit message is shown. Queued and building deployments are not waited for. Preview deployments, a branch filter, treating canceled deployments as failures and a maximum age can be selected. Read-only.',
     },
+    cfpages_deploy: {
+      desc: 'Checks the result of the latest finished deployment of a Cloudflare Pages project',
+      about: 'The last 20 deployments of the project are read from the Cloudflare API. By default only production deployments count; if the newest finished deployment failed at a stage the monitor is down and the stage and commit message are shown. Running deployments are not waited for. Preview deployments, a branch filter, treating canceled deployments as failures and a maximum age can be chosen. Read-only.',
+    },
     netlify_deploy: {
       desc: 'Checks the result of the latest finished deployment of a Netlify site',
       about: 'The last 20 deploys of the site are read from the Netlify API. By default only production deploys count; if the newest finished deploy failed the monitor is down and the error message and commit title are shown. Queued and building deploys are not waited for. Deploy previews and branch deploys, a branch filter, treating canceled deploys as failures and a maximum age can be chosen. Read-only.',
@@ -3288,6 +3292,18 @@ export default {
       maxAgeHelp: 'The monitor is down if the newest finished deployment is older than this. 0 disables.',
       canceledDown: 'Treat canceled deployments as failures',
       canceledDownHelp: 'When off, canceled (CANCELED) deployments are skipped and the result before them is used.',
+    },
+    cfpages_deploy: {
+      account: 'Account ID',
+      accountHelp: 'Account ID in the Cloudflare dashboard (32 characters). May be left empty when a dashboard address is pasted into the project field.',
+      accountMsg: '32-character hexadecimal account ID.',
+      project: 'Project',
+      projectHelp: 'Pages project name or an https://dash.cloudflare.com/<account>/pages/view/<project> address.',
+      projectMsg: 'Project name or an https://dash.cloudflare.com/<account>/pages/view/<project> address.',
+      token: 'API token',
+      tokenHelp: 'A token created under My Profile > API Tokens with the Account > Cloudflare Pages > Read permission. Sent in the Bearer header.',
+      preview: 'Count preview deployments too',
+      previewHelp: 'When off, only production deployments are checked.',
     },
     netlify_deploy: {
       site: 'Site',

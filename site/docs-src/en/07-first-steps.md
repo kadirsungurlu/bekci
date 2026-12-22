@@ -720,6 +720,19 @@ The last 20 deploys of the site are read from the Netlify API (`GET /api/v1/site
 - **Treat canceled deploys as failures**: when off, canceled deploys (state `error` with `Canceled build` in Netlify) are skipped.
 - Read-only; the token is never written to the message. Keep the interval at a few minutes or more because of the Netlify API rate limit (HTTP 429).
 
+#### Cloudflare Pages deployment result {#cfpages-deploy}
+
+The last 20 deployments of the project are read from the Cloudflare API (`GET /client/v4/accounts/{account}/pages/projects/{project}/deployments`). By default only production deployments count; if the last stage of the newest finished deployment has status `failure` the monitor is down and the message shows the failed stage (e.g. `build`) and the first line of the commit message. Running deployments are not waited for; the result before them is used.
+
+- **Account ID**: the Account ID in the Cloudflare dashboard (32 characters). Taken from the address when a dashboard address is pasted into the project field.
+- **Project**: Pages project name or a pasted `https://dash.cloudflare.com/<account>/pages/view/<project>` address.
+- **Branch**: optional; only deployments of this branch count.
+- **API token**: a token created under My Profile > API Tokens with the `Account > Cloudflare Pages > Read` permission.
+- **Count preview deployments too**: when on, `preview` deployments are evaluated as well.
+- **Maximum age (hours)**: the monitor is down if the newest finished deployment is older than this. 0 disables.
+- **Treat canceled deployments as failures**: when off, canceled deployments are skipped.
+- Read-only; the token is never written to the message. Keep the interval at a few minutes or more because of the Cloudflare API rate limit (HTTP 429).
+
 #### GoCD pipeline result {#gocd-pipeline}
 
 The latest runs of the pipeline are read from the GoCD API (`GET /go/api/pipelines/<name>/history`, newest first). A run's result comes from the stages that ran: if any of them `Failed`, the monitor is down; the message gives the pipeline, the run counter, the failed stage and how long ago it ran. Running pipelines are not waited for, and stages that never ran (for example waiting for manual approval) are ignored.

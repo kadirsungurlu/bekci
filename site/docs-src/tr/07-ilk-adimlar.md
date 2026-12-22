@@ -717,6 +717,19 @@ Sitenin son 20 dağıtımı Netlify API'sinden okunur (`GET /api/v1/sites/{site}
 - **İptal edilen dağıtım hata sayılsın**: kapalıyken iptal edilen dağıtımlar (Netlify'da `error` + `Canceled build`) geçilir.
 - Yalnız okunur; belirteç iletiye yazılmaz. Netlify API istek sınırı (HTTP 429) için aralığı birkaç dakikadan kısa tutmayın.
 
+#### Cloudflare Pages dağıtım sonucu {#cfpages-deploy}
+
+Projenin son 20 dağıtımı Cloudflare API'sinden okunur (`GET /client/v4/accounts/{hesap}/pages/projects/{proje}/deployments`). Varsayılan yalnız üretim (`production`) dağıtımları sayılır; en yeni biten dağıtımın son aşaması `failure` ise çalışmıyor sayılır ve ileti başarısız aşamayı (ör. `build`) ve commit iletisinin ilk satırını gösterir. Süren dağıtımlar beklenmez, ondan önceki sonuca bakılır.
+
+- **Hesap kimliği**: Cloudflare panelindeki Account ID (32 karakter). Proje alanına panel adresi yapıştırılırsa adresten alınır.
+- **Proje**: Pages proje adı ya da panelden yapıştırılan `https://dash.cloudflare.com/<hesap>/pages/view/<proje>` adresi.
+- **Dal**: isteğe bağlı; yalnız bu dalın dağıtımları sayılır.
+- **API belirteci**: My Profile > API Tokens altında `Account > Cloudflare Pages > Read` izniyle oluşturulan belirteç.
+- **Önizleme dağıtımları da sayılsın**: açıkken `preview` dağıtımları da değerlendirilir.
+- **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+- **İptal edilen dağıtım hata sayılsın**: kapalıyken iptal edilen dağıtımlar geçilir.
+- Yalnız okunur; belirteç iletiye yazılmaz. Cloudflare API istek sınırı (HTTP 429) için aralığı birkaç dakikadan kısa tutmayın.
+
 #### GoCD boru hattı sonucu {#gocd-pipeline}
 
 Boru hattının son çalışmaları GoCD API'sinden okunur (`GET /go/api/pipelines/<ad>/history`, yeni önce). Bir çalışmanın sonucu çalışan aşamalarından çıkar: biri `Failed` ise çalışmıyor sayılır; ileti boru hattını, çalışma numarasını, başarısız aşamayı ve ne kadar önce çalıştığını verir. Süren çalışmalar beklenmez; hiç çalışmamış aşamalar (ör. elle onay bekleyen) sayılmaz.
