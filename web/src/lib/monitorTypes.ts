@@ -3445,6 +3445,62 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "wordpress",
+    label: "WordPress",
+    badge: "WP",
+    get desc() {
+      return t("monitorTypes.types.wordpress.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.wordpress.about");
+    },
+    icon: "server",
+    category: "web",
+    keywords: "wordpress wp site health saglik eklenti plugin blog cms rest",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.wordpress.url");
+        },
+        kind: "text",
+        placeholder: "https://ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.wordpress.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.wordpress.urlHelp");
+        },
+      },
+      {
+        key: "user",
+        get label() {
+          return t("monitorTypes.f.wordpress.user");
+        },
+        kind: "text",
+        get help() {
+          return t("monitorTypes.f.wordpress.userHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.wordpress.password");
+        },
+        kind: "secret",
+        get help() {
+          return t("monitorTypes.f.wordpress.passwordHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "flaresolverr",
     label: "FlareSolverr",
     badge: "FSR",

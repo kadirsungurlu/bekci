@@ -772,6 +772,10 @@ export default {
       desc: "Checks Transmission for torrents in error",
       about: "Torrent error states are read from the Transmission RPC. Counts as down when the number of torrents in error exceeds the limit. Read only.",
     },
+    wordpress: {
+      desc: "Checks the WordPress REST API and site health",
+      about: "The site name is read from the WordPress REST root. With a username and application password the Site Health tests (background updates, loopback request, HTTPS, WordPress.org connection, authorization header, page cache) are read; a critical result counts as down, recommendations appear in the message. Read only.",
+    },
     flaresolverr: {
       desc: "Checks that FlareSolverr is ready and counts open browser sessions",
       about: "The FlareSolverr status message and version are read, then the open browser sessions are listed. Counts as down when it is not ready or, optionally, when the session count exceeds the limit. No solve request is sent.",
@@ -3130,6 +3134,15 @@ export default {
       password: "Password",
       maxErrored: "Maximum torrents in error",
       maxErroredHelp: "Counts as down when the number of torrents reporting an error (tracker or local) exceeds this.",
+    },
+    wordpress: {
+      url: "Site address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Site root address, e.g. https://example.com. Redirects are not followed: enter the final site address.",
+      user: "Username",
+      userHelp: "Administrator username for site health; leave empty to check only the REST API response.",
+      password: "Application password",
+      passwordHelp: "Password created under Users > Profile > Application Passwords (not the account password).",
     },
     flaresolverr: {
       url: "Address",

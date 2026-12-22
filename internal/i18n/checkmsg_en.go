@@ -13,6 +13,23 @@ package i18n
 // Terimler: çalışıyor/çalışmıyor → up/down, bakım → maintenance, kontrol
 // noktası/konum → location, alt monitör → child monitor.
 var checkEN = map[string]string{
+	"WordPress site adresi gerekli": "WordPress site address is required",
+	"WordPress site adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "WordPress site address must start with http:// or https:// and contain no query or credentials",
+	"WordPress kullanıcı adı ve uygulama parolası en çok 200 karakter olmalı":                   "WordPress username and application password must be at most 200 characters",
+	"WordPress kullanıcı adı ve uygulama parolası birlikte girilmeli":                           "WordPress username and application password must be entered together",
+	"WordPress yanıt veriyor%s":                                                                     "WordPress is responding%s",
+	"WordPress site sağlığı: %d kritik sorun: %s%s":                                                 "WordPress site health: %d critical issue: %s%s",
+	"WordPress site sağlığı: %d test geçti, %d öneri: %s%s":                                         "WordPress site health: %d tests passed, %d recommendation: %s%s",
+	"WordPress site sağlığı: %d test geçti%s":                                                       "WordPress site health: %d tests passed%s",
+	"WordPress kullanıcı adını ya da uygulama parolasını reddetti (HTTP 401)":                       "WordPress rejected the username or application password (HTTP 401)",
+	"WordPress kullanıcısının site sağlığını görme yetkisi yok (HTTP 403): yönetici hesabı gerekir": "The WordPress user may not view site health (HTTP 403): an administrator account is required",
+	"WordPress REST API erişimi reddetti (HTTP %d)":                                                 "WordPress REST API denied access (HTTP %d)",
+	"WordPress REST API bulunamadı (HTTP 404): adresi denetleyin":                                   "WordPress REST API not found (HTTP 404): check the address",
+	"WordPress yönlendirdi (HTTP %d -> %s): adresi buna göre girin":                                 "WordPress redirected (HTTP %d -> %s): enter the address accordingly",
+	"WordPress yönlendirdi (HTTP %d): adresi denetleyin":                                            "WordPress redirected (HTTP %d): check the address",
+	"WordPress yanıtı HTTP %d":                                                                      "WordPress responded with HTTP %d",
+	"WordPress REST yanıtı okunamadı: adres bir WordPress sitesi değil olabilir":                    "Could not read the WordPress REST response: the address may not be a WordPress site",
+	"WordPress site sağlığı REST API'si yok: WordPress 5.6 ya da üstü gerekir":                      "WordPress site health REST API is missing: WordPress 5.6 or later is required",
 	// ---------------------------------------------------------------------
 	// Ağ hataları (check.describeErr) — tüm tiplerde ortak
 	// ---------------------------------------------------------------------

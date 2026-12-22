@@ -771,6 +771,10 @@ export default {
       desc: "Transmission'da hatalı torrent olup olmadığına bakar",
       about: "Transmission RPC'sinden torrent hata durumları okunur. Hatalı torrent sayısı sınırı aşarsa çalışmıyor sayılır. Yalnız okuma yapılır.",
     },
+    wordpress: {
+      desc: "WordPress sitesinin REST API'sine ve site sağlığına bakar",
+      about: "WordPress REST kökünden site adı okunur. Kullanıcı ve uygulama parolası verilirse Site Health testleri (arka plan güncellemeleri, loopback isteği, HTTPS, WordPress.org bağlantısı, yetki başlığı, sayfa önbelleği) okunur; kritik sonuç varsa çalışmıyor sayılır, öneriler iletide görünür. Yalnız okuma yapılır.",
+    },
     flaresolverr: {
       desc: "FlareSolverr'ın hazır olduğuna ve açık tarayıcı oturumlarına bakar",
       about: "FlareSolverr durum iletisi ve sürümü okunur, açık tarayıcı oturumları listelenir. Hazır değilse ya da isteğe bağlı olarak oturum sayısı sınırı aşarsa çalışmıyor sayılır. Çözüm isteği gönderilmez.",
@@ -3133,6 +3137,15 @@ export default {
       password: "Parola",
       maxErrored: "En çok hatalı torrent",
       maxErroredHelp: "Hata bildiren (izleyici ya da yerel hata) torrent sayısı bunu aşarsa çalışmıyor sayılır.",
+    },
+    wordpress: {
+      url: "Site adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Sitenin kök adresi, ör. https://ornek.com. Yönlendirme izlenmez: sitenin son adresini girin.",
+      user: "Kullanıcı adı",
+      userHelp: "Site sağlığı için yönetici kullanıcı adı; boş bırakılırsa yalnız REST API yanıtına bakılır.",
+      password: "Uygulama parolası",
+      passwordHelp: "Kullanıcılar > Profil > Uygulama parolaları bölümünde oluşturulan parola (hesap parolası değil).",
     },
     flaresolverr: {
       url: "Adres",
