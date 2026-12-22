@@ -779,6 +779,10 @@ export default {
       desc: "Azure DevOps ajan havuzundaki kendi barındırılan ajanların çevrimiçi olup olmadığına bakar",
       about: "Azure DevOps API'den ajan havuzundaki ajanlar okunur. Etkin bir ajan çevrimdışıysa çalışmıyor sayılır ve adları iletide görünür; devre dışı bırakılmış ajanlar sayılmaz. Ad süzgeci ya da en az çevrimiçi sayısı verilebilir; Azure DevOps Server da desteklenir. Yalnız okuma yapılır.",
     },
+    buildkite_agents: {
+      desc: "Buildkite kuruluşundaki ajanların bağlı olup olmadığına bakar",
+      about: "Buildkite REST API'den kuruluşun ajanları okunur. Buildkite listesi yalnız bağlı ajanları döndürür; bu yüzden adı verilen bir ajan listede yoksa bağlantısı kopmuş sayılır. Kuyruk gibi meta etiketleriyle süzülebilir, en az bağlı ajan sayısı verilebilir. Yalnız okuma yapılır.",
+    },
     github_runners: {
       desc: "GitHub Actions kendi barındırılan çalıştırıcılarının çevrimiçi olup olmadığına bakar",
       about: "GitHub API'den kuruluşun ya da deponun çalıştırıcı listesi okunur. Çevrimdışı çalıştırıcı varsa çalışmıyor sayılır ve adları iletide görünür. Ad süzgeci ya da en az çevrimiçi sayısı verilebilir; GitHub Enterprise Server da desteklenir. Yalnız okuma yapılır.",
@@ -3195,6 +3199,22 @@ export default {
       agentsHelp: "Virgülle ayrılmış ajan adları. Verilirse her biri bulunmalı, etkin ve çevrimiçi olmalı.",
       minOnline: "En az çevrimiçi",
       minOnlineHelp: "0 ise tüm etkin ajanlar çevrimiçi olmalı. Otomatik ölçeklenen havuzlarda (VMSS) en az kaç ajan gerektiğini yazın.",
+    },
+    buildkite_agents: {
+      org: "Kuruluş kısa adı",
+      orgMsg: "Yalnız harf, rakam, - ve _ kullanılabilir.",
+      orgHelp: "buildkite.com/<kuruluş> adresindeki kısa ad.",
+      token: "API erişim belirteci",
+      tokenHelp: "Buildkite > Personal Settings > API Access Tokens; read_agents kapsamı yeterli.",
+      meta: "Meta süzgeci",
+      metaHelp: "Virgülle ayrılmış anahtar=değer çiftleri (ör. queue=deploy). Verilirse yalnız hepsini taşıyan ajanlar değerlendirilir.",
+      agents: "Ajanlar",
+      agentsHelp: "Virgülle ayrılmış ajan adları. Verilirse her biri bağlı olmalı; listede olmayan ajan bağlantısı kopmuş sayılır.",
+      minOnline: "En az bağlı",
+      minOnlineHelp: "0 ise en az bir ajan bağlı olmalı ve durmakta olan ajan olmamalı. Otomatik ölçeklenen kuyruklarda en az kaç ajan gerektiğini yazın.",
+      apiUrl: "API adresi",
+      apiUrlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      apiUrlHelp: "Boş bırakılırsa https://api.buildkite.com. Yönlendirme izlenmez.",
     },
     github_runners: {
       owner: "Kuruluş ya da kullanıcı",

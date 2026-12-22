@@ -780,6 +780,10 @@ export default {
       desc: "Checks that self-hosted agents in an Azure DevOps agent pool are online",
       about: "Reads the agents of an agent pool from the Azure DevOps API. If an enabled agent is offline, the monitor is down and the offline agents are named in the message; disabled agents are not counted. A name filter or a minimum online count can be set; Azure DevOps Server is supported too. Read only.",
     },
+    buildkite_agents: {
+      desc: "Checks whether the agents in a Buildkite organization are connected",
+      about: "Reads the organization's agents from the Buildkite REST API. Buildkite only lists connected agents, so a named agent missing from the list counts as disconnected. You can filter by meta tags such as the queue and set a minimum number of connected agents. Read-only.",
+    },
     github_runners: {
       desc: "Checks that GitHub Actions self-hosted runners are online",
       about: "Reads the runner list of an organization or repository from the GitHub API. If a runner is offline, the monitor is down and the offline runners are named in the message. A name filter or a minimum online count can be set; GitHub Enterprise Server is supported too. Read only.",
@@ -3192,6 +3196,22 @@ export default {
       agentsHelp: "Comma-separated agent names. If set, each must exist, be enabled and be online.",
       minOnline: "Minimum online",
       minOnlineHelp: "If 0, every enabled agent must be online. For autoscaled pools (VMSS), enter how many agents must be online at least.",
+    },
+    buildkite_agents: {
+      org: "Organization slug",
+      orgMsg: "Only letters, digits, - and _ are allowed.",
+      orgHelp: "The slug in buildkite.com/<organization>.",
+      token: "API access token",
+      tokenHelp: "Buildkite > Personal Settings > API Access Tokens; the read_agents scope is enough.",
+      meta: "Meta filter",
+      metaHelp: "Comma-separated key=value pairs (e.g. queue=deploy). If set, only agents carrying all of them are evaluated.",
+      agents: "Agents",
+      agentsHelp: "Comma-separated agent names. If set, each must be connected; an agent missing from the list counts as disconnected.",
+      minOnline: "Minimum connected",
+      minOnlineHelp: "If 0, at least one agent must be connected and none may be stopping. For autoscaled queues, enter how many agents you need at minimum.",
+      apiUrl: "API address",
+      apiUrlMsg: "The address must start with http:// or https:// and contain no query.",
+      apiUrlHelp: "Defaults to https://api.buildkite.com. Redirects are not followed.",
     },
     github_runners: {
       owner: "Organization or user",

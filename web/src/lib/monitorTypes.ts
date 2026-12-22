@@ -3717,6 +3717,109 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "buildkite_agents",
+    label: "Buildkite agents",
+    badge: "BK",
+    get desc() {
+      return t("monitorTypes.types.buildkite_agents.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.buildkite_agents.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "buildkite agent ajan ci cd pipeline queue kuyruk calistirici",
+    fields: [
+      {
+        key: "org",
+        get label() {
+          return t("monitorTypes.f.buildkite_agents.org");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "acme",
+        pattern: /^[A-Za-z0-9_-]{1,100}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.buildkite_agents.orgMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.buildkite_agents.orgHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.buildkite_agents.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.buildkite_agents.tokenHelp");
+        },
+      },
+      {
+        key: "meta",
+        get label() {
+          return t("monitorTypes.f.buildkite_agents.meta");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "queue=deploy",
+        get help() {
+          return t("monitorTypes.f.buildkite_agents.metaHelp");
+        },
+      },
+      {
+        key: "agents",
+        get label() {
+          return t("monitorTypes.f.buildkite_agents.agents");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "builder-1, builder-2",
+        get help() {
+          return t("monitorTypes.f.buildkite_agents.agentsHelp");
+        },
+      },
+      {
+        key: "min_online",
+        get label() {
+          return t("monitorTypes.f.buildkite_agents.minOnline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.buildkite_agents.minOnlineHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.buildkite_agents.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://api.buildkite.com",
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.buildkite_agents.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.buildkite_agents.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/^https:\/\/api\.buildkite\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "github_runners",
     label: "GitHub Actions runner",
     badge: "GHAR",
