@@ -1274,6 +1274,23 @@ Kanıt (internal/check altında grep -rlE, test hariç .go): "lastCompletedBuild
 | 708 | Woodpecker boru hattı sonucu (karar: woodpecker türüne depo süzgeci mi) | - | woodpecker.go yalnız kuyruk | P1 |
 | 709 | Drone CI derleme sonucu (karar: Drone bakımda mı, Woodpecker ile birleşik mi) | - | yok (0) | P1 |
 
+## 71. tur (2026-12-22, ÜRÜN-1)
+70. turun yapılabilir maddeleri bitti (700-702). Bu tur derleme sunucusu sonuçlarının kalanı: 70. turdan 707 (TeamCity derleme sonucu; karar: jenkins_job gibi ayrı tür teamcity_build, teamcity türü sunucu/ajan/kuyrukta kalır; belirteç boşsa /guestAuth), 708 (Woodpecker boru hattı sonucu; karar: ayrı tür, woodpecker türü kuyrukta kalır) ve 704 (CircleCI; karar: v2 pipeline API + workflow, Circle-Token) yükseldi.
+Kanıt (internal/check altında grep -rlE, test hariç .go): "app/rest/builds" 0, "buildType:" 0, circleci 0, bitbucket 0; teamcity.go yalnız /app/rest/server, agents, buildQueue; woodpecker.go yalnız /api/queue/info.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 710 | TeamCity derleme sonucu teamcity_build (GET /app/rest/builds?locator=buildType:(id:X),state:finished,count:20[,branch:(name:B)][,canceled:any], Bearer ya da /guestAuth; FAILURE/ERROR down, statusText iletide, iptal seçimli, max_age_h) | Zabbix TeamCity şablonu | yok (0) | P0 |
+| 711 | Woodpecker boru hattı sonucu woodpecker_pipeline (GET /api/repos/{id}/pipelines, depo adı -> /api/repos/lookup/{o}/{r}; failure/error down, killed seçimli, dal süzgeci, max_age_h) | - | woodpecker.go yalnız kuyruk | P0 |
+| 712 | CircleCI boru hattı sonucu circleci_pipeline (GET /api/v2/project/{slug}/pipeline?branch=, son biten boru hattının /workflow listesi; failed/error/failing down, canceled seçimli, max_age_h) | - | yok (0) | P0 |
+| 713 | Bitbucket Pipelines sonucu (karar: uygulama parolası kalkıyor, API belirteci geçişi; 703) | - | yok (0) | P1 |
+| 714 | Argo Workflows başarısız iş akışı (karar: Argo CD ile ayrım; 705) | - | yok (0) | P1 |
+| 715 | GitHub Actions kuyruk bekleme (karar: queued runs yaşı; 706) | - | yok (0) | P1 |
+| 716 | Drone CI derleme sonucu (karar: Woodpecker ile ortak kod mu; 709) | - | yok (0) | P1 |
+| 717 | GoCD boru hattı sonucu (karar: 334 GoCD türüyle birlikte) | - | yok (0) | P1 |
+| 718 | Concourse iş sonucu (karar: 284 ile birlikte, fly belirteci) | - | yok (0) | P1 |
+| 719 | Tekton PipelineRun sonucu (karar: Kubernetes API kapsamı, 161 ile) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

@@ -699,6 +699,10 @@ export default {
       desc: 'Jenkins düğümlerine ve iş kuyruğuna bakar',
       about: 'Jenkins API\'sinden /computer/api/json ile düğümler okunur; çevrimdışı düğüm sayısı sınırı aşarsa çalışmıyor sayılır, kopma nedeni iletide gösterilir. Kuyruk sınırları verilirse /queue/api/json ile bekleyen iş sayısı ve en eski işin bekleme süresi de denetlenir.',
     },
+    teamcity_build: {
+      desc: 'TeamCity derleme yapılandırmasının biten son derlemesinin sonucuna bakar',
+      about: 'TeamCity REST API\'sinden derleme yapılandırmasının biten son derlemeleri okunur. Son derleme FAILURE ya da ERROR ise çalışmıyor sayılır; süren derlemeler beklenmez. Dal, iptal edilen derlemeyi hata sayma ve en fazla yaş seçilebilir; belirteç yoksa misafir erişimi kullanılır. Yalnız okuma yapılır.',
+    },
     jenkins_job: {
       desc: 'Jenkins işinin biten son derlemesinin sonucuna bakar',
       about: 'Jenkins API\'sinden işin son derlemeleri okunur. Biten son derleme FAILURE ise çalışmıyor sayılır; süren derlemeler beklenmez. UNSTABLE ve ABORTED sonuçlarını hata sayma, en fazla yaş seçilebilir; klasör ve çok dallı işler desteklenir. Yalnız okuma yapılır.',
@@ -2954,6 +2958,16 @@ export default {
       usernameHelp: 'Anonim okuma kapalıysa gerekir; salt okuma yetkili bir kullanıcı yeterli.',
       token: 'API belirteci',
       tokenHelp: 'Kullanıcı > Security > API Token ile oluşturulur; parola yerine belirteç kullanın.',
+    },
+    teamcity_build: {
+      buildType: 'Derleme yapılandırması kimliği',
+      buildTypeHelp: 'Yapılandırmanın kimliği (ör. Web_Derle); yapılandırma ayarlarında ya da adreste buildConfiguration/ sonrasında görünür. Tarayıcı adresi de yapıştırılabilir.',
+      branch: 'Dal',
+      branchHelp: 'Boşsa varsayılan dal. Dal adı TeamCity\'de görünen biçimde (ör. main ya da refs/heads/main).',
+      tokenHelp: 'Profil > Access Tokens altında oluşturulan belirteç; projeyi görebilen kullanıcı yeterli. Boşsa misafir erişimi (guestAuth) kullanılır.',
+      maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik derleme için 26). 0 kapalı.',
+      canceledDown: 'İptal edilen derleme hata sayılsın',
+      canceledDownHelp: 'Kapalıyken iptal edilen derlemeler geçilir, ondan önceki sonuca bakılır.',
     },
     jenkins_job: {
       job: 'İş',

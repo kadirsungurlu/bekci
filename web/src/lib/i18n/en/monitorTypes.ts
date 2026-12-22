@@ -700,6 +700,10 @@ export default {
       desc: 'Checks Jenkins nodes and the build queue',
       about: 'Reads the nodes from /computer/api/json on the Jenkins API; when more nodes than the limit are offline the monitor is down and the offline reason is shown in the message. With queue limits, /queue/api/json is also checked for the number of waiting items and how long the oldest has waited.',
     },
+    teamcity_build: {
+      desc: 'Checks the result of the last finished build of a TeamCity build configuration',
+      about: 'Reads the latest finished builds of the build configuration from the TeamCity REST API. If the last build is FAILURE or ERROR, the monitor is down; running builds are not waited for. You can pick a branch, count canceled builds as failures and set a maximum age; without a token, guest access is used. Read-only.',
+    },
     jenkins_job: {
       desc: 'Checks the result of the last finished build of a Jenkins job',
       about: 'Reads the latest builds of the job from the Jenkins API. If the last finished build is FAILURE, the monitor is down; running builds are not waited for. You can count UNSTABLE and ABORTED as failures and set a maximum age; folders and multibranch jobs are supported. Read-only.',
@@ -2951,6 +2955,16 @@ export default {
       usernameHelp: 'Required when anonymous read access is disabled; a user with read permission is enough.',
       token: 'API token',
       tokenHelp: 'Created under User > Security > API Token; use a token instead of the password.',
+    },
+    teamcity_build: {
+      buildType: 'Build configuration ID',
+      buildTypeHelp: 'The configuration ID (e.g. Web_Build); shown in the configuration settings or after buildConfiguration/ in the address. You can paste the browser address too.',
+      branch: 'Branch',
+      branchHelp: 'Empty = default branch. Branch name as shown in TeamCity (e.g. main or refs/heads/main).',
+      tokenHelp: 'A token created under Profile > Access Tokens; a user who can view the project is enough. Empty = guest access (guestAuth).',
+      maxAgeHelp: 'Down if the last finished build is older than this (26 for a nightly build). 0 = off.',
+      canceledDown: 'Count canceled builds as failure',
+      canceledDownHelp: 'When off, canceled builds are skipped and the result before them is used.',
     },
     jenkins_job: {
       job: 'Job',

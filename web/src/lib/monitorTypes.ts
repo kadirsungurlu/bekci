@@ -9135,6 +9135,101 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "teamcity_build",
+    label: "TeamCity build",
+    badge: "TCB",
+    get desc() {
+      return t("monitorTypes.types.teamcity_build.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.teamcity_build.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "teamcity jetbrains build derleme sonuc result yapilandirma configuration ci cd failure error",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.teamcity.url");
+        },
+        kind: "text",
+        placeholder: "https://teamcity.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.teamcity.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.teamcity.urlHelp");
+        },
+      },
+      {
+        key: "build_type",
+        get label() {
+          return t("monitorTypes.f.teamcity_build.buildType");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "Web_Derle",
+        get help() {
+          return t("monitorTypes.f.teamcity_build.buildTypeHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.teamcity_build.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.teamcity_build.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.teamcity.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.teamcity_build.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.teamcity_build.maxAgeHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.teamcity_build.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.teamcity_build.canceledDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "jenkins_job",
     label: "Jenkins job",
     badge: "JNJ",
