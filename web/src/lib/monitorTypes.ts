@@ -3632,6 +3632,91 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "azure_agents",
+    label: "Azure DevOps agent pool",
+    badge: "AZDO",
+    get desc() {
+      return t("monitorTypes.types.azure_agents.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.azure_agents.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "azure devops pipelines agent pool havuz ajan self-hosted calistirici ci cd tfs server",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.azure_agents.url");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "https://dev.azure.com/acme",
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.azure_agents.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.azure_agents.urlHelp");
+        },
+      },
+      {
+        key: "pool",
+        get label() {
+          return t("monitorTypes.f.azure_agents.pool");
+        },
+        kind: "text",
+        required: true,
+        placeholder: "Default",
+        get help() {
+          return t("monitorTypes.f.azure_agents.poolHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.azure_agents.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.azure_agents.tokenHelp");
+        },
+      },
+      {
+        key: "agents",
+        get label() {
+          return t("monitorTypes.f.azure_agents.agents");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "build-1, build-2",
+        get help() {
+          return t("monitorTypes.f.azure_agents.agentsHelp");
+        },
+      },
+      {
+        key: "min_online",
+        get label() {
+          return t("monitorTypes.f.azure_agents.minOnline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.azure_agents.minOnlineHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) && !/^https:\/\/dev\.azure\.com/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "github_runners",
     label: "GitHub Actions runner",
     badge: "GHAR",

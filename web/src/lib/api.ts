@@ -179,6 +179,7 @@ export type MonitorType =
   | "plesk"
   | "hestia"
   | "github_runners"
+  | "azure_agents"
   | "github_workflow"
   | "gitlab_runners"
   | "gitlab_pipeline"

@@ -776,6 +776,10 @@ export default {
       desc: "Checks the WordPress REST API and site health",
       about: "The site name is read from the WordPress REST root. With a username and application password the Site Health tests (background updates, loopback request, HTTPS, WordPress.org connection, authorization header, page cache) are read; a critical result counts as down, recommendations appear in the message. Read only.",
     },
+    azure_agents: {
+      desc: "Checks that self-hosted agents in an Azure DevOps agent pool are online",
+      about: "Reads the agents of an agent pool from the Azure DevOps API. If an enabled agent is offline, the monitor is down and the offline agents are named in the message; disabled agents are not counted. A name filter or a minimum online count can be set; Azure DevOps Server is supported too. Read only.",
+    },
     github_runners: {
       desc: "Checks that GitHub Actions self-hosted runners are online",
       about: "Reads the runner list of an organization or repository from the GitHub API. If a runner is offline, the monitor is down and the offline runners are named in the message. A name filter or a minimum online count can be set; GitHub Enterprise Server is supported too. Read only.",
@@ -3175,6 +3179,19 @@ export default {
       userHelp: "Administrator username for site health; leave empty to check only the REST API response.",
       password: "Application password",
       passwordHelp: "Password created under Users > Profile > Application Passwords (not the account password).",
+    },
+    azure_agents: {
+      url: "Organization address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "For Azure DevOps Services use https://dev.azure.com/<organization>; for Azure DevOps Server use https://<server>/tfs/<collection>. Redirects are not followed.",
+      pool: "Agent pool",
+      poolHelp: "Pool name (e.g. Default) or numeric ID.",
+      token: "Personal access token (PAT)",
+      tokenHelp: "The Agent Pools (Read) scope is enough.",
+      agents: "Agents",
+      agentsHelp: "Comma-separated agent names. If set, each must exist, be enabled and be online.",
+      minOnline: "Minimum online",
+      minOnlineHelp: "If 0, every enabled agent must be online. For autoscaled pools (VMSS), enter how many agents must be online at least.",
     },
     github_runners: {
       owner: "Organization or user",

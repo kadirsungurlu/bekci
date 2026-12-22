@@ -775,6 +775,10 @@ export default {
       desc: "WordPress sitesinin REST API'sine ve site sağlığına bakar",
       about: "WordPress REST kökünden site adı okunur. Kullanıcı ve uygulama parolası verilirse Site Health testleri (arka plan güncellemeleri, loopback isteği, HTTPS, WordPress.org bağlantısı, yetki başlığı, sayfa önbelleği) okunur; kritik sonuç varsa çalışmıyor sayılır, öneriler iletide görünür. Yalnız okuma yapılır.",
     },
+    azure_agents: {
+      desc: "Azure DevOps ajan havuzundaki kendi barındırılan ajanların çevrimiçi olup olmadığına bakar",
+      about: "Azure DevOps API'den ajan havuzundaki ajanlar okunur. Etkin bir ajan çevrimdışıysa çalışmıyor sayılır ve adları iletide görünür; devre dışı bırakılmış ajanlar sayılmaz. Ad süzgeci ya da en az çevrimiçi sayısı verilebilir; Azure DevOps Server da desteklenir. Yalnız okuma yapılır.",
+    },
     github_runners: {
       desc: "GitHub Actions kendi barındırılan çalıştırıcılarının çevrimiçi olup olmadığına bakar",
       about: "GitHub API'den kuruluşun ya da deponun çalıştırıcı listesi okunur. Çevrimdışı çalıştırıcı varsa çalışmıyor sayılır ve adları iletide görünür. Ad süzgeci ya da en az çevrimiçi sayısı verilebilir; GitHub Enterprise Server da desteklenir. Yalnız okuma yapılır.",
@@ -3178,6 +3182,19 @@ export default {
       userHelp: "Site sağlığı için yönetici kullanıcı adı; boş bırakılırsa yalnız REST API yanıtına bakılır.",
       password: "Uygulama parolası",
       passwordHelp: "Kullanıcılar > Profil > Uygulama parolaları bölümünde oluşturulan parola (hesap parolası değil).",
+    },
+    azure_agents: {
+      url: "Kuruluş adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Azure DevOps Services için https://dev.azure.com/<kuruluş>; Azure DevOps Server için https://<sunucu>/tfs/<koleksiyon>. Yönlendirme izlenmez.",
+      pool: "Ajan havuzu",
+      poolHelp: "Havuz adı (ör. Default) ya da sayısal kimliği.",
+      token: "Kişisel erişim belirteci (PAT)",
+      tokenHelp: "Agent Pools (Read) izni yeterli.",
+      agents: "Ajanlar",
+      agentsHelp: "Virgülle ayrılmış ajan adları. Verilirse her biri bulunmalı, etkin ve çevrimiçi olmalı.",
+      minOnline: "En az çevrimiçi",
+      minOnlineHelp: "0 ise tüm etkin ajanlar çevrimiçi olmalı. Otomatik ölçeklenen havuzlarda (VMSS) en az kaç ajan gerektiğini yazın.",
     },
     github_runners: {
       owner: "Kuruluş ya da kullanıcı",
