@@ -4359,6 +4359,127 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "buddy_pipeline",
+    label: "Buddy.Works pipeline",
+    badge: "BW",
+    get desc() {
+      return t("monitorTypes.types.buddy_pipeline.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.buddy_pipeline.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "buddy buddy.works pipeline boru hattı execution çalıştırma ci cd derleme sonuc result failed",
+    fields: [
+      {
+        key: "workspace",
+        get label() {
+          return t("monitorTypes.f.buddy_pipeline.workspace");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "acme",
+        get help() {
+          return t("monitorTypes.f.buddy_pipeline.workspaceHelp");
+        },
+      },
+      {
+        key: "project",
+        get label() {
+          return t("monitorTypes.f.buddy_pipeline.project");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "web-app",
+        get help() {
+          return t("monitorTypes.f.buddy_pipeline.projectHelp");
+        },
+      },
+      {
+        key: "pipeline",
+        get label() {
+          return t("monitorTypes.f.buddy_pipeline.pipeline");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "123",
+        get help() {
+          return t("monitorTypes.f.buddy_pipeline.pipelineHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.buddy_pipeline.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.buddy_pipeline.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.buddy_pipeline.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.buddy_pipeline.maxAgeHelp");
+        },
+      },
+      {
+        key: "terminated_down",
+        get label() {
+          return t("monitorTypes.f.buddy_pipeline.terminatedDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.buddy_pipeline.terminatedDownHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.buddy_pipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://api.buddy.works",
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.buddy_pipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.buddy_pipeline.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/^https:\/\/api\.(eu\.)?buddy\.works/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "github_runners",
     label: "GitHub Actions runner",
     badge: "GHAR",

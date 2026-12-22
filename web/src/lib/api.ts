@@ -186,6 +186,7 @@ export type MonitorType =
   | "bitrise_build"
   | "codemagic_build"
   | "bamboo_build"
+  | "buddy_pipeline"
   | "github_workflow"
   | "github_queue"
   | "gitea_actions"
