@@ -192,6 +192,7 @@ export type MonitorType =
   | "woodpecker_pipeline"
   | "drone_build"
   | "bitbucket_pipeline"
+  | "concourse_job"
   | "gocd_pipeline"
   | "circleci_pipeline"
   | "aria2"

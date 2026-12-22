@@ -9456,6 +9456,138 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "concourse_job",
+    label: "Concourse",
+    badge: "CNC",
+    get desc() {
+      return t("monitorTypes.types.concourse_job.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.concourse_job.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "concourse ci cd pipeline boru hatti job is build derleme sonuc result failed errored aborted fly",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.concourse_job.url");
+        },
+        kind: "text",
+        placeholder: "https://ci.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.jenkins.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.concourse_job.urlHelp");
+        },
+      },
+      {
+        key: "team",
+        get label() {
+          return t("monitorTypes.f.concourse_job.team");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "main",
+        pattern: /^[A-Za-z0-9_.-]{1,255}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.concourse_job.nameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.concourse_job.teamHelp");
+        },
+      },
+      {
+        key: "pipeline",
+        get label() {
+          return t("monitorTypes.f.concourse_job.pipeline");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "web",
+        pattern: /^[A-Za-z0-9_.-]{1,255}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.concourse_job.nameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.concourse_job.pipelineHelp");
+        },
+      },
+      {
+        key: "job",
+        get label() {
+          return t("monitorTypes.f.concourse_job.job");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "derle",
+        pattern: /^[A-Za-z0-9_.-]{1,255}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.concourse_job.nameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.concourse_job.jobHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.concourse_job.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.concourse_job.usernameHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.concourse_job.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.concourse_job.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.concourse_job.maxAgeHelp");
+        },
+      },
+      {
+        key: "aborted_down",
+        get label() {
+          return t("monitorTypes.f.concourse_job.abortedDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.concourse_job.abortedDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "gocd_pipeline",
     label: "GoCD",
     badge: "GCD",
