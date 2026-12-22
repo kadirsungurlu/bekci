@@ -1189,6 +1189,23 @@ Kanıt (internal/check altında grep -rliE, test hariç .go dosya sayısı): del
 | 658 | slskd (karar: /api/v0/application, Soulseek bağlantısı) | Homepage | yok (0) | P1 |
 | 659 | Tdarr (karar: düğüm/işçi durumu, belgelenmemiş API) | Homepage | yok (0) | P1 |
 
+## 66. tur (2026-12-22, ÜRÜN-1)
+65. turun yapılabilir maddeleri bitti (650-652); 653-659 P1 (karar). Medya/indirme yığını büyük ölçüde kapandı; bu tur hosting ve altyapı tarafındaki boşluklara döndü: WordPress (barındırılan sitelerin büyük kısmı; Site Health REST uçları loopback, HTTPS, arka plan güncellemesi gibi sorunları ayrı ayrı verir), BIND 9 (en yaygın yetkili DNS sunucusu; istatistik kanalı JSON) ve Mosquitto (en yaygın MQTT broker'ı; $SYS konuları istemci sayısı ve sürüm verir, genel mqtt türü eşik karşılaştıramaz).
+Kanıt (internal/check altında grep -rliE, test hariç .go dosya sayısı): wordpress 0, bind9 0, mosquitto 0, matomo 0, mailu 0, maddy 0, haraka 0, wildfly 0, jboss 0, digest (HTTP Digest kimliği) 0, overseerr 0, tautulli 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 660 | WordPress izleyici türü (REST /wp-json/ site adı; uygulama parolası (Basic) ile /wp-json/wp-site-health/v1/tests/{background-updates,loopback-requests,https-status,dotorg-communication,authorization-header,page-cache}; status critical > down, recommended iletide; 401/403 ayrı ileti) | ManageWP, MainWP, Jetpack | yok (wordpress 0) | P0 |
+| 661 | BIND 9 izleyici türü (statistics-channels GET /json/v1/server: sürüm, boot-time, config-time; açılıştan beri SERVFAIL / toplam sorgu oranı > max_servfail_pct (0 kapalı) down; yeniden başlama iletide) | Netdata, Zabbix şablonu | yok (bind9 0; dns türü yalnız yanıtı sınar) | P0 |
+| 662 | Mosquitto izleyici türü ($SYS/broker/version, clients/connected, load/messages/received/1min; min_clients / max_clients (0 kapalı) dışında down; paho istemcisi, netguard) | Netdata, Zabbix şablonu | yok (mosquitto 0; mqtt türü yalnız konu/anahtar kelime) | P0 |
+| 663 | Matomo (karar: arşivleme durumu için resmi API yok, API.getMatomoVersion http yeterli mi) | - | yok (0) | P1 |
+| 664 | Mailu (karar: /health yalnız ön yüz, http yeterli mi) | - | yok (0) | P1 |
+| 665 | Maddy / Haraka (karar: kuyruk için API yok, Prometheus metrikleri prom izleyicisiyle) | - | yok (0) | P1 |
+| 666 | WildFly / JBoss EAP (karar: yönetim API'si HTTP Digest ister, Digest istemcisi yok) | Zabbix (JMX) | yok (wildfly 0, digest 0) | P1 |
+| 667 | Overseerr / Jellyseerr (karar: 467 ile aynı, /api/v1/status restartRequired) | - | yok (0) | P1 |
+| 668 | Tautulli (karar: 618 ile aynı) | - | yok (0) | P1 |
+| 669 | WordPress eklenti güncellemeleri (karar: REST /wp/v2/plugins güncelleme bilgisini vermiyor; 660 sonrası) | ManageWP, MainWP | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
