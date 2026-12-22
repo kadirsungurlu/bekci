@@ -4601,6 +4601,127 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_codebuild",
+    label: "AWS CodeBuild",
+    badge: "CB",
+    get desc() {
+      return t("monitorTypes.types.aws_codebuild.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_codebuild.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "aws amazon codebuild code build derleme build proje project ci cd sonuc result failed timed out",
+    fields: [
+      {
+        key: "project",
+        get label() {
+          return t("monitorTypes.f.aws_codebuild.project");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "web-build",
+        get help() {
+          return t("monitorTypes.f.aws_codebuild.projectHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_codebuild.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.aws_codebuild.maxAgeHelp");
+        },
+      },
+      {
+        key: "stopped_down",
+        get label() {
+          return t("monitorTypes.f.aws_codebuild.stoppedDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.aws_codebuild.stoppedDownHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://codebuild.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_codebuild.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "gcp_cloudbuild",
     label: "Google Cloud Build",
     badge: "GCB",

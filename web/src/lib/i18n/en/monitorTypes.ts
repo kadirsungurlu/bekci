@@ -724,6 +724,10 @@ export default {
       desc: 'Checks the result of the last finished execution of an AWS CodePipeline pipeline',
       about: 'Reads the latest executions of the pipeline through the AWS CodePipeline API (ListPipelineExecutions); the request is signed with AWS Signature Version 4. If the last finished execution failed (Failed), the monitor is down; running, superseded and cancelled executions are not waited for and stopped executions (Stopped) can optionally count as failures. You can set a maximum age. Read-only.',
     },
+    aws_codebuild: {
+      desc: 'Checks the result of the last finished build of an AWS CodeBuild project',
+      about: 'Reads the latest builds of the project through the AWS CodeBuild API (ListBuildsForProject + BatchGetBuilds); the request is signed with AWS Signature Version 4. If the last finished build failed (FAILED, FAULT) or timed out (TIMED_OUT), the monitor is down and the failed phase and its reason are written to the message; running builds are not waited for and stopped builds (STOPPED) can optionally count as failures. You can set a maximum age. Read-only.',
+    },
     gcp_cloudbuild: {
       desc: 'Checks the result of the last finished build of a Google Cloud Build trigger or project',
       about: 'Reads the latest builds through the Google Cloud Build API (builds.list) with a service account key. If the last finished build failed (FAILURE), timed out (TIMEOUT) or ended with an internal error (INTERNAL_ERROR), the monitor is down; running and queued builds are not waited for and cancelled builds (CANCELLED) can optionally count as failures. You can set a trigger, a branch and a maximum age. Read-only.',
@@ -3188,6 +3192,15 @@ export default {
       apiUrl: 'Endpoint',
       apiUrlMsg: 'Enter an address without a path, starting with http:// or https://',
       apiUrlHelp: 'Empty = the public endpoint of the region (codepipeline.<region>.amazonaws.com). Fill in for a VPC or FIPS endpoint.',
+    },
+    aws_codebuild: {
+      project: 'Project name',
+      projectHelp: 'Name of the CodeBuild project. If you paste the project address from the console (.../codebuild/<account>/projects/<name>/history?region=...), the name and region are extracted.',
+      accessKeyHelp: 'Access key of an IAM user. The codebuild:ListBuildsForProject and codebuild:BatchGetBuilds permissions are enough.',
+      maxAgeHelp: 'Down if the last finished build is older than this (26 for a nightly scheduled build). 0 = off.',
+      stoppedDown: 'Count stopped builds as failures',
+      stoppedDownHelp: 'When off, stopped (STOPPED) builds are skipped and the result before them is used.',
+      apiUrlHelp: 'Empty = the public endpoint of the region (codebuild.<region>.amazonaws.com). Fill in for a VPC or FIPS endpoint.',
     },
     gcp_cloudbuild: {
       project: 'Project ID',

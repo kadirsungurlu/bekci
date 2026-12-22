@@ -1703,6 +1703,17 @@ Boru hattının son yürütmeleri AWS CodePipeline API'den okunur (`ListPipeline
 - **Uç nokta**: boşsa `https://codepipeline.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC ya da FIPS uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS CodeBuild sonucu {#aws-codebuild}
+
+Projenin son derlemeleri AWS CodeBuild API'den okunur (`ListBuildsForProject` yeni önce, ardından ilk 20 derleme için `BatchGetBuilds`; istekler AWS imza sürümü 4 ile imzalanır). Biten son derleme başarısızsa (`FAILED`, `FAULT`) ya da zaman aşımına uğradıysa (`TIMED_OUT`) çalışmıyor sayılır; ileti projeyi, derleme numarasını, ne kadar önce bittiğini ve başarısız aşamayı nedeniyle verir (ör. `BUILD: COMMAND_EXECUTION_ERROR: ...`). Süren derlemeler (`IN_PROGRESS`) beklenmez.
+
+- **Proje adı** ve **Bölge**: konsoldaki proje adresi (`.../codebuild/<hesap>/projects/<ad>/history?region=eu-central-1`) ad alanına yapıştırılırsa ikisi de ayıklanır.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `codebuild:ListBuildsForProject` ve `codebuild:BatchGetBuilds` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Durdurulan derleme hata sayılsın**: kapalıyken durdurulan (`STOPPED`) derlemeler geçilir.
+- **En fazla yaş (saat)**: biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik zamanlanmış derleme için 26). 0 kapalı.
+- **Uç nokta**: boşsa `https://codebuild.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC ya da FIPS uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Google Cloud Build sonucu {#gcp-cloudbuild}
 
 Projenin ya da tetikleyicinin son derlemeleri Google Cloud Build API'den okunur (`builds.list`; erişim belirteci hizmet hesabı anahtarıyla imzalanan JWT ile alınır ve süresi boyunca bellekte tutulur). Biten son derleme başarısızsa (`FAILURE`), zaman aşımına uğradıysa (`TIMEOUT`) ya da iç hatayla bittiyse (`INTERNAL_ERROR`) çalışmıyor sayılır; ileti tetikleyici adını (yoksa projeyi), derleme kimliğinin ilk 8 karakterini, ne kadar önce bittiğini ve hata ayrıntısının ilk satırını verir. Süren, kuyruktaki ve süresi dolan (`EXPIRED`) derlemeler beklenmez.

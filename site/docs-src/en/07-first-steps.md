@@ -1706,6 +1706,17 @@ The latest executions of the pipeline are read from the AWS CodePipeline API (`L
 - **Endpoint**: empty = `https://codepipeline.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC or FIPS endpoint.
 - Read-only; the keys are never written to the message and redirects are not followed.
 
+#### AWS CodeBuild result {#aws-codebuild}
+
+The latest builds of the project are read from the AWS CodeBuild API (`ListBuildsForProject` newest first, then `BatchGetBuilds` for the first 20 builds; the requests are signed with AWS Signature Version 4). If the last finished build failed (`FAILED`, `FAULT`) or timed out (`TIMED_OUT`), the monitor is down; the message gives the project, the build number, how long ago it finished and the failed phase with its reason (e.g. `BUILD: COMMAND_EXECUTION_ERROR: ...`). Running builds (`IN_PROGRESS`) are not waited for.
+
+- **Project name** and **Region**: if you paste the project address from the console (`.../codebuild/<account>/projects/<name>/history?region=eu-central-1`) into the name field, both are extracted.
+- **Access key ID** and **Secret access key**: an IAM user with only the `codebuild:ListBuildsForProject` and `codebuild:BatchGetBuilds` permissions is enough. The **Session token** is only needed for temporary credentials (STS).
+- **Count stopped builds as failures**: when off, stopped (`STOPPED`) builds are skipped.
+- **Maximum age (hours)**: down if the last finished build is older than this (26 for a nightly scheduled build). 0 = off.
+- **Endpoint**: empty = `https://codebuild.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC or FIPS endpoint.
+- Read-only; the keys are never written to the message and redirects are not followed.
+
 #### Google Cloud Build result {#gcp-cloudbuild}
 
 The latest builds of the project or trigger are read from the Google Cloud Build API (`builds.list`; the access token is obtained with a JWT signed by the service account key and kept in memory while it is valid). If the last finished build failed (`FAILURE`), timed out (`TIMEOUT`) or ended with an internal error (`INTERNAL_ERROR`), the monitor is down; the message gives the trigger name (or the project), the first 8 characters of the build ID, how long ago it finished and the first line of the failure detail. Running, queued and expired (`EXPIRED`) builds are not waited for.

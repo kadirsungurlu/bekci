@@ -189,6 +189,7 @@ export type MonitorType =
   | "bamboo_build"
   | "buddy_pipeline"
   | "aws_codepipeline"
+  | "aws_codebuild"
   | "gcp_cloudbuild"
   | "gcp_cloudrun"
   | "spinnaker_pipeline"

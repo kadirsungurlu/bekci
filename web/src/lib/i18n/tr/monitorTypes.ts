@@ -723,6 +723,10 @@ export default {
       desc: 'AWS CodePipeline boru hattının biten son yürütmesinin sonucuna bakar',
       about: 'AWS CodePipeline API (ListPipelineExecutions) ile boru hattının son yürütmeleri okunur, istek AWS imza sürümü 4 ile imzalanır. Biten son yürütme başarısızsa (Failed) çalışmıyor sayılır; süren, yerini yeniye bırakan ve iptal edilen yürütmeler beklenmez, durdurulanlar (Stopped) isteğe bağlı hata sayılır. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    aws_codebuild: {
+      desc: 'AWS CodeBuild projesinin biten son derlemesinin sonucuna bakar',
+      about: 'AWS CodeBuild API (ListBuildsForProject + BatchGetBuilds) ile projenin son derlemeleri okunur, istek AWS imza sürümü 4 ile imzalanır. Biten son derleme başarısızsa (FAILED, FAULT) ya da zaman aşımına uğradıysa (TIMED_OUT) çalışmıyor sayılır ve başarısız aşama ile nedeni iletide yazılır; süren derlemeler beklenmez, durdurulanlar (STOPPED) isteğe bağlı hata sayılır. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     gcp_cloudbuild: {
       desc: 'Google Cloud Build tetikleyicisinin ya da projenin biten son derlemesinin sonucuna bakar',
       about: 'Hizmet hesabı anahtarıyla Google Cloud Build API (builds.list) üzerinden son derlemeler okunur. Biten son derleme başarısızsa (FAILURE), zaman aşımına uğradıysa (TIMEOUT) ya da iç hatayla bittiyse (INTERNAL_ERROR) çalışmıyor sayılır; süren ve kuyruktaki derlemeler beklenmez, iptal edilenler (CANCELLED) isteğe bağlı hata sayılır. Tetikleyici, dal ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3191,6 +3195,15 @@ export default {
       apiUrl: 'Uç nokta',
       apiUrlMsg: 'Yolsuz, http:// ya da https:// ile başlayan adres girin',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (codepipeline.<bölge>.amazonaws.com). VPC uç noktası ya da FIPS uç noktası için doldurun.',
+    },
+    aws_codebuild: {
+      project: 'Proje adı',
+      projectHelp: 'CodeBuild projesinin adı. Konsoldaki proje adresi (.../codebuild/<hesap>/projects/<ad>/history?region=...) yapıştırılırsa ad ve bölge ayıklanır.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız codebuild:ListBuildsForProject ve codebuild:BatchGetBuilds izni yeterli.',
+      maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik zamanlanmış derleme için 26). 0 kapalı.',
+      stoppedDown: 'Durdurulan derleme hata sayılsın',
+      stoppedDownHelp: 'Kapalıyken durdurulan (STOPPED) derlemeler geçilir, ondan önceki sonuca bakılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (codebuild.<bölge>.amazonaws.com). VPC uç noktası ya da FIPS uç noktası için doldurun.',
     },
     gcp_cloudbuild: {
       project: 'Proje kimliği',

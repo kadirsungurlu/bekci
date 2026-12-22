@@ -1474,9 +1474,20 @@ Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): 
 |---|---|---|---|---|
 | 850 | Coolify dağıtım sonucu coolify_deploy (GET <panel>/api/v1/deployments/applications/<uuid>?skip=0&take=20, Bearer read; failed down + commit iletisi ya da kısa commit, finished başarılı, queued/in_progress beklenmez, çekme isteği sayılmaz, cancelled-* seçimli, max_age_h; panel adresinden adres + UUID; 462) | - | yok (coolify yalnız uygulama durumu) | P0 yapıldı (coolify_deploy) |
 | 851 | Upsun (Platform.sh) ortam etkinliği sonucu (POST auth.api.platform.sh/oauth2/token grant api_token -> Bearer; GET /projects/{p}/environments/{e}/activities?type=environment.push...; result failure down, max_age_h) | - | yok (0) | P0 yapıldı (upsun_activity) |
-| 852 | Northflank servis derleme/dağıtım sonucu (GET api.northflank.com/v1/projects/{p}/services/{s}/builds, Bearer; FAILURE down + commit, max_age_h) | - | yok (0) | P0 |
+| 852 | Northflank servis derleme/dağıtım sonucu (GET api.northflank.com/v1/projects/{p}/services/{s}/builds, Bearer; FAILURE down + commit, max_age_h) | - | yok (0) | P0 yapıldı (northflank_build) |
 | 853 | Qovery ortam dağıtım geçmişi (karar: API sözleşmesi) | - | yok (0) | P1 |
 | 854 | Sevalla/Kinsta uygulama dağıtımları (karar: API kapsamı) | - | yok (0) | P1 |
+
+## 86. tur (2026-12-23, ÜRÜN-1)
+85. turun yapılabilir maddeleri bitti (850-852). Bulut sağlayıcılarının kendi CI/CD hizmetlerinde CodePipeline (aws_codepipeline), Cloud Build (gcp_cloudbuild) ve Azure Pipelines vardı; AWS CodeBuild derleme sonucu yoktu. CodeBuild JSON 1.1 API'si mevcut awsSignV4 ile iki çağrıda okunur (ListBuildsForProject + BatchGetBuilds): P0, bu tur yapıldı. Elastic Beanstalk ortam sağlığı (DescribeEnvironments, sorgu API'si XML yanıt, Health Red/Grey, HealthStatus Severe/Degraded) aynı imzayla yapılabilir: P0. Firebase Hosting sürümleri (gcpAccessToken var, ama sürüm durumunda başarısızlık bilgisi yok, yalnız tazelik) ve Deno Deploy (API v2 geçişi sürüyor) karar ister: P1.
+Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): codebuild 0, elasticbeanstalk 0, firebase 0, deno 0; cloudbuild 2 (Google), codepipeline 1.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 860 | AWS CodeBuild derleme sonucu aws_codebuild (POST codebuild.<bölge>.amazonaws.com JSON 1.1 ListBuildsForProject DESCENDING + BatchGetBuilds ilk 20, SigV4; FAILED/FAULT/TIMED_OUT down + başarısız aşama + neden, IN_PROGRESS beklenmez, STOPPED seçimli, max_age_h; konsol adresinden proje + bölge) | - | yok (0) | P0 yapıldı (aws_codebuild) |
+| 861 | AWS Elastic Beanstalk ortam sağlığı (GET elasticbeanstalk.<bölge>.amazonaws.com ?Action=DescribeEnvironments&Version=2010-12-01, SigV4, XML; Health Red down, Yellow seçimli, Status Terminated down) | - | yok (0) | P0 |
+| 862 | Firebase Hosting sürüm tazeliği (karar: başarısızlık bilgisi yok) | - | yok (0) | P1 |
+| 863 | Deno Deploy dağıtım sonucu (karar: API v2 geçişi) | - | yok (0) | P1 |
 
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
