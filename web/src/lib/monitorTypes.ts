@@ -4731,6 +4731,114 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "gcp_cloudrun",
+    label: "Google Cloud Run",
+    badge: "GCR",
+    get desc() {
+      return t("monitorTypes.types.gcp_cloudrun.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.gcp_cloudrun.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "google gcp cloud run cloudrun service hizmet revision surum ready hazir serverless container",
+    fields: [
+      {
+        key: "credentials",
+        get label() {
+          return t("monitorTypes.f.gcp_cloudbuild.credentials");
+        },
+        kind: "textarea",
+        secret: true,
+        required: true,
+        mono: true,
+        placeholder: '{"type": "service_account", ...}',
+        get help() {
+          return t("monitorTypes.f.gcp_cloudrun.credentialsHelp");
+        },
+      },
+      {
+        key: "service",
+        get label() {
+          return t("monitorTypes.f.gcp_cloudrun.service");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "web-api",
+        pattern: /^(https?:\/\/\S+|[a-z]([-a-z0-9]{0,47}[a-z0-9])?)$/,
+        get patternMsg() {
+          return t("monitorTypes.f.gcp_cloudrun.serviceMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gcp_cloudrun.serviceHelp");
+        },
+      },
+      {
+        key: "location",
+        get label() {
+          return t("monitorTypes.f.gcp_cloudrun.location");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "europe-west1",
+        get help() {
+          return t("monitorTypes.f.gcp_cloudrun.locationHelp");
+        },
+      },
+      {
+        key: "project",
+        get label() {
+          return t("monitorTypes.f.gcp_cloudbuild.project");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "web-uretim-123",
+        pattern: /^([a-z0-9.-]+:)?[a-z][a-z0-9-]{4,28}[a-z0-9]$/,
+        get patternMsg() {
+          return t("monitorTypes.f.gcp_cloudbuild.projectMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gcp_cloudrun.projectHelp");
+        },
+      },
+      {
+        key: "revision_down",
+        get label() {
+          return t("monitorTypes.f.gcp_cloudrun.revisionDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.gcp_cloudrun.revisionDownHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.gcp_cloudbuild.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://run.googleapis.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.gcp_cloudbuild.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gcp_cloudrun.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/googleapis\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "github_runners",
     label: "GitHub Actions runner",
     badge: "GHAR",

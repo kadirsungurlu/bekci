@@ -190,6 +190,7 @@ export type MonitorType =
   | "buddy_pipeline"
   | "aws_codepipeline"
   | "gcp_cloudbuild"
+  | "gcp_cloudrun"
   | "spinnaker_pipeline"
   | "harness_pipeline"
   | "vercel_deployment"

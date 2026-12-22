@@ -728,6 +728,10 @@ export default {
       desc: 'Checks the result of the last finished build of a Google Cloud Build trigger or project',
       about: 'Reads the latest builds through the Google Cloud Build API (builds.list) with a service account key. If the last finished build failed (FAILURE), timed out (TIMEOUT) or ended with an internal error (INTERNAL_ERROR), the monitor is down; running and queued builds are not waited for and cancelled builds (CANCELLED) can optionally count as failures. You can set a trigger, a branch and a maximum age. Read-only.',
     },
+    gcp_cloudrun: {
+      desc: 'Checks the readiness (Ready) of a Google Cloud Run service',
+      about: 'Reads the service through the Cloud Run Admin API (services.get) with a service account key. If the Ready condition failed, the monitor is down and Google\'s message is shown; updates in progress are not waited for. If the latest created revision is not ready (traffic stays on the old revision), this is noted and can optionally count as a failure. Read-only.',
+    },
     codemagic_build: {
       desc: 'Checks the result of the last finished build of a Codemagic app',
       about: 'Reads the latest builds of the app through the Codemagic API. If the last finished build failed (failed or timeout), the monitor is down; running builds are not waited for and pull request builds are not counted. You can pick a branch and a workflow, count canceled builds as failures and set a maximum age. Read-only.',
@@ -3183,6 +3187,18 @@ export default {
       apiUrl: 'Endpoint',
       apiUrlMsg: 'Enter an address without a path, starting with http:// or https://',
       apiUrlHelp: 'Empty = https://cloudbuild.googleapis.com. Fill in for a Private Service Connect endpoint.',
+    },
+    gcp_cloudrun: {
+      service: 'Service name',
+      serviceMsg: 'The service name must contain lowercase letters, digits and hyphens, or be a console address',
+      serviceHelp: 'Name of the Cloud Run service. If you paste the service address from the console (.../run/detail/<region>/<service>/...?project=...), the region and project are extracted too.',
+      location: 'Region',
+      locationHelp: 'Region of the service (e.g. europe-west1). Can be left empty if you pasted a console address.',
+      projectHelp: 'Google Cloud project ID; empty = project_id from the key.',
+      credentialsHelp: 'IAM > Service accounts > Keys > contents of the JSON key file. The Cloud Run Viewer (roles/run.viewer) role is enough.',
+      revisionDown: 'Count a revision that is not ready as a failure',
+      revisionDownHelp: 'When off, a latest created revision that is not ready while traffic stays on the old revision is only noted in the message.',
+      apiUrlHelp: 'Empty = https://run.googleapis.com. Fill in for a Private Service Connect endpoint.',
     },
     codemagic_build: {
       app: 'App ID',

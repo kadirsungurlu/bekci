@@ -727,6 +727,10 @@ export default {
       desc: 'Google Cloud Build tetikleyicisinin ya da projenin biten son derlemesinin sonucuna bakar',
       about: 'Hizmet hesabı anahtarıyla Google Cloud Build API (builds.list) üzerinden son derlemeler okunur. Biten son derleme başarısızsa (FAILURE), zaman aşımına uğradıysa (TIMEOUT) ya da iç hatayla bittiyse (INTERNAL_ERROR) çalışmıyor sayılır; süren ve kuyruktaki derlemeler beklenmez, iptal edilenler (CANCELLED) isteğe bağlı hata sayılır. Tetikleyici, dal ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    gcp_cloudrun: {
+      desc: 'Google Cloud Run hizmetinin hazır (Ready) durumuna bakar',
+      about: 'Hizmet hesabı anahtarıyla Cloud Run Admin API (services.get) üzerinden hizmet okunur. Hazır koşulu (Ready) başarısızsa çalışmıyor sayılır ve Google iletisi gösterilir; hizmet güncellenirken beklenmez. Son oluşturulan sürüm hazır değilse (trafik eski sürümde) bilgi olarak yazılır, isteğe bağlı hata sayılır. Yalnız okuma yapılır.',
+    },
     codemagic_build: {
       desc: 'Codemagic uygulamasının biten son derlemesinin sonucuna bakar',
       about: 'Codemagic API ile uygulamanın son derlemeleri okunur. Biten son derleme başarısızsa (failed ya da timeout) çalışmıyor sayılır; süren derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, iş akışı, iptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3186,6 +3190,18 @@ export default {
       apiUrl: 'Uç nokta',
       apiUrlMsg: 'Yolsuz, http:// ya da https:// ile başlayan adres girin',
       apiUrlHelp: 'Boşsa https://cloudbuild.googleapis.com. Private Service Connect uç noktası için doldurun.',
+    },
+    gcp_cloudrun: {
+      service: 'Hizmet adı',
+      serviceMsg: 'Hizmet adı küçük harf, rakam ve tire içermeli ya da konsol adresi olmalı',
+      serviceHelp: 'Cloud Run hizmetinin adı. Konsoldaki hizmet adresi (.../run/detail/<bölge>/<hizmet>/...?project=...) yapıştırılırsa bölge ve proje de ayıklanır.',
+      location: 'Bölge',
+      locationHelp: 'Hizmetin bölgesi (ör. europe-west1). Konsol adresi yapıştırıldıysa boş bırakılabilir.',
+      projectHelp: 'Google Cloud proje kimliği; boşsa anahtardaki project_id.',
+      credentialsHelp: 'IAM > Hizmet hesapları > Anahtarlar > JSON anahtar dosyasının içeriği. Cloud Run Görüntüleyici (roles/run.viewer) rolü yeterli.',
+      revisionDown: 'Hazır olmayan yeni sürüm hata sayılsın',
+      revisionDownHelp: 'Kapalıyken son oluşturulan sürüm hazır değilse ve trafik eski sürümde kalıyorsa yalnız iletide yazılır.',
+      apiUrlHelp: 'Boşsa https://run.googleapis.com. Private Service Connect uç noktası için doldurun.',
     },
     codemagic_build: {
       app: 'Uygulama kimliği',
