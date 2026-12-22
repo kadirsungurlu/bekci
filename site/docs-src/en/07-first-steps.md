@@ -743,6 +743,16 @@ The last 20 deploys of the service are read from the Render API (`GET /v1/servic
 - **Treat canceled deploys as failures**: when off, canceled deploys are skipped.
 - The key is never written to messages. Keep the interval at a few minutes or more because of the Render API rate limit (HTTP 429).
 
+#### DigitalOcean App Platform deployment result {#doapp-deploy}
+
+The last 20 deployments of the app are read from the DigitalOcean API (`GET /v2/apps/{app}/deployments`). If the newest finished deployment is in the `ERROR` phase the monitor is down; the message shows the failed step (for example the component name) and its reason, or the event that triggered the deployment when there is no reason. `ACTIVE` deployments and `SUPERSEDED` ones (replaced by a newer deployment) are successful. Queued, building and deploying deployments are not waited for; the result before them is used.
+
+- **App**: the app ID (UUID) or an `https://cloud.digitalocean.com/apps/<uuid>` address pasted from the control panel.
+- **Access token**: a personal access token created under API > Tokens. A custom scope with only `app:read` is enough; the token is stored as a secret field.
+- **Maximum age (hours)**: the monitor is down if the newest finished deployment is older than this. 0 disables.
+- **Treat canceled deployments as failures**: when off, canceled deployments are skipped.
+- The token is never written to messages. Keep the interval at a few minutes or more because of the DigitalOcean API rate limit (HTTP 429).
+
 #### GoCD pipeline result {#gocd-pipeline}
 
 The latest runs of the pipeline are read from the GoCD API (`GET /go/api/pipelines/<name>/history`, newest first). A run's result comes from the stages that ran: if any of them `Failed`, the monitor is down; the message gives the pipeline, the run counter, the failed stage and how long ago it ran. Running pipelines are not waited for, and stages that never ran (for example waiting for manual approval) are ignored.

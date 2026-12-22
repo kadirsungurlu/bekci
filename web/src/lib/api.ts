@@ -195,6 +195,7 @@ export type MonitorType =
   | "vercel_deployment"
   | "netlify_deploy"
   | "render_deploy"
+  | "doapp_deploy"
   | "cfpages_deploy"
   | "github_workflow"
   | "github_queue"

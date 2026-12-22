@@ -772,6 +772,10 @@ export default {
       desc: 'Checks the result of the latest finished deployment of a Render service',
       about: 'The last 20 deploys of the service are read from the Render API. If the newest finished deploy failed in the build, update or pre-deploy command step the monitor is down and the commit message is shown. Queued and building deploys are not waited for. Treating canceled deploys as failures and a maximum age can be chosen. Read-only.',
     },
+    doapp_deploy: {
+      desc: 'Checks the result of the latest finished deployment of a DigitalOcean App Platform app',
+      about: 'The last 20 deployments of the app are read from the DigitalOcean API. If the newest finished deployment failed the monitor is down and the failed step and its reason are shown. Queued and building deployments are not waited for. Treating canceled deployments as failures and a maximum age can be chosen. Read-only.',
+    },
     netlify_deploy: {
       desc: 'Checks the result of the latest finished deployment of a Netlify site',
       about: 'The last 20 deploys of the site are read from the Netlify API. By default only production deploys count; if the newest finished deploy failed the monitor is down and the error message and commit title are shown. Queued and building deploys are not waited for. Deploy previews and branch deploys, a branch filter, treating canceled deploys as failures and a maximum age can be chosen. Read-only.',
@@ -3318,6 +3322,16 @@ export default {
       maxAgeHelp: 'The monitor is down if the newest finished deploy is older than this. 0 disables.',
       canceledDown: 'Treat canceled deploys as failures',
       canceledDownHelp: 'When off, canceled deploys are skipped and the result before them is used.',
+    },
+    doapp_deploy: {
+      app: 'App',
+      appHelp: 'App ID (UUID; the part after /apps/ in the control panel address) or an https://cloud.digitalocean.com/apps/<uuid> address.',
+      appMsg: 'An app ID in UUID format or an https://cloud.digitalocean.com/apps/<uuid> address.',
+      token: 'Access token',
+      tokenHelp: 'A personal access token created under API > Tokens. A custom scope with only app:read is enough; the token is stored as a secret.',
+      maxAgeHelp: 'The monitor is down if the newest finished deployment is older than this. 0 disables.',
+      canceledDown: 'Treat canceled deployments as failures',
+      canceledDownHelp: 'When off, canceled deployments are skipped and the result before them is used.',
     },
     netlify_deploy: {
       site: 'Site',

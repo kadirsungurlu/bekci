@@ -11289,6 +11289,75 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "doapp_deploy",
+    label: "DigitalOcean App Platform",
+    badge: "DOA",
+    get desc() {
+      return t("monitorTypes.types.doapp_deploy.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.doapp_deploy.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "digitalocean digital ocean do app platform apps deploy deployment dagitim yayin build derleme failed hata sonuc result paas",
+    fields: [
+      {
+        key: "app",
+        get label() {
+          return t("monitorTypes.f.doapp_deploy.app");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "0e2a4c6e-1b3d-4f5a-8b7c-9d0e1f2a3b4c",
+        pattern: /^(https?:\/\/[^\s]+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.doapp_deploy.appMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.doapp_deploy.appHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.doapp_deploy.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.doapp_deploy.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.doapp_deploy.maxAgeHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.doapp_deploy.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.doapp_deploy.canceledDownHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "netlify_deploy",
     label: "Netlify",
     badge: "NTL",

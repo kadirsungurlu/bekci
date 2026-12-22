@@ -740,6 +740,16 @@ Servisin son 20 dağıtımı Render API'sinden okunur (`GET /v1/services/{servis
 - **İptal edilen dağıtım hata sayılsın**: kapalıyken iptal edilen dağıtımlar geçilir.
 - Anahtar iletiye yazılmaz. Render API istek sınırı (HTTP 429) için aralığı birkaç dakikadan kısa tutmayın.
 
+#### DigitalOcean App Platform dağıtım sonucu {#doapp-deploy}
+
+Uygulamanın son 20 dağıtımı DigitalOcean API'sinden okunur (`GET /v2/apps/{uygulama}/deployments`). En yeni biten dağıtımın aşaması `ERROR` ise çalışmıyor sayılır; ileti hata veren adımı (ör. bileşen adı) ve nedenini, neden yoksa dağıtımı tetikleyen olayı gösterir. `ACTIVE` ve yerine yenisi geçmiş `SUPERSEDED` dağıtımlar başarılıdır. Kuyruktaki, derlenen ve dağıtılan dağıtımlar beklenmez, ondan önceki sonuca bakılır.
+
+- **Uygulama**: uygulama kimliği (UUID) ya da panelden yapıştırılan `https://cloud.digitalocean.com/apps/<uuid>` adresi.
+- **Erişim belirteci**: API > Tokens altında oluşturulan kişisel erişim belirteci. Özel kapsam seçip yalnız `app:read` vermeniz yeterlidir; belirteç gizli alan olarak saklanır.
+- **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+- **İptal edilen dağıtım hata sayılsın**: kapalıyken iptal edilen dağıtımlar geçilir.
+- Belirteç iletiye yazılmaz. DigitalOcean API istek sınırı (HTTP 429) için aralığı birkaç dakikadan kısa tutmayın.
+
 #### GoCD boru hattı sonucu {#gocd-pipeline}
 
 Boru hattının son çalışmaları GoCD API'sinden okunur (`GET /go/api/pipelines/<ad>/history`, yeni önce). Bir çalışmanın sonucu çalışan aşamalarından çıkar: biri `Failed` ise çalışmıyor sayılır; ileti boru hattını, çalışma numarasını, başarısız aşamayı ve ne kadar önce çalıştığını verir. Süren çalışmalar beklenmez; hiç çalışmamış aşamalar (ör. elle onay bekleyen) sayılmaz.
