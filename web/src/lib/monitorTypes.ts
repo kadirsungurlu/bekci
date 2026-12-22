@@ -9456,6 +9456,112 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "bitbucket_pipeline",
+    label: "Bitbucket Pipelines",
+    badge: "BBP",
+    get desc() {
+      return t("monitorTypes.types.bitbucket_pipeline.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.bitbucket_pipeline.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "bitbucket atlassian pipelines ci cd build derleme sonuc result boru hatti failed error stopped",
+    fields: [
+      {
+        key: "repo",
+        get label() {
+          return t("monitorTypes.f.bitbucket_pipeline.repo");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "ekip/web",
+        get help() {
+          return t("monitorTypes.f.bitbucket_pipeline.repoHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.bitbucket_pipeline.branchHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.bitbucket_pipeline.username");
+        },
+        kind: "text",
+        optional: true,
+        placeholder: "ad@ornek.com",
+        get help() {
+          return t("monitorTypes.f.bitbucket_pipeline.usernameHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.bitbucket_pipeline.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.bitbucket_pipeline.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.bitbucket_pipeline.maxAgeHelp");
+        },
+      },
+      {
+        key: "stopped_down",
+        get label() {
+          return t("monitorTypes.f.bitbucket_pipeline.stoppedDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.bitbucket_pipeline.stoppedDownHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.bitbucket_pipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: "https://api.bitbucket.org",
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.drone_build.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.bitbucket_pipeline.apiUrlHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "circleci_pipeline",
     label: "CircleCI pipeline",
     badge: "CCI",

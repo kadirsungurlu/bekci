@@ -703,6 +703,10 @@ export default {
       desc: 'Drone deposunun biten son derlemesinin sonucuna bakar',
       about: 'Drone API\'sinden deponun son derlemeleri okunur. Biten son derleme failure ya da error ise çalışmıyor sayılır; süren derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, durdurulan derlemeyi hata sayma ve en fazla yaş seçilebilir; herkese açık depoda belirteç gerekmez. Yalnız okuma yapılır.',
     },
+    bitbucket_pipeline: {
+      desc: 'Bitbucket deposunun biten son pipeline çalışmasının sonucuna bakar',
+      about: 'Bitbucket Cloud API\'sinden deponun son pipeline çalışmaları okunur. Biten son çalışma FAILED ya da ERROR ise çalışmıyor sayılır; süren çalışmalar beklenmez, çekme isteği çalışmaları sayılmaz. Dal, durdurulan çalışmayı hata sayma ve en fazla yaş seçilebilir; herkese açık depoda belirteç gerekmez. Yalnız okuma yapılır.',
+    },
     woodpecker_pipeline: {
       desc: 'Woodpecker deposunun biten son boru hattının sonucuna bakar',
       about: 'Woodpecker API\'sinden deponun son boru hatları okunur. Biten son boru hattı failure ya da error ise çalışmıyor sayılır; süren boru hatları beklenmez, çekme isteği boru hatları sayılmaz. Dal, durdurulan boru hattını hata sayma ve en fazla yaş seçilebilir; herkese açık depoda belirteç gerekmez. Yalnız okuma yapılır.',
@@ -2983,6 +2987,20 @@ export default {
       branchHelp: 'Boşsa tüm dallar (çekme istekleri hariç). Doluysa yalnız hedefi o dal olan derlemeler.',
       tokenHelp: 'Drone hesap sayfasındaki kişisel belirteç; depoyu görebilen kullanıcı yeterli. Herkese açık depoda boş bırakılabilir.',
       maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik cron için 26). 0 kapalı.',
+    },
+    bitbucket_pipeline: {
+      repo: 'Depo',
+      repoHelp: 'Çalışma alanı ve depo adı: calisma-alani/depo (ör. ekip/web). Bitbucket\'taki depo adresi de yapıştırılabilir.',
+      branchHelp: 'Boşsa tüm dallar (çekme istekleri hariç). Doluysa yalnız o dalın çalışmaları.',
+      username: 'Atlassian e-postası',
+      usernameHelp: 'Kişisel API belirteci kullanılıyorsa Atlassian hesabının e-postası. Depo ya da çalışma alanı erişim belirtecinde boş bırakın.',
+      token: 'API belirteci',
+      tokenHelp: 'Pipelines okuma (read:pipeline:bitbucket) izni olan API belirteci ya da depo/çalışma alanı erişim belirteci. Herkese açık depoda boş bırakılabilir.',
+      maxAgeHelp: 'Biten son çalışma bundan eskiyse çalışmıyor sayılır (gecelik zamanlama için 26). 0 kapalı.',
+      stoppedDown: 'Durdurulan çalışma hata sayılsın',
+      stoppedDownHelp: 'Kapalıyken durdurulan (STOPPED) çalışmalar geçilir, ondan önceki sonuca bakılır.',
+      apiUrl: 'API adresi',
+      apiUrlHelp: 'Boş bırakın (https://api.bitbucket.org). Yalnız vekil arkasında değiştirin.',
     },
     woodpecker_pipeline: {
       repo: 'Depo',

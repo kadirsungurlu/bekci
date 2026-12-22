@@ -704,6 +704,10 @@ export default {
       desc: 'Checks the result of the last finished build of a Drone repository',
       about: 'Reads the latest builds of the repository from the Drone API. If the last finished build is failure or error, the monitor is down; running builds are not waited for and pull request builds are not counted. You can pick a branch, count killed builds as failures and set a maximum age; a public repository needs no token. Read-only.',
     },
+    bitbucket_pipeline: {
+      desc: 'Checks the result of the last finished pipeline run of a Bitbucket repository',
+      about: 'Reads the latest pipeline runs of the repository from the Bitbucket Cloud API. If the last finished run is FAILED or ERROR, the monitor is down; running pipelines are not waited for and pull request runs are not counted. You can pick a branch, count stopped runs as failures and set a maximum age; a public repository needs no token. Read-only.',
+    },
     woodpecker_pipeline: {
       desc: 'Checks the result of the last finished pipeline of a Woodpecker repository',
       about: 'Reads the latest pipelines of the repository from the Woodpecker API. If the last finished pipeline is failure or error, the monitor is down; running pipelines are not waited for and pull request pipelines are not counted. You can pick a branch, count killed pipelines as failures and set a maximum age; a public repository needs no token. Read-only.',
@@ -2980,6 +2984,20 @@ export default {
       branchHelp: 'Empty = all branches (pull requests excluded). Otherwise only builds targeting that branch.',
       tokenHelp: 'Personal token from the Drone account page; a user who can view the repository is enough. Can be left empty for a public repository.',
       maxAgeHelp: 'Down if the last finished build is older than this (26 for a nightly cron). 0 = off.',
+    },
+    bitbucket_pipeline: {
+      repo: 'Repository',
+      repoHelp: 'Workspace and repository name: workspace/repository (e.g. team/web). You can paste the repository address from Bitbucket too.',
+      branchHelp: 'Empty = all branches (pull requests excluded). Otherwise only runs of that branch.',
+      username: 'Atlassian email',
+      usernameHelp: 'Email of the Atlassian account when a personal API token is used. Leave empty for a repository or workspace access token.',
+      token: 'API token',
+      tokenHelp: 'API token with pipeline read permission (read:pipeline:bitbucket), or a repository/workspace access token. Can be left empty for a public repository.',
+      maxAgeHelp: 'Down if the last finished run is older than this (26 for a nightly schedule). 0 = off.',
+      stoppedDown: 'Count stopped runs as failure',
+      stoppedDownHelp: 'When off, stopped (STOPPED) runs are skipped and the result before them is used.',
+      apiUrl: 'API address',
+      apiUrlHelp: 'Leave empty (https://api.bitbucket.org). Change only behind a proxy.',
     },
     woodpecker_pipeline: {
       repo: 'Repository',
