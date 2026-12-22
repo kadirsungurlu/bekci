@@ -1206,6 +1206,23 @@ Kanıt (internal/check altında grep -rliE, test hariç .go dosya sayısı): wor
 | 668 | Tautulli (karar: 618 ile aynı) | - | yok (0) | P1 |
 | 669 | WordPress eklenti güncellemeleri (karar: REST /wp/v2/plugins güncelleme bilgisini vermiyor; 660 sonrası) | ManageWP, MainWP | yok (0) | P1 |
 
+## 67. tur (2026-12-22, ÜRÜN-1)
+66. turun yapılabilir maddeleri bitti (660, 662; 661 ÜRÜN-194 `bind` ile mükerrer çıktı: bu turdan itibaren kanıta dosya adı listesi de bakıldı). Bu tur barındırma (hosting) panellerine döndü: müşteri sunucularının çoğu bir panel arkasında ve panelin kendi servis tablosu (web, posta, DNS, FTP, veritabanı) tek istekle "hangi servis durdu" sorusunu yanıtlıyor. Bekci'de yalnız ajan tarafı Pro hosting denetimleri (744-749) var; uzaktan panel API'si yok. Pro hosting denetimleriyle çakışmaz: onlar sunucuda ajan ister, bunlar yalnız panel API anahtarı ister.
+Kanıt (internal/check altında grep -rliE, test hariç .go dosya sayısı / web lib/monitorTypes.ts eşleşmesi; internal/check dosya adları da tarandı): cpanel 0/0, whm 0/0, plesk 0/0, hestia 0/0, directadmin 0/0, cyberpanel 0/0, virtualmin 0/0, ispconfig 0/0, enhance 0/0, vaultwarden 0/0, authelia 0/0, mastodon 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 670 | cPanel/WHM izleyici türü (WHM API 1 GET /json-api/servicestatus?api.version=1, başlık `Authorization: whm <kullanıcı>:<API belirteci>`; installed+enabled+monitored olup running=0 olan servis down (ilk 5 ad iletide), services süzgeci (boş = izlenen tümü); metadata.result 0 ise reason iletide; 2087 öz imzalı sertifika için ignore_tls) | HetrixTools (cPanel servis izleme), WHM'nin kendi chkservd e-postası | yok (cpanel 0, whm 0) | P0 |
+| 671 | Plesk izleyici türü (XML API POST /enterprise/control/agent.php `<server><get><services_state/><gen_info/></get></server>`, başlık KEY (gizli anahtar) ya da HTTP_AUTH_LOGIN/PASSWD; state stopped olan servis down, unknown iletide; services süzgeci; sürüm gen_info'dan) | Plesk Monitoring eklentisi, Zabbix topluluk şablonu | yok (plesk 0) | P0 |
+| 672 | HestiaCP izleyici türü (POST /api/ cmd=v-list-sys-services arg1=json, access_key:secret_key ya da kullanıcı/parola; STATE running dışı servis down; services süzgeci) | - | yok (hestia 0) | P0 |
+| 673 | DirectAdmin (karar: CMD_API_SHOW_SERVICES yanıt biçimi sürüme göre değişiyor, yeni JSON API /api/... belgesi yetersiz) | - | yok (0) | P1 |
+| 674 | CyberPanel / Virtualmin (Webmin) (karar: CyberPanel API'si servis durumu vermiyor; Webmin RPC Perl, JSON yok) | - | yok (0) | P1 |
+| 675 | ISPConfig (karar: remote API SOAP/JSON monitor_* yalnız yerel veritabanından, oturum gerekir) | - | yok (0) | P1 |
+| 676 | Enhance (karar: orchestration API servis sağlığı uçları belgelenmemiş, http yeterli mi) | - | yok (0) | P1 |
+| 677 | Vaultwarden / Authelia (karar: /alive ve /api/health yalnız ayakta mı; http + anahtar kelime yeterli) | - | yok (0) | P1 |
+| 678 | Mastodon (karar: /health ayakta, Sidekiq kuyruğu için genel API yok; Prometheus dışa aktarıcısı prom ile) | - | yok (0) | P1 |
+| 679 | Panel lisans bitişi (cPanel/Plesk lisans süresi; karar: 670/671 sonrası, ayrı eşik mi yoksa iletide mi) | HetrixTools | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -1233,3 +1250,4 @@ Kanıt (internal/check altında grep -rliE, test hariç .go dosya sayısı): wor
 - 60. tur: Tailscale API belgesi (tailscale.com/api: tailnet devices, connectedToControl, lastSeen, keyExpiry), Kapacitor HTTP API (/kapacitor/v1/ping, /kapacitor/v1/tasks executing/error), Emby REST API (System/Info/Public, ScheduledTasks)
 - 61. tur: Kopia server API (internal/server: /api/v1/control/sources, serverapi.SourcesResponse lastSnapshot), UrBackup web arayüzü JSON (x?a=status), Plex Media Server API (/identity, /status/sessions, /updater/status)
 - 62. tur: Duplicati REST API (docs.duplicati.com: /api/v1/auth/login, /api/v1/backups Metadata), Speedtest Tracker API (/api/v1/results/latest, API belirteçleri), Traccar API (api/server, api/devices status)
+- 67. tur: cPanel WHM API 1 servicestatus belgesi (api.docs.cpanel.net), Plesk XML API server get services_state (docs.plesk.com), HestiaCP API v-list-sys-services (hestiacp.com/docs/server-administration/rest-api)
