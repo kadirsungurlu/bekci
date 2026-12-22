@@ -775,6 +775,10 @@ export default {
       desc: "WordPress sitesinin REST API'sine ve site sağlığına bakar",
       about: "WordPress REST kökünden site adı okunur. Kullanıcı ve uygulama parolası verilirse Site Health testleri (arka plan güncellemeleri, loopback isteği, HTTPS, WordPress.org bağlantısı, yetki başlığı, sayfa önbelleği) okunur; kritik sonuç varsa çalışmıyor sayılır, öneriler iletide görünür. Yalnız okuma yapılır.",
     },
+    hestia: {
+      desc: "HestiaCP sunucusunun servislerine (web, posta, DNS, FTP, veritabanı) bakar",
+      about: "HestiaCP API'den servis listesi okunur. Çalışmayan bir servis varsa çalışmıyor sayılır; duran servislerin adları iletide görünür. Servis süzgeci verilirse yalnız o servislere bakılır. Yalnız okuma yapılır.",
+    },
     plesk: {
       desc: "Plesk sunucusunun servislerine (web, posta, DNS, FTP, veritabanı) bakar",
       about: "Plesk XML API'den servis durumları okunur. Durdurulmuş bir servis varsa çalışmıyor sayılır; duran servislerin adları iletide görünür. Servis süzgeci verilirse yalnız o servislere bakılır. Yalnız okuma yapılır.",
@@ -3158,6 +3162,17 @@ export default {
       userHelp: "Site sağlığı için yönetici kullanıcı adı; boş bırakılırsa yalnız REST API yanıtına bakılır.",
       password: "Uygulama parolası",
       passwordHelp: "Kullanıcılar > Profil > Uygulama parolaları bölümünde oluşturulan parola (hesap parolası değil).",
+    },
+    hestia: {
+      url: "HestiaCP adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Genelde https://<sunucu>:8083. Yönlendirme izlenmez.",
+      accessKey: "Erişim anahtarı",
+      accessKeyHelp: "Sunucuda v-add-access-key admin v-list-sys-services komutuyla oluşturulan anahtarın erişim kimliği.",
+      secretKey: "Gizli anahtar",
+      secretKeyHelp: "Aynı komutun verdiği gizli anahtar; yalnız v-list-sys-services iznini taşır.",
+      services: "Servisler",
+      servicesHelp: "Virgülle ayrılmış servis adları (ör. nginx, exim4, mariadb). Boşsa tüm servislere bakılır.",
     },
     plesk: {
       url: "Plesk adresi",

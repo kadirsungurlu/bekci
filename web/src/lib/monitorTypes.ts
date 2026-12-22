@@ -3632,6 +3632,78 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "hestia",
+    label: "HestiaCP",
+    badge: "HSTA",
+    get desc() {
+      return t("monitorTypes.types.hestia.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.hestia.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "hestia hestiacp vesta vestacp hosting barindirma servis service api nginx apache exim dovecot bind mariadb panel",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.hestia.url");
+        },
+        kind: "text",
+        placeholder: "https://sunucu.ornek.com:8083",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.hestia.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.hestia.urlHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.hestia.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.hestia.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.hestia.secretKey");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.hestia.secretKeyHelp");
+        },
+      },
+      {
+        key: "services",
+        get label() {
+          return t("monitorTypes.f.hestia.services");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "nginx, exim4, mariadb",
+        get help() {
+          return t("monitorTypes.f.hestia.servicesHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "flaresolverr",
     label: "FlareSolverr",
     badge: "FSR",

@@ -776,6 +776,10 @@ export default {
       desc: "Checks the WordPress REST API and site health",
       about: "The site name is read from the WordPress REST root. With a username and application password the Site Health tests (background updates, loopback request, HTTPS, WordPress.org connection, authorization header, page cache) are read; a critical result counts as down, recommendations appear in the message. Read only.",
     },
+    hestia: {
+      desc: "Checks the services of a HestiaCP server (web, mail, DNS, FTP, database)",
+      about: "Reads the service list from the HestiaCP API. If a service is not running, the monitor is down and the stopped services are named in the message. With a service filter only those services are checked. Read only.",
+    },
     plesk: {
       desc: "Checks the services of a Plesk server (web, mail, DNS, FTP, database)",
       about: "Reads service states from the Plesk XML API. If a service is stopped, the monitor is down and the stopped services are named in the message. With a service filter only those services are checked. Read only.",
@@ -3155,6 +3159,17 @@ export default {
       userHelp: "Administrator username for site health; leave empty to check only the REST API response.",
       password: "Application password",
       passwordHelp: "Password created under Users > Profile > Application Passwords (not the account password).",
+    },
+    hestia: {
+      url: "HestiaCP address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Usually https://<server>:8083. Redirects are not followed.",
+      accessKey: "Access key",
+      accessKeyHelp: "Access id of the key created on the server with v-add-access-key admin v-list-sys-services.",
+      secretKey: "Secret key",
+      secretKeyHelp: "Secret key printed by the same command; it only grants v-list-sys-services.",
+      services: "Services",
+      servicesHelp: "Comma-separated service names (e.g. nginx, exim4, mariadb). If empty, every service is checked.",
     },
     plesk: {
       url: "Plesk address",

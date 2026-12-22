@@ -177,6 +177,7 @@ export type MonitorType =
   | "wordpress"
   | "cpanel"
   | "plesk"
+  | "hestia"
   | "aria2"
   | "urbackup"
   | "omada"
