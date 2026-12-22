@@ -11289,6 +11289,65 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "heroku_release",
+    label: "Heroku",
+    badge: "HRK",
+    get desc() {
+      return t("monitorTypes.types.heroku_release.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.heroku_release.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "heroku release surum deploy deployment dagitim yayin release phase failed hata sonuc result paas dyno",
+    fields: [
+      {
+        key: "app",
+        get label() {
+          return t("monitorTypes.f.heroku_release.app");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "benim-uygulama",
+        pattern: /^(https?:\/\/[^\s]+|[a-z][a-z0-9-]{1,28}[a-z0-9]|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.heroku_release.appMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.heroku_release.appHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.heroku_release.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.heroku_release.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.heroku_release.maxAgeHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "doapp_deploy",
     label: "DigitalOcean App Platform",
     badge: "DOA",

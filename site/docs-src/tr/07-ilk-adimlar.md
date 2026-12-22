@@ -750,6 +750,15 @@ Uygulamanın son 20 dağıtımı DigitalOcean API'sinden okunur (`GET /v2/apps/{
 - **İptal edilen dağıtım hata sayılsın**: kapalıyken iptal edilen dağıtımlar geçilir.
 - Belirteç iletiye yazılmaz. DigitalOcean API istek sınırı (HTTP 429) için aralığı birkaç dakikadan kısa tutmayın.
 
+#### Heroku sürüm sonucu {#heroku-release}
+
+Uygulamanın son 20 sürümü Heroku Platform API'sinden okunur (`GET /apps/{uygulama}/releases`, en yeni önce). En yeni biten sürümün durumu `failed` ise (release phase komutu başarısız; sürüm yayına alınmaz, önceki sürüm çalışmaya devam eder) çalışmıyor sayılır; ileti sürüm numarasını ve açıklamasını (`Deploy 1a2b3c4` gibi) gösterir. `succeeded` başarılıdır; süren (`pending`) sürüm beklenmez, ondan önceki sonuca bakılır. Yapılandırma değişikliği de yeni sürüm açar ve başarılı sayılır.
+
+- **Uygulama**: uygulama adı ya da panelden yapıştırılan `https://dashboard.heroku.com/apps/<ad>` adresi.
+- **API belirteci**: salt okunur belirteç önerilir: `heroku authorizations:create --scope read --description bekci`. Bekci yalnız okuma isteği yapar ve belirteci gizli alan olarak saklar.
+- **En fazla yaş (saat)**: en yeni biten sürüm bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+- Belirteç iletiye yazılmaz. Heroku API istek sınırı (HTTP 429) için aralığı birkaç dakikadan kısa tutmayın.
+
 #### GoCD boru hattı sonucu {#gocd-pipeline}
 
 Boru hattının son çalışmaları GoCD API'sinden okunur (`GET /go/api/pipelines/<ad>/history`, yeni önce). Bir çalışmanın sonucu çalışan aşamalarından çıkar: biri `Failed` ise çalışmıyor sayılır; ileti boru hattını, çalışma numarasını, başarısız aşamayı ve ne kadar önce çalıştığını verir. Süren çalışmalar beklenmez; hiç çalışmamış aşamalar (ör. elle onay bekleyen) sayılmaz.

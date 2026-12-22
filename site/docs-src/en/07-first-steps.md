@@ -753,6 +753,15 @@ The last 20 deployments of the app are read from the DigitalOcean API (`GET /v2/
 - **Treat canceled deployments as failures**: when off, canceled deployments are skipped.
 - The token is never written to messages. Keep the interval at a few minutes or more because of the DigitalOcean API rate limit (HTTP 429).
 
+#### Heroku release result {#heroku-release}
+
+The last 20 releases of the app are read from the Heroku Platform API (`GET /apps/{app}/releases`, newest first). If the newest finished release has the status `failed` (the release phase command failed; the release is not rolled out and the previous one keeps running) the monitor is down; the message shows the release number and its description (such as `Deploy 1a2b3c4`). `succeeded` is successful; a `pending` release is not waited for and the result before it is used. Config changes also create a release and count as successful.
+
+- **App**: the app name or an `https://dashboard.heroku.com/apps/<name>` address pasted from the dashboard.
+- **API token**: a read-only token is recommended: `heroku authorizations:create --scope read --description bekci`. Bekci only sends read requests and stores the token as a secret field.
+- **Maximum age (hours)**: the monitor is down if the newest finished release is older than this. 0 disables.
+- The token is never written to messages. Keep the interval at a few minutes or more because of the Heroku API rate limit (HTTP 429).
+
 #### GoCD pipeline result {#gocd-pipeline}
 
 The latest runs of the pipeline are read from the GoCD API (`GET /go/api/pipelines/<name>/history`, newest first). A run's result comes from the stages that ran: if any of them `Failed`, the monitor is down; the message gives the pipeline, the run counter, the failed stage and how long ago it ran. Running pipelines are not waited for, and stages that never ran (for example waiting for manual approval) are ignored.

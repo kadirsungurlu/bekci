@@ -1430,6 +1430,20 @@ Kanıt (internal/check altında git grep -liw, test hariç .go, bu tur öncesi):
 | 813 | Fly.io makine/uygulama durumu (karar: Machines API state mi GraphQL dağıtım mı) | - | yok (0) | P1 |
 | 814 | Railway dağıtım (karar: GraphQL, 804) | - | yok (0) | P1 |
 
+## 82. tur (2026-12-22, ÜRÜN-1)
+81. turun yapılabilir maddeleri bitti (810, 811). Bu tur 812-814 kararları verildi: Heroku Platform API'si salt okunur belirteç (`--scope read`) veriyor, doğrudan yapılır; Fly.io için Machines REST API'si (GraphQL değil) seçildi: makine durumu + sağlık denetimleri, dağıtım sonucu ayrıca alınmaz; Railway yalnız GraphQL sunuyor, ama sorgu tek POST ve salt okunur (proje belirteci), yeni bağımlılık gerekmez.
+Kanıt (internal/check altında git grep -liw, test hariç .go, bu tur öncesi): heroku 0, flyio 0, railway 0, koyeb 0, amplify 0, northflank 0, cloudrun 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 820 | Heroku sürüm sonucu heroku_release (GET /apps/{uygulama}/releases, Range version desc max 20, Accept vnd.heroku+json v3, Bearer; failed down + sürüm no + açıklama, pending geçilir, max_age_h; ad/UUID/dashboard adresi; 812) | Datadog | yok (0) | P0 |
+| 821 | Fly.io makineleri (GET https://api.machines.dev/v1/apps/{app}/machines, Bearer read-only; started dışı (stopped/suspended hariç seçimli) + sağlık denetimi critical down, süreç grubu/bölge süzgeci, min_started; 813) | - | yok (0) | P0 |
+| 822 | Railway dağıtım sonucu (POST backboard.railway.com/graphql/v2 deployments(first:20, input{serviceId, environmentId}), proje belirteci Project-Access-Token; FAILED/CRASHED down, REMOVED/SKIPPED geçilir, max_age_h; 814) | - | yok (0) | P0 |
+| 823 | Koyeb dağıtım sonucu (GET /v1/deployments?service_id, status ERROR/UNHEALTHY) | - | yok (0) | P1 |
+| 824 | AWS Amplify Hosting iş sonucu (ListJobs, SigV4; aws_codepipeline imzası yeniden kullanılır; karar: bölge + dal) | Datadog | yok (0) | P1 |
+| 825 | Google Cloud Run hizmet hazır durumu (karar: hizmet hesabı JWT imzası, gcp ortak yardımcı) | Datadog | yok (0) | P1 |
+| 826 | Azure App Service / Static Web Apps dağıtım (karar: Entra uygulama kimliği, azure ortak yardımcı) | Datadog | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

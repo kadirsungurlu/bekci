@@ -771,6 +771,10 @@ export default {
       desc: 'Render servisinin son biten dağıtımının sonucuna bakar',
       about: 'Render API\'sinden servisin son 20 dağıtımı okunur. En yeni biten dağıtım derleme, güncelleme ya da ön dağıtım komutunda başarısız olduysa çalışmıyor sayılır ve commit iletisi yazılır. Kuyruktaki ve derlenen dağıtımlar beklenmez. İptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    heroku_release: {
+      desc: 'Heroku uygulamasının son sürümünün sonucuna bakar',
+      about: 'Heroku Platform API\'sinden uygulamanın son 20 sürümü okunur. En yeni biten sürüm release phase komutunda başarısız olduysa çalışmıyor sayılır, sürüm numarası ve açıklaması yazılır. Süren sürüm beklenmez. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     doapp_deploy: {
       desc: 'DigitalOcean App Platform uygulamasının son biten dağıtımının sonucuna bakar',
       about: 'DigitalOcean API\'sinden uygulamanın son 20 dağıtımı okunur. En yeni biten dağıtım hata verdiyse çalışmıyor sayılır; hata veren adım ve neden yazılır. Kuyruktaki ve derlenen dağıtımlar beklenmez. İptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3325,6 +3329,14 @@ export default {
       maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
       canceledDown: 'İptal edilen dağıtım hata sayılsın',
       canceledDownHelp: 'Kapalıyken iptal edilen dağıtımlar geçilir, ondan önceki sonuca bakılır.',
+    },
+    heroku_release: {
+      app: 'Uygulama',
+      appHelp: 'Uygulama adı ya da https://dashboard.heroku.com/apps/<ad> adresi.',
+      appMsg: 'Uygulama adı (küçük harf, rakam, tire) ya da https://dashboard.heroku.com/apps/... adresi.',
+      token: 'API belirteci',
+      tokenHelp: 'Salt okunur belirteç: heroku authorizations:create --scope read. Belirteç gizli saklanır.',
+      maxAgeHelp: 'En yeni biten sürüm bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
     },
     doapp_deploy: {
       app: 'Uygulama',
