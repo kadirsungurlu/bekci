@@ -179,6 +179,7 @@ export type MonitorType =
   | "plesk"
   | "hestia"
   | "github_runners"
+  | "github_workflow"
   | "gitlab_runners"
   | "aria2"
   | "urbackup"

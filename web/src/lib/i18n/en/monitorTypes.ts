@@ -780,6 +780,10 @@ export default {
       desc: "Checks that GitHub Actions self-hosted runners are online",
       about: "Reads the runner list of an organization or repository from the GitHub API. If a runner is offline, the monitor is down and the offline runners are named in the message. A name filter or a minimum online count can be set; GitHub Enterprise Server is supported too. Read only.",
     },
+    github_workflow: {
+      desc: "Checks the result of the latest completed GitHub Actions workflow run",
+      about: "Reads the latest completed run of a workflow from the GitHub API. A failure, timed_out or startup_failure result counts as down. A branch filter, a maximum age and counting cancellations as failures can be set; GitHub Enterprise Server is supported too. Read only.",
+    },
     gitlab_runners: {
       desc: "Checks that GitLab runners are online",
       about: "Reads the runner list of a group, a project or the whole instance from the GitLab API. If a runner is offline, the monitor is down and the offline runners are named in the message; paused runners are not counted. A name or tag filter and a minimum online count can be set. Read only.",
@@ -3183,6 +3187,18 @@ export default {
       apiUrl: "API address",
       apiUrlMsg: "The address must start with http:// or https:// and contain no query.",
       apiUrlHelp: "Empty means https://api.github.com. For GitHub Enterprise Server use https://<server>/api/v3. Redirects are not followed.",
+    },
+    github_workflow: {
+      workflow: "Workflow",
+      workflowMsg: "Enter a file name (ci.yml) or a numeric ID.",
+      workflowHelp: "File name under .github/workflows (ci.yml) or the workflow's numeric ID.",
+      branch: "Branch",
+      branchHelp: "If empty, the latest run on any branch is checked.",
+      tokenHelp: "Optional for public repositories (60 requests per hour). For private repositories a fine-grained token with Actions (read).",
+      maxAge: "Maximum age (hours)",
+      maxAgeHelp: "If the latest run is older than this, the monitor is down (e.g. 26 for a nightly job). 0 disables.",
+      cancelledDown: "Count cancelled runs as failures",
+      cancelledDownHelp: "When off, cancelled and skipped runs are passed over and the run before them is used.",
     },
     gitlab_runners: {
       url: "GitLab address",

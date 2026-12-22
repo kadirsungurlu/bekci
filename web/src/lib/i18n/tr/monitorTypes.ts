@@ -779,6 +779,10 @@ export default {
       desc: "GitHub Actions kendi barındırılan çalıştırıcılarının çevrimiçi olup olmadığına bakar",
       about: "GitHub API'den kuruluşun ya da deponun çalıştırıcı listesi okunur. Çevrimdışı çalıştırıcı varsa çalışmıyor sayılır ve adları iletide görünür. Ad süzgeci ya da en az çevrimiçi sayısı verilebilir; GitHub Enterprise Server da desteklenir. Yalnız okuma yapılır.",
     },
+    github_workflow: {
+      desc: "GitHub Actions iş akışının son tamamlanmış çalışmasının sonucuna bakar",
+      about: "GitHub API'den iş akışının tamamlanmış son çalışması okunur. Sonuç failure, timed_out ya da startup_failure ise çalışmıyor sayılır. Dal süzgeci, en fazla yaş ve iptali hata sayma seçilebilir; GitHub Enterprise Server da desteklenir. Yalnız okuma yapılır.",
+    },
     gitlab_runners: {
       desc: "GitLab çalıştırıcılarının çevrimiçi olup olmadığına bakar",
       about: "GitLab API'den grubun, projenin ya da tüm örneğin çalıştırıcı listesi okunur. Çevrimdışı çalıştırıcı varsa çalışmıyor sayılır ve adları iletide görünür; duraklatılmış çalıştırıcılar sayılmaz. Ad ya da etiket süzgeci ve en az çevrimiçi sayısı verilebilir. Yalnız okuma yapılır.",
@@ -3186,6 +3190,18 @@ export default {
       apiUrl: "API adresi",
       apiUrlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
       apiUrlHelp: "Boşsa https://api.github.com. GitHub Enterprise Server için https://<sunucu>/api/v3. Yönlendirme izlenmez.",
+    },
+    github_workflow: {
+      workflow: "İş akışı",
+      workflowMsg: "Dosya adı (ci.yml) ya da sayısal kimlik girin.",
+      workflowHelp: ".github/workflows altındaki dosya adı (ci.yml) ya da iş akışının sayısal kimliği.",
+      branch: "Dal",
+      branchHelp: "Boşsa tüm dalların son çalışmasına bakılır.",
+      tokenHelp: "Açık depoda isteğe bağlı (saatlik 60 istek sınırı). Özel depo için ince ayarlı belirteç, Actions (okuma) izni.",
+      maxAge: "En fazla yaş (saat)",
+      maxAgeHelp: "Son çalışma bundan eskiyse çalışmıyor sayılır (örneğin gecelik iş için 26). 0 kapalı.",
+      cancelledDown: "İptal edilen çalışma hata sayılsın",
+      cancelledDownHelp: "Kapalıyken iptal edilen ve atlanan çalışmalar geçilir, ondan önceki sonuca bakılır.",
     },
     gitlab_runners: {
       url: "GitLab adresi",
