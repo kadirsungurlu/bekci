@@ -792,6 +792,10 @@ export default {
       desc: 'Checks the result of the latest deployment of a Coolify application',
       about: 'The last 20 deployments of the application are read from the API of your own Coolify installation. If the latest finished deployment failed, the monitor is down and the commit message is shown. Queued and running deployments are not waited for, pull request deployments are not counted. A maximum age can be set. Read-only.',
     },
+    upsun_activity: {
+      desc: 'Checks the result of the latest activity of an Upsun (Platform.sh) environment',
+      about: 'The latest activities of the environment are read from the Upsun API. If the newest finished activity (push, redeploy, merge, variable change) failed the monitor is down and the activity type and description are shown. Running activities are not waited for; backups and, by default, cron activities are not counted. A maximum age can be chosen. Read-only.',
+    },
     scalingo_deploy: {
       desc: 'Checks the result of the latest deployment of a Scalingo app',
       about: 'The last 20 deployments of the app are read from the Scalingo API. If the newest finished deployment ended with a build, start, timeout or hook error the monitor is down and the error type and commit are shown. Running deployments are not waited for. A maximum age can be chosen. Read-only.',
@@ -3420,6 +3424,22 @@ export default {
       canceledDown: 'Count canceled deployments as failures',
       canceledDownHelp: 'When off, canceled deployments are skipped and the result before them is used.',
       maxAgeHelp: 'If the latest finished deployment is older than this, the monitor is down. 0 disables it.',
+    },
+    upsun_activity: {
+      project: 'Project',
+      projectHelp: 'The browser address with the environment open in the console; the environment and vendor are taken from it. A bare project ID also works.',
+      projectMsg: 'Project ID or the browser address with the environment open in the console.',
+      environment: 'Environment',
+      environmentHelp: 'Environment ID (e.g. main). If a browser address was pasted, the environment in the address is used.',
+      vendor: 'Vendor',
+      vendorHelp: 'Choose Platform.sh for legacy Platform.sh accounts. Chosen automatically when the browser address is on platform.sh.',
+      token: 'API token',
+      tokenHelp: 'Created under Account > API tokens. Bekci exchanges it for a short-lived access token, only reads and stores the token as a secret.',
+      cronsDown: 'Treat failed crons as failures',
+      cronsDownHelp: 'When off, cron activities are skipped and only deployments and environment operations are checked.',
+      canceledDown: 'Treat canceled activities as failures',
+      canceledDownHelp: 'When off, canceled activities are skipped and the result before them is used.',
+      maxAgeHelp: 'The monitor is down if the newest finished activity is older than this. 0 disables.',
     },
     scalingo_deploy: {
       app: 'App',

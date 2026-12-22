@@ -788,6 +788,17 @@ Kendi Dokploy kurulumunun API'sinden uygulamanın (`GET <panel>/api/deployment.a
 - **İptal edilen dağıtım hata sayılsın**: kapalıyken iptal edilen dağıtımlar geçilir.
 - **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
 
+#### Upsun (Platform.sh) ortam etkinliği {#upsun-activity}
+
+Ortamın son etkinlikleri Upsun API'sinden okunur (`GET https://api.upsun.com/projects/<proje>/environments/<ortam>/activities`). API belirteci önce `POST https://auth.upsun.com/oauth2/token` (`grant_type=api_token`) ile kısa ömürlü erişim belirtecine çevrilir; bu belirteç bellekte tutulur, süresi dolunca yenilenir. Yedek (`environment.backup`) ve varsayılan olarak cron (`environment.cron`) etkinlikleri sayılmaz. Kalan en yeni biten etkinlik (`push`, `redeploy`, `merge`, değişken değişikliği vb.) `failure` ile bittiyse çalışmıyor sayılır; ileti etkinlik türünü, ne kadar önce bittiğini ve açıklamasını verir. Süren etkinlik (`pending`, `in_progress`, `staged`) beklenmez.
+
+- **Proje**: konsolda ortam açıkken tarayıcı adresi (`console.upsun.com/<kuruluş>/<proje>/<ortam>`); ortam bu adresten alınır. Yalnız proje kimliği girilirse ortam ayrıca yazılır (varsayılan `main`).
+- **Sağlayıcı**: eski Platform.sh hesaplarında `Platform.sh` (`auth.api.platform.sh`, `api.platform.sh`); adres `platform.sh` ise kendiliğinden seçilir.
+- **API belirteci**: *Hesap > API tokens* bölümünden oluşturulur. Upsun salt okunur belirteç sunmuyor; Bekci yalnız okuma isteği yapar ve belirteci gizli alan olarak saklar.
+- **Başarısız cron hata sayılsın**: açıkken cron etkinlikleri de sayılır.
+- **İptal edilen etkinlik hata sayılsın**: kapalıyken `cancelled` etkinlikler geçilir.
+- **En fazla yaş (saat)**: en yeni biten etkinlik bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+
 #### Scalingo dağıtım sonucu {#scalingo-deploy}
 
 Uygulamanın son 20 dağıtımı Scalingo API'sinden okunur (`GET https://api.<bölge>.scalingo.com/v1/apps/<uygulama>/deployments`). API belirteci önce `POST https://auth.scalingo.com/v1/tokens/exchange` ile kısa ömürlü (1 saat) belirtece çevrilir; bu belirteç bellekte tutulur, süresi dolunca yenilenir. En yeni biten dağıtım `build-error`, `crashed-error`, `timeout-error` ya da `hook-error` ise çalışmıyor sayılır; ileti hata türünü, ne kadar önce bittiğini ve commit'in ilk 7 karakterini verir. `success` başarılıdır; süren dağıtım (`queued`, `building`, `pushing`, `starting`) beklenmez.

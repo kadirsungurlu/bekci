@@ -791,6 +791,10 @@ export default {
       desc: 'Coolify uygulamasının son dağıtımının sonucuna bakar',
       about: 'Kendi Coolify kurulumunun API\'sinden uygulamanın son 20 dağıtımı okunur. En yeni biten dağıtım başarısız olduysa çalışmıyor sayılır, commit iletisi yazılır. Kuyruktaki ve süren dağıtım beklenmez, çekme isteği dağıtımları sayılmaz. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    upsun_activity: {
+      desc: 'Upsun (Platform.sh) ortamının son etkinliğinin sonucuna bakar',
+      about: 'Upsun API\'sinden ortamın son etkinlikleri okunur. En yeni biten etkinlik (push, yeniden dağıtım, birleştirme, değişken değişikliği) başarısız bittiyse çalışmıyor sayılır, etkinlik türü ve açıklaması yazılır. Süren etkinlik beklenmez, yedek ve varsayılan olarak cron etkinlikleri sayılmaz. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     scalingo_deploy: {
       desc: 'Scalingo uygulamasının son dağıtımının sonucuna bakar',
       about: 'Scalingo API\'sinden uygulamanın son 20 dağıtımı okunur. En yeni biten dağıtım derleme, başlatma, zaman aşımı ya da kanca hatasıyla bittiyse çalışmıyor sayılır, hata türü ve commit yazılır. Süren dağıtım beklenmez. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3423,6 +3427,22 @@ export default {
       canceledDown: 'İptal edilen dağıtım hata sayılsın',
       canceledDownHelp: 'Kapalıyken iptal edilen dağıtımlar geçilir, ondan önceki sonuca bakılır.',
       maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
+    },
+    upsun_activity: {
+      project: 'Proje',
+      projectHelp: 'Konsolda ortam açıkken tarayıcı adresi; ortam ve sağlayıcı buradan alınır. Yalnız proje kimliği de girilebilir.',
+      projectMsg: 'Proje kimliği ya da konsolda ortam açıkken tarayıcı adresi.',
+      environment: 'Ortam',
+      environmentHelp: 'Ortam kimliği (ör. main). Tarayıcı adresi yapıştırıldıysa adresteki ortam kullanılır.',
+      vendor: 'Sağlayıcı',
+      vendorHelp: 'Eski Platform.sh hesapları için Platform.sh seçin. Tarayıcı adresi platform.sh ise kendiliğinden seçilir.',
+      token: 'API belirteci',
+      tokenHelp: 'Hesap > API tokens bölümünden oluşturulur. Bekci kısa ömürlü erişim belirtecine çevirir, yalnız okuma yapar ve belirteci gizli saklar.',
+      cronsDown: 'Başarısız cron hata sayılsın',
+      cronsDownHelp: 'Kapalıyken cron etkinlikleri geçilir, yalnız dağıtım ve ortam işlemlerine bakılır.',
+      canceledDown: 'İptal edilen etkinlik hata sayılsın',
+      canceledDownHelp: 'Kapalıyken iptal edilen etkinlikler geçilir, ondan önceki sonuca bakılır.',
+      maxAgeHelp: 'En yeni biten etkinlik bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
     },
     scalingo_deploy: {
       app: 'Uygulama',

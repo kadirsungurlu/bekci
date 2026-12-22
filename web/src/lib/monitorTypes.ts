@@ -11794,6 +11794,113 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "upsun_activity",
+    label: "Upsun",
+    badge: "UPSN",
+    get desc() {
+      return t("monitorTypes.types.upsun_activity.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.upsun_activity.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "upsun platform.sh platformsh activity etkinlik deploy deployment dagitim push redeploy failed hata sonuc result paas",
+    fields: [
+      {
+        key: "project",
+        get label() {
+          return t("monitorTypes.f.upsun_activity.project");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "https://console.upsun.com/kurulus/abcdefgh12345/main",
+        pattern: /^(https?:\/\/[^\s]+|[A-Za-z0-9]{6,32})$/,
+        get patternMsg() {
+          return t("monitorTypes.f.upsun_activity.projectMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.upsun_activity.projectHelp");
+        },
+      },
+      {
+        key: "environment",
+        get label() {
+          return t("monitorTypes.f.upsun_activity.environment");
+        },
+        kind: "text",
+        mono: true,
+        def: "main",
+        placeholder: "main",
+        get help() {
+          return t("monitorTypes.f.upsun_activity.environmentHelp");
+        },
+      },
+      {
+        key: "vendor",
+        get label() {
+          return t("monitorTypes.f.upsun_activity.vendor");
+        },
+        kind: "select",
+        def: "upsun",
+        options: [
+          { v: "upsun", l: "Upsun" },
+          { v: "platformsh", l: "Platform.sh" },
+        ],
+        get help() {
+          return t("monitorTypes.f.upsun_activity.vendorHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.upsun_activity.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.upsun_activity.tokenHelp");
+        },
+      },
+      {
+        key: "crons_down",
+        get label() {
+          return t("monitorTypes.f.upsun_activity.cronsDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.upsun_activity.cronsDownHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.upsun_activity.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.upsun_activity.canceledDownHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.upsun_activity.maxAgeHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "coolify_deploy",
     label: "Coolify deploy",
     badge: "CLFD",

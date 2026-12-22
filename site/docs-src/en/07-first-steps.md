@@ -791,6 +791,17 @@ The deployments of the application (`GET <panel>/api/deployment.all?applicationI
 - **Treat canceled deployments as failures**: when off, canceled deployments are skipped.
 - **Maximum age (hours)**: the monitor is down if the newest finished deployment is older than this. 0 disables.
 
+#### Upsun (Platform.sh) environment activity {#upsun-activity}
+
+The latest activities of the environment are read from the Upsun API (`GET https://api.upsun.com/projects/<project>/environments/<environment>/activities`). The API token is first exchanged for a short-lived access token with `POST https://auth.upsun.com/oauth2/token` (`grant_type=api_token`); that token is kept in memory and renewed when it expires. Backup (`environment.backup`) and, by default, cron (`environment.cron`) activities are not counted. If the newest remaining finished activity (`push`, `redeploy`, `merge`, a variable change and so on) ended with `failure` the monitor is down; the message gives the activity type, how long ago it finished and its description. A running activity (`pending`, `in_progress`, `staged`) is not waited for.
+
+- **Project**: the browser address with the environment open in the console (`console.upsun.com/<organization>/<project>/<environment>`); the environment is taken from it. With a bare project ID, enter the environment separately (default `main`).
+- **Vendor**: `Platform.sh` for legacy Platform.sh accounts (`auth.api.platform.sh`, `api.platform.sh`); chosen automatically when the address is on `platform.sh`.
+- **API token**: created under *Account > API tokens*. Upsun has no read-only tokens; Bekci only sends read requests and stores the token as a secret field.
+- **Treat failed crons as failures**: when on, cron activities are counted too.
+- **Treat canceled activities as failures**: when off, `cancelled` activities are skipped.
+- **Maximum age (hours)**: the monitor is down if the newest finished activity is older than this. 0 disables.
+
 #### Scalingo deployment result {#scalingo-deploy}
 
 The last 20 deployments of the app are read from the Scalingo API (`GET https://api.<region>.scalingo.com/v1/apps/<app>/deployments`). The API token is first exchanged for a short-lived (1 hour) token with `POST https://auth.scalingo.com/v1/tokens/exchange`; that token is kept in memory and renewed when it expires. If the newest finished deployment is `build-error`, `crashed-error`, `timeout-error` or `hook-error` the monitor is down; the message gives the error type, how long ago it finished and the first 7 characters of the commit. `success` is successful; a running deployment (`queued`, `building`, `pushing`, `starting`) is not waited for.

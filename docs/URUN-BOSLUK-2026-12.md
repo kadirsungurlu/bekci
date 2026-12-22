@@ -1473,7 +1473,7 @@ Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): 
 | # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
 |---|---|---|---|---|
 | 850 | Coolify dağıtım sonucu coolify_deploy (GET <panel>/api/v1/deployments/applications/<uuid>?skip=0&take=20, Bearer read; failed down + commit iletisi ya da kısa commit, finished başarılı, queued/in_progress beklenmez, çekme isteği sayılmaz, cancelled-* seçimli, max_age_h; panel adresinden adres + UUID; 462) | - | yok (coolify yalnız uygulama durumu) | P0 yapıldı (coolify_deploy) |
-| 851 | Upsun (Platform.sh) ortam etkinliği sonucu (POST auth.api.platform.sh/oauth2/token grant api_token -> Bearer; GET /projects/{p}/environments/{e}/activities?type=environment.push...; result failure down, max_age_h) | - | yok (0) | P0 |
+| 851 | Upsun (Platform.sh) ortam etkinliği sonucu (POST auth.api.platform.sh/oauth2/token grant api_token -> Bearer; GET /projects/{p}/environments/{e}/activities?type=environment.push...; result failure down, max_age_h) | - | yok (0) | P0 yapıldı (upsun_activity) |
 | 852 | Northflank servis derleme/dağıtım sonucu (GET api.northflank.com/v1/projects/{p}/services/{s}/builds, Bearer; FAILURE down + commit, max_age_h) | - | yok (0) | P0 |
 | 853 | Qovery ortam dağıtım geçmişi (karar: API sözleşmesi) | - | yok (0) | P1 |
 | 854 | Sevalla/Kinsta uygulama dağıtımları (karar: API kapsamı) | - | yok (0) | P1 |
