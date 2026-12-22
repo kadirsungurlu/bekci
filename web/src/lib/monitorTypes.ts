@@ -10784,6 +10784,116 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "spinnaker_pipeline",
+    label: "Spinnaker",
+    badge: "SPN",
+    get desc() {
+      return t("monitorTypes.types.spinnaker_pipeline.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.spinnaker_pipeline.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "spinnaker gate deck netflix pipeline boru hatti cd deploy dagitim execution yurutme terminal canceled sonuc result",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.spinnaker_pipeline.url");
+        },
+        kind: "text",
+        placeholder: "https://spinnaker.example.com/gate",
+        required: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?(#\/?applications\/[^\s]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.spinnaker_pipeline.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.spinnaker_pipeline.urlHelp");
+        },
+      },
+      {
+        key: "application",
+        get label() {
+          return t("monitorTypes.f.spinnaker_pipeline.application");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "odeme",
+        pattern: /^[A-Za-z0-9_.-]{1,255}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.spinnaker_pipeline.applicationMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.spinnaker_pipeline.applicationHelp");
+        },
+      },
+      {
+        key: "pipeline",
+        get label() {
+          return t("monitorTypes.f.spinnaker_pipeline.pipeline");
+        },
+        kind: "text",
+        optional: true,
+        placeholder: "Deploy to Production",
+        get help() {
+          return t("monitorTypes.f.spinnaker_pipeline.pipelineHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.spinnaker_pipeline.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.spinnaker_pipeline.usernameHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.spinnaker_pipeline.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.spinnaker_pipeline.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.spinnaker_pipeline.maxAgeHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.spinnaker_pipeline.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.spinnaker_pipeline.canceledDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "gocd_pipeline",
     label: "GoCD",
     badge: "GCD",

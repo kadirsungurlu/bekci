@@ -669,6 +669,17 @@ Ad alanındaki iş akışları Argo Server API'sinden okunur (`GET /api/v1/workf
 - **Durdurulan derleme hata sayılsın**: kapalıyken `aborted` derlemeler geçilir, ondan önceki sonuca bakılır.
 - Yalnız okunur; parola ve belirteç iletiye yazılmaz.
 
+#### Spinnaker boru hattı yürütmesi {#spinnaker-pipeline}
+
+Uygulamanın biten yürütmeleri Spinnaker Gate API'sinden okunur (`GET /applications/<uygulama>/pipelines?limit=20&statuses=...`; süren yürütmeler istenmez). Boru hattı adı verilirse yalnız onun en yeni yürütmesine, verilmezse uygulamadaki her boru hattının en yeni yürütmesine bakılır. `TERMINAL` (ya da `FAILED_CONTINUE`) çalışmıyor sayılır; ileti boru hattını, başarısız aşamayı, varsa hata iletisinin ilk satırını ve ne kadar önce bittiğini verir. Birden çok boru hattı başarısızsa ilk beşinin adı yazılır.
+
+- **Gate adresi**: Spinnaker API ağ geçidinin adresi (ör. `https://spinnaker.example.com/gate` ya da `http://gate:8084`). Deck arayüzünden `#/applications/<uygulama>` ile yapıştırılan adresten uygulama adı alınır; Gate ayrı adresteyse onu girin.
+- **Uygulama**: Spinnaker uygulama adı. **Boru hattı**: isteğe bağlı, adı olduğu gibi.
+- **Kullanıcı adı + parola** (Gate temel kimlik doğrulaması) ya da yalnız **erişim belirteci** (Bearer). Uygulamada READ izni yeter; Gate kimliksizse ikisi de boş. Oturum açma sayfasına yönlendirme kimlik eksikliği olarak bildirilir.
+- **En fazla yaş (saat)**: en yeni biten yürütme bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+- **İptal edilen yürütme hata sayılsın**: kapalıyken `CANCELED` ve `STOPPED` yürütmeler geçilir, ondan önceki sonuca bakılır.
+- Yalnız okunur; parola ve belirteç iletiye yazılmaz.
+
 #### GoCD boru hattı sonucu {#gocd-pipeline}
 
 Boru hattının son çalışmaları GoCD API'sinden okunur (`GET /go/api/pipelines/<ad>/history`, yeni önce). Bir çalışmanın sonucu çalışan aşamalarından çıkar: biri `Failed` ise çalışmıyor sayılır; ileti boru hattını, çalışma numarasını, başarısız aşamayı ve ne kadar önce çalıştığını verir. Süren çalışmalar beklenmez; hiç çalışmamış aşamalar (ör. elle onay bekleyen) sayılmaz.

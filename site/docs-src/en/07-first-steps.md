@@ -672,6 +672,17 @@ The latest builds of the job are read from the Concourse API (`GET /api/v1/teams
 - **Count aborted builds as failure**: when off, `aborted` builds are skipped and the result before them is used.
 - Read-only; the password and token are never written to the message.
 
+#### Spinnaker pipeline execution {#spinnaker-pipeline}
+
+The finished executions of the application are read from the Spinnaker Gate API (`GET /applications/<application>/pipelines?limit=20&statuses=...`; running executions are not requested). With a pipeline name only its newest execution is checked, otherwise the newest execution of every pipeline in the application. `TERMINAL` (or `FAILED_CONTINUE`) means down; the message gives the pipeline, the failed stage, the first line of its error if any and how long ago it finished. If several pipelines failed, the first five names are listed.
+
+- **Gate address**: address of the Spinnaker API gateway (e.g. `https://spinnaker.example.com/gate` or `http://gate:8084`). From a Deck address pasted with `#/applications/<application>` the application name is taken; if Gate is on a separate address, enter that.
+- **Application**: Spinnaker application name. **Pipeline**: optional, the name exactly as it appears.
+- **Username + password** (Gate basic authentication) or only an **access token** (Bearer). READ permission on the application is enough; leave both empty if Gate has no authentication. A redirect to a login page is reported as missing credentials.
+- **Maximum age (hours)**: down if the newest finished execution is older than this. 0 = off.
+- **Count canceled executions as failure**: when off, `CANCELED` and `STOPPED` executions are skipped and the result before them is used.
+- Read-only; the password and token are never written to the message.
+
 #### GoCD pipeline result {#gocd-pipeline}
 
 The latest runs of the pipeline are read from the GoCD API (`GET /go/api/pipelines/<name>/history`, newest first). A run's result comes from the stages that ran: if any of them `Failed`, the monitor is down; the message gives the pipeline, the run counter, the failed stage and how long ago it ran. Running pipelines are not waited for, and stages that never ran (for example waiting for manual approval) are ignored.
