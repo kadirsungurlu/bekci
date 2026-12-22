@@ -700,6 +700,10 @@ export default {
       desc: 'Checks Jenkins nodes and the build queue',
       about: 'Reads the nodes from /computer/api/json on the Jenkins API; when more nodes than the limit are offline the monitor is down and the offline reason is shown in the message. With queue limits, /queue/api/json is also checked for the number of waiting items and how long the oldest has waited.',
     },
+    appveyor_build: {
+      desc: 'Checks the result of the last finished build of an AppVeyor project',
+      about: 'Reads the latest builds of the project through the AppVeyor API. If the last finished build failed, the monitor is down; running and queued builds are not waited for and pull request builds are not counted. You can pick a branch, count cancelled builds as failures and set a maximum age; a public project needs no token. Read-only.',
+    },
     travis_build: {
       desc: 'Checks the result of the last finished build of a Travis CI repository',
       about: 'Reads the latest builds of the repository through the Travis CI API v3. If the last finished build is failed or errored, the monitor is down; running builds are not waited for and pull request builds are not counted. You can pick a branch, count canceled builds as failures and set a maximum age; a public repository needs no token. Read-only.',
@@ -2991,6 +2995,19 @@ export default {
       usernameHelp: 'Required when anonymous read access is disabled; a user with read permission is enough.',
       token: 'API token',
       tokenHelp: 'Created under User > Security > API Token; use a token instead of the password.',
+    },
+    appveyor_build: {
+      url: 'AppVeyor address',
+      urlMsg: 'Enter an address starting with http:// or https:// (no query or credentials)',
+      urlHelp: 'Empty = ci.appveyor.com. For AppVeyor Server use your own address (e.g. https://appveyor.example.com). Redirects are not followed.',
+      project: 'Project',
+      projectHelp: 'Account name and project name: account/project (e.g. team/web). You can paste the project address from AppVeyor too.',
+      branchHelp: 'Empty = all branches (pull requests excluded). Otherwise only builds of that branch.',
+      token: 'API token',
+      tokenHelp: 'API token from the AppVeyor account (My Profile > API Keys); a user who can view the project is enough. Can be left empty for a public project.',
+      maxAgeHelp: 'Down if the last finished build is older than this (26 for a nightly scheduled build). 0 = off.',
+      cancelledDown: 'Count cancelled builds as failure',
+      cancelledDownHelp: 'When off, cancelled builds are skipped and the result before them is used.',
     },
     travis_build: {
       url: 'Travis CI API address',

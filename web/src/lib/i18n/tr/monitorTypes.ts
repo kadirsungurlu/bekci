@@ -699,6 +699,10 @@ export default {
       desc: 'Jenkins düğümlerine ve iş kuyruğuna bakar',
       about: 'Jenkins API\'sinden /computer/api/json ile düğümler okunur; çevrimdışı düğüm sayısı sınırı aşarsa çalışmıyor sayılır, kopma nedeni iletide gösterilir. Kuyruk sınırları verilirse /queue/api/json ile bekleyen iş sayısı ve en eski işin bekleme süresi de denetlenir.',
     },
+    appveyor_build: {
+      desc: 'AppVeyor projesinin biten son derlemesinin sonucuna bakar',
+      about: 'AppVeyor API ile projenin son derlemeleri okunur. Biten son derleme failed ise çalışmıyor sayılır; süren ve kuyruktaki derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, iptal edilen derlemeyi hata sayma ve en fazla yaş seçilebilir; herkese açık projede belirteç gerekmez. Yalnız okuma yapılır.',
+    },
     travis_build: {
       desc: 'Travis CI deposunun biten son derlemesinin sonucuna bakar',
       about: 'Travis CI API v3 ile deponun son derlemeleri okunur. Biten son derleme failed ya da errored ise çalışmıyor sayılır; süren derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, iptal edilen derlemeyi hata sayma ve en fazla yaş seçilebilir; herkese açık depoda belirteç gerekmez. Yalnız okuma yapılır.',
@@ -2994,6 +2998,19 @@ export default {
       usernameHelp: 'Anonim okuma kapalıysa gerekir; salt okuma yetkili bir kullanıcı yeterli.',
       token: 'API belirteci',
       tokenHelp: 'Kullanıcı > Security > API Token ile oluşturulur; parola yerine belirteç kullanın.',
+    },
+    appveyor_build: {
+      url: 'AppVeyor adresi',
+      urlMsg: 'http:// ya da https:// ile başlayan adres girin (sorgu ve kimlik olmadan)',
+      urlHelp: 'Boşsa ci.appveyor.com. AppVeyor Server için kendi adresiniz (ör. https://appveyor.example.com). Yönlendirme izlenmez.',
+      project: 'Proje',
+      projectHelp: 'Hesap adı ve proje adı: hesap/proje (ör. ekip/web). AppVeyor\'daki proje adresi de yapıştırılabilir.',
+      branchHelp: 'Boşsa tüm dallar (çekme istekleri hariç). Doluysa yalnız o dalın derlemeleri.',
+      token: 'API belirteci',
+      tokenHelp: 'AppVeyor hesabındaki API belirteci (My Profile > API Keys); projeyi görebilen kullanıcı yeterli. Herkese açık projede boş bırakılabilir.',
+      maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik zamanlanmış derleme için 26). 0 kapalı.',
+      cancelledDown: 'İptal edilen derleme hata sayılsın',
+      cancelledDownHelp: 'Kapalıyken iptal edilen (cancelled) derlemeler geçilir, ondan önceki sonuca bakılır.',
     },
     travis_build: {
       url: 'Travis CI API adresi',

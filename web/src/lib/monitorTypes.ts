@@ -9549,6 +9549,100 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
+  },  {
+    key: "appveyor_build",
+    label: "AppVeyor",
+    badge: "AVY",
+    get desc() {
+      return t("monitorTypes.types.appveyor_build.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.appveyor_build.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "appveyor ci cd build derleme sonuc result failed cancelled iptal windows",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.appveyor_build.url");
+        },
+        kind: "text",
+        placeholder: "https://ci.appveyor.com",
+        optional: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.appveyor_build.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.appveyor_build.urlHelp");
+        },
+      },
+      {
+        key: "project",
+        get label() {
+          return t("monitorTypes.f.appveyor_build.project");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "ekip/web",
+        get help() {
+          return t("monitorTypes.f.appveyor_build.projectHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.appveyor_build.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.appveyor_build.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.appveyor_build.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.appveyor_build.maxAgeHelp");
+        },
+      },
+      {
+        key: "cancelled_down",
+        get label() {
+          return t("monitorTypes.f.appveyor_build.cancelledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.appveyor_build.cancelledDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
   },
   {
     key: "concourse_job",
