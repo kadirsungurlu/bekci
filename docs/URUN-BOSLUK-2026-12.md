@@ -1395,6 +1395,17 @@ Kanıt (internal/check altında git grep -liw, test hariç .go, bu tur öncesi):
 | 781 | Tekton PipelineRun sonucu (karar: Kubernetes API kapsamı, 161 ile; 773) | - | yok (0) | P1 |
 | 782 | Flux Kustomization/HelmRelease hazır durumu (karar: Kubernetes API kapsamı, 161 ile) | - | yok (0) | P1 |
 
+## 79. tur (2026-12-22, ÜRÜN-1)
+78. turun yapılabilir maddeleri bitti (780). CI/CD alanında kararı verilebilen kalmadı (781-782 Kubernetes kapsamı, 161 ile bekler); bu tur 67. turun barındırma paneli kararlarına döndü. 673 DirectAdmin kararı verildi: eski API `CMD_API_SHOW_SERVICES` her sürümde var; yanıt biçiminin sürüme göre değişmesi hem JSON (`json=yes`) hem URL kodlu `ad=DURUM` okunarak karşılanır, kimlik yönetici + yalnız bu komuta izinli Login Key. 677 Vaultwarden/Authelia ve 678 Mastodon kod gerektirmez: `/alive`, `/api/health`, `/health` uçları yalnız ayakta mı sorusunu yanıtlıyor, http + anahtar kelime (Vaultwarden için Prometheus dışa aktarıcısı prom) yeterli; KAPANDI. ISPConfig (oturumlu JSON remote API, monitor_* yalnız yerel veritabanı) ve Enhance (servis sağlığı uçları belgelenmemiş) P1 kalır.
+Kanıt (internal/check altında git grep -liw, test hariç .go, bu tur öncesi): directadmin 0, ispconfig 0, enhance 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 790 | DirectAdmin servis durumu directadmin (GET /CMD_API_SHOW_SERVICES?json=yes, Basic yönetici + Login Key; JSON ya da URL kodlu yanıt; ON/running dışı down, ilk 5 ad, services süzgeci, error=1 text iletide; 673) | HetrixTools | yok (0) | P0 |
+| 791 | ISPConfig (karar: JSON remote API login + monitor_jobqueue/server_get, oturum belirteci; 675) | - | yok (0) | P1 |
+| 792 | Enhance (karar: orchestration API servis sağlığı belgelenmemiş; 676) | - | yok (0) | P1 |
+| 793 | Panel lisans bitişi (cPanel/Plesk; karar: ayrı eşik mi iletide mi; 679) | HetrixTools | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

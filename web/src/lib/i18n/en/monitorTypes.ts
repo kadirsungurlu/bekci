@@ -896,6 +896,10 @@ export default {
       desc: "Checks that GitLab runners are online",
       about: "Reads the runner list of a group, a project or the whole instance from the GitLab API. If a runner is offline, the monitor is down and the offline runners are named in the message; paused runners are not counted. A name or tag filter and a minimum online count can be set. Read only.",
     },
+    directadmin: {
+      desc: "Checks the services of a DirectAdmin server (web, mail, DNS, FTP, database)",
+      about: "Reads the service list from the DirectAdmin API. If a service is not running, the monitor is down and the stopped services are named in the message. With a service filter only those services are checked. Read only.",
+    },
     hestia: {
       desc: "Checks the services of a HestiaCP server (web, mail, DNS, FTP, database)",
       about: "Reads the service list from the HestiaCP API. If a service is not running, the monitor is down and the stopped services are named in the message. With a service filter only those services are checked. Read only.",
@@ -3686,6 +3690,17 @@ export default {
       tagsHelp: "Comma-separated tags. If set, only runners carrying all of these tags are checked.",
       minOnline: "Minimum online",
       minOnlineHelp: "If 0, every non-paused runner must be online. For autoscaled pools, enter how many runners must be online at least.",
+    },
+    directadmin: {
+      url: "DirectAdmin address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Usually https://<server>:2222. Redirects are not followed.",
+      username: "Admin username",
+      usernameHelp: "An admin-level DirectAdmin user (e.g. admin).",
+      password: "Login key",
+      passwordHelp: "A key created on the Login Keys page that only allows CMD_API_SHOW_SERVICES is recommended; the password also works.",
+      services: "Services",
+      servicesHelp: "Comma-separated service names (e.g. httpd, exim, named). If empty, every service is checked.",
     },
     hestia: {
       url: "HestiaCP address",

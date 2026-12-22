@@ -895,6 +895,10 @@ export default {
       desc: "GitLab çalıştırıcılarının çevrimiçi olup olmadığına bakar",
       about: "GitLab API'den grubun, projenin ya da tüm örneğin çalıştırıcı listesi okunur. Çevrimdışı çalıştırıcı varsa çalışmıyor sayılır ve adları iletide görünür; duraklatılmış çalıştırıcılar sayılmaz. Ad ya da etiket süzgeci ve en az çevrimiçi sayısı verilebilir. Yalnız okuma yapılır.",
     },
+    directadmin: {
+      desc: "DirectAdmin sunucusunun servislerine (web, posta, DNS, FTP, veritabanı) bakar",
+      about: "DirectAdmin API'den servis listesi okunur. Çalışmayan bir servis varsa çalışmıyor sayılır; duran servislerin adları iletide görünür. Servis süzgeci verilirse yalnız o servislere bakılır. Yalnız okuma yapılır.",
+    },
     hestia: {
       desc: "HestiaCP sunucusunun servislerine (web, posta, DNS, FTP, veritabanı) bakar",
       about: "HestiaCP API'den servis listesi okunur. Çalışmayan bir servis varsa çalışmıyor sayılır; duran servislerin adları iletide görünür. Servis süzgeci verilirse yalnız o servislere bakılır. Yalnız okuma yapılır.",
@@ -3689,6 +3693,17 @@ export default {
       tagsHelp: "Virgülle ayrılmış etiketler. Verilirse yalnız bu etiketlerin hepsini taşıyan çalıştırıcılara bakılır.",
       minOnline: "En az çevrimiçi",
       minOnlineHelp: "0 ise duraklatılmamış tüm çalıştırıcılar çevrimiçi olmalı. Otomatik ölçeklenen havuzlarda en az kaç çalıştırıcı gerektiğini yazın.",
+    },
+    directadmin: {
+      url: "DirectAdmin adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Genelde https://<sunucu>:2222. Yönlendirme izlenmez.",
+      username: "Yönetici kullanıcı adı",
+      usernameHelp: "Yönetici düzeyinde bir DirectAdmin kullanıcısı (ör. admin).",
+      password: "Giriş anahtarı",
+      passwordHelp: "Login Keys sayfasında yalnız CMD_API_SHOW_SERVICES komutuna izinli oluşturulan anahtar önerilir; parola da çalışır.",
+      services: "Servisler",
+      servicesHelp: "Virgülle ayrılmış servis adları (ör. httpd, exim, named). Boşsa tüm servislere bakılır.",
     },
     hestia: {
       url: "HestiaCP adresi",

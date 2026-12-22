@@ -5444,6 +5444,79 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "directadmin",
+    label: "DirectAdmin",
+    badge: "DA",
+    get desc() {
+      return t("monitorTypes.types.directadmin.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.directadmin.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "directadmin da hosting barindirma servis service api httpd apache nginx exim dovecot named mysqld panel",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.directadmin.url");
+        },
+        kind: "text",
+        placeholder: "https://sunucu.ornek.com:2222",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.directadmin.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.directadmin.urlHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.directadmin.username");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "admin",
+        get help() {
+          return t("monitorTypes.f.directadmin.usernameHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.directadmin.password");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.directadmin.passwordHelp");
+        },
+      },
+      {
+        key: "services",
+        get label() {
+          return t("monitorTypes.f.directadmin.services");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "httpd, exim, named",
+        get help() {
+          return t("monitorTypes.f.directadmin.servicesHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "hestia",
     label: "HestiaCP",
     badge: "HSTA",

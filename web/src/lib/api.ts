@@ -178,6 +178,7 @@ export type MonitorType =
   | "cpanel"
   | "plesk"
   | "hestia"
+  | "directadmin"
   | "github_runners"
   | "azure_agents"
   | "azure_pipeline"
