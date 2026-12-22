@@ -730,6 +730,16 @@ Projenin son 20 dağıtımı Cloudflare API'sinden okunur (`GET /client/v4/accou
 - **İptal edilen dağıtım hata sayılsın**: kapalıyken iptal edilen dağıtımlar geçilir.
 - Yalnız okunur; belirteç iletiye yazılmaz. Cloudflare API istek sınırı (HTTP 429) için aralığı birkaç dakikadan kısa tutmayın.
 
+#### Render dağıtım sonucu {#render-deploy}
+
+Servisin son 20 dağıtımı Render API'sinden okunur (`GET /v1/services/{servis}/deploys`). En yeni biten dağıtımın durumu `build_failed`, `update_failed` ya da `pre_deploy_failed` ise çalışmıyor sayılır; ileti başarısız aşamayı ve commit iletisinin ilk satırını gösterir. `live` ve yerine yenisi geçmiş `deactivated` dağıtımlar başarılıdır. Kuyruktaki ve derlenen dağıtımlar beklenmez, ondan önceki sonuca bakılır. Render servisi tek dala bağlı olduğundan dal süzgeci yoktur.
+
+- **Servis**: servis kimliği (`srv-...`, cron işi için `crn-...`) ya da panelden yapıştırılan `https://dashboard.render.com/web/srv-...` adresi.
+- **API anahtarı**: Account settings > API Keys altında oluşturulan anahtar. Render'da salt okunur anahtar yoktur, anahtar hesabın tamamına yetkilidir; Bekci yalnız okuma isteği yapar ve anahtarı gizli alan olarak saklar.
+- **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+- **İptal edilen dağıtım hata sayılsın**: kapalıyken iptal edilen dağıtımlar geçilir.
+- Anahtar iletiye yazılmaz. Render API istek sınırı (HTTP 429) için aralığı birkaç dakikadan kısa tutmayın.
+
 #### GoCD boru hattı sonucu {#gocd-pipeline}
 
 Boru hattının son çalışmaları GoCD API'sinden okunur (`GET /go/api/pipelines/<ad>/history`, yeni önce). Bir çalışmanın sonucu çalışan aşamalarından çıkar: biri `Failed` ise çalışmıyor sayılır; ileti boru hattını, çalışma numarasını, başarısız aşamayı ve ne kadar önce çalıştığını verir. Süren çalışmalar beklenmez; hiç çalışmamış aşamalar (ör. elle onay bekleyen) sayılmaz.

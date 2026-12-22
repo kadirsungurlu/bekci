@@ -733,6 +733,16 @@ The last 20 deployments of the project are read from the Cloudflare API (`GET /c
 - **Treat canceled deployments as failures**: when off, canceled deployments are skipped.
 - Read-only; the token is never written to the message. Keep the interval at a few minutes or more because of the Cloudflare API rate limit (HTTP 429).
 
+#### Render deployment result {#render-deploy}
+
+The last 20 deploys of the service are read from the Render API (`GET /v1/services/{service}/deploys`). If the newest finished deploy has the status `build_failed`, `update_failed` or `pre_deploy_failed` the monitor is down; the message shows the failed step and the first line of the commit message. `live` deploys and `deactivated` ones (replaced by a newer deploy) are successful. Queued and building deploys are not waited for; the result before them is used. A Render service is bound to one branch, so there is no branch filter.
+
+- **Service**: the service ID (`srv-...`, or `crn-...` for a cron job) or an `https://dashboard.render.com/web/srv-...` address pasted from the dashboard.
+- **API key**: a key created under Account settings > API Keys. Render has no read-only keys and a key can access the whole account; Bekci only sends read requests and stores the key as a secret field.
+- **Maximum age (hours)**: the monitor is down if the newest finished deploy is older than this. 0 disables.
+- **Treat canceled deploys as failures**: when off, canceled deploys are skipped.
+- The key is never written to messages. Keep the interval at a few minutes or more because of the Render API rate limit (HTTP 429).
+
 #### GoCD pipeline result {#gocd-pipeline}
 
 The latest runs of the pipeline are read from the GoCD API (`GET /go/api/pipelines/<name>/history`, newest first). A run's result comes from the stages that ran: if any of them `Failed`, the monitor is down; the message gives the pipeline, the run counter, the failed stage and how long ago it ran. Running pipelines are not waited for, and stages that never ran (for example waiting for manual approval) are ignored.

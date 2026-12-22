@@ -1418,6 +1418,18 @@ Kanıt (internal/check altında git grep -liw, test hariç .go, bu tur öncesi):
 | 803 | Render servis dağıtımı (karar: API anahtarı tüm hesaba yetkili) | - | yok (0) | P1 |
 | 804 | Railway / Heroku dağıtım (karar: GraphQL / Heroku ücretsiz katman yok) | - | yok (0) | P1 |
 
+## 81. tur (2026-12-22, ÜRÜN-1)
+80. turun yapılabilir maddeleri bitti (800-802). Bu tur 803 Render kararı verildi: Render API anahtarının salt okunur türü yok, ama izleyici yalnız GET yapar ve anahtar diğer sırlar gibi gizli alanda saklanır (Proxmox, Vault belirteçleri de geniş yetkili olabiliyor); belge bunu açıkça yazar. Aynı soru (son yayın başarılı mı) diğer PaaS'larda da açık.
+Kanıt (internal/check altında git grep -liw, test hariç .go, bu tur öncesi): render 0, digitalocean 0, heroku 0, railway 0, flyio 0 (fly 1: ilgisiz metin).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 810 | Render dağıtım sonucu render_deploy (GET /v1/services/{srv}/deploys?limit=20, Bearer; build_failed/update_failed/pre_deploy_failed down + aşama + commit iletisi, live/deactivated başarılı, canceled seçimli, süren geçilir, max_age_h; srv-/crn- kimliği ya da dashboard adresi; 803) | - | yok (0) | P0 |
+| 811 | DigitalOcean App Platform dağıtım sonucu (GET /v2/apps/{id}/deployments, phase ERROR/CANCELED, okuma kapsamlı belirteç) | Datadog | yok (0) | P0 |
+| 812 | Heroku sürüm sonucu (Platform API GET /apps/{app}/releases Range, status failed; release phase hatası) | Datadog | yok (0) | P1 |
+| 813 | Fly.io makine/uygulama durumu (karar: Machines API state mi GraphQL dağıtım mı) | - | yok (0) | P1 |
+| 814 | Railway dağıtım (karar: GraphQL, 804) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

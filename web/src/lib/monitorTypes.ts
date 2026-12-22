@@ -11220,6 +11220,75 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "render_deploy",
+    label: "Render",
+    badge: "RND",
+    get desc() {
+      return t("monitorTypes.types.render_deploy.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.render_deploy.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "render render.com deploy deployment dagitim yayin build derleme failed hata sonuc result paas web service cron",
+    fields: [
+      {
+        key: "service",
+        get label() {
+          return t("monitorTypes.f.render_deploy.service");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "srv-d0abc123def456ghi789",
+        pattern: /^(https?:\/\/[^\s]+|(srv|crn)-[a-z0-9]{8,40})$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.render_deploy.serviceMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.render_deploy.serviceHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.render_deploy.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.render_deploy.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.render_deploy.maxAgeHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.render_deploy.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.render_deploy.canceledDownHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "netlify_deploy",
     label: "Netlify",
     badge: "NTL",

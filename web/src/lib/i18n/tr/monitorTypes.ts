@@ -767,6 +767,10 @@ export default {
       desc: 'Cloudflare Pages projesinin son biten dağıtımının sonucuna bakar',
       about: 'Cloudflare API\'sinden projenin son 20 dağıtımı okunur. Varsayılan yalnız üretim dağıtımları sayılır; en yeni biten dağıtım bir aşamada başarısız olduysa çalışmıyor sayılır, aşama ve commit iletisi yazılır. Süren dağıtımlar beklenmez. Önizleme dağıtımları, dal süzgeci, iptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    render_deploy: {
+      desc: 'Render servisinin son biten dağıtımının sonucuna bakar',
+      about: 'Render API\'sinden servisin son 20 dağıtımı okunur. En yeni biten dağıtım derleme, güncelleme ya da ön dağıtım komutunda başarısız olduysa çalışmıyor sayılır ve commit iletisi yazılır. Kuyruktaki ve derlenen dağıtımlar beklenmez. İptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     netlify_deploy: {
       desc: 'Netlify sitesinin son biten dağıtımının sonucuna bakar',
       about: 'Netlify API\'sinden sitenin son 20 dağıtımı okunur. Varsayılan yalnız üretim dağıtımları sayılır; en yeni biten dağıtım hata verdiyse çalışmıyor sayılır, hata iletisi ve commit başlığı yazılır. Kuyruktaki ve derlenen dağıtımlar beklenmez. Önizleme ve dal dağıtımları, dal süzgeci, iptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3307,6 +3311,16 @@ export default {
       tokenHelp: 'My Profile > API Tokens altında Account > Cloudflare Pages > Read izniyle oluşturulan belirteç. Bearer başlığıyla gönderilir.',
       preview: 'Önizleme dağıtımları da sayılsın',
       previewHelp: 'Kapalıyken yalnız üretim (production) dağıtımlarına bakılır.',
+    },
+    render_deploy: {
+      service: 'Servis',
+      serviceHelp: 'Servis kimliği (srv-... ya da cron işi için crn-...; servis sayfasında Settings altında) ya da https://dashboard.render.com/web/srv-... adresi.',
+      serviceMsg: 'srv-... ya da crn-... kimliği ya da https://dashboard.render.com/... adresi.',
+      token: 'API anahtarı',
+      tokenHelp: 'Account settings > API Keys altında oluşturulan anahtar. Render\'da salt okunur anahtar yoktur; izleyici yalnız okuma yapar, anahtar gizli saklanır.',
+      maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
+      canceledDown: 'İptal edilen dağıtım hata sayılsın',
+      canceledDownHelp: 'Kapalıyken iptal edilen dağıtımlar geçilir, ondan önceki sonuca bakılır.',
     },
     netlify_deploy: {
       site: 'Site',

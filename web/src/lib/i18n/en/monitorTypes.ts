@@ -768,6 +768,10 @@ export default {
       desc: 'Checks the result of the latest finished deployment of a Cloudflare Pages project',
       about: 'The last 20 deployments of the project are read from the Cloudflare API. By default only production deployments count; if the newest finished deployment failed at a stage the monitor is down and the stage and commit message are shown. Running deployments are not waited for. Preview deployments, a branch filter, treating canceled deployments as failures and a maximum age can be chosen. Read-only.',
     },
+    render_deploy: {
+      desc: 'Checks the result of the latest finished deployment of a Render service',
+      about: 'The last 20 deploys of the service are read from the Render API. If the newest finished deploy failed in the build, update or pre-deploy command step the monitor is down and the commit message is shown. Queued and building deploys are not waited for. Treating canceled deploys as failures and a maximum age can be chosen. Read-only.',
+    },
     netlify_deploy: {
       desc: 'Checks the result of the latest finished deployment of a Netlify site',
       about: 'The last 20 deploys of the site are read from the Netlify API. By default only production deploys count; if the newest finished deploy failed the monitor is down and the error message and commit title are shown. Queued and building deploys are not waited for. Deploy previews and branch deploys, a branch filter, treating canceled deploys as failures and a maximum age can be chosen. Read-only.',
@@ -3304,6 +3308,16 @@ export default {
       tokenHelp: 'A token created under My Profile > API Tokens with the Account > Cloudflare Pages > Read permission. Sent in the Bearer header.',
       preview: 'Count preview deployments too',
       previewHelp: 'When off, only production deployments are checked.',
+    },
+    render_deploy: {
+      service: 'Service',
+      serviceHelp: 'Service ID (srv-..., or crn-... for a cron job; under Settings on the service page) or an https://dashboard.render.com/web/srv-... address.',
+      serviceMsg: 'srv-... or crn-... ID or an https://dashboard.render.com/... address.',
+      token: 'API key',
+      tokenHelp: 'A key created under Account settings > API Keys. Render has no read-only keys; the monitor only reads and the key is stored as a secret.',
+      maxAgeHelp: 'The monitor is down if the newest finished deploy is older than this. 0 disables.',
+      canceledDown: 'Treat canceled deploys as failures',
+      canceledDownHelp: 'When off, canceled deploys are skipped and the result before them is used.',
     },
     netlify_deploy: {
       site: 'Site',
