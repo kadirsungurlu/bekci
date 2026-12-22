@@ -726,7 +726,11 @@ export default {
     aws_codebuild: {
       desc: 'AWS CodeBuild projesinin biten son derlemesinin sonucuna bakar',
       about: 'AWS CodeBuild API (ListBuildsForProject + BatchGetBuilds) ile projenin son derlemeleri okunur, istek AWS imza sürümü 4 ile imzalanır. Biten son derleme başarısızsa (FAILED, FAULT) ya da zaman aşımına uğradıysa (TIMED_OUT) çalışmıyor sayılır ve başarısız aşama ile nedeni iletide yazılır; süren derlemeler beklenmez, durdurulanlar (STOPPED) isteğe bağlı hata sayılır. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },    aws_beanstalk: {
+      desc: 'AWS Elastic Beanstalk ortamının sağlık rengine ve durumuna bakar',
+      about: 'AWS Elastic Beanstalk API (DescribeEnvironments) ile ortamın durumu ve sağlık rengi okunur, istek AWS imza sürümü 4 ile imzalanır. Sağlık kırmızıysa (Red) ya da ortam sonlandırıldıysa çalışmıyor sayılır, ayrıntılı sağlık durumu (Severe, Degraded) iletide yazılır; sarı (Yellow) isteğe bağlı hata sayılır, gri (güncelleniyor) beklenir. Yalnız okuma yapılır.',
     },
+
     gcp_cloudbuild: {
       desc: 'Google Cloud Build tetikleyicisinin ya da projenin biten son derlemesinin sonucuna bakar',
       about: 'Hizmet hesabı anahtarıyla Google Cloud Build API (builds.list) üzerinden son derlemeler okunur. Biten son derleme başarısızsa (FAILURE), zaman aşımına uğradıysa (TIMEOUT) ya da iç hatayla bittiyse (INTERNAL_ERROR) çalışmıyor sayılır; süren ve kuyruktaki derlemeler beklenmez, iptal edilenler (CANCELLED) isteğe bağlı hata sayılır. Tetikleyici, dal ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3204,7 +3208,17 @@ export default {
       stoppedDown: 'Durdurulan derleme hata sayılsın',
       stoppedDownHelp: 'Kapalıyken durdurulan (STOPPED) derlemeler geçilir, ondan önceki sonuca bakılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (codebuild.<bölge>.amazonaws.com). VPC uç noktası ya da FIPS uç noktası için doldurun.',
+    },    aws_beanstalk: {
+      environment: 'Ortam',
+      environmentHelp: 'Ortamın adı (ör. web-prod) ya da e-… kimliği. Konsoldaki ortam adresi (...#/environment/dashboard?environmentId=e-...) yapıştırılırsa kimlik ve bölge ayıklanır.',
+      application: 'Uygulama adı',
+      applicationHelp: 'İsteğe bağlı. Aynı ortam adı birden çok uygulamada yoksa boş bırakın.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız elasticbeanstalk:DescribeEnvironments izni yeterli.',
+      yellowDown: 'Sarı sağlık hata sayılsın',
+      yellowDownHelp: 'Kapalıyken sarı (Yellow, Warning) başarılı sayılır, iletide uyarı olarak yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (elasticbeanstalk.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
     },
+
     gcp_cloudbuild: {
       project: 'Proje kimliği',
       projectHelp: 'Google Cloud proje kimliği; boşsa anahtardaki project_id. Konsoldaki tetikleyici adresi (.../cloud-build/triggers;region=.../edit/<kimlik>?project=...) yapıştırılırsa proje, konum ve tetikleyici ayıklanır.',

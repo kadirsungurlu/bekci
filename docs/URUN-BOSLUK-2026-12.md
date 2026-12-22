@@ -1485,7 +1485,7 @@ Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): 
 | # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
 |---|---|---|---|---|
 | 860 | AWS CodeBuild derleme sonucu aws_codebuild (POST codebuild.<bölge>.amazonaws.com JSON 1.1 ListBuildsForProject DESCENDING + BatchGetBuilds ilk 20, SigV4; FAILED/FAULT/TIMED_OUT down + başarısız aşama + neden, IN_PROGRESS beklenmez, STOPPED seçimli, max_age_h; konsol adresinden proje + bölge) | - | yok (0) | P0 yapıldı (aws_codebuild) |
-| 861 | AWS Elastic Beanstalk ortam sağlığı (GET elasticbeanstalk.<bölge>.amazonaws.com ?Action=DescribeEnvironments&Version=2010-12-01, SigV4, XML; Health Red down, Yellow seçimli, Status Terminated down) | - | yok (0) | P0 |
+| 861 | AWS Elastic Beanstalk ortam sağlığı (GET elasticbeanstalk.<bölge>.amazonaws.com ?Action=DescribeEnvironments&Version=2010-12-01, SigV4, XML; Health Red down, Yellow seçimli, Status Terminated down) | - | yok (0) | P0 (yapıldı 2026-12-23) |
 | 862 | Firebase Hosting sürüm tazeliği (karar: başarısızlık bilgisi yok) | - | yok (0) | P1 |
 | 863 | Deno Deploy dağıtım sonucu (karar: API v2 geçişi) | - | yok (0) | P1 |
 

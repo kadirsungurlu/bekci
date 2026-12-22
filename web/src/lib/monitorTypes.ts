@@ -4722,6 +4722,125 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_beanstalk",
+    label: "AWS Elastic Beanstalk",
+    badge: "EB",
+    get desc() {
+      return t("monitorTypes.types.aws_beanstalk.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_beanstalk.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "aws amazon elastic beanstalk eb ortam environment saglik health red yellow uygulama application",
+    fields: [
+      {
+        key: "environment",
+        get label() {
+          return t("monitorTypes.f.aws_beanstalk.environment");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "web-prod",
+        get help() {
+          return t("monitorTypes.f.aws_beanstalk.environmentHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_beanstalk.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "application",
+        get label() {
+          return t("monitorTypes.f.aws_beanstalk.application");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_beanstalk.applicationHelp");
+        },
+      },
+      {
+        key: "yellow_down",
+        get label() {
+          return t("monitorTypes.f.aws_beanstalk.yellowDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.aws_beanstalk.yellowDownHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://elasticbeanstalk.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_beanstalk.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "gcp_cloudbuild",
     label: "Google Cloud Build",
     badge: "GCB",

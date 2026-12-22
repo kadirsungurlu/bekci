@@ -1714,6 +1714,16 @@ Projenin son derlemeleri AWS CodeBuild API'den okunur (`ListBuildsForProject` ye
 - **Uç nokta**: boşsa `https://codebuild.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC ya da FIPS uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS Elastic Beanstalk ortam sağlığı {#aws-beanstalk}
+
+Ortamın durumu ve sağlık rengi AWS Elastic Beanstalk API'den okunur (`DescribeEnvironments`; istek AWS imza sürümü 4 ile imzalanır). Sağlık kırmızıysa (`Red`) ya da ortam sonlandırıldıysa (`Terminated`, `Terminating`) çalışmıyor sayılır; ileti ayrıntılı sağlık durumunu (`Severe`, `Degraded`), ortam durumunu ve uygulama sürümünü verir. Gri (`Grey`, ör. güncelleme sürerken) beklenir.
+
+- **Ortam**: ad (ör. `web-prod`) ya da `e-…` kimliği; konsoldaki ortam adresi (`...#/environment/dashboard?environmentId=e-...`) yapıştırılırsa kimlik ve bölge ayıklanır. **Uygulama adı** isteğe bağlıdır.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `elasticbeanstalk:DescribeEnvironments` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Sarı sağlık hata sayılsın**: kapalıyken sarı (`Yellow`) başarılı sayılır, iletide uyarı olarak yazılır.
+- **Uç nokta**: boşsa `https://elasticbeanstalk.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Google Cloud Build sonucu {#gcp-cloudbuild}
 
 Projenin ya da tetikleyicinin son derlemeleri Google Cloud Build API'den okunur (`builds.list`; erişim belirteci hizmet hesabı anahtarıyla imzalanan JWT ile alınır ve süresi boyunca bellekte tutulur). Biten son derleme başarısızsa (`FAILURE`), zaman aşımına uğradıysa (`TIMEOUT`) ya da iç hatayla bittiyse (`INTERNAL_ERROR`) çalışmıyor sayılır; ileti tetikleyici adını (yoksa projeyi), derleme kimliğinin ilk 8 karakterini, ne kadar önce bittiğini ve hata ayrıntısının ilk satırını verir. Süren, kuyruktaki ve süresi dolan (`EXPIRED`) derlemeler beklenmez.

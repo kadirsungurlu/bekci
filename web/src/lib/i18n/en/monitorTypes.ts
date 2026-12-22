@@ -727,7 +727,11 @@ export default {
     aws_codebuild: {
       desc: 'Checks the result of the last finished build of an AWS CodeBuild project',
       about: 'Reads the latest builds of the project through the AWS CodeBuild API (ListBuildsForProject + BatchGetBuilds); the request is signed with AWS Signature Version 4. If the last finished build failed (FAILED, FAULT) or timed out (TIMED_OUT), the monitor is down and the failed phase and its reason are written to the message; running builds are not waited for and stopped builds (STOPPED) can optionally count as failures. You can set a maximum age. Read-only.',
+    },    aws_beanstalk: {
+      desc: 'Checks the health colour and status of an AWS Elastic Beanstalk environment',
+      about: 'Reads the status and health colour of the environment through the AWS Elastic Beanstalk API (DescribeEnvironments); the request is signed with AWS Signature Version 4. If the health is red (Red) or the environment was terminated, the monitor is down and the detailed health status (Severe, Degraded) is shown in the message; yellow (Yellow) optionally counts as a failure, grey (updating) is waited out. Read-only.',
     },
+
     gcp_cloudbuild: {
       desc: 'Checks the result of the last finished build of a Google Cloud Build trigger or project',
       about: 'Reads the latest builds through the Google Cloud Build API (builds.list) with a service account key. If the last finished build failed (FAILURE), timed out (TIMEOUT) or ended with an internal error (INTERNAL_ERROR), the monitor is down; running and queued builds are not waited for and cancelled builds (CANCELLED) can optionally count as failures. You can set a trigger, a branch and a maximum age. Read-only.',
@@ -3201,7 +3205,17 @@ export default {
       stoppedDown: 'Count stopped builds as failures',
       stoppedDownHelp: 'When off, stopped (STOPPED) builds are skipped and the result before them is used.',
       apiUrlHelp: 'Empty = the public endpoint of the region (codebuild.<region>.amazonaws.com). Fill in for a VPC or FIPS endpoint.',
+    },    aws_beanstalk: {
+      environment: 'Environment',
+      environmentHelp: 'Name of the environment (e.g. web-prod) or its e-… ID. If you paste the environment address from the console (...#/environment/dashboard?environmentId=e-...), the ID and region are extracted.',
+      application: 'Application name',
+      applicationHelp: 'Optional. Leave empty unless the same environment name exists in several applications.',
+      accessKeyHelp: 'Access key of an IAM user. The elasticbeanstalk:DescribeEnvironments permission is enough.',
+      yellowDown: 'Count yellow health as a failure',
+      yellowDownHelp: 'When off, yellow (Yellow, Warning) counts as up and is shown as a warning in the message.',
+      apiUrlHelp: 'Empty = the public endpoint of the region (elasticbeanstalk.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },
+
     gcp_cloudbuild: {
       project: 'Project ID',
       projectHelp: 'Google Cloud project ID; empty = project_id from the key. If you paste the trigger address from the console (.../cloud-build/triggers;region=.../edit/<id>?project=...), the project, location and trigger are extracted.',

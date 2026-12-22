@@ -1717,6 +1717,16 @@ The latest builds of the project are read from the AWS CodeBuild API (`ListBuild
 - **Endpoint**: empty = `https://codebuild.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC or FIPS endpoint.
 - Read-only; the keys are never written to the message and redirects are not followed.
 
+#### AWS Elastic Beanstalk environment health {#aws-beanstalk}
+
+The status and health colour of the environment are read from the AWS Elastic Beanstalk API (`DescribeEnvironments`; the request is signed with AWS Signature Version 4). If the health is red (`Red`) or the environment was terminated (`Terminated`, `Terminating`), the monitor is down; the message shows the detailed health status (`Severe`, `Degraded`), the environment status and the application version. Grey (`Grey`, e.g. while an update runs) is waited out.
+
+- **Environment**: the name (e.g. `web-prod`) or the `e-…` ID; if you paste the environment address from the console (`...#/environment/dashboard?environmentId=e-...`), the ID and region are extracted. The **Application name** is optional.
+- **Access key ID** and **Secret access key**: an IAM user with only the `elasticbeanstalk:DescribeEnvironments` permission is enough. The **Session token** is only needed for temporary credentials (STS).
+- **Count yellow health as a failure**: when off, yellow (`Yellow`) counts as up and is shown as a warning in the message.
+- **Endpoint**: empty = `https://elasticbeanstalk.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC endpoint.
+- Read-only; keys are never written to the message, redirects are not followed.
+
 #### Google Cloud Build result {#gcp-cloudbuild}
 
 The latest builds of the project or trigger are read from the Google Cloud Build API (`builds.list`; the access token is obtained with a JWT signed by the service account key and kept in memory while it is valid). If the last finished build failed (`FAILURE`), timed out (`TIMEOUT`) or ended with an internal error (`INTERNAL_ERROR`), the monitor is down; the message gives the trigger name (or the project), the first 8 characters of the build ID, how long ago it finished and the first line of the failure detail. Running, queued and expired (`EXPIRED`) builds are not waited for.
