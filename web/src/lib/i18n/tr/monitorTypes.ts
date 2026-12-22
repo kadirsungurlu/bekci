@@ -771,6 +771,10 @@ export default {
       desc: "Transmission'da hatalı torrent olup olmadığına bakar",
       about: "Transmission RPC'sinden torrent hata durumları okunur. Hatalı torrent sayısı sınırı aşarsa çalışmıyor sayılır. Yalnız okuma yapılır.",
     },
+    aria2: {
+      desc: "aria2'de hatayla biten indirme olup olmadığına bakar",
+      about: "aria2 JSON-RPC'sinden sürüm, genel istatistik ve son durmuş indirmeler okunur. Hatayla biten indirme sayısı sınırı aşarsa çalışmıyor sayılır. Yalnız okuma yapılır.",
+    },
     deluge: {
       desc: "Deluge'da hatalı torrent ve disk durumuna bakar",
       about: "Deluge web arayüzünün JSON-RPC'sinden torrent durumları okunur. Hata durumundaki torrent sayısı sınırı aşarsa, web arayüzü daemon'a bağlı değilse ya da isteğe bağlı olarak boş disk azaldığında çalışmıyor sayılır. Yalnız okuma yapılır.",
@@ -3125,6 +3129,17 @@ export default {
       password: "Parola",
       maxErrored: "En çok hatalı torrent",
       maxErroredHelp: "Hata bildiren (izleyici ya da yerel hata) torrent sayısı bunu aşarsa çalışmıyor sayılır.",
+    },
+    aria2: {
+      url: "Adres",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "aria2 RPC adresi, ör. http://10.0.0.5:6800. /jsonrpc yolu kendiliğinden eklenir.",
+      secret: "Gizli anahtar",
+      secretHelp: "--rpc-secret değeri; ayarlı değilse boş bırakın.",
+      maxErrors: "En çok hatalı indirme",
+      maxErrorsHelp: "İncelenen durmuş indirmeler arasında hatayla bitenlerin sayısı bunu aşarsa çalışmıyor sayılır.",
+      lastN: "İncelenecek indirme",
+      lastNHelp: "En son durmuş indirmelerden kaç tanesine bakılacağı (1-1000).",
     },
     deluge: {
       url: "Adres",

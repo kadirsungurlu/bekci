@@ -3445,6 +3445,78 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aria2",
+    label: "aria2",
+    badge: "AR2",
+    get desc() {
+      return t("monitorTypes.types.aria2.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aria2.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "aria2 indirme download torrent jsonrpc rpc",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.aria2.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:6800",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aria2.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aria2.urlHelp");
+        },
+      },
+      {
+        key: "secret",
+        get label() {
+          return t("monitorTypes.f.aria2.secret");
+        },
+        kind: "secret",
+        get help() {
+          return t("monitorTypes.f.aria2.secretHelp");
+        },
+      },
+      {
+        key: "max_errors",
+        get label() {
+          return t("monitorTypes.f.aria2.maxErrors");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.aria2.maxErrorsHelp");
+        },
+      },
+      {
+        key: "last_n",
+        get label() {
+          return t("monitorTypes.f.aria2.lastN");
+        },
+        kind: "number",
+        def: 100,
+        min: 1,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.aria2.lastNHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "deluge",
     label: "Deluge",
     badge: "DLG",

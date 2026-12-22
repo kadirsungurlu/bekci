@@ -172,6 +172,7 @@ export type MonitorType =
   | "bazarr"
   | "synapse"
   | "deluge"
+  | "aria2"
   | "urbackup"
   | "omada"
   | "immich"

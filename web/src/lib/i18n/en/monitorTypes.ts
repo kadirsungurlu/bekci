@@ -772,6 +772,10 @@ export default {
       desc: "Checks Transmission for torrents in error",
       about: "Torrent error states are read from the Transmission RPC. Counts as down when the number of torrents in error exceeds the limit. Read only.",
     },
+    aria2: {
+      desc: "Checks aria2 for failed downloads",
+      about: "Version, global stats and the last stopped downloads are read from the aria2 JSON-RPC. Counts as down when the number of downloads that ended with an error exceeds the limit. Read only.",
+    },
     deluge: {
       desc: "Checks Deluge for torrents in error state and disk space",
       about: "Torrent states are read from the Deluge web UI JSON-RPC. Counts as down when torrents in error state exceed the limit, when the web UI is not connected to the daemon and, optionally, when free disk space is low. Read only.",
@@ -3122,6 +3126,17 @@ export default {
       password: "Password",
       maxErrored: "Maximum torrents in error",
       maxErroredHelp: "Counts as down when the number of torrents reporting an error (tracker or local) exceeds this.",
+    },
+    aria2: {
+      url: "Address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "aria2 RPC address, e.g. http://10.0.0.5:6800. The path /jsonrpc is added automatically.",
+      secret: "Secret token",
+      secretHelp: "The value of --rpc-secret; leave empty if it is not set.",
+      maxErrors: "Maximum failed downloads",
+      maxErrorsHelp: "Counts as down when the number of failed downloads among the inspected stopped ones exceeds this.",
+      lastN: "Downloads to inspect",
+      lastNHelp: "How many of the most recently stopped downloads are inspected (1-1000).",
     },
     deluge: {
       url: "Address",
