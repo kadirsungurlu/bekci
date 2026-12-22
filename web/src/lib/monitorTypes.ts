@@ -3738,6 +3738,126 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "gitlab_runners",
+    label: "GitLab runner",
+    badge: "GLR",
+    get desc() {
+      return t("monitorTypes.types.gitlab_runners.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.gitlab_runners.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "gitlab runner calistirici ci cd pipeline boru hatti self-managed",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.gitlab_runners.url");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "https://gitlab.com",
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.gitlab_runners.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gitlab_runners.urlHelp");
+        },
+      },
+      {
+        key: "scope",
+        get label() {
+          return t("monitorTypes.f.gitlab_runners.scope");
+        },
+        kind: "select",
+        def: "group",
+        options: [
+          opt("group", "monitorTypes.f.gitlab_runners.scopeGroup"),
+          opt("project", "monitorTypes.f.gitlab_runners.scopeProject"),
+          opt("instance", "monitorTypes.f.gitlab_runners.scopeInstance"),
+        ],
+        get help() {
+          return t("monitorTypes.f.gitlab_runners.scopeHelp");
+        },
+      },
+      {
+        key: "id",
+        get label() {
+          return t("monitorTypes.f.gitlab_runners.id");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "acme/altyapi",
+        pattern: /^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/,
+        get patternMsg() {
+          return t("monitorTypes.f.gitlab_runners.idMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gitlab_runners.idHelp");
+        },
+        showIf: (v) => (v.scope ?? "group") !== "instance",
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.gitlab_runners.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.gitlab_runners.tokenHelp");
+        },
+      },
+      {
+        key: "runners",
+        get label() {
+          return t("monitorTypes.f.gitlab_runners.runners");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "build-1, build-2",
+        get help() {
+          return t("monitorTypes.f.gitlab_runners.runnersHelp");
+        },
+      },
+      {
+        key: "tags",
+        get label() {
+          return t("monitorTypes.f.gitlab_runners.tags");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "docker, linux",
+        get help() {
+          return t("monitorTypes.f.gitlab_runners.tagsHelp");
+        },
+      },
+      {
+        key: "min_online",
+        get label() {
+          return t("monitorTypes.f.gitlab_runners.minOnline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.gitlab_runners.minOnlineHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) && !/^https:\/\/gitlab\.com/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "hestia",
     label: "HestiaCP",
     badge: "HSTA",
