@@ -180,6 +180,7 @@ export type MonitorType =
   | "hestia"
   | "github_runners"
   | "azure_agents"
+  | "azure_pipeline"
   | "buildkite_agents"
   | "github_workflow"
   | "gitlab_runners"

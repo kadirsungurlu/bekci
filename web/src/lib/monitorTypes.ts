@@ -3717,6 +3717,124 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "azure_pipeline",
+    label: "Azure Pipelines",
+    badge: "AZP",
+    get desc() {
+      return t("monitorTypes.types.azure_pipeline.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.azure_pipeline.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "azure devops pipelines boru hatti derleme build sonuc result ci cd failed tfs server",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.azure_agents.url");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://dev.azure.com/acme",
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.azure_agents.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.azure_agents.urlHelp");
+        },
+      },
+      {
+        key: "project",
+        get label() {
+          return t("monitorTypes.f.azure_pipeline.project");
+        },
+        kind: "text",
+        required: true,
+        placeholder: "Web",
+        get help() {
+          return t("monitorTypes.f.azure_pipeline.projectHelp");
+        },
+      },
+      {
+        key: "pipeline",
+        get label() {
+          return t("monitorTypes.f.azure_pipeline.pipeline");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "web-ci",
+        get help() {
+          return t("monitorTypes.f.azure_pipeline.pipelineHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.github_workflow.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "main",
+        get help() {
+          return t("monitorTypes.f.github_workflow.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.azure_agents.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.azure_pipeline.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.jenkins_job.maxAgeHelp");
+        },
+      },
+      {
+        key: "partial_down",
+        get label() {
+          return t("monitorTypes.f.azure_pipeline.partialDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.azure_pipeline.partialDownHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.github_workflow.cancelledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.azure_pipeline.canceledDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) && !/^https:\/\/dev\.azure\.com/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "buildkite_agents",
     label: "Buildkite agents",
     badge: "BK",

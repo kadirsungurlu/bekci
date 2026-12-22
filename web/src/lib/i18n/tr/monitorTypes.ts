@@ -779,6 +779,10 @@ export default {
       desc: "WordPress sitesinin REST API'sine ve site sağlığına bakar",
       about: "WordPress REST kökünden site adı okunur. Kullanıcı ve uygulama parolası verilirse Site Health testleri (arka plan güncellemeleri, loopback isteği, HTTPS, WordPress.org bağlantısı, yetki başlığı, sayfa önbelleği) okunur; kritik sonuç varsa çalışmıyor sayılır, öneriler iletide görünür. Yalnız okuma yapılır.",
     },
+    azure_pipeline: {
+      desc: "Azure Pipelines boru hattının biten son derlemesinin sonucuna bakar",
+      about: "Azure DevOps API'sinden boru hattının biten son derlemeleri okunur. Son sonuç failed ise çalışmıyor sayılır; süren derlemeler beklenmez. Kısmen başarılı ve iptal edilen derlemeleri hata sayma, dal süzgeci ve en fazla yaş seçilebilir; Azure DevOps Server desteklenir. Yalnız okuma yapılır.",
+    },
     azure_agents: {
       desc: "Azure DevOps ajan havuzundaki kendi barındırılan ajanların çevrimiçi olup olmadığına bakar",
       about: "Azure DevOps API'den ajan havuzundaki ajanlar okunur. Etkin bir ajan çevrimdışıysa çalışmıyor sayılır ve adları iletide görünür; devre dışı bırakılmış ajanlar sayılmaz. Ad süzgeci ya da en az çevrimiçi sayısı verilebilir; Azure DevOps Server da desteklenir. Yalnız okuma yapılır.",
@@ -3199,6 +3203,16 @@ export default {
       userHelp: "Site sağlığı için yönetici kullanıcı adı; boş bırakılırsa yalnız REST API yanıtına bakılır.",
       password: "Uygulama parolası",
       passwordHelp: "Kullanıcılar > Profil > Uygulama parolaları bölümünde oluşturulan parola (hesap parolası değil).",
+    },
+    azure_pipeline: {
+      project: "Proje",
+      projectHelp: "Azure DevOps proje adı (dev.azure.com/<kuruluş>/<proje>).",
+      pipeline: "Boru hattı",
+      pipelineHelp: "Boru hattının adı ya da sayısal kimliği (adresteki definitionId). Klasördeyse klasör\\ad biçiminde yazın.",
+      tokenHelp: "Build (Read) izni yeterli.",
+      partialDown: "Kısmen başarılı hata sayılsın",
+      partialDownHelp: "Kapalıyken kısmen başarılı (partiallySucceeded) derleme çalışıyor sayılır, sonuç iletide görünür.",
+      canceledDownHelp: "Kapalıyken iptal edilen derlemeler geçilir, ondan önceki sonuca bakılır.",
     },
     azure_agents: {
       url: "Kuruluş adresi",

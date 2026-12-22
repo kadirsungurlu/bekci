@@ -780,6 +780,10 @@ export default {
       desc: "Checks the WordPress REST API and site health",
       about: "The site name is read from the WordPress REST root. With a username and application password the Site Health tests (background updates, loopback request, HTTPS, WordPress.org connection, authorization header, page cache) are read; a critical result counts as down, recommendations appear in the message. Read only.",
     },
+    azure_pipeline: {
+      desc: "Checks the result of the last finished build of an Azure Pipelines pipeline",
+      about: "Reads the latest finished builds of the pipeline from the Azure DevOps API. If the last result is failed, the monitor is down; running builds are not waited for. You can count partially succeeded and canceled builds as failures, filter by branch and set a maximum age; Azure DevOps Server is supported. Read-only.",
+    },
     azure_agents: {
       desc: "Checks that self-hosted agents in an Azure DevOps agent pool are online",
       about: "Reads the agents of an agent pool from the Azure DevOps API. If an enabled agent is offline, the monitor is down and the offline agents are named in the message; disabled agents are not counted. A name filter or a minimum online count can be set; Azure DevOps Server is supported too. Read only.",
@@ -3196,6 +3200,16 @@ export default {
       userHelp: "Administrator username for site health; leave empty to check only the REST API response.",
       password: "Application password",
       passwordHelp: "Password created under Users > Profile > Application Passwords (not the account password).",
+    },
+    azure_pipeline: {
+      project: "Project",
+      projectHelp: "Azure DevOps project name (dev.azure.com/<organization>/<project>).",
+      pipeline: "Pipeline",
+      pipelineHelp: "Pipeline name or numeric ID (definitionId in the address). For a pipeline in a folder, use folder\\name.",
+      tokenHelp: "Build (Read) permission is enough.",
+      partialDown: "Count partially succeeded as failure",
+      partialDownHelp: "When off, a partially succeeded build counts as up; the result is shown in the message.",
+      canceledDownHelp: "When off, canceled builds are skipped and the result before them is used.",
     },
     azure_agents: {
       url: "Organization address",
