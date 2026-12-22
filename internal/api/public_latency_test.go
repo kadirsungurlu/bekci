@@ -29,7 +29,9 @@ func TestStatusPageLatency(t *testing.T) {
 	pe := setupPages(t)
 	a := pe.seedMonitor("A", "https://a.example.com")
 	now := pe.s.now().Unix()
-	pe.beat(a.ID, now-120, store.StatusUp)
+	// Atım içinde bulunulan saatte olmalı: now-120 saat başındaki ilk iki
+	// dakikada önceki saate düşüyordu (CI 23:00:10'da kırıldı).
+	pe.beat(a.ID, now-now%3600, store.StatusUp)
 	body := func(show bool) map[string]any {
 		return map[string]any{"slug": "genel", "title": "Durum", "show_latency": show,
 			"sections": []map[string]any{{"monitors": []map[string]any{{"id": a.ID}}}}}
