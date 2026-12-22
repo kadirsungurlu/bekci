@@ -3445,6 +3445,79 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "deluge",
+    label: "Deluge",
+    badge: "DLG",
+    get desc() {
+      return t("monitorTypes.types.deluge.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.deluge.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "deluge torrent bittorrent indirme download jsonrpc",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.deluge.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8112",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.deluge.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.deluge.urlHelp");
+        },
+      },
+      {
+        key: "password",
+        get label() {
+          return t("monitorTypes.f.deluge.password");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.deluge.passwordHelp");
+        },
+      },
+      {
+        key: "max_errors",
+        get label() {
+          return t("monitorTypes.f.deluge.maxErrors");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000,
+        get help() {
+          return t("monitorTypes.f.deluge.maxErrorsHelp");
+        },
+      },
+      {
+        key: "min_free_mb",
+        get label() {
+          return t("monitorTypes.f.deluge.minFreeMb");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100000000,
+        get help() {
+          return t("monitorTypes.f.deluge.minFreeMbHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "bazarr",
     label: "Bazarr",
     badge: "BZR",

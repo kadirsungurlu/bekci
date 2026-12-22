@@ -772,6 +772,10 @@ export default {
       desc: "Checks Transmission for torrents in error",
       about: "Torrent error states are read from the Transmission RPC. Counts as down when the number of torrents in error exceeds the limit. Read only.",
     },
+    deluge: {
+      desc: "Checks Deluge for torrents in error state and disk space",
+      about: "Torrent states are read from the Deluge web UI JSON-RPC. Counts as down when torrents in error state exceed the limit, when the web UI is not connected to the daemon and, optionally, when free disk space is low. Read only.",
+    },
     synapse: {
       desc: "Checks that a Matrix Synapse server and its federation are healthy",
       about: "The Synapse health endpoint and version are read. With an admin token, federation servers whose last send failed are counted; when the limit is above 0 and exceeded, the monitor counts as down. Read only.",
@@ -3118,6 +3122,17 @@ export default {
       password: "Password",
       maxErrored: "Maximum torrents in error",
       maxErroredHelp: "Counts as down when the number of torrents reporting an error (tracker or local) exceeds this.",
+    },
+    deluge: {
+      url: "Address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Deluge web UI address, e.g. http://10.0.0.5:8112. The RPC path /json is added automatically.",
+      password: "Web UI password",
+      passwordHelp: "The password used to sign in to the Deluge web UI.",
+      maxErrors: "Maximum torrents in error",
+      maxErrorsHelp: "Counts as down when the number of torrents in Error state exceeds this.",
+      minFreeMb: "Minimum free disk (MB)",
+      minFreeMbHelp: "Counts as down when free space in the download folder drops below this; 0 turns it off.",
     },
     synapse: {
       url: "Address",

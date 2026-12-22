@@ -171,6 +171,7 @@ export type MonitorType =
   | "nzbget"
   | "bazarr"
   | "synapse"
+  | "deluge"
   | "urbackup"
   | "omada"
   | "immich"

@@ -771,6 +771,10 @@ export default {
       desc: "Transmission'da hatalı torrent olup olmadığına bakar",
       about: "Transmission RPC'sinden torrent hata durumları okunur. Hatalı torrent sayısı sınırı aşarsa çalışmıyor sayılır. Yalnız okuma yapılır.",
     },
+    deluge: {
+      desc: "Deluge'da hatalı torrent ve disk durumuna bakar",
+      about: "Deluge web arayüzünün JSON-RPC'sinden torrent durumları okunur. Hata durumundaki torrent sayısı sınırı aşarsa, web arayüzü daemon'a bağlı değilse ya da isteğe bağlı olarak boş disk azaldığında çalışmıyor sayılır. Yalnız okuma yapılır.",
+    },
     synapse: {
       desc: "Matrix Synapse sunucusunun çalıştığına ve federasyonuna bakar",
       about: "Synapse sağlık ucu ve sürümü okunur. Yönetici belirteci verilirse son gönderimi başarısız federasyon sunucuları sayılır; sınır 0'dan büyükse aşıldığında çalışmıyor sayılır. Yalnız okuma yapılır.",
@@ -3121,6 +3125,17 @@ export default {
       password: "Parola",
       maxErrored: "En çok hatalı torrent",
       maxErroredHelp: "Hata bildiren (izleyici ya da yerel hata) torrent sayısı bunu aşarsa çalışmıyor sayılır.",
+    },
+    deluge: {
+      url: "Adres",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Deluge web arayüzü adresi, ör. http://10.0.0.5:8112. RPC yolu /json kendiliğinden eklenir.",
+      password: "Web arayüzü parolası",
+      passwordHelp: "Deluge web arayüzüne girişte kullanılan parola.",
+      maxErrors: "En çok hatalı torrent",
+      maxErrorsHelp: "Error durumundaki torrent sayısı bunu aşarsa çalışmıyor sayılır.",
+      minFreeMb: "En az boş disk (MB)",
+      minFreeMbHelp: "İndirme klasöründe boş alan bunun altına inerse çalışmıyor sayılır; 0 kapalı.",
     },
     synapse: {
       url: "Adres",
