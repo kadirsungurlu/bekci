@@ -704,6 +704,10 @@ export default {
       desc: 'Checks the result of the last finished pipeline of a Woodpecker repository',
       about: 'Reads the latest pipelines of the repository from the Woodpecker API. If the last finished pipeline is failure or error, the monitor is down; running pipelines are not waited for and pull request pipelines are not counted. You can pick a branch, count killed pipelines as failures and set a maximum age; a public repository needs no token. Read-only.',
     },
+    circleci_pipeline: {
+      desc: 'Checks the result of the last finished pipeline of a CircleCI project',
+      about: 'Reads the latest pipelines of the project and their workflows from the CircleCI API v2. If a workflow of the last finished pipeline is failed, error or failing, or the pipeline has a configuration error, the monitor is down; running pipelines are not waited for. You can pick a branch and a workflow, count canceled workflows as failures and set a maximum age; CircleCI Server is supported. Read-only.',
+    },
     teamcity_build: {
       desc: 'Checks the result of the last finished build of a TeamCity build configuration',
       about: 'Reads the latest finished builds of the build configuration from the TeamCity REST API. If the last build is FAILURE or ERROR, the monitor is down; running builds are not waited for. You can pick a branch, count canceled builds as failures and set a maximum age; without a token, guest access is used. Read-only.',
@@ -2969,6 +2973,21 @@ export default {
       maxAgeHelp: 'Down if the last finished pipeline is older than this (26 for a nightly cron). 0 = off.',
       killedDown: 'Count killed pipelines as failure',
       killedDownHelp: 'When off, killed pipelines are skipped and the result before them is used.',
+    },
+    circleci_pipeline: {
+      url: 'CircleCI address',
+      urlHelp: 'https://circleci.com for CircleCI cloud; the address of your installation for CircleCI Server.',
+      project: 'Project slug',
+      projectHelp: 'vcs/org/repo, e.g. gh/team/web or bb/team/web; for GitLab and GitHub App projects circleci/<org ID>/<project ID> (Project Settings > Overview). You can paste the app.circleci.com address too.',
+      branch: 'Branch',
+      branchHelp: 'Empty = all branches. Otherwise only that branch\'s pipelines.',
+      workflow: 'Workflow',
+      workflowHelp: 'Empty = all workflows of the pipeline. Otherwise only the workflow with this name.',
+      token: 'Personal API token',
+      tokenHelp: 'Created under User Settings > Personal API Tokens; a user who can view the project is enough. Project API tokens do not work with API v2.',
+      maxAgeHelp: 'Down if the last finished pipeline is older than this (26 for a nightly schedule). 0 = off.',
+      canceledDown: 'Count canceled workflows as failure',
+      canceledDownHelp: 'When off, canceled pipelines are skipped and the result before them is used.',
     },
     teamcity_build: {
       buildType: 'Build configuration ID',

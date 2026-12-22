@@ -703,6 +703,10 @@ export default {
       desc: 'Woodpecker deposunun biten son boru hattının sonucuna bakar',
       about: 'Woodpecker API\'sinden deponun son boru hatları okunur. Biten son boru hattı failure ya da error ise çalışmıyor sayılır; süren boru hatları beklenmez, çekme isteği boru hatları sayılmaz. Dal, durdurulan boru hattını hata sayma ve en fazla yaş seçilebilir; herkese açık depoda belirteç gerekmez. Yalnız okuma yapılır.',
     },
+    circleci_pipeline: {
+      desc: 'CircleCI projesinin biten son boru hattının sonucuna bakar',
+      about: 'CircleCI API v2\'den projenin son boru hatları ve iş akışları okunur. Biten son boru hattının bir iş akışı failed, error ya da failing ise ya da boru hattı yapılandırma hatası verdiyse çalışmıyor sayılır; süren boru hatları beklenmez. Dal ve iş akışı, iptal edilen iş akışını hata sayma ve en fazla yaş seçilebilir; CircleCI Server da desteklenir. Yalnız okuma yapılır.',
+    },
     teamcity_build: {
       desc: 'TeamCity derleme yapılandırmasının biten son derlemesinin sonucuna bakar',
       about: 'TeamCity REST API\'sinden derleme yapılandırmasının biten son derlemeleri okunur. Son derleme FAILURE ya da ERROR ise çalışmıyor sayılır; süren derlemeler beklenmez. Dal, iptal edilen derlemeyi hata sayma ve en fazla yaş seçilebilir; belirteç yoksa misafir erişimi kullanılır. Yalnız okuma yapılır.',
@@ -2972,6 +2976,21 @@ export default {
       maxAgeHelp: 'Biten son boru hattı bundan eskiyse çalışmıyor sayılır (gecelik cron için 26). 0 kapalı.',
       killedDown: 'Durdurulan boru hattı hata sayılsın',
       killedDownHelp: 'Kapalıyken durdurulan (killed) boru hatları geçilir, ondan önceki sonuca bakılır.',
+    },
+    circleci_pipeline: {
+      url: 'CircleCI adresi',
+      urlHelp: 'CircleCI bulutu için https://circleci.com; CircleCI Server için kurulumunuzun adresi.',
+      project: 'Proje kısa adı',
+      projectHelp: 'vcs/kuruluş/depo, ör. gh/ekip/web ya da bb/ekip/web; GitLab ve GitHub App projelerinde circleci/<kuruluş kimliği>/<proje kimliği> (Project Settings > Overview). app.circleci.com adresi de yapıştırılabilir.',
+      branch: 'Dal',
+      branchHelp: 'Boşsa tüm dallar. Doluysa yalnız o dalın boru hatları.',
+      workflow: 'İş akışı',
+      workflowHelp: 'Boşsa boru hattının tüm iş akışları. Doluysa yalnız bu addaki iş akışı.',
+      token: 'Kişisel API belirteci',
+      tokenHelp: 'User Settings > Personal API Tokens altında oluşturulur; projeyi görebilen kullanıcı yeterli. Proje API belirteçleri API v2 ile çalışmaz.',
+      maxAgeHelp: 'Biten son boru hattı bundan eskiyse çalışmıyor sayılır (gecelik zamanlama için 26). 0 kapalı.',
+      canceledDown: 'İptal edilen iş akışı hata sayılsın',
+      canceledDownHelp: 'Kapalıyken iptal edilen boru hatları geçilir, ondan önceki sonuca bakılır.',
     },
     teamcity_build: {
       buildType: 'Derleme yapılandırması kimliği',

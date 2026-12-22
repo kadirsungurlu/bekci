@@ -9230,6 +9230,114 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "circleci_pipeline",
+    label: "CircleCI pipeline",
+    badge: "CCI",
+    get desc() {
+      return t("monitorTypes.types.circleci_pipeline.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.circleci_pipeline.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "circleci circle ci cd pipeline workflow boru hatti is akisi sonuc result derleme build failed error failing canceled",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.circleci_pipeline.url");
+        },
+        kind: "text",
+        def: "https://circleci.com",
+        placeholder: "https://circleci.com",
+        required: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.woodpecker.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.circleci_pipeline.urlHelp");
+        },
+      },
+      {
+        key: "project",
+        get label() {
+          return t("monitorTypes.f.circleci_pipeline.project");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "gh/ekip/web",
+        get help() {
+          return t("monitorTypes.f.circleci_pipeline.projectHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.circleci_pipeline.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.circleci_pipeline.branchHelp");
+        },
+      },
+      {
+        key: "workflow",
+        get label() {
+          return t("monitorTypes.f.circleci_pipeline.workflow");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.circleci_pipeline.workflowHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.circleci_pipeline.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.circleci_pipeline.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.circleci_pipeline.maxAgeHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.circleci_pipeline.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.circleci_pipeline.canceledDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "teamcity_build",
     label: "TeamCity build",
     badge: "TCB",
