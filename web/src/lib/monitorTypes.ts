@@ -4048,6 +4048,113 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/^https:\/\/api\.buildkite\.com/i.test(String(v.api_url ?? "")) }),
     ],
+  },  {
+    key: "bitrise_build",
+    label: "Bitrise build",
+    badge: "BR",
+    get desc() {
+      return t("monitorTypes.types.bitrise_build.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.bitrise_build.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "bitrise build derleme ci cd mobil mobile ios android workflow is akisi sonuc result failed aborted",
+    fields: [
+      {
+        key: "app",
+        get label() {
+          return t("monitorTypes.f.bitrise_build.app");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "9a1b2c3d4e5f6a7b",
+        get help() {
+          return t("monitorTypes.f.bitrise_build.appHelp");
+        },
+      },
+      {
+        key: "workflow",
+        get label() {
+          return t("monitorTypes.f.bitrise_build.workflow");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "primary",
+        get help() {
+          return t("monitorTypes.f.bitrise_build.workflowHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.bitrise_build.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.bitrise_build.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.bitrise_build.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.bitrise_build.maxAgeHelp");
+        },
+      },
+      {
+        key: "aborted_down",
+        get label() {
+          return t("monitorTypes.f.bitrise_build.abortedDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.bitrise_build.abortedDownHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.bitrise_build.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://api.bitrise.io",
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.bitrise_build.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.bitrise_build.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/^https:\/\/api\.bitrise\.io/i.test(String(v.api_url ?? "")) }),
+    ],
   },
   {
     key: "github_runners",

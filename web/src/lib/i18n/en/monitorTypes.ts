@@ -708,6 +708,10 @@ export default {
       desc: 'Checks the result of the last finished build of a Buildkite pipeline',
       about: 'Reads the latest builds of the pipeline through the Buildkite REST API. If the last finished build failed, the monitor is down; running, blocked and skipped builds are not waited for, and pull request builds are not counted. You can pick a branch, count canceled builds as failures and set a maximum age. Read-only.',
     },
+    bitrise_build: {
+      desc: 'Checks the result of the last finished build of a Bitrise app',
+      about: 'Reads the latest builds of the app through the Bitrise API. If the last finished build failed, the monitor is down; running builds are not waited for and pull request builds are not counted. You can pick a branch and a workflow, count aborted builds as failures and set a maximum age. Read-only.',
+    },
     semaphore_pipeline: {
       desc: 'Checks the result of the last finished pipeline of a Semaphore CI project',
       about: 'Reads the latest pipelines of the project through the Semaphore API. If the last finished pipeline failed, the monitor is down; running and queued pipelines are not waited for, auto-cancelled and pull request pipelines are not counted. You can pick a branch, count stopped pipelines as failures and set a maximum age. Read-only.',
@@ -3025,6 +3029,21 @@ export default {
       maxAgeHelp: 'Down if the last finished build is older than this (26 for a nightly scheduled build). 0 = off.',
       canceledDown: 'Count canceled builds as failure',
       canceledDownHelp: 'When off, canceled builds are skipped and the result before them is used.',
+    },
+    bitrise_build: {
+      app: 'App slug',
+      appHelp: 'The app slug (app.bitrise.io/app/<slug>). If you paste an app address, the slug is extracted.',
+      workflow: 'Workflow',
+      workflowHelp: 'Empty = all workflows. Otherwise only builds of the workflow with this name (e.g. primary).',
+      branchHelp: 'Empty = all branches (pull requests excluded). Otherwise only builds of that branch.',
+      token: 'Personal access token',
+      tokenHelp: 'Bitrise personal access token (Profile settings > Personal access tokens), sent in the Authorization header.',
+      maxAgeHelp: 'Down if the last finished build is older than this (26 for a nightly scheduled build). 0 = off.',
+      abortedDown: 'Count aborted builds as failure',
+      abortedDownHelp: 'When off, aborted builds are skipped and the result before them is used.',
+      apiUrl: 'API address',
+      apiUrlHelp: 'Empty = https://api.bitrise.io. Change only for a proxy or mirror.',
+      apiUrlMsg: 'Enter an address starting with http:// or https://',
     },
     semaphore_pipeline: {
       url: 'Semaphore address',

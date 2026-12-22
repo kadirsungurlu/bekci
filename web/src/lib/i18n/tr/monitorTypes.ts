@@ -707,6 +707,10 @@ export default {
       desc: 'Buildkite boru hattının biten son derlemesinin sonucuna bakar',
       about: 'Buildkite REST API ile boru hattının son derlemeleri okunur. Biten son derleme failed ise çalışmıyor sayılır; süren, onay bekleyen (blocked) ve atlanan derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, iptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    bitrise_build: {
+      desc: 'Bitrise uygulamasının biten son derlemesinin sonucuna bakar',
+      about: 'Bitrise API ile uygulamanın son derlemeleri okunur. Biten son derleme başarısızsa (failed) çalışmıyor sayılır; süren derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, iş akışı, durdurulanı hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     semaphore_pipeline: {
       desc: 'Semaphore CI projesinin biten son boru hattının sonucuna bakar',
       about: 'Semaphore API ile projenin son boru hatları okunur. Biten son boru hattı failed ise çalışmıyor sayılır; süren ve kuyruktaki boru hatları beklenmez, otomatik iptal edilenler ve çekme isteği boru hatları sayılmaz. Dal, elle durdurulanı hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3028,6 +3032,21 @@ export default {
       maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik zamanlanmış derleme için 26). 0 kapalı.',
       canceledDown: 'İptal edilen derleme hata sayılsın',
       canceledDownHelp: 'Kapalıyken iptal edilen (canceled) derlemeler geçilir, ondan önceki sonuca bakılır.',
+    },
+    bitrise_build: {
+      app: 'Uygulama kısa adı',
+      appHelp: 'Uygulamanın kısa adı (app.bitrise.io/app/<kısa ad>). Uygulama adresi yapıştırılırsa kısa ad ayıklanır.',
+      workflow: 'İş akışı',
+      workflowHelp: 'Boşsa tüm iş akışları. Doluysa yalnız bu addaki iş akışının derlemeleri (ör. primary).',
+      branchHelp: 'Boşsa tüm dallar (çekme istekleri hariç). Doluysa yalnız o dalın derlemeleri.',
+      token: 'Kişisel erişim belirteci',
+      tokenHelp: 'Bitrise kişisel erişim belirteci (Profile settings > Personal access tokens); Authorization başlığında gönderilir.',
+      maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik zamanlanmış derleme için 26). 0 kapalı.',
+      abortedDown: 'Durdurulan derleme hata sayılsın',
+      abortedDownHelp: 'Kapalıyken durdurulan (aborted) derlemeler geçilir, ondan önceki sonuca bakılır.',
+      apiUrl: 'API adresi',
+      apiUrlHelp: 'Boşsa https://api.bitrise.io. Yalnız vekil ya da ayna için değiştirin.',
+      apiUrlMsg: 'http:// ya da https:// ile başlayan adres girin',
     },
     semaphore_pipeline: {
       url: 'Semaphore adresi',
