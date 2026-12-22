@@ -1406,6 +1406,18 @@ Kanıt (internal/check altında git grep -liw, test hariç .go, bu tur öncesi):
 | 792 | Enhance (karar: orchestration API servis sağlığı belgelenmemiş; 676) | - | yok (0) | P1 |
 | 793 | Panel lisans bitişi (cPanel/Plesk; karar: ayrı eşik mi iletide mi; 679) | HetrixTools | yok (0) | P1 |
 
+## 80. tur (2026-12-22, ÜRÜN-1)
+79. turun yapılabilir maddesi bitti (790); 791-793 karar bekler. CI tarafında derleme sonucu türleri tamam; eksik olan barındırma/dağıtım platformlarının "son yayın başarılı mı" sorusu (Vercel, Netlify, Cloudflare Pages). Üçünün de belgeli REST API'si ve okuma belirteci var; HTTP izleyicisi site ayakta görünürken başarısız dağıtımı yakalayamaz (eski sürüm yayında kalır).
+Kanıt (internal/check altında git grep -liw, test hariç .go, bu tur öncesi): vercel 0, netlify 0, cloudflare_pages 0, render 0, railway 0, heroku 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 800 | Vercel dağıtım sonucu vercel_deployment (GET /v6/deployments projectId limit 20 target=production, Bearer; ERROR down + commit iletisi, CANCELED seçimli, kuyruk/derleme geçilir, önizleme seçimli, dal süzgeci meta.*CommitRef, max_age_h; teamId/slug; panel adresinden ekip + proje) | Datadog (Vercel entegrasyonu), Checkly | yok (0) | P0 |
+| 801 | Netlify dağıtım sonucu (GET /api/v1/sites/{site}/deploys, context production; state error down + error_message, max_age_h) | Datadog | yok (0) | P0 |
+| 802 | Cloudflare Pages dağıtım sonucu (GET accounts/{hesap}/pages/projects/{ad}/deployments, latest_stage failure down, env production/preview) | - | yok (0) | P0 |
+| 803 | Render servis dağıtımı (karar: API anahtarı tüm hesaba yetkili) | - | yok (0) | P1 |
+| 804 | Railway / Heroku dağıtım (karar: GraphQL / Heroku ücretsiz katman yok) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

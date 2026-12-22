@@ -192,6 +192,7 @@ export type MonitorType =
   | "gcp_cloudbuild"
   | "spinnaker_pipeline"
   | "harness_pipeline"
+  | "vercel_deployment"
   | "github_workflow"
   | "github_queue"
   | "gitea_actions"

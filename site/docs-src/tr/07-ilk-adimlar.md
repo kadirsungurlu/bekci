@@ -692,6 +692,19 @@ Projenin son 20 yürütmesi Harness API'sinden okunur (`POST /pipeline/api/pipel
 - **İptal edilen yürütme hata sayılsın**: kapalıyken `Aborted` ve `AbortedByFreeze` yürütmeler geçilir, ondan önceki sonuca bakılır.
 - Yalnız okunur; API anahtarı iletiye yazılmaz.
 
+#### Vercel dağıtım sonucu {#vercel-deployment}
+
+Projenin son 20 dağıtımı Vercel API'sinden okunur (`GET /v6/deployments`). Varsayılan yalnız üretim (`production`) dağıtımları sayılır; en yeni biten dağıtım `ERROR` ise çalışmıyor sayılır ve ileti dağıtımın commit iletisinin ilk satırını gösterir. Kuyruktaki ve derlenen dağıtımlar beklenmez, ondan önceki sonuca bakılır.
+
+- **Proje**: proje adı ya da kimliği (`prj_...`). Panelden yapıştırılan `https://vercel.com/<ekip>/<proje>` adresinden ekip ve proje alınır.
+- **Ekip**: proje bir ekipteyse ekibin adresteki adı ya da kimliği (`team_...`); kişisel hesapta boş.
+- **Dal**: isteğe bağlı; yalnız bu dalın commit'inden çıkan dağıtımlar sayılır (GitHub, GitLab, Bitbucket bağlantısı).
+- **Erişim belirteci**: Hesap ayarları > Tokens altında, kapsamı projenin ekibi olan belirteç.
+- **Önizleme dağıtımları da sayılsın**: açıkken önizleme (preview) dağıtımları da değerlendirilir.
+- **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+- **İptal edilen dağıtım hata sayılsın**: kapalıyken `CANCELED` dağıtımlar geçilir.
+- Yalnız okunur; belirteç iletiye yazılmaz. Vercel API istek sınırı (HTTP 429) için aralığı birkaç dakikadan kısa tutmayın.
+
 #### GoCD boru hattı sonucu {#gocd-pipeline}
 
 Boru hattının son çalışmaları GoCD API'sinden okunur (`GET /go/api/pipelines/<ad>/history`, yeni önce). Bir çalışmanın sonucu çalışan aşamalarından çıkar: biri `Failed` ise çalışmıyor sayılır; ileti boru hattını, çalışma numarasını, başarısız aşamayı ve ne kadar önce çalıştığını verir. Süren çalışmalar beklenmez; hiç çalışmamış aşamalar (ör. elle onay bekleyen) sayılmaz.

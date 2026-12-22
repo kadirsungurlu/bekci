@@ -759,6 +759,11 @@ export default {
       about: 'Harness API\'sinden projedeki son yürütmeler okunur. Boru hattı kimliği verilirse yalnız onun, verilmezse her boru hattının en yeni biten yürütmesine bakılır; Failed, Errored, Expired ya da onay reddi çalışmıyor sayılır ve hata iletisi yazılır. Süren yürütmeler beklenmez. Dal süzgeci, iptal edilen yürütmeyi hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
 
+    vercel_deployment: {
+      desc: 'Vercel projesinin son biten dağıtımının sonucuna bakar',
+      about: 'Vercel API\'sinden projenin son 20 dağıtımı okunur. Varsayılan yalnız üretim dağıtımları sayılır; en yeni biten dağıtım ERROR ise çalışmıyor sayılır ve commit iletisi yazılır. Kuyruktaki ve derlenen dağıtımlar beklenmez. Önizleme dağıtımları, dal süzgeci, iptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
+
     gocd_pipeline: {
       desc: 'GoCD boru hattının biten son çalışmasının sonucuna bakar',
       about: 'GoCD API\'sinden boru hattının son çalışmaları okunur. Çalışan aşamalardan biri başarısızsa çalışmıyor sayılır; süren çalışmalar beklenmez, elle onay bekleyen aşamalar sayılmaz. İptal edilen çalışmayı hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3265,6 +3270,23 @@ export default {
       maxAgeHelp: 'En yeni biten yürütme bundan eskiyse çalışmıyor sayılır (gecelik zamanlama için 26). 0 kapalı.',
       abortedDown: 'İptal edilen yürütme hata sayılsın',
       abortedDownHelp: 'Kapalıyken iptal edilen (Aborted, dondurma ile iptal) yürütmeler geçilir, ondan önceki sonuca bakılır.',
+    },
+
+    vercel_deployment: {
+      project: 'Proje',
+      projectHelp: 'Proje adı ya da kimliği (prj_…). Panelden yapıştırılan https://vercel.com/<ekip>/<proje> adresinden ekip ve proje alınır.',
+      projectMsg: 'Proje adı, prj_ kimliği ya da https://vercel.com/<ekip>/<proje> adresi.',
+      team: 'Ekip',
+      teamHelp: 'Proje bir ekipteyse ekibin adresteki adı (slug) ya da kimliği (team_…). Kişisel hesapta boş.',
+      branch: 'Dal',
+      branchHelp: 'Yalnız bu dalın commit\'inden çıkan dağıtımlar sayılır (GitHub, GitLab, Bitbucket). Boş: tüm dağıtımlar.',
+      token: 'Erişim belirteci',
+      tokenHelp: 'Hesap ayarları > Tokens altında oluşturulan belirteç; kapsamı projenin ekibi olmalı. Bearer başlığıyla gönderilir.',
+      preview: 'Önizleme dağıtımları da sayılsın',
+      previewHelp: 'Kapalıyken yalnız üretim (production) dağıtımlarına bakılır.',
+      maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
+      canceledDown: 'İptal edilen dağıtım hata sayılsın',
+      canceledDownHelp: 'Kapalıyken iptal edilen (CANCELED) dağıtımlar geçilir, ondan önceki sonuca bakılır.',
     },
 
     gocd_pipeline: {

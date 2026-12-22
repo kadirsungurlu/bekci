@@ -11115,6 +11115,112 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
   },
 
   {
+    key: "vercel_deployment",
+    label: "Vercel",
+    badge: "VCL",
+    get desc() {
+      return t("monitorTypes.types.vercel_deployment.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.vercel_deployment.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "vercel deploy deployment dagitim yayin production preview onizleme build derleme failed error sonuc result next nextjs",
+    fields: [
+      {
+        key: "project",
+        get label() {
+          return t("monitorTypes.f.vercel_deployment.project");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "https://vercel.com/ekip/proje",
+        pattern: /^(https?:\/\/(www\.)?vercel\.com\/[^\s]+|[A-Za-z0-9_.-]{1,100})$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.vercel_deployment.projectMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.vercel_deployment.projectHelp");
+        },
+      },
+      {
+        key: "team",
+        get label() {
+          return t("monitorTypes.f.vercel_deployment.team");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        pattern: /^[A-Za-z0-9_.-]{1,100}$/,
+        get help() {
+          return t("monitorTypes.f.vercel_deployment.teamHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.vercel_deployment.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "main",
+        get help() {
+          return t("monitorTypes.f.vercel_deployment.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.vercel_deployment.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.vercel_deployment.tokenHelp");
+        },
+      },
+      {
+        key: "preview",
+        get label() {
+          return t("monitorTypes.f.vercel_deployment.preview");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.vercel_deployment.previewHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.vercel_deployment.maxAgeHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.vercel_deployment.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.vercel_deployment.canceledDownHelp");
+        },
+      },
+    ],
+  },
+
+  {
     key: "gocd_pipeline",
     label: "GoCD",
     badge: "GCD",

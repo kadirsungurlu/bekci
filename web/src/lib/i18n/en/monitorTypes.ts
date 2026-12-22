@@ -760,6 +760,11 @@ export default {
       about: 'Reads the latest executions of the project from the Harness API. With a pipeline ID only that pipeline is checked, otherwise the newest finished execution of every pipeline; Failed, Errored, Expired or a rejected approval means down and the error message is shown. Running executions are not waited for. You can filter by branch, count aborted executions as failures and set a maximum age. Read only.',
     },
 
+    vercel_deployment: {
+      desc: 'Checks the result of the latest finished deployment of a Vercel project',
+      about: 'The last 20 deployments of the project are read from the Vercel API. By default only production deployments count; if the newest finished deployment is ERROR the monitor is down and the commit message is shown. Queued and building deployments are not waited for. Preview deployments, a branch filter, treating canceled deployments as failures and a maximum age can be selected. Read-only.',
+    },
+
     gocd_pipeline: {
       desc: 'Checks the result of the last finished run of a GoCD pipeline',
       about: 'Reads the latest runs of the pipeline from the GoCD API. Down if any stage that ran failed; running pipelines are not waited for and stages waiting for manual approval are ignored. You can count cancelled runs as failures and set a maximum age. Read only.',
@@ -3262,6 +3267,23 @@ export default {
       maxAgeHelp: 'Down if the newest finished execution is older than this (26 for a nightly schedule). 0 = off.',
       abortedDown: 'Count aborted executions as failure',
       abortedDownHelp: 'When off, aborted executions (Aborted, aborted by freeze) are skipped and the result before them is used.',
+    },
+
+    vercel_deployment: {
+      project: 'Project',
+      projectHelp: 'Project name or ID (prj_…). The team and project are taken from a pasted https://vercel.com/<team>/<project> address.',
+      projectMsg: 'Project name, prj_ ID or https://vercel.com/<team>/<project> address.',
+      team: 'Team',
+      teamHelp: 'If the project belongs to a team, the team slug from the address or its ID (team_…). Empty for a personal account.',
+      branch: 'Branch',
+      branchHelp: 'Only deployments built from a commit on this branch count (GitHub, GitLab, Bitbucket). Empty: all deployments.',
+      token: 'Access token',
+      tokenHelp: 'A token created under Account settings > Tokens; its scope must be the project\'s team. Sent in the Bearer header.',
+      preview: 'Count preview deployments too',
+      previewHelp: 'When off, only production deployments are checked.',
+      maxAgeHelp: 'The monitor is down if the newest finished deployment is older than this. 0 disables.',
+      canceledDown: 'Treat canceled deployments as failures',
+      canceledDownHelp: 'When off, canceled (CANCELED) deployments are skipped and the result before them is used.',
     },
 
     gocd_pipeline: {

@@ -695,6 +695,19 @@ The last 20 executions of the project are read from the Harness API (`POST /pipe
 - **Count aborted executions as failure**: when off, `Aborted` and `AbortedByFreeze` executions are skipped and the result before them is used.
 - Read-only; the API key is never written to the message.
 
+#### Vercel deployment result {#vercel-deployment}
+
+The last 20 deployments of the project are read from the Vercel API (`GET /v6/deployments`). By default only production deployments count; if the newest finished deployment is `ERROR` the monitor is down and the message shows the first line of the deployment's commit message. Queued and building deployments are not waited for; the result before them is used.
+
+- **Project**: project name or ID (`prj_...`). The team and project are taken from a pasted `https://vercel.com/<team>/<project>` address.
+- **Team**: if the project belongs to a team, the team slug from the address or its ID (`team_...`); empty for a personal account.
+- **Branch**: optional; only deployments built from a commit on this branch count (GitHub, GitLab, Bitbucket integration).
+- **Access token**: a token created under Account settings > Tokens whose scope is the project's team.
+- **Count preview deployments too**: when on, preview deployments are evaluated as well.
+- **Maximum age (hours)**: the monitor is down if the newest finished deployment is older than this. 0 disables.
+- **Treat canceled deployments as failures**: when off, `CANCELED` deployments are skipped.
+- Read-only; the token is never written to the message. Keep the interval at a few minutes or more because of the Vercel API rate limit (HTTP 429).
+
 #### GoCD pipeline result {#gocd-pipeline}
 
 The latest runs of the pipeline are read from the GoCD API (`GET /go/api/pipelines/<name>/history`, newest first). A run's result comes from the stages that ran: if any of them `Failed`, the monitor is down; the message gives the pipeline, the run counter, the failed stage and how long ago it ran. Running pipelines are not waited for, and stages that never ran (for example waiting for manual approval) are ignored.
