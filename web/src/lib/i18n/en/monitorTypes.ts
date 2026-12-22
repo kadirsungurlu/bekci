@@ -776,6 +776,10 @@ export default {
       desc: "Checks the WordPress REST API and site health",
       about: "The site name is read from the WordPress REST root. With a username and application password the Site Health tests (background updates, loopback request, HTTPS, WordPress.org connection, authorization header, page cache) are read; a critical result counts as down, recommendations appear in the message. Read only.",
     },
+    github_runners: {
+      desc: "Checks that GitHub Actions self-hosted runners are online",
+      about: "Reads the runner list of an organization or repository from the GitHub API. If a runner is offline, the monitor is down and the offline runners are named in the message. A name filter or a minimum online count can be set; GitHub Enterprise Server is supported too. Read only.",
+    },
     hestia: {
       desc: "Checks the services of a HestiaCP server (web, mail, DNS, FTP, database)",
       about: "Reads the service list from the HestiaCP API. If a service is not running, the monitor is down and the stopped services are named in the message. With a service filter only those services are checked. Read only.",
@@ -3159,6 +3163,22 @@ export default {
       userHelp: "Administrator username for site health; leave empty to check only the REST API response.",
       password: "Application password",
       passwordHelp: "Password created under Users > Profile > Application Passwords (not the account password).",
+    },
+    github_runners: {
+      owner: "Organization or user",
+      ownerHelp: "If the repository is empty, organization-level runners are checked.",
+      nameMsg: "Only letters, digits, dots, hyphens and underscores are allowed.",
+      repo: "Repository",
+      repoHelp: "If set, only this repository's runners are checked.",
+      token: "Access token",
+      tokenHelp: "Fine-grained token: Self-hosted runners (read) for an organization, Administration (read) for a repository.",
+      runners: "Runners",
+      runnersHelp: "Comma-separated runner names. If set, each must exist and be online.",
+      minOnline: "Minimum online",
+      minOnlineHelp: "If 0, every runner must be online. For autoscaled pools, enter how many runners must be online at least.",
+      apiUrl: "API address",
+      apiUrlMsg: "The address must start with http:// or https:// and contain no query.",
+      apiUrlHelp: "Empty means https://api.github.com. For GitHub Enterprise Server use https://<server>/api/v3. Redirects are not followed.",
     },
     hestia: {
       url: "HestiaCP address",

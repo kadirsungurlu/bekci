@@ -1223,6 +1223,23 @@ Kanıt (internal/check altında grep -rliE, test hariç .go dosya sayısı / web
 | 678 | Mastodon (karar: /health ayakta, Sidekiq kuyruğu için genel API yok; Prometheus dışa aktarıcısı prom ile) | - | yok (0) | P1 |
 | 679 | Panel lisans bitişi (cPanel/Plesk lisans süresi; karar: 670/671 sonrası, ayrı eşik mi yoksa iletide mi) | HetrixTools | yok (0) | P1 |
 
+## 68. tur (2026-12-22, ÜRÜN-1)
+67. turun yapılabilir maddeleri bitti (670-672). Bu tur CI/CD çalıştırıcılarına döndü: kendi barındırılan çalıştırıcı (self-hosted runner) düşünce işler sessizce kuyrukta bekler, sağlık ucu yoktur; durumunu yalnız barındırıcının API'si bilir. Bekci'de Jenkins düğümleri (jenkins computer), Woodpecker, TeamCity var; GitHub/GitLab çalıştırıcısı ve iş akışı sonucu yok.
+Kanıt (internal/check altında grep -rliE, test hariç .go dosya sayısı / web lib/monitorTypes.ts eşleşmesi; dosya adları da tarandı): "actions/runners" 0/0, "github.*runner" 0/0, runner (gitlab.go, gitea.go, woodpecker.go) 0, "azure devops|distributedtask" 0/0, bitbucket 0/0, circleci 0/0, buildkite 0/0, "workflow.*runs" 0/0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 680 | GitHub Actions çalıştırıcıları izleyici türü github_runners (GET /orgs/{o}/actions/runners ya da /repos/{o}/{r}/actions/runners, Bearer belirteç, sayfalama 100x10; çevrimdışı down, ad süzgeci, min_online otomatik ölçeklenen havuz için; GHES api_url) | Datadog CI Visibility, Better Stack (yok, webhook ile) | yok (0) | P0 |
+| 681 | GitLab çalıştırıcıları izleyici türü (GET /api/v4/groups/:id/runners ya da /projects/:id/runners ya da /runners/all (yönetici), PRIVATE-TOKEN; status online dışı (offline/stale/never_contacted) down, paused hariç; ad/etiket süzgeci, min_online) | GitLab'ın kendi uyarısı yok, Prometheus gitlab_runner_* yalnız çalıştırıcı tarafında | yok (gitlab.go runner 0) | P0 |
+| 682 | GitHub Actions iş akışı sonucu izleyici türü (GET /repos/{o}/{r}/actions/workflows/{dosya}/runs?branch=&status=completed&per_page=1; conclusion failure/timed_out/startup_failure down; en_eski_saat: son başarılı çalıştırma N saatten eskiyse down (gece işleri)) | Healthchecks (yalnız push ile), Cronitor | yok (0) | P0 |
+| 683 | Azure DevOps ajan havuzu (GET _apis/distributedtask/pools/{id}/agents, PAT; status offline down) (karar: PAT kapsamı, bulut/sunucu sürüm farkı) | Azure Monitor | yok (0) | P1 |
+| 684 | Gitea/Forgejo Actions çalıştırıcıları (karar: yönetici API /api/v1/admin/actions/runners yalnız 1.23+, Forgejo'da yok) | - | yok (gitea.go runner 0) | P1 |
+| 685 | Bitbucket Pipelines çalıştırıcıları (karar: runners API resmi olarak belgelenmemiş) | - | yok (0) | P1 |
+| 686 | CircleCI kendi barındırılan çalıştırıcı (karar: runner API yalnız kaynak sınıfı, son görülme var mı) | - | yok (0) | P1 |
+| 687 | GitHub Actions kuyrukta bekleyen iş sayısı (karar: queued runs depo başına, kuruluş geneli için çok istek; 680 iletisine eklenebilir mi) | - | yok (0) | P1 |
+| 688 | GitLab boru hattı sonucu (karar: 682 ile ortak tasarım; dal başına son pipeline status) | - | yok (0) | P1 |
+| 689 | Drone/Harness CI (karar: Drone 2.x bakımda, Harness SaaS) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

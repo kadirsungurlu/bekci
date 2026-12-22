@@ -178,6 +178,7 @@ export type MonitorType =
   | "cpanel"
   | "plesk"
   | "hestia"
+  | "github_runners"
   | "aria2"
   | "urbackup"
   | "omada"

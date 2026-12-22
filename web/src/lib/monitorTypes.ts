@@ -3632,6 +3632,112 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "github_runners",
+    label: "GitHub Actions runner",
+    badge: "GHAR",
+    get desc() {
+      return t("monitorTypes.types.github_runners.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.github_runners.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "github actions runner self-hosted calistirici ci cd pipeline workflow ghes enterprise",
+    fields: [
+      {
+        key: "owner",
+        get label() {
+          return t("monitorTypes.f.github_runners.owner");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "acme",
+        pattern: /^[A-Za-z0-9._-]{1,100}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.github_runners.nameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.github_runners.ownerHelp");
+        },
+      },
+      {
+        key: "repo",
+        get label() {
+          return t("monitorTypes.f.github_runners.repo");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        pattern: /^[A-Za-z0-9._-]{1,100}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.github_runners.nameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.github_runners.repoHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.github_runners.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.github_runners.tokenHelp");
+        },
+      },
+      {
+        key: "runners",
+        get label() {
+          return t("monitorTypes.f.github_runners.runners");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "build-1, build-2",
+        get help() {
+          return t("monitorTypes.f.github_runners.runnersHelp");
+        },
+      },
+      {
+        key: "min_online",
+        get label() {
+          return t("monitorTypes.f.github_runners.minOnline");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.github_runners.minOnlineHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.github_runners.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://api.github.com",
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.github_runners.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.github_runners.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/^https:\/\/api\.github\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "hestia",
     label: "HestiaCP",
     badge: "HSTA",
