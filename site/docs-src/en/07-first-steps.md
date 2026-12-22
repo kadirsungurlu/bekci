@@ -782,6 +782,17 @@ The last 20 deployments of the service are read from the Koyeb API (`GET https:/
 - **Treat canceled deployments as failures**: when off, `CANCELED` deployments are skipped.
 - **Maximum age (hours)**: the monitor is down if the newest finished deployment is older than this. 0 disables.
 
+#### AWS Amplify job result {#amplify-job}
+
+The last 20 jobs of the branch are read from the AWS Amplify API (`GET https://amplify.<region>.amazonaws.com/apps/<appId>/branches/<branch>/jobs`; the request is signed with AWS Signature Version 4). If the last finished job failed (`FAILED`), the monitor is down; the message gives the app/branch, the job number, how long ago it finished and the first line of the commit message. Running jobs (`CREATED`, `PENDING`, `PROVISIONING`, `RUNNING`, `CANCELLING`) are not waited for.
+
+- **App**: the browser address with the branch open in the console (`https://eu-central-1.console.aws.amazon.com/amplify/apps/<appId>/branches/<branch>/...`) or the app ID (`d1a2b3c4d5e6f7`). The branch and region are taken from the address too; filled **Branch** and **Region** fields take precedence.
+- **Access key ID** and **Secret access key**: an IAM user with only the `amplify:ListJobs` permission is enough. The **Session token** is only needed for temporary credentials (STS).
+- **Count cancelled jobs as failures**: when off, `CANCELLED` jobs are skipped.
+- **Maximum age (hours)**: down if the last finished job is older than this. 0 = off.
+- **Endpoint**: empty = `https://amplify.<region>.amazonaws.com`; fill in for a VPC or FIPS endpoint.
+- Read-only; the keys are never written to the message and redirects are not followed.
+
 #### Heroku release result {#heroku-release}
 
 The last 20 releases of the app are read from the Heroku Platform API (`GET /apps/{app}/releases`, newest first). If the newest finished release has the status `failed` (the release phase command failed; the release is not rolled out and the previous one keeps running) the monitor is down; the message shows the release number and its description (such as `Deploy 1a2b3c4`). `succeeded` is successful; a `pending` release is not waited for and the result before it is used. Config changes also create a release and count as successful.

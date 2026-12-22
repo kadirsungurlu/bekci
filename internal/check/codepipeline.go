@@ -238,7 +238,22 @@ func codePipelineVerdict(es []cpExecution, c CodePipelineConfig, now time.Time) 
 	return false, fmt.Sprintf("CodePipeline: %s için biten yürütme yok", name)
 }
 
-// awsSignV4 isteği AWS imza sürümü 4 ile imzalar (sorgusuz, gövdeli).
+// awsURIEncode SigV4 URI kodlaması: harf, rakam ve -_.~ dışında her bayt %XX;
+// slash=false iken / korunur.
+func awsURIEncode(s string, slash bool) string {
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-' || c == '_' || c == '.' || c == '~' || (c == '/' && !slash) {
+			b.WriteByte(c)
+			continue
+		}
+		fmt.Fprintf(&b, "%%%02X", c)
+	}
+	return b.String()
+}
+
+// awsSignV4 isteği AWS imza sürümü 4 ile imzalar (S3 dışı hizmetler).
 func awsSignV4(req *http.Request, body []byte, region, service, akid, secret, token string, now time.Time) {
 	amzDate := now.UTC().Format("20060102T150405Z")
 	day := amzDate[:8]
@@ -247,10 +262,15 @@ func awsSignV4(req *http.Request, body []byte, region, service, akid, secret, to
 		req.Header.Set("X-Amz-Security-Token", token)
 	}
 	hdr := map[string]string{
-		"host":         req.URL.Host,
-		"content-type": req.Header.Get("Content-Type"),
-		"x-amz-date":   amzDate,
-		"x-amz-target": req.Header.Get("X-Amz-Target"),
+		"host":       req.URL.Host,
+		"x-amz-date": amzDate,
+	}
+	// Boş başlık imzaya girmez (GET isteklerinde Content-Type ve X-Amz-Target yok).
+	if v := req.Header.Get("Content-Type"); v != "" {
+		hdr["content-type"] = v
+	}
+	if v := req.Header.Get("X-Amz-Target"); v != "" {
+		hdr["x-amz-target"] = v
 	}
 	if token != "" {
 		hdr["x-amz-security-token"] = token
@@ -265,12 +285,22 @@ func awsSignV4(req *http.Request, body []byte, region, service, akid, secret, to
 		ch.WriteString(k + ":" + strings.TrimSpace(hdr[k]) + "\n")
 	}
 	signed := strings.Join(names, ";")
-	path := req.URL.EscapedPath()
+	// S3 dışı hizmetlerde kanonik yol kaçışlı yolun yeniden kaçışlanmış biçimidir
+	// (dal adındaki %2F -> %252F); sorgu anahtara göre sıralı ve kaçışlı.
+	path := awsURIEncode(req.URL.EscapedPath(), false)
 	if path == "" {
 		path = "/"
 	}
+	var qs []string
+	q, _ := url.ParseQuery(req.URL.RawQuery)
+	for k, vs := range q {
+		for _, v := range vs {
+			qs = append(qs, awsURIEncode(k, true)+"="+awsURIEncode(v, true))
+		}
+	}
+	sort.Strings(qs)
 	ph := sha256.Sum256(body)
-	canon := req.Method + "\n" + path + "\n" + req.URL.RawQuery + "\n" + ch.String() + "\n" + signed + "\n" + hex.EncodeToString(ph[:])
+	canon := req.Method + "\n" + path + "\n" + strings.Join(qs, "&") + "\n" + ch.String() + "\n" + signed + "\n" + hex.EncodeToString(ph[:])
 	scope := day + "/" + region + "/" + service + "/aws4_request"
 	h := sha256.Sum256([]byte(canon))
 	sts := "AWS4-HMAC-SHA256\n" + amzDate + "\n" + scope + "\n" + hex.EncodeToString(h[:])

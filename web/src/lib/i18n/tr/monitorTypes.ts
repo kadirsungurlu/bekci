@@ -787,6 +787,10 @@ export default {
       desc: 'Koyeb servisinin son dağıtımının sonucuna bakar',
       about: 'Koyeb API\'sinden servisin son 20 dağıtımı okunur. En yeni biten dağıtım başarısız, sağlıksız ya da bozuksa veya servis durdurulmuşsa çalışmıyor sayılır, Koyeb iletisi ya da commit iletisi yazılır. Süren dağıtım beklenmez. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    amplify_job: {
+      desc: 'AWS Amplify Hosting dalının biten son işinin (derleme ve yayın) sonucuna bakar',
+      about: 'AWS Amplify API (ListJobs) ile dalın son işleri okunur, istek AWS imza sürümü 4 ile imzalanır. Biten son iş başarısızsa (FAILED) çalışmıyor sayılır; süren işler beklenmez, iptal edilenler (CANCELLED) isteğe bağlı hata sayılır. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     doapp_deploy: {
       desc: 'DigitalOcean App Platform uygulamasının son biten dağıtımının sonucuna bakar',
       about: 'DigitalOcean API\'sinden uygulamanın son 20 dağıtımı okunur. En yeni biten dağıtım hata verdiyse çalışmıyor sayılır; hata veren adım ve neden yazılır. Kuyruktaki ve derlenen dağıtımlar beklenmez. İptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3388,6 +3392,18 @@ export default {
       canceledDown: 'İptal edilen dağıtım hata sayılsın',
       canceledDownHelp: 'Kapalıyken iptal edilen (CANCELED) dağıtımlar geçilir, ondan önceki sonuca bakılır.',
       maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
+    },
+    amplify_job: {
+      app: 'Uygulama',
+      appHelp: 'Amplify uygulama kimliği (appId, ör. d1a2b3c4d5e6f7). Konsolda dal açıkken tarayıcı adresi (.../amplify/apps/<appId>/branches/<dal>/...) yapıştırılırsa uygulama, dal ve bölge ayıklanır.',
+      appMsg: 'appId (d ile başlar) ya da konsol adresi girin',
+      branch: 'Dal',
+      branchHelp: 'Amplify\'a bağlı dalın adı (ör. main). Konsol adresinde dal varsa boş bırakılabilir.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız amplify:ListJobs izni yeterli.',
+      maxAgeHelp: 'Biten son iş bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
+      cancelledDown: 'İptal edilen iş hata sayılsın',
+      cancelledDownHelp: 'Kapalıyken iptal edilen (CANCELLED) işler geçilir, ondan önceki sonuca bakılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (amplify.<bölge>.amazonaws.com). VPC ya da FIPS uç noktası için doldurun.',
     },
     doapp_deploy: {
       app: 'Uygulama',

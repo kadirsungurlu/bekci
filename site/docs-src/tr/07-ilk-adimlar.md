@@ -779,6 +779,17 @@ Servisin son 20 dağıtımı Koyeb API'sinden okunur (`GET https://app.koyeb.com
 - **İptal edilen dağıtım hata sayılsın**: kapalıyken `CANCELED` dağıtımlar geçilir.
 - **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
 
+#### AWS Amplify iş sonucu {#amplify-job}
+
+Dalın son 20 işi AWS Amplify API'den okunur (`GET https://amplify.<bölge>.amazonaws.com/apps/<appId>/branches/<dal>/jobs`, istek AWS imza sürümü 4 ile imzalanır). Biten son iş başarısızsa (`FAILED`) çalışmıyor sayılır; ileti uygulama/dal adını, iş numarasını, ne kadar önce bittiğini ve commit iletisinin ilk satırını verir. Süren işler (`CREATED`, `PENDING`, `PROVISIONING`, `RUNNING`, `CANCELLING`) beklenmez.
+
+- **Uygulama**: konsolda dal açıkken tarayıcı adresi (`https://eu-central-1.console.aws.amazon.com/amplify/apps/<appId>/branches/<dal>/...`) ya da uygulama kimliği (`d1a2b3c4d5e6f7`). Adresten dal ve bölge de alınır; **Dal** ve **Bölge** alanları doluysa onlar geçerlidir.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `amplify:ListJobs` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **İptal edilen iş hata sayılsın**: kapalıyken `CANCELLED` işler geçilir.
+- **En fazla yaş (saat)**: biten son iş bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+- **Uç nokta**: boşsa `https://amplify.<bölge>.amazonaws.com`; VPC ya da FIPS uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Heroku sürüm sonucu {#heroku-release}
 
 Uygulamanın son 20 sürümü Heroku Platform API'sinden okunur (`GET /apps/{uygulama}/releases`, en yeni önce). En yeni biten sürümün durumu `failed` ise (release phase komutu başarısız; sürüm yayına alınmaz, önceki sürüm çalışmaya devam eder) çalışmıyor sayılır; ileti sürüm numarasını ve açıklamasını (`Deploy 1a2b3c4` gibi) gösterir. `succeeded` başarılıdır; süren (`pending`) sürüm beklenmez, ondan önceki sonuca bakılır. Yapılandırma değişikliği de yeni sürüm açar ve başarılı sayılır.

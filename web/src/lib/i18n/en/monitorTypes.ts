@@ -788,6 +788,10 @@ export default {
       desc: 'Checks the result of the latest deployment of a Koyeb service',
       about: 'The last 20 deployments of the service are read from the Koyeb API. If the newest finished deployment failed, is unhealthy or degraded, or the service is stopped, the monitor is down and the Koyeb or commit message is shown. Running deployments are not waited for. A maximum age can be chosen. Read-only.',
     },
+    amplify_job: {
+      desc: 'Checks the result of the last finished job (build and deploy) of an AWS Amplify Hosting branch',
+      about: 'The latest jobs of the branch are read with the AWS Amplify API (ListJobs); the request is signed with AWS Signature Version 4. If the last finished job failed (FAILED), the monitor is down; running jobs are not waited for and cancelled jobs (CANCELLED) can optionally count as failures. A maximum age can be set. Read-only.',
+    },
     doapp_deploy: {
       desc: 'Checks the result of the latest finished deployment of a DigitalOcean App Platform app',
       about: 'The last 20 deployments of the app are read from the DigitalOcean API. If the newest finished deployment failed the monitor is down and the failed step and its reason are shown. Queued and building deployments are not waited for. Treating canceled deployments as failures and a maximum age can be chosen. Read-only.',
@@ -3385,6 +3389,18 @@ export default {
       canceledDown: 'Treat canceled deployments as failures',
       canceledDownHelp: 'When off, canceled (CANCELED) deployments are skipped and the result before them is used.',
       maxAgeHelp: 'The monitor is down if the newest finished deployment is older than this. 0 disables.',
+    },
+    amplify_job: {
+      app: 'App',
+      appHelp: 'Amplify app ID (appId, e.g. d1a2b3c4d5e6f7). If you paste the browser address with the branch open in the console (.../amplify/apps/<appId>/branches/<branch>/...), the app, branch and region are extracted.',
+      appMsg: 'Enter an appId (starts with d) or a console address',
+      branch: 'Branch',
+      branchHelp: 'Name of the branch connected to Amplify (e.g. main). Can be left empty if the console address contains the branch.',
+      accessKeyHelp: 'Access key of an IAM user. The amplify:ListJobs permission is enough.',
+      maxAgeHelp: 'Down if the last finished job is older than this. 0 = off.',
+      cancelledDown: 'Count cancelled jobs as failures',
+      cancelledDownHelp: 'When off, cancelled (CANCELLED) jobs are skipped and the result before them is used.',
+      apiUrlHelp: 'Empty = the public endpoint of the region (amplify.<region>.amazonaws.com). Fill in for a VPC or FIPS endpoint.',
     },
     doapp_deploy: {
       app: 'App',
