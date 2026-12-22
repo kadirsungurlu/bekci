@@ -10892,7 +10892,155 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
     ],
+  },  {
+    key: "harness_pipeline",
+    label: "Harness",
+    badge: "HRN",
+    get desc() {
+      return t("monitorTypes.types.harness_pipeline.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.harness_pipeline.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "harness ci cd pipeline boru hatti execution yurutme build derleme failed aborted sonuc result",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.harness_pipeline.url");
+        },
+        kind: "text",
+        placeholder: "https://app.harness.io",
+        optional: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.harness_pipeline.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.harness_pipeline.urlHelp");
+        },
+      },
+      {
+        key: "account",
+        get label() {
+          return t("monitorTypes.f.harness_pipeline.account");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        pattern: /^[A-Za-z0-9_-]{1,64}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.harness_pipeline.idMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.harness_pipeline.accountHelp");
+        },
+      },
+      {
+        key: "org",
+        get label() {
+          return t("monitorTypes.f.harness_pipeline.org");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "default",
+        pattern: /^[A-Za-z0-9_$]{1,128}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.harness_pipeline.idMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.harness_pipeline.orgHelp");
+        },
+      },
+      {
+        key: "project",
+        get label() {
+          return t("monitorTypes.f.harness_pipeline.project");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^[A-Za-z0-9_$]{1,128}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.harness_pipeline.idMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.harness_pipeline.projectHelp");
+        },
+      },
+      {
+        key: "pipeline",
+        get label() {
+          return t("monitorTypes.f.harness_pipeline.pipeline");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        pattern: /^[A-Za-z0-9_$]{1,128}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.harness_pipeline.idMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.harness_pipeline.pipelineHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.harness_pipeline.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "main",
+        get help() {
+          return t("monitorTypes.f.harness_pipeline.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.harness_pipeline.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.harness_pipeline.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.harness_pipeline.maxAgeHelp");
+        },
+      },
+      {
+        key: "aborted_down",
+        get label() {
+          return t("monitorTypes.f.harness_pipeline.abortedDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.harness_pipeline.abortedDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
   },
+
   {
     key: "gocd_pipeline",
     label: "GoCD",

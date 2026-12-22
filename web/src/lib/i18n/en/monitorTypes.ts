@@ -755,7 +755,11 @@ export default {
     spinnaker_pipeline: {
       desc: 'Checks the result of the last finished execution of a Spinnaker pipeline',
       about: 'Reads the finished executions of the application from the Spinnaker Gate API. With a pipeline name only that pipeline is checked, otherwise the newest execution of every pipeline; TERMINAL means down and the failed stage is shown in the message. Running executions are not waited for. You can count canceled executions as failures and set a maximum age. Read only.',
+    },    harness_pipeline: {
+      desc: 'Checks the result of the last finished execution of a Harness pipeline',
+      about: 'Reads the latest executions of the project from the Harness API. With a pipeline ID only that pipeline is checked, otherwise the newest finished execution of every pipeline; Failed, Errored, Expired or a rejected approval means down and the error message is shown. Running executions are not waited for. You can filter by branch, count aborted executions as failures and set a maximum age. Read only.',
     },
+
     gocd_pipeline: {
       desc: 'Checks the result of the last finished run of a GoCD pipeline',
       about: 'Reads the latest runs of the pipeline from the GoCD API. Down if any stage that ran failed; running pipelines are not waited for and stages waiting for manual approval are ignored. You can count cancelled runs as failures and set a maximum age. Read only.',
@@ -3234,7 +3238,28 @@ export default {
       maxAgeHelp: 'Down if the newest finished execution is older than this (26 for a nightly schedule). 0 = off.',
       canceledDown: 'Count canceled executions as failure',
       canceledDownHelp: 'When off, canceled or stopped (CANCELED, STOPPED) executions are skipped and the result before them is used.',
+    },    harness_pipeline: {
+      url: 'Harness address',
+      urlMsg: 'Address starting with http:// or https://.',
+      urlHelp: 'If empty, https://app.harness.io. For a self-managed installation the API gateway: https://harness.example.com/gateway. From a pipeline address pasted from the browser the account, organization, project and pipeline IDs are taken.',
+      account: 'Account ID',
+      accountHelp: 'Harness account ID (Account settings > Overview, or /account/<id> in the address). Can be left empty if an address was pasted.',
+      idMsg: 'Letters, digits, underscores (hyphens too for the account) and $ only.',
+      org: 'Organization ID',
+      orgHelp: 'Identifier of the organization, not its display name (usually default).',
+      project: 'Project ID',
+      projectHelp: 'Identifier of the project, not its display name.',
+      pipeline: 'Pipeline ID',
+      pipelineHelp: 'Identifier of the pipeline. If empty, the newest finished execution of every pipeline in the project is checked; down if any failed. The last 20 executions are read.',
+      branch: 'Branch',
+      branchHelp: 'Only CI executions on this branch are counted. Empty: all executions.',
+      token: 'API key',
+      tokenHelp: 'Personal access token (pat.…) or service account token (sat.…), sent in the x-api-key header. View permission on pipelines in the project is enough.',
+      maxAgeHelp: 'Down if the newest finished execution is older than this (26 for a nightly schedule). 0 = off.',
+      abortedDown: 'Count aborted executions as failure',
+      abortedDownHelp: 'When off, aborted executions (Aborted, aborted by freeze) are skipped and the result before them is used.',
     },
+
     gocd_pipeline: {
       url: 'GoCD address',
       urlHelp: 'Root address of the GoCD server (e.g. https://gocd.example.com). A trailing /go and a page path pasted from the browser are dropped.',

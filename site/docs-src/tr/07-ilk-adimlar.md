@@ -680,6 +680,18 @@ Uygulamanın biten yürütmeleri Spinnaker Gate API'sinden okunur (`GET /applica
 - **İptal edilen yürütme hata sayılsın**: kapalıyken `CANCELED` ve `STOPPED` yürütmeler geçilir, ondan önceki sonuca bakılır.
 - Yalnız okunur; parola ve belirteç iletiye yazılmaz.
 
+#### Harness boru hattı yürütmesi {#harness-pipeline}
+
+Projenin son 20 yürütmesi Harness API'sinden okunur (`POST /pipeline/api/pipelines/execution/summary`, hesap, kuruluş, proje ve isteğe bağlı boru hattı kimliğiyle). Boru hattı kimliği verilirse yalnız onun en yeni biten yürütmesine, verilmezse projedeki her boru hattının en yeni biten yürütmesine bakılır. `Failed`, `Errored`, `Expired` ve `ApprovalRejected` çalışmıyor sayılır; ileti boru hattını, yürütme numarasını, durumu, hata iletisinin ilk satırını ve ne kadar önce bittiğini verir. `Success` ve `IgnoreFailed` başarılıdır; süren ve onay bekleyen yürütmeler geçilir. Birden çok boru hattı başarısızsa ilk beş ad yazılır.
+
+- **Harness adresi**: boş bırakılırsa `https://app.harness.io`. Kurulu sürümde (Self-Managed) API ağ geçidinin adresi, ör. `https://harness.example.com/gateway`. Tarayıcıdan yapıştırılan `.../ng/account/<hesap>/.../orgs/<kuruluş>/projects/<proje>/pipelines/<boru hattı>/...` adresinden kimlikler alınır; kurulu sürümde `/gateway` kendiliğinden eklenir.
+- **Hesap, kuruluş, proje kimliği**: görünen adlar değil kimlikler (Identifier). **Boru hattı kimliği**: isteğe bağlı.
+- **Dal**: isteğe bağlı; yalnız bu dalda çalışan CI yürütmeleri sayılır.
+- **API anahtarı**: kişisel erişim belirteci (`pat.`) ya da hizmet hesabı belirteci (`sat.`), `x-api-key` başlığıyla gönderilir. Projede boru hatlarını görme (View) izni yeter.
+- **En fazla yaş (saat)**: en yeni biten yürütme bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+- **İptal edilen yürütme hata sayılsın**: kapalıyken `Aborted` ve `AbortedByFreeze` yürütmeler geçilir, ondan önceki sonuca bakılır.
+- Yalnız okunur; API anahtarı iletiye yazılmaz.
+
 #### GoCD boru hattı sonucu {#gocd-pipeline}
 
 Boru hattının son çalışmaları GoCD API'sinden okunur (`GET /go/api/pipelines/<ad>/history`, yeni önce). Bir çalışmanın sonucu çalışan aşamalarından çıkar: biri `Failed` ise çalışmıyor sayılır; ileti boru hattını, çalışma numarasını, başarısız aşamayı ve ne kadar önce çalıştığını verir. Süren çalışmalar beklenmez; hiç çalışmamış aşamalar (ör. elle onay bekleyen) sayılmaz.

@@ -1385,6 +1385,16 @@ Kanıt (internal/check altında git grep -liw, test hariç .go, bu tur öncesi):
 | 773 | Tekton PipelineRun sonucu (karar: Kubernetes API kapsamı, 161 ile; 762) | - | yok (0) | P1 |
 | 774 | Harness CI yürütme sonucu (karar: ücretli SaaS, API anahtarı kapsamı; 763) | - | yok (0) | P1 |
 
+## 78. tur (2026-12-22, ÜRÜN-1)
+77. turun yapılabilir maddeleri bitti (770-772). Bu tur 774 Harness kararı verildi: NG REST API herkese açık ve belgeli (SaaS app.harness.io, kurulu sürümde /gateway), kişisel ya da hizmet hesabı belirteci `x-api-key`, proje görüntüleme izni yeter; ücretli olması izleyiciyi engellemez (ücretsiz katman da aynı API). Tekton ve Flux Kubernetes API kapsamı kararı (161) ile bekler.
+Kanıt (internal/check altında git grep -liw, test hariç .go, bu tur öncesi): harness 0, tekton 0, flux 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 780 | Harness boru hattı yürütmesi harness_pipeline (POST /pipeline/api/pipelines/execution/summary size 20, x-api-key; Failed/Errored/Expired/ApprovalRejected down + hata iletisi, Aborted seçimli, süren geçilir, dal süzgeci moduleInfo.ci.branch, max_age_h; arayüz adresinden kimlikler, kurulu sürümde /gateway; 774) | Datadog | yok (0) | P0 |
+| 781 | Tekton PipelineRun sonucu (karar: Kubernetes API kapsamı, 161 ile; 773) | - | yok (0) | P1 |
+| 782 | Flux Kustomization/HelmRelease hazır durumu (karar: Kubernetes API kapsamı, 161 ile) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

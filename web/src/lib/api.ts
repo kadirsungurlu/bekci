@@ -190,6 +190,7 @@ export type MonitorType =
   | "aws_codepipeline"
   | "gcp_cloudbuild"
   | "spinnaker_pipeline"
+  | "harness_pipeline"
   | "github_workflow"
   | "github_queue"
   | "gitea_actions"

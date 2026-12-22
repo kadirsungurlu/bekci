@@ -683,6 +683,18 @@ The finished executions of the application are read from the Spinnaker Gate API 
 - **Count canceled executions as failure**: when off, `CANCELED` and `STOPPED` executions are skipped and the result before them is used.
 - Read-only; the password and token are never written to the message.
 
+#### Harness pipeline execution {#harness-pipeline}
+
+The last 20 executions of the project are read from the Harness API (`POST /pipeline/api/pipelines/execution/summary`, with the account, organization, project and optional pipeline ID). With a pipeline ID only its newest finished execution is checked, otherwise the newest finished execution of every pipeline in the project. `Failed`, `Errored`, `Expired` and `ApprovalRejected` mean down; the message gives the pipeline, the run number, the status, the first line of the error message and how long ago it finished. `Success` and `IgnoreFailed` count as success; running executions and those waiting for approval are skipped. If several pipelines failed, the first five names are listed.
+
+- **Harness address**: if empty, `https://app.harness.io`. For a self-managed installation the address of the API gateway, e.g. `https://harness.example.com/gateway`. From an address pasted from the browser (`.../ng/account/<account>/.../orgs/<org>/projects/<project>/pipelines/<pipeline>/...`) the IDs are taken; for a self-managed installation `/gateway` is added automatically.
+- **Account, organization, project ID**: identifiers, not display names. **Pipeline ID**: optional.
+- **Branch**: optional; only CI executions on this branch are counted.
+- **API key**: personal access token (`pat.`) or service account token (`sat.`), sent in the `x-api-key` header. View permission on pipelines in the project is enough.
+- **Maximum age (hours)**: down if the newest finished execution is older than this. 0 = off.
+- **Count aborted executions as failure**: when off, `Aborted` and `AbortedByFreeze` executions are skipped and the result before them is used.
+- Read-only; the API key is never written to the message.
+
 #### GoCD pipeline result {#gocd-pipeline}
 
 The latest runs of the pipeline are read from the GoCD API (`GET /go/api/pipelines/<name>/history`, newest first). A run's result comes from the stages that ran: if any of them `Failed`, the monitor is down; the message gives the pipeline, the run counter, the failed stage and how long ago it ran. Running pipelines are not waited for, and stages that never ran (for example waiting for manual approval) are ignored.

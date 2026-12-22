@@ -754,7 +754,11 @@ export default {
     spinnaker_pipeline: {
       desc: 'Spinnaker boru hattının biten son yürütmesinin sonucuna bakar',
       about: 'Spinnaker Gate API\'sinden uygulamanın biten yürütmeleri okunur. Boru hattı adı verilirse yalnız onun, verilmezse her boru hattının en yeni yürütmesine bakılır; TERMINAL ise çalışmıyor sayılır ve başarısız aşama iletide yazılır. Süren yürütmeler beklenmez. İptal edilen yürütmeyi hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },    harness_pipeline: {
+      desc: 'Harness boru hattının biten son yürütmesinin sonucuna bakar',
+      about: 'Harness API\'sinden projedeki son yürütmeler okunur. Boru hattı kimliği verilirse yalnız onun, verilmezse her boru hattının en yeni biten yürütmesine bakılır; Failed, Errored, Expired ya da onay reddi çalışmıyor sayılır ve hata iletisi yazılır. Süren yürütmeler beklenmez. Dal süzgeci, iptal edilen yürütmeyi hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+
     gocd_pipeline: {
       desc: 'GoCD boru hattının biten son çalışmasının sonucuna bakar',
       about: 'GoCD API\'sinden boru hattının son çalışmaları okunur. Çalışan aşamalardan biri başarısızsa çalışmıyor sayılır; süren çalışmalar beklenmez, elle onay bekleyen aşamalar sayılmaz. İptal edilen çalışmayı hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3237,7 +3241,28 @@ export default {
       maxAgeHelp: 'En yeni biten yürütme bundan eskiyse çalışmıyor sayılır (gecelik zamanlama için 26). 0 kapalı.',
       canceledDown: 'İptal edilen yürütme hata sayılsın',
       canceledDownHelp: 'Kapalıyken iptal edilen ya da durdurulan (CANCELED, STOPPED) yürütmeler geçilir, ondan önceki sonuca bakılır.',
+    },    harness_pipeline: {
+      url: 'Harness adresi',
+      urlMsg: 'http:// ya da https:// ile başlayan adres.',
+      urlHelp: 'Boş bırakılırsa https://app.harness.io. Kurulu sürümde (Self-Managed) API ağ geçidi: https://harness.ornek.com/gateway. Tarayıcıdan yapıştırılan boru hattı adresinden hesap, kuruluş, proje ve boru hattı kimlikleri alınır.',
+      account: 'Hesap kimliği',
+      accountHelp: 'Harness hesap kimliği (Account ID; Hesap ayarları > Genel ya da adresteki /account/<kimlik>). Adres yapıştırıldıysa boş bırakılabilir.',
+      idMsg: 'Yalnız harf, rakam, alt çizgi (hesapta tire de) ve $.',
+      org: 'Kuruluş kimliği',
+      orgHelp: 'Kuruluşun kimliği (Identifier, görünen ad değil; çoğunlukla default).',
+      project: 'Proje kimliği',
+      projectHelp: 'Projenin kimliği (Identifier, görünen ad değil).',
+      pipeline: 'Boru hattı kimliği',
+      pipelineHelp: 'Boru hattının kimliği (Identifier). Boş bırakılırsa projedeki her boru hattının en yeni biten yürütmesine bakılır; biri başarısızsa çalışmıyor sayılır. Son 20 yürütme okunur.',
+      branch: 'Dal',
+      branchHelp: 'Yalnız bu dalda çalışan CI yürütmeleri sayılır. Boş: tüm yürütmeler.',
+      token: 'API anahtarı',
+      tokenHelp: 'Kişisel erişim belirteci (pat.…) ya da hizmet hesabı belirteci (sat.…); x-api-key başlığıyla gönderilir. Projede boru hattı görme (View) izni yeter.',
+      maxAgeHelp: 'En yeni biten yürütme bundan eskiyse çalışmıyor sayılır (gecelik zamanlama için 26). 0 kapalı.',
+      abortedDown: 'İptal edilen yürütme hata sayılsın',
+      abortedDownHelp: 'Kapalıyken iptal edilen (Aborted, dondurma ile iptal) yürütmeler geçilir, ondan önceki sonuca bakılır.',
     },
+
     gocd_pipeline: {
       url: 'GoCD adresi',
       urlHelp: 'GoCD sunucusunun kök adresi (ör. https://gocd.example.com). Sonundaki /go ve tarayıcıdan yapıştırılan sayfa yolu atılır.',
