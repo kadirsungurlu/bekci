@@ -699,6 +699,10 @@ export default {
       desc: 'Jenkins düğümlerine ve iş kuyruğuna bakar',
       about: 'Jenkins API\'sinden /computer/api/json ile düğümler okunur; çevrimdışı düğüm sayısı sınırı aşarsa çalışmıyor sayılır, kopma nedeni iletide gösterilir. Kuyruk sınırları verilirse /queue/api/json ile bekleyen iş sayısı ve en eski işin bekleme süresi de denetlenir.',
     },
+    travis_build: {
+      desc: 'Travis CI deposunun biten son derlemesinin sonucuna bakar',
+      about: 'Travis CI API v3 ile deponun son derlemeleri okunur. Biten son derleme failed ya da errored ise çalışmıyor sayılır; süren derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, iptal edilen derlemeyi hata sayma ve en fazla yaş seçilebilir; herkese açık depoda belirteç gerekmez. Yalnız okuma yapılır.',
+    },
     drone_build: {
       desc: 'Drone deposunun biten son derlemesinin sonucuna bakar',
       about: 'Drone API\'sinden deponun son derlemeleri okunur. Biten son derleme failure ya da error ise çalışmıyor sayılır; süren derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, durdurulan derlemeyi hata sayma ve en fazla yaş seçilebilir; herkese açık depoda belirteç gerekmez. Yalnız okuma yapılır.',
@@ -2990,6 +2994,18 @@ export default {
       usernameHelp: 'Anonim okuma kapalıysa gerekir; salt okuma yetkili bir kullanıcı yeterli.',
       token: 'API belirteci',
       tokenHelp: 'Kullanıcı > Security > API Token ile oluşturulur; parola yerine belirteç kullanın.',
+    },
+    travis_build: {
+      url: 'Travis CI API adresi',
+      urlMsg: 'http:// ya da https:// ile başlayan adres girin (sorgu ve kimlik olmadan)',
+      urlHelp: 'Boşsa travis-ci.com (https://api.travis-ci.com). Travis CI Enterprise için https://travis.example.com/api. Yönlendirme izlenmez.',
+      repoHelp: 'Deponun tam adı: sahip/ad (ör. ekip/web). Travis CI\'daki depo adresi de yapıştırılabilir.',
+      branchHelp: 'Boşsa tüm dallar (çekme istekleri hariç). Doluysa yalnız o dalın derlemeleri.',
+      token: 'API belirteci',
+      tokenHelp: 'Travis CI hesap ayarlarındaki API belirteci (travis token); depoyu görebilen kullanıcı yeterli. Herkese açık depoda boş bırakılabilir.',
+      maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik cron için 26). 0 kapalı.',
+      canceledDown: 'İptal edilen derleme hata sayılsın',
+      canceledDownHelp: 'Kapalıyken iptal edilen (canceled) derlemeler geçilir, ondan önceki sonuca bakılır.',
     },
     drone_build: {
       url: 'Drone sunucu adresi',

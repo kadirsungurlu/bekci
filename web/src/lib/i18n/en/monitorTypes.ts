@@ -700,6 +700,10 @@ export default {
       desc: 'Checks Jenkins nodes and the build queue',
       about: 'Reads the nodes from /computer/api/json on the Jenkins API; when more nodes than the limit are offline the monitor is down and the offline reason is shown in the message. With queue limits, /queue/api/json is also checked for the number of waiting items and how long the oldest has waited.',
     },
+    travis_build: {
+      desc: 'Checks the result of the last finished build of a Travis CI repository',
+      about: 'Reads the latest builds of the repository through the Travis CI API v3. If the last finished build is failed or errored, the monitor is down; running builds are not waited for and pull request builds are not counted. You can pick a branch, count canceled builds as failures and set a maximum age; a public repository needs no token. Read-only.',
+    },
     drone_build: {
       desc: 'Checks the result of the last finished build of a Drone repository',
       about: 'Reads the latest builds of the repository from the Drone API. If the last finished build is failure or error, the monitor is down; running builds are not waited for and pull request builds are not counted. You can pick a branch, count killed builds as failures and set a maximum age; a public repository needs no token. Read-only.',
@@ -2987,6 +2991,18 @@ export default {
       usernameHelp: 'Required when anonymous read access is disabled; a user with read permission is enough.',
       token: 'API token',
       tokenHelp: 'Created under User > Security > API Token; use a token instead of the password.',
+    },
+    travis_build: {
+      url: 'Travis CI API address',
+      urlMsg: 'Enter an address starting with http:// or https:// (no query or credentials)',
+      urlHelp: 'Empty = travis-ci.com (https://api.travis-ci.com). For Travis CI Enterprise use https://travis.example.com/api. Redirects are not followed.',
+      repoHelp: 'Full name of the repository: owner/name (e.g. team/web). You can paste the repository address from Travis CI too.',
+      branchHelp: 'Empty = all branches (pull requests excluded). Otherwise only builds of that branch.',
+      token: 'API token',
+      tokenHelp: 'API token from the Travis CI account settings (travis token); a user who can view the repository is enough. Can be left empty for a public repository.',
+      maxAgeHelp: 'Down if the last finished build is older than this (26 for a nightly cron). 0 = off.',
+      canceledDown: 'Count canceled builds as failure',
+      canceledDownHelp: 'When off, canceled builds are skipped and the result before them is used.',
     },
     drone_build: {
       url: 'Drone server address',

@@ -1325,6 +1325,23 @@ Kanıt (internal/check altında grep -rliw, test hariç .go): gocd 0, concourse 
 | 738 | Travis CI derleme sonucu (karar: travis-ci.com API v3, ürün geleceği) | - | yok (0) | P1 |
 | 739 | AppVeyor derleme sonucu (karar: Windows odaklı, hesap adı + belirteç) | - | yok (0) | P1 |
 
+## 74. tur (2026-12-22, ÜRÜN-1)
+73. turun yapılabilir maddeleri bitti (730-732). Bu tur derleme sonuçlarının kalanından kararı verilebilenler yükseldi: 738 (Travis CI; karar: ürün sürüyor (travis-ci.com), API v3 belgeli, belirteç `Authorization: token`, herkese açık depoda kimliksiz; tür travis_build), 739 (AppVeyor; karar: Windows .NET ekiplerinde yaygın, hesap adı + depo slug ve Bearer API anahtarı; tür appveyor_build), 737 (Semaphore CI; karar: kuruluş alt alanı + API belirteci, v1alpha pipelines; tür semaphore_pipeline). Tekton, Harness, CodePipeline, Cloud Build kararları sürüyor; Bitrise, Codemagic, Spinnaker eklendi.
+Kanıt (internal/check altında grep -rliw, test hariç .go): travis 0, appveyor 0, semaphoreci 0, tekton 0, harness 0, codepipeline 0, cloudbuild 0, bitrise 0, codemagic 0, spinnaker 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 740 | Travis CI derleme sonucu travis_build (GET /repo/{sahip%2Fad}/builds, Travis-API-Version 3; failed/errored down, canceled seçimli, dal süzgeci, çekme isteği sayılmaz, max_age_h; token isteğe bağlı) | - | yok (0) | P0 |
+| 741 | AppVeyor derleme sonucu appveyor_build (GET /api/projects/{hesap}/{slug}/history, Bearer; failed down, cancelled seçimli, dal süzgeci, max_age_h) | - | yok (0) | P0 |
+| 742 | Semaphore CI iş akışı sonucu semaphore_pipeline (https://{kuruluş}.semaphoreci.com/api/v1alpha/pipelines?project_id=, Token; result failed/stopped, dal süzgeci, max_age_h) | - | yok (0) | P0 |
+| 743 | Tekton PipelineRun sonucu (karar: Kubernetes API kapsamı, 161 ile; 733) | - | yok (0) | P1 |
+| 744 | Harness CI yürütme sonucu (karar: ücretli SaaS, API anahtarı kapsamı; 734) | - | yok (0) | P1 |
+| 745 | AWS CodePipeline sonucu (karar: SigV4 imzası; 735) | - | yok (0) | P1 |
+| 746 | Google Cloud Build sonucu (karar: hizmet hesabı JWT; 736) | - | yok (0) | P1 |
+| 747 | Bitrise derleme sonucu (karar: mobil CI, kişisel erişim belirteci) | - | yok (0) | P1 |
+| 748 | Codemagic derleme sonucu (karar: mobil CI, API belirteci) | - | yok (0) | P1 |
+| 749 | Spinnaker boru hattı yürütmesi (karar: Gate API kimlik kipi) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
@@ -1353,3 +1370,4 @@ Kanıt (internal/check altında grep -rliw, test hariç .go): gocd 0, concourse 
 - 61. tur: Kopia server API (internal/server: /api/v1/control/sources, serverapi.SourcesResponse lastSnapshot), UrBackup web arayüzü JSON (x?a=status), Plex Media Server API (/identity, /status/sessions, /updater/status)
 - 62. tur: Duplicati REST API (docs.duplicati.com: /api/v1/auth/login, /api/v1/backups Metadata), Speedtest Tracker API (/api/v1/results/latest, API belirteçleri), Traccar API (api/server, api/devices status)
 - 67. tur: cPanel WHM API 1 servicestatus belgesi (api.docs.cpanel.net), Plesk XML API server get services_state (docs.plesk.com), HestiaCP API v-list-sys-services (hestiacp.com/docs/server-administration/rest-api)
+- 74. tur: Travis CI API v3 belgesi (developer.travis-ci.com: builds, Travis-API-Version, token), AppVeyor REST API (api/projects/{account}/{slug}/history), Semaphore API v1alpha (pipelines)

@@ -9456,6 +9456,101 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "travis_build",
+    label: "Travis CI",
+    badge: "TRV",
+    get desc() {
+      return t("monitorTypes.types.travis_build.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.travis_build.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "travis ci cd build derleme sonuc result failed errored canceled iptal",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.travis_build.url");
+        },
+        kind: "text",
+        placeholder: "https://api.travis-ci.com",
+        optional: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.travis_build.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.travis_build.urlHelp");
+        },
+      },
+      {
+        key: "repo",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.repo");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "ekip/web",
+        get help() {
+          return t("monitorTypes.f.travis_build.repoHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.travis_build.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.travis_build.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.travis_build.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.travis_build.maxAgeHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.travis_build.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.travis_build.canceledDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "concourse_job",
     label: "Concourse",
     badge: "CNC",

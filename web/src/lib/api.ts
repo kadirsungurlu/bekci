@@ -191,6 +191,7 @@ export type MonitorType =
   | "teamcity_build"
   | "woodpecker_pipeline"
   | "drone_build"
+  | "travis_build"
   | "bitbucket_pipeline"
   | "concourse_job"
   | "gocd_pipeline"
