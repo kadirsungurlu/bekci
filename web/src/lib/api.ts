@@ -181,6 +181,7 @@ export type MonitorType =
   | "github_runners"
   | "github_workflow"
   | "gitlab_runners"
+  | "gitlab_pipeline"
   | "aria2"
   | "urbackup"
   | "omada"

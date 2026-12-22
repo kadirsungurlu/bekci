@@ -3986,6 +3986,106 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "gitlab_pipeline",
+    label: "GitLab pipeline",
+    badge: "GLP",
+    get desc() {
+      return t("monitorTypes.types.gitlab_pipeline.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.gitlab_pipeline.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "gitlab pipeline boru hatti ci cd build derleme sonuc self-managed",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.gitlab_runners.url");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://gitlab.com",
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.gitlab_runners.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gitlab_runners.urlHelp");
+        },
+      },
+      {
+        key: "project",
+        get label() {
+          return t("monitorTypes.f.gitlab_pipeline.project");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "acme/web",
+        pattern: /^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/,
+        get patternMsg() {
+          return t("monitorTypes.f.gitlab_runners.idMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gitlab_pipeline.projectHelp");
+        },
+      },
+      {
+        key: "ref",
+        get label() {
+          return t("monitorTypes.f.gitlab_pipeline.ref");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "main",
+        get help() {
+          return t("monitorTypes.f.gitlab_pipeline.refHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.gitlab_runners.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.gitlab_pipeline.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.gitlab_pipeline.maxAgeHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.gitlab_pipeline.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.gitlab_pipeline.canceledDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) && !/^https:\/\/gitlab\.com/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "hestia",
     label: "HestiaCP",
     badge: "HSTA",

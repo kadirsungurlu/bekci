@@ -783,6 +783,10 @@ export default {
       desc: "GitHub Actions iş akışının son tamamlanmış çalışmasının sonucuna bakar",
       about: "GitHub API'den iş akışının tamamlanmış son çalışması okunur. Sonuç failure, timed_out ya da startup_failure ise çalışmıyor sayılır. Dal süzgeci, en fazla yaş ve iptali hata sayma seçilebilir; GitHub Enterprise Server da desteklenir. Yalnız okuma yapılır.",
     },
+    gitlab_pipeline: {
+      desc: "GitLab projesinin biten son boru hattının sonucuna bakar",
+      about: "GitLab API'den projenin biten son boru hattı okunur. Sonuç failed ise çalışmıyor sayılır. Dal ya da etiket süzgeci, en fazla yaş ve iptali hata sayma seçilebilir; kendi kurulumunuz da desteklenir. Yalnız okuma yapılır.",
+    },
     gitlab_runners: {
       desc: "GitLab çalıştırıcılarının çevrimiçi olup olmadığına bakar",
       about: "GitLab API'den grubun, projenin ya da tüm örneğin çalıştırıcı listesi okunur. Çevrimdışı çalıştırıcı varsa çalışmıyor sayılır ve adları iletide görünür; duraklatılmış çalıştırıcılar sayılmaz. Ad ya da etiket süzgeci ve en az çevrimiçi sayısı verilebilir. Yalnız okuma yapılır.",
@@ -3202,6 +3206,16 @@ export default {
       maxAgeHelp: "Son çalışma bundan eskiyse çalışmıyor sayılır (örneğin gecelik iş için 26). 0 kapalı.",
       cancelledDown: "İptal edilen çalışma hata sayılsın",
       cancelledDownHelp: "Kapalıyken iptal edilen ve atlanan çalışmalar geçilir, ondan önceki sonuca bakılır.",
+    },
+    gitlab_pipeline: {
+      project: "Proje",
+      projectHelp: "Sayısal proje kimliği ya da tam yol (grup/alt-grup/proje).",
+      ref: "Dal ya da etiket",
+      refHelp: "Boşsa tüm dalların son boru hattına bakılır.",
+      tokenHelp: "Açık projede isteğe bağlı. Özel proje için read_api kapsamlı kişisel, grup ya da proje erişim belirteci (en az Reporter rolü).",
+      maxAgeHelp: "Son boru hattı bundan eskiyse çalışmıyor sayılır (örneğin gecelik zamanlanmış boru hattı için 26). 0 kapalı.",
+      canceledDown: "İptal edilen boru hattı hata sayılsın",
+      canceledDownHelp: "Kapalıyken iptal edilen ve atlanan boru hatları geçilir, ondan önceki sonuca bakılır.",
     },
     gitlab_runners: {
       url: "GitLab adresi",

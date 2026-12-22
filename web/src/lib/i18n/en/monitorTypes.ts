@@ -784,6 +784,10 @@ export default {
       desc: "Checks the result of the latest completed GitHub Actions workflow run",
       about: "Reads the latest completed run of a workflow from the GitHub API. A failure, timed_out or startup_failure result counts as down. A branch filter, a maximum age and counting cancellations as failures can be set; GitHub Enterprise Server is supported too. Read only.",
     },
+    gitlab_pipeline: {
+      desc: "Checks the result of the latest finished pipeline of a GitLab project",
+      about: "The latest finished pipeline of the project is read from the GitLab API. A failed result counts as down. A branch or tag filter, a maximum age and treating cancellations as failures can be set; self-managed GitLab is supported. Read-only.",
+    },
     gitlab_runners: {
       desc: "Checks that GitLab runners are online",
       about: "Reads the runner list of a group, a project or the whole instance from the GitLab API. If a runner is offline, the monitor is down and the offline runners are named in the message; paused runners are not counted. A name or tag filter and a minimum online count can be set. Read only.",
@@ -3199,6 +3203,16 @@ export default {
       maxAgeHelp: "If the latest run is older than this, the monitor is down (e.g. 26 for a nightly job). 0 disables.",
       cancelledDown: "Count cancelled runs as failures",
       cancelledDownHelp: "When off, cancelled and skipped runs are passed over and the run before them is used.",
+    },
+    gitlab_pipeline: {
+      project: "Project",
+      projectHelp: "Numeric project ID or full path (group/subgroup/project).",
+      ref: "Branch or tag",
+      refHelp: "If empty, the latest pipeline of any branch is checked.",
+      tokenHelp: "Optional for public projects. For private projects a personal, group or project access token with read_api scope (at least the Reporter role).",
+      maxAgeHelp: "If the latest pipeline is older than this it counts as down (for example 26 for a nightly scheduled pipeline). 0 disables.",
+      canceledDown: "Count canceled pipelines as failures",
+      canceledDownHelp: "When off, canceled and skipped pipelines are skipped and the result before them is used.",
     },
     gitlab_runners: {
       url: "GitLab address",

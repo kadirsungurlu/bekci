@@ -1240,6 +1240,23 @@ Kanıt (internal/check altında grep -rliE, test hariç .go dosya sayısı / web
 | 688 | GitLab boru hattı sonucu (karar: 682 ile ortak tasarım; dal başına son pipeline status) | - | yok (0) | P1 |
 | 689 | Drone/Harness CI (karar: Drone 2.x bakımda, Harness SaaS) | - | yok (0) | P1 |
 
+## 69. tur (2026-12-22, ÜRÜN-1)
+68. turun yapılabilir maddeleri bitti (680-682). Bu tur CI/CD'nin geri kalanı: boru hattı sonucu ve GitHub dışındaki çalıştırıcı havuzları. 68. turdan 688 (GitLab boru hattı, 682 ile aynı tasarım) ve 683 (Azure DevOps ajan havuzu; karar: PAT yalnız Agent Pools (read), Azure DevOps Services ve Server aynı _apis yolu, api-version 7.1/6.0) yükseltildi.
+Kanıt (internal/check altında grep -rliE, test hariç .go / web lib/monitorTypes.ts): "pipelines" yalnız logstash.go (GitLab değil), gitlab_pipeline 0/0, azure 0/0, "distributedtask" 0/0, buildkite 0/0, bitbucket 0/0, circleci 0/0, "argo.?workflows" 0/0; jenkins.go yalnız düğüm + kuyruk (iş sonucu yok, "lastBuild|lastCompletedBuild" 0).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 690 | GitLab boru hattı sonucu izleyici türü gitlab_pipeline (GET /api/v4/projects/:id/pipelines?scope=finished&ref=, PRIVATE-TOKEN isteğe bağlı; failed down, canceled kapalıyken geçilir, max_age_h bayat) | Healthchecks/Cronitor (yalnız push) | yok (0) | P0 |
+| 691 | Azure DevOps ajan havuzu azure_agents (GET {org}/_apis/distributedtask/pools/{id}/agents?api-version=7.1, Basic :PAT; status offline down, enabled false sayılmaz, ad süzgeci, min_online) | Azure Monitor | yok (0) | P0 |
+| 692 | Buildkite ajanları buildkite_agents (GET api.buildkite.com/v2/organizations/{org}/agents, Bearer read_agents; connection_state connected dışı down, ad/meta süzgeci, min_online) | Buildkite'ın kendi panosu | yok (0) | P0 |
+| 693 | Azure Pipelines derleme sonucu (karar: _apis/build/builds?definitions=&statusFilter=completed; 691 sonrası) | - | yok (0) | P1 |
+| 694 | Bitbucket Pipelines sonucu (karar: uygulama parolası kalkıyor, API belirteci geçişi) | - | yok (0) | P1 |
+| 695 | CircleCI boru hattı sonucu (karar: v2 insights API mi pipeline API mi) | - | yok (0) | P1 |
+| 696 | Gitea/Forgejo Actions çalışma sonucu (karar: /repos/{o}/{r}/actions/runs yalnız Gitea 1.23+, Forgejo farkı) | - | yok (0) | P1 |
+| 697 | Jenkins iş sonucu (karar: jenkins türüne iş süzgeci mi, ayrı tür mü; lastCompletedBuild result + timestamp) | - | yok (jenkins.go iş 0) | P1 |
+| 698 | Argo Workflows başarısız iş akışı (karar: Argo CD ile ayrım, sunucu belirteci) | - | yok (0) | P1 |
+| 699 | GitHub Actions kuyruk bekleme (karar: 687 ile aynı, depo başına queued runs yaşı) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
