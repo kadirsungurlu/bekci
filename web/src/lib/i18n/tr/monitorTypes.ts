@@ -703,6 +703,10 @@ export default {
       desc: 'AppVeyor projesinin biten son derlemesinin sonucuna bakar',
       about: 'AppVeyor API ile projenin son derlemeleri okunur. Biten son derleme failed ise çalışmıyor sayılır; süren ve kuyruktaki derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, iptal edilen derlemeyi hata sayma ve en fazla yaş seçilebilir; herkese açık projede belirteç gerekmez. Yalnız okuma yapılır.',
     },
+    semaphore_pipeline: {
+      desc: 'Semaphore CI projesinin biten son boru hattının sonucuna bakar',
+      about: 'Semaphore API ile projenin son boru hatları okunur. Biten son boru hattı failed ise çalışmıyor sayılır; süren ve kuyruktaki boru hatları beklenmez, otomatik iptal edilenler ve çekme isteği boru hatları sayılmaz. Dal, elle durdurulanı hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     travis_build: {
       desc: 'Travis CI deposunun biten son derlemesinin sonucuna bakar',
       about: 'Travis CI API v3 ile deponun son derlemeleri okunur. Biten son derleme failed ya da errored ise çalışmıyor sayılır; süren derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, iptal edilen derlemeyi hata sayma ve en fazla yaş seçilebilir; herkese açık depoda belirteç gerekmez. Yalnız okuma yapılır.',
@@ -3011,6 +3015,18 @@ export default {
       maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik zamanlanmış derleme için 26). 0 kapalı.',
       cancelledDown: 'İptal edilen derleme hata sayılsın',
       cancelledDownHelp: 'Kapalıyken iptal edilen (cancelled) derlemeler geçilir, ondan önceki sonuca bakılır.',
+    },
+    semaphore_pipeline: {
+      url: 'Semaphore adresi',
+      urlHelp: 'Kuruluşunuzun adresi: https://<kuruluş>.semaphoreci.com (yalnız kuruluş adı da yazılabilir). Yönlendirme izlenmez.',
+      project: 'Proje',
+      projectHelp: 'Semaphore\'daki proje adı (ya da proje kimliği). Proje adresi de yapıştırılabilir.',
+      branchHelp: 'Boşsa tüm dallar (çekme istekleri hariç). Doluysa yalnız o dalın boru hatları.',
+      token: 'API belirteci',
+      tokenHelp: 'Semaphore hesabındaki API belirteci (Profile settings > API token), Authorization: Token başlığıyla gönderilir; projeyi görebilen kullanıcı yeterli.',
+      maxAgeHelp: 'Biten son boru hattı bundan eskiyse çalışmıyor sayılır (gecelik zamanlanmış çalışma için 26). 0 kapalı.',
+      stoppedDown: 'Elle durdurulan boru hattı hata sayılsın',
+      stoppedDownHelp: 'Kapalıyken durdurulan (stopped) boru hatları geçilir, ondan önceki sonuca bakılır. Otomatik iptal (canceled) hep geçilir.',
     },
     travis_build: {
       url: 'Travis CI API adresi',

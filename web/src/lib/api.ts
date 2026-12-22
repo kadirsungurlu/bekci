@@ -193,6 +193,7 @@ export type MonitorType =
   | "drone_build"
   | "travis_build"
   | "appveyor_build"
+  | "semaphore_pipeline"
   | "bitbucket_pipeline"
   | "concourse_job"
   | "gocd_pipeline"

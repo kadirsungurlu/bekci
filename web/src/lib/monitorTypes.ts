@@ -9645,6 +9645,97 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "semaphore_pipeline",
+    label: "Semaphore CI",
+    badge: "SEM",
+    get desc() {
+      return t("monitorTypes.types.semaphore_pipeline.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.semaphore_pipeline.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "semaphore semaphoreci ci cd pipeline boru hatti sonuc result failed stopped",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.semaphore_pipeline.url");
+        },
+        kind: "text",
+        required: true,
+        placeholder: "https://ekip.semaphoreci.com",
+        wide: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.semaphore_pipeline.urlHelp");
+        },
+      },
+      {
+        key: "project",
+        get label() {
+          return t("monitorTypes.f.semaphore_pipeline.project");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "web",
+        get help() {
+          return t("monitorTypes.f.semaphore_pipeline.projectHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.semaphore_pipeline.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.semaphore_pipeline.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.semaphore_pipeline.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.semaphore_pipeline.maxAgeHelp");
+        },
+      },
+      {
+        key: "stopped_down",
+        get label() {
+          return t("monitorTypes.f.semaphore_pipeline.stoppedDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.semaphore_pipeline.stoppedDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "concourse_job",
     label: "Concourse",
     badge: "CNC",

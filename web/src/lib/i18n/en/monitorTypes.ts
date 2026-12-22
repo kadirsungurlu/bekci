@@ -704,6 +704,10 @@ export default {
       desc: 'Checks the result of the last finished build of an AppVeyor project',
       about: 'Reads the latest builds of the project through the AppVeyor API. If the last finished build failed, the monitor is down; running and queued builds are not waited for and pull request builds are not counted. You can pick a branch, count cancelled builds as failures and set a maximum age; a public project needs no token. Read-only.',
     },
+    semaphore_pipeline: {
+      desc: 'Checks the result of the last finished pipeline of a Semaphore CI project',
+      about: 'Reads the latest pipelines of the project through the Semaphore API. If the last finished pipeline failed, the monitor is down; running and queued pipelines are not waited for, auto-cancelled and pull request pipelines are not counted. You can pick a branch, count stopped pipelines as failures and set a maximum age. Read-only.',
+    },
     travis_build: {
       desc: 'Checks the result of the last finished build of a Travis CI repository',
       about: 'Reads the latest builds of the repository through the Travis CI API v3. If the last finished build is failed or errored, the monitor is down; running builds are not waited for and pull request builds are not counted. You can pick a branch, count canceled builds as failures and set a maximum age; a public repository needs no token. Read-only.',
@@ -3008,6 +3012,18 @@ export default {
       maxAgeHelp: 'Down if the last finished build is older than this (26 for a nightly scheduled build). 0 = off.',
       cancelledDown: 'Count cancelled builds as failure',
       cancelledDownHelp: 'When off, cancelled builds are skipped and the result before them is used.',
+    },
+    semaphore_pipeline: {
+      url: 'Semaphore address',
+      urlHelp: 'Your organization address: https://<organization>.semaphoreci.com (the organization name alone also works). Redirects are not followed.',
+      project: 'Project',
+      projectHelp: 'Project name in Semaphore (or the project ID). You can paste the project address too.',
+      branchHelp: 'Empty = all branches (pull requests excluded). Otherwise only pipelines of that branch.',
+      token: 'API token',
+      tokenHelp: 'API token from the Semaphore account (Profile settings > API token), sent in the Authorization: Token header; a user who can view the project is enough.',
+      maxAgeHelp: 'Down if the last finished pipeline is older than this (26 for a nightly scheduled run). 0 = off.',
+      stoppedDown: 'Count stopped pipelines as failure',
+      stoppedDownHelp: 'When off, stopped pipelines are skipped and the result before them is used. Auto-cancelled (canceled) pipelines are always skipped.',
     },
     travis_build: {
       url: 'Travis CI API address',
