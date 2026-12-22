@@ -191,6 +191,7 @@ export type MonitorType =
   | "aws_codepipeline"
   | "aws_codebuild"
   | "aws_beanstalk"
+  | "aws_cloudformation"
   | "gcp_cloudbuild"
   | "gcp_cloudrun"
   | "spinnaker_pipeline"

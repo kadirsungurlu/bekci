@@ -1489,6 +1489,17 @@ Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): 
 | 862 | Firebase Hosting sürüm tazeliği (karar: başarısızlık bilgisi yok) | - | yok (0) | P1 |
 | 863 | Deno Deploy dağıtım sonucu (karar: API v2 geçişi) | - | yok (0) | P1 |
 
+## 87. tur (2026-12-23, ÜRÜN-1)
+86. turun yapılabilir maddeleri bitti (860-861). AWS tarafında CI/CD (CodePipeline, CodeBuild, Amplify) ve uygulama ortamı (Elastic Beanstalk) vardı; altyapı kodu yığınlarının sonucu (CloudFormation) ve konteyner hizmetlerinin dağıtım sonucu (ECS) yoktu. CloudFormation DescribeStacks, Beanstalk ile aynı sorgu API'si + XML + awsSignV4: P0, bu tur yapıldı. ECS DescribeServices (JSON 1.1 POST, CodeBuild gibi; deployments[].rolloutState FAILED, runningCount < desiredCount) aynı imzayla yapılabilir: P0. Lambda işlev durumu (GetFunctionConfiguration REST GET; State Failed/Inactive, LastUpdateStatus Failed) aynı imzayla: P0. Azure App Service / Container Apps (Azure AD istemci kimliği akışı, 833 ile ortak karar): P1.
+Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): cloudformation 0, DescribeServices 0, lambda 0, appservice 0, containerapp 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 870 | AWS CloudFormation yığın durumu aws_cloudformation (GET cloudformation.<bölge>.amazonaws.com ?Action=DescribeStacks&Version=2010-05-15, SigV4, XML; *_FAILED, ROLLBACK_COMPLETE, silinmiş down + StackStatusReason, UPDATE_ROLLBACK_COMPLETE seçimli, DRIFTED seçimli, *_IN_PROGRESS beklenir; ad, ARN ya da konsol adresi) | - | yok (0) | P0 yapıldı (aws_cloudformation) |
+| 871 | AWS ECS hizmet dağıtımı (POST ecs.<bölge>.amazonaws.com JSON 1.1 DescribeServices, SigV4; PRIMARY dağıtım rolloutState FAILED down + rolloutStateReason, runningCount < desiredCount süre aşımında down, IN_PROGRESS beklenir; küme + hizmet ya da konsol adresi) | - | yok (0) | P0 |
+| 872 | AWS Lambda işlev durumu (GET lambda.<bölge>.amazonaws.com/2015-03-31/functions/{ad}/configuration, SigV4; State Failed/Inactive, LastUpdateStatus Failed down + StateReason) | - | yok (0) | P0 |
+| 873 | Azure App Service / Container Apps durumu (karar: Azure AD kimlik akışı, 833 ile birlikte) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

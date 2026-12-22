@@ -726,7 +726,11 @@ export default {
     aws_codebuild: {
       desc: 'AWS CodeBuild projesinin biten son derlemesinin sonucuna bakar',
       about: 'AWS CodeBuild API (ListBuildsForProject + BatchGetBuilds) ile projenin son derlemeleri okunur, istek AWS imza sürümü 4 ile imzalanır. Biten son derleme başarısızsa (FAILED, FAULT) ya da zaman aşımına uğradıysa (TIMED_OUT) çalışmıyor sayılır ve başarısız aşama ile nedeni iletide yazılır; süren derlemeler beklenmez, durdurulanlar (STOPPED) isteğe bağlı hata sayılır. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
-    },    aws_beanstalk: {
+    },    aws_cloudformation: {
+      desc: 'AWS CloudFormation yığınının durumuna bakar',
+      about: 'AWS CloudFormation API (DescribeStacks) ile yığının durumu okunur, istek AWS imza sürümü 4 ile imzalanır. Başarısız durumlar (*_FAILED) ve oluşturma sonrası geri alma (ROLLBACK_COMPLETE) çalışmıyor sayılır, AWS nedeni iletide yazılır; güncellemenin geri alınması (UPDATE_ROLLBACK_COMPLETE) ve şablondan sapma (DRIFTED) isteğe bağlı hata sayılır, süren işlemler beklenir. Yalnız okuma yapılır.',
+    },
+    aws_beanstalk: {
       desc: 'AWS Elastic Beanstalk ortamının sağlık rengine ve durumuna bakar',
       about: 'AWS Elastic Beanstalk API (DescribeEnvironments) ile ortamın durumu ve sağlık rengi okunur, istek AWS imza sürümü 4 ile imzalanır. Sağlık kırmızıysa (Red) ya da ortam sonlandırıldıysa çalışmıyor sayılır, ayrıntılı sağlık durumu (Severe, Degraded) iletide yazılır; sarı (Yellow) isteğe bağlı hata sayılır, gri (güncelleniyor) beklenir. Yalnız okuma yapılır.',
     },
@@ -3208,7 +3212,17 @@ export default {
       stoppedDown: 'Durdurulan derleme hata sayılsın',
       stoppedDownHelp: 'Kapalıyken durdurulan (STOPPED) derlemeler geçilir, ondan önceki sonuca bakılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (codebuild.<bölge>.amazonaws.com). VPC uç noktası ya da FIPS uç noktası için doldurun.',
-    },    aws_beanstalk: {
+    },    aws_cloudformation: {
+      stack: 'Yığın',
+      stackHelp: 'Yığının adı (ör. web-prod) ya da ARN. Konsoldaki yığın adresi (...#/stacks/stackinfo?stackId=arn...) yapıştırılırsa ARN ve bölge ayıklanır.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız cloudformation:DescribeStacks izni yeterli.',
+      rollbackDown: 'Güncelleme geri alındıysa hata sayılsın',
+      rollbackDownHelp: 'Kapalıyken UPDATE_ROLLBACK_COMPLETE (son güncelleme başarısız, önceki hale dönüldü) başarılı sayılır, iletide uyarı olarak yazılır.',
+      driftDown: 'Şablondan sapma hata sayılsın',
+      driftDownHelp: 'Sapma denetimi çalıştırılmışsa ve kaynaklar elle değiştirilmişse (DRIFTED) düşer. Kapalıyken iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (cloudformation.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
+    },
+    aws_beanstalk: {
       environment: 'Ortam',
       environmentHelp: 'Ortamın adı (ör. web-prod) ya da e-… kimliği. Konsoldaki ortam adresi (...#/environment/dashboard?environmentId=e-...) yapıştırılırsa kimlik ve bölge ayıklanır.',
       application: 'Uygulama adı',

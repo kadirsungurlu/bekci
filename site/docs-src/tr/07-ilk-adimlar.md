@@ -1724,6 +1724,17 @@ Ortamın durumu ve sağlık rengi AWS Elastic Beanstalk API'den okunur (`Describ
 - **Uç nokta**: boşsa `https://elasticbeanstalk.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS CloudFormation yığın durumu {#aws-cloudformation}
+
+Yığının durumu AWS CloudFormation API'den okunur (`DescribeStacks`; istek AWS imza sürümü 4 ile imzalanır). Başarısız durumlar (`CREATE_FAILED`, `UPDATE_ROLLBACK_FAILED` gibi `*_FAILED`), oluşturma sonrası geri alma (`ROLLBACK_COMPLETE`) ve silinmiş yığın çalışmıyor sayılır; ileti AWS'nin verdiği nedeni yazar. Süren işlemler (`*_IN_PROGRESS`) beklenir.
+
+- **Yığın**: ad (ör. `web-prod`) ya da ARN; konsoldaki yığın adresi (`...#/stacks/stackinfo?stackId=arn...`) yapıştırılırsa ARN ve bölge ayıklanır.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `cloudformation:DescribeStacks` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Güncelleme geri alındıysa hata sayılsın**: kapalıyken `UPDATE_ROLLBACK_COMPLETE` (son güncelleme başarısız, yığın önceki haline döndü) başarılı sayılır, iletide uyarı olarak yazılır.
+- **Şablondan sapma hata sayılsın**: sapma denetimi (drift detection) çalıştırılmış ve kaynaklar elle değiştirilmişse (`DRIFTED`) düşer; Bekci sapma denetimini kendisi başlatmaz.
+- **Uç nokta**: boşsa `https://cloudformation.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Google Cloud Build sonucu {#gcp-cloudbuild}
 
 Projenin ya da tetikleyicinin son derlemeleri Google Cloud Build API'den okunur (`builds.list`; erişim belirteci hizmet hesabı anahtarıyla imzalanan JWT ile alınır ve süresi boyunca bellekte tutulur). Biten son derleme başarısızsa (`FAILURE`), zaman aşımına uğradıysa (`TIMEOUT`) ya da iç hatayla bittiyse (`INTERNAL_ERROR`) çalışmıyor sayılır; ileti tetikleyici adını (yoksa projeyi), derleme kimliğinin ilk 8 karakterini, ne kadar önce bittiğini ve hata ayrıntısının ilk satırını verir. Süren, kuyruktaki ve süresi dolan (`EXPIRED`) derlemeler beklenmez.

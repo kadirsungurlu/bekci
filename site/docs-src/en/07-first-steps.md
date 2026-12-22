@@ -1727,6 +1727,17 @@ The status and health colour of the environment are read from the AWS Elastic Be
 - **Endpoint**: empty = `https://elasticbeanstalk.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC endpoint.
 - Read-only; keys are never written to the message, redirects are not followed.
 
+#### AWS CloudFormation stack status {#aws-cloudformation}
+
+The stack status is read from the AWS CloudFormation API (`DescribeStacks`; requests are signed with AWS Signature Version 4). Failed states (`*_FAILED` such as `CREATE_FAILED`, `UPDATE_ROLLBACK_FAILED`), a rollback after creation (`ROLLBACK_COMPLETE`) and a deleted stack count as down; the message gives the reason reported by AWS. Operations in progress (`*_IN_PROGRESS`) are waited for.
+
+- **Stack**: name (e.g. `web-prod`) or ARN; paste the stack address from the console (`...#/stacks/stackinfo?stackId=arn...`) to extract the ARN and region.
+- **Access key ID** and **Secret access key**: an IAM user with only the `cloudformation:DescribeStacks` permission is enough. **Session token** is needed only for temporary (STS) credentials.
+- **Count a rolled back update as down**: when off, `UPDATE_ROLLBACK_COMPLETE` (last update failed, the stack returned to its previous state) counts as up and is noted as a warning in the message.
+- **Count template drift as down**: goes down when drift detection has run and resources were changed by hand (`DRIFTED`); Bekci does not start drift detection itself.
+- **Endpoint**: empty uses `https://cloudformation.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read only; keys are never written to the message and redirects are not followed.
+
 #### Google Cloud Build result {#gcp-cloudbuild}
 
 The latest builds of the project or trigger are read from the Google Cloud Build API (`builds.list`; the access token is obtained with a JWT signed by the service account key and kept in memory while it is valid). If the last finished build failed (`FAILURE`), timed out (`TIMEOUT`) or ended with an internal error (`INTERNAL_ERROR`), the monitor is down; the message gives the trigger name (or the project), the first 8 characters of the build ID, how long ago it finished and the first line of the failure detail. Running, queued and expired (`EXPIRED`) builds are not waited for.

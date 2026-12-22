@@ -727,7 +727,11 @@ export default {
     aws_codebuild: {
       desc: 'Checks the result of the last finished build of an AWS CodeBuild project',
       about: 'Reads the latest builds of the project through the AWS CodeBuild API (ListBuildsForProject + BatchGetBuilds); the request is signed with AWS Signature Version 4. If the last finished build failed (FAILED, FAULT) or timed out (TIMED_OUT), the monitor is down and the failed phase and its reason are written to the message; running builds are not waited for and stopped builds (STOPPED) can optionally count as failures. You can set a maximum age. Read-only.',
-    },    aws_beanstalk: {
+    },    aws_cloudformation: {
+      desc: 'Checks the status of an AWS CloudFormation stack',
+      about: 'Reads the stack status from the AWS CloudFormation API (DescribeStacks); requests are signed with AWS Signature Version 4. Failed states (*_FAILED) and a rollback after creation (ROLLBACK_COMPLETE) count as down, with the AWS reason in the message; a rolled back update (UPDATE_ROLLBACK_COMPLETE) and template drift (DRIFTED) can optionally count as down, operations in progress are waited for. Read only.',
+    },
+    aws_beanstalk: {
       desc: 'Checks the health colour and status of an AWS Elastic Beanstalk environment',
       about: 'Reads the status and health colour of the environment through the AWS Elastic Beanstalk API (DescribeEnvironments); the request is signed with AWS Signature Version 4. If the health is red (Red) or the environment was terminated, the monitor is down and the detailed health status (Severe, Degraded) is shown in the message; yellow (Yellow) optionally counts as a failure, grey (updating) is waited out. Read-only.',
     },
@@ -3205,7 +3209,17 @@ export default {
       stoppedDown: 'Count stopped builds as failures',
       stoppedDownHelp: 'When off, stopped (STOPPED) builds are skipped and the result before them is used.',
       apiUrlHelp: 'Empty = the public endpoint of the region (codebuild.<region>.amazonaws.com). Fill in for a VPC or FIPS endpoint.',
-    },    aws_beanstalk: {
+    },    aws_cloudformation: {
+      stack: 'Stack',
+      stackHelp: 'Stack name (e.g. web-prod) or ARN. Paste the stack address from the console (...#/stacks/stackinfo?stackId=arn...) to extract the ARN and region.',
+      accessKeyHelp: 'Access key of an IAM user. The cloudformation:DescribeStacks permission is enough.',
+      rollbackDown: 'Count a rolled back update as down',
+      rollbackDownHelp: 'When off, UPDATE_ROLLBACK_COMPLETE (last update failed, previous state restored) counts as up and is noted as a warning in the message.',
+      driftDown: 'Count template drift as down',
+      driftDownHelp: 'Goes down when drift detection has run and resources were changed by hand (DRIFTED). When off, it is noted in the message.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (cloudformation.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },
+    aws_beanstalk: {
       environment: 'Environment',
       environmentHelp: 'Name of the environment (e.g. web-prod) or its e-… ID. If you paste the environment address from the console (...#/environment/dashboard?environmentId=e-...), the ID and region are extracted.',
       application: 'Application name',

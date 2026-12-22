@@ -4841,6 +4841,124 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_cloudformation",
+    label: "AWS CloudFormation",
+    badge: "CF",
+    get desc() {
+      return t("monitorTypes.types.aws_cloudformation.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_cloudformation.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "aws amazon cloudformation cfn stack yigin iac sablon template rollback geri alma drift sapma",
+    fields: [
+      {
+        key: "stack",
+        get label() {
+          return t("monitorTypes.f.aws_cloudformation.stack");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "web-prod",
+        get help() {
+          return t("monitorTypes.f.aws_cloudformation.stackHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_cloudformation.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "rollback_down",
+        get label() {
+          return t("monitorTypes.f.aws_cloudformation.rollbackDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.aws_cloudformation.rollbackDownHelp");
+        },
+      },
+      {
+        key: "drift_down",
+        get label() {
+          return t("monitorTypes.f.aws_cloudformation.driftDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.aws_cloudformation.driftDownHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://cloudformation.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_cloudformation.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "gcp_cloudbuild",
     label: "Google Cloud Build",
     badge: "GCB",
