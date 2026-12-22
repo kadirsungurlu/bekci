@@ -4601,6 +4601,136 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "gcp_cloudbuild",
+    label: "Google Cloud Build",
+    badge: "GCB",
+    get desc() {
+      return t("monitorTypes.types.gcp_cloudbuild.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.gcp_cloudbuild.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "google gcp cloud build cloudbuild trigger tetikleyici derleme build ci cd sonuc result failed",
+    fields: [
+      {
+        key: "credentials",
+        get label() {
+          return t("monitorTypes.f.gcp_cloudbuild.credentials");
+        },
+        kind: "textarea",
+        secret: true,
+        required: true,
+        mono: true,
+        placeholder: '{"type": "service_account", ...}',
+        get help() {
+          return t("monitorTypes.f.gcp_cloudbuild.credentialsHelp");
+        },
+      },
+      {
+        key: "project",
+        get label() {
+          return t("monitorTypes.f.gcp_cloudbuild.project");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "web-uretim-123",
+        pattern: /^(https?:\/\/\S+|([a-z0-9.-]+:)?[a-z][a-z0-9-]{4,28}[a-z0-9])$/,
+        get patternMsg() {
+          return t("monitorTypes.f.gcp_cloudbuild.projectMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gcp_cloudbuild.projectHelp");
+        },
+      },
+      {
+        key: "location",
+        get label() {
+          return t("monitorTypes.f.gcp_cloudbuild.location");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "global",
+        get help() {
+          return t("monitorTypes.f.gcp_cloudbuild.locationHelp");
+        },
+      },
+      {
+        key: "trigger",
+        get label() {
+          return t("monitorTypes.f.gcp_cloudbuild.trigger");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "0f1e2d3c-4b5a-...",
+        get help() {
+          return t("monitorTypes.f.gcp_cloudbuild.triggerHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.gcp_cloudbuild.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "main",
+        get help() {
+          return t("monitorTypes.f.gcp_cloudbuild.branchHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.gcp_cloudbuild.maxAgeHelp");
+        },
+      },
+      {
+        key: "cancelled_down",
+        get label() {
+          return t("monitorTypes.f.gcp_cloudbuild.cancelledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.gcp_cloudbuild.cancelledDownHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.gcp_cloudbuild.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://cloudbuild.googleapis.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.gcp_cloudbuild.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gcp_cloudbuild.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/googleapis\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "github_runners",
     label: "GitHub Actions runner",
     badge: "GHAR",

@@ -188,6 +188,7 @@ export type MonitorType =
   | "bamboo_build"
   | "buddy_pipeline"
   | "aws_codepipeline"
+  | "gcp_cloudbuild"
   | "github_workflow"
   | "github_queue"
   | "gitea_actions"
