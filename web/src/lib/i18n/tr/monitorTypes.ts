@@ -795,6 +795,10 @@ export default {
       desc: "GitHub Actions kendi barındırılan çalıştırıcılarının çevrimiçi olup olmadığına bakar",
       about: "GitHub API'den kuruluşun ya da deponun çalıştırıcı listesi okunur. Çevrimdışı çalıştırıcı varsa çalışmıyor sayılır ve adları iletide görünür. Ad süzgeci ya da en az çevrimiçi sayısı verilebilir; GitHub Enterprise Server da desteklenir. Yalnız okuma yapılır.",
     },
+    gitea_actions: {
+      desc: "Gitea ya da Forgejo Actions iş akışının son biten çalışmasının sonucuna bakar",
+      about: "Gitea / Forgejo API'sinden deponun son Actions çalışmaları okunur (Gitea 1.24+, Forgejo 10+). Son biten çalışma failure ise çalışmıyor sayılır; süren çalışmalar beklenmez. İş akışı ve dal süzgeci, en fazla yaş ve iptali hata sayma seçilebilir. Yalnız okuma yapılır.",
+    },
     github_workflow: {
       desc: "GitHub Actions iş akışının son tamamlanmış çalışmasının sonucuna bakar",
       about: "GitHub API'den iş akışının tamamlanmış son çalışması okunur. Sonuç failure, timed_out ya da startup_failure ise çalışmıyor sayılır. Dal süzgeci, en fazla yaş ve iptali hata sayma seçilebilir; GitHub Enterprise Server da desteklenir. Yalnız okuma yapılır.",
@@ -3258,6 +3262,11 @@ export default {
       apiUrl: "API adresi",
       apiUrlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
       apiUrlHelp: "Boşsa https://api.github.com. GitHub Enterprise Server için https://<sunucu>/api/v3. Yönlendirme izlenmez.",
+    },
+    gitea_actions: {
+      workflowMsg: "Dosya adı (ci.yml) girin.",
+      workflowHelp: "Boşsa deponun tüm iş akışları. .gitea/workflows (ya da .forgejo/workflows) altındaki dosya adı, ör. ci.yml.",
+      tokenHelp: "Açık depoda isteğe bağlı. Özel depo için read:repository kapsamlı erişim belirteci.",
     },
     github_workflow: {
       workflow: "İş akışı",

@@ -796,6 +796,10 @@ export default {
       desc: "Checks that GitHub Actions self-hosted runners are online",
       about: "Reads the runner list of an organization or repository from the GitHub API. If a runner is offline, the monitor is down and the offline runners are named in the message. A name filter or a minimum online count can be set; GitHub Enterprise Server is supported too. Read only.",
     },
+    gitea_actions: {
+      desc: "Checks the result of the latest finished Gitea or Forgejo Actions workflow run",
+      about: "Reads the repository's latest Actions runs from the Gitea / Forgejo API (Gitea 1.24+, Forgejo 10+). If the latest finished run is a failure, the monitor is down; running workflows are not waited for. Workflow and branch filters, a maximum age and counting cancellations as failures are available. Read-only.",
+    },
     github_workflow: {
       desc: "Checks the result of the latest completed GitHub Actions workflow run",
       about: "Reads the latest completed run of a workflow from the GitHub API. A failure, timed_out or startup_failure result counts as down. A branch filter, a maximum age and counting cancellations as failures can be set; GitHub Enterprise Server is supported too. Read only.",
@@ -3255,6 +3259,11 @@ export default {
       apiUrl: "API address",
       apiUrlMsg: "The address must start with http:// or https:// and contain no query.",
       apiUrlHelp: "Empty means https://api.github.com. For GitHub Enterprise Server use https://<server>/api/v3. Redirects are not followed.",
+    },
+    gitea_actions: {
+      workflowMsg: "Enter a file name (ci.yml).",
+      workflowHelp: "If empty, all workflows of the repository. File name under .gitea/workflows (or .forgejo/workflows), e.g. ci.yml.",
+      tokenHelp: "Optional for public repositories. For private repositories an access token with the read:repository scope.",
     },
     github_workflow: {
       workflow: "Workflow",

@@ -4172,6 +4172,134 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "gitea_actions",
+    label: "Gitea / Forgejo Actions",
+    badge: "GTEA",
+    get desc() {
+      return t("monitorTypes.types.gitea_actions.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.gitea_actions.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "gitea forgejo codeberg actions workflow is akisi ci cd pipeline build derleme run sonuc",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.gitea.url");
+        },
+        kind: "text",
+        placeholder: "https://git.ornek.com",
+        required: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.gitea.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gitea.urlHelp");
+        },
+      },
+      {
+        key: "owner",
+        get label() {
+          return t("monitorTypes.f.github_runners.owner");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "acme",
+        pattern: /^[A-Za-z0-9._-]{1,100}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.github_runners.nameMsg");
+        },
+      },
+      {
+        key: "repo",
+        get label() {
+          return t("monitorTypes.f.github_runners.repo");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "web",
+        pattern: /^[A-Za-z0-9._-]{1,100}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.github_runners.nameMsg");
+        },
+      },
+      {
+        key: "workflow",
+        get label() {
+          return t("monitorTypes.f.github_workflow.workflow");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "ci.yml",
+        pattern: /^(?:[^\s]*\/)?[A-Za-z0-9._-]{1,200}\.ya?ml$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.gitea_actions.workflowMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gitea_actions.workflowHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.github_workflow.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "main",
+        get help() {
+          return t("monitorTypes.f.github_workflow.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.github_runners.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.gitea_actions.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.github_workflow.maxAgeHelp");
+        },
+      },
+      {
+        key: "cancelled_down",
+        get label() {
+          return t("monitorTypes.f.github_workflow.cancelledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.github_workflow.cancelledDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "gitlab_runners",
     label: "GitLab runner",
     badge: "GLR",
