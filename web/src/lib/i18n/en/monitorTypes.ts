@@ -772,6 +772,10 @@ export default {
       desc: "Checks Transmission for torrents in error",
       about: "Torrent error states are read from the Transmission RPC. Counts as down when the number of torrents in error exceeds the limit. Read only.",
     },
+    flaresolverr: {
+      desc: "Checks that FlareSolverr is ready and counts open browser sessions",
+      about: "The FlareSolverr status message and version are read, then the open browser sessions are listed. Counts as down when it is not ready or, optionally, when the session count exceeds the limit. No solve request is sent.",
+    },
     aria2: {
       desc: "Checks aria2 for failed downloads",
       about: "Version, global stats and the last stopped downloads are read from the aria2 JSON-RPC. Counts as down when the number of downloads that ended with an error exceeds the limit. Read only.",
@@ -3126,6 +3130,13 @@ export default {
       password: "Password",
       maxErrored: "Maximum torrents in error",
       maxErroredHelp: "Counts as down when the number of torrents reporting an error (tracker or local) exceeds this.",
+    },
+    flaresolverr: {
+      url: "Address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "FlareSolverr address, e.g. http://10.0.0.5:8191.",
+      maxSessions: "Maximum open sessions",
+      maxSessionsHelp: "Counts as down when the number of open browser sessions exceeds this; 0 turns the limit off.",
     },
     aria2: {
       url: "Address",

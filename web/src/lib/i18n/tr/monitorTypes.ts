@@ -771,6 +771,10 @@ export default {
       desc: "Transmission'da hatalı torrent olup olmadığına bakar",
       about: "Transmission RPC'sinden torrent hata durumları okunur. Hatalı torrent sayısı sınırı aşarsa çalışmıyor sayılır. Yalnız okuma yapılır.",
     },
+    flaresolverr: {
+      desc: "FlareSolverr'ın hazır olduğuna ve açık tarayıcı oturumlarına bakar",
+      about: "FlareSolverr durum iletisi ve sürümü okunur, açık tarayıcı oturumları listelenir. Hazır değilse ya da isteğe bağlı olarak oturum sayısı sınırı aşarsa çalışmıyor sayılır. Çözüm isteği gönderilmez.",
+    },
     aria2: {
       desc: "aria2'de hatayla biten indirme olup olmadığına bakar",
       about: "aria2 JSON-RPC'sinden sürüm, genel istatistik ve son durmuş indirmeler okunur. Hatayla biten indirme sayısı sınırı aşarsa çalışmıyor sayılır. Yalnız okuma yapılır.",
@@ -3129,6 +3133,13 @@ export default {
       password: "Parola",
       maxErrored: "En çok hatalı torrent",
       maxErroredHelp: "Hata bildiren (izleyici ya da yerel hata) torrent sayısı bunu aşarsa çalışmıyor sayılır.",
+    },
+    flaresolverr: {
+      url: "Adres",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "FlareSolverr adresi, ör. http://10.0.0.5:8191.",
+      maxSessions: "En çok açık oturum",
+      maxSessionsHelp: "Açık tarayıcı oturumu sayısı bunu aşarsa çalışmıyor sayılır; 0 sınırı kapatır.",
     },
     aria2: {
       url: "Adres",

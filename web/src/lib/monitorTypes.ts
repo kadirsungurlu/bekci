@@ -3445,6 +3445,55 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "flaresolverr",
+    label: "FlareSolverr",
+    badge: "FSR",
+    get desc() {
+      return t("monitorTypes.types.flaresolverr.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.flaresolverr.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "flaresolverr cloudflare proxy prowlarr jackett captcha",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.flaresolverr.url");
+        },
+        kind: "text",
+        placeholder: "http://10.0.0.5:8191",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.flaresolverr.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.flaresolverr.urlHelp");
+        },
+      },
+      {
+        key: "max_sessions",
+        get label() {
+          return t("monitorTypes.f.flaresolverr.maxSessions");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.flaresolverr.maxSessionsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "aria2",
     label: "aria2",
     badge: "AR2",
