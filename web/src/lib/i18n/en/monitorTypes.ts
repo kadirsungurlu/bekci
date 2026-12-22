@@ -776,6 +776,10 @@ export default {
       desc: "Checks the WordPress REST API and site health",
       about: "The site name is read from the WordPress REST root. With a username and application password the Site Health tests (background updates, loopback request, HTTPS, WordPress.org connection, authorization header, page cache) are read; a critical result counts as down, recommendations appear in the message. Read only.",
     },
+    mosquitto: {
+      desc: "Checks the Mosquitto broker's $SYS data and connected client count",
+      about: "Connects to the broker and reads the version, connected client count and messages received per minute from the $SYS topics. Counts as down when no $SYS data arrives or the connected client count is outside the limits. Nothing is published.",
+    },
     flaresolverr: {
       desc: "Checks that FlareSolverr is ready and counts open browser sessions",
       about: "The FlareSolverr status message and version are read, then the open browser sessions are listed. Counts as down when it is not ready or, optionally, when the session count exceeds the limit. No solve request is sent.",
@@ -3143,6 +3147,13 @@ export default {
       userHelp: "Administrator username for site health; leave empty to check only the REST API response.",
       password: "Application password",
       passwordHelp: "Password created under Users > Profile > Application Passwords (not the account password).",
+    },
+    mosquitto: {
+      brokerHelp: "e.g. tcp://10.0.0.5:1883; the user must be allowed to read $SYS/#.",
+      minClients: "Minimum connected clients",
+      minClientsHelp: "Counts as down when the connected client count drops below this; 0 turns the limit off.",
+      maxClients: "Maximum connected clients",
+      maxClientsHelp: "Counts as down when the connected client count exceeds this; 0 turns the limit off.",
     },
     flaresolverr: {
       url: "Address",

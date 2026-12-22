@@ -173,6 +173,7 @@ export type MonitorType =
   | "synapse"
   | "deluge"
   | "flaresolverr"
+  | "mosquitto"
   | "wordpress"
   | "aria2"
   | "urbackup"

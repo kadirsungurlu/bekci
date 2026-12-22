@@ -775,6 +775,10 @@ export default {
       desc: "WordPress sitesinin REST API'sine ve site sağlığına bakar",
       about: "WordPress REST kökünden site adı okunur. Kullanıcı ve uygulama parolası verilirse Site Health testleri (arka plan güncellemeleri, loopback isteği, HTTPS, WordPress.org bağlantısı, yetki başlığı, sayfa önbelleği) okunur; kritik sonuç varsa çalışmıyor sayılır, öneriler iletide görünür. Yalnız okuma yapılır.",
     },
+    mosquitto: {
+      desc: "Mosquitto broker'ının $SYS bilgisine ve bağlı istemci sayısına bakar",
+      about: "Broker'a bağlanıp $SYS konularından sürüm, bağlı istemci sayısı ve dakikalık alınan ileti okunur. $SYS bilgisi gelmezse ya da bağlı istemci sayısı sınırların dışına çıkarsa çalışmıyor sayılır. Yayın yapılmaz.",
+    },
     flaresolverr: {
       desc: "FlareSolverr'ın hazır olduğuna ve açık tarayıcı oturumlarına bakar",
       about: "FlareSolverr durum iletisi ve sürümü okunur, açık tarayıcı oturumları listelenir. Hazır değilse ya da isteğe bağlı olarak oturum sayısı sınırı aşarsa çalışmıyor sayılır. Çözüm isteği gönderilmez.",
@@ -3146,6 +3150,13 @@ export default {
       userHelp: "Site sağlığı için yönetici kullanıcı adı; boş bırakılırsa yalnız REST API yanıtına bakılır.",
       password: "Uygulama parolası",
       passwordHelp: "Kullanıcılar > Profil > Uygulama parolaları bölümünde oluşturulan parola (hesap parolası değil).",
+    },
+    mosquitto: {
+      brokerHelp: "ör. tcp://10.0.0.5:1883; kullanıcının $SYS/# okuma izni olmalı.",
+      minClients: "En az bağlı istemci",
+      minClientsHelp: "Bağlı istemci sayısı bunun altına inerse çalışmıyor sayılır; 0 sınırı kapatır.",
+      maxClients: "En çok bağlı istemci",
+      maxClientsHelp: "Bağlı istemci sayısı bunu aşarsa çalışmıyor sayılır; 0 sınırı kapatır.",
     },
     flaresolverr: {
       url: "Adres",

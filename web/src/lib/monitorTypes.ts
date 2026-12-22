@@ -3550,6 +3550,70 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "mosquitto",
+    label: "Mosquitto",
+    badge: "MOSQ",
+    get desc() {
+      return t("monitorTypes.types.mosquitto.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.mosquitto.about");
+    },
+    icon: "rss",
+    category: "network",
+    keywords: "mosquitto mqtt broker iot $sys eclipse",
+    fields: [
+      {
+        key: "broker_url",
+        get label() {
+          return t("monitorTypes.f.mqtt.broker");
+        },
+        kind: "text",
+        placeholder: "tcp://10.0.0.5:1883",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^(tcp|ssl|tls|ws|wss):\/\/[^\s/?#@]+\S*$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.mqtt.brokerMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.mosquitto.brokerHelp");
+        },
+      },
+      username({ optional: true }),
+      password({ optional: true }),
+      {
+        key: "min_clients",
+        get label() {
+          return t("monitorTypes.f.mosquitto.minClients");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.mosquitto.minClientsHelp");
+        },
+      },
+      {
+        key: "max_clients",
+        get label() {
+          return t("monitorTypes.f.mosquitto.maxClients");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000000,
+        get help() {
+          return t("monitorTypes.f.mosquitto.maxClientsHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^(ssl|tls|wss):/i.test(String(v.broker_url ?? "")) }),
+    ],
+  },
+  {
     key: "aria2",
     label: "aria2",
     badge: "AR2",
