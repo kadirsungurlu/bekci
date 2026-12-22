@@ -753,6 +753,17 @@ The last 20 deployments of the app are read from the DigitalOcean API (`GET /v2/
 - **Treat canceled deployments as failures**: when off, canceled deployments are skipped.
 - The token is never written to messages. Keep the interval at a few minutes or more because of the DigitalOcean API rate limit (HTTP 429).
 
+#### Fly.io machines {#flyio-machines}
+
+The machines of the app are read from the Fly.io Machines API (`GET https://api.machines.dev/v1/apps/{app}/machines`). Destroyed machines are not counted; machines in a transition (`starting`, `stopping`, `replacing` and so on) are not problems. A `failed` machine, a started machine with a `critical` health check and (unless allowed) a `stopped`/`suspended` machine make the monitor down; the message lists the first 5 affected machines.
+
+- **App**: the app name or an `https://fly.io/apps/<name>` address.
+- **API token**: a read-only token is recommended: `fly tokens create readonly`. If the output looks like `FlyV1 fm2_...`, paste it as is.
+- **Stopped machines are fine**: turn on for apps using `auto_stop_machines`.
+- **Minimum running machines**: the monitor is down if fewer machines are `started`. 0 disables.
+- **Process group**, **Region** (advanced): only machines of that group (`app`, `worker`) or region (`ams`).
+- The token is never written to messages.
+
 #### Heroku release result {#heroku-release}
 
 The last 20 releases of the app are read from the Heroku Platform API (`GET /apps/{app}/releases`, newest first). If the newest finished release has the status `failed` (the release phase command failed; the release is not rolled out and the previous one keeps running) the monitor is down; the message shows the release number and its description (such as `Deploy 1a2b3c4`). `succeeded` is successful; a `pending` release is not waited for and the result before it is used. Config changes also create a release and count as successful.

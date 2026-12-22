@@ -750,6 +750,17 @@ Uygulamanın son 20 dağıtımı DigitalOcean API'sinden okunur (`GET /v2/apps/{
 - **İptal edilen dağıtım hata sayılsın**: kapalıyken iptal edilen dağıtımlar geçilir.
 - Belirteç iletiye yazılmaz. DigitalOcean API istek sınırı (HTTP 429) için aralığı birkaç dakikadan kısa tutmayın.
 
+#### Fly.io makineleri {#flyio-machines}
+
+Uygulamanın makineleri Fly.io Machines API'sinden okunur (`GET https://api.machines.dev/v1/apps/{uygulama}/machines`). Silinmiş makineler sayılmaz; geçiş durumundakiler (`starting`, `stopping`, `replacing` gibi) sorun sayılmaz. `failed` makine, `critical` sağlık denetimi olan çalışan makine ve (seçilmediyse) `stopped`/`suspended` makine çalışmıyor sayılır; iletide sorunlu ilk 5 makine yazılır.
+
+- **Uygulama**: uygulama adı ya da `https://fly.io/apps/<ad>` adresi.
+- **API belirteci**: salt okunur belirteç önerilir: `fly tokens create readonly`. Çıktı `FlyV1 fm2_...` biçimindeyse olduğu gibi yapıştırın.
+- **Durmuş makine sorun değil**: `auto_stop_machines` kullanan uygulamada açın.
+- **En az çalışan makine**: `started` makine bundan azsa çalışmıyor sayılır. 0 kapalı.
+- **Süreç grubu**, **Bölge** (gelişmiş): yalnız o gruptaki (`app`, `worker`) ya da bölgedeki (`ams`) makineler.
+- Belirteç iletiye yazılmaz.
+
 #### Heroku sürüm sonucu {#heroku-release}
 
 Uygulamanın son 20 sürümü Heroku Platform API'sinden okunur (`GET /apps/{uygulama}/releases`, en yeni önce). En yeni biten sürümün durumu `failed` ise (release phase komutu başarısız; sürüm yayına alınmaz, önceki sürüm çalışmaya devam eder) çalışmıyor sayılır; ileti sürüm numarasını ve açıklamasını (`Deploy 1a2b3c4` gibi) gösterir. `succeeded` başarılıdır; süren (`pending`) sürüm beklenmez, ondan önceki sonuca bakılır. Yapılandırma değişikliği de yeni sürüm açar ve başarılı sayılır.

@@ -11348,6 +11348,105 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "flyio_machines",
+    label: "Fly.io",
+    badge: "FLY",
+    get desc() {
+      return t("monitorTypes.types.flyio_machines.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.flyio_machines.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "fly flyio fly.io machines makine vm autostop health check saglik denetimi bolge region process group surec grubu paas",
+    fields: [
+      {
+        key: "app",
+        get label() {
+          return t("monitorTypes.f.flyio_machines.app");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "benim-uygulama",
+        pattern: /^(https?:\/\/[^\s]+|[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.flyio_machines.appMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.flyio_machines.appHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.flyio_machines.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.flyio_machines.tokenHelp");
+        },
+      },
+      {
+        key: "allow_stopped",
+        get label() {
+          return t("monitorTypes.f.flyio_machines.allowStopped");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.flyio_machines.allowStoppedHelp");
+        },
+      },
+      {
+        key: "min_started",
+        get label() {
+          return t("monitorTypes.f.flyio_machines.minStarted");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 1000,
+        get help() {
+          return t("monitorTypes.f.flyio_machines.minStartedHelp");
+        },
+      },
+      {
+        key: "process_group",
+        get label() {
+          return t("monitorTypes.f.flyio_machines.group");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: "app",
+        pattern: /^[A-Za-z0-9_-]{1,63}$/,
+        get help() {
+          return t("monitorTypes.f.flyio_machines.groupHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.flyio_machines.region");
+        },
+        kind: "text",
+        optional: true,
+        advanced: true,
+        mono: true,
+        placeholder: "ams",
+        pattern: /^[A-Za-z]{3}$/,
+        get help() {
+          return t("monitorTypes.f.flyio_machines.regionHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "doapp_deploy",
     label: "DigitalOcean App Platform",
     badge: "DOA",

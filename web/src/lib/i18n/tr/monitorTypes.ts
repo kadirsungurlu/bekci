@@ -771,6 +771,10 @@ export default {
       desc: 'Render servisinin son biten dağıtımının sonucuna bakar',
       about: 'Render API\'sinden servisin son 20 dağıtımı okunur. En yeni biten dağıtım derleme, güncelleme ya da ön dağıtım komutunda başarısız olduysa çalışmıyor sayılır ve commit iletisi yazılır. Kuyruktaki ve derlenen dağıtımlar beklenmez. İptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    flyio_machines: {
+      desc: 'Fly.io uygulamasının makinelerinin durumuna ve sağlık denetimlerine bakar',
+      about: 'Fly.io Machines API\'sinden uygulamanın makineleri okunur. Başarısız ya da durmuş makine (autostop seçilebilir) ve kritik sağlık denetimi çalışmıyor sayılır, sorunlu makineler yazılır. En az çalışan makine sayısı, süreç grubu ve bölge seçilebilir. Yalnız okuma yapılır.',
+    },
     heroku_release: {
       desc: 'Heroku uygulamasının son sürümünün sonucuna bakar',
       about: 'Heroku Platform API\'sinden uygulamanın son 20 sürümü okunur. En yeni biten sürüm release phase komutunda başarısız olduysa çalışmıyor sayılır, sürüm numarası ve açıklaması yazılır. Süren sürüm beklenmez. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3329,6 +3333,21 @@ export default {
       maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
       canceledDown: 'İptal edilen dağıtım hata sayılsın',
       canceledDownHelp: 'Kapalıyken iptal edilen dağıtımlar geçilir, ondan önceki sonuca bakılır.',
+    },
+    flyio_machines: {
+      app: 'Uygulama',
+      appHelp: 'Uygulama adı ya da https://fly.io/apps/<ad> adresi.',
+      appMsg: 'Uygulama adı (küçük harf, rakam, tire) ya da https://fly.io/apps/... adresi.',
+      token: 'API belirteci',
+      tokenHelp: 'Salt okunur belirteç: fly tokens create readonly. Belirteç gizli saklanır.',
+      allowStopped: 'Durmuş makine sorun değil',
+      allowStoppedHelp: 'autostop kullanan uygulamada açın: stopped ve suspended makineler sorun sayılmaz.',
+      minStarted: 'En az çalışan makine',
+      minStartedHelp: 'Çalışan (started) makine bundan azsa çalışmıyor sayılır. 0 kapalı.',
+      group: 'Süreç grubu',
+      groupHelp: 'Yalnız bu süreç grubunun makineleri (fly.toml [processes], ör. app, worker). Boşsa hepsi.',
+      region: 'Bölge',
+      regionHelp: 'Yalnız bu bölgenin makineleri (üç harfli kod, ör. ams). Boşsa hepsi.',
     },
     heroku_release: {
       app: 'Uygulama',

@@ -772,6 +772,10 @@ export default {
       desc: 'Checks the result of the latest finished deployment of a Render service',
       about: 'The last 20 deploys of the service are read from the Render API. If the newest finished deploy failed in the build, update or pre-deploy command step the monitor is down and the commit message is shown. Queued and building deploys are not waited for. Treating canceled deploys as failures and a maximum age can be chosen. Read-only.',
     },
+    flyio_machines: {
+      desc: 'Checks the state and health checks of the machines of a Fly.io app',
+      about: 'The machines of the app are read from the Fly.io Machines API. Failed or stopped machines (autostop can be allowed) and critical health checks make the monitor down, and the affected machines are listed. A minimum number of running machines, a process group and a region can be chosen. Read-only.',
+    },
     heroku_release: {
       desc: 'Checks the result of the latest release of a Heroku app',
       about: 'The last 20 releases of the app are read from the Heroku Platform API. If the newest finished release failed in the release phase command the monitor is down and the release number and description are shown. Pending releases are not waited for. A maximum age can be chosen. Read-only.',
@@ -3326,6 +3330,21 @@ export default {
       maxAgeHelp: 'The monitor is down if the newest finished deploy is older than this. 0 disables.',
       canceledDown: 'Treat canceled deploys as failures',
       canceledDownHelp: 'When off, canceled deploys are skipped and the result before them is used.',
+    },
+    flyio_machines: {
+      app: 'App',
+      appHelp: 'App name or an https://fly.io/apps/<name> address.',
+      appMsg: 'App name (lowercase letters, digits, dashes) or an https://fly.io/apps/... address.',
+      token: 'API token',
+      tokenHelp: 'Read-only token: fly tokens create readonly. The token is stored as a secret.',
+      allowStopped: 'Stopped machines are fine',
+      allowStoppedHelp: 'Turn on for apps using autostop: stopped and suspended machines do not count as problems.',
+      minStarted: 'Minimum running machines',
+      minStartedHelp: 'The monitor is down if fewer machines are started. 0 disables.',
+      group: 'Process group',
+      groupHelp: 'Only machines of this process group (fly.toml [processes], e.g. app, worker). Empty means all.',
+      region: 'Region',
+      regionHelp: 'Only machines in this region (three-letter code, e.g. ams). Empty means all.',
     },
     heroku_release: {
       app: 'App',
