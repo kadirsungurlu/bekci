@@ -9588,6 +9588,129 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "argo_workflows",
+    label: "Argo Workflows",
+    badge: "AWF",
+    get desc() {
+      return t("monitorTypes.types.argo_workflows.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.argo_workflows.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "argo workflows argoproj kubernetes k8s workflow is akisi cron cronworkflow template sablon failed error ci cd",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.argo_workflows.url");
+        },
+        kind: "text",
+        placeholder: "https://argo.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.jenkins.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.argo_workflows.urlHelp");
+        },
+      },
+      {
+        key: "namespace",
+        get label() {
+          return t("monitorTypes.f.argo_workflows.namespace");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "argo",
+        pattern: /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/,
+        get patternMsg() {
+          return t("monitorTypes.f.argo_workflows.namespaceMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.argo_workflows.namespaceHelp");
+        },
+      },
+      {
+        key: "template",
+        get label() {
+          return t("monitorTypes.f.argo_workflows.template");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "gece-yedek",
+        pattern: /^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/,
+        get patternMsg() {
+          return t("monitorTypes.f.argo_workflows.nameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.argo_workflows.templateHelp");
+        },
+      },
+      {
+        key: "cron_workflow",
+        get label() {
+          return t("monitorTypes.f.argo_workflows.cronWorkflow");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        pattern: /^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/,
+        get patternMsg() {
+          return t("monitorTypes.f.argo_workflows.nameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.argo_workflows.cronWorkflowHelp");
+        },
+      },
+      {
+        key: "labels",
+        get label() {
+          return t("monitorTypes.f.argo_workflows.labels");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "ekip=veri",
+        get help() {
+          return t("monitorTypes.f.argo_workflows.labelsHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.argo_workflows.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.argo_workflows.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.argo_workflows.maxAgeHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "gocd_pipeline",
     label: "GoCD",
     badge: "GCD",

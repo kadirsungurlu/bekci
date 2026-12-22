@@ -194,6 +194,7 @@ export type MonitorType =
   | "bitbucket_pipeline"
   | "concourse_job"
   | "gocd_pipeline"
+  | "argo_workflows"
   | "circleci_pipeline"
   | "aria2"
   | "urbackup"
