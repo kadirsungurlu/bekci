@@ -1342,6 +1342,23 @@ Kanıt (internal/check altında grep -rliw, test hariç .go): travis 0, appveyor
 | 748 | Codemagic derleme sonucu (karar: mobil CI, API belirteci) | - | yok (0) | P1 |
 | 749 | Spinnaker boru hattı yürütmesi (karar: Gate API kimlik kipi) | - | yok (0) | P1 |
 
+## 75. tur (2026-12-22, ÜRÜN-1)
+74. turun yapılabilir maddeleri bitti (740-742). Bu tur derleme sonuçlarının kalanından kararı verilebilenler yükseldi: Buildkite derleme sonucu (karar: buildkite_agents zaten var, aynı REST v2 ve belirteç, read_builds kapsamı; tür buildkite_build), 747 Bitrise (karar: mobil CI, kişisel erişim belirteci `Authorization: <belirteç>`, apps/{slug}/builds; tür bitrise_build), 748 Codemagic (karar: x-auth-token başlığı, /builds?appId=; tür codemagic_build). Tekton, Harness, CodePipeline, Cloud Build, Spinnaker kararları sürüyor; Bamboo ve Buddy eklendi.
+Kanıt (internal/check altında grep -rliw, test hariç .go): buildkite_build 0 (yalnız buildkite_agents.go ajanlar), bitrise 0, codemagic 0, tekton 0, spinnaker 0, bamboo 0, buddy 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 750 | Buildkite derleme sonucu buildkite_build (GET /v2/organizations/{org}/pipelines/{p}/builds, Bearer read_builds; failed down, canceled seçimli, dal süzgeci, çekme isteği sayılmaz, max_age_h) | - | yok (0) | P0 |
+| 751 | Bitrise derleme sonucu bitrise_build (GET /v0.1/apps/{slug}/builds, kişisel erişim belirteci; status 2 failed down, 3 aborted seçimli, dal süzgeci, max_age_h) | - | yok (0) | P0 |
+| 752 | Codemagic derleme sonucu codemagic_build (GET /builds?appId=, x-auth-token; failed down, canceled seçimli, dal/iş akışı süzgeci, max_age_h) | - | yok (0) | P0 |
+| 753 | Tekton PipelineRun sonucu (karar: Kubernetes API kapsamı, 161 ile; 743) | - | yok (0) | P1 |
+| 754 | Harness CI yürütme sonucu (karar: ücretli SaaS, API anahtarı kapsamı; 744) | - | yok (0) | P1 |
+| 755 | AWS CodePipeline sonucu (karar: SigV4 imzası; 745) | - | yok (0) | P1 |
+| 756 | Google Cloud Build sonucu (karar: hizmet hesabı JWT; 746) | - | yok (0) | P1 |
+| 757 | Spinnaker boru hattı yürütmesi (karar: Gate API kimlik kipi; 749) | - | yok (0) | P1 |
+| 758 | Atlassian Bamboo derleme sonucu (karar: Data Center kullanımı, PAT) | - | yok (0) | P1 |
+| 759 | Buddy.Works boru hattı sonucu (karar: SaaS + kurulu sürüm, belirteç kapsamı) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

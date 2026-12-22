@@ -704,6 +704,10 @@ export default {
       desc: 'Checks the result of the last finished build of an AppVeyor project',
       about: 'Reads the latest builds of the project through the AppVeyor API. If the last finished build failed, the monitor is down; running and queued builds are not waited for and pull request builds are not counted. You can pick a branch, count cancelled builds as failures and set a maximum age; a public project needs no token. Read-only.',
     },
+    buildkite_build: {
+      desc: 'Checks the result of the last finished build of a Buildkite pipeline',
+      about: 'Reads the latest builds of the pipeline through the Buildkite REST API. If the last finished build failed, the monitor is down; running, blocked and skipped builds are not waited for, and pull request builds are not counted. You can pick a branch, count canceled builds as failures and set a maximum age. Read-only.',
+    },
     semaphore_pipeline: {
       desc: 'Checks the result of the last finished pipeline of a Semaphore CI project',
       about: 'Reads the latest pipelines of the project through the Semaphore API. If the last finished pipeline failed, the monitor is down; running and queued pipelines are not waited for, auto-cancelled and pull request pipelines are not counted. You can pick a branch, count stopped pipelines as failures and set a maximum age. Read-only.',
@@ -3012,6 +3016,15 @@ export default {
       maxAgeHelp: 'Down if the last finished build is older than this (26 for a nightly scheduled build). 0 = off.',
       cancelledDown: 'Count cancelled builds as failure',
       cancelledDownHelp: 'When off, cancelled builds are skipped and the result before them is used.',
+    },
+    buildkite_build: {
+      pipeline: 'Pipeline',
+      pipelineHelp: 'Pipeline slug (buildkite.com/<organization>/<pipeline>). If you paste a pipeline or build address, the slug is extracted.',
+      branchHelp: 'Empty = all branches (pull requests excluded). Otherwise only builds of that branch.',
+      tokenHelp: 'Buildkite API access token with the read_builds scope (Personal Settings > API Access Tokens), sent as Bearer.',
+      maxAgeHelp: 'Down if the last finished build is older than this (26 for a nightly scheduled build). 0 = off.',
+      canceledDown: 'Count canceled builds as failure',
+      canceledDownHelp: 'When off, canceled builds are skipped and the result before them is used.',
     },
     semaphore_pipeline: {
       url: 'Semaphore address',

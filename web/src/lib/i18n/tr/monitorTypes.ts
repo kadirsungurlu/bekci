@@ -703,6 +703,10 @@ export default {
       desc: 'AppVeyor projesinin biten son derlemesinin sonucuna bakar',
       about: 'AppVeyor API ile projenin son derlemeleri okunur. Biten son derleme failed ise çalışmıyor sayılır; süren ve kuyruktaki derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, iptal edilen derlemeyi hata sayma ve en fazla yaş seçilebilir; herkese açık projede belirteç gerekmez. Yalnız okuma yapılır.',
     },
+    buildkite_build: {
+      desc: 'Buildkite boru hattının biten son derlemesinin sonucuna bakar',
+      about: 'Buildkite REST API ile boru hattının son derlemeleri okunur. Biten son derleme failed ise çalışmıyor sayılır; süren, onay bekleyen (blocked) ve atlanan derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, iptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     semaphore_pipeline: {
       desc: 'Semaphore CI projesinin biten son boru hattının sonucuna bakar',
       about: 'Semaphore API ile projenin son boru hatları okunur. Biten son boru hattı failed ise çalışmıyor sayılır; süren ve kuyruktaki boru hatları beklenmez, otomatik iptal edilenler ve çekme isteği boru hatları sayılmaz. Dal, elle durdurulanı hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3015,6 +3019,15 @@ export default {
       maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik zamanlanmış derleme için 26). 0 kapalı.',
       cancelledDown: 'İptal edilen derleme hata sayılsın',
       cancelledDownHelp: 'Kapalıyken iptal edilen (cancelled) derlemeler geçilir, ondan önceki sonuca bakılır.',
+    },
+    buildkite_build: {
+      pipeline: 'Boru hattı',
+      pipelineHelp: 'Boru hattının kısa adı (buildkite.com/<kuruluş>/<boru hattı>). Boru hattı ya da derleme adresi yapıştırılırsa kısa ad ayıklanır.',
+      branchHelp: 'Boşsa tüm dallar (çekme istekleri hariç). Doluysa yalnız o dalın derlemeleri.',
+      tokenHelp: 'read_builds kapsamlı Buildkite API erişim belirteci (Personal Settings > API Access Tokens), Bearer olarak gönderilir.',
+      maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik zamanlanmış derleme için 26). 0 kapalı.',
+      canceledDown: 'İptal edilen derleme hata sayılsın',
+      canceledDownHelp: 'Kapalıyken iptal edilen (canceled) derlemeler geçilir, ondan önceki sonuca bakılır.',
     },
     semaphore_pipeline: {
       url: 'Semaphore adresi',

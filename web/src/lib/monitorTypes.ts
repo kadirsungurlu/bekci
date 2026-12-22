@@ -3938,6 +3938,118 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "buildkite_build",
+    label: "Buildkite build",
+    badge: "BK",
+    get desc() {
+      return t("monitorTypes.types.buildkite_build.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.buildkite_build.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "buildkite build derleme ci cd pipeline boru hatti sonuc result failed canceled",
+    fields: [
+      {
+        key: "org",
+        get label() {
+          return t("monitorTypes.f.buildkite_agents.org");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "acme",
+        pattern: /^[A-Za-z0-9_-]{1,100}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.buildkite_agents.orgMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.buildkite_agents.orgHelp");
+        },
+      },
+      {
+        key: "pipeline",
+        get label() {
+          return t("monitorTypes.f.buildkite_build.pipeline");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "web-app",
+        get help() {
+          return t("monitorTypes.f.buildkite_build.pipelineHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.buildkite_build.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.buildkite_agents.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.buildkite_build.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.buildkite_build.maxAgeHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.buildkite_build.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.buildkite_build.canceledDownHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.buildkite_agents.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://api.buildkite.com",
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.buildkite_agents.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.buildkite_agents.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/^https:\/\/api\.buildkite\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "github_runners",
     label: "GitHub Actions runner",
     badge: "GHAR",
