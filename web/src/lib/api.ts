@@ -199,6 +199,7 @@ export type MonitorType =
   | "heroku_release"
   | "railway_deploy"
   | "koyeb_deploy"
+  | "dokploy_deploy"
   | "amplify_job"
   | "flyio_machines"
   | "doapp_deploy"

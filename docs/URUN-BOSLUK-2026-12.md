@@ -1455,6 +1455,17 @@ Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): 
 | 832 | Google Cloud Run hizmet hazır durumu (GET run.googleapis.com/v2/projects/{p}/locations/{l}/services/{s}, gcpAccessToken; terminalCondition Ready dışı down + ileti, son revizyon trafiği; 825) | Datadog | yok (0) | P0 |
 | 833 | Azure App Service / Static Web Apps (karar: Entra istemci kimliği client_credentials ortak yardımcısı; 826) | Datadog | yok (0) | P1 |
 
+## 84. tur (2026-12-22, ÜRÜN-1)
+83. turun yapılabilir maddeleri bitti (830-832). Dağıtım platformu sırası kendi kurulan PaaS'larla sürer: 465 (Dokploy / CapRover, Coolify 462 ile birlikte karar) bu tur kararlandı. Dokploy API'si x-api-key ile düz GET (deployment.all / allByCompose; durum running/done/error): P0. Scalingo dağıtımları (API belirteci auth.scalingo.com'da kısa ömürlü Bearer'a çevrilir, bölge uç noktası) yeni bağımlılıksız yapılabilir: P0. CapRover yalnız parola ile girişte belirteç veriyor (kalıcı API anahtarı yok) ve uygulama tanımında dağıtım sonucu tutmuyor: P1 karar. Clever Cloud API'si OAuth1 imzası ister: P1 karar.
+Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): dokploy 0, caprover 0, scalingo 0, clevercloud 0; coolify 1 (coolify.go, uygulama durumu, dağıtım sonucu değil).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 840 | Dokploy dağıtım sonucu dokploy_deploy (GET <panel>/api/deployment.all?applicationId ya da deployment.allByCompose?composeId, x-api-key; error down + hata iletisi ya da başlık, done başarılı, running beklenmez, önizleme sayılmaz, iptal seçimli, max_age_h; panel adresinden adres + tür + kimlik; 465) | - | yok (0) | P0 |
+| 841 | Scalingo dağıtım sonucu (POST auth.scalingo.com/v1/tokens/exchange Basic :belirteç -> Bearer; GET api.<bölge>.scalingo.com/v1/apps/{app}/deployments; *-error/aborted down, success başarılı, max_age_h) | - | yok (0) | P0 |
+| 842 | CapRover uygulama durumu (karar: parola girişi /api/v2/login, kalıcı anahtar yok; 465) | - | yok (0) | P1 |
+| 843 | Clever Cloud dağıtım sonucu (karar: OAuth1 imzası ya da API belirteci) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

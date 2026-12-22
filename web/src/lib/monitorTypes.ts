@@ -11609,6 +11609,107 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "dokploy_deploy",
+    label: "Dokploy",
+    badge: "DKPL",
+    get desc() {
+      return t("monitorTypes.types.dokploy_deploy.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.dokploy_deploy.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "dokploy deploy deployment dagitim yayin build compose failed hata sonuc result paas self-hosted",
+    fields: [
+      {
+        key: "service",
+        get label() {
+          return t("monitorTypes.f.dokploy_deploy.service");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://dokploy.ornek.com/dashboard/project/.../services/application/...",
+        pattern: /^(https?:\/\/[^\s]+|[A-Za-z0-9_-]{1,64})$/,
+        get patternMsg() {
+          return t("monitorTypes.f.dokploy_deploy.serviceMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.dokploy_deploy.serviceHelp");
+        },
+      },
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.dokploy_deploy.url");
+        },
+        kind: "text",
+        placeholder: "https://dokploy.ornek.com",
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.dokploy_deploy.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.dokploy_deploy.urlHelp");
+        },
+      },
+      {
+        key: "kind",
+        get label() {
+          return t("monitorTypes.f.dokploy_deploy.kind");
+        },
+        kind: "select",
+        def: "application",
+        options: [
+          opt("application", "monitorTypes.f.dokploy_deploy.kindApp"),
+          opt("compose", "monitorTypes.f.dokploy_deploy.kindCompose"),
+        ],
+        get help() {
+          return t("monitorTypes.f.dokploy_deploy.kindHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.dokploy_deploy.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.dokploy_deploy.tokenHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.dokploy_deploy.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.dokploy_deploy.canceledDownHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.dokploy_deploy.maxAgeHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "amplify_job",
     label: "AWS Amplify",
     badge: "AMP",

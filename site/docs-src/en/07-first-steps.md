@@ -782,6 +782,15 @@ The last 20 deployments of the service are read from the Koyeb API (`GET https:/
 - **Treat canceled deployments as failures**: when off, `CANCELED` deployments are skipped.
 - **Maximum age (hours)**: the monitor is down if the newest finished deployment is older than this. 0 disables.
 
+#### Dokploy deployment result {#dokploy-deploy}
+
+The deployments of the application (`GET <panel>/api/deployment.all?applicationId=<id>`) or compose service (`GET <panel>/api/deployment.allByCompose?composeId=<id>`) are read from the API of your own Dokploy installation. If the newest finished deployment has the status `error` the monitor is down; the message shows the Dokploy error message, otherwise the first line of the deployment title. `done` is successful; a running deployment (`running`) is not waited for and preview deployments are not counted.
+
+- **Service**: the browser address with the application or compose service open in the panel (`.../services/application/<id>` or `.../services/compose/<id>`); the panel address and the type are taken from it. With a bare ID, set the Dokploy address and the type separately.
+- **API key**: created in the *API/CLI* section of the profile settings (`x-api-key` header). Dokploy has no read-only keys; Bekci only sends read requests and stores the key as a secret field.
+- **Treat canceled deployments as failures**: when off, canceled deployments are skipped.
+- **Maximum age (hours)**: the monitor is down if the newest finished deployment is older than this. 0 disables.
+
 #### AWS Amplify job result {#amplify-job}
 
 The last 20 jobs of the branch are read from the AWS Amplify API (`GET https://amplify.<region>.amazonaws.com/apps/<appId>/branches/<branch>/jobs`; the request is signed with AWS Signature Version 4). If the last finished job failed (`FAILED`), the monitor is down; the message gives the app/branch, the job number, how long ago it finished and the first line of the commit message. Running jobs (`CREATED`, `PENDING`, `PROVISIONING`, `RUNNING`, `CANCELLING`) are not waited for.

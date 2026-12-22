@@ -13,6 +13,28 @@ package i18n
 // Terimler: çalışıyor/çalışmıyor → up/down, bakım → maintenance, kontrol
 // noktası/konum → location, alt monitör → child monitor.
 var checkEN = map[string]string{
+
+	// dokploy_deploy
+	"Dokploy servisi kimlik ya da panelde servis açıkken tarayıcı adresi (.../services/application/<kimlik>) olmalı": "Dokploy service must be an ID or the browser address with the service open in the panel (.../services/application/<id>)",
+	"Dokploy servis kimliği gerekli":                                                     "Dokploy service ID is required",
+	"Dokploy servis türü application ya da compose olmalı":                               "Dokploy service type must be application or compose",
+	"Dokploy adresi gerekli":                                                             "Dokploy address is required",
+	"Dokploy adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Dokploy address must start with http:// or https:// and must not contain a query or credentials",
+	"Dokploy API anahtarı gerekli":                                                       "Dokploy API key is required",
+	"Dokploy API anahtarı geçersiz":                                                      "Dokploy API key is invalid",
+	"Dokploy: %s son dağıtımı başarısız, %s önce: %s":                                    "Dokploy: %s latest deployment failed, %s ago: %s",
+	"Dokploy: %s son dağıtımı başarısız, %s önce":                                        "Dokploy: %s latest deployment failed, %s ago",
+	"Dokploy: %s son dağıtımı iptal edildi, %s önce: %s":                                 "Dokploy: %s latest deployment was canceled, %s ago: %s",
+	"Dokploy: %s son dağıtımı iptal edildi, %s önce":                                     "Dokploy: %s latest deployment was canceled, %s ago",
+	"Dokploy: %s son dağıtım %s önce, en fazla %d sa olmalı":                             "Dokploy: %s last deployment %s ago, at most %d h allowed",
+	"Dokploy: %s dağıtımı başarılı, %s önce":                                             "Dokploy: %s deployment succeeded, %s ago",
+	"Dokploy: %s için biten dağıtım yok":                                                 "Dokploy: no finished deployment for %s",
+	"Dokploy yetki reddi (HTTP %d): API anahtarını denetleyin":                           "Dokploy access denied (HTTP %d): check the API key",
+	"Dokploy: servis ya da API bulunamadı (kimliği, türü ve panel adresini denetleyin)":  "Dokploy: service or API not found (check the ID, the type and the panel address)",
+	"Dokploy istek sınırı aşıldı (HTTP 429): denetim aralığını artırın":                  "Dokploy rate limit exceeded (HTTP 429): increase the check interval",
+	"Dokploy yönlendirme döndürdü (HTTP %d)":                                             "Dokploy returned a redirect (HTTP %d)",
+	"Yanıt Dokploy API'si gibi görünmüyor (HTTP %d)":                                     "Response does not look like the API of Dokploy (HTTP %d)",
+
 	"Hizmet hesabı anahtarı JSON biçiminde olmalı":                                                                    "Service account key must be JSON",
 	"Hizmet hesabı anahtarı geçersiz: type service_account ve client_email olmalı":                                    "Service account key is invalid: it needs type service_account and client_email",
 	"Hizmet hesabı anahtarındaki private_key okunamadı":                                                               "Could not read private_key in the service account key",

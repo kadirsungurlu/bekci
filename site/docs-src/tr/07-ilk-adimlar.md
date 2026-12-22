@@ -779,6 +779,15 @@ Servisin son 20 dağıtımı Koyeb API'sinden okunur (`GET https://app.koyeb.com
 - **İptal edilen dağıtım hata sayılsın**: kapalıyken `CANCELED` dağıtımlar geçilir.
 - **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
 
+#### Dokploy dağıtım sonucu {#dokploy-deploy}
+
+Kendi Dokploy kurulumunun API'sinden uygulamanın (`GET <panel>/api/deployment.all?applicationId=<kimlik>`) ya da compose servisinin (`GET <panel>/api/deployment.allByCompose?composeId=<kimlik>`) dağıtımları okunur. En yeni biten dağıtımın durumu `error` ise çalışmıyor sayılır; ileti Dokploy'un hata iletisini, yoksa dağıtım başlığının ilk satırını gösterir. `done` başarılıdır; süren dağıtım (`running`) beklenmez, önizleme dağıtımları sayılmaz.
+
+- **Servis**: panelde uygulama ya da compose servisi açıkken tarayıcı adresi (`.../services/application/<kimlik>` ya da `.../services/compose/<kimlik>`); panel adresi ve tür bu adresten alınır. Yalnız kimlik girilirse Dokploy adresi ve tür ayrıca seçilir.
+- **API anahtarı**: profil ayarlarındaki *API/CLI* bölümünden oluşturulur (`x-api-key` başlığı). Dokploy salt okunur anahtar sunmuyor; Bekci yalnız okuma isteği yapar ve anahtarı gizli alan olarak saklar.
+- **İptal edilen dağıtım hata sayılsın**: kapalıyken iptal edilen dağıtımlar geçilir.
+- **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+
 #### AWS Amplify iş sonucu {#amplify-job}
 
 Dalın son 20 işi AWS Amplify API'den okunur (`GET https://amplify.<bölge>.amazonaws.com/apps/<appId>/branches/<dal>/jobs`, istek AWS imza sürümü 4 ile imzalanır). Biten son iş başarısızsa (`FAILED`) çalışmıyor sayılır; ileti uygulama/dal adını, iş numarasını, ne kadar önce bittiğini ve commit iletisinin ilk satırını verir. Süren işler (`CREATED`, `PENDING`, `PROVISIONING`, `RUNNING`, `CANCELLING`) beklenmez.
