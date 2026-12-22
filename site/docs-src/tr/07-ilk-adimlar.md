@@ -761,6 +761,15 @@ Uygulamanın makineleri Fly.io Machines API'sinden okunur (`GET https://api.mach
 - **Süreç grubu**, **Bölge** (gelişmiş): yalnız o gruptaki (`app`, `worker`) ya da bölgedeki (`ams`) makineler.
 - Belirteç iletiye yazılmaz.
 
+#### Railway dağıtım sonucu {#railway-deploy}
+
+Servisin seçilen ortamdaki son 20 dağıtımı Railway GraphQL API'sinden okunur (`deployments(first: 20, input: {serviceId, environmentId})`). En yeni biten dağıtımın durumu `FAILED` (derleme ya da dağıtım başarısız) ya da `CRASHED` (çalışan süreç çöktü) ise çalışmıyor sayılır; ileti commit iletisinin ilk satırını gösterir. `SUCCESS` ve `SLEEPING` (serverless uyku) başarılıdır; süren dağıtım (`QUEUED`, `BUILDING`, `DEPLOYING` vb.) beklenmez, `REMOVED` ve `SKIPPED` geçilir.
+
+- **Servis**: panelde servis açıkken tarayıcı adresi (`https://railway.com/project/<p>/service/<s>?environmentId=<e>`) ya da servis kimliği.
+- **Ortam kimliği**: adreste `environmentId` varsa boş bırakılabilir.
+- **API belirteci**: proje ayarlarındaki *Tokens* bölümünden ortama bağlı proje belirteci önerilir (`Project-Access-Token` başlığıyla gönderilir). Hesap ya da çalışma alanı belirteci için **Belirteç türü** seçilir (`Authorization: Bearer`). Bekci yalnız okuma sorgusu yapar ve belirteci gizli alan olarak saklar.
+- **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+
 #### Heroku sürüm sonucu {#heroku-release}
 
 Uygulamanın son 20 sürümü Heroku Platform API'sinden okunur (`GET /apps/{uygulama}/releases`, en yeni önce). En yeni biten sürümün durumu `failed` ise (release phase komutu başarısız; sürüm yayına alınmaz, önceki sürüm çalışmaya devam eder) çalışmıyor sayılır; ileti sürüm numarasını ve açıklamasını (`Deploy 1a2b3c4` gibi) gösterir. `succeeded` başarılıdır; süren (`pending`) sürüm beklenmez, ondan önceki sonuca bakılır. Yapılandırma değişikliği de yeni sürüm açar ve başarılı sayılır.

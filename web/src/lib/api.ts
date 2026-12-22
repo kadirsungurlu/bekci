@@ -196,6 +196,7 @@ export type MonitorType =
   | "netlify_deploy"
   | "render_deploy"
   | "heroku_release"
+  | "railway_deploy"
   | "flyio_machines"
   | "doapp_deploy"
   | "cfpages_deploy"

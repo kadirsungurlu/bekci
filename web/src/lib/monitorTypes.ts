@@ -11348,6 +11348,91 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "railway_deploy",
+    label: "Railway",
+    badge: "RWY",
+    get desc() {
+      return t("monitorTypes.types.railway_deploy.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.railway_deploy.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "railway deploy deployment dagitim yayin build crashed cokme failed hata sonuc result paas",
+    fields: [
+      {
+        key: "service",
+        get label() {
+          return t("monitorTypes.f.railway_deploy.service");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://railway.com/project/.../service/...?environmentId=...",
+        pattern: /^(https?:\/\/[^\s]+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.railway_deploy.serviceMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.railway_deploy.serviceHelp");
+        },
+      },
+      {
+        key: "environment",
+        get label() {
+          return t("monitorTypes.f.railway_deploy.environment");
+        },
+        kind: "text",
+        mono: true,
+        pattern: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.railway_deploy.environmentMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.railway_deploy.environmentHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.railway_deploy.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.railway_deploy.tokenHelp");
+        },
+      },
+      {
+        key: "token_type",
+        get label() {
+          return t("monitorTypes.f.railway_deploy.tokenType");
+        },
+        kind: "select",
+        def: "project",
+        options: [
+          opt("project", "monitorTypes.f.railway_deploy.tokenProject"),
+          opt("account", "monitorTypes.f.railway_deploy.tokenAccount"),
+        ],
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.railway_deploy.maxAgeHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "flyio_machines",
     label: "Fly.io",
     badge: "FLY",

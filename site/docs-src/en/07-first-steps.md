@@ -764,6 +764,15 @@ The machines of the app are read from the Fly.io Machines API (`GET https://api.
 - **Process group**, **Region** (advanced): only machines of that group (`app`, `worker`) or region (`ams`).
 - The token is never written to messages.
 
+#### Railway deployment result {#railway-deploy}
+
+The last 20 deployments of the service in the chosen environment are read from the Railway GraphQL API (`deployments(first: 20, input: {serviceId, environmentId})`). If the newest finished deployment has the status `FAILED` (build or deploy failed) or `CRASHED` (the running process crashed) the monitor is down; the message shows the first line of the commit message. `SUCCESS` and `SLEEPING` (serverless sleep) are successful; a running deployment (`QUEUED`, `BUILDING`, `DEPLOYING` etc.) is not waited for, `REMOVED` and `SKIPPED` are skipped.
+
+- **Service**: the browser address with the service open (`https://railway.com/project/<p>/service/<s>?environmentId=<e>`) or the service ID.
+- **Environment ID**: may be left empty if the address contains `environmentId`.
+- **API token**: a project token bound to the environment, from the *Tokens* section of the project settings, is recommended (sent in the `Project-Access-Token` header). For an account or workspace token choose it under **Token type** (`Authorization: Bearer`). Bekci only sends read queries and stores the token as a secret field.
+- **Maximum age (hours)**: the monitor is down if the newest finished deployment is older than this. 0 disables.
+
 #### Heroku release result {#heroku-release}
 
 The last 20 releases of the app are read from the Heroku Platform API (`GET /apps/{app}/releases`, newest first). If the newest finished release has the status `failed` (the release phase command failed; the release is not rolled out and the previous one keeps running) the monitor is down; the message shows the release number and its description (such as `Deploy 1a2b3c4`). `succeeded` is successful; a `pending` release is not waited for and the result before it is used. Config changes also create a release and count as successful.

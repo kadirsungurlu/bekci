@@ -780,6 +780,10 @@ export default {
       desc: 'Checks the result of the latest release of a Heroku app',
       about: 'The last 20 releases of the app are read from the Heroku Platform API. If the newest finished release failed in the release phase command the monitor is down and the release number and description are shown. Pending releases are not waited for. A maximum age can be chosen. Read-only.',
     },
+    railway_deploy: {
+      desc: 'Checks the result of the latest deployment of a Railway service',
+      about: 'The last 20 deployments of the service in the chosen environment are read from the Railway GraphQL API. If the newest finished deployment failed or crashed the monitor is down and the commit message is shown. Running deployments are not waited for. A maximum age can be chosen. Read-only.',
+    },
     doapp_deploy: {
       desc: 'Checks the result of the latest finished deployment of a DigitalOcean App Platform app',
       about: 'The last 20 deployments of the app are read from the DigitalOcean API. If the newest finished deployment failed the monitor is down and the failed step and its reason are shown. Queued and building deployments are not waited for. Treating canceled deployments as failures and a maximum age can be chosen. Read-only.',
@@ -3353,6 +3357,20 @@ export default {
       token: 'API token',
       tokenHelp: 'Read-only token: heroku authorizations:create --scope read. The token is stored as a secret.',
       maxAgeHelp: 'The monitor is down if the newest finished release is older than this. 0 disables.',
+    },
+    railway_deploy: {
+      service: 'Service',
+      serviceHelp: 'The browser address with the service open (including environmentId) or the service ID (UUID).',
+      serviceMsg: 'Service ID (UUID) or an https://railway.com/project/.../service/... address.',
+      environment: 'Environment ID',
+      environmentHelp: 'Leave empty if the address contains environmentId.',
+      environmentMsg: 'Environment ID must be a UUID.',
+      token: 'API token',
+      tokenHelp: 'A project token from the project settings, bound to the environment, is recommended. The token is stored as a secret.',
+      tokenType: 'Token type',
+      tokenProject: 'Project token',
+      tokenAccount: 'Account or workspace token',
+      maxAgeHelp: 'The monitor is down if the newest finished deployment is older than this. 0 disables.',
     },
     doapp_deploy: {
       app: 'App',

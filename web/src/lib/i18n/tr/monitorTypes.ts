@@ -779,6 +779,10 @@ export default {
       desc: 'Heroku uygulamasının son sürümünün sonucuna bakar',
       about: 'Heroku Platform API\'sinden uygulamanın son 20 sürümü okunur. En yeni biten sürüm release phase komutunda başarısız olduysa çalışmıyor sayılır, sürüm numarası ve açıklaması yazılır. Süren sürüm beklenmez. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    railway_deploy: {
+      desc: 'Railway servisinin son dağıtımının sonucuna bakar',
+      about: 'Railway GraphQL API\'sinden servisin seçilen ortamdaki son 20 dağıtımı okunur. En yeni biten dağıtım başarısız ya da çökmüş ise çalışmıyor sayılır, commit iletisi yazılır. Süren dağıtım beklenmez. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     doapp_deploy: {
       desc: 'DigitalOcean App Platform uygulamasının son biten dağıtımının sonucuna bakar',
       about: 'DigitalOcean API\'sinden uygulamanın son 20 dağıtımı okunur. En yeni biten dağıtım hata verdiyse çalışmıyor sayılır; hata veren adım ve neden yazılır. Kuyruktaki ve derlenen dağıtımlar beklenmez. İptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3356,6 +3360,20 @@ export default {
       token: 'API belirteci',
       tokenHelp: 'Salt okunur belirteç: heroku authorizations:create --scope read. Belirteç gizli saklanır.',
       maxAgeHelp: 'En yeni biten sürüm bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
+    },
+    railway_deploy: {
+      service: 'Servis',
+      serviceHelp: 'Panelde servis açıkken tarayıcı adresi (environmentId ile) ya da servis kimliği (UUID).',
+      serviceMsg: 'Servis kimliği (UUID) ya da https://railway.com/project/.../service/... adresi.',
+      environment: 'Ortam kimliği',
+      environmentHelp: 'Adreste environmentId varsa boş bırakın.',
+      environmentMsg: 'Ortam kimliği UUID olmalı.',
+      token: 'API belirteci',
+      tokenHelp: 'Proje ayarlarından ortama bağlı proje belirteci önerilir. Belirteç gizli saklanır.',
+      tokenType: 'Belirteç türü',
+      tokenProject: 'Proje belirteci',
+      tokenAccount: 'Hesap ya da çalışma alanı belirteci',
+      maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
     },
     doapp_deploy: {
       app: 'Uygulama',
