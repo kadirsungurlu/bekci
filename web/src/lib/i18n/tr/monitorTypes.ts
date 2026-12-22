@@ -699,6 +699,10 @@ export default {
       desc: 'Jenkins düğümlerine ve iş kuyruğuna bakar',
       about: 'Jenkins API\'sinden /computer/api/json ile düğümler okunur; çevrimdışı düğüm sayısı sınırı aşarsa çalışmıyor sayılır, kopma nedeni iletide gösterilir. Kuyruk sınırları verilirse /queue/api/json ile bekleyen iş sayısı ve en eski işin bekleme süresi de denetlenir.',
     },
+    jenkins_job: {
+      desc: 'Jenkins işinin biten son derlemesinin sonucuna bakar',
+      about: 'Jenkins API\'sinden işin son derlemeleri okunur. Biten son derleme FAILURE ise çalışmıyor sayılır; süren derlemeler beklenmez. UNSTABLE ve ABORTED sonuçlarını hata sayma, en fazla yaş seçilebilir; klasör ve çok dallı işler desteklenir. Yalnız okuma yapılır.',
+    },
     kafka_connect: {
       desc: 'Kafka Connect bağlayıcı ve görevlerinin durumuna bakar',
       about: 'Kafka Connect REST API\'sinden (genelde 8083) sürüm ve /connectors?expand=status ile tüm bağlayıcıların durumu okunur. FAILED bağlayıcı ve görev sayısı sınırı aşarsa çalışmıyor sayılır; ilk hatanın özeti iletide gösterilir. Bağlayıcı süzgeci verilirse yalnız onlar okunur, bulunamayan bağlayıcı da çalışmıyor sayılır.',
@@ -2942,6 +2946,15 @@ export default {
       usernameHelp: 'Anonim okuma kapalıysa gerekir; salt okuma yetkili bir kullanıcı yeterli.',
       token: 'API belirteci',
       tokenHelp: 'Kullanıcı > Security > API Token ile oluşturulur; parola yerine belirteç kullanın.',
+    },
+    jenkins_job: {
+      job: 'İş',
+      jobHelp: 'İş adı; klasör ya da çok dallı işte yol (ör. ekip/web ya da proje/main). Tarayıcı adresindeki job/ekip/job/web biçimi de kabul edilir.',
+      maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik iş için 26). 0 kapalı.',
+      unstableDown: 'UNSTABLE hata sayılsın',
+      unstableDownHelp: 'Kapalıyken testleri başarısız (UNSTABLE) derleme çalışıyor sayılır, sonuç iletide görünür.',
+      abortedDown: 'İptal edilen derleme hata sayılsın',
+      abortedDownHelp: 'Kapalıyken iptal edilen (ABORTED) ve yapılmayan (NOT_BUILT) derlemeler geçilir, ondan önceki sonuca bakılır.',
     },
     kafka_connect: {
       url: 'Kafka Connect adresi',

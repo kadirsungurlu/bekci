@@ -8889,6 +8889,111 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "jenkins_job",
+    label: "Jenkins job",
+    badge: "JNJ",
+    get desc() {
+      return t("monitorTypes.types.jenkins_job.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.jenkins_job.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "jenkins job is derleme build sonuc result pipeline boru hatti ci cd failure unstable",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.jenkins.url");
+        },
+        kind: "text",
+        placeholder: "https://ci.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.jenkins.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.jenkins.urlHelp");
+        },
+      },
+      {
+        key: "job",
+        get label() {
+          return t("monitorTypes.f.jenkins_job.job");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "ekip/web",
+        get help() {
+          return t("monitorTypes.f.jenkins_job.jobHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.jenkins.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.jenkins.usernameHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.jenkins.token");
+        },
+        kind: "secret",
+        optional: true,
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.jenkins.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.jenkins_job.maxAgeHelp");
+        },
+      },
+      {
+        key: "unstable_down",
+        get label() {
+          return t("monitorTypes.f.jenkins_job.unstableDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.jenkins_job.unstableDownHelp");
+        },
+      },
+      {
+        key: "aborted_down",
+        get label() {
+          return t("monitorTypes.f.jenkins_job.abortedDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.jenkins_job.abortedDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "rundeck",
     label: "Rundeck",
     badge: "RDK",

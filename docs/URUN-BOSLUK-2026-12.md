@@ -1257,6 +1257,23 @@ Kanıt (internal/check altında grep -rliE, test hariç .go / web lib/monitorTyp
 | 698 | Argo Workflows başarısız iş akışı (karar: Argo CD ile ayrım, sunucu belirteci) | - | yok (0) | P1 |
 | 699 | GitHub Actions kuyruk bekleme (karar: 687 ile aynı, depo başına queued runs yaşı) | - | yok (0) | P1 |
 
+## 70. tur (2026-12-22, ÜRÜN-1)
+69. turun yapılabilir maddeleri bitti (690-692). Bu tur boru hattı sonuçlarının kalanı: 69. turdan 697 (Jenkins iş sonucu; karar: ayrı tür jenkins_job, jenkins türü düğüm/kuyrukta kalır), 693 (Azure Pipelines; karar: 691 ile aynı PAT Basic, Build (Read)) ve 696 (Gitea/Forgejo Actions; karar: /repos/{o}/{r}/actions/runs, ucu olmayan sürümde 404 iletide) yükseldi.
+Kanıt (internal/check altında grep -rlE, test hariç .go): "lastCompletedBuild|lastBuild" 0, "_apis/build" 0, "actions/runs" 0, circleci 0, "argo.?workflows" 0; jenkins.go yalnız /computer ve /queue.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 700 | Jenkins iş sonucu jenkins_job (GET /job/a/job/b/api/json?tree=builds[number,result,building,timestamp,duration]{0,20}, Basic kullanıcı:API belirteci; FAILURE down, UNSTABLE/ABORTED seçimli, süren ve NOT_BUILT geçilir, max_age_h bayat) | Zabbix Jenkins şablonu | yok (0) | P0 |
+| 701 | Azure Pipelines derleme sonucu azure_pipeline (GET {org}/{proje}/_apis/build/builds?definitions=&statusFilter=completed&$top=20&api-version=7.1, Basic :PAT; failed down, partiallySucceeded seçimli, canceled geçilir, dal süzgeci, max_age_h) | Azure Monitor | yok (0) | P0 |
+| 702 | Gitea/Forgejo Actions çalışma sonucu gitea_actions (GET /api/v1/repos/{o}/{r}/actions/runs?status=completed, token; failure down, iş akışı + dal süzgeci, max_age_h; 404 = sürüm desteklemiyor iletide) | - | yok (0) | P0 |
+| 703 | Bitbucket Pipelines sonucu (karar: uygulama parolası kalkıyor, API belirteci geçişi) | - | yok (0) | P1 |
+| 704 | CircleCI boru hattı sonucu (karar: v2 insights mi pipeline API mi) | - | yok (0) | P1 |
+| 705 | Argo Workflows başarısız iş akışı (karar: Argo CD ile ayrım, sunucu belirteci) | - | yok (0) | P1 |
+| 706 | GitHub Actions kuyruk bekleme (karar: depo başına queued runs yaşı, 687/699 ile aynı) | - | yok (0) | P1 |
+| 707 | TeamCity derleme sonucu (karar: teamcity türüne iş süzgeci mi, ayrı tür mü) | - | teamcity.go yalnız ajan/kuyruk | P1 |
+| 708 | Woodpecker boru hattı sonucu (karar: woodpecker türüne depo süzgeci mi) | - | woodpecker.go yalnız kuyruk | P1 |
+| 709 | Drone CI derleme sonucu (karar: Drone bakımda mı, Woodpecker ile birleşik mi) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

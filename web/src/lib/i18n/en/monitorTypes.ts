@@ -700,6 +700,10 @@ export default {
       desc: 'Checks Jenkins nodes and the build queue',
       about: 'Reads the nodes from /computer/api/json on the Jenkins API; when more nodes than the limit are offline the monitor is down and the offline reason is shown in the message. With queue limits, /queue/api/json is also checked for the number of waiting items and how long the oldest has waited.',
     },
+    jenkins_job: {
+      desc: 'Checks the result of the last finished build of a Jenkins job',
+      about: 'Reads the latest builds of the job from the Jenkins API. If the last finished build is FAILURE, the monitor is down; running builds are not waited for. You can count UNSTABLE and ABORTED as failures and set a maximum age; folders and multibranch jobs are supported. Read-only.',
+    },
     kafka_connect: {
       desc: 'Checks the state of Kafka Connect connectors and tasks',
       about: 'Reads the version and, via /connectors?expand=status, the state of every connector from the Kafka Connect REST API (usually 8083). When more connectors and tasks than the limit are FAILED the monitor is down; a summary of the first error is shown in the message. With a connector filter only those are read, and a missing connector is down too.',
@@ -2939,6 +2943,15 @@ export default {
       usernameHelp: 'Required when anonymous read access is disabled; a user with read permission is enough.',
       token: 'API token',
       tokenHelp: 'Created under User > Security > API Token; use a token instead of the password.',
+    },
+    jenkins_job: {
+      job: 'Job',
+      jobHelp: 'Job name; for folders or multibranch jobs, the path (e.g. team/web or project/main). The job/team/job/web form from the browser address is accepted too.',
+      maxAgeHelp: 'Down if the last finished build is older than this (26 for a nightly job). 0 = off.',
+      unstableDown: 'Count UNSTABLE as failure',
+      unstableDownHelp: 'When off, a build with failing tests (UNSTABLE) counts as up; the result is shown in the message.',
+      abortedDown: 'Count aborted builds as failure',
+      abortedDownHelp: 'When off, aborted (ABORTED) and not built (NOT_BUILT) builds are skipped and the result before them is used.',
     },
     kafka_connect: {
       url: 'Kafka Connect address',
