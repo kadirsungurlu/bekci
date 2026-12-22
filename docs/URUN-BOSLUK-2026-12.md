@@ -1373,6 +1373,18 @@ Kanıt (internal/check altında grep -rliw, test hariç .go, bu tur öncesi): ba
 | 765 | Google Cloud Build sonucu (karar: hizmet hesabı JWT; 756) | - | yok (0) | P1 |
 | 766 | Spinnaker boru hattı yürütmesi (karar: Gate API kimlik kipi; 757) | - | yok (0) | P1 |
 
+## 77. tur (2026-12-22, ÜRÜN-1)
+76. turun yapılabilir maddeleri bitti (760-761). Bu tur kalan büyük bulut boru hatlarından kararı verilebilenler yükseldi: 764 AWS CodePipeline (karar: SigV4 imzası depoda zaten var (check/s3.go, notify/kanal/sns.go); JSON 1.1 ListPipelineExecutions, IAM erişim anahtarı + isteğe bağlı oturum belirteci; tür aws_codepipeline), 765 Google Cloud Build (karar: hizmet hesabı JSON anahtarı, golang.org/x/oauth2 zaten bağımlılık; projects/{p}/locations/{l}/builds?filter=trigger_id) ve 766 Spinnaker (karar: Gate API, kimliksiz ya da Basic/Bearer; X.509 ve OAuth yönlendirmesi kapsam dışı). Tekton (Kubernetes kapsamı) ve Harness (ücretli SaaS) kararları sürüyor.
+Kanıt (internal/check altında git grep -liw, test hariç .go, bu tur öncesi): codepipeline 0, cloudbuild 0, spinnaker 0, tekton 0, harness 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 770 | AWS CodePipeline sonucu aws_codepipeline (POST JSON 1.1 ListPipelineExecutions maxResults 20, SigV4; Failed down + commit özeti, Stopped seçimli, süren/Superseded/Cancelled geçilir, max_age_h; konsol adresinden ad + bölge; cn bölgeleri) | Datadog, Grafana CloudWatch | yok (0) | P0 |
+| 771 | Google Cloud Build sonucu (hizmet hesabı JWT -> erişim belirteci, builds.list filter trigger_id, FAILURE/TIMEOUT/INTERNAL_ERROR down, CANCELLED seçimli, max_age_h; 765) | Datadog | yok (0) | P0 |
+| 772 | Spinnaker boru hattı yürütmesi (Gate GET /applications/{app}/pipelines?limit=20, boru hattı adı süzgeci; TERMINAL down, CANCELED seçimli, max_age_h; kimliksiz ya da Basic/Bearer; 766) | - | yok (0) | P0 |
+| 773 | Tekton PipelineRun sonucu (karar: Kubernetes API kapsamı, 161 ile; 762) | - | yok (0) | P1 |
+| 774 | Harness CI yürütme sonucu (karar: ücretli SaaS, API anahtarı kapsamı; 763) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

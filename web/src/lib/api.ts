@@ -187,6 +187,7 @@ export type MonitorType =
   | "codemagic_build"
   | "bamboo_build"
   | "buddy_pipeline"
+  | "aws_codepipeline"
   | "github_workflow"
   | "github_queue"
   | "gitea_actions"
