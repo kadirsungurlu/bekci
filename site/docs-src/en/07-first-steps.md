@@ -773,6 +773,15 @@ The last 20 deployments of the service in the chosen environment are read from t
 - **API token**: a project token bound to the environment, from the *Tokens* section of the project settings, is recommended (sent in the `Project-Access-Token` header). For an account or workspace token choose it under **Token type** (`Authorization: Bearer`). Bekci only sends read queries and stores the token as a secret field.
 - **Maximum age (hours)**: the monitor is down if the newest finished deployment is older than this. 0 disables.
 
+#### Koyeb deployment result {#koyeb-deploy}
+
+The last 20 deployments of the service are read from the Koyeb API (`GET https://app.koyeb.com/v1/deployments?service_id=<id>&limit=20`). If the newest finished deployment has the status `ERROR` (build or deploy failed), `UNHEALTHY` (health checks failing), `DEGRADED` (some instances unhealthy) or `STOPPED` (service paused) the monitor is down; the message shows the last Koyeb message, otherwise the first line of the commit message. `HEALTHY` and `SLEEPING` (scaled to zero) are successful; a running deployment (`PENDING`, `PROVISIONING`, `STARTING` etc.) is not waited for, `STASHED` (replaced by a newer one) is skipped.
+
+- **Service**: the browser address with the service open (`https://app.koyeb.com/services/<id>`) or the service ID.
+- **API token**: created in the *API* section of the organization settings (`Authorization: Bearer`). Koyeb has no read-only tokens; Bekci only sends read requests and stores the token as a secret field.
+- **Treat canceled deployments as failures**: when off, `CANCELED` deployments are skipped.
+- **Maximum age (hours)**: the monitor is down if the newest finished deployment is older than this. 0 disables.
+
 #### Heroku release result {#heroku-release}
 
 The last 20 releases of the app are read from the Heroku Platform API (`GET /apps/{app}/releases`, newest first). If the newest finished release has the status `failed` (the release phase command failed; the release is not rolled out and the previous one keeps running) the monitor is down; the message shows the release number and its description (such as `Deploy 1a2b3c4`). `succeeded` is successful; a `pending` release is not waited for and the result before it is used. Config changes also create a release and count as successful.

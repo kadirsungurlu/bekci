@@ -197,6 +197,7 @@ export type MonitorType =
   | "render_deploy"
   | "heroku_release"
   | "railway_deploy"
+  | "koyeb_deploy"
   | "flyio_machines"
   | "doapp_deploy"
   | "cfpages_deploy"

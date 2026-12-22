@@ -11433,6 +11433,74 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "koyeb_deploy",
+    label: "Koyeb",
+    badge: "KYB",
+    get desc() {
+      return t("monitorTypes.types.koyeb_deploy.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.koyeb_deploy.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "koyeb deploy deployment dagitim yayin build unhealthy saglik failed hata sonuc result paas",
+    fields: [
+      {
+        key: "service",
+        get label() {
+          return t("monitorTypes.f.koyeb_deploy.service");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://app.koyeb.com/services/...",
+        pattern: /^(https?:\/\/[^\s]+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.koyeb_deploy.serviceMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.koyeb_deploy.serviceHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.koyeb_deploy.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.koyeb_deploy.tokenHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.koyeb_deploy.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.koyeb_deploy.canceledDownHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.koyeb_deploy.maxAgeHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "flyio_machines",
     label: "Fly.io",
     badge: "FLY",

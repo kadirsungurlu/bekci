@@ -1444,6 +1444,17 @@ Kanıt (internal/check altında git grep -liw, test hariç .go, bu tur öncesi):
 | 825 | Google Cloud Run hizmet hazır durumu (karar: hizmet hesabı JWT imzası, gcp ortak yardımcı) | Datadog | yok (0) | P1 |
 | 826 | Azure App Service / Static Web Apps dağıtım (karar: Entra uygulama kimliği, azure ortak yardımcı) | Datadog | yok (0) | P1 |
 
+## 83. tur (2026-12-22, ÜRÜN-1)
+82. turun yapılabilir maddeleri bitti (820-822). Bu tur 823-826 kararları verildi: Koyeb düz REST (Bearer), doğrudan yapılır. AWS Amplify (ListJobs) aws_codepipeline'daki awsSignV4 ile, Cloud Run (run.googleapis.com v2 services, Ready koşulu) gcp_cloudbuild'deki gcpAccessToken (hizmet hesabı JWT) ile yeni bağımlılıksız yapılabilir: ikisi P0. Azure App Service / SWA Entra istemci kimliği akışı ister (azure_pipeline/azure_agents yalnız PAT kullanıyor, ortak Entra yardımcısı yok): P1 karar kalır.
+Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): koyeb 0, amplify 0, cloudrun 0, sigv4 adı 0 ama awsSignV4 codepipeline.go'da, gcpAccessToken cloudbuild.go'da, Entra/client_credentials 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 830 | Koyeb dağıtım sonucu koyeb_deploy (GET /v1/deployments?service_id&limit=20, Bearer; ERROR/ERRORING/UNHEALTHY/DEGRADED/STOPPED down + Koyeb iletisi ya da commit, HEALTHY/SLEEPING başarılı, STASHED ve süren geçilir, CANCELED seçimli, max_age_h; UUID ya da app.koyeb.com adresi; 823) | - | yok (0) | P0 |
+| 831 | AWS Amplify Hosting iş sonucu (ListJobs /apps/{appId}/branches/{dal}/jobs, SigV4 awsSignV4; FAILED/CANCELLED down, max_age_h; 824) | Datadog | yok (0) | P0 |
+| 832 | Google Cloud Run hizmet hazır durumu (GET run.googleapis.com/v2/projects/{p}/locations/{l}/services/{s}, gcpAccessToken; terminalCondition Ready dışı down + ileti, son revizyon trafiği; 825) | Datadog | yok (0) | P0 |
+| 833 | Azure App Service / Static Web Apps (karar: Entra istemci kimliği client_credentials ortak yardımcısı; 826) | Datadog | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

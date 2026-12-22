@@ -770,6 +770,15 @@ Servisin seçilen ortamdaki son 20 dağıtımı Railway GraphQL API'sinden okunu
 - **API belirteci**: proje ayarlarındaki *Tokens* bölümünden ortama bağlı proje belirteci önerilir (`Project-Access-Token` başlığıyla gönderilir). Hesap ya da çalışma alanı belirteci için **Belirteç türü** seçilir (`Authorization: Bearer`). Bekci yalnız okuma sorgusu yapar ve belirteci gizli alan olarak saklar.
 - **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
 
+#### Koyeb dağıtım sonucu {#koyeb-deploy}
+
+Servisin son 20 dağıtımı Koyeb API'sinden okunur (`GET https://app.koyeb.com/v1/deployments?service_id=<kimlik>&limit=20`). En yeni biten dağıtımın durumu `ERROR` (derleme ya da dağıtım başarısız), `UNHEALTHY` (sağlık denetimi geçmiyor), `DEGRADED` (bazı örnekler sağlıksız) ya da `STOPPED` (servis duraklatıldı) ise çalışmıyor sayılır; ileti Koyeb'in son iletisini, yoksa commit iletisinin ilk satırını gösterir. `HEALTHY` ve `SLEEPING` (ölçeği sıfıra inmiş) başarılıdır; süren dağıtım (`PENDING`, `PROVISIONING`, `STARTING` vb.) beklenmez, `STASHED` (yerine yenisi geçti) geçilir.
+
+- **Servis**: panelde servis açıkken tarayıcı adresi (`https://app.koyeb.com/services/<kimlik>`) ya da servis kimliği.
+- **API belirteci**: kuruluş ayarlarındaki *API* bölümünden oluşturulur (`Authorization: Bearer`). Koyeb salt okunur belirteç sunmuyor; Bekci yalnız okuma isteği yapar ve belirteci gizli alan olarak saklar.
+- **İptal edilen dağıtım hata sayılsın**: kapalıyken `CANCELED` dağıtımlar geçilir.
+- **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+
 #### Heroku sürüm sonucu {#heroku-release}
 
 Uygulamanın son 20 sürümü Heroku Platform API'sinden okunur (`GET /apps/{uygulama}/releases`, en yeni önce). En yeni biten sürümün durumu `failed` ise (release phase komutu başarısız; sürüm yayına alınmaz, önceki sürüm çalışmaya devam eder) çalışmıyor sayılır; ileti sürüm numarasını ve açıklamasını (`Deploy 1a2b3c4` gibi) gösterir. `succeeded` başarılıdır; süren (`pending`) sürüm beklenmez, ondan önceki sonuca bakılır. Yapılandırma değişikliği de yeni sürüm açar ve başarılı sayılır.

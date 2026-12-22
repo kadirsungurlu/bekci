@@ -784,6 +784,10 @@ export default {
       desc: 'Checks the result of the latest deployment of a Railway service',
       about: 'The last 20 deployments of the service in the chosen environment are read from the Railway GraphQL API. If the newest finished deployment failed or crashed the monitor is down and the commit message is shown. Running deployments are not waited for. A maximum age can be chosen. Read-only.',
     },
+    koyeb_deploy: {
+      desc: 'Checks the result of the latest deployment of a Koyeb service',
+      about: 'The last 20 deployments of the service are read from the Koyeb API. If the newest finished deployment failed, is unhealthy or degraded, or the service is stopped, the monitor is down and the Koyeb or commit message is shown. Running deployments are not waited for. A maximum age can be chosen. Read-only.',
+    },
     doapp_deploy: {
       desc: 'Checks the result of the latest finished deployment of a DigitalOcean App Platform app',
       about: 'The last 20 deployments of the app are read from the DigitalOcean API. If the newest finished deployment failed the monitor is down and the failed step and its reason are shown. Queued and building deployments are not waited for. Treating canceled deployments as failures and a maximum age can be chosen. Read-only.',
@@ -3370,6 +3374,16 @@ export default {
       tokenType: 'Token type',
       tokenProject: 'Project token',
       tokenAccount: 'Account or workspace token',
+      maxAgeHelp: 'The monitor is down if the newest finished deployment is older than this. 0 disables.',
+    },
+    koyeb_deploy: {
+      service: 'Service',
+      serviceHelp: 'The browser address with the service open or the service ID (UUID).',
+      serviceMsg: 'Service ID (UUID) or an https://app.koyeb.com/.../services/... address.',
+      token: 'API token',
+      tokenHelp: 'Created in the API section of the organization settings. Koyeb has no read-only tokens; Bekci only reads and stores the token as a secret.',
+      canceledDown: 'Treat canceled deployments as failures',
+      canceledDownHelp: 'When off, canceled (CANCELED) deployments are skipped and the result before them is used.',
       maxAgeHelp: 'The monitor is down if the newest finished deployment is older than this. 0 disables.',
     },
     doapp_deploy: {

@@ -783,6 +783,10 @@ export default {
       desc: 'Railway servisinin son dağıtımının sonucuna bakar',
       about: 'Railway GraphQL API\'sinden servisin seçilen ortamdaki son 20 dağıtımı okunur. En yeni biten dağıtım başarısız ya da çökmüş ise çalışmıyor sayılır, commit iletisi yazılır. Süren dağıtım beklenmez. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    koyeb_deploy: {
+      desc: 'Koyeb servisinin son dağıtımının sonucuna bakar',
+      about: 'Koyeb API\'sinden servisin son 20 dağıtımı okunur. En yeni biten dağıtım başarısız, sağlıksız ya da bozuksa veya servis durdurulmuşsa çalışmıyor sayılır, Koyeb iletisi ya da commit iletisi yazılır. Süren dağıtım beklenmez. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     doapp_deploy: {
       desc: 'DigitalOcean App Platform uygulamasının son biten dağıtımının sonucuna bakar',
       about: 'DigitalOcean API\'sinden uygulamanın son 20 dağıtımı okunur. En yeni biten dağıtım hata verdiyse çalışmıyor sayılır; hata veren adım ve neden yazılır. Kuyruktaki ve derlenen dağıtımlar beklenmez. İptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3373,6 +3377,16 @@ export default {
       tokenType: 'Belirteç türü',
       tokenProject: 'Proje belirteci',
       tokenAccount: 'Hesap ya da çalışma alanı belirteci',
+      maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
+    },
+    koyeb_deploy: {
+      service: 'Servis',
+      serviceHelp: 'Panelde servis açıkken tarayıcı adresi ya da servis kimliği (UUID).',
+      serviceMsg: 'Servis kimliği (UUID) ya da https://app.koyeb.com/.../services/... adresi.',
+      token: 'API belirteci',
+      tokenHelp: 'Kuruluş ayarlarındaki API bölümünden alınır. Koyeb salt okunur belirteç sunmuyor; Bekci yalnız okuma yapar ve belirteci gizli saklar.',
+      canceledDown: 'İptal edilen dağıtım hata sayılsın',
+      canceledDownHelp: 'Kapalıyken iptal edilen (CANCELED) dağıtımlar geçilir, ondan önceki sonuca bakılır.',
       maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
     },
     doapp_deploy: {
