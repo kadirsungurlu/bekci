@@ -699,6 +699,10 @@ export default {
       desc: 'Jenkins düğümlerine ve iş kuyruğuna bakar',
       about: 'Jenkins API\'sinden /computer/api/json ile düğümler okunur; çevrimdışı düğüm sayısı sınırı aşarsa çalışmıyor sayılır, kopma nedeni iletide gösterilir. Kuyruk sınırları verilirse /queue/api/json ile bekleyen iş sayısı ve en eski işin bekleme süresi de denetlenir.',
     },
+    drone_build: {
+      desc: 'Drone deposunun biten son derlemesinin sonucuna bakar',
+      about: 'Drone API\'sinden deponun son derlemeleri okunur. Biten son derleme failure ya da error ise çalışmıyor sayılır; süren derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, durdurulan derlemeyi hata sayma ve en fazla yaş seçilebilir; herkese açık depoda belirteç gerekmez. Yalnız okuma yapılır.',
+    },
     woodpecker_pipeline: {
       desc: 'Woodpecker deposunun biten son boru hattının sonucuna bakar',
       about: 'Woodpecker API\'sinden deponun son boru hatları okunur. Biten son boru hattı failure ya da error ise çalışmıyor sayılır; süren boru hatları beklenmez, çekme isteği boru hatları sayılmaz. Dal, durdurulan boru hattını hata sayma ve en fazla yaş seçilebilir; herkese açık depoda belirteç gerekmez. Yalnız okuma yapılır.',
@@ -2966,6 +2970,15 @@ export default {
       usernameHelp: 'Anonim okuma kapalıysa gerekir; salt okuma yetkili bir kullanıcı yeterli.',
       token: 'API belirteci',
       tokenHelp: 'Kullanıcı > Security > API Token ile oluşturulur; parola yerine belirteç kullanın.',
+    },
+    drone_build: {
+      url: 'Drone sunucu adresi',
+      urlMsg: 'http:// ya da https:// ile başlayan adres girin (sorgu ve kimlik olmadan)',
+      urlHelp: 'Drone sunucusunun web adresi (DRONE_SERVER_HOST); alt yolda çalışıyorsa yol dahil. Yönlendirme izlenmez.',
+      repoHelp: 'Drone\'da etkin deponun tam adı: sahip/ad (ör. ekip/web). Drone\'daki depo adresi de yapıştırılabilir.',
+      branchHelp: 'Boşsa tüm dallar (çekme istekleri hariç). Doluysa yalnız hedefi o dal olan derlemeler.',
+      tokenHelp: 'Drone hesap sayfasındaki kişisel belirteç; depoyu görebilen kullanıcı yeterli. Herkese açık depoda boş bırakılabilir.',
+      maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik cron için 26). 0 kapalı.',
     },
     woodpecker_pipeline: {
       repo: 'Depo',

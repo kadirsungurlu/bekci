@@ -189,6 +189,7 @@ export type MonitorType =
   | "jenkins_job"
   | "teamcity_build"
   | "woodpecker_pipeline"
+  | "drone_build"
   | "circleci_pipeline"
   | "aria2"
   | "urbackup"

@@ -9230,6 +9230,101 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "drone_build",
+    label: "Drone build",
+    badge: "DRB",
+    get desc() {
+      return t("monitorTypes.types.drone_build.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.drone_build.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "drone ci cd harness build derleme sonuc result pipeline boru hatti failure error killed",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.drone_build.url");
+        },
+        kind: "text",
+        placeholder: "https://ci.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.drone_build.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.drone_build.urlHelp");
+        },
+      },
+      {
+        key: "repo",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.repo");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "ekip/web",
+        get help() {
+          return t("monitorTypes.f.drone_build.repoHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.drone_build.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.teamcity.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.drone_build.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.drone_build.maxAgeHelp");
+        },
+      },
+      {
+        key: "killed_down",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.killedDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.woodpecker_pipeline.killedDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "circleci_pipeline",
     label: "CircleCI pipeline",
     badge: "CCI",

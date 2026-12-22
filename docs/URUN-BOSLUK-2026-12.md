@@ -1291,6 +1291,23 @@ Kanıt (internal/check altında grep -rlE, test hariç .go): "app/rest/builds" 0
 | 718 | Concourse iş sonucu (karar: 284 ile birlikte, fly belirteci) | - | yok (0) | P1 |
 | 719 | Tekton PipelineRun sonucu (karar: Kubernetes API kapsamı, 161 ile) | - | yok (0) | P1 |
 
+## 72. tur (2026-12-22, ÜRÜN-1)
+71. turun yapılabilir maddeleri bitti (710-712). Bu tur derleme sonuçlarının kalanından kararı verilebilenler yükseldi: 716 (Drone; karar: Woodpecker ile ortak kod yok, API ayrıştı (depo kimliği, pipelines); ayrı tür drone_build, /api/repos/{o}/{r}/builds, Bearer), 715 (GitHub kuyruk bekleme; karar: ayrı tür github_queue, runs?status=queued en eski created_at > max_wait_min down; github_workflow sonucu ile karışmaz), 713 (Bitbucket; karar: uygulama parolası kalkıyor, Atlassian API belirteci e-posta:belirteç Basic ya da depo/çalışma alanı erişim belirteci Bearer, ikisi de desteklenir).
+Kanıt (internal/check altında grep -rliE, test hariç .go): drone yalnız rbl.go (alakasız ad), "status=queued" 0, bitbucket yalnız circleci_pipeline.go (proje kısa adı), argoproj 0, concourse 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 720 | Drone derleme sonucu drone_build (GET /api/repos/{o}/{r}/builds?page=1&per_page=50, Bearer isteğe bağlı; çekme isteği sayılmaz, dal = target; failure/error down + commit iletisi, killed seçimli, max_age_h) | - | yok (0) | P0 |
+| 721 | GitHub Actions kuyruk bekleme github_queue (GET /repos/{o}/{r}/actions/runs?status=queued, en eski bekleyen > max_wait_min down; GHES) | - | yok (0) | P0 |
+| 722 | Bitbucket Pipelines sonucu bitbucket_pipeline (GET /2.0/repositories/{ws}/{repo}/pipelines?sort=-created_on, state.result FAILED/ERROR down, STOPPED seçimli, dal süzgeci, max_age_h; Basic e-posta:API belirteci ya da Bearer erişim belirteci) | - | yok (0) | P0 |
+| 723 | Argo Workflows başarısız iş akışı (karar: Argo CD ile ayrım; 714) | - | yok (0) | P1 |
+| 724 | GoCD boru hattı sonucu (karar: 334 GoCD türüyle birlikte; 717) | - | yok (0) | P1 |
+| 725 | Concourse iş sonucu (karar: fly belirteci; 718) | - | yok (0) | P1 |
+| 726 | Tekton PipelineRun sonucu (karar: Kubernetes API kapsamı, 161 ile; 719) | - | yok (0) | P1 |
+| 727 | Harness CI yürütme sonucu (karar: ücretli SaaS, API anahtarı kapsamı) | - | yok (0) | P1 |
+| 728 | AWS CodePipeline sonucu (karar: SigV4 imzası, bulut kimliği) | - | yok (0) | P1 |
+| 729 | Google Cloud Build sonucu (karar: hizmet hesabı JWT, bulut kimliği) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

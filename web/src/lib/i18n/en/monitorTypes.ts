@@ -700,6 +700,10 @@ export default {
       desc: 'Checks Jenkins nodes and the build queue',
       about: 'Reads the nodes from /computer/api/json on the Jenkins API; when more nodes than the limit are offline the monitor is down and the offline reason is shown in the message. With queue limits, /queue/api/json is also checked for the number of waiting items and how long the oldest has waited.',
     },
+    drone_build: {
+      desc: 'Checks the result of the last finished build of a Drone repository',
+      about: 'Reads the latest builds of the repository from the Drone API. If the last finished build is failure or error, the monitor is down; running builds are not waited for and pull request builds are not counted. You can pick a branch, count killed builds as failures and set a maximum age; a public repository needs no token. Read-only.',
+    },
     woodpecker_pipeline: {
       desc: 'Checks the result of the last finished pipeline of a Woodpecker repository',
       about: 'Reads the latest pipelines of the repository from the Woodpecker API. If the last finished pipeline is failure or error, the monitor is down; running pipelines are not waited for and pull request pipelines are not counted. You can pick a branch, count killed pipelines as failures and set a maximum age; a public repository needs no token. Read-only.',
@@ -2963,6 +2967,15 @@ export default {
       usernameHelp: 'Required when anonymous read access is disabled; a user with read permission is enough.',
       token: 'API token',
       tokenHelp: 'Created under User > Security > API Token; use a token instead of the password.',
+    },
+    drone_build: {
+      url: 'Drone server address',
+      urlMsg: 'Enter an address starting with http:// or https:// (no query or credentials)',
+      urlHelp: 'Web address of the Drone server (DRONE_SERVER_HOST); include the path if it runs under a sub-path. Redirects are not followed.',
+      repoHelp: 'Full name of the repository activated in Drone: owner/name (e.g. team/web). You can paste the repository address from Drone too.',
+      branchHelp: 'Empty = all branches (pull requests excluded). Otherwise only builds targeting that branch.',
+      tokenHelp: 'Personal token from the Drone account page; a user who can view the repository is enough. Can be left empty for a public repository.',
+      maxAgeHelp: 'Down if the last finished build is older than this (26 for a nightly cron). 0 = off.',
     },
     woodpecker_pipeline: {
       repo: 'Repository',
