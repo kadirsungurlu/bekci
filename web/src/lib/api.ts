@@ -188,6 +188,7 @@ export type MonitorType =
   | "gitlab_pipeline"
   | "jenkins_job"
   | "teamcity_build"
+  | "woodpecker_pipeline"
   | "aria2"
   | "urbackup"
   | "omada"

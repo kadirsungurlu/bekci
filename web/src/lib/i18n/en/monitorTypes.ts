@@ -700,6 +700,10 @@ export default {
       desc: 'Checks Jenkins nodes and the build queue',
       about: 'Reads the nodes from /computer/api/json on the Jenkins API; when more nodes than the limit are offline the monitor is down and the offline reason is shown in the message. With queue limits, /queue/api/json is also checked for the number of waiting items and how long the oldest has waited.',
     },
+    woodpecker_pipeline: {
+      desc: 'Checks the result of the last finished pipeline of a Woodpecker repository',
+      about: 'Reads the latest pipelines of the repository from the Woodpecker API. If the last finished pipeline is failure or error, the monitor is down; running pipelines are not waited for and pull request pipelines are not counted. You can pick a branch, count killed pipelines as failures and set a maximum age; a public repository needs no token. Read-only.',
+    },
     teamcity_build: {
       desc: 'Checks the result of the last finished build of a TeamCity build configuration',
       about: 'Reads the latest finished builds of the build configuration from the TeamCity REST API. If the last build is FAILURE or ERROR, the monitor is down; running builds are not waited for. You can pick a branch, count canceled builds as failures and set a maximum age; without a token, guest access is used. Read-only.',
@@ -2955,6 +2959,16 @@ export default {
       usernameHelp: 'Required when anonymous read access is disabled; a user with read permission is enough.',
       token: 'API token',
       tokenHelp: 'Created under User > Security > API Token; use a token instead of the password.',
+    },
+    woodpecker_pipeline: {
+      repo: 'Repository',
+      repoHelp: 'Full name of the repository activated in Woodpecker: owner/name (e.g. team/web). You can paste the repository address too.',
+      branch: 'Branch',
+      branchHelp: 'Empty = all branches (pull requests excluded). Otherwise only that branch\'s pipelines.',
+      tokenHelp: 'Personal access token from the user settings; a user who can view the repository is enough. Can be left empty for a public repository.',
+      maxAgeHelp: 'Down if the last finished pipeline is older than this (26 for a nightly cron). 0 = off.',
+      killedDown: 'Count killed pipelines as failure',
+      killedDownHelp: 'When off, killed pipelines are skipped and the result before them is used.',
     },
     teamcity_build: {
       buildType: 'Build configuration ID',

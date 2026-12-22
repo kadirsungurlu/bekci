@@ -699,6 +699,10 @@ export default {
       desc: 'Jenkins düğümlerine ve iş kuyruğuna bakar',
       about: 'Jenkins API\'sinden /computer/api/json ile düğümler okunur; çevrimdışı düğüm sayısı sınırı aşarsa çalışmıyor sayılır, kopma nedeni iletide gösterilir. Kuyruk sınırları verilirse /queue/api/json ile bekleyen iş sayısı ve en eski işin bekleme süresi de denetlenir.',
     },
+    woodpecker_pipeline: {
+      desc: 'Woodpecker deposunun biten son boru hattının sonucuna bakar',
+      about: 'Woodpecker API\'sinden deponun son boru hatları okunur. Biten son boru hattı failure ya da error ise çalışmıyor sayılır; süren boru hatları beklenmez, çekme isteği boru hatları sayılmaz. Dal, durdurulan boru hattını hata sayma ve en fazla yaş seçilebilir; herkese açık depoda belirteç gerekmez. Yalnız okuma yapılır.',
+    },
     teamcity_build: {
       desc: 'TeamCity derleme yapılandırmasının biten son derlemesinin sonucuna bakar',
       about: 'TeamCity REST API\'sinden derleme yapılandırmasının biten son derlemeleri okunur. Son derleme FAILURE ya da ERROR ise çalışmıyor sayılır; süren derlemeler beklenmez. Dal, iptal edilen derlemeyi hata sayma ve en fazla yaş seçilebilir; belirteç yoksa misafir erişimi kullanılır. Yalnız okuma yapılır.',
@@ -2958,6 +2962,16 @@ export default {
       usernameHelp: 'Anonim okuma kapalıysa gerekir; salt okuma yetkili bir kullanıcı yeterli.',
       token: 'API belirteci',
       tokenHelp: 'Kullanıcı > Security > API Token ile oluşturulur; parola yerine belirteç kullanın.',
+    },
+    woodpecker_pipeline: {
+      repo: 'Depo',
+      repoHelp: 'Woodpecker\'da etkin deponun tam adı: sahip/ad (ör. ekip/web). Depo adresi de yapıştırılabilir.',
+      branch: 'Dal',
+      branchHelp: 'Boşsa tüm dallar (çekme istekleri hariç). Doluysa yalnız o dalın boru hatları.',
+      tokenHelp: 'Kullanıcı ayarlarındaki kişisel erişim belirteci; depoyu görebilen kullanıcı yeterli. Herkese açık depoda boş bırakılabilir.',
+      maxAgeHelp: 'Biten son boru hattı bundan eskiyse çalışmıyor sayılır (gecelik cron için 26). 0 kapalı.',
+      killedDown: 'Durdurulan boru hattı hata sayılsın',
+      killedDownHelp: 'Kapalıyken durdurulan (killed) boru hatları geçilir, ondan önceki sonuca bakılır.',
     },
     teamcity_build: {
       buildType: 'Derleme yapılandırması kimliği',

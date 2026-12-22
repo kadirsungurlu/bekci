@@ -9135,6 +9135,101 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "woodpecker_pipeline",
+    label: "Woodpecker pipeline",
+    badge: "WPP",
+    get desc() {
+      return t("monitorTypes.types.woodpecker_pipeline.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.woodpecker_pipeline.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "woodpecker ci cd pipeline boru hatti sonuc result derleme build failure error killed",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.woodpecker.url");
+        },
+        kind: "text",
+        placeholder: "https://ci.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.woodpecker.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.woodpecker.urlHelp");
+        },
+      },
+      {
+        key: "repo",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.repo");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "ekip/web",
+        get help() {
+          return t("monitorTypes.f.woodpecker_pipeline.repoHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.woodpecker_pipeline.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.teamcity.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.woodpecker_pipeline.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.woodpecker_pipeline.maxAgeHelp");
+        },
+      },
+      {
+        key: "killed_down",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.killedDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.woodpecker_pipeline.killedDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "teamcity_build",
     label: "TeamCity build",
     badge: "TCB",
