@@ -4155,6 +4155,113 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/^https:\/\/api\.bitrise\.io/i.test(String(v.api_url ?? "")) }),
     ],
+  }, {
+    key: "codemagic_build",
+    label: "Codemagic build",
+    badge: "CM",
+    get desc() {
+      return t("monitorTypes.types.codemagic_build.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.codemagic_build.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "codemagic build derleme ci cd mobil mobile ios android flutter workflow is akisi sonuc result failed canceled timeout",
+    fields: [
+      {
+        key: "app",
+        get label() {
+          return t("monitorTypes.f.codemagic_build.app");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "5f1a2b3c4d5e6f7a8b9c0d1e",
+        get help() {
+          return t("monitorTypes.f.codemagic_build.appHelp");
+        },
+      },
+      {
+        key: "workflow",
+        get label() {
+          return t("monitorTypes.f.codemagic_build.workflow");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "ios-release",
+        get help() {
+          return t("monitorTypes.f.codemagic_build.workflowHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.codemagic_build.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.codemagic_build.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.codemagic_build.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.codemagic_build.maxAgeHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.codemagic_build.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.codemagic_build.canceledDownHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.codemagic_build.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://api.codemagic.io",
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.codemagic_build.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.codemagic_build.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/^https:\/\/api\.codemagic\.io/i.test(String(v.api_url ?? "")) }),
+    ],
   },
   {
     key: "github_runners",

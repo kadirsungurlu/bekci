@@ -184,6 +184,7 @@ export type MonitorType =
   | "buildkite_agents"
   | "buildkite_build"
   | "bitrise_build"
+  | "codemagic_build"
   | "github_workflow"
   | "github_queue"
   | "gitea_actions"

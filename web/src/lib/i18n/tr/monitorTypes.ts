@@ -711,6 +711,10 @@ export default {
       desc: 'Bitrise uygulamasının biten son derlemesinin sonucuna bakar',
       about: 'Bitrise API ile uygulamanın son derlemeleri okunur. Biten son derleme başarısızsa (failed) çalışmıyor sayılır; süren derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, iş akışı, durdurulanı hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    codemagic_build: {
+      desc: 'Codemagic uygulamasının biten son derlemesinin sonucuna bakar',
+      about: 'Codemagic API ile uygulamanın son derlemeleri okunur. Biten son derleme başarısızsa (failed ya da timeout) çalışmıyor sayılır; süren derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, iş akışı, iptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     semaphore_pipeline: {
       desc: 'Semaphore CI projesinin biten son boru hattının sonucuna bakar',
       about: 'Semaphore API ile projenin son boru hatları okunur. Biten son boru hattı failed ise çalışmıyor sayılır; süren ve kuyruktaki boru hatları beklenmez, otomatik iptal edilenler ve çekme isteği boru hatları sayılmaz. Dal, elle durdurulanı hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3046,6 +3050,21 @@ export default {
       abortedDownHelp: 'Kapalıyken durdurulan (aborted) derlemeler geçilir, ondan önceki sonuca bakılır.',
       apiUrl: 'API adresi',
       apiUrlHelp: 'Boşsa https://api.bitrise.io. Yalnız vekil ya da ayna için değiştirin.',
+      apiUrlMsg: 'http:// ya da https:// ile başlayan adres girin',
+    },
+    codemagic_build: {
+      app: 'Uygulama kimliği',
+      appHelp: 'Uygulamanın kimliği (codemagic.io/app/<kimlik>). Uygulama adresi yapıştırılırsa kimlik ayıklanır.',
+      workflow: 'İş akışı',
+      workflowHelp: 'Boşsa tüm iş akışları. Doluysa yalnız bu iş akışının derlemeleri (codemagic.yaml içindeki ad, ör. ios-release).',
+      branchHelp: 'Boşsa tüm dallar (çekme istekleri hariç). Doluysa yalnız o dalın derlemeleri.',
+      token: 'API belirteci',
+      tokenHelp: 'Codemagic API belirteci (Teams > Personal Account > Integrations > Codemagic API); x-auth-token başlığında gönderilir.',
+      maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik zamanlanmış derleme için 26). 0 kapalı.',
+      canceledDown: 'İptal edilen derleme hata sayılsın',
+      canceledDownHelp: 'Kapalıyken iptal edilen (canceled) derlemeler geçilir, ondan önceki sonuca bakılır.',
+      apiUrl: 'API adresi',
+      apiUrlHelp: 'Boşsa https://api.codemagic.io. Yalnız vekil ya da ayna için değiştirin.',
       apiUrlMsg: 'http:// ya da https:// ile başlayan adres girin',
     },
     semaphore_pipeline: {
