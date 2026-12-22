@@ -11710,6 +11710,90 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "scalingo_deploy",
+    label: "Scalingo",
+    badge: "SCLG",
+    get desc() {
+      return t("monitorTypes.types.scalingo_deploy.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.scalingo_deploy.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "scalingo deploy deployment dagitim yayin build failed hata sonuc result paas osc-fr1",
+    fields: [
+      {
+        key: "app",
+        get label() {
+          return t("monitorTypes.f.scalingo_deploy.app");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "https://dashboard.scalingo.com/apps/osc-fr1/uygulamam",
+        pattern: /^(https?:\/\/[^\s]+|[A-Za-z0-9][A-Za-z0-9-]{0,62})$/,
+        get patternMsg() {
+          return t("monitorTypes.f.scalingo_deploy.appMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.scalingo_deploy.appHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.scalingo_deploy.region");
+        },
+        kind: "select",
+        def: "osc-fr1",
+        options: [
+          { v: "osc-fr1", l: "osc-fr1" },
+          { v: "osc-secnum-fr1", l: "osc-secnum-fr1" },
+        ],
+        get help() {
+          return t("monitorTypes.f.scalingo_deploy.regionHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.scalingo_deploy.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.scalingo_deploy.tokenHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.scalingo_deploy.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.scalingo_deploy.canceledDownHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.scalingo_deploy.maxAgeHelp");
+        },
+      },
+    ],
+  },
+  {
     key: "amplify_job",
     label: "AWS Amplify",
     badge: "AMP",

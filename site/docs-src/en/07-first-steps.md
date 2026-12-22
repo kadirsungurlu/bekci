@@ -791,6 +791,15 @@ The deployments of the application (`GET <panel>/api/deployment.all?applicationI
 - **Treat canceled deployments as failures**: when off, canceled deployments are skipped.
 - **Maximum age (hours)**: the monitor is down if the newest finished deployment is older than this. 0 disables.
 
+#### Scalingo deployment result {#scalingo-deploy}
+
+The last 20 deployments of the app are read from the Scalingo API (`GET https://api.<region>.scalingo.com/v1/apps/<app>/deployments`). The API token is first exchanged for a short-lived (1 hour) token with `POST https://auth.scalingo.com/v1/tokens/exchange`; that token is kept in memory and renewed when it expires. If the newest finished deployment is `build-error`, `crashed-error`, `timeout-error` or `hook-error` the monitor is down; the message gives the error type, how long ago it finished and the first 7 characters of the commit. `success` is successful; a running deployment (`queued`, `building`, `pushing`, `starting`) is not waited for.
+
+- **App**: the browser address with the app open in the dashboard (`dashboard.scalingo.com/apps/<region>/<app>`); the region is taken from it. With a bare name, choose the region separately (default `osc-fr1`).
+- **API token**: created under *Profile > API tokens*. Scalingo has no read-only tokens; Bekci only sends read requests and stores the token as a secret field.
+- **Treat canceled deployments as failures**: when off, `aborted` deployments are skipped.
+- **Maximum age (hours)**: the monitor is down if the newest finished deployment is older than this. 0 disables.
+
 #### AWS Amplify job result {#amplify-job}
 
 The last 20 jobs of the branch are read from the AWS Amplify API (`GET https://amplify.<region>.amazonaws.com/apps/<appId>/branches/<branch>/jobs`; the request is signed with AWS Signature Version 4). If the last finished job failed (`FAILED`), the monitor is down; the message gives the app/branch, the job number, how long ago it finished and the first line of the commit message. Running jobs (`CREATED`, `PENDING`, `PROVISIONING`, `RUNNING`, `CANCELLING`) are not waited for.

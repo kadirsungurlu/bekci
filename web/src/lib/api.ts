@@ -200,6 +200,7 @@ export type MonitorType =
   | "railway_deploy"
   | "koyeb_deploy"
   | "dokploy_deploy"
+  | "scalingo_deploy"
   | "amplify_job"
   | "flyio_machines"
   | "doapp_deploy"

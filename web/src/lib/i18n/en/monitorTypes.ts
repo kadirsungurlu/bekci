@@ -788,6 +788,10 @@ export default {
       desc: 'Checks the result of the latest deployment of a Railway service',
       about: 'The last 20 deployments of the service in the chosen environment are read from the Railway GraphQL API. If the newest finished deployment failed or crashed the monitor is down and the commit message is shown. Running deployments are not waited for. A maximum age can be chosen. Read-only.',
     },
+    scalingo_deploy: {
+      desc: 'Checks the result of the latest deployment of a Scalingo app',
+      about: 'The last 20 deployments of the app are read from the Scalingo API. If the newest finished deployment ended with a build, start, timeout or hook error the monitor is down and the error type and commit are shown. Running deployments are not waited for. A maximum age can be chosen. Read-only.',
+    },
     dokploy_deploy: {
       desc: 'Checks the result of the latest deployment of a Dokploy application or compose service',
       about: 'The deployments of the service are read from the API of your own Dokploy installation. If the newest finished deployment ended with an error the monitor is down and the Dokploy error message or the deployment title is shown. Running deployments are not waited for and preview deployments are not counted. A maximum age can be chosen. Read-only.',
@@ -3398,6 +3402,18 @@ export default {
       tokenType: 'Token type',
       tokenProject: 'Project token',
       tokenAccount: 'Account or workspace token',
+      maxAgeHelp: 'The monitor is down if the newest finished deployment is older than this. 0 disables.',
+    },
+    scalingo_deploy: {
+      app: 'App',
+      appHelp: 'The browser address with the app open in the dashboard; the region is taken from it. A bare app name also works.',
+      appMsg: 'App name or the browser address with the app open in the dashboard.',
+      region: 'Region',
+      regionHelp: 'If a browser address was pasted, the region in the address is used.',
+      token: 'API token',
+      tokenHelp: 'Created under Profile > API tokens. Bekci exchanges it for a short-lived token every hour, only reads and stores the token as a secret.',
+      canceledDown: 'Treat canceled deployments as failures',
+      canceledDownHelp: 'When off, canceled (aborted) deployments are skipped and the result before them is used.',
       maxAgeHelp: 'The monitor is down if the newest finished deployment is older than this. 0 disables.',
     },
     dokploy_deploy: {

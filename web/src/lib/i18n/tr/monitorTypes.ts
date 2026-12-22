@@ -787,6 +787,10 @@ export default {
       desc: 'Railway servisinin son dağıtımının sonucuna bakar',
       about: 'Railway GraphQL API\'sinden servisin seçilen ortamdaki son 20 dağıtımı okunur. En yeni biten dağıtım başarısız ya da çökmüş ise çalışmıyor sayılır, commit iletisi yazılır. Süren dağıtım beklenmez. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    scalingo_deploy: {
+      desc: 'Scalingo uygulamasının son dağıtımının sonucuna bakar',
+      about: 'Scalingo API\'sinden uygulamanın son 20 dağıtımı okunur. En yeni biten dağıtım derleme, başlatma, zaman aşımı ya da kanca hatasıyla bittiyse çalışmıyor sayılır, hata türü ve commit yazılır. Süren dağıtım beklenmez. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     dokploy_deploy: {
       desc: 'Dokploy uygulamasının ya da compose servisinin son dağıtımının sonucuna bakar',
       about: 'Kendi Dokploy kurulumunun API\'sinden servisin dağıtımları okunur. En yeni biten dağıtım hata ile bittiyse çalışmıyor sayılır, Dokploy\'un hata iletisi ya da dağıtım başlığı yazılır. Süren dağıtım beklenmez, önizleme dağıtımları sayılmaz. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3401,6 +3405,18 @@ export default {
       tokenType: 'Belirteç türü',
       tokenProject: 'Proje belirteci',
       tokenAccount: 'Hesap ya da çalışma alanı belirteci',
+      maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
+    },
+    scalingo_deploy: {
+      app: 'Uygulama',
+      appHelp: 'Panelde uygulama açıkken tarayıcı adresi; bölge buradan alınır. Yalnız uygulama adı da girilebilir.',
+      appMsg: 'Uygulama adı ya da panelde uygulama açıkken tarayıcı adresi.',
+      region: 'Bölge',
+      regionHelp: 'Tarayıcı adresi yapıştırıldıysa adresteki bölge kullanılır.',
+      token: 'API belirteci',
+      tokenHelp: 'Profil > API tokens bölümünden oluşturulur. Bekci her saat kısa ömürlü belirtece çevirir, yalnız okuma yapar ve belirteci gizli saklar.',
+      canceledDown: 'İptal edilen dağıtım hata sayılsın',
+      canceledDownHelp: 'Kapalıyken iptal edilen (aborted) dağıtımlar geçilir, ondan önceki sonuca bakılır.',
       maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
     },
     dokploy_deploy: {

@@ -788,6 +788,15 @@ Kendi Dokploy kurulumunun API'sinden uygulamanın (`GET <panel>/api/deployment.a
 - **İptal edilen dağıtım hata sayılsın**: kapalıyken iptal edilen dağıtımlar geçilir.
 - **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
 
+#### Scalingo dağıtım sonucu {#scalingo-deploy}
+
+Uygulamanın son 20 dağıtımı Scalingo API'sinden okunur (`GET https://api.<bölge>.scalingo.com/v1/apps/<uygulama>/deployments`). API belirteci önce `POST https://auth.scalingo.com/v1/tokens/exchange` ile kısa ömürlü (1 saat) belirtece çevrilir; bu belirteç bellekte tutulur, süresi dolunca yenilenir. En yeni biten dağıtım `build-error`, `crashed-error`, `timeout-error` ya da `hook-error` ise çalışmıyor sayılır; ileti hata türünü, ne kadar önce bittiğini ve commit'in ilk 7 karakterini verir. `success` başarılıdır; süren dağıtım (`queued`, `building`, `pushing`, `starting`) beklenmez.
+
+- **Uygulama**: panelde uygulama açıkken tarayıcı adresi (`dashboard.scalingo.com/apps/<bölge>/<uygulama>`); bölge bu adresten alınır. Yalnız ad girilirse bölge ayrıca seçilir (varsayılan `osc-fr1`).
+- **API belirteci**: *Profil > API tokens* bölümünden oluşturulur. Scalingo salt okunur belirteç sunmuyor; Bekci yalnız okuma isteği yapar ve belirteci gizli alan olarak saklar.
+- **İptal edilen dağıtım hata sayılsın**: kapalıyken `aborted` dağıtımlar geçilir.
+- **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+
 #### AWS Amplify iş sonucu {#amplify-job}
 
 Dalın son 20 işi AWS Amplify API'den okunur (`GET https://amplify.<bölge>.amazonaws.com/apps/<appId>/branches/<dal>/jobs`, istek AWS imza sürümü 4 ile imzalanır). Biten son iş başarısızsa (`FAILED`) çalışmıyor sayılır; ileti uygulama/dal adını, iş numarasını, ne kadar önce bittiğini ve commit iletisinin ilk satırını verir. Süren işler (`CREATED`, `PENDING`, `PROVISIONING`, `RUNNING`, `CANCELLING`) beklenmez.

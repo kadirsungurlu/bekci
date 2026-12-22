@@ -14,6 +14,28 @@ package i18n
 // noktası/konum → location, alt monitör → child monitor.
 var checkEN = map[string]string{
 
+	// scalingo_deploy
+	"Scalingo uygulaması ad ya da panelde uygulama açıkken tarayıcı adresi (dashboard.scalingo.com/apps/<bölge>/<uygulama>) olmalı": "Scalingo app must be a name or the browser address with the app open in the dashboard (dashboard.scalingo.com/apps/<region>/<app>)",
+	"Scalingo uygulama adı gerekli":                                               "Scalingo app name is required",
+	"Scalingo bölgesi geçersiz (ör. osc-fr1, osc-secnum-fr1)":                     "Scalingo region is invalid (e.g. osc-fr1, osc-secnum-fr1)",
+	"Scalingo API belirteci gerekli":                                              "Scalingo API token is required",
+	"Scalingo API belirteci geçersiz":                                             "Scalingo API token is invalid",
+	"Scalingo: %s son dağıtımı başarısız (%s), %s önce: %s":                       "Scalingo: %s latest deployment failed (%s), %s ago: %s",
+	"Scalingo: %s son dağıtımı başarısız (%s), %s önce":                           "Scalingo: %s latest deployment failed (%s), %s ago",
+	"Scalingo: %s son dağıtımı iptal edildi (%s), %s önce: %s":                    "Scalingo: %s latest deployment was canceled (%s), %s ago: %s",
+	"Scalingo: %s son dağıtımı iptal edildi (%s), %s önce":                        "Scalingo: %s latest deployment was canceled (%s), %s ago",
+	"Scalingo: %s son dağıtım %s önce, en fazla %d sa olmalı":                     "Scalingo: %s last deployment %s ago, at most %d h allowed",
+	"Scalingo: %s dağıtımı başarılı, %s önce":                                     "Scalingo: %s deployment succeeded, %s ago",
+	"Scalingo: %s için biten dağıtım yok":                                         "Scalingo: no finished deployment for %s",
+	"Scalingo API belirteci reddedildi (HTTP %d): belirteci denetleyin":           "Scalingo API token was rejected (HTTP %d): check the token",
+	"Scalingo istek sınırı aşıldı (HTTP 429): denetim aralığını artırın":          "Scalingo rate limit exceeded (HTTP 429): increase the check interval",
+	"Scalingo belirteç ucu beklenmeyen yanıt verdi (HTTP %d)":                     "Scalingo token endpoint returned an unexpected response (HTTP %d)",
+	"Scalingo yetki reddi (HTTP 401): belirteç bir sonraki denetimde yenilenecek": "Scalingo access denied (HTTP 401): the token will be renewed on the next check",
+	"Scalingo yetki reddi (HTTP 403): belirtecin bu uygulamaya erişimi yok":       "Scalingo access denied (HTTP 403): the token has no access to this app",
+	"Scalingo: uygulama bulunamadı (adı ve bölgeyi denetleyin)":                   "Scalingo: app not found (check the name and the region)",
+	"Scalingo yönlendirme döndürdü (HTTP %d)":                                     "Scalingo returned a redirect (HTTP %d)",
+	"Yanıt Scalingo API'si gibi görünmüyor (HTTP %d)":                             "Response does not look like the API of Scalingo (HTTP %d)",
+
 	// dokploy_deploy
 	"Dokploy servisi kimlik ya da panelde servis açıkken tarayıcı adresi (.../services/application/<kimlik>) olmalı": "Dokploy service must be an ID or the browser address with the service open in the panel (.../services/application/<id>)",
 	"Dokploy servis kimliği gerekli":                                                     "Dokploy service ID is required",

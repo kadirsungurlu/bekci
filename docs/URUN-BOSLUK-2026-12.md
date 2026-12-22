@@ -1462,7 +1462,7 @@ Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): 
 | # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
 |---|---|---|---|---|
 | 840 | Dokploy dağıtım sonucu dokploy_deploy (GET <panel>/api/deployment.all?applicationId ya da deployment.allByCompose?composeId, x-api-key; error down + hata iletisi ya da başlık, done başarılı, running beklenmez, önizleme sayılmaz, iptal seçimli, max_age_h; panel adresinden adres + tür + kimlik; 465) | - | yok (0) | P0 |
-| 841 | Scalingo dağıtım sonucu (POST auth.scalingo.com/v1/tokens/exchange Basic :belirteç -> Bearer; GET api.<bölge>.scalingo.com/v1/apps/{app}/deployments; *-error/aborted down, success başarılı, max_age_h) | - | yok (0) | P0 |
+| 841 | Scalingo dağıtım sonucu (POST auth.scalingo.com/v1/tokens/exchange Basic :belirteç -> Bearer; GET api.<bölge>.scalingo.com/v1/apps/{app}/deployments; *-error/aborted down, success başarılı, max_age_h) | - | yok (0) | P0 yapıldı (scalingo_deploy) |
 | 842 | CapRover uygulama durumu (karar: parola girişi /api/v2/login, kalıcı anahtar yok; 465) | - | yok (0) | P1 |
 | 843 | Clever Cloud dağıtım sonucu (karar: OAuth1 imzası ya da API belirteci) | - | yok (0) | P1 |
 
