@@ -1172,6 +1172,23 @@ Kanıt (internal/check altında grep -rliE, test hariç .go dosya sayısı): nzb
 | 648 | Node-RED (karar: 633 ile aynı) | - | yok (0) | P1 |
 | 649 | Vaultwarden (karar: 638 ile aynı, /alive http yeterli) | - | yok (0) | P1 |
 
+## 65. tur (2026-12-22, ÜRÜN-1)
+64. turun yapılabilir maddeleri bitti (640-642); 643-649 P1 (karar). İndirme yığınında qBittorrent, Transmission, SABnzbd, NZBGet ve *arr ailesi var; eksik kalan yaygın parçalar öne alındı: Deluge (üçüncü büyük torrent istemcisi, Web JSON-RPC), aria2 (sunucularda yaygın indirme motoru, JSON-RPC) ve FlareSolverr (*arr dizinleyicilerinin bağımlı olduğu vekil; düşünce Prowlarr/Jackett sessizce boş döner).
+Kanıt (internal/check altında grep -rliE, test hariç .go dosya sayısı): deluge 0, aria2 0, flaresolverr 0, jackett 0, autobrr 0, unpackerr 0, jdownloader 0, pyload 0, slskd 0, tdarr 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 650 | Deluge izleyici türü (Web JSON-RPC POST /json: auth.login parola, web.connected daemon bağlantısı, core.get_torrents_status state Error sayısı > max_errors (0) down ilk 5 ad, core.get_free_space min_free_mb (0 kapalı)) | Homepage widget, Uptime Kuma (yalnız HTTP) | yok (deluge 0) | P0 |
+| 651 | aria2 izleyici türü (JSON-RPC /jsonrpc, token:<secret>; aria2.getVersion, getGlobalStat, tellStopped errorCode != 0 > max_errors down) | Homepage (AriaNg yok) | yok (aria2 0) | P0 |
+| 652 | FlareSolverr izleyici türü (GET / msg + version, POST /v1 sessions.list oturum sayısı > max_sessions down) | Uptime Kuma (yalnız HTTP) | yok (flaresolverr 0) | P0 |
+| 653 | Jackett (karar: dizinleyici sağlığı yalnız oturum çerezli yönetim API'sinde) | Homepage | yok (0) | P1 |
+| 654 | autobrr (karar: /api/healthz/liveness http yeterli mi, IRC ağ durumu API anahtarıyla) | Homepage | yok (0) | P1 |
+| 655 | Unpackerr (karar: yalnız Prometheus metrikleri, prom izleyicisi yeterli mi) | - | yok (0) | P1 |
+| 656 | JDownloader (karar: My.JDownloader bulut API, yerel API kapalı) | Homepage | yok (0) | P1 |
+| 657 | pyLoad (karar: sürüm 0.4/0.5 API farkı) | Homepage | yok (0) | P1 |
+| 658 | slskd (karar: /api/v0/application, Soulseek bağlantısı) | Homepage | yok (0) | P1 |
+| 659 | Tdarr (karar: düğüm/işçi durumu, belgelenmemiş API) | Homepage | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0
