@@ -764,6 +764,10 @@ export default {
       desc: 'Checks the result of the latest finished deployment of a Vercel project',
       about: 'The last 20 deployments of the project are read from the Vercel API. By default only production deployments count; if the newest finished deployment is ERROR the monitor is down and the commit message is shown. Queued and building deployments are not waited for. Preview deployments, a branch filter, treating canceled deployments as failures and a maximum age can be selected. Read-only.',
     },
+    netlify_deploy: {
+      desc: 'Checks the result of the latest finished deployment of a Netlify site',
+      about: 'The last 20 deploys of the site are read from the Netlify API. By default only production deploys count; if the newest finished deploy failed the monitor is down and the error message and commit title are shown. Queued and building deploys are not waited for. Deploy previews and branch deploys, a branch filter, treating canceled deploys as failures and a maximum age can be chosen. Read-only.',
+    },
 
     gocd_pipeline: {
       desc: 'Checks the result of the last finished run of a GoCD pipeline',
@@ -3284,6 +3288,20 @@ export default {
       maxAgeHelp: 'The monitor is down if the newest finished deployment is older than this. 0 disables.',
       canceledDown: 'Treat canceled deployments as failures',
       canceledDownHelp: 'When off, canceled (CANCELED) deployments are skipped and the result before them is used.',
+    },
+    netlify_deploy: {
+      site: 'Site',
+      siteHelp: 'Site ID (Site configuration > Site ID), domain name (name.netlify.app or a custom domain), bare site name or an https://app.netlify.com/sites/<name> address.',
+      siteMsg: 'Site ID, domain name, site name or https://app.netlify.com/sites/<name> address.',
+      branch: 'Branch',
+      branchHelp: 'Only deploys of this branch count. Empty: all deploys.',
+      token: 'Access token',
+      tokenHelp: 'A token created under User settings > Applications > Personal access tokens. Sent in the Bearer header.',
+      preview: 'Count deploy previews and branch deploys too',
+      previewHelp: 'When off, only production deploys are checked.',
+      maxAgeHelp: 'The monitor is down if the newest finished deploy is older than this. 0 disables.',
+      canceledDown: 'Treat canceled deploys as failures',
+      canceledDownHelp: 'When off, canceled deploys are skipped and the result before them is used.',
     },
 
     gocd_pipeline: {

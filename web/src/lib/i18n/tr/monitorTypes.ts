@@ -763,6 +763,10 @@ export default {
       desc: 'Vercel projesinin son biten dağıtımının sonucuna bakar',
       about: 'Vercel API\'sinden projenin son 20 dağıtımı okunur. Varsayılan yalnız üretim dağıtımları sayılır; en yeni biten dağıtım ERROR ise çalışmıyor sayılır ve commit iletisi yazılır. Kuyruktaki ve derlenen dağıtımlar beklenmez. Önizleme dağıtımları, dal süzgeci, iptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    netlify_deploy: {
+      desc: 'Netlify sitesinin son biten dağıtımının sonucuna bakar',
+      about: 'Netlify API\'sinden sitenin son 20 dağıtımı okunur. Varsayılan yalnız üretim dağıtımları sayılır; en yeni biten dağıtım hata verdiyse çalışmıyor sayılır, hata iletisi ve commit başlığı yazılır. Kuyruktaki ve derlenen dağıtımlar beklenmez. Önizleme ve dal dağıtımları, dal süzgeci, iptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
 
     gocd_pipeline: {
       desc: 'GoCD boru hattının biten son çalışmasının sonucuna bakar',
@@ -3287,6 +3291,20 @@ export default {
       maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
       canceledDown: 'İptal edilen dağıtım hata sayılsın',
       canceledDownHelp: 'Kapalıyken iptal edilen (CANCELED) dağıtımlar geçilir, ondan önceki sonuca bakılır.',
+    },
+    netlify_deploy: {
+      site: 'Site',
+      siteHelp: 'Site kimliği (Site configuration > Site ID), alan adı (ad.netlify.app ya da özel alan adı), yalın site adı ya da https://app.netlify.com/sites/<ad> adresi.',
+      siteMsg: 'Site kimliği, alan adı, site adı ya da https://app.netlify.com/sites/<ad> adresi.',
+      branch: 'Dal',
+      branchHelp: 'Yalnız bu dalın dağıtımları sayılır. Boş: tüm dağıtımlar.',
+      token: 'Erişim belirteci',
+      tokenHelp: 'User settings > Applications > Personal access tokens altında oluşturulan belirteç. Bearer başlığıyla gönderilir.',
+      preview: 'Önizleme ve dal dağıtımları da sayılsın',
+      previewHelp: 'Kapalıyken yalnız üretim (production) dağıtımlarına bakılır.',
+      maxAgeHelp: 'En yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
+      canceledDown: 'İptal edilen dağıtım hata sayılsın',
+      canceledDownHelp: 'Kapalıyken iptal edilen dağıtımlar geçilir, ondan önceki sonuca bakılır.',
     },
 
     gocd_pipeline: {

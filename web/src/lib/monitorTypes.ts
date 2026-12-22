@@ -11219,6 +11219,98 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
     ],
   },
+  {
+    key: "netlify_deploy",
+    label: "Netlify",
+    badge: "NTL",
+    get desc() {
+      return t("monitorTypes.types.netlify_deploy.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.netlify_deploy.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "netlify deploy deployment dagitim yayin production preview onizleme branch build derleme failed error sonuc result jamstack",
+    fields: [
+      {
+        key: "site",
+        get label() {
+          return t("monitorTypes.f.netlify_deploy.site");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "sitem.netlify.app",
+        pattern: /^(https?:\/\/[^\s]+|[A-Za-z0-9][A-Za-z0-9.-]{0,252})$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.netlify_deploy.siteMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.netlify_deploy.siteHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.netlify_deploy.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "main",
+        get help() {
+          return t("monitorTypes.f.netlify_deploy.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.netlify_deploy.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.netlify_deploy.tokenHelp");
+        },
+      },
+      {
+        key: "preview",
+        get label() {
+          return t("monitorTypes.f.netlify_deploy.preview");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.netlify_deploy.previewHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.netlify_deploy.maxAgeHelp");
+        },
+      },
+      {
+        key: "canceled_down",
+        get label() {
+          return t("monitorTypes.f.netlify_deploy.canceledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.netlify_deploy.canceledDownHelp");
+        },
+      },
+    ],
+  },
 
   {
     key: "gocd_pipeline",

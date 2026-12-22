@@ -193,6 +193,7 @@ export type MonitorType =
   | "spinnaker_pipeline"
   | "harness_pipeline"
   | "vercel_deployment"
+  | "netlify_deploy"
   | "github_workflow"
   | "github_queue"
   | "gitea_actions"

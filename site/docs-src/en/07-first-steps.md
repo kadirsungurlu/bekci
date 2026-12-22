@@ -708,6 +708,18 @@ The last 20 deployments of the project are read from the Vercel API (`GET /v6/de
 - **Treat canceled deployments as failures**: when off, `CANCELED` deployments are skipped.
 - Read-only; the token is never written to the message. Keep the interval at a few minutes or more because of the Vercel API rate limit (HTTP 429).
 
+#### Netlify deploy result {#netlify-deploy}
+
+The last 20 deploys of the site are read from the Netlify API (`GET /api/v1/sites/{site}/deploys`). By default only production deploys count; if the newest finished deploy has state `error` the monitor is down and the message shows the Netlify error message and the first line of the commit title. Queued and building deploys are not waited for; the result before them is used.
+
+- **Site**: site ID (Site configuration > Site ID), domain name (`name.netlify.app` or a custom domain), bare site name (becomes `name.netlify.app`) or a pasted `https://app.netlify.com/sites/<name>` address.
+- **Branch**: optional; only deploys of this branch count.
+- **Access token**: a token created under User settings > Applications > Personal access tokens.
+- **Count deploy previews and branch deploys too**: when on, `deploy-preview` and `branch-deploy` deploys are evaluated as well.
+- **Maximum age (hours)**: the monitor is down if the newest finished deploy is older than this. 0 disables.
+- **Treat canceled deploys as failures**: when off, canceled deploys (state `error` with `Canceled build` in Netlify) are skipped.
+- Read-only; the token is never written to the message. Keep the interval at a few minutes or more because of the Netlify API rate limit (HTTP 429).
+
 #### GoCD pipeline result {#gocd-pipeline}
 
 The latest runs of the pipeline are read from the GoCD API (`GET /go/api/pipelines/<name>/history`, newest first). A run's result comes from the stages that ran: if any of them `Failed`, the monitor is down; the message gives the pipeline, the run counter, the failed stage and how long ago it ran. Running pipelines are not waited for, and stages that never ran (for example waiting for manual approval) are ignored.

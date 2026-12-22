@@ -705,6 +705,18 @@ Projenin son 20 dağıtımı Vercel API'sinden okunur (`GET /v6/deployments`). V
 - **İptal edilen dağıtım hata sayılsın**: kapalıyken `CANCELED` dağıtımlar geçilir.
 - Yalnız okunur; belirteç iletiye yazılmaz. Vercel API istek sınırı (HTTP 429) için aralığı birkaç dakikadan kısa tutmayın.
 
+#### Netlify dağıtım sonucu {#netlify-deploy}
+
+Sitenin son 20 dağıtımı Netlify API'sinden okunur (`GET /api/v1/sites/{site}/deploys`). Varsayılan yalnız üretim (`production`) dağıtımları sayılır; en yeni biten dağıtımın durumu `error` ise çalışmıyor sayılır ve ileti Netlify hata iletisini ve commit başlığının ilk satırını gösterir. Kuyruktaki ve derlenen dağıtımlar beklenmez, ondan önceki sonuca bakılır.
+
+- **Site**: site kimliği (Site configuration > Site ID), alan adı (`ad.netlify.app` ya da özel alan adı), yalın site adı (`ad.netlify.app` yapılır) ya da panelden yapıştırılan `https://app.netlify.com/sites/<ad>` adresi.
+- **Dal**: isteğe bağlı; yalnız bu dalın dağıtımları sayılır.
+- **Erişim belirteci**: User settings > Applications > Personal access tokens altında oluşturulan belirteç.
+- **Önizleme ve dal dağıtımları da sayılsın**: açıkken `deploy-preview` ve `branch-deploy` dağıtımları da değerlendirilir.
+- **En fazla yaş (saat)**: en yeni biten dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+- **İptal edilen dağıtım hata sayılsın**: kapalıyken iptal edilen dağıtımlar (Netlify'da `error` + `Canceled build`) geçilir.
+- Yalnız okunur; belirteç iletiye yazılmaz. Netlify API istek sınırı (HTTP 429) için aralığı birkaç dakikadan kısa tutmayın.
+
 #### GoCD boru hattı sonucu {#gocd-pipeline}
 
 Boru hattının son çalışmaları GoCD API'sinden okunur (`GET /go/api/pipelines/<ad>/history`, yeni önce). Bir çalışmanın sonucu çalışan aşamalarından çıkar: biri `Failed` ise çalışmıyor sayılır; ileti boru hattını, çalışma numarasını, başarısız aşamayı ve ne kadar önce çalıştığını verir. Süren çalışmalar beklenmez; hiç çalışmamış aşamalar (ör. elle onay bekleyen) sayılmaz.
