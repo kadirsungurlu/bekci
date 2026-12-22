@@ -4172,6 +4172,137 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "github_queue",
+    label: "GitHub Actions queue",
+    badge: "GHQ",
+    get desc() {
+      return t("monitorTypes.types.github_queue.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.github_queue.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "github actions queue kuyruk bekleme queued runner calistirici ci cd ghes enterprise",
+    fields: [
+      {
+        key: "owner",
+        get label() {
+          return t("monitorTypes.f.github_runners.owner");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "acme",
+        pattern: /^[A-Za-z0-9._-]{1,100}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.github_runners.nameMsg");
+        },
+      },
+      {
+        key: "repo",
+        get label() {
+          return t("monitorTypes.f.github_runners.repo");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "web",
+        pattern: /^[A-Za-z0-9._-]{1,100}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.github_runners.nameMsg");
+        },
+      },
+      {
+        key: "workflow",
+        get label() {
+          return t("monitorTypes.f.github_workflow.workflow");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "ci.yml",
+        pattern: /^(?:[^\s]*\/)?(?:[A-Za-z0-9._-]{1,200}\.ya?ml|\d{1,20})$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.github_workflow.workflowMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.github_queue.workflowHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.github_workflow.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "main",
+        get help() {
+          return t("monitorTypes.f.github_queue.branchHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.github_runners.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.github_workflow.tokenHelp");
+        },
+      },
+      {
+        key: "max_wait_min",
+        get label() {
+          return t("monitorTypes.f.github_queue.maxWait");
+        },
+        kind: "number",
+        def: 15,
+        min: 1,
+        max: 10080,
+        get help() {
+          return t("monitorTypes.f.github_queue.maxWaitHelp");
+        },
+      },
+      {
+        key: "max_queued",
+        get label() {
+          return t("monitorTypes.f.github_queue.maxQueued");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.github_queue.maxQueuedHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.github_runners.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://api.github.com",
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.github_runners.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.github_runners.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/^https:\/\/api\.github\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "gitea_actions",
     label: "Gitea / Forgejo Actions",
     badge: "GTEA",

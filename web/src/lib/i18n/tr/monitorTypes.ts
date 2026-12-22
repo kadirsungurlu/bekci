@@ -819,6 +819,10 @@ export default {
       desc: "GitHub Actions iş akışının son tamamlanmış çalışmasının sonucuna bakar",
       about: "GitHub API'den iş akışının tamamlanmış son çalışması okunur. Sonuç failure, timed_out ya da startup_failure ise çalışmıyor sayılır. Dal süzgeci, en fazla yaş ve iptali hata sayma seçilebilir; GitHub Enterprise Server da desteklenir. Yalnız okuma yapılır.",
     },
+    github_queue: {
+      desc: "GitHub Actions çalışmalarının kuyrukta ne kadar beklediğine bakar",
+      about: "GitHub API'den kuyrukta bekleyen (queued) çalışmalar okunur. En eski bekleyen çalışma en fazla bekleme süresini aşarsa (çalıştırıcı yok, etiket eşleşmiyor, eşzamanlılık dolu) çalışmıyor sayılır. Depo, iş akışı ve dal süzgeci, kuyruk sayısı sınırı seçilebilir; GitHub Enterprise Server da desteklenir. Yalnız okuma yapılır.",
+    },
     gitlab_pipeline: {
       desc: "GitLab projesinin biten son boru hattının sonucuna bakar",
       about: "GitLab API'den projenin biten son boru hattı okunur. Sonuç failed ise çalışmıyor sayılır. Dal ya da etiket süzgeci, en fazla yaş ve iptali hata sayma seçilebilir; kendi kurulumunuz da desteklenir. Yalnız okuma yapılır.",
@@ -3339,6 +3343,14 @@ export default {
       maxAgeHelp: "Son çalışma bundan eskiyse çalışmıyor sayılır (örneğin gecelik iş için 26). 0 kapalı.",
       cancelledDown: "İptal edilen çalışma hata sayılsın",
       cancelledDownHelp: "Kapalıyken iptal edilen ve atlanan çalışmalar geçilir, ondan önceki sonuca bakılır.",
+    },
+    github_queue: {
+      branchHelp: "Boşsa tüm dalların kuyruktaki çalışmaları sayılır.",
+      workflowHelp: "Boşsa deponun tüm iş akışları. .github/workflows altındaki dosya adı (ci.yml) ya da sayısal kimlik.",
+      maxWait: "En fazla bekleme (dakika)",
+      maxWaitHelp: "En eski kuyruktaki çalışma bundan uzun beklerse çalışmıyor sayılır.",
+      maxQueued: "En fazla kuyruk",
+      maxQueuedHelp: "Kuyrukta bundan fazla çalışma varsa çalışmıyor sayılır. 0 kapalı.",
     },
     gitlab_pipeline: {
       project: "Proje",

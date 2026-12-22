@@ -183,6 +183,7 @@ export type MonitorType =
   | "azure_pipeline"
   | "buildkite_agents"
   | "github_workflow"
+  | "github_queue"
   | "gitea_actions"
   | "gitlab_runners"
   | "gitlab_pipeline"

@@ -820,6 +820,10 @@ export default {
       desc: "Checks the result of the latest completed GitHub Actions workflow run",
       about: "Reads the latest completed run of a workflow from the GitHub API. A failure, timed_out or startup_failure result counts as down. A branch filter, a maximum age and counting cancellations as failures can be set; GitHub Enterprise Server is supported too. Read only.",
     },
+    github_queue: {
+      desc: "Checks how long GitHub Actions runs wait in the queue",
+      about: "Reads queued runs from the GitHub API. If the oldest queued run waits longer than the maximum wait (no runner, labels do not match, concurrency limit reached) the monitor is down. Repository, workflow and branch filters and a queue size limit can be set; GitHub Enterprise Server is supported too. Read only.",
+    },
     gitlab_pipeline: {
       desc: "Checks the result of the latest finished pipeline of a GitLab project",
       about: "The latest finished pipeline of the project is read from the GitLab API. A failed result counts as down. A branch or tag filter, a maximum age and treating cancellations as failures can be set; self-managed GitLab is supported. Read-only.",
@@ -3336,6 +3340,14 @@ export default {
       maxAgeHelp: "If the latest run is older than this, the monitor is down (e.g. 26 for a nightly job). 0 disables.",
       cancelledDown: "Count cancelled runs as failures",
       cancelledDownHelp: "When off, cancelled and skipped runs are passed over and the run before them is used.",
+    },
+    github_queue: {
+      branchHelp: "If empty, queued runs on all branches are counted.",
+      workflowHelp: "If empty, all workflows of the repository. File name under .github/workflows (ci.yml) or a numeric ID.",
+      maxWait: "Maximum wait (minutes)",
+      maxWaitHelp: "If the oldest queued run waits longer than this, the monitor is down.",
+      maxQueued: "Maximum queue",
+      maxQueuedHelp: "If more runs than this are queued, the monitor is down. 0 disables.",
     },
     gitlab_pipeline: {
       project: "Project",
