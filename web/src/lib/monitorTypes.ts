@@ -4262,6 +4262,101 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/^https:\/\/api\.codemagic\.io/i.test(String(v.api_url ?? "")) }),
     ],
+  }, {
+    key: "bamboo_build",
+    label: "Bamboo build",
+    badge: "BB",
+    get desc() {
+      return t("monitorTypes.types.bamboo_build.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.bamboo_build.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "bamboo atlassian build derleme plan ci cd data center server sonuc result failed",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.bamboo_build.url");
+        },
+        kind: "text",
+        placeholder: "https://bamboo.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.bamboo_build.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.bamboo_build.urlHelp");
+        },
+      },
+      {
+        key: "plan",
+        get label() {
+          return t("monitorTypes.f.bamboo_build.plan");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "PROJ-PLAN",
+        get help() {
+          return t("monitorTypes.f.bamboo_build.planHelp");
+        },
+      },
+      {
+        key: "branch",
+        get label() {
+          return t("monitorTypes.f.woodpecker_pipeline.branch");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        get help() {
+          return t("monitorTypes.f.bamboo_build.branchHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.jenkins.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.bamboo_build.usernameHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.bamboo_build.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.bamboo_build.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.bamboo_build.maxAgeHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
   },
   {
     key: "github_runners",

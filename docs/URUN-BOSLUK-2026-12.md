@@ -1359,6 +1359,20 @@ Kanıt (internal/check altında grep -rliw, test hariç .go): buildkite_build 0 
 | 758 | Atlassian Bamboo derleme sonucu (karar: Data Center kullanımı, PAT) | - | yok (0) | P1 |
 | 759 | Buddy.Works boru hattı sonucu (karar: SaaS + kurulu sürüm, belirteç kapsamı) | - | yok (0) | P1 |
 
+## 76. tur (2026-12-22, ÜRÜN-1)
+75. turun yapılabilir maddeleri bitti (750-752). Bu tur kalan derleme sonuçlarından kararı verilebilen iki madde yükseldi: 758 Bamboo (karar: Data Center/Server REST, kişisel erişim belirteci Bearer ya da kullanıcı + parola Basic, Jenkins işiyle aynı kalıp; tür bamboo_build) ve 759 Buddy.Works (karar: SaaS + kurulu sürüm aynı REST, kişisel belirteç; tür buddy_pipeline). Tekton (Kubernetes kapsamı), Harness (ücretli SaaS), CodePipeline (SigV4), Cloud Build (hizmet hesabı JWT) ve Spinnaker (Gate kimlik kipi) kararları sürüyor.
+Kanıt (internal/check altında grep -rliw, test hariç .go, bu tur öncesi): bamboo 0, buddy 0, harness 0, codepipeline 0, cloudbuild 0, spinnaker 0, tekton 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 760 | Bamboo derleme sonucu bamboo_build (GET /rest/api/latest/result/{PROJ-PLAN}[/branch/{dal}]?expand=results.result; Bearer PAT ya da Basic; Failed down + test özeti, süren/Unknown geçilir, max_age_h) | - | yok (0) | P0 |
+| 761 | Buddy.Works boru hattı sonucu buddy_pipeline (workspaces/{ws}/projects/{p}/pipelines/{id}/executions, Bearer; FAILED/TERMINATED down, süren geçilir, max_age_h) | - | yok (0) | P0 |
+| 762 | Tekton PipelineRun sonucu (karar: Kubernetes API kapsamı, 161 ile; 753) | - | yok (0) | P1 |
+| 763 | Harness CI yürütme sonucu (karar: ücretli SaaS, API anahtarı kapsamı; 754) | - | yok (0) | P1 |
+| 764 | AWS CodePipeline sonucu (karar: SigV4 imzası; 755) | - | yok (0) | P1 |
+| 765 | Google Cloud Build sonucu (karar: hizmet hesabı JWT; 756) | - | yok (0) | P1 |
+| 766 | Spinnaker boru hattı yürütmesi (karar: Gate API kimlik kipi; 757) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

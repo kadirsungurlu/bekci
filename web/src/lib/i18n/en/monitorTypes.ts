@@ -712,6 +712,10 @@ export default {
       desc: 'Checks the result of the last finished build of a Bitrise app',
       about: 'Reads the latest builds of the app through the Bitrise API. If the last finished build failed, the monitor is down; running builds are not waited for and pull request builds are not counted. You can pick a branch and a workflow, count aborted builds as failures and set a maximum age. Read-only.',
     },
+    bamboo_build: {
+      desc: 'Checks the result of the last finished build of a Bamboo plan',
+      about: 'Reads the latest results of the plan (or plan branch) through the Bamboo Data Center / Server REST API. If the last finished build failed, the monitor is down; running builds are not waited for and stopped builds are skipped. You can pick a branch and set a maximum age. Read-only.',
+    },
     codemagic_build: {
       desc: 'Checks the result of the last finished build of a Codemagic app',
       about: 'Reads the latest builds of the app through the Codemagic API. If the last finished build failed (failed or timeout), the monitor is down; running builds are not waited for and pull request builds are not counted. You can pick a branch and a workflow, count canceled builds as failures and set a maximum age. Read-only.',
@@ -3048,6 +3052,18 @@ export default {
       apiUrl: 'API address',
       apiUrlHelp: 'Empty = https://api.bitrise.io. Change only for a proxy or mirror.',
       apiUrlMsg: 'Enter an address starting with http:// or https://',
+    },
+    bamboo_build: {
+      url: 'Bamboo address',
+      urlHelp: 'Root address of the Bamboo server (including a context path, e.g. https://ci.example.com/bamboo).',
+      urlMsg: 'Enter an address starting with http:// or https://',
+      plan: 'Plan key',
+      planHelp: 'Plan key in PROJECT-PLAN form (e.g. PROJ-PLAN). If you paste a plan or build address (/browse/PROJ-PLAN-12), the key is extracted.',
+      branchHelp: 'Empty = the main plan. Otherwise only builds of this plan branch (the branch name in Bamboo).',
+      usernameHelp: 'Empty = the token is sent as a personal access token (Bearer). Otherwise signs in with username and password (Basic).',
+      token: 'Access token / password',
+      tokenHelp: 'Bamboo personal access token (Profile > Personal access tokens, read-only is enough), or the password when a username is set.',
+      maxAgeHelp: 'Down if the last finished build is older than this (26 for a nightly scheduled build). 0 = off.',
     },
     codemagic_build: {
       app: 'App ID',

@@ -711,6 +711,10 @@ export default {
       desc: 'Bitrise uygulamasının biten son derlemesinin sonucuna bakar',
       about: 'Bitrise API ile uygulamanın son derlemeleri okunur. Biten son derleme başarısızsa (failed) çalışmıyor sayılır; süren derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, iş akışı, durdurulanı hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    bamboo_build: {
+      desc: 'Bamboo planının biten son derlemesinin sonucuna bakar',
+      about: 'Bamboo Data Center / Server REST API ile planın (ya da plan dalının) son sonuçları okunur. Biten son derleme başarısızsa (Failed) çalışmıyor sayılır; süren derlemeler beklenmez, durdurulanlar geçilir. Dal ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     codemagic_build: {
       desc: 'Codemagic uygulamasının biten son derlemesinin sonucuna bakar',
       about: 'Codemagic API ile uygulamanın son derlemeleri okunur. Biten son derleme başarısızsa (failed ya da timeout) çalışmıyor sayılır; süren derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, iş akışı, iptal edileni hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
@@ -3051,6 +3055,18 @@ export default {
       apiUrl: 'API adresi',
       apiUrlHelp: 'Boşsa https://api.bitrise.io. Yalnız vekil ya da ayna için değiştirin.',
       apiUrlMsg: 'http:// ya da https:// ile başlayan adres girin',
+    },
+    bamboo_build: {
+      url: 'Bamboo adresi',
+      urlHelp: 'Bamboo sunucusunun kök adresi (bağlam yolu varsa dahil, ör. https://ci.example.com/bamboo).',
+      urlMsg: 'http:// ya da https:// ile başlayan adres girin',
+      plan: 'Plan anahtarı',
+      planHelp: 'PROJE-PLAN biçiminde plan anahtarı (ör. PROJ-PLAN). Plan ya da derleme adresi (/browse/PROJ-PLAN-12) yapıştırılırsa anahtar ayıklanır.',
+      branchHelp: 'Boşsa ana plan. Doluysa yalnız bu plan dalının derlemeleri (Bamboo\'daki dal adı).',
+      usernameHelp: 'Boşsa belirteç kişisel erişim belirteci olarak (Bearer) gönderilir. Doluysa kullanıcı adı ve parola ile (Basic) giriş yapılır.',
+      token: 'Erişim belirteci / parola',
+      tokenHelp: 'Bamboo kişisel erişim belirteci (Profil > Personal access tokens, salt okunur yeterli) ya da kullanıcı adı doluysa parola.',
+      maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik zamanlanmış derleme için 26). 0 kapalı.',
     },
     codemagic_build: {
       app: 'Uygulama kimliği',
