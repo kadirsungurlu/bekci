@@ -1308,6 +1308,23 @@ Kanıt (internal/check altında grep -rliE, test hariç .go): drone yalnız rbl.
 | 728 | AWS CodePipeline sonucu (karar: SigV4 imzası, bulut kimliği) | - | yok (0) | P1 |
 | 729 | Google Cloud Build sonucu (karar: hizmet hesabı JWT, bulut kimliği) | - | yok (0) | P1 |
 
+## 73. tur (2026-12-22, ÜRÜN-1)
+72. turun yapılabilir maddeleri bitti (720-722). Bu tur derleme sonuçlarının kalanından kararı verilebilenler yükseldi: 724 (GoCD; karar: 334 GoCD kararı da bununla kapanır, ayrı tür gocd_pipeline, /go/api/pipelines/{ad}/history v1, aşama sonucu Failed down, Building geçilir, onay bekleyen aşama sayılmaz; Basic parola ya da Bearer erişim belirteci), 725 (Concourse; karar: fly belirteci yerine herkese açık boru hattında kimliksiz, özelde yerel kullanıcı parola akışı /sky/issuer/token; tür concourse_job), 723 (Argo Workflows; karar: Argo CD (argocd türü) uygulama eşitliğidir, Workflows ayrı tür argo_workflows, /api/v1/workflows/{ns} Failed/Error son çalışma, Bearer).
+Kanıt (internal/check altında grep -rliw, test hariç .go): gocd 0, concourse 0, argoproj 0, tekton 0, harness 0, codepipeline 0, cloudbuild 0, semaphoreci 0, travis 0, appveyor 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 730 | GoCD boru hattı sonucu gocd_pipeline (GET /go/api/pipelines/{ad}/history, Accept v1; çalışan aşama Failed down, süren geçilir, Cancelled seçimli, max_age_h; Basic ya da Bearer, misafirde boş) | - | yok (0) | P0 |
+| 731 | Concourse iş sonucu concourse_job (GET /api/v1/teams/{t}/pipelines/{p}/jobs/{j} finished_build.status failed/errored down, aborted seçimli; yerel kullanıcı belirteci) | - | yok (0) | P0 |
+| 732 | Argo Workflows son çalışma argo_workflows (GET /api/v1/workflows/{ns}?listOptions.labelSelector=, status.phase Failed/Error down, şablon/etiket süzgeci, max_age_h; Bearer) | - | yok (0) | P0 |
+| 733 | Tekton PipelineRun sonucu (karar: Kubernetes API kapsamı, 161 ile; 726) | - | yok (0) | P1 |
+| 734 | Harness CI yürütme sonucu (karar: ücretli SaaS, API anahtarı kapsamı; 727) | - | yok (0) | P1 |
+| 735 | AWS CodePipeline sonucu (karar: SigV4 imzası; 728) | - | yok (0) | P1 |
+| 736 | Google Cloud Build sonucu (karar: hizmet hesabı JWT; 729) | - | yok (0) | P1 |
+| 737 | Semaphore CI iş akışı sonucu (karar: API v1alpha belirteci, kuruluş alt alanı) | - | yok (0) | P1 |
+| 738 | Travis CI derleme sonucu (karar: travis-ci.com API v3, ürün geleceği) | - | yok (0) | P1 |
+| 739 | AppVeyor derleme sonucu (karar: Windows odaklı, hesap adı + belirteç) | - | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

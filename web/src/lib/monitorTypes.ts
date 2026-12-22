@@ -9456,6 +9456,104 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "gocd_pipeline",
+    label: "GoCD",
+    badge: "GCD",
+    get desc() {
+      return t("monitorTypes.types.gocd_pipeline.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.gocd_pipeline.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "gocd go cd thoughtworks pipeline boru hatti ci cd build derleme sonuc result stage asama failed cancelled",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.gocd_pipeline.url");
+        },
+        kind: "text",
+        placeholder: "https://gocd.example.com",
+        required: true,
+        wide: true,
+        mono: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.jenkins.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gocd_pipeline.urlHelp");
+        },
+      },
+      {
+        key: "pipeline",
+        get label() {
+          return t("monitorTypes.f.gocd_pipeline.pipeline");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "web-derleme",
+        pattern: /^[A-Za-z0-9_.-]{1,255}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.gocd_pipeline.pipelineMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.gocd_pipeline.pipelineHelp");
+        },
+      },
+      {
+        key: "username",
+        get label() {
+          return t("monitorTypes.f.gocd_pipeline.username");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.gocd_pipeline.usernameHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.gocd_pipeline.token");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.gocd_pipeline.tokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.github_workflow.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.gocd_pipeline.maxAgeHelp");
+        },
+      },
+      {
+        key: "cancelled_down",
+        get label() {
+          return t("monitorTypes.f.gocd_pipeline.cancelledDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.gocd_pipeline.cancelledDownHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "bitbucket_pipeline",
     label: "Bitbucket Pipelines",
     badge: "BBP",

@@ -703,6 +703,10 @@ export default {
       desc: 'Drone deposunun biten son derlemesinin sonucuna bakar',
       about: 'Drone API\'sinden deponun son derlemeleri okunur. Biten son derleme failure ya da error ise çalışmıyor sayılır; süren derlemeler beklenmez, çekme isteği derlemeleri sayılmaz. Dal, durdurulan derlemeyi hata sayma ve en fazla yaş seçilebilir; herkese açık depoda belirteç gerekmez. Yalnız okuma yapılır.',
     },
+    gocd_pipeline: {
+      desc: 'GoCD boru hattının biten son çalışmasının sonucuna bakar',
+      about: 'GoCD API\'sinden boru hattının son çalışmaları okunur. Çalışan aşamalardan biri başarısızsa çalışmıyor sayılır; süren çalışmalar beklenmez, elle onay bekleyen aşamalar sayılmaz. İptal edilen çalışmayı hata sayma ve en fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     bitbucket_pipeline: {
       desc: 'Bitbucket deposunun biten son pipeline çalışmasının sonucuna bakar',
       about: 'Bitbucket Cloud API\'sinden deponun son pipeline çalışmaları okunur. Biten son çalışma FAILED ya da ERROR ise çalışmıyor sayılır; süren çalışmalar beklenmez, çekme isteği çalışmaları sayılmaz. Dal, durdurulan çalışmayı hata sayma ve en fazla yaş seçilebilir; herkese açık depoda belirteç gerekmez. Yalnız okuma yapılır.',
@@ -2987,6 +2991,20 @@ export default {
       branchHelp: 'Boşsa tüm dallar (çekme istekleri hariç). Doluysa yalnız hedefi o dal olan derlemeler.',
       tokenHelp: 'Drone hesap sayfasındaki kişisel belirteç; depoyu görebilen kullanıcı yeterli. Herkese açık depoda boş bırakılabilir.',
       maxAgeHelp: 'Biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik cron için 26). 0 kapalı.',
+    },
+    gocd_pipeline: {
+      url: 'GoCD adresi',
+      urlHelp: 'GoCD sunucusunun kök adresi (ör. https://gocd.example.com). Sonundaki /go ve tarayıcıdan yapıştırılan sayfa yolu atılır.',
+      pipeline: 'Boru hattı',
+      pipelineMsg: 'Yalnız harf, rakam, nokta, tire ve alt çizgi.',
+      pipelineHelp: 'GoCD\'deki boru hattı adı, olduğu gibi yazılır.',
+      username: 'Kullanıcı adı',
+      usernameHelp: 'Parolayla girişte kullanıcı adı. Kişisel erişim belirtecinde boş bırakın (Bearer).',
+      token: 'Parola ya da erişim belirteci',
+      tokenHelp: 'Kullanıcı adı doluysa parola, boşsa kişisel erişim belirteci (Kullanıcı menüsü > Personal Access Tokens). Boru hattını görme izni yeter. Misafir erişimi açıksa boş bırakılabilir.',
+      maxAgeHelp: 'Biten son çalışma bundan eskiyse çalışmıyor sayılır (gecelik zamanlama için 26). 0 kapalı.',
+      cancelledDown: 'İptal edilen çalışma hata sayılsın',
+      cancelledDownHelp: 'Kapalıyken iptal edilen (Cancelled) çalışmalar geçilir, ondan önceki sonuca bakılır.',
     },
     bitbucket_pipeline: {
       repo: 'Depo',

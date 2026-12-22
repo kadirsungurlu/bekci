@@ -704,6 +704,10 @@ export default {
       desc: 'Checks the result of the last finished build of a Drone repository',
       about: 'Reads the latest builds of the repository from the Drone API. If the last finished build is failure or error, the monitor is down; running builds are not waited for and pull request builds are not counted. You can pick a branch, count killed builds as failures and set a maximum age; a public repository needs no token. Read-only.',
     },
+    gocd_pipeline: {
+      desc: 'Checks the result of the last finished run of a GoCD pipeline',
+      about: 'Reads the latest runs of the pipeline from the GoCD API. Down if any stage that ran failed; running pipelines are not waited for and stages waiting for manual approval are ignored. You can count cancelled runs as failures and set a maximum age. Read only.',
+    },
     bitbucket_pipeline: {
       desc: 'Checks the result of the last finished pipeline run of a Bitbucket repository',
       about: 'Reads the latest pipeline runs of the repository from the Bitbucket Cloud API. If the last finished run is FAILED or ERROR, the monitor is down; running pipelines are not waited for and pull request runs are not counted. You can pick a branch, count stopped runs as failures and set a maximum age; a public repository needs no token. Read-only.',
@@ -2984,6 +2988,20 @@ export default {
       branchHelp: 'Empty = all branches (pull requests excluded). Otherwise only builds targeting that branch.',
       tokenHelp: 'Personal token from the Drone account page; a user who can view the repository is enough. Can be left empty for a public repository.',
       maxAgeHelp: 'Down if the last finished build is older than this (26 for a nightly cron). 0 = off.',
+    },
+    gocd_pipeline: {
+      url: 'GoCD address',
+      urlHelp: 'Root address of the GoCD server (e.g. https://gocd.example.com). A trailing /go and a page path pasted from the browser are dropped.',
+      pipeline: 'Pipeline',
+      pipelineMsg: 'Letters, digits, dots, hyphens and underscores only.',
+      pipelineHelp: 'Pipeline name in GoCD, written exactly as it appears.',
+      username: 'Username',
+      usernameHelp: 'Username for password login. Leave empty for a personal access token (Bearer).',
+      token: 'Password or access token',
+      tokenHelp: 'Password if a username is set, otherwise a personal access token (user menu > Personal Access Tokens). Permission to view the pipeline is enough. Can be left empty if guest access is enabled.',
+      maxAgeHelp: 'Down if the last finished run is older than this (26 for a nightly schedule). 0 = off.',
+      cancelledDown: 'Count cancelled runs as failure',
+      cancelledDownHelp: 'When off, cancelled runs are skipped and the result before them is used.',
     },
     bitbucket_pipeline: {
       repo: 'Repository',
