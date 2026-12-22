@@ -3501,6 +3501,77 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "cpanel",
+    label: "cPanel / WHM",
+    badge: "WHM",
+    get desc() {
+      return t("monitorTypes.types.cpanel.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.cpanel.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "cpanel whm hosting barindirma servis service chkservd httpd exim named mysql panel",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.cpanel.url");
+        },
+        kind: "text",
+        placeholder: "https://sunucu.ornek.com:2087",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.cpanel.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.cpanel.urlHelp");
+        },
+      },
+      {
+        key: "user",
+        get label() {
+          return t("monitorTypes.f.cpanel.user");
+        },
+        kind: "text",
+        placeholder: "root",
+        get help() {
+          return t("monitorTypes.f.cpanel.userHelp");
+        },
+      },
+      {
+        key: "token",
+        get label() {
+          return t("monitorTypes.f.cpanel.token");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.cpanel.tokenHelp");
+        },
+      },
+      {
+        key: "services",
+        get label() {
+          return t("monitorTypes.f.cpanel.services");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "httpd, exim, mysql",
+        get help() {
+          return t("monitorTypes.f.cpanel.servicesHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "flaresolverr",
     label: "FlareSolverr",
     badge: "FSR",

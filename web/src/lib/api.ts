@@ -175,6 +175,7 @@ export type MonitorType =
   | "flaresolverr"
   | "mosquitto"
   | "wordpress"
+  | "cpanel"
   | "aria2"
   | "urbackup"
   | "omada"

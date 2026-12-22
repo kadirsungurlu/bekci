@@ -776,6 +776,10 @@ export default {
       desc: "Checks the WordPress REST API and site health",
       about: "The site name is read from the WordPress REST root. With a username and application password the Site Health tests (background updates, loopback request, HTTPS, WordPress.org connection, authorization header, page cache) are read; a critical result counts as down, recommendations appear in the message. Read only.",
     },
+    cpanel: {
+      desc: "Checks the services of a cPanel/WHM server (web, mail, DNS, FTP, database)",
+      about: "Reads the service status endpoint of the WHM API. If a service that is installed, enabled and monitored by WHM is not running, the monitor is down and the stopped services are named in the message. With a service filter only those services are checked. Read only.",
+    },
     mosquitto: {
       desc: "Checks the Mosquitto broker's $SYS data and connected client count",
       about: "Connects to the broker and reads the version, connected client count and messages received per minute from the $SYS topics. Counts as down when no $SYS data arrives or the connected client count is outside the limits. Nothing is published.",
@@ -3147,6 +3151,17 @@ export default {
       userHelp: "Administrator username for site health; leave empty to check only the REST API response.",
       password: "Application password",
       passwordHelp: "Password created under Users > Profile > Application Passwords (not the account password).",
+    },
+    cpanel: {
+      url: "WHM address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Usually https://<server>:2087. Redirects are not followed.",
+      user: "WHM user",
+      userHelp: "root if empty. The token must belong to this user.",
+      token: "API token",
+      tokenHelp: "Created under WHM > Development > Manage API Tokens; the Server Information privilege is enough for service status.",
+      services: "Services",
+      servicesHelp: "Comma-separated service names (e.g. httpd, exim, mysql). If empty, every service monitored by WHM is checked.",
     },
     mosquitto: {
       brokerHelp: "e.g. tcp://10.0.0.5:1883; the user must be allowed to read $SYS/#.",

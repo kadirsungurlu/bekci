@@ -775,6 +775,10 @@ export default {
       desc: "WordPress sitesinin REST API'sine ve site sağlığına bakar",
       about: "WordPress REST kökünden site adı okunur. Kullanıcı ve uygulama parolası verilirse Site Health testleri (arka plan güncellemeleri, loopback isteği, HTTPS, WordPress.org bağlantısı, yetki başlığı, sayfa önbelleği) okunur; kritik sonuç varsa çalışmıyor sayılır, öneriler iletide görünür. Yalnız okuma yapılır.",
     },
+    cpanel: {
+      desc: "cPanel/WHM sunucusunun servislerine (web, posta, DNS, FTP, veritabanı) bakar",
+      about: "WHM API'nin servis durumu ucu okunur. Kurulu, etkin ve WHM'nin izlediği servislerden biri çalışmıyorsa çalışmıyor sayılır; duran servislerin adları iletide görünür. Servis süzgeci verilirse yalnız o servislere bakılır. Yalnız okuma yapılır.",
+    },
     mosquitto: {
       desc: "Mosquitto broker'ının $SYS bilgisine ve bağlı istemci sayısına bakar",
       about: "Broker'a bağlanıp $SYS konularından sürüm, bağlı istemci sayısı ve dakikalık alınan ileti okunur. $SYS bilgisi gelmezse ya da bağlı istemci sayısı sınırların dışına çıkarsa çalışmıyor sayılır. Yayın yapılmaz.",
@@ -3150,6 +3154,17 @@ export default {
       userHelp: "Site sağlığı için yönetici kullanıcı adı; boş bırakılırsa yalnız REST API yanıtına bakılır.",
       password: "Uygulama parolası",
       passwordHelp: "Kullanıcılar > Profil > Uygulama parolaları bölümünde oluşturulan parola (hesap parolası değil).",
+    },
+    cpanel: {
+      url: "WHM adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Genelde https://<sunucu>:2087. Yönlendirme izlenmez.",
+      user: "WHM kullanıcısı",
+      userHelp: "Boşsa root. Belirteç bu kullanıcıya ait olmalı.",
+      token: "API belirteci",
+      tokenHelp: "WHM > Development > Manage API Tokens bölümünde oluşturulur; servis durumu için Server Information yetkisi yeter.",
+      services: "Servisler",
+      servicesHelp: "Virgülle ayrılmış servis adları (ör. httpd, exim, mysql). Boşsa WHM'nin izlediği tüm servislere bakılır.",
     },
     mosquitto: {
       brokerHelp: "ör. tcp://10.0.0.5:1883; kullanıcının $SYS/# okuma izni olmalı.",
