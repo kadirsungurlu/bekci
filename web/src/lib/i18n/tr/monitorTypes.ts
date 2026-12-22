@@ -775,6 +775,10 @@ export default {
       desc: "WordPress sitesinin REST API'sine ve site sağlığına bakar",
       about: "WordPress REST kökünden site adı okunur. Kullanıcı ve uygulama parolası verilirse Site Health testleri (arka plan güncellemeleri, loopback isteği, HTTPS, WordPress.org bağlantısı, yetki başlığı, sayfa önbelleği) okunur; kritik sonuç varsa çalışmıyor sayılır, öneriler iletide görünür. Yalnız okuma yapılır.",
     },
+    plesk: {
+      desc: "Plesk sunucusunun servislerine (web, posta, DNS, FTP, veritabanı) bakar",
+      about: "Plesk XML API'den servis durumları okunur. Durdurulmuş bir servis varsa çalışmıyor sayılır; duran servislerin adları iletide görünür. Servis süzgeci verilirse yalnız o servislere bakılır. Yalnız okuma yapılır.",
+    },
     cpanel: {
       desc: "cPanel/WHM sunucusunun servislerine (web, posta, DNS, FTP, veritabanı) bakar",
       about: "WHM API'nin servis durumu ucu okunur. Kurulu, etkin ve WHM'nin izlediği servislerden biri çalışmıyorsa çalışmıyor sayılır; duran servislerin adları iletide görünür. Servis süzgeci verilirse yalnız o servislere bakılır. Yalnız okuma yapılır.",
@@ -3154,6 +3158,15 @@ export default {
       userHelp: "Site sağlığı için yönetici kullanıcı adı; boş bırakılırsa yalnız REST API yanıtına bakılır.",
       password: "Uygulama parolası",
       passwordHelp: "Kullanıcılar > Profil > Uygulama parolaları bölümünde oluşturulan parola (hesap parolası değil).",
+    },
+    plesk: {
+      url: "Plesk adresi",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlHelp: "Genelde https://<sunucu>:8443. Yönlendirme izlenmez.",
+      key: "API anahtarı",
+      keyHelp: "Sunucuda plesk bin secret_key -c -ip-address <Bekci IP> komutuyla oluşturulur; anahtar yönetici yetkisi taşır.",
+      services: "Servisler",
+      servicesHelp: "Virgülle ayrılmış servis kimlikleri ya da adları (ör. web, mail, dns). Boşsa durumu bilinen tüm servislere bakılır.",
     },
     cpanel: {
       url: "WHM adresi",

@@ -776,6 +776,10 @@ export default {
       desc: "Checks the WordPress REST API and site health",
       about: "The site name is read from the WordPress REST root. With a username and application password the Site Health tests (background updates, loopback request, HTTPS, WordPress.org connection, authorization header, page cache) are read; a critical result counts as down, recommendations appear in the message. Read only.",
     },
+    plesk: {
+      desc: "Checks the services of a Plesk server (web, mail, DNS, FTP, database)",
+      about: "Reads service states from the Plesk XML API. If a service is stopped, the monitor is down and the stopped services are named in the message. With a service filter only those services are checked. Read only.",
+    },
     cpanel: {
       desc: "Checks the services of a cPanel/WHM server (web, mail, DNS, FTP, database)",
       about: "Reads the service status endpoint of the WHM API. If a service that is installed, enabled and monitored by WHM is not running, the monitor is down and the stopped services are named in the message. With a service filter only those services are checked. Read only.",
@@ -3151,6 +3155,15 @@ export default {
       userHelp: "Administrator username for site health; leave empty to check only the REST API response.",
       password: "Application password",
       passwordHelp: "Password created under Users > Profile > Application Passwords (not the account password).",
+    },
+    plesk: {
+      url: "Plesk address",
+      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlHelp: "Usually https://<server>:8443. Redirects are not followed.",
+      key: "API key",
+      keyHelp: "Created on the server with plesk bin secret_key -c -ip-address <Bekci IP>; the key carries administrator rights.",
+      services: "Services",
+      servicesHelp: "Comma-separated service ids or names (e.g. web, mail, dns). If empty, every service with a known state is checked.",
     },
     cpanel: {
       url: "WHM address",

@@ -3572,6 +3572,66 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "plesk",
+    label: "Plesk",
+    badge: "PLSK",
+    get desc() {
+      return t("monitorTypes.types.plesk.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.plesk.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "plesk hosting barindirma servis service xml api apache nginx postfix dovecot named mysql panel",
+    fields: [
+      {
+        key: "url",
+        get label() {
+          return t("monitorTypes.f.plesk.url");
+        },
+        kind: "text",
+        placeholder: "https://sunucu.ornek.com:8443",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.plesk.urlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.plesk.urlHelp");
+        },
+      },
+      {
+        key: "key",
+        get label() {
+          return t("monitorTypes.f.plesk.key");
+        },
+        kind: "secret",
+        required: true,
+        get help() {
+          return t("monitorTypes.f.plesk.keyHelp");
+        },
+      },
+      {
+        key: "services",
+        get label() {
+          return t("monitorTypes.f.plesk.services");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "web, mail, dns",
+        get help() {
+          return t("monitorTypes.f.plesk.servicesHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
+    ],
+  },
+  {
     key: "flaresolverr",
     label: "FlareSolverr",
     badge: "FSR",

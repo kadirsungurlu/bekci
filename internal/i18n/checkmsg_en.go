@@ -13,6 +13,22 @@ package i18n
 // Terimler: çalışıyor/çalışmıyor → up/down, bakım → maintenance, kontrol
 // noktası/konum → location, alt monitör → child monitor.
 var checkEN = map[string]string{
+	"Plesk adresi gerekli": "Plesk address is required",
+	"Plesk adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Plesk address must start with http:// or https:// and contain no query or credentials",
+	"Plesk API anahtarı gerekli":              "Plesk API key is required",
+	"Plesk API anahtarı geçersiz":             "Plesk API key is invalid",
+	"Plesk servis süzgeci çok uzun":           "Plesk service filter is too long",
+	"Plesk: %d servis çalışmıyor: %s":         "Plesk: %d services not running: %s",
+	"Plesk: servis bulunamadı: %s":            "Plesk: service not found: %s",
+	"Plesk servis listesi boş":                "Plesk service list is empty",
+	"Plesk: %d servis çalışıyor":              "Plesk: %d services running",
+	"Plesk API anahtarı reddedildi (HTTP %d)": "Plesk API key rejected (HTTP %d)",
+	"Plesk yönlendirdi (HTTP %d -> %s): adresi denetleyin (genelde https://<sunucu>:8443)": "Plesk redirected (HTTP %d -> %s): check the address (usually https://<server>:8443)",
+	"Plesk yönlendirdi (HTTP %d): adresi denetleyin (genelde https://<sunucu>:8443)":       "Plesk redirected (HTTP %d): check the address (usually https://<server>:8443)",
+	"Plesk yanıtı HTTP %d":              "Plesk responded with HTTP %d",
+	"Plesk API anahtarı reddedildi: %s": "Plesk API key rejected: %s",
+	"Plesk API hata verdi: %s":          "Plesk API returned an error: %s",
+	"Plesk API yanıtı okunamadı: adres bir Plesk sunucusu değil olabilir": "Could not read the Plesk API response: the address may not be a Plesk server",
 	"WHM adresi gerekli": "WHM address is required",
 	"WHM adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "WHM address must start with http:// or https:// and contain no query or credentials",
 	"WHM API belirteci gerekli":                                                                     "WHM API token is required",

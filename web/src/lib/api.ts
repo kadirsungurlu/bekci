@@ -176,6 +176,7 @@ export type MonitorType =
   | "mosquitto"
   | "wordpress"
   | "cpanel"
+  | "plesk"
   | "aria2"
   | "urbackup"
   | "omada"
