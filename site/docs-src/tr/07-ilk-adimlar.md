@@ -1810,6 +1810,17 @@ Son yedek işleri AWS Backup API'den okunur (`ListBackupJobs`; istek AWS imza s�
 - **Uç nokta**: boşsa `https://backup.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; yedek içeriğine erişilmez, anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS Step Functions yürütme sonucu {#aws-stepfunctions}
+
+Durum makinesinin son 50 yürütmesi AWS Step Functions API'den okunur (`ListExecutions`; istek AWS imza sürümü 4 ile imzalanır). Biten en yeni yürütme `FAILED`, `TIMED_OUT` ya da `ABORTED` ise izleyici düşer; ileti yürütmenin adını, durumunu, ne kadar önce bittiğini ve kimlikte `states:DescribeExecution` izni varsa hata adını ve nedeninin ilk satırını (Lambda hatasında `errorMessage`) verir; son başarılı yürütmeden bu yana art arda kaç yürütmenin başarısız olduğu eklenir. Süren yürütmeler (`RUNNING`, `PENDING_REDRIVE`) beklenmez. Express durum makinelerinin yürütme geçmişi API ile listelenemez, bu tür desteklenmez.
+
+- **Durum makinesi**: ARN (`arn:aws:states:<bölge>:<hesap>:stateMachine:<ad>`, sürüm ya da takma ad eki olabilir), bir yürütmenin ARN'si ya da konsoldaki durum makinesi/yürütme sayfasının adresi; bölge buradan alınır.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: `states:ListExecutions` izni yeterli; hata nedeni için `states:DescribeExecution` de verilebilir. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Son başarılı yürütme en çok (saat)**: son `SUCCEEDED` yürütme bundan eskiyse ya da son 50 yürütmede hiç yoksa düşer; zamanlanmış (EventBridge) iş akışının çalışmayı bıraktığını fark etmek içindir. 0 kapalı.
+- **Durdurulan yürütme hata sayılmasın**: açıkken elle durdurulan (`ABORTED`) yürütme düşürmez.
+- **Uç nokta**: boşsa `https://states.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; yürütme girdisi ve çıktısı okunmaz, anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Google Cloud Build sonucu {#gcp-cloudbuild}
 
 Projenin ya da tetikleyicinin son derlemeleri Google Cloud Build API'den okunur (`builds.list`; erişim belirteci hizmet hesabı anahtarıyla imzalanan JWT ile alınır ve süresi boyunca bellekte tutulur). Biten son derleme başarısızsa (`FAILURE`), zaman aşımına uğradıysa (`TIMEOUT`) ya da iç hatayla bittiyse (`INTERNAL_ERROR`) çalışmıyor sayılır; ileti tetikleyici adını (yoksa projeyi), derleme kimliğinin ilk 8 karakterini, ne kadar önce bittiğini ve hata ayrıntısının ilk satırını verir. Süren, kuyruktaki ve süresi dolan (`EXPIRED`) derlemeler beklenmez.

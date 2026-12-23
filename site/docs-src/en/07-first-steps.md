@@ -1813,6 +1813,17 @@ The latest backup jobs are read from the AWS Backup API (`ListBackupJobs`; the r
 - **Endpoint**: empty uses `https://backup.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read only; backup contents are not accessed, keys are not written to the message, redirects are not followed.
 
+#### AWS Step Functions execution result {#aws-stepfunctions}
+
+The latest 50 executions of the state machine are read from the AWS Step Functions API (`ListExecutions`; the request is signed with AWS Signature Version 4). If the newest finished execution is `FAILED`, `TIMED_OUT` or `ABORTED`, the monitor is down; the message gives the execution name, its status, how long ago it finished and, when the identity has `states:DescribeExecution`, the error name and the first line of the cause (`errorMessage` for Lambda errors); the number of failed executions in a row since the last success is added. Running executions (`RUNNING`, `PENDING_REDRIVE`) are not waited for. The execution history of Express state machines cannot be listed through the API, so they are not supported.
+
+- **State machine**: ARN (`arn:aws:states:<region>:<account>:stateMachine:<name>`, a version or alias suffix is allowed), the ARN of one of its executions or the console address of the state machine or execution page; the region is taken from it.
+- **Access key ID** and **Secret access key**: `states:ListExecutions` is enough; add `states:DescribeExecution` for the failure cause. **Session token** is only needed for temporary credentials (STS).
+- **Last successful execution at most (hours)**: goes down when the last `SUCCEEDED` execution is older than this, or there is none in the latest 50; this catches a scheduled (EventBridge) workflow that stopped running. 0 turns it off.
+- **Do not count aborted executions as failures**: when on, an execution stopped by hand (`ABORTED`) does not take the monitor down.
+- **Endpoint**: empty uses `https://states.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read only; execution input and output are not read, keys are not written to the message, redirects are not followed.
+
 #### Google Cloud Build result {#gcp-cloudbuild}
 
 The latest builds of the project or trigger are read from the Google Cloud Build API (`builds.list`; the access token is obtained with a JWT signed by the service account key and kept in memory while it is valid). If the last finished build failed (`FAILURE`), timed out (`TIMEOUT`) or ended with an internal error (`INTERNAL_ERROR`), the monitor is down; the message gives the trigger name (or the project), the first 8 characters of the build ID, how long ago it finished and the first line of the failure detail. Running, queued and expired (`EXPIRED`) builds are not waited for.

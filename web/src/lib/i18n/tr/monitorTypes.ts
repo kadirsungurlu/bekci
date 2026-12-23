@@ -746,6 +746,10 @@ export default {
       desc: 'AWS Backup yedek işlerinin sonucunu denetler',
       about: "Kasadaki, kaynak türündeki ya da tek kaynaktaki son yedek işlerini AWS Backup API'den okur (ListBackupJobs); istek AWS imza sürümü 4 ile imzalanır. Her kaynağın biten en yeni işi FAILED, ABORTED ya da EXPIRED ise düşer, AWS iletisi yazılır; kısmen tamamlanan (PARTIAL) iş seçimli; süren işler beklenmez. Son başarılı yedek belirlenen süreden eskiyse de düşer. Yalnız okunur.",
     },
+    aws_stepfunctions: {
+      desc: 'AWS Step Functions durum makinesinin son yürütmesine bakar',
+      about: "Durum makinesinin son yürütmelerini AWS Step Functions API'den okur (ListExecutions); istek AWS imza sürümü 4 ile imzalanır. Biten en yeni yürütme FAILED, TIMED_OUT ya da ABORTED ise düşer; hata adı ve nedeni (DescribeExecution izni varsa) iletide yazılır; süren yürütmeler beklenmez. Son başarılı yürütme belirlenen süreden eskiyse de düşer. Express durum makineleri desteklenmez. Yalnız okunur.",
+    },
     aws_sqs: {
       desc: 'AWS SQS kuyruğundaki ileti birikimini denetler',
       about: 'Kuyruktaki bekleyen, işlenen ve gecikmeli ileti sayılarını AWS SQS API\'sinden (GetQueueAttributes) okur; istek AWS imza sürümü 4 ile imzalanır. Bekleyen ya da işlenen ileti sınırı aşınca, ölü mektup kuyruğunda ise tek bir ileti beklerken düşer; kuyruk yoksa düşer. Yalnız okur.',
@@ -3295,6 +3299,17 @@ export default {
       partialDown: 'Kısmi yedek hata sayılsın',
       partialDownHelp: 'Kısmen tamamlanan iş (PARTIAL) düşürür. Kapalıyken iletide yazılır.',
       apiUrlHelp: 'Boş bırakılırsa genel bölge uç noktası (backup.<bölge>.amazonaws.com) kullanılır. VPC uç noktası için doldurun.',
+    },
+    aws_stepfunctions: {
+      stateMachine: 'Durum makinesi',
+      stateMachineHelp: 'Durum makinesi ARN (sürüm ya da takma ad eki olabilir), bir yürütmenin ARN\'si ya da konsoldaki sayfanın adresi; bölge buradan alınır.',
+      regionHelp: 'ARN ya da konsol adresi verildiyse boş bırakılabilir.',
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. states:ListExecutions izni yeter; hata nedeni için states:DescribeExecution.',
+      maxAge: 'Son başarılı yürütme en çok (saat)',
+      maxAgeHelp: 'Son başarılı (SUCCEEDED) yürütme bundan eskiyse düşer; zamanlanmış iş durduysa fark edilir. 0 kapalı.',
+      abortedOk: 'Durdurulan yürütme hata sayılmasın',
+      abortedOkHelp: 'Elle durdurulan (ABORTED) yürütme düşürmez.',
+      apiUrlHelp: 'Boş bırakılırsa genel bölge uç noktası (states.<bölge>.amazonaws.com) kullanılır. VPC uç noktası için doldurun.',
     },
     aws_sqs: {
       queue: 'Kuyruk',

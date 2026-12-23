@@ -743,6 +743,10 @@ export default {
       desc: 'Checks the status of an AWS CloudFormation stack',
       about: 'Reads the stack status from the AWS CloudFormation API (DescribeStacks); requests are signed with AWS Signature Version 4. Failed states (*_FAILED) and a rollback after creation (ROLLBACK_COMPLETE) count as down, with the AWS reason in the message; a rolled back update (UPDATE_ROLLBACK_COMPLETE) and template drift (DRIFTED) can optionally count as down, operations in progress are waited for. Read only.',
     },
+    aws_stepfunctions: {
+      desc: 'Checks the latest execution of an AWS Step Functions state machine',
+      about: 'Reads the recent executions of a state machine through the AWS Step Functions API (ListExecutions); the request is signed with AWS Signature Version 4. Goes down when the newest finished execution is FAILED, TIMED_OUT or ABORTED, with the error name and cause (when DescribeExecution is allowed); running executions are waited out. Also goes down when the last successful execution is older than the set age. Express state machines are not supported. Read only.',
+    },
     aws_backup: {
       desc: 'Checks the result of AWS Backup jobs',
       about: 'Reads the latest backup jobs of a vault, a resource type or a single resource through the AWS Backup API (ListBackupJobs); the request is signed with AWS Signature Version 4. Goes down when the newest finished job of any resource is FAILED, ABORTED or EXPIRED, with the AWS message; a partially completed job (PARTIAL) is optional; running jobs are waited out. Also goes down when the last successful backup is older than the set age. Read only.',
@@ -3277,6 +3281,17 @@ export default {
       driftDown: 'Count template drift as down',
       driftDownHelp: 'Goes down when drift detection has run and resources were changed by hand (DRIFTED). When off, it is noted in the message.',
       apiUrlHelp: 'Empty uses the public regional endpoint (cloudformation.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },
+    aws_stepfunctions: {
+      stateMachine: 'State machine',
+      stateMachineHelp: 'State machine ARN (a version or alias suffix is allowed), the ARN of one of its executions or the console address of its page; region is taken from it.',
+      regionHelp: 'Can be left empty when an ARN or console address is given.',
+      accessKeyHelp: 'Access key of an IAM user. states:ListExecutions is enough; states:DescribeExecution for the failure cause.',
+      maxAge: 'Last successful execution at most (hours)',
+      maxAgeHelp: 'Goes down when the last successful (SUCCEEDED) execution is older than this; catches a scheduled job that stopped. 0 is off.',
+      abortedOk: 'Do not count aborted executions as failures',
+      abortedOkHelp: 'An execution stopped by hand (ABORTED) does not take the monitor down.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (states.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },
     aws_backup: {
       vault: 'Backup vault',
