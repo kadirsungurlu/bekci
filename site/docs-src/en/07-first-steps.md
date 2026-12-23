@@ -1780,6 +1780,15 @@ DB instance states are read from the AWS RDS API (`DescribeDBInstances`; request
 - **Endpoint**: empty uses `https://rds.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read only; keys are never written to the message and redirects are not followed. Aurora cluster state is not watched separately; watch the cluster's instances.
 
+#### AWS ElastiCache replication group state {#aws-elasticache}
+
+Redis OSS and Valkey replication group states are read from the AWS ElastiCache API (`DescribeReplicationGroups`; requests are signed with AWS Signature Version 4). A group that is `available` with all its shards (node groups) `available` counts as up. `create-failed` and `deleting` take the monitor down; the message lists the first three groups with their state. Modifications (`modifying`), snapshots (`snapshotting`), creation and shard operations are waited out and noted in the message. A named group that cannot be found also counts as down.
+
+- **Replication groups**: one group ID per line (commas also work), up to 20; paste an ARN (`arn:aws:elasticache:<region>:<account>:replicationgroup:<id>`) or the console address (`...#/redis/<id>`, `#/valkey/<id>`) to extract the ID and region. Empty watches every group in the region (up to 500).
+- **Access key ID** and **Secret access key**: an IAM user with only the `elasticache:DescribeReplicationGroups` permission is enough. **Session token** is needed only for temporary (STS) credentials.
+- **Endpoint**: empty uses `https://elasticache.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read only; keys are never written to the message and redirects are not followed. Memcached clusters and serverless caches are not covered by this type; you can also check the cache endpoint with the [Redis](#redis-role) or [Memcached](#memcached) monitor.
+
 #### AWS EC2 instance status checks {#aws-ec2-status}
 
 EC2 instance states and status checks are read from the AWS EC2 API (`DescribeInstanceStatus`, `IncludeAllInstances`; requests are signed with AWS Signature Version 4). A `running` instance whose system, instance and attached EBS checks are `ok` counts as up. An `impaired` check and a `stopped`, `stopping`, `shutting-down` or `terminated` instance take the monitor down; the message lists the first three instances with the reason. Starting (`pending`) instances and `initializing` or `insufficient-data` checks are waited out. Scheduled events (for example `system-reboot`, `instance-retirement`) are added to the message with their start time; completed and canceled events are left out. A named instance that is not found also takes the monitor down.

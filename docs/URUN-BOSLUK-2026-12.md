@@ -1533,6 +1533,19 @@ Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): 
 | 902 | AWS ACM sertifika durumu (DescribeCertificate; ISSUED dışı, yenileme PENDING_VALIDATION/FAILED, bitişe gün sınırı) | Datadog | yok (0) | P0 |
 | 903 | AWS EKS düğüm grubu sağlığı (DescribeNodegroup health.issues; karar: 161 Kubernetes kapsamıyla) | Datadog | yok (0) | P1 |
 
+## 91. tur (2026-12-23, sira)
+
+AWS yönetilen hizmet açığı sürüyor: önbellek (ElastiCache), ETL (Glue), toplu iş (Batch) ve veri taşıma (DMS) için durum izleyicisi yok. Datadog, New Relic ve CloudWatch alarmları bunları hazır izliyor; Bekci kullanıcısı bunun için ayrı bir AWS aracı kuruyor.
+
+Kanıt (önce, `git grep -li` internal/check, test dosyaları hariç): DescribeReplicationGroups 0, DescribeCacheClusters 0, GetJobRuns 0, DescribeJobQueues 0, DescribeReplicationTasks 0, ListJobs 1 (amplify_job.go, ilgisiz).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 910 | AWS ElastiCache çoğaltma grubu durumu (DescribeReplicationGroups, parça durumu) | Datadog, New Relic, CloudWatch | YAPILDI: tür aws_elasticache (internal/check/elasticache.go) | P0 |
+| 911 | AWS Glue iş çalıştırma sonucu (GetJobRuns, son çalışma FAILED/TIMEOUT) | Datadog, CloudWatch Events | yok (GetJobRuns 0) | P0 |
+| 912 | AWS Batch başarısız iş (ListJobs jobStatus=FAILED, kuyruk durumu) | Datadog, CloudWatch | yok (DescribeJobQueues 0) | P0 |
+| 913 | AWS DMS çoğaltma görevi durumu (DescribeReplicationTasks) | Datadog, CloudWatch | yok; az kullanıcı, karar | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

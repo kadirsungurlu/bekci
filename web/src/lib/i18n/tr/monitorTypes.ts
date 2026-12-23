@@ -770,6 +770,10 @@ export default {
       desc: 'AWS EC2 örneklerinin durum denetimlerine bakar',
       about: 'AWS EC2 API (DescribeInstanceStatus) ile adı verilen ya da bölgedeki tüm örneklerin durumu ve sistem, örnek, EBS durum denetimleri okunur, istek AWS imza sürümü 4 ile imzalanır. running ve ok başarılıdır; impaired denetim, durdurulmuş ya da sonlandırılmış örnek çalışmıyor sayılır; başlatılan örnek beklenir; zamanlanmış bakım olayları iletide yazılır. Yalnız okuma yapılır.',
     },
+    aws_elasticache: {
+      desc: 'AWS ElastiCache (Redis OSS, Valkey) çoğaltma gruplarının durumuna bakar',
+      about: 'AWS ElastiCache API (DescribeReplicationGroups) ile adı verilen ya da bölgedeki tüm çoğaltma gruplarının ve parçalarının durumu okunur, istek AWS imza sürümü 4 ile imzalanır. available başarılıdır; create-failed ve silinen grup çalışmıyor sayılır; değişiklik, anlık yedek ve parça işlemleri beklenir. Bulunamayan grup çalışmıyor sayılır. Yalnız okuma yapılır.',
+    },
     aws_rds: {
       desc: 'AWS RDS veritabanı örneklerinin durumuna bakar',
       about: 'AWS RDS API (DescribeDBInstances) ile adı verilen ya da bölgedeki tüm DB örneklerinin durumu okunur, istek AWS imza sürümü 4 ile imzalanır. available başarılıdır; failed, storage-full, incompatible-* gibi durumlar ve durdurulmuş örnek çalışmıyor sayılır; yedekleme, değişiklik ve bakım beklenir. Yalnız okuma yapılır.',
@@ -3373,6 +3377,12 @@ export default {
       stoppedOk: 'Durdurulmuş örnek hata sayılmasın',
       stoppedOkHelp: 'Açıkken stopped ve stopping durumundaki örnekler başarılı sayılır, iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (ec2.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
+    },
+    aws_elasticache: {
+      groups: 'Çoğaltma grupları',
+      groupsHelp: 'Satır başına bir çoğaltma grubu kimliği (virgül de olur), en çok 20. ARN ya da konsol adresi (...#/redis/<kimlik>) yapıştırılırsa kimlik ve bölge ayıklanır. Boşsa bölgedeki tüm gruplar (en çok 500) izlenir.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız elasticache:DescribeReplicationGroups izni yeterli.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (elasticache.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
     },
     aws_rds: {
       instances: 'DB örnekleri',

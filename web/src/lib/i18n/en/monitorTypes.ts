@@ -771,6 +771,10 @@ export default {
       desc: 'Checks the status checks of AWS EC2 instances',
       about: 'Reads the state and the system, instance and EBS status checks of the named instances, or of every instance in the region, through the AWS EC2 API (DescribeInstanceStatus); the request is signed with AWS Signature Version 4. running with ok checks counts as up; an impaired check and a stopped or terminated instance count as down; starting instances are waited out; scheduled maintenance events are noted in the message. Read only.',
     },
+    aws_elasticache: {
+      desc: 'Checks the status of AWS ElastiCache (Redis OSS, Valkey) replication groups',
+      about: 'Reads the status of the named replication groups (or all groups in the region) and their shards through the AWS ElastiCache API (DescribeReplicationGroups); requests are signed with AWS Signature Version 4. available is healthy; create-failed and deleting groups count as down; modifications, snapshots and shard operations are waited out. A group that cannot be found counts as down. Read-only.',
+    },
     aws_rds: {
       desc: 'Checks the state of AWS RDS database instances',
       about: 'Reads the state of the named DB instances, or of every instance in the region, through the AWS RDS API (DescribeDBInstances); the request is signed with AWS Signature Version 4. available counts as up; states such as failed, storage-full and incompatible-*, and a stopped instance, count as down; backups, modifications and maintenance are waited out. Read only.',
@@ -3370,6 +3374,12 @@ export default {
       stoppedOk: 'Do not count stopped instances as down',
       stoppedOkHelp: 'When on, instances in stopped or stopping state count as up and are noted in the message.',
       apiUrlHelp: 'Empty uses the public regional endpoint (ec2.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },
+    aws_elasticache: {
+      groups: 'Replication groups',
+      groupsHelp: 'One replication group ID per line (commas work too), at most 20. Paste an ARN or console address (...#/redis/<id>) and the ID and region are extracted. Leave empty to watch all groups in the region (at most 500).',
+      accessKeyHelp: 'Access key of the IAM user. The elasticache:DescribeReplicationGroups permission is enough.',
+      apiUrlHelp: 'Empty means the public regional endpoint (elasticache.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },
     aws_rds: {
       instances: 'DB instances',

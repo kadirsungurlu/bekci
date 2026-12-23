@@ -1777,6 +1777,15 @@ DB örneklerinin durumu AWS RDS API'den okunur (`DescribeDBInstances`; istek AWS
 - **Uç nokta**: boşsa `https://rds.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. Aurora küme durumu ayrı izlenmez, kümenin örnekleri izlenir.
 
+#### AWS ElastiCache çoğaltma grubu durumu {#aws-elasticache}
+
+Redis OSS ve Valkey çoğaltma gruplarının durumu AWS ElastiCache API'den okunur (`DescribeReplicationGroups`; istek AWS imza sürümü 4 ile imzalanır). `available` ve tüm parçaları (düğüm grupları) `available` olan grup başarılıdır. `create-failed` ve `deleting` izleyiciyi düşürür; ileti ilk üç grubu durumuyla yazar. Değişiklik (`modifying`), anlık yedek (`snapshotting`), oluşturma ve parça işlemleri beklenir ve iletide yazılır. Adı yazılıp bulunamayan grup da çalışmıyor sayılır.
+
+- **Çoğaltma grupları**: satır başına bir grup kimliği (virgül de olur), en çok 20; ARN (`arn:aws:elasticache:<bölge>:<hesap>:replicationgroup:<kimlik>`) ya da konsol adresi (`...#/redis/<kimlik>`, `#/valkey/<kimlik>`) yapıştırılırsa kimlik ve bölge ayıklanır. Boşsa bölgedeki tüm gruplar izlenir (en çok 500).
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `elasticache:DescribeReplicationGroups` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Uç nokta**: boşsa `https://elasticache.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. Memcached kümeleri ve sunucusuz (serverless) önbellekler bu türde izlenmez; önbelleğin uç noktasını [Redis](#redis-rol) ya da [Memcached](#memcached) izleyicisiyle de denetleyebilirsiniz.
+
 #### AWS EC2 örnek durum denetimleri {#aws-ec2-status}
 
 EC2 örneklerinin durumu ve durum denetimleri AWS EC2 API'den okunur (`DescribeInstanceStatus`, `IncludeAllInstances`; istek AWS imza sürümü 4 ile imzalanır). `running` örnekte sistem, örnek ve bağlı EBS denetimlerinin `ok` olması başarılıdır. `impaired` denetim, `stopped`, `stopping`, `shutting-down` ve `terminated` örnek izleyiciyi düşürür; ileti ilk üç örneği nedeniyle yazar. Başlatılan (`pending`) örnek ve `initializing`, `insufficient-data` denetimleri beklenir. Zamanlanmış olaylar (ör. `system-reboot`, `instance-retirement`) başlangıç zamanıyla iletiye eklenir; tamamlanan ve iptal edilen olaylar yazılmaz. Adı verilen ama bulunamayan örnek de düşürür.
