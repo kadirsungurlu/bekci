@@ -1874,6 +1874,17 @@ The state of an MSK (Managed Streaming for Apache Kafka) cluster is read from th
 - **Endpoint**: empty means `https://kafka.<region>.amazonaws.com`.
 - Read-only; keys are not written to messages and redirects are not followed.
 
+#### Amazon SageMaker endpoint state {#aws-sagemaker}
+
+The state of an Amazon SageMaker inference endpoint is read from the AWS SageMaker API (`DescribeEndpoint`; requests are signed with AWS Signature Version 4). `InService` is healthy. When the endpoint is `Failed`, `OutOfService`, `UpdateRollbackFailed` or `Deleting` or cannot be found the monitor goes down, and the message gives the failure reason AWS reports (`FailureReason`). `Creating`, `Updating`, `SystemUpdating` and `RollingBack` are waited out. While in service, a production variant that wants more than zero instances but has none running also takes the monitor down; missing instances are only written in the message (serverless variants are not counted).
+
+- **Endpoint**: name, ARN (`arn:aws:sagemaker:<region>:<account>:endpoint/<name>`) or the address of its console page.
+- **Region**: taken from the ARN or console address; required when only the name is given.
+- **Access key ID** and **Secret access key**: an IAM user with only the `sagemaker:DescribeEndpoint` permission is enough. **Session token** is needed only for temporary credentials (STS).
+- **Transitional state limit (min)**: goes down when the endpoint stays in a transitional state longer than this; empty or 0 only notes it in the message. The time is kept in the panel's memory.
+- **API endpoint**: empty means `https://api.sagemaker.<region>.amazonaws.com`.
+- Read-only; keys are not written to messages and redirects are not followed.
+
 #### Amazon MQ broker state {#aws-mq}
 
 The state of an Amazon MQ broker (ActiveMQ or RabbitMQ) is read from the AWS Amazon MQ API (`DescribeBroker`; requests are signed with AWS Signature Version 4). `RUNNING` is healthy; a cross-region standby (`REPLICA`) broker also counts as healthy. When the broker is `CRITICAL_ACTION_REQUIRED`, `DELETION_IN_PROGRESS` or `CREATION_FAILED` or cannot be found the monitor goes down, and the message gives the actions AWS asks for (`actionsRequired`, e.g. `RABBITMQ_MEMORY_ALARM`). A required action on a running broker is noted in the message. Creation and reboots are transitional and waited out.

@@ -1871,6 +1871,17 @@ Bir MSK (Apache Kafka için yönetilen akış) kümesinin durumu AWS MSK API'den
 - **Uç nokta**: boşsa `https://kafka.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### Amazon SageMaker uç noktası durumu {#aws-sagemaker}
+
+Bir Amazon SageMaker çıkarım uç noktasının durumu AWS SageMaker API'den okunur (`DescribeEndpoint`; istek AWS imza sürümü 4 ile imzalanır). `InService` başarılıdır. `Failed`, `OutOfService`, `UpdateRollbackFailed` ya da `Deleting` durumunda veya uç nokta bulunamazsa izleyici düşer; ileti AWS'nin verdiği hata nedenini (`FailureReason`) yazar. `Creating`, `Updating`, `SystemUpdating` ve `RollingBack` beklenir. Hizmetteyken istenen örnek sayısı sıfırdan büyük olup hiç örneği çalışmayan bir üretim varyantı da izleyiciyi düşürür; eksik örnekler yalnız iletide yazılır (sunucusuz varyantlar sayılmaz).
+
+- **Uç nokta**: ad, ARN (`arn:aws:sagemaker:<bölge>:<hesap>:endpoint/<ad>`) ya da konsoldaki uç nokta sayfasının adresi.
+- **Bölge**: ARN ya da konsol adresinden alınır; yalnız ad yazıldıysa gerekli.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `sagemaker:DescribeEndpoint` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Geçici durum sınırı (dk)**: uç nokta bundan uzun süre geçici durumda kalırsa düşer; boş ya da 0 ise yalnız iletide yazılır. Süre panelin belleğinde tutulur.
+- **Uç nokta adresi**: boşsa `https://api.sagemaker.<bölge>.amazonaws.com`.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Amazon MQ aracı durumu {#aws-mq}
 
 Bir Amazon MQ aracısının (ActiveMQ ya da RabbitMQ) durumu AWS Amazon MQ API'den okunur (`DescribeBroker`; istek AWS imza sürümü 4 ile imzalanır). `RUNNING` başarılıdır; bölgeler arası yedek (`REPLICA`) aracı da başarılı sayılır. `CRITICAL_ACTION_REQUIRED`, `DELETION_IN_PROGRESS` ya da `CREATION_FAILED` durumunda veya aracı bulunamazsa izleyici düşer; ileti AWS'nin istediği eylemleri (`actionsRequired`, ör. `RABBITMQ_MEMORY_ALARM`) verir. Aracı çalışırken istenen bir eylem varsa iletide yazılır. Oluşturma ve yeniden başlatma geçicidir, beklenir.

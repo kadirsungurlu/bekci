@@ -1585,6 +1585,19 @@ Kanıt (önce, `git grep -il` internal, test dosyaları hariç): apprunner 0, De
 | 942 | AWS CodeDeploy dağıtım sonucu (ListDeployments + BatchGetDeployments, ErrorInformation) | Datadog, New Relic | yok (codedeploy 0) | P0 |
 | 943 | AWS Transfer Family sunucu durumu (DescribeServer State) | Datadog | yok; kullanım az, karar | P1 |
 
+## 95. tur (2026-12-23, sira)
+
+AWS'de makine öğrenmesi, büyük veri ve dosya sistemi hizmetleri izlenmiyor: SageMaker çıkarım uç noktası Failed ya da OutOfService olur (uygulamanın tahmin çağrıları düşer), EMR kümesi TERMINATED_WITH_ERRORS ile kapanır, FSx dosya sistemi MISCONFIGURED/FAILED olur; Datadog ve CloudWatch bunları gösteriyor.
+
+Kanıt (önce, `git grep -il` internal + web/src, test dosyaları hariç): sagemaker 0, DescribeEndpoint 0, elasticmapreduce 0, DescribeFileSystems 0; AWS Health DescribeEvents 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 950 | Amazon SageMaker uç noktası durumu (DescribeEndpoint EndpointStatus, FailureReason, üretim varyantı örnekleri) | Datadog, CloudWatch | YAPILDI: tür aws_sagemaker (internal/check/sagemaker.go) | P0 |
+| 951 | Amazon EMR küme durumu (DescribeCluster State, StateChangeReason; TERMINATED_WITH_ERRORS) | Datadog, CloudWatch | yok (elasticmapreduce 0) | P0 |
+| 952 | Amazon FSx dosya sistemi durumu (DescribeFileSystems Lifecycle MISCONFIGURED/FAILED) | Datadog, CloudWatch | yok (DescribeFileSystems 0) | P0 |
+| 953 | AWS Health hesap olayları (DescribeEvents; Business/Enterprise destek planı ister, us-east-1) | Datadog, PagerDuty | yok; destek planı gerekir, karar | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

@@ -210,6 +210,7 @@ export type MonitorType =
   | "aws_ses"
   | "aws_msk"
   | "aws_mq"
+  | "aws_sagemaker"
   | "aws_datasync"
   | "aws_eks"
   | "aws_dynamodb"

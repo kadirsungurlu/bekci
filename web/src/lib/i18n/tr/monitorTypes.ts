@@ -802,6 +802,10 @@ export default {
       desc: 'Amazon MQ aracısının (ActiveMQ, RabbitMQ) durumunu izler',
       about: "Amazon MQ aracısının durumunu AWS Amazon MQ API'den okur (DescribeBroker); istek AWS imza sürümü 4 ile imzalanır. Aracı CRITICAL_ACTION_REQUIRED, DELETION_IN_PROGRESS ya da CREATION_FAILED durumundaysa veya bulunamazsa düşer, AWS'nin istediği eylem iletide yazılır; oluşturma ve yeniden başlatma beklenir. Yalnız okunur.",
     },
+    aws_sagemaker: {
+      desc: 'Bir Amazon SageMaker çıkarım uç noktasının durumunu izler',
+      about: 'Amazon SageMaker uç noktasının durumunu AWS SageMaker API\'den (DescribeEndpoint) okur; istek AWS imza sürümü 4 ile imzalanır. Failed, OutOfService, UpdateRollbackFailed ya da Deleting durumunda, bulunamazsa ya da bir üretim varyantında hiç örnek çalışmıyorsa düşer, ileti AWS\'nin verdiği hata nedenini yazar; oluşturma ve güncelleme beklenir. Yalnız okunur.',
+    },
     aws_route53_health: {
       desc: 'AWS Route 53 sağlık denetiminin durumunu izler',
       about: "Route 53 sağlık denetimini yapan denetleyicilerin son gözlemlerini AWS Route 53 API'den okur (GetHealthCheckStatus); istek AWS imza sürümü 4 ile imzalanır. Başarısız denetleyici oranı belirlenen sınırın üstüne çıkarsa düşer; ilk başarısız bölge ve Route 53'ün nedeni iletide yazılır. Yalnız okunur.",
@@ -3507,6 +3511,15 @@ export default {
       transientMax: 'Geçici durum sınırı (dk)',
       transientMaxHelp: 'Aracı bundan uzun süre oluşturma ya da yeniden başlatma durumunda kalırsa çalışmıyor sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
       apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (mq.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_sagemaker: {
+      endpoint: 'Uç nokta',
+      endpointHelp: 'Uç nokta adı, ARN\'si (arn:aws:sagemaker:<bölge>:<hesap>:endpoint/<ad>) ya da konsoldaki uç nokta sayfasının adresi.',
+      regionHelp: 'ARN ya da konsol adresi yapıştırıldıysa boş bırakılabilir; yalnız ad yazıldıysa gerekli.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. sagemaker:DescribeEndpoint izni yeterli.',
+      transientMax: 'Geçici durum sınırı (dk)',
+      transientMaxHelp: 'Uç nokta bundan uzun süre oluşturuluyor, güncelleniyor ya da geri alınıyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (api.sagemaker.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_route53_health: {
       healthCheck: 'Sağlık denetimi',
