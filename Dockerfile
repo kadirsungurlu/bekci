@@ -30,7 +30,7 @@ ARG TARGETARCH
 # Ajan güncellemelerinin doğrulandığı açık anahtar; boş: projenin anahtarı
 # (internal/agentupdate). Kendi anahtarınızla imzalayan çatallar için.
 ARG AGENT_SIGNING_PUBKEY=
-RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH:-$(go env GOARCH)} go build -trimpath \
+RUN --mount=type=cache,target=/root/.cache/go-build CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH:-$(go env GOARCH)} go build -trimpath \
       -ldflags "-s -w -X github.com/kadirsungurlu/bekci/lisans.DerlemeZamani=$(date -u +%Y-%m-%dT%H:%M:%SZ) -X github.com/kadirsungurlu/bekci/uygulama.version=${VERSION:-$(echo ${SOURCE_COMMIT} | cut -c1-7)}${AGENT_SIGNING_PUBKEY:+ -X github.com/kadirsungurlu/bekci/internal/agentupdate.PublicKeyBase64=$AGENT_SIGNING_PUBKEY}" \
       -o /out/uptime ./cmd/uptime
 # Başka platformların ajan programları (aynı sürüm): sunucular panelden
@@ -38,7 +38,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH:-$(go env GOARCH)} go bui
 # (çalışan program sunulur). Her biri imaja ~38 MB ekler; yalnızca Windows
 # için: --build-arg AGENT_PLATFORMS="windows/amd64"
 ARG AGENT_PLATFORMS="windows/amd64 linux/amd64 linux/arm64"
-RUN mkdir -p /out/agents && self=${TARGETOS}/${TARGETARCH:-$(go env GOARCH)} && \
+RUN --mount=type=cache,target=/root/.cache/go-build mkdir -p /out/agents && self=${TARGETOS}/${TARGETARCH:-$(go env GOARCH)} && \
     for p in ${AGENT_PLATFORMS}; do \
       [ "$p" = "$self" ] && continue; \
       os=${p%/*}; arch=${p#*/}; ext=; [ "$os" = windows ] && ext=.exe; \
@@ -51,7 +51,7 @@ RUN mkdir -p /out/agents && self=${TARGETOS}/${TARGETARCH:-$(go env GOARCH)} && 
 # verildiyse (CI: AGENT_SIGNING_KEY). Anahtar katmana girmez; çıktı yalnızca
 # .sig dosyalarıdır. Sır yoksa derleme imzasızdır: panel ajanlara güncelleme
 # sunmaz. Yerel: docker build --secret id=agent_signing_key,src=anahtar.pem
-RUN --mount=type=secret,id=agent_signing_key \
+RUN --mount=type=cache,target=/root/.cache/go-build --mount=type=secret,id=agent_signing_key \
     if [ -n "${VERSION}" ] && [ -s /run/secrets/agent_signing_key ]; then \
       self=${TARGETOS}/${TARGETARCH:-$(go env GOARCH)}; set -- "$self=/out/uptime"; \
       for f in /out/agents/uptime-*; do \

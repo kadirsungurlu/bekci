@@ -2,7 +2,8 @@
 # sonraki büyük sürümde bu dosyadan çıkar. Varsayılan kurulum: Bekci imajı +
 # timescale/timescaledb (deploy/compose).
 #
-# Testler, arayüz denetimi ve imaj duman testleri her gönderimde (main,
+# Testler (parçalı, scripts/ci-parca.py), arayüz denetimi ve imaj duman
+# testleri (imaj bir kez derlenir, yalnız belge değişikliğinde atlanır) her gönderimde (main,
 # gelistirme, v* etiketleri) ve her pull request'te çalışır. İmajlar YALNIZCA
 # main dalında ve v* etiketlerinde (ayrıca gelistirme için tek test etiketi),
 # bunların hepsi geçtikten sonra yüklenir;
@@ -52,16 +53,58 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  # Değişen dosyalar: yalnız belge/metin (docs/**, *.md; site/ hariç) değiştiyse
+  # imaj derlenmez (imaj, duman, duman-veritabani, yayinla-gelistirme atlanır;
+  # testler yine koşar). Kullanımdan kalkan Dockerfile.postgres dumanı yalnız
+  # kendi dosyası ya da deploy/ değişince koşar. main, v* etiketi ve elle
+  # çalıştırmada her şey koşar (yayinla zinciri hiç atlanmaz).
+  degisiklik:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:18-alpine
+    outputs:
+      kod: ${{ steps.d.outputs.kod }}
+      postgres: ${{ steps.d.outputs.postgres }}
+    steps:
+      - id: d
         env:
-          POSTGRES_PASSWORD: test
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+          GH_TOKEN: ${{ github.token }}
+          OLAY: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          ONCE: ${{ github.event.before }}
+          SONRA: ${{ github.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -uo pipefail
+          tum() { echo "kod=true" >> "$GITHUB_OUTPUT"; echo "postgres=true" >> "$GITHUB_OUTPUT"; echo "hepsi: $1"; exit 0; }
+          case "$OLAY:$REF" in
+            push:refs/heads/main|push:refs/tags/v*|workflow_dispatch:*) tum "$OLAY $REF" ;;
+          esac
+          if [ "$OLAY" = pull_request ]; then
+            dosyalar=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename') || tum "liste alınamadı"
+          else
+            case "$ONCE" in ""|0000000000000000000000000000000000000000) tum "yeni dal" ;; esac
+            dosyalar=$(gh api "repos/$GITHUB_REPOSITORY/compare/$ONCE...$SONRA" --jq '.files[].filename') || tum "karşılaştırma alınamadı"
+            n=$(printf '%s\n' "$dosyalar" | grep -c . || true)
+            [ "$n" -ge 300 ] && tum "300+ dosya"
+          fi
+          [ -n "$dosyalar" ] || tum "boş liste"
+          printf '%s\n' "$dosyalar"
+          kod=false; postgres=false
+          while IFS= read -r f; do
+            case "$f" in
+              site/*) kod=true ;;
+              docs/*|*.md) ;;
+              *) kod=true ;;
+            esac
+            case "$f" in Dockerfile.postgres|deploy/*) postgres=true ;; esac
+          done <<< "$dosyalar"
+          echo "kod=$kod" >> "$GITHUB_OUTPUT"; echo "postgres=$postgres" >> "$GITHUB_OUTPUT"
+          echo "kod=$kod postgres=$postgres"
+
+  # Hızlı denetimler + test parçalarının kapsamı: scripts/ci-parca.py denetle her
+  # paketin tam bir parçada olduğunu, bölünen paketlerde parçaların test sayısı
+  # toplamının paketin test sayısına eşit olduğunu ölçer.
+  denetim:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
@@ -75,12 +118,49 @@ jobs:
           fi
       - name: Windows derlemesi (ajan)
         run: GOOS=windows GOARCH=amd64 go vet ./...
+      - name: Test parçalarının kapsamı
+        run: python3 scripts/ci-parca.py denetle sqlite 7 && python3 scripts/ci-parca.py denetle pg 4
+
+  # go test -race ./... parçalar halinde (scripts/ci-parca.py; parça sayısı
+  # değişirse denetim işindeki sayılar da değişir). Ölçüm 2026-12-19: tek işte
+  # SQLite 1722 sn + PostgreSQL 845 sn sırayla = 45 dk.
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        parca: [0, 1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: "1.27"
       - name: Testler (SQLite)
-        run: go test -race -count=1 -timeout 30m ./...
+        run: python3 scripts/ci-parca.py calistir sqlite ${{ matrix.parca }} 7 -race -count=1 -timeout 30m
+
+  test-pg:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        parca: [0, 1, 2, 3]
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: "1.27"
       - name: Testler (PostgreSQL)
         env:
           UPTIME_TEST_PG: postgres://postgres:test@localhost:5432/postgres?sslmode=disable
-        run: go test -race -count=1 -timeout 30m ./...
+        run: python3 scripts/ci-parca.py calistir pg ${{ matrix.parca }} 4 -race -count=1 -timeout 30m
 
   # Varsayılan veritabanı: PostgreSQL + TimescaleDB (iş 600/610). Testler
   # hypertable + sürekli özet kipinde çalışır (ensureTimescale dönüşümü);
@@ -198,14 +278,17 @@ jobs:
         if: failure()
         run: tail -n 80 "$RUNNER_TEMP/panel.log" || true
 
-  # İmajı derler, çalıştırır ve temel işlevleri dener (yüklemez).
-  # Veritabanı yolları, gerçek imajla: varsayılan compose (TimescaleDB), SQLite'tan
-  # uptime migrate, eklentisiz düz PostgreSQL (çalışır + uyarı) ve eklentinin
-  # sonradan etkinleştirilmesi. Yerelde de aynı betik: scripts/duman-db.sh
-  duman-veritabani:
+  # İmaj bir kez derlenir (tüm ajan platformları, yayinla-gelistirme'nin
+  # yükleyeceği imajın aynısı) ve yapıt olarak duman, duman-veritabani ve
+  # yayinla-gelistirme işlerine verilir. Ardından aynı derleyicide (Go derleme
+  # önbelleği Dockerfile'da bağlı) geçici anahtarla imzalı derleme denenir:
+  # sürüm derlemesindeki imzala + doğrula adımı yalnız etiket/main'de
+  # çalıştığından burada olmazsa ilk hata yayın sırasında çıkardı. Gerçek sır
+  # için bkz. imza-denetimi işi.
+  imaj:
+    needs: [degisiklik]
+    if: needs.degisiklik.outputs.kod == 'true'
     runs-on: ubuntu-latest
-    env:
-      IMAJ: kadirsungurlu/bekci:duman
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
@@ -216,87 +299,18 @@ jobs:
           load: true
           push: false
           build-args: SOURCE_COMMIT=${{ github.sha }}
-          tags: ${{ env.IMAJ }}
+          tags: uptime-duman:latest
           cache-from: type=gha,scope=latest
-      - name: Veritabanı duman testi
-        run: sh scripts/duman-db.sh
-
-  duman:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - dockerfile: Dockerfile
-            etiket: latest
-          - dockerfile: Dockerfile.postgres
-            etiket: postgres
-    env:
-      IMAJ: uptime-duman:${{ matrix.etiket }}
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+          cache-to: type=gha,mode=max,scope=latest
+      - name: İmajı yapıt olarak kaydet
+        run: docker save uptime-duman:latest | gzip -1 > "$RUNNER_TEMP/imaj.tar.gz" && ls -l "$RUNNER_TEMP/imaj.tar.gz"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          context: .
-          file: ${{ matrix.dockerfile }}
-          load: true
-          push: false
-          build-args: SOURCE_COMMIT=${{ github.sha }}
-          tags: ${{ env.IMAJ }}
-          cache-from: type=gha,scope=${{ matrix.etiket }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.etiket }}
-      - name: Duman testi
-        env:
-          TUR: ${{ matrix.etiket }}
-        run: |
-          set -euo pipefail
-          docker volume create duman-data
-          docker run -d --name duman -p 127.0.0.1:8080:8080 -v duman-data:/data "$IMAJ"
-
-          # /healthz 200 dönene kadar bekle (en fazla 120 sn).
-          for _ in $(seq 1 120); do
-            kod=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/healthz || true)
-            [ "$kod" = 200 ] && break
-            sleep 1
-          done
-          [ "$kod" = 200 ] || { echo "::error::/healthz 200 dönmedi ($kod)"; exit 1; }
-
-          # Sürüm: commit'in kısa özeti gömülü olmalı.
-          surum=$(docker exec duman uptime version)
-          echo "sürüm: $surum"
-          [ "$surum" = "${GITHUB_SHA::7}" ] || { echo "::error::beklenen sürüm ${GITHUB_SHA::7}, gelen $surum"; exit 1; }
-
-          # İlk yönetici + komut satırından şifre sıfırlama (ek bayrak olmadan).
-          giris() {
-            curl -s -o /dev/null -w '%{http_code}' -X POST -H 'X-Uptime: 1' -H 'Content-Type: application/json' \
-              -d "{\"username\":\"duman\",\"password\":\"$1\"}" "http://127.0.0.1:8080/api/auth/$2"
-          }
-          [ "$(giris eski-sifre-123 setup)" = 200 ] || { echo "::error::ilk kurulum başarısız"; exit 1; }
-          printf 'yeni-sifre-456\n' | docker exec -i duman uptime sifre-sifirla duman
-          [ "$(giris eski-sifre-123 login)" = 401 ] || { echo "::error::eski şifre hâlâ geçiyor"; exit 1; }
-          [ "$(giris yeni-sifre-456 login)" = 200 ] || { echo "::error::yeni şifreyle giriş olmadı"; exit 1; }
-
-          if [ "$TUR" = postgres ]; then
-            # Aynı /data'da ikinci container PostgreSQL'i açmamalı: kilidi
-            # bekleyip süre dolunca hata ile çıkmalı; ilki çalışmaya devam etmeli.
-            docker run -d --name duman-2 -e UPTIME_LOCK_WAIT=5 -v duman-data:/data "$IMAJ"
-            cikis=$(timeout 60 docker wait duman-2)
-            docker logs duman-2
-            [ "$cikis" = 1 ] || { echo "::error::ikinci container beklenmedik çıkış kodu: $cikis"; exit 1; }
-            [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/healthz)" = 200 ] || { echo "::error::ilk container etkilendi"; exit 1; }
-          fi
-
-          # Düzgün kapanış.
-          docker stop duman
-          [ "$(docker inspect duman --format '{{.State.ExitCode}}')" = 0 ] || { echo "::error::kapanış çıkış kodu sıfır değil"; exit 1; }
-      # İmza hattı her gönderimde dener (geçici anahtarla): sürüm derlemesindeki
-      # imzala + doğrula adımı (Dockerfile) yalnızca etiket/main'de çalıştığından
-      # burada olmazsa ilk hata yayın sırasında çıkardı. Gerçek sır için bkz.
-      # imza-denetimi işi.
+          name: imaj
+          path: ${{ runner.temp }}/imaj.tar.gz
+          retention-days: 1
+          compression-level: 0
       - name: Ajan imzası (geçici anahtar)
-        env:
-          DOSYA: ${{ matrix.dockerfile }}
         run: |
           set -euo pipefail
           openssl genpkey -algorithm ed25519 -out "$RUNNER_TEMP/gecici.pem"
@@ -306,7 +320,7 @@ jobs:
       - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
-          file: ${{ matrix.dockerfile }}
+          file: Dockerfile
           load: true
           push: false
           build-args: |
@@ -315,24 +329,118 @@ jobs:
             AGENT_SIGNING_PUBKEY=${{ env.PUB }}
           secret-files: |
             agent_signing_key=${{ runner.temp }}/gecici.pem
-          tags: uptime-imza:${{ matrix.etiket }}
-          cache-from: type=gha,scope=${{ matrix.etiket }}
+          tags: uptime-imza:latest
+          cache-from: type=gha,scope=latest
       - name: Ajan imzası doğrula
         run: |
           set -euo pipefail
-          n=$(docker run --rm --entrypoint sh "uptime-imza:${{ matrix.etiket }}" -c 'grep -l "\"version\":\"0.0.0-ci\"" /usr/local/share/uptime/agents/*.sig | wc -l')
+          n=$(docker run --rm --entrypoint sh uptime-imza:latest -c 'grep -l "\"version\":\"0.0.0-ci\"" /usr/local/share/uptime/agents/*.sig | wc -l')
           echo "imza dosyası: $n"
           [ "$n" -ge 3 ] || { echo "::error::imzalı derlemede ajan imzaları eksik ($n)"; exit 1; }
-          docker run --rm --entrypoint uptime "uptime-imza:${{ matrix.etiket }}" version
+          docker run --rm --entrypoint uptime uptime-imza:latest version
 
+  # Paylaşılan imajla: veritabanı yolları (varsayılan compose (TimescaleDB),
+  # SQLite'tan uptime migrate, eklentisiz düz PostgreSQL (çalışır + uyarı) ve
+  # eklentinin sonradan etkinleştirilmesi). Yerelde de aynı betik: scripts/duman-db.sh
+  duman-veritabani:
+    needs: [imaj]
+    runs-on: ubuntu-latest
+    env:
+      IMAJ: kadirsungurlu/bekci:duman
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: imaj
+          path: ${{ runner.temp }}
+      - name: İmajı yükle
+        run: gunzip -c "$RUNNER_TEMP/imaj.tar.gz" | docker load && docker tag uptime-duman:latest "$IMAJ"
+      - name: Veritabanı duman testi
+        run: sh scripts/duman-db.sh
+
+  # Paylaşılan imajı çalıştırır ve temel işlevleri dener (scripts/duman.sh).
+  duman:
+    needs: [imaj]
+    runs-on: ubuntu-latest
+    env:
+      IMAJ: uptime-duman:latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: imaj
+          path: ${{ runner.temp }}
+      - name: İmajı yükle
+        run: gunzip -c "$RUNNER_TEMP/imaj.tar.gz" | docker load
+      - name: Duman testi
+        env:
+          TUR: latest
+        run: bash scripts/duman.sh
+      - name: Container günlükleri
+        if: failure()
+        run: docker logs duman || true
+
+  # KULLANIMDAN KALKIYOR: Dockerfile.postgres (gömülü PostgreSQL) imajı. Yalnız
+  # kendi dosyası/deploy değişince ya da main, etiket ve elle çalıştırmada.
+  duman-postgres:
+    needs: [degisiklik]
+    if: needs.degisiklik.outputs.postgres == 'true'
+    runs-on: ubuntu-latest
+    env:
+      IMAJ: uptime-duman:postgres
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: Dockerfile.postgres
+          load: true
+          push: false
+          build-args: SOURCE_COMMIT=${{ github.sha }}
+          tags: ${{ env.IMAJ }}
+          cache-from: type=gha,scope=postgres
+          cache-to: type=gha,mode=max,scope=postgres
+      - name: Duman testi
+        env:
+          TUR: postgres
+        run: bash scripts/duman.sh
+      - name: Ajan imzası (geçici anahtar)
+        run: |
+          set -euo pipefail
+          openssl genpkey -algorithm ed25519 -out "$RUNNER_TEMP/gecici.pem"
+          pub=$(openssl pkey -in "$RUNNER_TEMP/gecici.pem" -pubout -outform DER | tail -c 32 | base64 -w0)
+          echo "PUB=$pub" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: Dockerfile.postgres
+          load: true
+          push: false
+          build-args: |
+            SOURCE_COMMIT=${{ github.sha }}
+            VERSION=0.0.0-ci
+            AGENT_SIGNING_PUBKEY=${{ env.PUB }}
+          secret-files: |
+            agent_signing_key=${{ runner.temp }}/gecici.pem
+          tags: uptime-imza:postgres
+          cache-from: type=gha,scope=postgres
+      - name: Ajan imzası doğrula
+        run: |
+          set -euo pipefail
+          n=$(docker run --rm --entrypoint sh uptime-imza:postgres -c 'grep -l "\"version\":\"0.0.0-ci\"" /usr/local/share/uptime/agents/*.sig | wc -l')
+          echo "imza dosyası: $n"
+          [ "$n" -ge 3 ] || { echo "::error::imzalı derlemede ajan imzaları eksik ($n)"; exit 1; }
+          docker run --rm --entrypoint uptime uptime-imza:postgres version
       - name: Container günlükleri
         if: failure()
         run: docker logs duman || true
 
   # Test paneli (Coolify, hazır imaj): gelistirme dalı geçince tek mimari, tek
-  # etiket. Sürüm değildir: :latest'e dokunmaz, ajan imzası yoktur.
+  # etiket. Sürüm değildir: :latest'e dokunmaz, ajan imzası yoktur. Yüklenen,
+  # imaj işinde derlenip dumandan geçen imajın kendisidir (yeniden derlenmez).
   yayinla-gelistirme:
-    needs: [test, test-timescale, arayuz, arayuz-e2e, duman]
+    needs: [denetim, test, test-pg, test-timescale, arayuz, arayuz-e2e, imaj, duman]
     if: github.event_name == 'push' && github.ref == 'refs/heads/gelistirme'
     runs-on: ubuntu-latest
     steps:
@@ -353,18 +461,19 @@ jobs:
         with:
           username: kadirsungurlu
           password: ${{ secrets.DOCKERHUB_TOKEN || secrets.KADIRSUNGURLU }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          push: true
-          build-args: SOURCE_COMMIT=${{ github.sha }}
-          tags: docker.io/kadirsungurlu/bekci:gelistirme
-          cache-from: type=gha,scope=latest
+          name: imaj
+          path: ${{ runner.temp }}
+      - name: Dumandan geçen imajı yükle
+        run: |
+          set -euo pipefail
+          gunzip -c "$RUNNER_TEMP/imaj.tar.gz" | docker load
+          docker tag uptime-duman:latest docker.io/kadirsungurlu/bekci:gelistirme
+          docker push docker.io/kadirsungurlu/bekci:gelistirme
 
   yayinla:
-    needs: [test, test-timescale, arayuz, arayuz-e2e, duman]
+    needs: [denetim, test, test-pg, test-timescale, arayuz, arayuz-e2e, imaj, duman, duman-postgres]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     permissions:
