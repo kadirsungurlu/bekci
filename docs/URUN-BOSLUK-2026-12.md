@@ -1637,6 +1637,19 @@ Kanıt (önce, `git grep -il` internal + web/src, test dosyaları hariç): Descr
 | 982 | AWS Network Firewall durumu (DescribeFirewall FirewallStatus Status, ConfigurationSyncStateSummary, uç nokta eşlemeleri) | Datadog, CloudWatch | yok (DescribeFirewall 0) | P0 |
 | 983 | AWS Direct Connect bağlantı ve sanal arayüz durumu (DescribeConnections connectionState, DescribeVirtualInterfaces bgpPeers) | Datadog, CloudWatch | yok (DescribeConnections 0); karar: bağlantı mı sanal arayüz mü, BGP | P1 |
 
+## 99. tur (2026-12-23, sira)
+
+AWS yönetilen veritabanı kümeleri ve hesap düzeyi uyum/ağ durumu izlenmiyor: Aurora, DocumentDB ya da Neptune kümesi failed/inaccessible-encryption-credentials olur ya da yük devri sonrası yazıcısız kalır (aws_rds yalnız örneklere bakıyor, belge "Aurora küme durumu ayrı izlenmez" diyordu), AWS Config kuralı NON_COMPLIANT olur, Transit Gateway eki failed/rejected kalır, GuardDuty yüksek önemde bulgu üretir; Datadog ve CloudWatch bunları gösteriyor.
+
+Kanıt (önce, `git grep -il` internal + web/src, test dosyaları hariç): DescribeDBClusters 0, DBCluster 0, DescribeComplianceByConfigRule 0, ConfigRule 0, TransitGateway 0, GuardDuty 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 990 | AWS RDS DB kümesi durumu (Aurora, Multi-AZ küme, DocumentDB, Neptune; DescribeDBClusters Status + yazıcı örnek) | Datadog, CloudWatch | YAPILDI: tür aws_rds_cluster (internal/check/rdscluster.go) | P0 |
+| 991 | AWS Config kural uyumu (DescribeComplianceByConfigRule NON_COMPLIANT kural sayısı, ad süzgeci) | Datadog, CloudWatch | yok (ConfigRule 0) | P0 |
+| 992 | AWS Transit Gateway ve ek durumu (DescribeTransitGateways State, DescribeTransitGatewayAttachments failed/rejected) | Datadog, CloudWatch | yok (TransitGateway 0) | P0 |
+| 993 | Amazon GuardDuty bulguları (ListFindings önem eşiği, arşivlenmemiş) | Datadog, Security Hub | yok (GuardDuty 0); karar: güvenlik bulgusu izleyici mi gelen uyarı mı | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

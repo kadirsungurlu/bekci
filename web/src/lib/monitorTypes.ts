@@ -5572,6 +5572,114 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_rds_cluster",
+    label: "AWS RDS Aurora",
+    badge: "Aurora",
+    get desc() {
+      return t("monitorTypes.types.aws_rds_cluster.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_rds_cluster.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "aws amazon rds aurora cluster kume documentdb docdb neptune multi-az database veritabani writer yazici",
+    fields: [
+      {
+        key: "clusters",
+        get label() {
+          return t("monitorTypes.f.aws_rds_cluster.clusters");
+        },
+        kind: "textarea",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "prod-aurora\nreports-docdb",
+        get help() {
+          return t("monitorTypes.f.aws_rds_cluster.clustersHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_rds_cluster.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "stopped_ok",
+        get label() {
+          return t("monitorTypes.f.aws_rds_cluster.stoppedOk");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.aws_rds_cluster.stoppedOkHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://rds.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_rds_cluster.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "aws_elasticache",
     label: "AWS ElastiCache",
     badge: "ElastiCache",

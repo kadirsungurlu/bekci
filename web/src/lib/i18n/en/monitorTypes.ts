@@ -871,6 +871,10 @@ export default {
       desc: 'Checks the state of AWS RDS database instances',
       about: 'Reads the state of the named DB instances, or of every instance in the region, through the AWS RDS API (DescribeDBInstances); the request is signed with AWS Signature Version 4. available counts as up; states such as failed, storage-full and incompatible-*, and a stopped instance, count as down; backups, modifications and maintenance are waited out. Read only.',
     },
+    aws_rds_cluster: {
+      desc: 'Checks the state of AWS RDS DB clusters (Aurora, DocumentDB, Neptune)',
+      about: 'Reads the state and writer instance of the named DB clusters, or of every cluster in the region, through the AWS RDS API (DescribeDBClusters); the request is signed with AWS Signature Version 4. A cluster that is available and has a writer instance counts as up; failed, incompatible-*, encryption key inaccessible, deleting and stopped clusters, and a cluster without a writer, count as down; backups, modifications and maintenance are waited out. Read only.',
+    },
     aws_beanstalk: {
       desc: 'Checks the health colour and status of an AWS Elastic Beanstalk environment',
       about: 'Reads the status and health colour of the environment through the AWS Elastic Beanstalk API (DescribeEnvironments); the request is signed with AWS Signature Version 4. If the health is red (Red) or the environment was terminated, the monitor is down and the detailed health status (Severe, Degraded) is shown in the message; yellow (Yellow) optionally counts as a failure, grey (updating) is waited out. Read-only.',
@@ -3718,6 +3722,14 @@ export default {
       accessKeyHelp: 'Access key of an IAM user. The rds:DescribeDBInstances permission is enough.',
       stoppedOk: 'Do not count stopped instances as down',
       stoppedOkHelp: 'When on, instances in stopped or stopping state count as up and are noted in the message.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (rds.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },
+    aws_rds_cluster: {
+      clusters: 'DB clusters',
+      clustersHelp: 'One DB cluster identifier per line (commas also work), up to 100. Paste an ARN (...:cluster:<identifier>) or the console address (...#database:id=<identifier>;is-cluster=true) to extract the identifier and region. Empty watches every cluster in the region (up to 500).',
+      accessKeyHelp: 'Access key of an IAM user. The rds:DescribeDBClusters permission is enough.',
+      stoppedOk: 'Do not count stopped clusters as down',
+      stoppedOkHelp: 'When on, clusters in stopped or stopping state count as up and are noted in the message.',
       apiUrlHelp: 'Empty uses the public regional endpoint (rds.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },
     aws_beanstalk: {

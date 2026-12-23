@@ -1786,7 +1786,17 @@ DB örneklerinin durumu AWS RDS API'den okunur (`DescribeDBInstances`; istek AWS
 - **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `rds:DescribeDBInstances` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
 - **Durdurulmuş örnek hata sayılmasın**: kapalıyken `stopped` ve `stopping` örnekler düşürür; açıkken başarılı sayılır, iletide yazılır.
 - **Uç nokta**: boşsa `https://rds.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
-- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. Aurora küme durumu ayrı izlenmez, kümenin örnekleri izlenir.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. Aurora, DocumentDB ve Neptune küme durumu için [AWS RDS DB kümesi](#aws-rds-cluster) izleyicisi var.
+
+#### AWS RDS DB kümesi durumu (Aurora, DocumentDB, Neptune) {#aws-rds-cluster}
+
+Aurora, Multi-AZ DB kümesi, DocumentDB ve Neptune kümelerinin durumu AWS RDS API'den okunur (`DescribeDBClusters`; istek AWS imza sürümü 4 ile imzalanır). `available` ve yazıcı örneği olan küme başarılıdır. `failed`, `migration-failed`, `incompatible-*`, `inaccessible-encryption-credentials` ve `deleting` izleyiciyi düşürür; `available` olup yazıcı örneği olmayan küme de düşürür (iletide `no-writer`; Aurora Serverless v1 kümeleri hariç). İleti ilk üç kümeyi durumuyla yazar. Yedekleme, değişiklik, bakım, yükseltme gibi geçici durumlar beklenir ve iletide yazılır. Adı yazılıp bulunamayan küme de çalışmıyor sayılır.
+
+- **DB kümeleri**: satır başına bir küme kimliği (virgül de olur), en çok 100; ARN (`arn:aws:rds:<bölge>:<hesap>:cluster:<kimlik>`) ya da konsol adresi (`...#database:id=<kimlik>;is-cluster=true`) yapıştırılırsa kimlik ve bölge ayıklanır. Boşsa bölgedeki tüm kümeler izlenir (en çok 500).
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `rds:DescribeDBClusters` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Durdurulmuş küme hata sayılmasın**: kapalıyken `stopped` ve `stopping` kümeler düşürür; açıkken başarılı sayılır, iletide yazılır.
+- **Uç nokta**: boşsa `https://rds.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. Kümenin tek tek örneklerini [AWS RDS DB örneği](#aws-rds) izleyicisiyle izleyebilirsiniz.
 
 #### AWS ElastiCache çoğaltma grubu durumu {#aws-elasticache}
 

@@ -197,6 +197,7 @@ export type MonitorType =
   | "aws_lambda"
   | "aws_cloudwatch"
   | "aws_rds"
+  | "aws_rds_cluster"
   | "aws_elasticache"
   | "aws_ec2_status"
   | "aws_sqs"

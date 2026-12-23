@@ -870,6 +870,10 @@ export default {
       desc: 'AWS RDS veritabanı örneklerinin durumuna bakar',
       about: 'AWS RDS API (DescribeDBInstances) ile adı verilen ya da bölgedeki tüm DB örneklerinin durumu okunur, istek AWS imza sürümü 4 ile imzalanır. available başarılıdır; failed, storage-full, incompatible-* gibi durumlar ve durdurulmuş örnek çalışmıyor sayılır; yedekleme, değişiklik ve bakım beklenir. Yalnız okuma yapılır.',
     },
+    aws_rds_cluster: {
+      desc: 'AWS RDS DB kümelerinin (Aurora, DocumentDB, Neptune) durumuna bakar',
+      about: 'AWS RDS API (DescribeDBClusters) ile adı verilen ya da bölgedeki tüm DB kümelerinin durumu ve yazıcı örneği okunur, istek AWS imza sürümü 4 ile imzalanır. available ve yazıcı örneği olan küme başarılıdır; failed, incompatible-*, şifreleme anahtarına erişilemeyen, silinen ve durdurulmuş küme ya da yazıcısız küme çalışmıyor sayılır; yedekleme, değişiklik ve bakım beklenir. Yalnız okuma yapılır.',
+    },
     aws_beanstalk: {
       desc: 'AWS Elastic Beanstalk ortamının sağlık rengine ve durumuna bakar',
       about: 'AWS Elastic Beanstalk API (DescribeEnvironments) ile ortamın durumu ve sağlık rengi okunur, istek AWS imza sürümü 4 ile imzalanır. Sağlık kırmızıysa (Red) ya da ortam sonlandırıldıysa çalışmıyor sayılır, ayrıntılı sağlık durumu (Severe, Degraded) iletide yazılır; sarı (Yellow) isteğe bağlı hata sayılır, gri (güncelleniyor) beklenir. Yalnız okuma yapılır.',
@@ -3721,6 +3725,14 @@ export default {
       accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız rds:DescribeDBInstances izni yeterli.',
       stoppedOk: 'Durdurulmuş örnek hata sayılmasın',
       stoppedOkHelp: 'Açıkken stopped ve stopping durumundaki örnekler başarılı sayılır, iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (rds.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
+    },
+    aws_rds_cluster: {
+      clusters: 'DB kümeleri',
+      clustersHelp: 'Satır başına bir DB kümesi kimliği (virgül de olur), en çok 100. ARN (...:cluster:<kimlik>) ya da konsol adresi (...#database:id=<kimlik>;is-cluster=true) yapıştırılırsa kimlik ve bölge ayıklanır. Boşsa bölgedeki tüm kümeler (en çok 500) izlenir.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız rds:DescribeDBClusters izni yeterli.',
+      stoppedOk: 'Durdurulmuş küme hata sayılmasın',
+      stoppedOkHelp: 'Açıkken stopped ya da stopping durumundaki kümeler başarılı sayılır, iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (rds.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
     },
     aws_beanstalk: {

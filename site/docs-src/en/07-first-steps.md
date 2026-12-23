@@ -1789,7 +1789,17 @@ DB instance states are read from the AWS RDS API (`DescribeDBInstances`; request
 - **Access key ID** and **Secret access key**: an IAM user with only the `rds:DescribeDBInstances` permission is enough. **Session token** is needed only for temporary (STS) credentials.
 - **Do not count stopped instances as down**: when off, `stopped` and `stopping` instances take the monitor down; when on they count as up and are noted in the message.
 - **Endpoint**: empty uses `https://rds.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
-- Read only; keys are never written to the message and redirects are not followed. Aurora cluster state is not watched separately; watch the cluster's instances.
+- Read only; keys are never written to the message and redirects are not followed. For Aurora, DocumentDB and Neptune cluster state use the [AWS RDS DB cluster](#aws-rds-cluster) monitor.
+
+#### AWS RDS DB cluster state (Aurora, DocumentDB, Neptune) {#aws-rds-cluster}
+
+The state of Aurora, Multi-AZ DB cluster, DocumentDB and Neptune clusters is read from the AWS RDS API (`DescribeDBClusters`; requests are signed with AWS Signature Version 4). A cluster that is `available` and has a writer instance counts as up. `failed`, `migration-failed`, `incompatible-*`, `inaccessible-encryption-credentials` and `deleting` take the monitor down; an `available` cluster without a writer instance also does (`no-writer` in the message; Aurora Serverless v1 clusters are exempt). The message lists the first three clusters with their state. Transitional states such as backing up, modifying, maintenance and upgrading are waited out and noted in the message. A named cluster that cannot be found also counts as down.
+
+- **DB clusters**: one cluster identifier per line (commas also work), up to 100; paste an ARN (`arn:aws:rds:<region>:<account>:cluster:<id>`) or the console address (`...#database:id=<id>;is-cluster=true`) to extract the identifier and region. Empty watches every cluster in the region (up to 500).
+- **Access key ID** and **Secret access key**: an IAM user with only the `rds:DescribeDBClusters` permission is enough. **Session token** is needed only for temporary (STS) credentials.
+- **Do not count stopped clusters as down**: when off, `stopped` and `stopping` clusters take the monitor down; when on they count as up and are noted in the message.
+- **Endpoint**: empty uses `https://rds.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read only; keys are never written to the message and redirects are not followed. Watch the cluster's individual instances with the [AWS RDS DB instance](#aws-rds) monitor.
 
 #### AWS ElastiCache replication group state {#aws-elasticache}
 
