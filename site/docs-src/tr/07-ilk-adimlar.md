@@ -1996,6 +1996,18 @@ Sağlanan kümenin durumu AWS Redshift API'den okunur (`DescribeClusters`; istek
 - **Uç nokta**: boşsa `https://redshift.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS EC2 Auto Scaling grubu sağlığı {#aws-autoscaling}
+
+Grup ve son on ölçekleme etkinliği AWS Auto Scaling API'den okunur (`DescribeAutoScalingGroups`, `DescribeScalingActivities`; istek AWS imza sürümü 4 ile imzalanır). Sağlıklı örnek, yaşam döngüsü `InService` ve sağlık durumu `Healthy` olandır. Sağlıklı örnek sayısı istenen kapasitenin (ya da verilen alt sınırın) altındaysa çalışmıyor sayılır ve ilk sağlıksız örnek iletide yazılır; o sırada örnek başlatılıyor, sonlandırılıyor (`Pending*`, `Terminating*`) ya da bir etkinlik sürüyorsa beklenir. Biten en yeni etkinlik `Failed` ise (ör. bölgede kapasite yetersiz, başlatma şablonu hatası) AWS'nin iletisiyle düşer; sonra başarılı bir etkinlik geldiyse düzelmiş sayılır. Grup siliniyorsa (`Delete in progress`) ya da bulunamazsa düşer; bekleme kipindeki örnekler ve askıya alınan süreçler iletide yazılır.
+
+- **Auto Scaling grubu**: grup adı (ör. `web-asg`), ARN (`arn:aws:autoscaling:<bölge>:<hesap>:autoScalingGroup:<kimlik>:autoScalingGroupName/<ad>`) ya da konsoldaki grup adresi; ARN'den ve adresten bölge alınır.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `autoscaling:DescribeAutoScalingGroups` ve `autoscaling:DescribeScalingActivities` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **En az sağlıklı örnek**: 0 = istenen kapasite (`DesiredCapacity`); ör. 4 örnekli grupta 3 yazılırsa tek sağlıksız örnek düşürmez.
+- **Başarısız ölçekleme etkinliği düşürmesin** ve **Başarısız etkinlik penceresi**: pencereden (varsayılan 24 saat) eski başarısız etkinlik sayılmaz.
+- **Ölçekleme bekleme sınırı**: örnekler bu süreden (dakika) uzun başlatılıyor ve sağlıklı sayı eksik kalıyorsa düşer; süre panel belleğinde tutulur. 0 = sınır yok.
+- **Uç nokta**: boşsa `https://autoscaling.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS App Runner hizmet durumu {#aws-apprunner}
 
 Hizmetin durumu AWS App Runner API'den okunur (`DescribeService`; istek AWS imza sürümü 4 ile imzalanır). `RUNNING` iken en yeni işlem de okunur (`ListOperations`). Hizmet `CREATE_FAILED`, `DELETE_FAILED` ya da `DELETED` durumundaysa, son işlem `FAILED` ya da `ROLLBACK_FAILED` ise düşer. Dağıtım başarısız olup önceki sürüme geri dönüldüyse (`ROLLBACK_SUCCEEDED`) ve hizmet duraklatılmışsa (`PAUSED`) da düşer. Süren işlem (`OPERATION_IN_PROGRESS`) beklenir.

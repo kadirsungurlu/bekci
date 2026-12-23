@@ -790,6 +790,10 @@ export default {
       desc: 'AWS DynamoDB tablosunun durumunu ve sürekli yedeğini izler',
       about: "Tablonun durumunu AWS DynamoDB API'den okur (DescribeTable); istek AWS imza sürümü 4 ile imzalanır. Tablo siliniyorsa, arşivleniyor ya da arşivlenmişse ya da şifreleme anahtarına erişilemiyorsa (INACCESSIBLE_ENCRYPTION_CREDENTIALS) düşer; küresel tablonun bir bölgedeki kopyası başarısızsa da düşer. Tablo ve dizin oluşturma, güncelleme beklenir. İsteğe bağlı olarak zamana göre geri yükleme (PITR) kapalıysa düşer. Yalnız okunur.",
     },
+    aws_autoscaling: {
+      desc: 'Bir AWS EC2 Auto Scaling grubunun sağlıklı örnek sayısını ve ölçekleme etkinliklerini izler',
+      about: "Grubu ve son ölçekleme etkinliklerini AWS Auto Scaling API'den okur (DescribeAutoScalingGroups, DescribeScalingActivities); istek AWS imza sürümü 4 ile imzalanır. Sağlıklı (InService ve Healthy) örnek sayısı istenen kapasitenin ya da verilen alt sınırın altındaysa düşer, ilk sağlıksız örnek iletide yazılır; örnek başlatılırken ya da etkinlik sürerken beklenir, isteğe bağlı süre sınırı aşılırsa düşer. Biten en yeni ölçekleme etkinliği başarısızsa (ör. kapasite yetersiz) AWS'nin iletisiyle düşer. Grup siliniyorsa ya da bulunamazsa düşer; askıya alınan süreçler iletide yazılır. Yalnız okunur.",
+    },
     aws_redshift: {
       desc: 'AWS Redshift kümesinin durumunu izler',
       about: "Kümenin durumunu AWS Redshift API'den okur (DescribeClusters); istek AWS imza sürümü 4 ile imzalanır. Küme donanım hatası, depolama dolu, uyumsuz (incompatible-*) ya da siliniyorsa veya erişilebilirlik durumu Failed, Unavailable ise düşer; duraklatılmış küme isteğe bağlı başarılı sayılır. Oluşturma, değiştirme, boyutlandırma, yeniden başlatma ve bakım beklenir; isteğe bağlı süre sınırı aşılırsa düşer. Bekleyen değişiklik ve ertelenen bakım iletide yazılır. Sağlanan kümeler içindir, sunucusuz çalışma grupları kapsam dışı. Yalnız okunur.",
@@ -3503,6 +3507,21 @@ export default {
       pitrHelp: 'Seçilirse zamana göre geri yükleme (point-in-time recovery) kapalıyken düşer; dynamodb:DescribeContinuousBackups izni gerekir.',
       accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. dynamodb:DescribeTable izni yeter (PITR için dynamodb:DescribeContinuousBackups da).',
       apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (dynamodb.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_autoscaling: {
+      group: 'Auto Scaling grubu',
+      groupHelp: "Grubun adı, ARN'si (arn:aws:autoscaling:<bölge>:<hesap>:autoScalingGroup:<kimlik>:autoScalingGroupName/<ad>) ya da konsoldaki grup sayfasının adresi; ARN'den ve adresten bölge alınır.",
+      regionHelp: 'Yalnız grup adı verildiyse gerekli.',
+      minHealthy: 'En az sağlıklı örnek',
+      minHealthyHelp: 'Sağlıklı örnek sayısı bunun altına inerse düşer. 0 = istenen kapasite (DesiredCapacity).',
+      failedOk: 'Başarısız ölçekleme etkinliği düşürmesin',
+      failedOkHelp: 'Seçilmezse biten en yeni etkinlik başarısızsa (ör. kapasite yetersiz, başlatma şablonu hatası) düşer.',
+      maxAge: 'Başarısız etkinlik penceresi (saat)',
+      maxAgeHelp: 'Bu süreden eski başarısız etkinlik sayılmaz. Varsayılan 24.',
+      transientMax: 'Ölçekleme bekleme sınırı (dakika)',
+      transientMaxHelp: 'Örnekler bu süreden uzun başlatılıyor ve sağlıklı sayı eksik kalıyorsa düşer. 0 = sınır yok.',
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. autoscaling:DescribeAutoScalingGroups ve autoscaling:DescribeScalingActivities izni yeter.',
+      apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (autoscaling.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_redshift: {
       cluster: 'Redshift kümesi',

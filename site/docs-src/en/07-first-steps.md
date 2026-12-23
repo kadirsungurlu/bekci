@@ -1999,6 +1999,18 @@ The state of the provisioned cluster is read from the AWS Redshift API (`Describ
 - **Endpoint**: empty = `https://redshift.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC endpoint.
 - Read-only; keys are never written to the message, redirects are not followed.
 
+#### AWS EC2 Auto Scaling group health {#aws-autoscaling}
+
+The group and its last ten scaling activities are read from the AWS Auto Scaling API (`DescribeAutoScalingGroups`, `DescribeScalingActivities`; requests are signed with AWS Signature Version 4). A healthy instance is one with lifecycle state `InService` and health status `Healthy`. When the healthy instance count is below the desired capacity (or the given minimum) the monitor is down and the first unhealthy instance is shown in the message; while instances are launching or terminating (`Pending*`, `Terminating*`) or an activity is in progress it waits. When the latest finished activity is `Failed` (e.g. insufficient capacity in the region, a launch template error) it goes down with the AWS message; a later successful activity counts as recovered. A group being deleted (`Delete in progress`) or not found is down; instances in standby and suspended processes are shown in the message.
+
+- **Auto Scaling group**: the group name (e.g. `web-asg`), the ARN (`arn:aws:autoscaling:<region>:<account>:autoScalingGroup:<id>:autoScalingGroupName/<name>`) or the group address from the console; the region is read from the ARN and the address.
+- **Access key ID** and **Secret access key**: an IAM user with only the `autoscaling:DescribeAutoScalingGroups` and `autoscaling:DescribeScalingActivities` permissions is enough. The **Session token** is only needed for temporary credentials (STS).
+- **Minimum healthy instances**: 0 = the desired capacity (`DesiredCapacity`); e.g. 3 in a group of 4 tolerates one unhealthy instance.
+- **Do not go down on a failed scaling activity** and **Failed activity window**: failed activities older than the window (default 24 hours) are ignored.
+- **Scaling wait limit**: goes down when instances keep launching longer than this (minutes) while healthy instances are missing; the time is kept in panel memory. 0 = no limit.
+- **Endpoint**: empty = `https://autoscaling.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC endpoint.
+- Read-only; keys are never written to the message, redirects are not followed.
+
 #### AWS App Runner service state {#aws-apprunner}
 
 The service state is read from the AWS App Runner API (`DescribeService`; requests are signed with AWS Signature Version 4). While `RUNNING`, the latest operation is read too (`ListOperations`). Goes down when the service is `CREATE_FAILED`, `DELETE_FAILED` or `DELETED`, or the last operation is `FAILED` or `ROLLBACK_FAILED`. Also goes down when a deployment failed and was rolled back to the previous version (`ROLLBACK_SUCCEEDED`) and when the service is paused (`PAUSED`). Operations in progress (`OPERATION_IN_PROGRESS`) are waited out.

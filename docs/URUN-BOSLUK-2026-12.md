@@ -1611,6 +1611,19 @@ Kanıt (önce, `git grep -il` internal + web/src, test dosyaları hariç): Descr
 | 962 | Amazon WorkSpaces masaüstü durumu (DescribeWorkspaces State UNHEALTHY/ERROR/IMPAIRED) | Datadog, CloudWatch | yok (WorkspacesService 0) | P0 |
 | 963 | AWS Directory Service dizin durumu (DescribeDirectories Stage Impaired/Failed/Inoperable) | Datadog, CloudWatch | yok (DescribeDirectories 0); dizin başına küçük kullanım, karar | P1 |
 
+## 97. tur (2026-12-23, sira)
+
+AWS'de otomatik ölçekleme, dosya sistemi, akış teslimi ve küme düzeyi veritabanı izlenmiyor: Auto Scaling grubunda örnekler sağlıksız kalır ya da ölçekleme "kapasite yetersiz" ile başarısız olur (grup istenen kapasitenin altında kalır), EFS dosya sistemi ya da bağlama noktası error olur, Data Firehose teslim akışı CREATING_FAILED olur ya da şifreleme anahtarı nedeniyle durur, Aurora/DocumentDB kümesi failover ya da inaccessible-encryption-credentials durumuna düşer; Datadog ve CloudWatch bunları gösteriyor.
+
+Kanıt (önce, `git grep -il` internal + web/src, test dosyaları hariç): DescribeAutoScalingGroups 0, DescribeScalingActivities 0, elasticfilesystem 0, DescribeDeliveryStream 0, DescribeDBClusters 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 970 | AWS EC2 Auto Scaling grubu sağlığı (DescribeAutoScalingGroups sağlıklı örnek / istenen kapasite, DescribeScalingActivities Failed) | Datadog, CloudWatch | YAPILDI: tür aws_autoscaling (internal/check/autoscaling.go) | P0 |
+| 971 | Amazon EFS dosya sistemi durumu (DescribeFileSystems LifeCycleState, DescribeMountTargets) | Datadog, CloudWatch | yok (elasticfilesystem 0) | P0 |
+| 972 | Amazon Data Firehose teslim akışı durumu (DescribeDeliveryStream DeliveryStreamStatus, FailureDescription) | Datadog, CloudWatch | yok (DescribeDeliveryStream 0) | P0 |
+| 973 | Aurora/DocumentDB/Neptune küme durumu (DescribeDBClusters Status, üyeler) | Datadog, CloudWatch | yok (DescribeDBClusters 0); aws_rds yalnız örnek, karar: küme kipi mi ayrı tür mü | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

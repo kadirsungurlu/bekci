@@ -8238,6 +8238,155 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_autoscaling",
+    label: "AWS Auto Scaling",
+    badge: "AS",
+    get desc() {
+      return t("monitorTypes.types.aws_autoscaling.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_autoscaling.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "aws amazon ec2 auto scaling asg otomatik ölçekleme grup örnek instance kapasite capacity",
+    fields: [
+      {
+        key: "group",
+        get label() {
+          return t("monitorTypes.f.aws_autoscaling.group");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "web-asg",
+        get help() {
+          return t("monitorTypes.f.aws_autoscaling.groupHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_autoscaling.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_autoscaling.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "min_healthy",
+        get label() {
+          return t("monitorTypes.f.aws_autoscaling.minHealthy");
+        },
+        kind: "number",
+        optional: true,
+        min: 0,
+        max: 10000,
+        get help() {
+          return t("monitorTypes.f.aws_autoscaling.minHealthyHelp");
+        },
+      },
+      {
+        key: "failed_ok",
+        get label() {
+          return t("monitorTypes.f.aws_autoscaling.failedOk");
+        },
+        kind: "bool",
+        def: "false",
+        get help() {
+          return t("monitorTypes.f.aws_autoscaling.failedOkHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.aws_autoscaling.maxAge");
+        },
+        kind: "number",
+        optional: true,
+        min: 1,
+        max: 720,
+        placeholder: "24",
+        get help() {
+          return t("monitorTypes.f.aws_autoscaling.maxAgeHelp");
+        },
+      },
+      {
+        key: "transient_max_min",
+        get label() {
+          return t("monitorTypes.f.aws_autoscaling.transientMax");
+        },
+        kind: "number",
+        optional: true,
+        min: 0,
+        max: 10080,
+        get help() {
+          return t("monitorTypes.f.aws_autoscaling.transientMaxHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://autoscaling.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_autoscaling.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "aws_batch",
     label: "AWS Batch",
     badge: "BATCH",

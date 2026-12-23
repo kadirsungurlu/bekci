@@ -221,6 +221,7 @@ export type MonitorType =
   | "aws_dynamodb"
   | "aws_apprunner"
   | "aws_redshift"
+  | "aws_autoscaling"
   | "gcp_cloudbuild"
   | "gcp_cloudrun"
   | "spinnaker_pipeline"

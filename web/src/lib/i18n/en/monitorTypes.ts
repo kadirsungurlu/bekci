@@ -791,6 +791,10 @@ export default {
       desc: 'Monitors the state and continuous backups of an AWS DynamoDB table',
       about: 'Reads the table state from the AWS DynamoDB API (DescribeTable); requests are signed with AWS Signature Version 4. Goes down when the table is being deleted, archiving or archived, or its encryption key is inaccessible (INACCESSIBLE_ENCRYPTION_CREDENTIALS); also when a global table replica in a region has failed. Table and index creation and updates are waited out. Optionally goes down when point-in-time recovery (PITR) is off. Read-only.',
     },
+    aws_autoscaling: {
+      desc: 'Monitors the healthy instance count and scaling activities of an AWS EC2 Auto Scaling group',
+      about: 'Reads the group and its latest scaling activities from the AWS Auto Scaling API (DescribeAutoScalingGroups, DescribeScalingActivities); requests are signed with AWS Signature Version 4. Goes down when the number of healthy (InService and Healthy) instances is below the desired capacity or the given minimum; the first unhealthy instance is shown in the message. While instances are launching or an activity is in progress it waits; an optional time limit turns a long wait into a failure. Goes down with the AWS message when the latest finished scaling activity failed (e.g. insufficient capacity). Also goes down when the group is being deleted or not found; suspended processes are shown in the message. Read-only.',
+    },
     aws_redshift: {
       desc: 'Monitors the state of an AWS Redshift cluster',
       about: 'Reads the cluster state from the AWS Redshift API (DescribeClusters); requests are signed with AWS Signature Version 4. Goes down on hardware failure, full storage, an incompatible-* state or deletion, or when the availability status is Failed or Unavailable; a paused cluster can optionally count as up. Creating, modifying, resizing, rebooting and maintenance are waited out; an optional time limit turns a long transition into a failure. Pending changes and deferred maintenance are shown in the message. For provisioned clusters; serverless workgroups are out of scope. Read-only.',
@@ -3500,6 +3504,21 @@ export default {
       pitrHelp: 'When checked, goes down while point-in-time recovery is off; needs the dynamodb:DescribeContinuousBackups permission.',
       accessKeyHelp: 'Access key of an IAM user. The dynamodb:DescribeTable permission is enough (plus dynamodb:DescribeContinuousBackups for PITR).',
       apiUrlHelp: 'Empty uses the public endpoint of the region (dynamodb.<region>.amazonaws.com).',
+    },
+    aws_autoscaling: {
+      group: 'Auto Scaling group',
+      groupHelp: 'Group name, ARN (arn:aws:autoscaling:<region>:<account>:autoScalingGroup:<id>:autoScalingGroupName/<name>) or the address of its console page; the region is read from the ARN and the address.',
+      regionHelp: 'Only needed when a group name is given.',
+      minHealthy: 'Minimum healthy instances',
+      minHealthyHelp: 'Goes down when the healthy instance count drops below this. 0 = the desired capacity (DesiredCapacity).',
+      failedOk: 'Do not go down on a failed scaling activity',
+      failedOkHelp: 'When unchecked, goes down when the latest finished activity failed (e.g. insufficient capacity, launch template error).',
+      maxAge: 'Failed activity window (hours)',
+      maxAgeHelp: 'Failed activities older than this are ignored. Default 24.',
+      transientMax: 'Scaling wait limit (minutes)',
+      transientMaxHelp: 'Goes down when instances keep launching longer than this while healthy instances are missing. 0 = no limit.',
+      accessKeyHelp: 'Access key of an IAM user. The autoscaling:DescribeAutoScalingGroups and autoscaling:DescribeScalingActivities permissions are enough.',
+      apiUrlHelp: 'Empty uses the public endpoint of the region (autoscaling.<region>.amazonaws.com).',
     },
     aws_redshift: {
       cluster: 'Redshift cluster',
