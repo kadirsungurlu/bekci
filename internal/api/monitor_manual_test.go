@@ -44,14 +44,11 @@ func TestManualMonitor(t *testing.T) {
 	if _, msg := status(); msg != "Depo bakımda" {
 		t.Fatalf("ileti: %q", msg)
 	}
-	if openInc() != 1 {
-		t.Fatal("açık olay bekleniyordu")
-	}
+	// Durum ve olay ayrı yazılır: olayı da bekle (CI'da Timescale altında yarış görüldü).
+	waitFor(t, "açık olay", func() bool { return openInc() == 1 })
 	e.mustDo("POST", path, map[string]any{"status": "up"}, nil, 200)
 	waitFor(t, "UP", func() bool { s, _ := status(); return s == store.StatusUp })
-	if openInc() != 0 {
-		t.Fatal("olay kapanmalıydı")
-	}
+	waitFor(t, "olay kapanması", func() bool { return openInc() == 0 })
 
 	e.mustDo("POST", fmt.Sprintf("/api/monitors/%d/pause", mon.ID), nil, nil, 200)
 	e.mustDo("POST", path, map[string]any{"status": "down"}, nil, 409)
