@@ -5678,6 +5678,126 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_elb_targets",
+    label: "AWS ELB",
+    badge: "ELB",
+    get desc() {
+      return t("monitorTypes.types.aws_elb_targets.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_elb_targets.about");
+    },
+    icon: "layers",
+    category: "system",
+    keywords: "aws amazon elb alb nlb gwlb load balancer yuk dengeleyici target group hedef grubu saglik health",
+    fields: [
+      {
+        key: "target_group",
+        get label() {
+          return t("monitorTypes.f.aws_elb_targets.targetGroup");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "arn:aws:elasticloadbalancing:eu-central-1:123456789012:targetgroup/web/0123456789abcdef",
+        get help() {
+          return t("monitorTypes.f.aws_elb_targets.targetGroupHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_elb_targets.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_elb_targets.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "min_healthy",
+        get label() {
+          return t("monitorTypes.f.aws_elb_targets.minHealthy");
+        },
+        kind: "number",
+        optional: true,
+        min: 0,
+        get help() {
+          return t("monitorTypes.f.aws_elb_targets.minHealthyHelp");
+        },
+      },
+      {
+        key: "unhealthy_ok",
+        get label() {
+          return t("monitorTypes.f.aws_elb_targets.unhealthyOk");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.aws_elb_targets.unhealthyOkHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://elasticloadbalancing.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_elb_targets.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "aws_backup",
     label: "AWS Backup",
     badge: "BAK",

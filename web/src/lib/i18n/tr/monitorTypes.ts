@@ -750,6 +750,10 @@ export default {
       desc: 'AWS Step Functions durum makinesinin son yürütmesine bakar',
       about: "Durum makinesinin son yürütmelerini AWS Step Functions API'den okur (ListExecutions); istek AWS imza sürümü 4 ile imzalanır. Biten en yeni yürütme FAILED, TIMED_OUT ya da ABORTED ise düşer; hata adı ve nedeni (DescribeExecution izni varsa) iletide yazılır; süren yürütmeler beklenmez. Son başarılı yürütme belirlenen süreden eskiyse de düşer. Express durum makineleri desteklenmez. Yalnız okunur.",
     },
+    aws_elb_targets: {
+      desc: 'AWS yük dengeleyici hedef grubunun sağlığını denetler',
+      about: "ALB, NLB ya da GWLB hedef grubundaki hedeflerin sağlık durumunu AWS Elastic Load Balancing API'den okur (DescribeTargetHealth); istek AWS imza sürümü 4 ile imzalanır. Sağlıklı hedef sayısı belirlenen sayının altına inerse ya da bir hedef sağlıksızsa düşer; AWS neden kodu ve açıklaması iletide yazılır. Kaydolan ve boşaltılan hedefler sayılmaz. Yalnız okunur.",
+    },
     aws_sqs: {
       desc: 'AWS SQS kuyruğundaki ileti birikimini denetler',
       about: 'Kuyruktaki bekleyen, işlenen ve gecikmeli ileti sayılarını AWS SQS API\'sinden (GetQueueAttributes) okur; istek AWS imza sürümü 4 ile imzalanır. Bekleyen ya da işlenen ileti sınırı aşınca, ölü mektup kuyruğunda ise tek bir ileti beklerken düşer; kuyruk yoksa düşer. Yalnız okur.',
@@ -3310,6 +3314,17 @@ export default {
       abortedOk: 'Durdurulan yürütme hata sayılmasın',
       abortedOkHelp: 'Elle durdurulan (ABORTED) yürütme düşürmez.',
       apiUrlHelp: 'Boş bırakılırsa genel bölge uç noktası (states.<bölge>.amazonaws.com) kullanılır. VPC uç noktası için doldurun.',
+    },
+    aws_elb_targets: {
+      targetGroup: 'Hedef grubu',
+      targetGroupHelp: "Hedef grubu ARN (arn:aws:elasticloadbalancing:<bölge>:<hesap>:targetgroup/<ad>/<kimlik>) ya da konsoldaki hedef grubu sayfasının adresi; bölge buradan alınır.",
+      regionHelp: 'ARN ya da konsol adresi verildiyse boş bırakılabilir.',
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. elasticloadbalancing:DescribeTargetHealth izni yeter.',
+      minHealthy: 'En az sağlıklı hedef',
+      minHealthyHelp: 'Sağlıklı hedef sayısı bunun altına inerse düşer. Boş ya da 0 ise 1.',
+      unhealthyOk: 'Tek tek sağlıksız hedefler düşürmesin',
+      unhealthyOkHelp: 'Açıkken yalnız en az sağlıklı hedef sayısına bakılır; sağlıksız hedefler iletide yazılır.',
+      apiUrlHelp: 'Boş bırakılırsa genel bölge uç noktası (elasticloadbalancing.<bölge>.amazonaws.com) kullanılır. VPC uç noktası için doldurun.',
     },
     aws_sqs: {
       queue: 'Kuyruk',

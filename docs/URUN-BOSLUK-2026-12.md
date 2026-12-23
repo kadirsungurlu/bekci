@@ -1522,6 +1522,17 @@ Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): 
 | 892 | AWS Step Functions yürütme sonucu (ListExecutions; FAILED/TIMED_OUT/ABORTED down, süren beklenmez, max_age_h) | Datadog | yok (0) | P0 |
 | 893 | AWS Health olayları (DescribeEvents; karar: Business/Enterprise destek planı gerekir) | Datadog | yok (0) | P1 |
 
+## 90. tur (2026-12-23, ÜRÜN-1)
+89. turun yapılabilir maddeleri bitti (890-892). AWS tarafında kuyruk, yedek, iş akışı, alarm, veritabanı ve sanal makine var; yük dengeleyici hedef sağlığı, Route 53 sağlık denetimleri ve sertifika (ACM) yenileme durumu yoktu. ELB DescribeTargetHealth (sorgu API + XML + awsSignV4, SQS/EC2 ile aynı yol): sağlıklı hedef sayısı ve sağlıksız hedef neden kodu, P0, bu tur yapıldı. Route 53 GetHealthCheckStatus (REST XML, SigV4 us-east-1, hizmet route53; denetleyici bölgelerin kaçı başarısız) P0. ACM DescribeCertificate (JSON 1.1, SigV4 hizmet acm; durum ISSUED dışı, RenewalSummary PENDING_VALIDATION/FAILED, NotAfter yakın) P0. EKS düğüm grubu sağlığı (DescribeNodegroup health.issues) P1 karar: Kubernetes kapsamı (161) ile birlikte.
+Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): DescribeTargetHealth 0, GetHealthCheckStatus 0, DescribeCertificate 0, DescribeNodegroup 0 (acm 1: ilgisiz alt dize).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 900 | AWS ELB hedef grubu sağlığı aws_elb_targets (GET elasticloadbalancing.<bölge>.amazonaws.com/?Action=DescribeTargetHealth&Version=2015-12-01, SigV4, XML; min_healthy, unhealthy_ok, neden kodu + açıklama, initial/draining sayılmaz, unavailable sağlıklı; ARN ya da konsol adresi) | Datadog, Zabbix AWS şablonu | yok (0) | P0 yapıldı (aws_elb_targets) |
+| 901 | AWS Route 53 sağlık denetimi durumu (GetHealthCheckStatus; başarısız denetleyici oranı, Route 53 denetim kimliği ya da konsol adresi) | Datadog | yok (0) | P0 |
+| 902 | AWS ACM sertifika durumu (DescribeCertificate; ISSUED dışı, yenileme PENDING_VALIDATION/FAILED, bitişe gün sınırı) | Datadog | yok (0) | P0 |
+| 903 | AWS EKS düğüm grubu sağlığı (DescribeNodegroup health.issues; karar: 161 Kubernetes kapsamıyla) | Datadog | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

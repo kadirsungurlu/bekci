@@ -200,6 +200,7 @@ export type MonitorType =
   | "aws_sqs"
   | "aws_backup"
   | "aws_stepfunctions"
+  | "aws_elb_targets"
   | "gcp_cloudbuild"
   | "gcp_cloudrun"
   | "spinnaker_pipeline"

@@ -1798,6 +1798,17 @@ Kuyruktaki ileti sayıları AWS SQS API'den okunur (`GetQueueAttributes`; istek 
 - **Uç nokta**: boşsa `https://sqs.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; iletiler okunmaz, anahtarlar iletiye yazılmaz, yönlendirme izlenmez. En eski iletinin yaşı SQS API'sinde yoktur (yalnız CloudWatch ölçümü); onun için CloudWatch alarmını [AWS CloudWatch](#aws-cloudwatch) izleyicisiyle izleyin.
 
+#### AWS ELB hedef grubu sağlığı {#aws-elb-targets}
+
+ALB, NLB ya da GWLB hedef grubundaki hedeflerin sağlık durumu AWS Elastic Load Balancing API'den okunur (`DescribeTargetHealth`; istek AWS imza sürümü 4 ile imzalanır). Sağlıklı hedef sayısı **En az sağlıklı hedef** değerinin altına inerse ya da bir hedef `unhealthy` ise izleyici düşer; ileti ilk üç sorunlu hedefi (kimlik:port), AWS neden kodunu (`Target.ResponseCodeMismatch`, `Target.Timeout` ...) ve açıklamasını verir. Kaydolan (`initial`) ve boşaltılan (`draining`) hedefler sayılmaz; yalnız kaydolan hedef varken beklenir. Sağlık denetimi kapalı (`unavailable`, Lambda hedeflerinde olağan) hedefler sağlıklı sayılır; kullanılmayan (`unused`: etkin olmayan bölge, durdurulmuş örnek) hedefler iletide yazılır. Hedef grubunda hiç hedef yoksa ya da grup bulunamazsa düşer.
+
+- **Hedef grubu**: ARN (`arn:aws:elasticloadbalancing:<bölge>:<hesap>:targetgroup/<ad>/<kimlik>`) ya da EC2 konsolundaki hedef grubu sayfasının adresi (`...#TargetGroup:targetGroupArn=...`); bölge buradan alınır.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `elasticloadbalancing:DescribeTargetHealth` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **En az sağlıklı hedef**: boş ya da 0 ise 1.
+- **Tek tek sağlıksız hedefler düşürmesin**: açıkken yalnız en az sağlıklı hedef sayısına bakılır; sağlıksız hedef sayısı iletide yazılır. Çok hedefli gruplarda tek hedefin düşmesine katlanılıyorsa açın.
+- **Uç nokta**: boşsa `https://elasticloadbalancing.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. Klasik yük dengeleyici (CLB) desteklenmez.
+
 #### AWS Backup iş sonucu {#aws-backup}
 
 Son yedek işleri AWS Backup API'den okunur (`ListBackupJobs`; istek AWS imza sürümü 4 ile imzalanır; son 7 gün, son başarılı yedek süresi daha uzunsa o kadar, en çok 1000 iş). Her kaynağın biten en yeni işine bakılır: `FAILED`, `ABORTED` ya da `EXPIRED` ise izleyici düşer; ileti kaynağı, durumu, ne kadar önce bittiğini ve AWS iletisinin ilk satırını verir, başka kaynaklar da sorunluysa sayısı eklenir. Eski bir başarısızlık, aynı kaynağın sonraki başarılı yedeğiyle kapanır. Süren işler (`CREATED`, `PENDING`, `RUNNING`) beklenmez.

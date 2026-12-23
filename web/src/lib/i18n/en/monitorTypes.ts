@@ -751,6 +751,10 @@ export default {
       desc: 'Checks the result of AWS Backup jobs',
       about: 'Reads the latest backup jobs of a vault, a resource type or a single resource through the AWS Backup API (ListBackupJobs); the request is signed with AWS Signature Version 4. Goes down when the newest finished job of any resource is FAILED, ABORTED or EXPIRED, with the AWS message; a partially completed job (PARTIAL) is optional; running jobs are waited out. Also goes down when the last successful backup is older than the set age. Read only.',
     },
+    aws_elb_targets: {
+      desc: 'Checks the health of an AWS load balancer target group',
+      about: 'Reads the health state of the targets in an ALB, NLB or GWLB target group through the AWS Elastic Load Balancing API (DescribeTargetHealth); the request is signed with AWS Signature Version 4. Goes down when the number of healthy targets falls below the set count or when a target is unhealthy; the AWS reason code and description are written in the message. Registering and draining targets are not counted. Read only.',
+    },
     aws_sqs: {
       desc: 'Checks the message backlog of an AWS SQS queue',
       about: 'Reads the waiting, in-flight and delayed message counts of the queue through the AWS SQS API (GetQueueAttributes); the request is signed with AWS Signature Version 4. Goes down when waiting or in-flight messages exceed the limits, or, for a dead-letter queue, when any message is waiting; a missing queue counts as down. Read only.',
@@ -3307,6 +3311,17 @@ export default {
       partialDown: 'Count partial backups as failed',
       partialDownHelp: 'A partially completed job (PARTIAL) goes down. When off, it is noted in the message.',
       apiUrlHelp: 'Empty uses the public regional endpoint (backup.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },
+    aws_elb_targets: {
+      targetGroup: 'Target group',
+      targetGroupHelp: 'Target group ARN (arn:aws:elasticloadbalancing:<region>:<account>:targetgroup/<name>/<id>) or the address of the target group page in the console; region is taken from it.',
+      regionHelp: 'Can be left empty when an ARN or console address is given.',
+      accessKeyHelp: 'Access key of an IAM user. The elasticloadbalancing:DescribeTargetHealth permission is enough.',
+      minHealthy: 'Minimum healthy targets',
+      minHealthyHelp: 'Goes down when fewer targets than this are healthy. Empty or 0 means 1.',
+      unhealthyOk: 'Single unhealthy targets do not count as down',
+      unhealthyOkHelp: 'When on, only the minimum healthy count is checked; unhealthy targets are written in the message.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (elasticloadbalancing.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },
     aws_sqs: {
       queue: 'Queue',

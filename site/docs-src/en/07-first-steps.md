@@ -1801,6 +1801,17 @@ Message counts are read from the AWS SQS API (`GetQueueAttributes`; requests are
 - **Endpoint**: empty uses `https://sqs.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read only; messages are not received, keys are never written to the message and redirects are not followed. The age of the oldest message is not in the SQS API (only a CloudWatch metric); watch it with a CloudWatch alarm and the [AWS CloudWatch](#aws-cloudwatch) monitor.
 
+#### AWS ELB target group health {#aws-elb-targets}
+
+The health state of the targets in an ALB, NLB or GWLB target group is read from the AWS Elastic Load Balancing API (`DescribeTargetHealth`; requests are signed with AWS Signature Version 4). When the number of healthy targets falls below **Minimum healthy targets**, or a target is `unhealthy`, the monitor goes down; the message gives the first three problem targets (id:port), the AWS reason code (`Target.ResponseCodeMismatch`, `Target.Timeout` ...) and its description. Registering (`initial`) and draining (`draining`) targets are not counted; while only registering targets exist the monitor waits. Targets with health checks disabled (`unavailable`, usual for Lambda targets) count as healthy; unused targets (`unused`: zone not enabled, stopped instance) are written in the message. A target group with no targets, or one that is not found, is down.
+
+- **Target group**: the ARN (`arn:aws:elasticloadbalancing:<region>:<account>:targetgroup/<name>/<id>`) or the address of the target group page in the EC2 console (`...#TargetGroup:targetGroupArn=...`); the region is taken from it.
+- **Access key ID** and **Secret access key**: an IAM user with only the `elasticloadbalancing:DescribeTargetHealth` permission is enough. **Session token** is needed only for temporary (STS) credentials.
+- **Minimum healthy targets**: empty or 0 means 1.
+- **Single unhealthy targets do not count as down**: when on, only the minimum healthy count is checked; the number of unhealthy targets is written in the message. Turn it on for large groups that tolerate one target failing.
+- **Endpoint**: empty uses `https://elasticloadbalancing.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read only; keys are never written to the message and redirects are not followed. Classic Load Balancers (CLB) are not supported.
+
 #### AWS Backup job result {#aws-backup}
 
 The latest backup jobs are read from the AWS Backup API (`ListBackupJobs`; the request is signed with AWS Signature Version 4; the last 7 days, or longer when the last successful backup age is longer, up to 1000 jobs). The newest finished job of each resource counts: when it is `FAILED`, `ABORTED` or `EXPIRED` the monitor goes down; the message gives the resource, the state, how long ago it finished and the first line of the AWS message, plus the number of other failing resources. An old failure is cleared by a later successful backup of the same resource. Running jobs (`CREATED`, `PENDING`, `RUNNING`) are waited out.
