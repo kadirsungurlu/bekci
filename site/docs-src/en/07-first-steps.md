@@ -1853,6 +1853,16 @@ The sending status of the SES account in a region is read from the AWS SES v2 AP
 - **Endpoint**: empty means `https://email.<region>.amazonaws.com`.
 - Read-only; keys are not written to messages and redirects are not followed.
 
+#### AWS MSK cluster state {#aws-msk}
+
+The state of an MSK (Managed Streaming for Apache Kafka) cluster is read from the AWS MSK API (`DescribeClusterV2`; requests are signed with AWS Signature Version 4). Works with provisioned and serverless clusters. `ACTIVE` is healthy; when the cluster is `FAILED` or `DELETING` or cannot be found the monitor goes down, and the message gives the AWS state code and description. Creating, updating, maintenance, healing (`HEALING`) and broker reboots are transitional, waited out and noted in the message.
+
+- **Cluster ARN**: `arn:aws:kafka:<region>:<account>:cluster/<name>/<id>` or the address of its console page; the region is taken from the ARN.
+- **Access key ID** and **Secret access key**: an IAM user with only the `kafka:DescribeClusterV2` permission is enough. **Session token** is needed only for temporary credentials (STS).
+- **Transitional state limit (min)**: goes down when the cluster stays in a transitional state longer than this; empty or 0 only notes it in the message. The time is kept in the panel's memory and starts over when the panel restarts.
+- **Endpoint**: empty means `https://kafka.<region>.amazonaws.com`.
+- Read-only; keys are not written to messages and redirects are not followed.
+
 #### AWS Backup job result {#aws-backup}
 
 The latest backup jobs are read from the AWS Backup API (`ListBackupJobs`; the request is signed with AWS Signature Version 4; the last 7 days, or longer when the last successful backup age is longer, up to 1000 jobs). The newest finished job of each resource counts: when it is `FAILED`, `ABORTED` or `EXPIRED` the monitor goes down; the message gives the resource, the state, how long ago it finished and the first line of the AWS message, plus the number of other failing resources. An old failure is cleared by a later successful backup of the same resource. Running jobs (`CREATED`, `PENDING`, `RUNNING`) are waited out.

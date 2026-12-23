@@ -6212,6 +6212,100 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_msk",
+    label: "AWS MSK",
+    badge: "MSK",
+    get desc() {
+      return t("monitorTypes.types.aws_msk.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_msk.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "aws amazon msk managed streaming kafka kume cluster broker healing maintenance",
+    fields: [
+      {
+        key: "cluster",
+        get label() {
+          return t("monitorTypes.f.aws_msk.cluster");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "arn:aws:kafka:eu-central-1:123456789012:cluster/ad/…",
+        get help() {
+          return t("monitorTypes.f.aws_msk.clusterHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_msk.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "transient_max_min",
+        get label() {
+          return t("monitorTypes.f.aws_msk.transientMax");
+        },
+        kind: "number",
+        optional: true,
+        min: 0,
+        max: 10080,
+        get help() {
+          return t("monitorTypes.f.aws_msk.transientMaxHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://kafka.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_msk.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "aws_backup",
     label: "AWS Backup",
     badge: "BAK",

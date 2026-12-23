@@ -207,6 +207,7 @@ export type MonitorType =
   | "aws_route53_health"
   | "aws_acm"
   | "aws_ses"
+  | "aws_msk"
   | "gcp_cloudbuild"
   | "gcp_cloudrun"
   | "spinnaker_pipeline"

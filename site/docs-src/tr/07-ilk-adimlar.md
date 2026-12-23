@@ -1850,6 +1850,16 @@ Bir bölgedeki SES hesabının gönderim durumu AWS SES v2 API'den okunur (`GetA
 - **Uç nokta**: boşsa `https://email.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS MSK küme durumu {#aws-msk}
+
+Bir MSK (Apache Kafka için yönetilen akış) kümesinin durumu AWS MSK API'den okunur (`DescribeClusterV2`; istek AWS imza sürümü 4 ile imzalanır). Sağlanan ve sunucusuz kümelerde çalışır. `ACTIVE` başarılıdır; `FAILED` ya da `DELETING` durumunda ya da küme bulunamazsa izleyici düşer, ileti AWS'nin durum kodunu ve açıklamasını verir. Oluşturma, güncelleme, bakım, onarım (`HEALING`) ve aracı yeniden başlatma geçicidir, beklenir ve iletide yazılır.
+
+- **Küme ARN**: `arn:aws:kafka:<bölge>:<hesap>:cluster/<ad>/<kimlik>` ya da konsoldaki küme sayfasının adresi; bölge ARN'den alınır.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `kafka:DescribeClusterV2` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Geçici durum sınırı (dk)**: küme bundan uzun süre geçici durumda kalırsa düşer; boş ya da 0 ise yalnız iletide yazılır. Süre panelin belleğinde tutulur, panel yeniden başlayınca sıfırdan sayılır.
+- **Uç nokta**: boşsa `https://kafka.<bölge>.amazonaws.com`.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS Backup iş sonucu {#aws-backup}
 
 Son yedek işleri AWS Backup API'den okunur (`ListBackupJobs`; istek AWS imza sürümü 4 ile imzalanır; son 7 gün, son başarılı yedek süresi daha uzunsa o kadar, en çok 1000 iş). Her kaynağın biten en yeni işine bakılır: `FAILED`, `ABORTED` ya da `EXPIRED` ise izleyici düşer; ileti kaynağı, durumu, ne kadar önce bittiğini ve AWS iletisinin ilk satırını verir, başka kaynaklar da sorunluysa sayısı eklenir. Eski bir başarısızlık, aynı kaynağın sonraki başarılı yedeğiyle kapanır. Süren işler (`CREATED`, `PENDING`, `RUNNING`) beklenmez.

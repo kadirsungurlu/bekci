@@ -770,6 +770,10 @@ export default {
       desc: 'AWS SES hesabının e-posta gönderim durumunu ve günlük kotasını izler',
       about: "SES hesabının gönderim durumunu AWS SES v2 API'den okur (GetAccount); istek AWS imza sürümü 4 ile imzalanır. Gönderim duraklatılmışsa, hesap kapatılmışsa (SHUTDOWN) ya da gözetimdeyse (PROBATION) veya son 24 saatte gönderilen ileti günlük kotanın belirlenen yüzdesine ulaşırsa düşer. Yalnız okunur.",
     },
+    aws_msk: {
+      desc: 'AWS MSK (Kafka) kümesinin durumunu izler',
+      about: "MSK kümesinin durumunu AWS MSK API'den okur (DescribeClusterV2); istek AWS imza sürümü 4 ile imzalanır. Küme FAILED ya da DELETING durumundaysa veya bulunamazsa düşer; oluşturma, güncelleme, bakım, onarım ve aracı yeniden başlatma beklenir. Sağlanan ve sunucusuz kümelerde çalışır. Yalnız okunur.",
+    },
     aws_route53_health: {
       desc: 'AWS Route 53 sağlık denetiminin durumunu izler',
       about: "Route 53 sağlık denetimini yapan denetleyicilerin son gözlemlerini AWS Route 53 API'den okur (GetHealthCheckStatus); istek AWS imza sürümü 4 ile imzalanır. Başarısız denetleyici oranı belirlenen sınırın üstüne çıkarsa düşer; ilk başarısız bölge ve Route 53'ün nedeni iletide yazılır. Yalnız okunur.",
@@ -3394,6 +3398,14 @@ export default {
       probationOk: 'Gözetim (PROBATION) düşürmesin',
       probationOkHelp: 'Açıkken gözetimdeki hesap yalnız iletide yazılır; gönderim sürer. Kapatılmış hesap her zaman düşürür.',
       apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (email.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_msk: {
+      cluster: 'Küme ARN',
+      clusterHelp: "Kümenin ARN'si (arn:aws:kafka:<bölge>:<hesap>:cluster/<ad>/<kimlik>) ya da konsoldaki küme sayfasının adresi. Bölge ARN'den alınır.",
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. kafka:DescribeClusterV2 izni yeter.',
+      transientMax: 'Geçici durum sınırı (dk)',
+      transientMaxHelp: 'Küme bundan uzun süre güncelleme, bakım ya da onarım durumunda kalırsa çalışmıyor sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
+      apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (kafka.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_route53_health: {
       healthCheck: 'Sağlık denetimi',
