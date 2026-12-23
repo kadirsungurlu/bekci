@@ -1929,6 +1929,18 @@ Bir AWS Transfer Family sunucusunun (SFTP, FTPS, FTP, AS2) durumu AWS Transfer A
 - **Uç nokta**: boşsa `https://transfer.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### Amazon WorkSpaces masaüstü durumu {#aws-workspaces}
+
+Bir Amazon WorkSpaces sanal masaüstünün ya da bir dizindeki tüm masaüstlerinin durumu AWS WorkSpaces API'den okunur (`DescribeWorkspaces`; istek AWS imza sürümü 4 ile imzalanır). `AVAILABLE` başarılıdır. `UNHEALTHY`, `ERROR`, `IMPAIRED`, `SUSPENDED`, `TERMINATING`, `TERMINATED` durumunda ve masaüstü bulunamazsa düşer; AWS'nin verdiği hata iletisi yazılır. AutoStop kipindeki durdurulmuş (`STOPPED`) masaüstü olağandır; `PENDING`, `STARTING`, `REBOOTING`, `REBUILDING`, `RESTORING`, bakım, `UPDATING` ve `STOPPING` beklenir. İletide masaüstünün kullanıcı adı yazılır.
+
+- **Masaüstü ya da dizin**: masaüstü kimliği (ör. `ws-0123abcde`), dizin kimliği (ör. `d-0123456789`; dizindeki tüm masaüstleri, en çok 200, sorunluların ilk beşi iletide), ARN ya da konsoldaki masaüstü sayfasının adresi.
+- **Bölge**: ARN ya da konsol adresinden alınır; yalnız kimlik yazıldıysa gerekli.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `workspaces:DescribeWorkspaces` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Durdurulan masaüstü hata sayılmasın**: AlwaysOn ya da elle durdurulan masaüstünü de başarılı sayar.
+- **Geçici durum sınırı (dk)**: masaüstü bundan uzun süre geçici bir durumda kalırsa düşer; boş ya da 0 ise yalnız iletide yazılır. Süre panelin belleğinde tutulur.
+- **Uç nokta**: boşsa `https://workspaces.<bölge>.amazonaws.com`.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Amazon MQ aracı durumu {#aws-mq}
 
 Bir Amazon MQ aracısının (ActiveMQ ya da RabbitMQ) durumu AWS Amazon MQ API'den okunur (`DescribeBroker`; istek AWS imza sürümü 4 ile imzalanır). `RUNNING` başarılıdır; bölgeler arası yedek (`REPLICA`) aracı da başarılı sayılır. `CRITICAL_ACTION_REQUIRED`, `DELETION_IN_PROGRESS` ya da `CREATION_FAILED` durumunda veya aracı bulunamazsa izleyici düşer; ileti AWS'nin istediği eylemleri (`actionsRequired`, ör. `RABBITMQ_MEMORY_ALARM`) verir. Aracı çalışırken istenen bir eylem varsa iletide yazılır. Oluşturma ve yeniden başlatma geçicidir, beklenir.

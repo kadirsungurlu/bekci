@@ -819,6 +819,10 @@ export default {
       desc: 'Monitors the state of an AWS Transfer Family server',
       about: 'Reads the state of the AWS Transfer Family (SFTP, FTPS, FTP, AS2) server from the AWS Transfer API (DescribeServer); requests are signed with AWS Signature Version 4. ONLINE is healthy; goes down when the server is START_FAILED, STOP_FAILED, OFFLINE or cannot be found. Starting and stopping are waited for.',
     },
+    aws_workspaces: {
+      desc: 'Monitors the state of Amazon WorkSpaces virtual desktops',
+      about: 'Reads the state of an Amazon WorkSpaces desktop (or of all desktops in a directory) from the AWS WorkSpaces API (DescribeWorkspaces); requests are signed with AWS Signature Version 4. AVAILABLE is healthy; goes down when a desktop is UNHEALTHY, ERROR, IMPAIRED, SUSPENDED, TERMINATED or cannot be found. A stopped desktop in AutoStop mode is normal; starting, rebooting, maintenance and updates are waited out. Read-only.',
+    },
     aws_dms: {
       desc: 'Monitors the state of an AWS DMS replication task',
       about: 'Reads the state of the AWS Database Migration Service replication task from the AWS DMS API (DescribeReplicationTasks); requests are signed with AWS Signature Version 4. Goes down when the task is failed, failed-move or deleting, stopped because of an error, has tables in error or cannot be found, and the last error AWS gives is written in the message. A task whose full load finished is healthy; starting and modifying are waited out. Read-only.',
@@ -3563,6 +3567,16 @@ export default {
       offlineOkHelp: 'When on, a server stopped by hand (OFFLINE) counts as up; a server that failed to start or stop still goes down.',
       transientMaxHelp: 'Counts as down when the server stays starting or stopping longer than this. Empty or 0 only writes it in the message.',
       apiUrlHelp: 'Empty uses the public endpoint of the region (transfer.<region>.amazonaws.com).',
+    },
+    aws_workspaces: {
+      workspace: 'Desktop or directory',
+      workspaceHelp: 'Desktop ID (e.g. ws-0123abcde), directory ID (e.g. d-0123456789; all desktops in the directory, at most 200), an ARN or the address of the desktop console page.',
+      regionHelp: 'Can be left empty when an ARN or console address was pasted; required when only the ID is given.',
+      accessKeyHelp: 'Access key of an IAM user. The workspaces:DescribeWorkspaces permission is enough.',
+      stoppedOk: 'Do not count a stopped desktop as down',
+      stoppedOkHelp: 'A desktop in AutoStop mode stopping is always normal. When on, an AlwaysOn desktop or one stopped by hand (STOPPED) also counts as up.',
+      transientMaxHelp: 'Counts as down when the desktop stays starting, in maintenance or updating longer than this. Empty or 0 only writes it in the message.',
+      apiUrlHelp: 'Empty uses the public endpoint of the region (workspaces.<region>.amazonaws.com).',
     },
     aws_dms: {
       task: 'Replication task',

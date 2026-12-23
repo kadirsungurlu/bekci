@@ -818,6 +818,10 @@ export default {
       desc: 'Bir AWS Transfer Family sunucusunun durumunu izler',
       about: 'AWS Transfer Family (SFTP, FTPS, FTP, AS2) sunucusunun durumunu AWS Transfer API\'den (DescribeServer) okur; istek AWS imza sürümü 4 ile imzalanır. ONLINE başarılıdır; START_FAILED, STOP_FAILED, OFFLINE durumunda ya da sunucu bulunamazsa düşer. Başlatma ve durdurma beklenir.',
     },
+    aws_workspaces: {
+      desc: 'Amazon WorkSpaces sanal masaüstlerinin durumunu izler',
+      about: 'Amazon WorkSpaces masaüstünün (ya da bir dizindeki tüm masaüstlerinin) durumunu AWS WorkSpaces API\'den (DescribeWorkspaces) okur; istek AWS imza sürümü 4 ile imzalanır. AVAILABLE başarılıdır; UNHEALTHY, ERROR, IMPAIRED, SUSPENDED, TERMINATED durumunda ya da masaüstü bulunamazsa düşer. AutoStop kipindeki durdurulmuş masaüstü olağandır; başlatma, yeniden başlatma, bakım ve güncelleme beklenir. Yalnız okunur.',
+    },
     aws_dms: {
       desc: 'Bir AWS DMS çoğaltma görevinin durumunu izler',
       about: 'AWS Database Migration Service çoğaltma görevinin durumunu AWS DMS API\'den (DescribeReplicationTasks) okur; istek AWS imza sürümü 4 ile imzalanır. failed, failed-move ya da deleting durumunda, hata nedeniyle durunca, hata durumunda tablo varsa ya da bulunamazsa düşer, ileti AWS\'nin verdiği son hatayı yazar. Tam yüklemesi biten görev başarılıdır; başlatma ve değişiklik beklenir. Yalnız okunur.',
@@ -3566,6 +3570,16 @@ export default {
       offlineOkHelp: 'Açıkken elle durdurulan (OFFLINE) sunucu başarılı sayılır; başlatılamayan ya da durdurulamayan sunucu yine düşürür.',
       transientMaxHelp: 'Sunucu bundan uzun süre başlatılıyor ya da durduruluyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (transfer.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_workspaces: {
+      workspace: 'Masaüstü ya da dizin',
+      workspaceHelp: 'Masaüstü kimliği (ör. ws-0123abcde), dizin kimliği (ör. d-0123456789; dizindeki tüm masaüstleri, en çok 200), ARN ya da konsoldaki masaüstü sayfasının adresi.',
+      regionHelp: 'ARN ya da konsol adresi yapıştırıldıysa boş bırakılabilir; yalnız kimlik yazıldıysa gerekli.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. workspaces:DescribeWorkspaces izni yeterli.',
+      stoppedOk: 'Durdurulan masaüstü hata sayılmasın',
+      stoppedOkHelp: 'AutoStop kipindeki masaüstünün durması her zaman olağandır. Açıkken AlwaysOn ya da elle durdurulan (STOPPED) masaüstü de başarılı sayılır.',
+      transientMaxHelp: 'Masaüstü bundan uzun süre başlatılıyor, bakımda ya da güncelleniyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (workspaces.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_dms: {
       task: 'Çoğaltma görevi',

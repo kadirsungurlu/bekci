@@ -1932,6 +1932,18 @@ The state of an AWS Transfer Family server (SFTP, FTPS, FTP, AS2) is read from t
 - **API endpoint**: empty means `https://transfer.<region>.amazonaws.com`.
 - Read-only; keys are not written to messages and redirects are not followed.
 
+#### Amazon WorkSpaces desktop state {#aws-workspaces}
+
+The state of an Amazon WorkSpaces virtual desktop, or of all desktops in a directory, is read from the AWS WorkSpaces API (`DescribeWorkspaces`; requests are signed with AWS Signature Version 4). `AVAILABLE` is healthy. The monitor goes down when a desktop is `UNHEALTHY`, `ERROR`, `IMPAIRED`, `SUSPENDED`, `TERMINATING` or `TERMINATED` or cannot be found, and the error message AWS gives is written. A stopped (`STOPPED`) desktop in AutoStop mode is normal; `PENDING`, `STARTING`, `REBOOTING`, `REBUILDING`, `RESTORING`, maintenance, `UPDATING` and `STOPPING` are waited out. The message names the desktop's user.
+
+- **Desktop or directory**: a desktop ID (e.g. `ws-0123abcde`), a directory ID (e.g. `d-0123456789`; all desktops in the directory, at most 200, the first five with problems in the message), an ARN or the address of the desktop console page.
+- **Region**: taken from the ARN or console address; required when only the ID is given.
+- **Access key ID** and **Secret access key**: an IAM user with only the `workspaces:DescribeWorkspaces` permission is enough. The **Session token** is needed only with temporary credentials (STS).
+- **Do not count a stopped desktop as down**: also counts AlwaysOn desktops or desktops stopped by hand as up.
+- **Transitional state limit (min)**: goes down when a desktop stays in a transitional state longer than this; empty or 0 only writes it in the message. The time is kept in the panel's memory.
+- **API endpoint**: empty uses `https://workspaces.<region>.amazonaws.com`.
+- Read-only; keys are never written in messages and redirects are not followed.
+
 #### Amazon MQ broker state {#aws-mq}
 
 The state of an Amazon MQ broker (ActiveMQ or RabbitMQ) is read from the AWS Amazon MQ API (`DescribeBroker`; requests are signed with AWS Signature Version 4). `RUNNING` is healthy; a cross-region standby (`REPLICA`) broker also counts as healthy. When the broker is `CRITICAL_ACTION_REQUIRED`, `DELETION_IN_PROGRESS` or `CREATION_FAILED` or cannot be found the monitor goes down, and the message gives the actions AWS asks for (`actionsRequired`, e.g. `RABBITMQ_MEMORY_ALARM`). A required action on a running broker is noted in the message. Creation and reboots are transitional and waited out.
