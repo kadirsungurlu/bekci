@@ -783,6 +783,10 @@ export default {
       desc: 'Monitors the state and continuous backups of an AWS DynamoDB table',
       about: 'Reads the table state from the AWS DynamoDB API (DescribeTable); requests are signed with AWS Signature Version 4. Goes down when the table is being deleted, archiving or archived, or its encryption key is inaccessible (INACCESSIBLE_ENCRYPTION_CREDENTIALS); also when a global table replica in a region has failed. Table and index creation and updates are waited out. Optionally goes down when point-in-time recovery (PITR) is off. Read-only.',
     },
+    aws_redshift: {
+      desc: 'Monitors the state of an AWS Redshift cluster',
+      about: 'Reads the cluster state from the AWS Redshift API (DescribeClusters); requests are signed with AWS Signature Version 4. Goes down on hardware failure, full storage, an incompatible-* state or deletion, or when the availability status is Failed or Unavailable; a paused cluster can optionally count as up. Creating, modifying, resizing, rebooting and maintenance are waited out; an optional time limit turns a long transition into a failure. Pending changes and deferred maintenance are shown in the message. For provisioned clusters; serverless workgroups are out of scope. Read-only.',
+    },
     aws_msk: {
       desc: 'Monitors the state of an AWS MSK (Kafka) cluster',
       about: 'Reads the state of the MSK cluster from the AWS MSK API (DescribeClusterV2); requests are signed with AWS Signature Version 4. Goes down when the cluster is FAILED or DELETING or cannot be found; creating, updating, maintenance, healing and broker reboots are waited out. Works with provisioned and serverless clusters. Read-only.',
@@ -3439,6 +3443,17 @@ export default {
       pitrHelp: 'When checked, goes down while point-in-time recovery is off; needs the dynamodb:DescribeContinuousBackups permission.',
       accessKeyHelp: 'Access key of an IAM user. The dynamodb:DescribeTable permission is enough (plus dynamodb:DescribeContinuousBackups for PITR).',
       apiUrlHelp: 'Empty uses the public endpoint of the region (dynamodb.<region>.amazonaws.com).',
+    },
+    aws_redshift: {
+      cluster: 'Redshift cluster',
+      clusterHelp: 'Cluster identifier, ARN (arn:aws:redshift:<region>:<account>:cluster:<name>) or the address of its console page; the region is read from the ARN and the address.',
+      regionHelp: 'Only needed when a bare cluster identifier is given.',
+      pausedOk: 'Count a paused cluster as up',
+      pausedOkHelp: 'When unchecked, a paused cluster goes down.',
+      transientMax: 'Transition limit (minutes)',
+      transientMaxHelp: 'Goes down when the cluster stays modifying, resizing or in maintenance longer than this. 0 = no limit.',
+      accessKeyHelp: 'Access key of an IAM user. The redshift:DescribeClusters permission is enough.',
+      apiUrlHelp: 'Empty uses the public endpoint of the region (redshift.<region>.amazonaws.com).',
     },
     aws_msk: {
       cluster: 'Cluster ARN',

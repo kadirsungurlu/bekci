@@ -1893,6 +1893,17 @@ Tablonun durumu AWS DynamoDB API'den okunur (`DescribeTable`; istek AWS imza sü
 - **Uç nokta**: boşsa `https://dynamodb.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; tablo verisine erişilmez, anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS Redshift küme durumu {#aws-redshift}
+
+Sağlanan kümenin durumu AWS Redshift API'den okunur (`DescribeClusters`; istek AWS imza sürümü 4 ile imzalanır). Küme donanım hatası (`hardware-failure`), depolama dolu (`storage-full`), uyumsuz (`incompatible-*`) ya da silme (`deleting`, `final-snapshot`) durumundaysa veya erişilebilirlik durumu `Failed`, `Unavailable` ise çalışmıyor sayılır. Oluşturma, değiştirme, boyutlandırma, yeniden başlatma ve bakım (`Maintenance`, `Modifying`) beklenir; ileti bekleyen değişikliği ve ertelenen bakımı da yazar. Sunucusuz (Redshift Serverless) çalışma grupları kapsam dışıdır.
+
+- **Redshift kümesi**: küme tanımlayıcısı (ör. `dwh-prod`), ARN (`arn:aws:redshift:<bölge>:<hesap>:cluster:<ad>`) ya da konsoldaki küme adresi; ARN'den ve adresten bölge alınır.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `redshift:DescribeClusters` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Duraklatılmış küme başarılı sayılsın**: kapalıyken duraklatılmış (`paused`) küme düşer.
+- **Geçici durum sınırı**: küme bu süreden (dakika) uzun geçici durumda kalırsa düşer; süre panel belleğinde tutulur, yeniden başlatınca sıfırlanır. 0 = sınır yok.
+- **Uç nokta**: boşsa `https://redshift.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS Backup iş sonucu {#aws-backup}
 
 Son yedek işleri AWS Backup API'den okunur (`ListBackupJobs`; istek AWS imza sürümü 4 ile imzalanır; son 7 gün, son başarılı yedek süresi daha uzunsa o kadar, en çok 1000 iş). Her kaynağın biten en yeni işine bakılır: `FAILED`, `ABORTED` ya da `EXPIRED` ise izleyici düşer; ileti kaynağı, durumu, ne kadar önce bittiğini ve AWS iletisinin ilk satırını verir, başka kaynaklar da sorunluysa sayısı eklenir. Eski bir başarısızlık, aynı kaynağın sonraki başarılı yedeğiyle kapanır. Süren işler (`CREATED`, `PENDING`, `RUNNING`) beklenmez.

@@ -782,6 +782,10 @@ export default {
       desc: 'AWS DynamoDB tablosunun durumunu ve sürekli yedeğini izler',
       about: "Tablonun durumunu AWS DynamoDB API'den okur (DescribeTable); istek AWS imza sürümü 4 ile imzalanır. Tablo siliniyorsa, arşivleniyor ya da arşivlenmişse ya da şifreleme anahtarına erişilemiyorsa (INACCESSIBLE_ENCRYPTION_CREDENTIALS) düşer; küresel tablonun bir bölgedeki kopyası başarısızsa da düşer. Tablo ve dizin oluşturma, güncelleme beklenir. İsteğe bağlı olarak zamana göre geri yükleme (PITR) kapalıysa düşer. Yalnız okunur.",
     },
+    aws_redshift: {
+      desc: 'AWS Redshift kümesinin durumunu izler',
+      about: "Kümenin durumunu AWS Redshift API'den okur (DescribeClusters); istek AWS imza sürümü 4 ile imzalanır. Küme donanım hatası, depolama dolu, uyumsuz (incompatible-*) ya da siliniyorsa veya erişilebilirlik durumu Failed, Unavailable ise düşer; duraklatılmış küme isteğe bağlı başarılı sayılır. Oluşturma, değiştirme, boyutlandırma, yeniden başlatma ve bakım beklenir; isteğe bağlı süre sınırı aşılırsa düşer. Bekleyen değişiklik ve ertelenen bakım iletide yazılır. Sağlanan kümeler içindir, sunucusuz çalışma grupları kapsam dışı. Yalnız okunur.",
+    },
     aws_msk: {
       desc: 'AWS MSK (Kafka) kümesinin durumunu izler',
       about: "MSK kümesinin durumunu AWS MSK API'den okur (DescribeClusterV2); istek AWS imza sürümü 4 ile imzalanır. Küme FAILED ya da DELETING durumundaysa veya bulunamazsa düşer; oluşturma, güncelleme, bakım, onarım ve aracı yeniden başlatma beklenir. Sağlanan ve sunucusuz kümelerde çalışır. Yalnız okunur.",
@@ -3442,6 +3446,17 @@ export default {
       pitrHelp: 'Seçilirse zamana göre geri yükleme (point-in-time recovery) kapalıyken düşer; dynamodb:DescribeContinuousBackups izni gerekir.',
       accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. dynamodb:DescribeTable izni yeter (PITR için dynamodb:DescribeContinuousBackups da).',
       apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (dynamodb.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_redshift: {
+      cluster: 'Redshift kümesi',
+      clusterHelp: "Küme tanımlayıcısı, ARN'si (arn:aws:redshift:<bölge>:<hesap>:cluster:<ad>) ya da konsoldaki küme sayfasının adresi; ARN'den ve adresten bölge alınır.",
+      regionHelp: 'Yalnız küme tanımlayıcısı verildiyse gerekli.',
+      pausedOk: 'Duraklatılmış küme başarılı sayılsın',
+      pausedOkHelp: 'Seçilmezse duraklatılmış (paused) küme düşer.',
+      transientMax: 'Geçici durum sınırı (dakika)',
+      transientMaxHelp: 'Küme bu süreden uzun değiştiriliyor, boyutlandırılıyor ya da bakımdaysa düşer. 0 = sınır yok.',
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. redshift:DescribeClusters izni yeter.',
+      apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (redshift.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_msk: {
       cluster: 'Küme ARN',

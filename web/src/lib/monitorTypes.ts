@@ -7062,6 +7062,128 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_redshift",
+    label: "AWS Redshift",
+    badge: "RS",
+    get desc() {
+      return t("monitorTypes.types.aws_redshift.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_redshift.about");
+    },
+    icon: "database",
+    category: "system",
+    keywords: "aws amazon redshift veri ambarı data warehouse küme cluster dwh analitik",
+    fields: [
+      {
+        key: "cluster",
+        get label() {
+          return t("monitorTypes.f.aws_redshift.cluster");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "arn:aws:redshift:eu-central-1:123456789012:cluster:dwh-prod",
+        get help() {
+          return t("monitorTypes.f.aws_redshift.clusterHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_redshift.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_redshift.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "paused_ok",
+        get label() {
+          return t("monitorTypes.f.aws_redshift.pausedOk");
+        },
+        kind: "bool",
+        def: "false",
+        get help() {
+          return t("monitorTypes.f.aws_redshift.pausedOkHelp");
+        },
+      },
+      {
+        key: "transient_max_min",
+        get label() {
+          return t("monitorTypes.f.aws_redshift.transientMax");
+        },
+        kind: "number",
+        optional: true,
+        min: 0,
+        max: 10080,
+        get help() {
+          return t("monitorTypes.f.aws_redshift.transientMaxHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://redshift.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_redshift.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "aws_batch",
     label: "AWS Batch",
     badge: "BATCH",

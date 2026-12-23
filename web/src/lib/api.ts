@@ -211,6 +211,7 @@ export type MonitorType =
   | "aws_datasync"
   | "aws_eks"
   | "aws_dynamodb"
+  | "aws_redshift"
   | "gcp_cloudbuild"
   | "gcp_cloudrun"
   | "spinnaker_pipeline"

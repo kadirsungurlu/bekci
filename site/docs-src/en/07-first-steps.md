@@ -1896,6 +1896,17 @@ The table state is read from the AWS DynamoDB API (`DescribeTable`; requests are
 - **Endpoint**: empty uses `https://dynamodb.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill it in for a VPC endpoint.
 - Read-only; table data is not accessed, keys are not written to messages, redirects are not followed.
 
+#### AWS Redshift cluster state {#aws-redshift}
+
+The state of the provisioned cluster is read from the AWS Redshift API (`DescribeClusters`; the request is signed with AWS Signature Version 4). On hardware failure (`hardware-failure`), full storage (`storage-full`), an incompatible state (`incompatible-*`) or deletion (`deleting`, `final-snapshot`), or when the availability status is `Failed` or `Unavailable`, the monitor is down. Creating, modifying, resizing, rebooting and maintenance (`Maintenance`, `Modifying`) are waited out; the message also shows pending changes and deferred maintenance. Serverless (Redshift Serverless) workgroups are out of scope.
+
+- **Redshift cluster**: the cluster identifier (e.g. `dwh-prod`), the ARN (`arn:aws:redshift:<region>:<account>:cluster:<name>`) or the cluster address from the console; the region is read from the ARN and the address.
+- **Access key ID** and **Secret access key**: an IAM user with only the `redshift:DescribeClusters` permission is enough. The **Session token** is only needed for temporary credentials (STS).
+- **Count a paused cluster as up**: when off, a paused (`paused`) cluster goes down.
+- **Transition limit**: goes down when the cluster stays in a transitional state longer than this (minutes); the time is kept in panel memory and resets on restart. 0 = no limit.
+- **Endpoint**: empty = `https://redshift.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC endpoint.
+- Read-only; keys are never written to the message, redirects are not followed.
+
 #### AWS Backup job result {#aws-backup}
 
 The latest backup jobs are read from the AWS Backup API (`ListBackupJobs`; the request is signed with AWS Signature Version 4; the last 7 days, or longer when the last successful backup age is longer, up to 1000 jobs). The newest finished job of each resource counts: when it is `FAILED`, `ABORTED` or `EXPIRED` the monitor goes down; the message gives the resource, the state, how long ago it finished and the first line of the AWS message, plus the number of other failing resources. An old failure is cleared by a later successful backup of the same resource. Running jobs (`CREATED`, `PENDING`, `RUNNING`) are waited out.

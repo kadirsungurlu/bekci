@@ -1569,7 +1569,7 @@ Kanıt (önce, `git grep -li` internal/check, test dosyaları hariç): `node-gro
 |---|---|---|---|---|
 | 930 | AWS EKS küme ve yönetilen düğüm grubu sağlığı (DescribeCluster + DescribeNodegroup health.issues) | Datadog, CloudWatch Container Insights | YAPILDI: tür aws_eks (internal/check/eks.go) | P0 |
 | 931 | AWS DynamoDB tablo durumu ve sürekli yedek (DescribeTable TableStatus, GSI durumu; DescribeContinuousBackups PITR kapalı) | Datadog, AWS Config | yok (DescribeTable 0) | P0 |
-| 932 | AWS Redshift küme durumu (DescribeClusters ClusterStatus, ClusterAvailabilityStatus, bakım) | Datadog, New Relic | yok (redshift 0) | P0 |
+| 932 | AWS Redshift küme durumu (DescribeClusters ClusterStatus, ClusterAvailabilityStatus, bakım) | Datadog, New Relic | YAPILDI: tür aws_redshift (internal/check/redshift.go) | P0 |
 | 933 | AWS OpenSearch alan adı sağlığı (DescribeDomain Processing/UpgradeProcessing; küme rengi CloudWatch ClusterStatus.red ister) | Datadog, CloudWatch | yok; renk ayrı ölçüm, karar | P1 |
 
 ## Kaynaklar
