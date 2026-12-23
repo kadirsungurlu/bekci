@@ -835,6 +835,10 @@ export default {
       desc: 'Monitors the tunnel status of AWS Site-to-Site VPN connections',
       about: 'Reads the state of the given or all Site-to-Site VPN connections in the region and whether their tunnels (VgwTelemetry) are up from the AWS EC2 API (DescribeVpnConnections); requests are signed with AWS Signature Version 4. Fewer tunnels up than the minimum, a connection being deleted or a missing connection count as down; when one tunnel is down the message notes the lost redundancy. A connection being created is waited for. Read only.',
     },
+    aws_tgw: {
+      desc: 'Monitors the state of AWS Transit Gateways and their attachments',
+      about: 'Reads the state of the given or all Transit Gateways in the region and of their attachments (VPC, VPN, peering, Connect, Direct Connect) from the AWS EC2 API (DescribeTransitGateways, DescribeTransitGatewayAttachments); requests are signed with AWS Signature Version 4. A transit gateway being deleted or missing, and a failed or rejected attachment count as down. Transit gateways and attachments being created or modified are waited for. Read only.',
+    },
     aws_mwaa: {
       desc: 'Monitors the state of an Amazon MWAA (Airflow) environment',
       about: 'Reads the state of an Amazon MWAA environment from the AWS MWAA API (GetEnvironment); requests are signed with AWS Signature Version 4. AVAILABLE is healthy; CREATE_FAILED, UPDATE_FAILED, UNAVAILABLE, DELETING or DELETED, or an environment that cannot be found, goes down. A failed last update (even when the environment was rolled back) goes down with its error code and message; optionally it is only noted in the message. Creating, updating, rolling back and maintenance are waited out. Read-only.',
@@ -3640,6 +3644,14 @@ export default {
       accessKeyHelp: 'Access key of the IAM user. The ec2:DescribeVpnConnections permission is enough.',
       minTunnels: 'Minimum tunnels up',
       minTunnelsHelp: 'Goes down when fewer tunnels than this are UP. Empty or 1: one of the two tunnels is enough and the other being down is noted in the message. 2: a single tunnel going down also counts as down.',
+      apiUrlHelp: 'If empty, the public endpoint of the region (ec2.<region>.amazonaws.com) is used. Fill in for a VPC endpoint.',
+    },
+    aws_tgw: {
+      gateways: 'Transit gateways',
+      gatewaysHelp: 'One transit gateway ID per line (tgw-..., commas work too), at most 20. Pasting an ARN or console address (...#TransitGatewayDetails:transitGatewayId=tgw-...) extracts the ID and region. If empty, all transit gateways in the region are monitored.',
+      accessKeyHelp: 'Access key of the IAM user. The ec2:DescribeTransitGateways and ec2:DescribeTransitGatewayAttachments permissions are enough.',
+      pendingAcceptDown: 'Attachments awaiting acceptance count as down',
+      pendingAcceptDownHelp: 'When off, a peering or attachment waiting for the other account to accept it (pendingAcceptance) is waited for. When on, this state also counts as down.',
       apiUrlHelp: 'If empty, the public endpoint of the region (ec2.<region>.amazonaws.com) is used. Fill in for a VPC endpoint.',
     },
     aws_mwaa: {

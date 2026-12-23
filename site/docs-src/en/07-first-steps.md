@@ -1952,6 +1952,17 @@ The state of an Amazon Data Firehose (formerly Kinesis Data Firehose) delivery s
 - **Endpoint**: empty uses `https://firehose.<region>.amazonaws.com`.
 - Read only; keys are never written to the message and redirects are not followed. Delivery errors to the destination (e.g. S3 access) are not reported by this API; watch them with a CloudWatch alarm (`aws_cloudwatch`) on `DeliveryToS3.Success`.
 
+#### AWS Transit Gateway and attachment state {#aws-tgw}
+
+The state of AWS Transit Gateways and their attachments (VPC, VPN, peering, Connect, Direct Connect gateway) is read from the AWS EC2 API (`DescribeTransitGateways`, `DescribeTransitGatewayAttachments`; requests are signed with AWS Signature Version 4). A transit gateway that is `available` with all attachments `available` is healthy. The monitor goes down when a transit gateway is `deleting`/`deleted` or a given transit gateway cannot be found, or when an attachment is `failed`, `failing`, `rejected` or `rejecting`; the message shows the attachment ID, type and resource (e.g. `tgw-attach-… [vpc vpc-…] (failed)`) and the `Name` tag. `pending`, `modifying` and `initiating` are waited out; deleted attachments are not counted.
+
+- **Transit gateways**: one ID (`tgw-…`), ARN (`arn:aws:ec2:<region>:<account>:transit-gateway/tgw-…`) or the address of its console page per line; at most 20. If empty, all transit gateways in the region are monitored (deleted ones are not counted).
+- **Region**: taken from the ARN or console address; required when only the ID is given.
+- **Access key ID** and **Secret access key**: an IAM user with only the `ec2:DescribeTransitGateways` and `ec2:DescribeTransitGatewayAttachments` permissions is enough. **Session token** is only needed for temporary credentials (STS).
+- **Attachments awaiting acceptance count as down**: when off, a peering waiting for the other account to accept it (`pendingAcceptance`) is waited for; when on, it counts as down.
+- **Endpoint**: empty uses `https://ec2.<region>.amazonaws.com`.
+- Read only; keys are never written to the message and redirects are not followed. For the tunnel state of VPN attachments, also add an [AWS Site-to-Site VPN](#aws-vpn) monitor.
+
 #### AWS Site-to-Site VPN tunnel state {#aws-vpn}
 
 The state of AWS Site-to-Site VPN connections and whether their two IPsec tunnels are up is read from the AWS EC2 API (`DescribeVpnConnections`, tunnel details in `VgwTelemetry`; requests are signed with AWS Signature Version 4). A connection that is `available` with enough tunnels `UP` is healthy. The monitor goes down when fewer tunnels than the minimum are up, when the connection is `deleting` or `deleted`, or when a given connection cannot be found; the message shows the outside IP address of the first down tunnel and the message AWS reports (e.g. `IPSEC IS DOWN`). When one tunnel is down but the minimum is still met the monitor stays up and the message notes "no redundancy". `pending` is waited out. The message also shows the `Name` tag. Both virtual private gateway (VGW) and Transit Gateway connections are supported.

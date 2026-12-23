@@ -1949,6 +1949,17 @@ Bir Amazon Data Firehose (eski adıyla Kinesis Data Firehose) teslim akışını
 - **Uç nokta**: boşsa `https://firehose.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. Hedefe teslim hataları (ör. S3 erişimi) bu API'de görünmez; bunları `DeliveryToS3.Success` ölçüsüne bağlı bir CloudWatch alarmıyla (`aws_cloudwatch`) izleyin.
 
+#### AWS Transit Gateway ve ek durumu {#aws-tgw}
+
+AWS Transit Gateway ağ geçitlerinin ve eklerinin (VPC, VPN, eş bağlantı, Connect, Direct Connect ağ geçidi) durumu AWS EC2 API'den okunur (`DescribeTransitGateways`, `DescribeTransitGatewayAttachments`; istek AWS imza sürümü 4 ile imzalanır). Ağ geçidi `available` ve tüm ekleri `available` ise başarılıdır. Ağ geçidi `deleting`/`deleted` durumundaysa ya da adı verilen ağ geçidi bulunamazsa, bir ek `failed`, `failing`, `rejected` ya da `rejecting` ise izleyici düşer; ileti ekin kimliğini, türünü ve kaynağını (ör. `tgw-attach-… [vpc vpc-…] (failed)`) ve `Name` etiketini yazar. `pending`, `modifying` ve `initiating` beklenir; silinen ekler sayılmaz.
+
+- **Transit Gateway ağ geçitleri**: satır başına bir kimlik (`tgw-…`), ARN (`arn:aws:ec2:<bölge>:<hesap>:transit-gateway/tgw-…`) ya da konsoldaki ağ geçidi sayfasının adresi; en çok 20. Boşsa bölgedeki tüm ağ geçitleri izlenir (silinmiş olanlar sayılmaz).
+- **Bölge**: ARN ya da konsol adresinden alınır; yalnız kimlik yazıldıysa gerekli.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `ec2:DescribeTransitGateways` ve `ec2:DescribeTransitGatewayAttachments` izinleri olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Onay bekleyen ek düşürsün**: kapalıyken karşı hesabın onayını bekleyen (`pendingAcceptance`) eş bağlantı beklenir; açıkken düşürür.
+- **Uç nokta**: boşsa `https://ec2.<bölge>.amazonaws.com`.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. Eklerin VPN tünel durumu için ayrıca [AWS Site-to-Site VPN](#aws-vpn) izleyicisini kullanın.
+
 #### AWS Site-to-Site VPN tünel durumu {#aws-vpn}
 
 AWS Site-to-Site VPN bağlantılarının durumu ve iki IPsec tünelinin açık olup olmadığı AWS EC2 API'den okunur (`DescribeVpnConnections`, tünel bilgisi `VgwTelemetry`; istek AWS imza sürümü 4 ile imzalanır). Bağlantı `available` ve açık (`UP`) tünel sayısı sınırın üstündeyse başarılıdır. Açık tünel sayısı sınırın altındaysa, bağlantı `deleting` ya da `deleted` durumundaysa veya adı verilen bağlantı bulunamazsa izleyici düşer; ileti ilk kapalı tünelin dış IP adresini ve AWS'nin verdiği iletiyi (ör. `IPSEC IS DOWN`) yazar. Tünellerden biri kapalı ama sınır karşılanıyorsa izleyici çalışır, iletide "yedeklilik yok" notu geçer. `pending` beklenir. İletide `Name` etiketi de yazılır. Hem sanal özel ağ geçidi (VGW) hem Transit Gateway bağlantıları desteklenir.

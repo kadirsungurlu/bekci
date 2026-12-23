@@ -834,6 +834,10 @@ export default {
       desc: 'AWS Site-to-Site VPN bağlantılarının tünel durumuna bakar',
       about: 'AWS EC2 API (DescribeVpnConnections) ile adı verilen ya da bölgedeki tüm Site-to-Site VPN bağlantılarının durumu ve tünellerin (VgwTelemetry) açık olup olmadığı okunur, istek AWS imza sürümü 4 ile imzalanır. Açık tünel sayısı en az açık tünel sınırının altındaysa, bağlantı siliniyorsa ya da bulunamazsa çalışmıyor sayılır; tünellerden biri kapalıysa iletide yedeklilik yok notu geçer. Oluşturulan bağlantı beklenir. Yalnız okuma yapılır.',
     },
+    aws_tgw: {
+      desc: 'AWS Transit Gateway ağ geçitlerinin ve eklerinin durumuna bakar',
+      about: 'AWS EC2 API (DescribeTransitGateways, DescribeTransitGatewayAttachments) ile adı verilen ya da bölgedeki tüm Transit Gateway ağ geçitlerinin ve eklerinin (VPC, VPN, eş bağlantı, Connect, Direct Connect) durumu okunur, istek AWS imza sürümü 4 ile imzalanır. Ağ geçidi siliniyorsa ya da bulunamazsa, bir ek başarısız ya da reddedilmişse çalışmıyor sayılır. Oluşturulan ya da değiştirilen ağ geçidi ve ek beklenir. Yalnız okuma yapılır.',
+    },
     aws_mwaa: {
       desc: 'Bir Amazon MWAA (Airflow) ortamının durumunu izler',
       about: 'Amazon MWAA ortamının durumunu AWS MWAA API\'den (GetEnvironment) okur; istek AWS imza sürümü 4 ile imzalanır. AVAILABLE başarılıdır; CREATE_FAILED, UPDATE_FAILED, UNAVAILABLE, DELETING ya da DELETED durumunda veya ortam bulunamazsa düşer. Son güncelleme başarısızsa (ortam geri alınmış olsa da) hata kodu ve iletisiyle düşer; isteğe bağlı yalnız iletide yazılır. Oluşturma, güncelleme, geri alma ve bakım beklenir. Yalnız okunur.',
@@ -3643,6 +3647,14 @@ export default {
       accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız ec2:DescribeVpnConnections izni yeterli.',
       minTunnels: 'En az açık tünel',
       minTunnelsHelp: 'Açık (UP) tünel sayısı bundan azsa düşer. Boş ya da 1: iki tünelden biri yeterli, diğerinin kapanması iletide yazılır. 2: tek tünelin kapanması da düşürür.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (ec2.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
+    },
+    aws_tgw: {
+      gateways: 'Transit Gateway ağ geçitleri',
+      gatewaysHelp: 'Satır başına bir ağ geçidi kimliği (tgw-..., virgül de olur), en çok 20. ARN ya da konsol adresi (...#TransitGatewayDetails:transitGatewayId=tgw-...) yapıştırılırsa kimlik ve bölge ayıklanır. Boşsa bölgedeki tüm ağ geçitleri izlenir.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. ec2:DescribeTransitGateways ve ec2:DescribeTransitGatewayAttachments izinleri yeterli.',
+      pendingAcceptDown: 'Onay bekleyen ek düşürsün',
+      pendingAcceptDownHelp: 'Kapalıyken karşı hesabın onayını bekleyen (pendingAcceptance) eş bağlantı ya da ek beklenir. Açıkken bu durum da çalışmıyor sayılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (ec2.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
     },
     aws_mwaa: {
