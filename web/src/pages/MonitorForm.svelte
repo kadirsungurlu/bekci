@@ -63,10 +63,21 @@
   let typeQuery = $state('');
   // svelte-ignore state_referenced_locally
   let pickerOpen = $state(!isEdit);
+  // Deneysel türler (gerçek serviste denenmemiş; tek kaynak sunucu check.Experimental).
+  let experimental = $state(new Set<string>());
+  onMount(() => {
+    api
+      .monitorTypes()
+      .then((r) => (experimental = new Set(r.experimental ?? [])))
+      .catch(() => {});
+  });
   const typeGroups = $derived.by(() => {
     const q = lower(typeQuery.trim());
     const match = (d: (typeof MONITOR_TYPES)[number]) =>
-      !q || lower(`${d.label} ${d.badge} ${d.key} ${d.desc} ${d.keywords ?? ''} ${CATEGORY_LABELS[d.category]}`).includes(q);
+      !q ||
+      lower(
+        `${d.label} ${d.badge} ${d.key} ${d.desc} ${d.keywords ?? ''} ${CATEGORY_LABELS[d.category]} ${experimental.has(d.key) ? t('monitors.form.experimental') : ''}`,
+      ).includes(q);
     return CATEGORY_ORDER.map((c) => ({ key: c, label: CATEGORY_LABELS[c], types: MONITOR_TYPES.filter((d) => d.category === c && match(d)) })).filter(
       (g) => g.types.length,
     );
@@ -1267,11 +1278,14 @@
         <div class="tcur">
           <span class="ticon on"><Icon name={def.icon} size={20} /></span>
           <span class="tcur-t">
-            <span class="tlabel">{def.label}</span>
+            <span class="tlabel">{def.label}{#if experimental.has(def.key)}<span class="exp">{t('monitors.form.experimental')}</span>{/if}</span>
             <span class="tdesc">{def.desc}</span>
           </span>
           <button type="button" class="btn sm" onclick={() => (pickerOpen = true)}>{t('monitors.form.change')}</button>
         </div>
+        {#if experimental.has(def.key)}
+          <p class="help tp-exp">{t('monitors.form.experimentalHelp')}</p>
+        {/if}
       {:else}
         {#if isEdit}
           <p class="help tp-warn">{t('monitors.form.typeChangeWarn')}</p>
@@ -1289,7 +1303,11 @@
                 onclick={() => pickType(tp.key)}
               >
                 <span class="ticon"><Icon name={tp.icon} size={20} /></span>
-                <span class="tlabel">{tp.label}</span>
+                <span class="tlabel"
+                  >{tp.label}{#if experimental.has(tp.key)}<span class="exp" title={t('monitors.form.experimentalHelp')}
+                      >{t('monitors.form.experimental')}</span
+                    >{/if}</span
+                >
                 <span class="tdesc">{tp.desc}</span>
               </button>
             {/each}
@@ -2410,6 +2428,22 @@
   }
   .partial-check {
     margin-top: 14px;
+  }
+  /* Deneysel tür etiketi: adın yanında küçük, sakin bir işaret. */
+  .exp {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    color: var(--warn-text);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.5;
+    vertical-align: 1px;
+  }
+  .tp-exp {
+    margin: 8px 0 0;
   }
   .tdesc {
     grid-area: desc;

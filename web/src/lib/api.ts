@@ -3475,6 +3475,8 @@ export const api = {
     get<CheckSeries>(
       `/api/servers/${id}/checks/${encodeURIComponent(name)}/series?metric=${encodeURIComponent(metric)}&range=${range}`,
     ),
+  /** Kayıtlı izleyici türleri; experimental = gerçek serviste denenmemiş (SAĞLAM-3). */
+  monitorTypes: () => get<{ types: { type: string; experimental: boolean }[]; experimental: string[] }>('/api/monitor-types'),
   getCheckKinds: () => get<{ kinds: CheckKind[] | null }>('/api/check-kinds'),
   putServerCheck: (id: number, name: string, input: CheckInput) =>
     put<unknown>(`/api/servers/${id}/checks/${encodeURIComponent(name)}`, input),

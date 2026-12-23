@@ -1,0 +1,25 @@
+# Gerçek serviste denenen izleyici türleri
+
+Kaynak: `internal/check/deneysel.go` (deneysel liste). Bir tür gerçek servise karşı
+denenince satırı buraya eklenir ve deneysel listeden çıkarılır; `TestDeneyselListe`
+ikisinin tutarlılığını denetler. v1.10.0 ile gelen 16 temel tür (http, tcp, ping, dns,
+tlscert, docker, grpc, mongodb, mqtt, mssql, mysql, postgres, redis, smtp, snmp, websocket)
+, genel `http_steps` ve servise bağlı olmayan iç türler (`group`, `incoming`, `manual`, `push`) bu tabloda değil, kararlı sayılır.
+
+Deneme ölçütü (SAĞLAM-4): servis çalışırken başarılı, servis durunca düşer, yanlış parola
+ayrı ileti, gerçek hata durumu (alarm, kırmızı küme, ölü düğüm vb.) düşer.
+
+| Tür | Servis ve sürüm | Tarih | Sonuç | Kanıt |
+|---|---|---|---|---|
+| `dnsfilter` | AdGuard Home v1.0.2, Pi-hole v6 | 2026-12-17 | geçti: açık/kapalı/yanlış parola; oturum kapatma ölçüldü | ÜRÜN-223, gelistirme de5a238 |
+| `ct` | crt.sh (canlı servis, kadir.app) | 2026-12-16 | geçti: 10 sertifika up; crt.sh 502/404 için yeniden deneme | ÜRÜN-38, gelistirme 7bbe879 + ebb2863 |
+| `pgbouncer` | PgBouncer 1.26.2 | 2026-12-18 | geçti: SHOW POOLS, bekleyen istemci sınırı | ÜRÜN-172 |
+| `nextcloud` | Nextcloud 35.0.4 | 2026-12-19 | geçti | ÜRÜN-232, gelistirme c8b2922 + f0734ad |
+| `pgpool` | bitnami Pgpool-II 4 + PostgreSQL 17 | 2026-12-19 | geçti: erişilemeyen düğüm -> down | ÜRÜN-233, gelistirme 2e75666 |
+| `proxysql` | ProxySQL 2.7.1 | 2026-12-19 | geçti: ONLINE up, SHUNNED/ONLINE yok down | ÜRÜN-220, gelistirme 30b5463 |
+| `syncthing` | syncthing/syncthing:latest | 2026-12-19 | geçti: klasör işareti kayıp ve kopuk cihaz olayları | ÜRÜN-222, gelistirme 0a53914 |
+| `unbound` | Unbound 1.22 | 2026-12-19 | geçti: remote-control istatistikleri | ÜRÜN-241, gelistirme f06673c |
+| `trino` | trinodb/trino 484 koordinatör + işçi | 2026-12-19 | geçti: işçi durunca 0 etkin işçi, inactive listelendi | ÜRÜN-252, gelistirme 16ee9bd |
+| `pushgateway` | prom/pushgateway | 2026-12-19 | geçti (BEKCI_TEST_PGW) | ÜRÜN-270, gelistirme eed8f69 |
+| `garage` | dxflrs/garage v2.1.0 | 2026-12-19 | geçti: yönetim API sağlığı | ÜRÜN-271, gelistirme 7fd0257 |
+| `apisix` | apache/apisix (yaml kipi) | 2026-12-19 | geçti: 1 sağlıklı + 1 ölü düğümle down, süzgeç + sınır up | ÜRÜN-272, gelistirme 464a81a |

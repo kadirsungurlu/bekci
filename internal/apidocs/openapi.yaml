@@ -1712,6 +1712,11 @@ paths:
       tags: [servers]
       summary: Yerleşik denetim türleri ve parametre şemaları (TR+EN etiket, pro, locked)
       responses: { "200": { description: "{kinds[{kind, platforms, interval{min,max,default}, label, help, params[{name,type,required,default,options,min,max,label,help}], pro, locked}]}" } }
+  /api/monitor-types:
+    get:
+      tags: [monitors]
+      summary: Kayıtlı izleyici türleri ve deneysel işareti (gerçek serviste henüz denenmemiş türler)
+      responses: { "200": { description: "{types[{type, experimental}], experimental[]}" } }
   /api/servers/{id}/events:
     get: { tags: [servers], summary: Uyarı olayları, parameters: [{ $ref: "#/components/parameters/id" }], responses: { "200": { description: "{events[]}" } } }
   /api/servers/{id}/timeline:

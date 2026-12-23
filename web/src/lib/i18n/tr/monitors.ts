@@ -486,6 +486,8 @@ export default {
     typeSearchAria: 'Monitör tipi ara',
     change: 'Değiştir',
     typeChangeWarn: 'Tipi değiştirmek monitörün hedefini değiştirir; açık olay kapatılır.',
+    experimental: 'Deneysel',
+    experimentalHelp: 'Bu tür gerçek serviste henüz denenmedi; yalnız servisin belgelenmiş yanıtlarını taklit eden test sunucularıyla doğrulandı. Hatalı sonuç görürseniz bildirin.',
     noTypeMatch: '“{q}” ile eşleşen tip yok.',
     clearSearch: 'Aramayı temizle',
     closeList: 'Listeyi kapat',

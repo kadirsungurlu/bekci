@@ -486,6 +486,8 @@ export default {
     typeSearchAria: 'Search monitor types',
     change: 'Change',
     typeChangeWarn: 'Changing the type changes the monitor’s target; any open incident is closed.',
+    experimental: 'Experimental',
+    experimentalHelp: 'This type has not been tested against the real service yet, only against test servers that mimic its documented responses. Please report wrong results.',
     noTypeMatch: 'No types match “{q}”.',
     clearSearch: 'Clear search',
     closeList: 'Close list',
