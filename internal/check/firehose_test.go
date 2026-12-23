@@ -122,10 +122,10 @@ func TestFirehoseNormalize(t *testing.T) {
 	ch := firehoseChecker{}
 	base := `,"access_key":"AKIAIOSFODNN7EXAMPLE","secret_key":"gizli"}`
 	ok := map[string][2]string{
-		`{"stream":"olay-akisi","region":"eu-west-1"`:                                                                       {"olay-akisi", "eu-west-1"},
-		`{"stream":"arn:aws:firehose:us-east-1:123456789012:deliverystream/a.b_c"`:                                          {"a.b_c", "us-east-1"},
+		`{"stream":"olay-akisi","region":"eu-west-1"`:                                                                          {"olay-akisi", "eu-west-1"},
+		`{"stream":"arn:aws:firehose:us-east-1:123456789012:deliverystream/a.b_c"`:                                             {"a.b_c", "us-east-1"},
 		`{"stream":"https://eu-central-1.console.aws.amazon.com/firehose/home?region=eu-central-1#/details/akis-1/monitoring"`: {"akis-1", "eu-central-1"},
-		`{"stream":"https://console.aws.amazon.com/firehose/home?region=ap-south-1#/details/akis-2"`:                         {"akis-2", "ap-south-1"},
+		`{"stream":"https://console.aws.amazon.com/firehose/home?region=ap-south-1#/details/akis-2"`:                           {"akis-2", "ap-south-1"},
 	}
 	for in, want := range ok {
 		n, err := ch.Normalize(json.RawMessage(in + base))
