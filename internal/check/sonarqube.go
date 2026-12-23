@@ -1,6 +1,7 @@
 package check
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
 	"encoding/json"
@@ -171,6 +172,10 @@ func (sonarqubeChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("SonarQube durum ucu yanıt vermedi (HTTP %d)", code)}
 	}
 	if err := json.Unmarshal(body, &st); err != nil || st.Status == "" {
+		if b := bytes.TrimSpace(body); len(b) > 0 && b[0] == '<' {
+			// Kök bağlamlı sunucu bilinmeyen alt yola SPA sayfasını 200 ile verir.
+			return Result{Up: false, PingMs: ping, Message: "Yanıt SonarQube gibi görünmüyor (HTML sayfası): adres SonarQube kök adresi olmalı (alt yol yalnız sonar.web.context ayarlıysa)"}
+		}
 		return Result{Up: false, PingMs: ping, Message: "SonarQube durum yanıtı okunamadı"}
 	}
 	if st.Status != "UP" {

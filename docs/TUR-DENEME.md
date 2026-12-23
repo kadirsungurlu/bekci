@@ -37,6 +37,11 @@ ayrı ileti, gerçek hata durumu (alarm, kırmızı küme, ölü düğüm vb.) d
 | `nats` | NATS 2.15.4 (JetStream) | 2026-12-24 | geçti (ileti düzeltildi: server_name yokken 56 karakterlik kimlik yazılmaz): bağlantı doluluğu 3/3, durma; izleme ucu kimliksiz; yavaş tüketici gerçek serviste denenmedi | SAĞLAM-4c |
 | `influxdb` | InfluxDB 2.10.3 | 2026-12-24 | geçti: sağlık, başarısız görev (olmayan kova) ve görev süzgeci, yanlış belirteç 401, durma | SAĞLAM-4c |
 | `clickhouse` | ClickHouse 26.12.5.12 + ayrı Keeper | 2026-12-24 | geçti: ping, ReplicatedMergeTree, Keeper durunca salt okunur replika, yanlış parola, replikasız sunucuda replika denetimi açık iletiyle düşer, durma | SAĞLAM-4c |
+| `keycloak` | Keycloak 26.8.4 (start-dev, PostgreSQL 18) | 2026-12-24 | geçti (ileti düzeltildi): ready/live/started, ana port 8080 yerine yönetim 9000 ipucu, PostgreSQL durunca ready 503 + denetim adı, durma. Metrikler kapalıyken (KC_METRICS_ENABLED yok) Keycloak veritabanı denetimini hiç vermiyor, veritabanı düşse de UP; ileti artık bunu söylüyor | SAĞLAM-4d |
+| `gitea` | Gitea 28.5.0 (PostgreSQL 18) | 2026-12-24 | geçti: sağlıklı + sürüm, PostgreSQL durunca HTTP 424 database:ping, durma; sağlık ucu kimliksiz, parola denemesi uygulanmaz | SAĞLAM-4d |
+| `jenkins` | Jenkins 2.580.3 LTS | 2026-12-24 | geçti (ileti düzeltildi: kimlik girilmemişken anonim okuma kapalı diye söyler): bağlanmamış ajan çevrimdışı, sınır, düğüm süzgeci, olmayan düğüm, kuyruk bekleme süresi (etiketsiz iş), yanlış belirteç 401, kimliksiz 403, durma | SAĞLAM-4d |
+| `jenkins_job` | Jenkins 2.580.3 LTS | 2026-12-24 | geçti: başarılı/başarısız derleme, biten derlemesi olmayan iş, olmayan iş, yanlış belirteç, durma | SAĞLAM-4d |
+| `sonarqube` | SonarQube Community 26.12 | 2026-12-24 | geçti (ileti düzeltildi: kök bağlamda alt yol 200 HTML verir, "okunamadı" yerine adres ipucu): STARTING düşer, UP kimliksiz, GREEN sistem parolasıyla, yanlış parola 403 / belirteç 401, durma. RED/YELLOW gerçek serviste kurulamadı (Elasticsearch öldürülünce tüm süreç kapanıyor; birim testi var). Not: disk %90 üstündeyse Elasticsearch açılmıyor | SAĞLAM-4d |
 
 `mongodb` (temel tür) da SAĞLAM-4a'da MongoDB 8 üç üyeli küme + kimlikle denendi: rol, durmuş üye,
 yetkisiz kullanıcı doğru; yanlış parola ve reddedilen bağlantı iletileri düzeltildi.

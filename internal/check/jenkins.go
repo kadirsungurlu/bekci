@@ -144,7 +144,7 @@ func (jenkinsChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return down(describeErr(ctx, err))
 	}
 	if code == http.StatusUnauthorized || code == http.StatusForbidden {
-		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Jenkins yetki reddi (HTTP %d): kullanıcı adı ve API belirtecini denetleyin", code)}
+		return Result{Up: false, PingMs: ping, Message: jenkinsDenied(c.Username, code)}
 	}
 	var set struct {
 		Computer *[]jenkinsComputer `json:"computer"`
@@ -248,4 +248,12 @@ func jenkinsVerdict(c JenkinsConfig, version string, computers []jenkinsComputer
 		}
 	}
 	return Result{Up: true, PingMs: ping, Message: head}
+}
+
+// jenkinsDenied 401/403 iletisi: kimlik girilmemişse (anonim okuma kapalı) bunu söyler.
+func jenkinsDenied(user string, code int) string {
+	if user == "" {
+		return fmt.Sprintf("Jenkins kimlik istiyor (HTTP %d): anonim okuma kapalı, kullanıcı adı ve API belirteci girin", code)
+	}
+	return fmt.Sprintf("Jenkins yetki reddi (HTTP %d): kullanıcı adı ve API belirtecini denetleyin", code)
 }

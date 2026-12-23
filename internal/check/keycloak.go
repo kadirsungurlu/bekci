@@ -107,11 +107,11 @@ func (keycloakChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 256<<10))
 	resp.Body.Close()
-	return keycloakVerdict(resp.StatusCode, body, time.Since(start).Milliseconds())
+	return keycloakVerdict(c.Mode, resp.StatusCode, body, time.Since(start).Milliseconds())
 }
 
 // keycloakVerdict yanıtı değerlendirir (saf).
-func keycloakVerdict(code int, body []byte, ping int64) Result {
+func keycloakVerdict(mode string, code int, body []byte, ping int64) Result {
 	if code == http.StatusNotFound {
 		return Result{Up: false, PingMs: ping, Message: "Keycloak sağlık ucu bulunamadı (HTTP 404): KC_HEALTH_ENABLED=true olmalı, Keycloak 25 ve sonrasında adres yönetim portu (9000) olmalı"}
 	}
@@ -130,6 +130,19 @@ func keycloakVerdict(code int, body []byte, ping int64) Result {
 		}
 	}
 	if h.Status == "UP" && code == http.StatusOK {
+		// Keycloak 26 veritabanı denetimini /health/ready'ye yalnız metrikler
+		// açıkken ekler; yoksa veritabanı düşse de UP döner (SAĞLAM-4d ölçümü).
+		if mode == "" || mode == "ready" {
+			db := false
+			for _, ch := range h.Checks {
+				if strings.Contains(strings.ToLower(ch.Name), "database") {
+					db = true
+				}
+			}
+			if !db {
+				return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Keycloak sağlıklı (%d denetim); veritabanı denetimi yok: KC_METRICS_ENABLED=true olmalı", len(h.Checks))}
+			}
+		}
 		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Keycloak sağlıklı (%d denetim)", len(h.Checks))}
 	}
 	if len(bad) > 0 {

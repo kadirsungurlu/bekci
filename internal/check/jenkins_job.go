@@ -200,7 +200,7 @@ func (jenkinsJobChecker) Check(ctx context.Context, raw json.RawMessage) Result 
 	resp.Body.Close()
 	switch {
 	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
-		return res(false, fmt.Sprintf("Jenkins yetki reddi (HTTP %d): kullanıcı adı ve API belirtecini denetleyin", resp.StatusCode))
+		return res(false, jenkinsDenied(c.Username, resp.StatusCode))
 	case resp.StatusCode == http.StatusNotFound:
 		return res(false, "Jenkins: iş bulunamadı veya kullanıcının görme izni yok")
 	case resp.StatusCode >= 300 && resp.StatusCode < 400:

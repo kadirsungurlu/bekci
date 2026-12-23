@@ -72,7 +72,15 @@ func TestKeycloakCheck(t *testing.T) {
 	if r := run(base + `}`); r.Up || !strings.Contains(r.Message, "database connections") || !strings.Contains(r.Message, "503") {
 		t.Errorf("down: %+v", r)
 	}
-	if r := keycloakVerdict(200, []byte(`<html>`), 1); r.Up || !strings.Contains(r.Message, "görünmüyor") {
+	if r := keycloakVerdict("ready", 200, []byte(`<html>`), 1); r.Up || !strings.Contains(r.Message, "görünmüyor") {
 		t.Errorf("html: %+v", r)
+	}
+	// Keycloak 26.8.4 metrikler kapalıyken: veritabanı denetimi gelmez, düşse de UP.
+	noDB := []byte(`{"status":"UP","checks":[{"name":"Graceful Shutdown","status":"UP"},{"name":"Keycloak Initialized","status":"UP"}]}`)
+	if r := keycloakVerdict("ready", 200, noDB, 1); !r.Up || !strings.Contains(r.Message, "KC_METRICS_ENABLED") {
+		t.Errorf("veritabanı denetimsiz ready: %+v", r)
+	}
+	if r := keycloakVerdict("live", 200, []byte(`{"status":"UP","checks":[]}`), 1); !r.Up || strings.Contains(r.Message, "KC_METRICS") {
+		t.Errorf("live ipucu vermemeli: %+v", r)
 	}
 }
