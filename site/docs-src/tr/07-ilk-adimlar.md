@@ -1724,6 +1724,17 @@ Ortamın durumu ve sağlık rengi AWS Elastic Beanstalk API'den okunur (`Describ
 - **Uç nokta**: boşsa `https://elasticbeanstalk.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS Lambda işlev durumu {#aws-lambda}
+
+İşlevin yapılandırması AWS Lambda API'den okunur (`GetFunctionConfiguration`; istek AWS imza sürümü 4 ile imzalanır). İşlev hatalı durumdaysa (`State` `Failed`, ör. alt ağ ya da rol silindiyse) ya da son kod veya yapılandırma güncellemesi başarısızsa (`LastUpdateStatus` `Failed`, ör. ECR imajına erişilemiyorsa) çalışmıyor sayılır; AWS neden kodu ve açıklaması iletide yazılır. Hazırlanan (`Pending`) ve güncellenen (`InProgress`) işlev beklenir.
+
+- **İşlev** ve **Bölge**: işlev ARN'si (`arn:aws:lambda:<bölge>:<hesap>:function:<ad>[:<takma ad>]`) ya da konsoldaki işlev adresi (`.../lambda/home?region=eu-central-1#/functions/<ad>`) işlev alanına yapıştırılırsa ad, bölge ve varsa takma ad ayıklanır.
+- **Sürüm ya da takma ad**: boşsa `$LATEST`; canlıda takma ad ya da yayınlanmış sürüm kullanılıyorsa onu yazın.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `lambda:GetFunctionConfiguration` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Etkin olmayan işlev sorun değil**: AWS uzun süre çağrılmayan işlevi `Inactive` yapar, ilk çağrıda yeniden etkinleştirir. Varsayılan olarak bu durum çalışmıyor sayılır; seçilirse yalnız iletide görünür.
+- **Uç nokta**: boşsa `https://lambda.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC ya da FIPS uç noktası için doldurun.
+- Yalnız okunur; işlev çağrılmaz, anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS ECS hizmet dağıtımı {#aws-ecs}
 
 Hizmet AWS ECS API'den okunur (`DescribeServices`; istek AWS imza sürümü 4 ile imzalanır). Birincil dağıtım başarısızsa (`rolloutState` `FAILED`, ör. devre kesici devreye girdiyse) çalışmıyor sayılır ve AWS nedeni iletide yazılır. Dağıtım bittiği halde çalışan görev sayısı istenenden azsa çalışmıyor sayılır; ileti çalışan/istenen görev sayısını ve son hizmet olayını verir (ör. `unable to place a task ...`). Silinen (`INACTIVE`) ve kapatılan (`DRAINING`) hizmet de düşer. Süren dağıtım (`IN_PROGRESS`) beklenir.

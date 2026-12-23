@@ -728,6 +728,10 @@ export default {
       desc: 'Checks the result of the last finished build of an AWS CodeBuild project',
       about: 'Reads the latest builds of the project through the AWS CodeBuild API (ListBuildsForProject + BatchGetBuilds); the request is signed with AWS Signature Version 4. If the last finished build failed (FAILED, FAULT) or timed out (TIMED_OUT), the monitor is down and the failed phase and its reason are written to the message; running builds are not waited for and stopped builds (STOPPED) can optionally count as failures. You can set a maximum age. Read-only.',
     },
+    aws_lambda: {
+      desc: 'Checks the state and last update of an AWS Lambda function',
+      about: 'Reads the function through the AWS Lambda API (GetFunctionConfiguration); the request is signed with AWS Signature Version 4. If the function is in a failed state (State Failed) or its last code/configuration update failed (LastUpdateStatus Failed), the monitor is down and the AWS reason is written to the message. A function that is inactive because it has not been invoked for a long time (Inactive) is down by default; you can show it as information only. A function being prepared (Pending) or updated is waited for. Read-only.',
+    },
     aws_ecs: {
       desc: 'Checks the deployment and running task count of an AWS ECS service',
       about: 'Reads the service through the AWS ECS API (DescribeServices); the request is signed with AWS Signature Version 4. If the primary deployment failed (rolloutState FAILED), the monitor is down and the reason is written to the message; if the deployment has finished but fewer tasks run than desired, it is down with the latest service event; a deleted (INACTIVE) or shutting down (DRAINING) service is also down. A running deployment is waited for and you can set a time limit. Read-only.',
@@ -3213,6 +3217,17 @@ export default {
       stoppedDown: 'Count stopped builds as failures',
       stoppedDownHelp: 'When off, stopped (STOPPED) builds are skipped and the result before them is used.',
       apiUrlHelp: 'Empty = the public endpoint of the region (codebuild.<region>.amazonaws.com). Fill in for a VPC or FIPS endpoint.',
+    },
+    aws_lambda: {
+      function: 'Function',
+      functionHelp: 'Name of the Lambda function. If you paste the function ARN or the function address from the console (.../lambda/home?region=...#/functions/<name>), the name, region and alias (if any) are extracted.',
+      qualifier: 'Version or alias',
+      qualifierHelp: 'Empty = $LATEST. If production uses an alias (e.g. live) or a published version number, enter it here.',
+      qualifierMsg: 'Must be letters, digits, - and _ or $LATEST',
+      accessKeyHelp: 'Access key of an IAM user. The lambda:GetFunctionConfiguration permission is enough.',
+      inactiveOk: 'Inactive function is fine',
+      inactiveOkHelp: 'AWS marks a function that has not been invoked for a long time as Inactive and reactivates it on the first invocation. If selected, this state is not treated as down.',
+      apiUrlHelp: 'Empty = the public endpoint of the region (lambda.<region>.amazonaws.com). Fill in for a VPC or FIPS endpoint.',
     },
     aws_ecs: {
       service: 'Service',

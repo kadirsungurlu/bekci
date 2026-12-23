@@ -727,6 +727,10 @@ export default {
       desc: 'AWS CodeBuild projesinin biten son derlemesinin sonucuna bakar',
       about: 'AWS CodeBuild API (ListBuildsForProject + BatchGetBuilds) ile projenin son derlemeleri okunur, istek AWS imza sürümü 4 ile imzalanır. Biten son derleme başarısızsa (FAILED, FAULT) ya da zaman aşımına uğradıysa (TIMED_OUT) çalışmıyor sayılır ve başarısız aşama ile nedeni iletide yazılır; süren derlemeler beklenmez, durdurulanlar (STOPPED) isteğe bağlı hata sayılır. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    aws_lambda: {
+      desc: 'AWS Lambda işlevinin durumuna ve son güncellemesine bakar',
+      about: 'AWS Lambda API (GetFunctionConfiguration) ile işlev okunur, istek AWS imza sürümü 4 ile imzalanır. İşlev hatalı durumdaysa (State Failed) ya da son kod/yapılandırma güncellemesi başarısızsa (LastUpdateStatus Failed) AWS nedeni iletide yazılarak çalışmıyor sayılır. Uzun süre çağrılmadığı için etkin olmayan (Inactive) işlev varsayılan olarak düşer; isterseniz yalnız bilgi olarak gösterilir. Hazırlanan (Pending) ve güncellenen işlev beklenir. Yalnız okuma yapılır.',
+    },
     aws_ecs: {
       desc: 'AWS ECS hizmetinin dağıtımına ve çalışan görev sayısına bakar',
       about: 'AWS ECS API (DescribeServices) ile hizmet okunur, istek AWS imza sürümü 4 ile imzalanır. Birincil dağıtım başarısızsa (rolloutState FAILED) neden iletide yazılarak çalışmıyor sayılır; dağıtım bittiği halde çalışan görev istenenden azsa son hizmet olayıyla çalışmıyor sayılır; silinen (INACTIVE) ve kapatılan (DRAINING) hizmet de düşer. Süren dağıtım beklenir, isteğe bağlı süre sınırı konabilir. Yalnız okuma yapılır.',
@@ -3216,6 +3220,17 @@ export default {
       stoppedDown: 'Durdurulan derleme hata sayılsın',
       stoppedDownHelp: 'Kapalıyken durdurulan (STOPPED) derlemeler geçilir, ondan önceki sonuca bakılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (codebuild.<bölge>.amazonaws.com). VPC uç noktası ya da FIPS uç noktası için doldurun.',
+    },
+    aws_lambda: {
+      function: 'İşlev',
+      functionHelp: 'Lambda işlevinin adı. İşlev ARN\'si ya da konsoldaki işlev adresi (.../lambda/home?region=...#/functions/<ad>) yapıştırılırsa ad, bölge ve varsa takma ad ayıklanır.',
+      qualifier: 'Sürüm ya da takma ad',
+      qualifierHelp: 'Boşsa $LATEST. Canlıda bir takma ad (ör. canli) ya da yayınlanmış sürüm numarası kullanılıyorsa onu yazın.',
+      qualifierMsg: 'Harf, rakam, - ve _ ya da $LATEST olmalı',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız lambda:GetFunctionConfiguration izni yeterli.',
+      inactiveOk: 'Etkin olmayan işlev sorun değil',
+      inactiveOkHelp: 'Uzun süre çağrılmayan işlevi AWS Inactive yapar ve ilk çağrıda yeniden etkinleştirir. Seçilirse bu durum çalışmıyor sayılmaz.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (lambda.<bölge>.amazonaws.com). VPC ya da FIPS uç noktası için doldurun.',
     },
     aws_ecs: {
       service: 'Hizmet',

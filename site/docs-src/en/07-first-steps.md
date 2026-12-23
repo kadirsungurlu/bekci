@@ -1727,6 +1727,17 @@ The status and health colour of the environment are read from the AWS Elastic Be
 - **Endpoint**: empty = `https://elasticbeanstalk.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC endpoint.
 - Read-only; keys are never written to the message, redirects are not followed.
 
+#### AWS Lambda function state {#aws-lambda}
+
+The function configuration is read from the AWS Lambda API (`GetFunctionConfiguration`; the request is signed with AWS Signature Version 4). If the function is in a failed state (`State` `Failed`, e.g. its subnet or role was deleted) or its last code or configuration update failed (`LastUpdateStatus` `Failed`, e.g. the ECR image cannot be accessed), the monitor is down; the AWS reason code and description are written to the message. A function being prepared (`Pending`) or updated (`InProgress`) is waited for.
+
+- **Function** and **Region**: if you paste the function ARN (`arn:aws:lambda:<region>:<account>:function:<name>[:<alias>]`) or the function address from the console (`.../lambda/home?region=eu-central-1#/functions/<name>`) into the function field, the name, region and alias (if any) are extracted.
+- **Version or alias**: empty = `$LATEST`; if production uses an alias or a published version, enter it.
+- **Access key ID** and **Secret access key**: an IAM user with only the `lambda:GetFunctionConfiguration` permission is enough. The **Session token** is only needed for temporary credentials (STS).
+- **Inactive function is fine**: AWS marks a function that has not been invoked for a long time as `Inactive` and reactivates it on the first invocation. By default this state is down; if selected, it only appears in the message.
+- **Endpoint**: empty = `https://lambda.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC or FIPS endpoint.
+- Read-only; the function is not invoked, the keys are never written to the message and redirects are not followed.
+
 #### AWS ECS service deployment {#aws-ecs}
 
 The service is read from the AWS ECS API (`DescribeServices`; the request is signed with AWS Signature Version 4). If the primary deployment failed (`rolloutState` `FAILED`, e.g. the circuit breaker tripped), the monitor is down and the AWS reason is written to the message. If the deployment has finished but fewer tasks run than desired, it is down; the message gives the running/desired task count and the latest service event (e.g. `unable to place a task ...`). A deleted (`INACTIVE`) or shutting down (`DRAINING`) service is also down. A running deployment (`IN_PROGRESS`) is waited for.

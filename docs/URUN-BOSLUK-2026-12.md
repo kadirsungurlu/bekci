@@ -1497,7 +1497,7 @@ Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): 
 |---|---|---|---|---|
 | 870 | AWS CloudFormation yığın durumu aws_cloudformation (GET cloudformation.<bölge>.amazonaws.com ?Action=DescribeStacks&Version=2010-05-15, SigV4, XML; *_FAILED, ROLLBACK_COMPLETE, silinmiş down + StackStatusReason, UPDATE_ROLLBACK_COMPLETE seçimli, DRIFTED seçimli, *_IN_PROGRESS beklenir; ad, ARN ya da konsol adresi) | - | yok (0) | P0 yapıldı (aws_cloudformation) |
 | 871 | AWS ECS hizmet dağıtımı (POST ecs.<bölge>.amazonaws.com JSON 1.1 DescribeServices, SigV4; PRIMARY dağıtım rolloutState FAILED down + rolloutStateReason, runningCount < desiredCount süre aşımında down, IN_PROGRESS beklenir; küme + hizmet ya da konsol adresi) | - | yok (0) | P0 yapıldı (aws_ecs) |
-| 872 | AWS Lambda işlev durumu (GET lambda.<bölge>.amazonaws.com/2015-03-31/functions/{ad}/configuration, SigV4; State Failed/Inactive, LastUpdateStatus Failed down + StateReason) | - | yok (0) | P0 |
+| 872 | AWS Lambda işlev durumu (GET lambda.<bölge>.amazonaws.com/2015-03-31/functions/{ad}/configuration, SigV4; State Failed/Inactive, LastUpdateStatus Failed down + StateReason) | - | yok (0) | P0 yapıldı (aws_lambda) |
 | 873 | Azure App Service / Container Apps durumu (karar: Azure AD kimlik akışı, 833 ile birlikte) | - | yok (0) | P1 |
 
 ## Kaynaklar

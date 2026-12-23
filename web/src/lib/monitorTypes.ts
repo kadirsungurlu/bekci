@@ -4965,6 +4965,132 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_lambda",
+    label: "AWS Lambda",
+    badge: "LMD",
+    get desc() {
+      return t("monitorTypes.types.aws_lambda.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_lambda.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "aws amazon lambda serverless sunucusuz islev function fonksiyon durum state guncelleme update",
+    fields: [
+      {
+        key: "function",
+        get label() {
+          return t("monitorTypes.f.aws_lambda.function");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "odeme-isleyici",
+        get help() {
+          return t("monitorTypes.f.aws_lambda.functionHelp");
+        },
+      },
+      {
+        key: "qualifier",
+        get label() {
+          return t("monitorTypes.f.aws_lambda.qualifier");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "canli",
+        pattern: /^(\$LATEST|[A-Za-z0-9_-]{1,128})$/,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_lambda.qualifierMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_lambda.qualifierHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_lambda.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "inactive_ok",
+        get label() {
+          return t("monitorTypes.f.aws_lambda.inactiveOk");
+        },
+        kind: "bool",
+        def: "false",
+        get help() {
+          return t("monitorTypes.f.aws_lambda.inactiveOkHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://lambda.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_lambda.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "aws_cloudformation",
     label: "AWS CloudFormation",
     badge: "CF",
