@@ -112,6 +112,18 @@ type vmalertAlerts struct {
 
 // vmalertRulesVerdict kural listesini değerlendirir (saf). Dönen ids
 // süzgeçteki grupların kimlikleri (süzgeç yoksa nil = hepsi).
+// vmalertErrTail uzun kural hatasının sonunu verir: vmalert önce sorguyu ve adresi, asıl nedeni en sonda yazar.
+func vmalertErrTail(s string) string {
+	s = strings.TrimSpace(s)
+	s = strings.TrimSuffix(s, "; try -enableTCP6 command-line flag for dialing ipv6 addresses")
+	s = strings.TrimRight(s, "\"}\n ")
+	r := []rune(s)
+	if len(r) <= 120 {
+		return s
+	}
+	return "…" + string(r[len(r)-120:])
+}
+
 func vmalertRulesVerdict(c VmalertConfig, r vmalertRules) (ok bool, msg string, ids map[string]bool, rules int) {
 	groups := r.Data.Groups
 	var bad []string
@@ -146,7 +158,7 @@ func vmalertRulesVerdict(c VmalertConfig, r vmalertRules) (ok bool, msg string, 
 				continue
 			}
 			if rl.LastError != "" {
-				errs = append(errs, fmt.Sprintf("%s/%s: %s", g.Name, rl.Name, truncate(rl.LastError, 120)))
+				errs = append(errs, fmt.Sprintf("%s/%s: %s", g.Name, rl.Name, vmalertErrTail(rl.LastError)))
 			} else {
 				errs = append(errs, g.Name+"/"+rl.Name)
 			}

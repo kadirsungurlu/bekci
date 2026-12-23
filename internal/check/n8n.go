@@ -188,6 +188,17 @@ func (n8nChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	failed := 0
 	for _, wf := range wfs {
+		// Yürütme ucu olmayan kimlikte de 200 ve boş liste döner; iş akışının varlığı ayrıca sorulur.
+		// Anahtarın workflow:read kapsamı yoksa (403) bu denetim atlanır.
+		if wf != "" {
+			code, _, r := get("/api/v1/workflows/"+url.PathEscape(wf), true)
+			if r != nil {
+				return *r
+			}
+			if code == http.StatusNotFound {
+				return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: fmt.Sprintf("n8n iş akışı bulunamadı: %s", wf)}
+			}
+		}
 		cursor := ""
 		for page := 0; page < n8nPages; page++ {
 			q := url.Values{"status": {"error"}, "limit": {"250"}}
@@ -202,7 +213,9 @@ func (n8nChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 				return *r
 			}
 			switch {
-			case code == http.StatusUnauthorized || code == http.StatusForbidden:
+			case code == http.StatusForbidden:
+				return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: "n8n API anahtarının yetkisi yok (HTTP 403): anahtara execution:list ve execution:read kapsamlarını verin"}
+			case code == http.StatusUnauthorized:
 				return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: fmt.Sprintf("n8n API anahtarı reddedildi (HTTP %d)", code)}
 			case code == http.StatusNotFound && wf != "":
 				return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: fmt.Sprintf("n8n iş akışı bulunamadı: %s", wf)}

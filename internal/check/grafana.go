@@ -132,7 +132,7 @@ func grafanaRulesVerdict(c GrafanaConfig, code int, ctype string, body []byte) (
 	if c.Rules != "" {
 		names = strings.Split(c.Rules, ",")
 	}
-	total, pending, broken := 0, 0, 0
+	total, pending, broken, firing := 0, 0, 0, 0
 	var bad []string
 	for _, g := range resp.Data.Groups {
 		for _, r := range g.Rules {
@@ -148,6 +148,7 @@ func grafanaRulesVerdict(c GrafanaConfig, code int, ctype string, body []byte) (
 			}
 			switch strings.ToLower(r.State) {
 			case "firing", "alerting":
+				firing++
 				bad = append(bad, name)
 				continue
 			case "pending":
@@ -166,10 +167,13 @@ func grafanaRulesVerdict(c GrafanaConfig, code int, ctype string, body []byte) (
 		if len(list) > 5 {
 			list = list[:5]
 		}
+		if firing < len(bad) {
+			return false, fmt.Sprintf("Grafana: %d/%d kural sorunlu: %s", len(bad), total, strings.Join(list, ", "))
+		}
 		return false, fmt.Sprintf("Grafana: %d/%d kural tetiklendi: %s", len(bad), total, strings.Join(list, ", "))
 	}
 	if len(bad) > 0 || pending > 0 || broken > 0 {
-		return true, fmt.Sprintf("Grafana çalışıyor: %d kural, %d tetiklenen, %d bekleyen, %d hatalı", total, len(bad), pending, broken)
+		return true, fmt.Sprintf("Grafana çalışıyor: %d kural, %d tetiklenen, %d bekleyen, %d hatalı", total, firing, pending, broken)
 	}
 	return true, fmt.Sprintf("Grafana çalışıyor: %d kural", total)
 }

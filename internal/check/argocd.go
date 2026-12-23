@@ -142,7 +142,7 @@ func argocdVerdict(c ArgoCDConfig, code int, ctype string, body []byte) (bool, s
 	if c.Names != "" {
 		names = strings.Split(c.Names, ",")
 	}
-	total, outOfSync, progressing := 0, 0, 0
+	total, outOfSync, progressing, syncUnknown, healthUnknown := 0, 0, 0, 0, 0
 	var bad []string
 	for _, a := range resp.Items {
 		if projects != nil && !projects[strings.ToLower(a.Spec.Project)] {
@@ -161,11 +161,20 @@ func argocdVerdict(c ArgoCDConfig, code int, ctype string, body []byte) (bool, s
 			continue
 		case "Progressing":
 			progressing++
+		case "", "Unknown":
+			healthUnknown++
 		}
-		if sync == "OutOfSync" {
+		switch sync {
+		case "OutOfSync":
 			outOfSync++
 			if c.SyncDown {
 				bad = append(bad, name+" (OutOfSync)")
+			}
+		case "", "Unknown":
+			// Depo ya da küme okunamıyor: sağlık son bilinen değerde kalır.
+			syncUnknown++
+			if c.SyncDown {
+				bad = append(bad, name+" (sync Unknown)")
 			}
 		}
 	}
@@ -179,15 +188,24 @@ func argocdVerdict(c ArgoCDConfig, code int, ctype string, body []byte) (bool, s
 		}
 		return false, fmt.Sprintf("Argo CD: %d/%d uygulama sağlıksız: %s", len(bad), total, strings.Join(list, ", "))
 	}
+	if total == 0 {
+		return true, "Argo CD çalışıyor: 0 uygulama (uygulama varsa belirtecin yetkisini denetleyin)"
+	}
 	msg := fmt.Sprintf("Argo CD çalışıyor: %d uygulama", total)
 	if n := len(bad); n > 0 {
-		msg += fmt.Sprintf(", %d sağlıksız", n)
+		msg += fmt.Sprintf("; %d sağlıksız", n)
 	}
 	if outOfSync > 0 && !c.SyncDown {
-		msg += fmt.Sprintf(", %d eşitlenmemiş", outOfSync)
+		msg += fmt.Sprintf("; %d eşitlenmemiş", outOfSync)
 	}
 	if progressing > 0 {
-		msg += fmt.Sprintf(", %d ilerliyor", progressing)
+		msg += fmt.Sprintf("; %d ilerliyor", progressing)
+	}
+	if healthUnknown > 0 {
+		msg += fmt.Sprintf("; %d sağlığı bilinmiyor", healthUnknown)
+	}
+	if syncUnknown > 0 && !c.SyncDown {
+		msg += fmt.Sprintf("; %d eşitlemesi belirsiz", syncUnknown)
 	}
 	return true, msg
 }
@@ -206,7 +224,8 @@ func (argocdChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	start := time.Now()
 	// fields ile yalnız gereken alanlar istenir (büyük kurulumlarda status.resources çok yer tutar).
-	q := url.Values{"fields": {"items.metadata.name,items.spec.project,items.status.health.status,items.status.sync.status"}}
+	// items.status.health bütün istenir: Argo CD 3.6.7 "items.status.health.status" için sağlığı hiç döndürmez.
+	q := url.Values{"fields": {"items.metadata.name,items.spec.project,items.status.health,items.status.sync.status"}}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/api/v1/applications?"+q.Encode(), nil)
 	if err != nil {
 		return down(err.Error())

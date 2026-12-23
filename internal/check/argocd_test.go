@@ -16,7 +16,7 @@ func TestArgoCDCheck(t *testing.T) {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-		if r.URL.Path != "/argocd/api/v1/applications" || !strings.Contains(r.URL.Query().Get("fields"), "items.status.health.status") {
+		if r.URL.Path != "/argocd/api/v1/applications" || !strings.Contains(r.URL.Query().Get("fields")+",", "items.status.health,") {
 			w.WriteHeader(http.StatusNotFound)
 			return
 		}
@@ -45,14 +45,17 @@ func TestArgoCDCheck(t *testing.T) {
 		up                     bool
 		want                   string
 	}{
-		{"saglikli", base + `}`, ok, "", true, "Argo CD çalışıyor: 2 uygulama, 1 ilerliyor"},
+		{"saglikli", base + `}`, ok, "", true, "Argo CD çalışıyor: 2 uygulama; 1 ilerliyor"},
 		{"saglıksiz", base + `}`, mixed, "", false, "Argo CD: 2/4 uygulama sağlıksız: web (Degraded), db (Missing)"},
-		{"sinir icinde", base + `,"max_unhealthy":2}`, mixed, "", true, "4 uygulama, 2 sağlıksız, 1 eşitlenmemiş"},
+		{"sinir icinde", base + `,"max_unhealthy":2}`, mixed, "", true, "4 uygulama; 2 sağlıksız; 1 eşitlenmemiş"},
 		{"sync down", base + `,"max_unhealthy":2,"sync_down":true}`, mixed, "", false, "3/4 uygulama sağlıksız: web (Degraded), api (OutOfSync), db (Missing)"},
 		{"proje", base + `,"projects":"PROD"}`, mixed, "", false, "1/2 uygulama sağlıksız: web (Degraded)"},
 		{"ad onek", base + `,"names":"da*"}`, mixed, "", true, "1 uygulama"},
 		{"suzgec bos", base + `,"projects":"yok"}`, ok, "", false, "süzgece uyan uygulama yok"},
-		{"bos liste", base + `}`, `{"metadata":{}}`, "", true, "0 uygulama"},
+		{"bos liste", base + `}`, `{"metadata":{}}`, "", true, "0 uygulama (uygulama varsa"},
+		{"yetkisiz belirtec", base + `}`, `{"metadata":{"resourceVersion":"548"},"items":null}`, "", true, "belirtecin yetkisini denetleyin"},
+		{"depo okunamiyor", base + `}`, `{"metadata":{},"items":[` + app("web", "p", "Healthy", "Unknown") + `,` + app("x", "p", "Unknown", "Unknown") + `]}`, "", true, "2 uygulama; 1 sağlığı bilinmiyor; 2 eşitlemesi belirsiz"},
+		{"depo okunamiyor sync down", base + `,"sync_down":true}`, `{"metadata":{},"items":[` + app("web", "p", "Healthy", "Unknown") + `]}`, "", false, "web (sync Unknown)"},
 		{"html", base + `}`, `<html></html>`, "text/html", false, "okunamadı"},
 		{"belirtec yanlis", `{"url":"` + srv.URL + `/argocd","token":"zz"}`, ok, "", false, "HTTP 401"},
 		{"yol yanlis", `{"url":"` + srv.URL + `","token":"tok1"}`, ok, "", false, "HTTP 404"},

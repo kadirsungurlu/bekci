@@ -20,7 +20,15 @@ func TestN8nCheck(t *testing.T) {
 		case "/healthz/readiness":
 			w.WriteHeader(ready)
 			w.Write([]byte(`{"status":"ok"}`))
+		case "/api/v1/workflows/a":
+			w.Write([]byte(`{"id":"a"}`))
+		case "/api/v1/workflows/b": // workflow:read kapsamı yok
+			w.WriteHeader(http.StatusForbidden)
 		case "/api/v1/executions":
+			if r.Header.Get("X-N8N-API-KEY") == "dar" {
+				w.WriteHeader(http.StatusForbidden)
+				return
+			}
 			if r.Header.Get("X-N8N-API-KEY") != "gizli" {
 				w.WriteHeader(http.StatusUnauthorized)
 				return
@@ -29,8 +37,8 @@ func TestN8nCheck(t *testing.T) {
 				t.Errorf("status süzgeci yok: %s", r.URL.RawQuery)
 			}
 			switch wf := r.URL.Query().Get("workflowId"); {
-			case wf == "yok":
-				http.NotFound(w, r)
+			case wf == "yok" || wf == "b": // gerçek n8n olmayan kimlikte boş liste döndürür
+				w.Write([]byte(`{"data":[],"nextCursor":null}`))
 			case wf == "a":
 				fmt.Fprintf(w, `{"data":[{"id":"9","workflowId":"a","stoppedAt":%q}],"nextCursor":null}`, ts(time.Minute))
 			case r.URL.Query().Get("cursor") == "":
@@ -68,6 +76,12 @@ func TestN8nCheck(t *testing.T) {
 	}
 	if r := run(`{"url":"` + u + `","api_key":"gizli","workflows":"yok"}`); r.Up || !strings.Contains(r.Message, "bulunamadı: yok") {
 		t.Fatalf("olmayan iş akışı: %+v", r)
+	}
+	if r := run(`{"url":"` + u + `","api_key":"gizli","workflows":"b"}`); !r.Up {
+		t.Fatalf("iş akışı okuma yetkisi yok: %+v", r)
+	}
+	if r := run(`{"url":"` + u + `","api_key":"dar"}`); r.Up || !strings.Contains(r.Message, "yetkisi yok (HTTP 403)") {
+		t.Fatalf("dar anahtar: %+v", r)
 	}
 	ready = http.StatusServiceUnavailable
 	if r := run(`{"url":"` + u + `","api_key":"gizli"}`); r.Up || !strings.Contains(r.Message, "hazır değil") {
