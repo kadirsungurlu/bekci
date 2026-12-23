@@ -107,7 +107,7 @@ type ServerSample struct {
 // yerine geçer), ajanın son örnek zamanını günceller ve "toplayamıyorum"
 // notunu temizler. first: ajanın ilk örneği mi (metrics_at daha önce boştu).
 func (s *Store) SaveServerSample(ctx context.Context, in ServerSample) (first bool, err error) {
-	err = s.tx(ctx, func(tx *Tx) error {
+	err = s.txRetry(ctx, func(tx *Tx) error {
 		var prev sql.NullInt64
 		err := tx.QueryRowContext(ctx, "SELECT metrics_at FROM probes WHERE id = ?", in.ProbeID).Scan(&prev)
 		if errors.Is(err, sql.ErrNoRows) {

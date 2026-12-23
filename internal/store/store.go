@@ -229,6 +229,25 @@ func (s *Store) tx(ctx context.Context, fn func(*Tx) error) error {
 	return raw.Commit()
 }
 
+// txRetry tx gibidir; PostgreSQL kilitlenmeyi (40P01) seçtiği kurbanın
+// işlemini geri alır: hypertable'a yazan işlem Timescale arka plan işleriyle
+// (sürekli özet yenileme, sıkıştırma) çakışınca kısa aralıkla baştan denenir.
+// fn baştan çalıştırılabilir olmalı (dış değişkenleri yeniden atar, eklemez).
+func (s *Store) txRetry(ctx context.Context, fn func(*Tx) error) error {
+	var err error
+	for try := range 4 {
+		if err = s.tx(ctx, fn); err == nil || !s.postgres || !strings.Contains(err.Error(), "40P01") {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return err
+		case <-time.After(time.Duration(try+1) * 100 * time.Millisecond):
+		}
+	}
+	return err
+}
+
 // conn ve Tx, database/sql'in aynı adlı yöntemlerini sarar; PostgreSQL'de
 // sorgudaki `?` yer tutucularını `$n` biçimine çevirir.
 type conn struct {
