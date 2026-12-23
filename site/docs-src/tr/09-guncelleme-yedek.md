@@ -27,6 +27,13 @@ Bekci imajları Docker Hub'da [`kadirsungurlu/bekci`](https://hub.docker.com/r/k
 
 ## Sürüm notları {#surum-notlari}
 
+### 1.11.0 {#surum-1-11-0}
+
+- **300'den fazla yeni izleyici türü:** çoğu deneyseldir; formda "Deneysel" rozetiyle görünür. Liste ve anlamı: [Deneysel tipler](/docs/ilk-adimlar/#deneysel).
+- **Diğer yenilikler:** çok adımlı API denetimi, gelen uyarılar, olay birleştirme, toplu kesinti özeti, komut paleti, TV ekranı, iOS bildirimleri. Tam liste [GitHub'daki sürüm notunda](https://github.com/kadirsungurlu/bekci/releases/tag/v1.11.0).
+- **Yükseltme:** veritabanı şeması 57'den 122'ye geçer, işlem saniyeler sürer. PostgreSQL'de otomatik migration yedeği alınmaz; önce [`pg_dump` ile döküm alın](#harici-postgresql). Eski ajan yeni panelle çalışır.
+- **Geri dönüş:** şema yükseldikten sonra 1.10.0 açılmaz. Yükseltme öncesi dökümü [geri yükleyin](#harici-postgresql), sonra 1.10.0 etiketini kullanın; dökümden sonraki veri kaybolur.
+
 ### 1.8.0 {#surum-1-8-0}
 
 - **Canlı topoloji yenilendi:** sorun çizelgesi; sunucu, kontrol noktası, kanal ve monitör sütunları; ilişki görünümü, arama, gruplama, klavye kullanımı ve telefon görünümü. Bkz. [Canlı topoloji](/docs/ilk-adimlar/#topoloji).
@@ -198,10 +205,17 @@ Geri yükleme:
 
 ```bash
 cd /opt/bekci
+docker compose exec -T db pg_restore --list < ⟦bekci-2026-09-28.dump⟧ > /dev/null && echo OK
 docker compose stop bekci
-docker compose exec -T db pg_restore -U bekci --clean --if-exists --no-owner -d bekci < ⟦bekci-2026-09-28.dump⟧
+docker compose exec -T db dropdb -U bekci --force bekci
+docker compose exec -T db createdb -U bekci bekci
+docker compose exec -T db psql -U bekci -d bekci -c "CREATE EXTENSION IF NOT EXISTS timescaledb" -c "SELECT timescaledb_pre_restore()"
+docker compose exec -T db pg_restore -U bekci --no-owner -d bekci < ⟦bekci-2026-09-28.dump⟧
+docker compose exec -T db psql -U bekci -d bekci -c "SELECT timescaledb_post_restore()"
 docker compose start bekci
 ```
+
+İlk komut dökümün okunabildiğini denetler; `OK` yazmıyorsa devam etmeyin. Sonrası mevcut veritabanını siler ve dökümden yeniden kurar. TimescaleDB'de `pg_restore --clean` ya da `-j` kullanmayın: ölçüm geçmişi eksik kalır. TimescaleDB eklentisi olmayan PostgreSQL'de iki `psql` satırını atlayın. Eski sürüme dönüyorsanız son satırdan önce `image:` etiketini değiştirin ve `docker compose start` yerine `docker compose up -d` çalıştırın.
 :::
 
 > [!CHECK]
@@ -259,7 +273,7 @@ curl -H "Authorization: Bearer upk_…" -H "Content-Type: application/json" -X P
 Yeni sürümde bir sorun çıkarsa eski sürümün etiketine dönebilirsiniz:
 
 1. Döneceğiniz etiketi bulun: yayınlanan sürümler (ör. `1.0.0`) [Docker Hub'da](https://hub.docker.com/r/kadirsungurlu/bekci/tags) listelenir. Günlükteki eski `sürüm=` değeri yayınlanmış bir sürümse (ör. `1.2.0`) doğrudan etiket olarak kullanılır; bir geliştirme derlemesine (kısa kod, ör. `0ae7b6d`) dönmek için `ghcr.io/kadirsungurlu/bekci:0ae7b6d` (yalnızca GHCR).
-2. **Yeni sürüm veritabanını yükselttiyse** (günlükte `migration uygulandı` satırı varsa) eski sürüm yeni veritabanını açamayabilir. Önce güncelleme öncesi yedeği (`pre-migrate-…db`) [geri yükleyin](#geri-yukleme). Bu yedekten sonraki değişiklikler kaybolur.
+2. **Yeni sürüm veritabanını yükselttiyse** (günlükte `migration uygulandı` satırı varsa) eski sürüm yeni veritabanını açamayabilir. Önce güncelleme öncesi yedeği [geri yükleyin](#geri-yukleme): SQLite'ta `pre-migrate-…db` dosyası, PostgreSQL'de güncellemeden önce `pg_dump` ile aldığınız döküm. Bu yedekten sonraki değişiklikler kaybolur.
 3. Etiketi eski sürüme çevirip başlatın, ör. `image: kadirsungurlu/bekci:⟦1.0.0⟧` ve `docker compose up -d`.
 
 ## PostgreSQL ana sürüm yükseltmesi {#postgresql-yukseltme}

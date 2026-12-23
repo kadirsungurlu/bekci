@@ -131,6 +131,16 @@ Geri dönüş, iki yol (ikisi de provada denendi). 1.7.0 şema 50'de açılmaz (
 - Yol B, veri kaybı yok: `update schema_version set version=47`, `UPTIME_TAG=1.7.0`, `docker compose up -d --no-deps bekci`. 1.8.0'a yeniden geçerken önce `version=50` yapılır, yoksa migration 48 `scripts already exists` ile durur.
 - Yol A, dökümden sonraki veri gider: DROP/CREATE DATABASE, `timescaledb_pre_restore()`, `pg_restore`, `timescaledb_post_restore()`, 1.7.0. Prova süresi 20,6 sn.
 
+## v1.11.0 yükseltme provası (2026-12-24, gelistirme f6c43e2e + bekci-pro 428357f)
+
+Canlının 2026-12-23 dökümü, dışa kapalı ağ, canlıdaki DB ve Pro imajı; yeni imaj Pro Dockerfile ile derlendi (amd64, imzasız). Panel 1 CPU / 512 MB.
+- Yükseltme öncesi döküm 9,3 sn, 21 MB. Şema 57 -> 122 ve Pro 1000-1006: ~1,6 sn; konteyner başlangıcından sağlıklıya 6,6 sn (ikinci denemede 4,3 sn). ERROR yok.
+- Sayımlar önce = sonra: 190520 atış, 397 olay, 9 izleyici, 5 kontrol noktası, 11530 sunucu olayı, 3 kullanıcı; ardından yeni atışlar yazıldı. Yönetici API anahtarıyla 29 okuma ucu 200 ve dolu; Pro ucu lisanssız 402.
+- Eski imaj şema 122'de açılmadı: `veritabanı sürümü (122) bu uygulamadan (57) yeni`.
+- Geri dönüş (döküm + eski imaj) 28,3 sn; belge 09'daki komut sırasıyla geri yükleme 22,4 sn, 0 hata, sayımlar birebir, eski imaj açıldı.
+- Bulgu: belge 09'un önceki komutu (`pg_restore --clean --if-exists`) TimescaleDB'de 1112 hata verdi ve atışlar 0 kaldı. Belge TR+EN düzeltildi.
+- Denenmedi: lisanslı Pro ekranları, imzalı ajan güncellemesi, gerçek bildirim, canlı sunucunun kendi diski.
+
 ## Denenmedi
 - Canlı sunucunun kendisinde geçiş; tek çekirdekli yavaş disk gerçek süresi.
 - Gerçek `AGENT_SIGNING_KEY` ile imza ve canlı ajanların güncellenmesi (yalnız test anahtarı).

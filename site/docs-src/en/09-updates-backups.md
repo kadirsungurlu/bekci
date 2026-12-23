@@ -27,6 +27,13 @@ Two-part tags such as `1.0` follow the latest patch of that series (e.g. once `1
 
 ## Release notes {#release-notes}
 
+### 1.11.0 {#release-1-11-0}
+
+- **More than 300 new monitor types:** most are experimental and carry an "Experimental" badge in the form. The list and what it means: [Experimental types](/en/docs/first-steps/#experimental).
+- **Also new:** multi-step API checks, incoming alerts, merging incidents, grouped outage summary, command palette, TV display, iOS notifications. The full list is in the [release notes on GitHub](https://github.com/kadirsungurlu/bekci/releases/tag/v1.11.0).
+- **Upgrading:** the database schema moves from 57 to 122 in seconds. PostgreSQL gets no automatic migration backup; [take a dump with `pg_dump`](#external-postgresql) first. Older agents keep working with the new panel.
+- **Going back:** once the schema is upgraded, 1.10.0 will not start. [Restore the pre-upgrade dump](#external-postgresql), then use the 1.10.0 tag; data written after the dump is lost.
+
 ### 1.8.0 {#release-1-8-0}
 
 - **Live topology rebuilt:** problem board; server, check location, channel and monitor columns; relation view, search, grouping, keyboard use and a phone layout. See [Live topology](/en/docs/first-steps/#topology).
@@ -198,10 +205,17 @@ Restore with:
 
 ```bash
 cd /opt/bekci
+docker compose exec -T db pg_restore --list < ⟦bekci-2026-09-28.dump⟧ > /dev/null && echo OK
 docker compose stop bekci
-docker compose exec -T db pg_restore -U bekci --clean --if-exists --no-owner -d bekci < ⟦bekci-2026-09-28.dump⟧
+docker compose exec -T db dropdb -U bekci --force bekci
+docker compose exec -T db createdb -U bekci bekci
+docker compose exec -T db psql -U bekci -d bekci -c "CREATE EXTENSION IF NOT EXISTS timescaledb" -c "SELECT timescaledb_pre_restore()"
+docker compose exec -T db pg_restore -U bekci --no-owner -d bekci < ⟦bekci-2026-09-28.dump⟧
+docker compose exec -T db psql -U bekci -d bekci -c "SELECT timescaledb_post_restore()"
 docker compose start bekci
 ```
+
+The first command checks that the dump is readable; do not go on unless it prints `OK`. The rest deletes the current database and rebuilds it from the dump. On TimescaleDB do not use `pg_restore --clean` or `-j`: the measurement history comes back incomplete. On PostgreSQL without the TimescaleDB extension, skip the two `psql` lines. If you are going back to an older version, change the `image:` tag before the last line and run `docker compose up -d` instead of `docker compose start`.
 :::
 
 > [!CHECK]
@@ -259,7 +273,7 @@ To add monitors in bulk from a spreadsheet, use the **Bulk monitors (CSV)** card
 If a new version causes trouble, you can go back to the tag of the old one:
 
 1. Find the tag to go back to: published versions (e.g. `1.0.0`) are listed [on Docker Hub](https://hub.docker.com/r/kadirsungurlu/bekci/tags). If the old `sürüm=` (version) value from the log is a released version (e.g. `1.2.0`), use it directly as the tag; to go back to a development build (short code, e.g. `0ae7b6d`) use `ghcr.io/kadirsungurlu/bekci:0ae7b6d` (GHCR only).
-2. **If the new version upgraded the database** (the log has a `migration uygulandı` line), the old version may not be able to open the new database. First [restore](#restore) the pre-update backup (`pre-migrate-…db`). Changes made after that backup are lost.
+2. **If the new version upgraded the database** (the log has a `migration uygulandı` line), the old version may not be able to open the new database. First [restore](#restore) the pre-update backup: the `pre-migrate-…db` file on SQLite, or the dump you took with `pg_dump` before updating on PostgreSQL. Changes made after that backup are lost.
 3. Switch the tag back to the old version and start it, e.g. `image: kadirsungurlu/bekci:⟦1.0.0⟧` and `docker compose up -d`.
 
 ## PostgreSQL major version upgrade {#postgresql-upgrade}
