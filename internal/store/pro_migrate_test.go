@@ -10,8 +10,10 @@ import (
 // Pro migration'ı çekirdek sürümü ilerletmez, bir kez uygulanır ve aradaki
 // numaralar "atlandı" diye işaretlenmez.
 func TestProMigrationAyriIzlenir(t *testing.T) {
-	RegisterMigration(ProMigrationStart, "CREATE TABLE pro_deneme (id INTEGER PRIMARY KEY)")
-	defer delete(migrations, ProMigrationStart)
+	// Pro örtüsü 1000 ve sonrasını kullanır; çakışmayan uzak bir numara.
+	const no = ProMigrationStart + 998001
+	RegisterMigration(no, "CREATE TABLE pro_deneme (id INTEGER PRIMARY KEY)")
+	defer delete(migrations, no)
 	s, err := Open(filepath.Join(t.TempDir(), "uptime.db"), time.UTC)
 	if err != nil {
 		t.Fatal(err)
