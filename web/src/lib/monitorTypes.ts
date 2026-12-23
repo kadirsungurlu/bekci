@@ -7017,6 +7017,117 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_firehose",
+    label: "Amazon Data Firehose",
+    badge: "FH",
+    get desc() {
+      return t("monitorTypes.types.aws_firehose.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_firehose.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "aws amazon kinesis data firehose delivery stream teslim akisi akis veri aktarimi s3 redshift opensearch splunk streaming",
+    fields: [
+      {
+        key: "stream",
+        get label() {
+          return t("monitorTypes.f.aws_firehose.stream");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "olay-akisi",
+        get help() {
+          return t("monitorTypes.f.aws_firehose.streamHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_firehose.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_firehose.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "transient_max_min",
+        get label() {
+          return t("monitorTypes.f.aws_firehose.transientMax");
+        },
+        kind: "number",
+        optional: true,
+        min: 0,
+        max: 10080,
+        get help() {
+          return t("monitorTypes.f.aws_firehose.transientMaxHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://firehose.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_firehose.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "aws_transfer",
     label: "AWS Transfer Family",
     badge: "SFTP",

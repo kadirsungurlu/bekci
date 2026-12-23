@@ -214,6 +214,7 @@ export type MonitorType =
   | "aws_emr"
   | "aws_fsx"
   | "aws_efs"
+  | "aws_firehose"
   | "aws_dms"
   | "aws_transfer"
   | "aws_workspaces"

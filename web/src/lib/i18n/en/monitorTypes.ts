@@ -823,6 +823,10 @@ export default {
       desc: 'Monitors an Amazon EFS file system and its mount targets',
       about: 'Reads the state of an Amazon EFS file system and its mount targets from the AWS EFS API (DescribeFileSystems, DescribeMountTargets); requests are signed with AWS Signature Version 4. available is healthy; it goes down in the error, deleting or deleted state, when the file system is not found or when a mount target is in the error state. Creation and updates are waited out. Read only.',
     },
+    aws_firehose: {
+      desc: 'Monitors the status of an Amazon Data Firehose delivery stream',
+      about: 'Reads the status of an Amazon Data Firehose delivery stream from the AWS Firehose API (DescribeDeliveryStream); requests are signed with AWS Signature Version 4. ACTIVE is healthy; CREATING_FAILED, DELETING_FAILED or DELETING, failed encryption enabling or disabling, or a missing stream count as down. Creation is waited for. Read only.',
+    },
     aws_transfer: {
       desc: 'Monitors the state of an AWS Transfer Family server',
       about: 'Reads the state of the AWS Transfer Family (SFTP, FTPS, FTP, AS2) server from the AWS Transfer API (DescribeServer); requests are signed with AWS Signature Version 4. ONLINE is healthy; goes down when the server is START_FAILED, STOP_FAILED, OFFLINE or cannot be found. Starting and stopping are waited for.',
@@ -3591,6 +3595,15 @@ export default {
       transientMax: 'Transient state limit (min)',
       transientMaxHelp: 'The file system counts as down when it stays in creating or updating longer than this. Empty or 0 only notes it in the message.',
       apiUrlHelp: 'Empty uses the public regional endpoint (elasticfilesystem.<region>.amazonaws.com).',
+    },
+    aws_firehose: {
+      stream: 'Delivery stream',
+      streamHelp: 'Stream name, its ARN (arn:aws:firehose:<region>:<account>:deliverystream/<name>) or the address of the stream page in the console.',
+      regionHelp: 'Can be left empty when an ARN or console address is pasted; required when only the name is given.',
+      accessKeyHelp: 'Access key of the IAM user. The firehose:DescribeDeliveryStream permission is enough.',
+      transientMax: 'Transitional state limit (min)',
+      transientMaxHelp: 'Counts as down when the stream is being created for longer than this. Empty or 0 only notes it in the message.',
+      apiUrlHelp: 'If empty, the public endpoint of the region (firehose.<region>.amazonaws.com) is used.',
     },
     aws_transfer: {
       server: 'Server',

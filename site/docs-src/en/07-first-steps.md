@@ -1920,6 +1920,17 @@ The state of an Amazon EFS file system and its mount targets is read from the AW
 - **Endpoint**: empty uses `https://elasticfilesystem.<region>.amazonaws.com`.
 - Read only; keys are never written to the message and redirects are not followed.
 
+#### Amazon Data Firehose delivery stream state {#aws-firehose}
+
+The state of an Amazon Data Firehose (formerly Kinesis Data Firehose) delivery stream is read from the AWS Firehose API (`DescribeDeliveryStream`; requests are signed with AWS Signature Version 4). `ACTIVE` is healthy. The monitor goes down in the `CREATING_FAILED`, `DELETING_FAILED` or `DELETING` state, or when the stream is not found; the message shows the error AWS reports (`FailureDescription`). It also goes down when the stream is active but server-side encryption is `ENABLING_FAILED` or `DISABLING_FAILED`; encryption being enabled or disabled is noted in the message. `CREATING` is waited out. The message also shows the source type (`DirectPut`, `KinesisStreamAsSource`, `MSKAsSource`) and the number of destinations.
+
+- **Delivery stream**: the name, the ARN (`arn:aws:firehose:<region>:<account>:deliverystream/<name>`) or the address of its console page.
+- **Region**: taken from the ARN or console address; required when only the name is given.
+- **Access key ID** and **Secret access key**: an IAM user with only the `firehose:DescribeDeliveryStream` permission is enough. **Session token** is only needed for temporary credentials (STS).
+- **Transient state limit (min)**: goes down when the stream stays in creating longer than this; empty or 0 only notes it in the message. The duration is kept in the panel's memory.
+- **Endpoint**: empty uses `https://firehose.<region>.amazonaws.com`.
+- Read only; keys are never written to the message and redirects are not followed. Delivery errors to the destination (e.g. S3 access) are not reported by this API; watch them with a CloudWatch alarm (`aws_cloudwatch`) on `DeliveryToS3.Success`.
+
 #### AWS DMS replication task state {#aws-dms}
 
 The state of an AWS Database Migration Service replication task is read from the AWS DMS API (`DescribeReplicationTasks`; requests are signed with AWS Signature Version 4). `running` is healthy. When the task is `failed`, `failed-move` or `deleting`, stopped because of an error (`FATAL_ERROR`, `RECOVERABLE_ERROR`), has tables in error (`TablesErrored`) or cannot be found the monitor goes down, and the message gives the last error AWS reports (`LastFailureMessage`). A task whose full load finished (`FULL_LOAD_ONLY_FINISHED`) is healthy. A task stopped by hand or never started (`ready`) goes down by default. `creating`, `starting`, `stopping`, `modifying`, `moving` and `testing` are waited out.

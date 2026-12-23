@@ -1917,6 +1917,17 @@ Bir Amazon EFS dosya sisteminin ve bağlama noktalarının (mount target) durumu
 - **Uç nokta**: boşsa `https://elasticfilesystem.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### Amazon Data Firehose teslim akışı durumu {#aws-firehose}
+
+Bir Amazon Data Firehose (eski adıyla Kinesis Data Firehose) teslim akışının durumu AWS Firehose API'den okunur (`DescribeDeliveryStream`; istek AWS imza sürümü 4 ile imzalanır). `ACTIVE` başarılıdır. `CREATING_FAILED`, `DELETING_FAILED` ya da `DELETING` durumunda veya akış bulunamazsa izleyici düşer; ileti AWS'nin verdiği hatayı (`FailureDescription`) yazar. Akış etkinken sunucu taraflı şifreleme `ENABLING_FAILED` ya da `DISABLING_FAILED` durumundaysa da düşer; şifrelemenin açılıyor ya da kapatılıyor olması iletide not olarak geçer. `CREATING` beklenir. İletide kaynak türü (`DirectPut`, `KinesisStreamAsSource`, `MSKAsSource`) ve hedef sayısı da yazılır.
+
+- **Teslim akışı**: ad, ARN (`arn:aws:firehose:<bölge>:<hesap>:deliverystream/<ad>`) ya da konsoldaki akış sayfasının adresi.
+- **Bölge**: ARN ya da konsol adresinden alınır; yalnız ad yazıldıysa gerekli.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `firehose:DescribeDeliveryStream` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Geçici durum sınırı (dk)**: akış bundan uzun süre oluşturuluyorsa düşer; boş ya da 0 ise yalnız iletide yazılır. Süre panelin belleğinde tutulur.
+- **Uç nokta**: boşsa `https://firehose.<bölge>.amazonaws.com`.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. Hedefe teslim hataları (ör. S3 erişimi) bu API'de görünmez; bunları `DeliveryToS3.Success` ölçüsüne bağlı bir CloudWatch alarmıyla (`aws_cloudwatch`) izleyin.
+
 #### AWS DMS çoğaltma görevi durumu {#aws-dms}
 
 Bir AWS Database Migration Service çoğaltma görevinin durumu AWS DMS API'den okunur (`DescribeReplicationTasks`; istek AWS imza sürümü 4 ile imzalanır). `running` başarılıdır. `failed`, `failed-move` ya da `deleting` durumunda, görev hata nedeniyle durduysa (`FATAL_ERROR`, `RECOVERABLE_ERROR`), hata durumunda tablo varsa (`TablesErrored`) veya görev bulunamazsa izleyici düşer; ileti AWS'nin verdiği son hatayı (`LastFailureMessage`) yazar. Tam yüklemesi biten görev (`FULL_LOAD_ONLY_FINISHED`) başarılıdır. Elle durdurulan ve hiç başlatılmamış (`ready`) görev varsayılan olarak düşer. `creating`, `starting`, `stopping`, `modifying`, `moving` ve `testing` beklenir.

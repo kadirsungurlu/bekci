@@ -822,6 +822,10 @@ export default {
       desc: 'Bir Amazon EFS dosya sisteminin ve bağlama noktalarının durumunu izler',
       about: 'Amazon EFS dosya sisteminin ve bağlama noktalarının (mount target) durumunu AWS EFS API\'den (DescribeFileSystems, DescribeMountTargets) okur; istek AWS imza sürümü 4 ile imzalanır. available başarılıdır; error, deleting ya da deleted durumunda, bulunamazsa ya da bir bağlama noktası hata durumundaysa düşer. Oluşturma ve güncelleme beklenir. Yalnız okunur.',
     },
+    aws_firehose: {
+      desc: 'Bir Amazon Data Firehose teslim akışının durumunu izler',
+      about: 'Amazon Data Firehose teslim akışının durumunu AWS Firehose API\'den (DescribeDeliveryStream) okur; istek AWS imza sürümü 4 ile imzalanır. ACTIVE başarılıdır; CREATING_FAILED, DELETING_FAILED ya da DELETING durumunda, şifreleme açılamadı ya da kapatılamadıysa veya akış bulunamazsa düşer. Oluşturma beklenir. Yalnız okunur.',
+    },
     aws_transfer: {
       desc: 'Bir AWS Transfer Family sunucusunun durumunu izler',
       about: 'AWS Transfer Family (SFTP, FTPS, FTP, AS2) sunucusunun durumunu AWS Transfer API\'den (DescribeServer) okur; istek AWS imza sürümü 4 ile imzalanır. ONLINE başarılıdır; START_FAILED, STOP_FAILED, OFFLINE durumunda ya da sunucu bulunamazsa düşer. Başlatma ve durdurma beklenir.',
@@ -3594,6 +3598,15 @@ export default {
       transientMax: 'Geçici durum sınırı (dk)',
       transientMaxHelp: 'Dosya sistemi bundan uzun süre oluşturuluyor ya da güncelleniyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (elasticfilesystem.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_firehose: {
+      stream: 'Teslim akışı',
+      streamHelp: 'Akışın adı, ARN\'si (arn:aws:firehose:<bölge>:<hesap>:deliverystream/<ad>) ya da konsoldaki akış sayfasının adresi.',
+      regionHelp: 'ARN ya da konsol adresi yapıştırıldıysa boş bırakılabilir; yalnız ad yazıldıysa gerekli.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. firehose:DescribeDeliveryStream izni yeterli.',
+      transientMax: 'Geçici durum sınırı (dk)',
+      transientMaxHelp: 'Akış bundan uzun süre oluşturuluyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (firehose.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_transfer: {
       server: 'Sunucu',
