@@ -46,22 +46,32 @@ try {
   const p = await ctx.newPage();
   const rows = () => p.locator('table tbody tr').count();
   const hash = () => p.evaluate(() => location.hash);
+  // Adres hemen, satırlar istek dönünce değişir: ilk satır beklenen hâle gelene
+  // kadar bekle (yoksa eski sayfanın satırı okunur; CI 51431367488).
+  const first = () => p.locator('table tbody tr a').first().getAttribute('href');
+  const waitFirst = async (ok, msg) => {
+    for (const end = Date.now() + 10000; Date.now() < end; await p.waitForTimeout(50)) {
+      const v = await first();
+      if (ok(v)) return v;
+    }
+    fail(msg);
+  };
   await p.goto(BASE + '/#/incidents');
   await p.getByTestId('pager').waitFor({ timeout: 15000 });
   if ((await rows()) !== 25) fail('1. sayfa satır ' + (await rows()));
   if (!(await p.getByTestId('pager-total').textContent()).includes(String(TOTAL))) fail('toplam metni');
 
+  const p1first = await first();
   await p.getByTestId('pager-next').click();
   await p.waitForFunction(() => location.hash.includes('sayfa=2')).catch(() => {});
   if (!(await hash()).includes('sayfa=2')) fail('adreste sayfa yok: ' + (await hash()));
-  const p2first = await p.locator('table tbody tr').first().textContent();
+  const p2first = await waitFirst((v) => v !== p1first, '2. sayfa içeriği gelmedi');
   await p.getByRole('button', { name: /^(Sayfa|Page) 3$/ }).click();
-  await p.waitForTimeout(600);
+  await waitFirst((v) => v !== p1first && v !== p2first, '3. sayfa içeriği gelmedi');
   if (!(await hash()).includes('sayfa=3')) fail('3. sayfa adresi');
   await p.goBack();
-  await p.waitForTimeout(800);
+  await waitFirst((v) => v === p2first, 'geri tuşunda içerik 2. sayfa değil');
   if (!(await hash()).includes('sayfa=2')) fail('geri tuşu: ' + (await hash()));
-  if ((await p.locator('table tbody tr').first().textContent()) !== p2first) fail('geri tuşunda içerik 2. sayfa değil');
 
   await p.getByTestId('pager-size').selectOption('50');
   await p.waitForTimeout(800);
