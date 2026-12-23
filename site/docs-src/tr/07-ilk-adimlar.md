@@ -1873,6 +1873,18 @@ Durum makinesinin son 50 yürütmesi AWS Step Functions API'den okunur (`ListExe
 - **Uç nokta**: boşsa `https://glue.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; iş betiği ve parametreleri okunmaz, anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS Batch iş kuyruğu {#aws-batch}
+
+Kuyruğun durumu (`DescribeJobQueues`) ve başarısız işleri (`ListJobs`, `jobStatus=FAILED`, en çok 500 iş) AWS Batch API'den okunur; istek AWS imza sürümü 4 ile imzalanır. Kuyruk geçersizse (`INVALID`, AWS nedeni iletide), siliniyorsa ya da kapalıysa (`DISABLED`) izleyici düşer. Penceredeki süre içinde biten başarısız iş varsa da düşer; ileti başarısız iş sayısını, en yenisinin adını, ne kadar önce bittiğini, kapsayıcı nedenini (yoksa iş nedenini) ve sıfırdan farklı çıkış kodunu verir. Pencere geçince izleyici kendiliğinden düzelir. AWS biten işleri yaklaşık 7 gün listeler.
+
+- **İş kuyruğu**: kuyruk adı, kuyruk ARN'si (`arn:aws:batch:<bölge>:<hesap>:job-queue/<ad>`) ya da konsoldaki kuyruk sayfasının adresi; ARN ve adresten bölge alınır, yalnız ad verilirse **Bölge** gerekir.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: `batch:DescribeJobQueues` ve `batch:ListJobs` izinleri yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Başarısız iş penceresi (saat)**: varsayılan 24, 1-168.
+- **İş adı süzgeci**: boşsa tüm işler; tam ad ya da sonda `*` ile önek (`rapor-*`).
+- **Kapalı kuyruk hata sayılmasın**: açıkken bilerek kapatılan kuyruk düşürmez; başarısız işler yine denetlenir.
+- **Uç nokta**: boşsa `https://batch.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; iş tanımı ve parametreleri okunmaz, anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Google Cloud Build sonucu {#gcp-cloudbuild}
 
 Projenin ya da tetikleyicinin son derlemeleri Google Cloud Build API'den okunur (`builds.list`; erişim belirteci hizmet hesabı anahtarıyla imzalanan JWT ile alınır ve süresi boyunca bellekte tutulur). Biten son derleme başarısızsa (`FAILURE`), zaman aşımına uğradıysa (`TIMEOUT`) ya da iç hatayla bittiyse (`INTERNAL_ERROR`) çalışmıyor sayılır; ileti tetikleyici adını (yoksa projeyi), derleme kimliğinin ilk 8 karakterini, ne kadar önce bittiğini ve hata ayrıntısının ilk satırını verir. Süren, kuyruktaki ve süresi dolan (`EXPIRED`) derlemeler beklenmez.

@@ -747,6 +747,10 @@ export default {
       desc: 'Checks the latest execution of an AWS Step Functions state machine',
       about: 'Reads the recent executions of a state machine through the AWS Step Functions API (ListExecutions); the request is signed with AWS Signature Version 4. Goes down when the newest finished execution is FAILED, TIMED_OUT or ABORTED, with the error name and cause (when DescribeExecution is allowed); running executions are waited out. Also goes down when the last successful execution is older than the set age. Express state machines are not supported. Read only.',
     },
+    aws_batch: {
+      desc: 'Checks the state of an AWS Batch job queue and its failed jobs',
+      about: 'Reads the state of a job queue (DescribeJobQueues) and its failed jobs (ListJobs, FAILED) through the AWS Batch API; the request is signed with AWS Signature Version 4. Goes down when the queue is INVALID, being deleted or DISABLED, or when a job failed within the set window, with the name, AWS reason and exit code of the newest one. Read only.',
+    },
     aws_glue: {
       desc: 'Checks the latest run of an AWS Glue job',
       about: 'Reads the recent runs of a job through the AWS Glue API (GetJobRuns); the request is signed with AWS Signature Version 4. Goes down when the newest finished run is FAILED, TIMEOUT, ERROR or EXPIRED, with the Glue error message; runs in progress are waited out. Also goes down when the last successful run is older than the set age. Read only.',
@@ -3312,6 +3316,20 @@ export default {
       abortedOk: 'Do not count aborted executions as failures',
       abortedOkHelp: 'An execution stopped by hand (ABORTED) does not take the monitor down.',
       apiUrlHelp: 'Empty uses the public regional endpoint (states.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },
+    aws_batch: {
+      jobQueue: 'Job queue',
+      jobQueueHelp: 'Queue name, queue ARN (arn:aws:batch:<region>:<account>:job-queue/<name>) or the console address of the queue page; region is taken from the ARN or address.',
+      regionHelp: 'Required only when a bare queue name is given.',
+      accessKeyHelp: 'Access key of an IAM user. batch:DescribeJobQueues and batch:ListJobs are enough.',
+      window: 'Failed job window (hours)',
+      windowHelp: 'A job that failed within this time takes the monitor down; it recovers by itself once the window passes. 1-168.',
+      jobName: 'Job name filter',
+      jobNameMsg: 'Letters, digits, hyphens and underscores; a trailing * means prefix.',
+      jobNameHelp: 'Empty means every job in the queue. Exact name or a prefix with a trailing * (e.g. report-*).',
+      disabledOk: 'Do not count a disabled queue as a failure',
+      disabledOkHelp: 'A queue disabled on purpose (DISABLED) does not take the monitor down; failed jobs are still checked.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (batch.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },
     aws_glue: {
       job: 'Glue job',

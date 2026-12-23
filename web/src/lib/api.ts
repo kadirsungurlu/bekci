@@ -202,6 +202,7 @@ export type MonitorType =
   | "aws_backup"
   | "aws_stepfunctions"
   | "aws_glue"
+  | "aws_batch"
   | "aws_elb_targets"
   | "aws_route53_health"
   | "aws_acm"

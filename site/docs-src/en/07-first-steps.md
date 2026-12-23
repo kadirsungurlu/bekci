@@ -1876,6 +1876,18 @@ The latest 50 runs of the job are read from the AWS Glue API (`GetJobRuns`; the 
 - **Endpoint**: empty uses `https://glue.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read only; the job script and arguments are not read, keys are not written to the message, redirects are not followed.
 
+#### AWS Batch job queue {#aws-batch}
+
+The queue state (`DescribeJobQueues`) and its failed jobs (`ListJobs`, `jobStatus=FAILED`, at most 500 jobs) are read from the AWS Batch API; the request is signed with AWS Signature Version 4. The monitor is down when the queue is invalid (`INVALID`, with the AWS reason), being deleted or disabled (`DISABLED`). It is also down when a job failed within the window; the message gives the number of failed jobs, the name of the newest one, how long ago it finished, the container reason (or the job reason) and a non-zero exit code. The monitor recovers by itself once the window passes. AWS lists finished jobs for about 7 days.
+
+- **Job queue**: queue name, queue ARN (`arn:aws:batch:<region>:<account>:job-queue/<name>`) or the console address of the queue page; the region is taken from the ARN or address, **Region** is needed when only a name is given.
+- **Access key ID** and **Secret access key**: `batch:DescribeJobQueues` and `batch:ListJobs` are enough. **Session token** is only needed for temporary credentials (STS).
+- **Failed job window (hours)**: 24 by default, 1-168.
+- **Job name filter**: empty means every job; an exact name or a prefix with a trailing `*` (`report-*`).
+- **Do not count a disabled queue as a failure**: when on, a queue disabled on purpose does not take the monitor down; failed jobs are still checked.
+- **Endpoint**: empty uses `https://batch.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read only; job definitions and parameters are not read, keys are not written to the message, redirects are not followed.
+
 #### Google Cloud Build result {#gcp-cloudbuild}
 
 The latest builds of the project or trigger are read from the Google Cloud Build API (`builds.list`; the access token is obtained with a JWT signed by the service account key and kept in memory while it is valid). If the last finished build failed (`FAILURE`), timed out (`TIMEOUT`) or ended with an internal error (`INTERNAL_ERROR`), the monitor is down; the message gives the trigger name (or the project), the first 8 characters of the build ID, how long ago it finished and the first line of the failure detail. Running, queued and expired (`EXPIRED`) builds are not waited for.

@@ -6504,6 +6504,146 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_batch",
+    label: "AWS Batch",
+    badge: "BATCH",
+    get desc() {
+      return t("monitorTypes.types.aws_batch.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_batch.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "aws amazon batch job queue is kuyruk failed basarisiz hpc toplu",
+    fields: [
+      {
+        key: "job_queue",
+        get label() {
+          return t("monitorTypes.f.aws_batch.jobQueue");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "gece-kuyruk",
+        get help() {
+          return t("monitorTypes.f.aws_batch.jobQueueHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_batch.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_batch.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "window_h",
+        get label() {
+          return t("monitorTypes.f.aws_batch.window");
+        },
+        kind: "number",
+        def: 24,
+        min: 1,
+        max: 168,
+        get help() {
+          return t("monitorTypes.f.aws_batch.windowHelp");
+        },
+      },
+      {
+        key: "job_name",
+        get label() {
+          return t("monitorTypes.f.aws_batch.jobName");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "rapor-*",
+        pattern: /^[A-Za-z0-9_-]{1,128}\*?$/,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_batch.jobNameMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_batch.jobNameHelp");
+        },
+      },
+      {
+        key: "disabled_ok",
+        get label() {
+          return t("monitorTypes.f.aws_batch.disabledOk");
+        },
+        kind: "bool",
+        def: "false",
+        get help() {
+          return t("monitorTypes.f.aws_batch.disabledOkHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://batch.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_batch.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "gcp_cloudbuild",
     label: "Google Cloud Build",
     badge: "GCB",

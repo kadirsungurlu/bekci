@@ -750,6 +750,10 @@ export default {
       desc: 'AWS Step Functions durum makinesinin son yürütmesine bakar',
       about: "Durum makinesinin son yürütmelerini AWS Step Functions API'den okur (ListExecutions); istek AWS imza sürümü 4 ile imzalanır. Biten en yeni yürütme FAILED, TIMED_OUT ya da ABORTED ise düşer; hata adı ve nedeni (DescribeExecution izni varsa) iletide yazılır; süren yürütmeler beklenmez. Son başarılı yürütme belirlenen süreden eskiyse de düşer. Express durum makineleri desteklenmez. Yalnız okunur.",
     },
+    aws_batch: {
+      desc: 'AWS Batch iş kuyruğunun durumunu ve başarısız işleri denetler',
+      about: "İş kuyruğunun durumunu (DescribeJobQueues) ve başarısız işlerini (ListJobs, FAILED) AWS Batch API'den okur; istek AWS imza sürümü 4 ile imzalanır. Kuyruk geçersizse (INVALID), siliniyorsa ya da kapalıysa (DISABLED) düşer; belirlenen pencerede biten başarısız iş varsa en yenisinin adı, AWS nedeni ve çıkış kodu iletide yazılır. Yalnız okunur.",
+    },
     aws_glue: {
       desc: 'AWS Glue işinin son çalıştırmasına bakar',
       about: "İşin son çalıştırmalarını AWS Glue API'den okur (GetJobRuns); istek AWS imza sürümü 4 ile imzalanır. Biten en yeni çalıştırma FAILED, TIMEOUT, ERROR ya da EXPIRED ise düşer; Glue'nun hata iletisi yazılır; süren çalıştırmalar beklenmez. Son başarılı çalıştırma belirlenen süreden eskiyse de düşer. Yalnız okunur.",
@@ -3330,6 +3334,20 @@ export default {
       abortedOk: 'Durdurulan yürütme hata sayılmasın',
       abortedOkHelp: 'Elle durdurulan (ABORTED) yürütme düşürmez.',
       apiUrlHelp: 'Boş bırakılırsa genel bölge uç noktası (states.<bölge>.amazonaws.com) kullanılır. VPC uç noktası için doldurun.',
+    },
+    aws_batch: {
+      jobQueue: 'İş kuyruğu',
+      jobQueueHelp: "Kuyruk adı, kuyruk ARN'si (arn:aws:batch:<bölge>:<hesap>:job-queue/<ad>) ya da konsoldaki kuyruk sayfasının adresi; ARN ve adresten bölge alınır.",
+      regionHelp: 'Yalnız kuyruk adı verildiyse gerekli.',
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. batch:DescribeJobQueues ve batch:ListJobs izinleri yeter.',
+      window: 'Başarısız iş penceresi (saat)',
+      windowHelp: 'Bu süre içinde biten başarısız iş izleyiciyi düşürür; pencere geçince kendiliğinden düzelir. 1-168.',
+      jobName: 'İş adı süzgeci',
+      jobNameMsg: 'Harf, rakam, tire ve alt çizgi; sonda * önek demektir.',
+      jobNameHelp: 'Boşsa kuyruktaki tüm işler. Tam ad ya da sonda * ile önek (ör. rapor-*).',
+      disabledOk: 'Kapalı kuyruk hata sayılmasın',
+      disabledOkHelp: 'Bilerek kapatılan (DISABLED) kuyruk düşürmez; başarısız işler yine denetlenir.',
+      apiUrlHelp: 'Boş bırakılırsa genel bölge uç noktası (batch.<bölge>.amazonaws.com) kullanılır. VPC uç noktası için doldurun.',
     },
     aws_glue: {
       job: 'Glue işi',
