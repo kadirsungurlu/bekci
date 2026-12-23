@@ -1530,7 +1530,7 @@
         </div>
         <div class="field">
           <span class="label" id="grp-mode">{t('monitors.form.mode')}</span>
-          <div class="seg" role="radiogroup" aria-labelledby="grp-mode">
+          <div class="seg seg-stack" role="radiogroup" aria-labelledby="grp-mode">
             {#each GROUP_MODES as gm (gm.v)}
               <button type="button" role="radio" aria-checked={groupMode === gm.v} class:active={groupMode === gm.v} onclick={() => (groupMode = gm.v)}>
                 {gm.l}

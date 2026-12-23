@@ -1348,6 +1348,16 @@ input[type='search'].input::-webkit-search-decoration {
     flex: none;
     white-space: nowrap;
   }
+  /* Cümle uzunluğunda seçenekler (ör. grup modu) kaydırma yerine alt alta. */
+  .seg.seg-stack {
+    flex-direction: column;
+    align-self: stretch;
+    overflow-x: visible;
+  }
+  .seg.seg-stack button {
+    white-space: normal;
+    text-align: left;
+  }
 }
 
 /* Açılır kart (details.card): tarayıcı üçgeni yerine tasarlanmış başlık + ok */
