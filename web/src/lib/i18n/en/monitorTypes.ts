@@ -743,6 +743,10 @@ export default {
       desc: 'Checks the status of an AWS CloudFormation stack',
       about: 'Reads the stack status from the AWS CloudFormation API (DescribeStacks); requests are signed with AWS Signature Version 4. Failed states (*_FAILED) and a rollback after creation (ROLLBACK_COMPLETE) count as down, with the AWS reason in the message; a rolled back update (UPDATE_ROLLBACK_COMPLETE) and template drift (DRIFTED) can optionally count as down, operations in progress are waited for. Read only.',
     },
+    aws_sqs: {
+      desc: 'Checks the message backlog of an AWS SQS queue',
+      about: 'Reads the waiting, in-flight and delayed message counts of the queue through the AWS SQS API (GetQueueAttributes); the request is signed with AWS Signature Version 4. Goes down when waiting or in-flight messages exceed the limits, or, for a dead-letter queue, when any message is waiting; a missing queue counts as down. Read only.',
+    },
     aws_ec2_status: {
       desc: 'Checks the status checks of AWS EC2 instances',
       about: 'Reads the state and the system, instance and EBS status checks of the named instances, or of every instance in the region, through the AWS EC2 API (DescribeInstanceStatus); the request is signed with AWS Signature Version 4. running with ok checks counts as up; an impaired check and a stopped or terminated instance count as down; starting instances are waited out; scheduled maintenance events are noted in the message. Read only.',
@@ -3269,6 +3273,18 @@ export default {
       driftDown: 'Count template drift as down',
       driftDownHelp: 'Goes down when drift detection has run and resources were changed by hand (DRIFTED). When off, it is noted in the message.',
       apiUrlHelp: 'Empty uses the public regional endpoint (cloudformation.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },
+    aws_sqs: {
+      queue: 'Queue',
+      queueHelp: 'Queue URL (https://sqs.<region>.amazonaws.com/<account>/<name>), ARN or the console address; region is taken from it. account/name also works.',
+      accessKeyHelp: 'Access key of an IAM user. The sqs:GetQueueAttributes permission is enough.',
+      maxMessages: 'Waiting message limit',
+      maxMessagesHelp: 'Goes down when more messages than this are waiting (ApproximateNumberOfMessages). Empty or 0 turns it off.',
+      maxInFlight: 'In-flight message limit',
+      maxInFlightHelp: 'Goes down when more messages than this are being processed (ApproximateNumberOfMessagesNotVisible). Empty or 0 turns it off.',
+      deadLetter: 'Dead-letter queue',
+      deadLetterHelp: 'Goes down as soon as one message is waiting in the queue.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (sqs.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },
     aws_ec2_status: {
       instances: 'EC2 instances',

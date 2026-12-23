@@ -1790,6 +1790,17 @@ EC2 instance states and status checks are read from the AWS EC2 API (`DescribeIn
 - **Endpoint**: empty uses `https://ec2.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read only; keys are never written to the message and redirects are not followed.
 
+#### AWS SQS queue backlog {#aws-sqs}
+
+Message counts are read from the AWS SQS API (`GetQueueAttributes`; requests are signed with AWS Signature Version 4): waiting (`ApproximateNumberOfMessages`), in flight (`ApproximateNumberOfMessagesNotVisible`) and delayed (`ApproximateNumberOfMessagesDelayed`). When the waiting or in-flight limit is exceeded the monitor goes down; the message gives the counts and the limit. A missing queue also takes it down.
+
+- **Queue**: the queue URL (`https://sqs.<region>.amazonaws.com/<account>/<name>`), an ARN (`arn:aws:sqs:<region>:<account>:<name>`) or the address of the queue page in the console; the region is taken from it. `account/name` also works (then fill in **Region**). FIFO queues end in `.fifo`.
+- **Access key ID** and **Secret access key**: an IAM user with only the `sqs:GetQueueAttributes` permission is enough. **Session token** is needed only for temporary (STS) credentials.
+- **Waiting message limit** and **In-flight message limit**: empty or 0 turns them off.
+- **Dead-letter queue**: when on, the monitor goes down as soon as one message is waiting; turn it on for a dead-letter queue to notice failed messages right away.
+- **Endpoint**: empty uses `https://sqs.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read only; messages are not received, keys are never written to the message and redirects are not followed. The age of the oldest message is not in the SQS API (only a CloudWatch metric); watch it with a CloudWatch alarm and the [AWS CloudWatch](#aws-cloudwatch) monitor.
+
 #### Google Cloud Build result {#gcp-cloudbuild}
 
 The latest builds of the project or trigger are read from the Google Cloud Build API (`builds.list`; the access token is obtained with a JWT signed by the service account key and kept in memory while it is valid). If the last finished build failed (`FAILURE`), timed out (`TIMEOUT`) or ended with an internal error (`INTERNAL_ERROR`), the monitor is down; the message gives the trigger name (or the project), the first 8 characters of the build ID, how long ago it finished and the first line of the failure detail. Running, queued and expired (`EXPIRED`) builds are not waited for.

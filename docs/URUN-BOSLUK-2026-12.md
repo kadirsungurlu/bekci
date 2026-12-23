@@ -1511,6 +1511,17 @@ Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): 
 | 882 | AWS EC2 örnek durum denetimleri (DescribeInstanceStatus; impaired down, zamanlanmış olay bilgi) | Datadog, Zabbix AWS şablonu | yok (0) |P0 yapıldı (aws_ec2_status) |
 | 883 | AWS ELB hedef sağlığı / Route 53 sağlık denetimi (karar: http izleyicisi ile çakışma) | Datadog | yok (0) | P1 |
 
+## 89. tur (2026-12-23, ÜRÜN-1)
+88. turun yapılabilir maddeleri bitti (880-882). AWS tarafında alarm, veritabanı, sanal makine, CI/CD ve işlev durumu var; ileti kuyruğu birikimi, yedek işleri ve iş akışı yürütmeleri yoktu. SQS GetQueueAttributes (sorgu API + XML + awsSignV4, EC2 ile aynı yol): bekleyen/işlenen ileti sınırı ve ölü mektup kuyruğu, P0, bu tur yapıldı. AWS Backup ListBackupJobs (REST JSON, SigV4; son işlerde FAILED/ABORTED/EXPIRED down, kasa/kaynak süzgeci) P0. Step Functions ListExecutions (JSON 1.0 protokolü, SigV4; son yürütme FAILED/TIMED_OUT/ABORTED down) P0. AWS Health DescribeEvents: Business/Enterprise destek planı ister, P1 karar.
+Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): GetQueueAttributes 0, ListBackupJobs 0, ListExecutions 0, DescribeEvents 0 (sqs 1: mosquitto.go, SQS ile ilgisiz).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 890 | AWS SQS kuyruk birikimi aws_sqs (GET sqs.<bölge>.amazonaws.com/<hesap>/<ad>/?Action=GetQueueAttributes&Version=2012-11-05, SigV4, XML; bekleyen max_messages, işlenen max_in_flight, ölü mektup kuyruğu dead_letter tek iletide down, bulunamayan kuyruk down; adres/ARN/konsol adresi) | Datadog, Zabbix AWS şablonu | yok (0) | P0 yapıldı (aws_sqs) |
+| 891 | AWS Backup iş sonucu (ListBackupJobs; FAILED/ABORTED/EXPIRED down, kasa/kaynak türü süzgeci, max_age_h) | Datadog | yok (0) | P0 |
+| 892 | AWS Step Functions yürütme sonucu (ListExecutions; FAILED/TIMED_OUT/ABORTED down, süren beklenmez, max_age_h) | Datadog | yok (0) | P0 |
+| 893 | AWS Health olayları (DescribeEvents; karar: Business/Enterprise destek planı gerekir) | Datadog | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

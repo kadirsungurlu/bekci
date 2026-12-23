@@ -742,6 +742,10 @@ export default {
       desc: 'AWS CloudFormation yığınının durumuna bakar',
       about: 'AWS CloudFormation API (DescribeStacks) ile yığının durumu okunur, istek AWS imza sürümü 4 ile imzalanır. Başarısız durumlar (*_FAILED) ve oluşturma sonrası geri alma (ROLLBACK_COMPLETE) çalışmıyor sayılır, AWS nedeni iletide yazılır; güncellemenin geri alınması (UPDATE_ROLLBACK_COMPLETE) ve şablondan sapma (DRIFTED) isteğe bağlı hata sayılır, süren işlemler beklenir. Yalnız okuma yapılır.',
     },
+    aws_sqs: {
+      desc: 'AWS SQS kuyruğundaki ileti birikimini denetler',
+      about: 'Kuyruktaki bekleyen, işlenen ve gecikmeli ileti sayılarını AWS SQS API\'sinden (GetQueueAttributes) okur; istek AWS imza sürümü 4 ile imzalanır. Bekleyen ya da işlenen ileti sınırı aşınca, ölü mektup kuyruğunda ise tek bir ileti beklerken düşer; kuyruk yoksa düşer. Yalnız okur.',
+    },
     aws_ec2_status: {
       desc: 'AWS EC2 örneklerinin durum denetimlerine bakar',
       about: 'AWS EC2 API (DescribeInstanceStatus) ile adı verilen ya da bölgedeki tüm örneklerin durumu ve sistem, örnek, EBS durum denetimleri okunur, istek AWS imza sürümü 4 ile imzalanır. running ve ok başarılıdır; impaired denetim, durdurulmuş ya da sonlandırılmış örnek çalışmıyor sayılır; başlatılan örnek beklenir; zamanlanmış bakım olayları iletide yazılır. Yalnız okuma yapılır.',
@@ -3272,6 +3276,18 @@ export default {
       driftDown: 'Şablondan sapma hata sayılsın',
       driftDownHelp: 'Sapma denetimi çalıştırılmışsa ve kaynaklar elle değiştirilmişse (DRIFTED) düşer. Kapalıyken iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (cloudformation.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
+    },
+    aws_sqs: {
+      queue: 'Kuyruk',
+      queueHelp: 'Kuyruk adresi (https://sqs.<bölge>.amazonaws.com/<hesap>/<ad>), ARN ya da konsol adresi; bölge buradan alınır. hesap/ad biçimi de olur.',
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. sqs:GetQueueAttributes izni yeter.',
+      maxMessages: 'Bekleyen ileti sınırı',
+      maxMessagesHelp: 'Bundan fazla ileti beklerse düşer (ApproximateNumberOfMessages). Boş ya da 0 kapalı.',
+      maxInFlight: 'İşlenen ileti sınırı',
+      maxInFlightHelp: 'Bundan fazla ileti işlenirken düşer (ApproximateNumberOfMessagesNotVisible). Boş ya da 0 kapalı.',
+      deadLetter: 'Ölü mektup kuyruğu',
+      deadLetterHelp: 'Kuyrukta tek bir ileti beklediği anda düşer.',
+      apiUrlHelp: 'Boş bırakılırsa genel bölge uç noktası (sqs.<bölge>.amazonaws.com) kullanılır. VPC uç noktası için doldurun.',
     },
     aws_ec2_status: {
       instances: 'EC2 örnekleri',

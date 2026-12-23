@@ -1787,6 +1787,17 @@ EC2 örneklerinin durumu ve durum denetimleri AWS EC2 API'den okunur (`DescribeI
 - **Uç nokta**: boşsa `https://ec2.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS SQS kuyruk birikimi {#aws-sqs}
+
+Kuyruktaki ileti sayıları AWS SQS API'den okunur (`GetQueueAttributes`; istek AWS imza sürümü 4 ile imzalanır): bekleyen (`ApproximateNumberOfMessages`), işlenen (`ApproximateNumberOfMessagesNotVisible`) ve gecikmeli (`ApproximateNumberOfMessagesDelayed`). Bekleyen ileti sınırı ya da işlenen ileti sınırı aşılınca izleyici düşer; ileti sayıları ve sınır iletide yazılır. Kuyruk bulunamazsa da düşer.
+
+- **Kuyruk**: kuyruk adresi (`https://sqs.<bölge>.amazonaws.com/<hesap>/<ad>`), ARN (`arn:aws:sqs:<bölge>:<hesap>:<ad>`) ya da konsoldaki kuyruk sayfasının adresi; bölge buradan alınır. `hesap/ad` biçimi de olur (o zaman **Bölge** doldurulur). FIFO kuyrukları `.fifo` ile biter.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `sqs:GetQueueAttributes` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Bekleyen ileti sınırı** ve **İşlenen ileti sınırı**: boş ya da 0 kapalı.
+- **Ölü mektup kuyruğu**: açıkken kuyrukta tek bir ileti beklediği anda düşer; başarısız işlenen iletileri hemen fark etmek için ölü mektup kuyruğunda açın.
+- **Uç nokta**: boşsa `https://sqs.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; iletiler okunmaz, anahtarlar iletiye yazılmaz, yönlendirme izlenmez. En eski iletinin yaşı SQS API'sinde yoktur (yalnız CloudWatch ölçümü); onun için CloudWatch alarmını [AWS CloudWatch](#aws-cloudwatch) izleyicisiyle izleyin.
+
 #### Google Cloud Build sonucu {#gcp-cloudbuild}
 
 Projenin ya da tetikleyicinin son derlemeleri Google Cloud Build API'den okunur (`builds.list`; erişim belirteci hizmet hesabı anahtarıyla imzalanan JWT ile alınır ve süresi boyunca bellekte tutulur). Biten son derleme başarısızsa (`FAILURE`), zaman aşımına uğradıysa (`TIMEOUT`) ya da iç hatayla bittiyse (`INTERNAL_ERROR`) çalışmıyor sayılır; ileti tetikleyici adını (yoksa projeyi), derleme kimliğinin ilk 8 karakterini, ne kadar önce bittiğini ve hata ayrıntısının ilk satırını verir. Süren, kuyruktaki ve süresi dolan (`EXPIRED`) derlemeler beklenmez.
