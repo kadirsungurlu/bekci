@@ -1724,6 +1724,16 @@ Ortamın durumu ve sağlık rengi AWS Elastic Beanstalk API'den okunur (`Describ
 - **Uç nokta**: boşsa `https://elasticbeanstalk.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS ECS hizmet dağıtımı {#aws-ecs}
+
+Hizmet AWS ECS API'den okunur (`DescribeServices`; istek AWS imza sürümü 4 ile imzalanır). Birincil dağıtım başarısızsa (`rolloutState` `FAILED`, ör. devre kesici devreye girdiyse) çalışmıyor sayılır ve AWS nedeni iletide yazılır. Dağıtım bittiği halde çalışan görev sayısı istenenden azsa çalışmıyor sayılır; ileti çalışan/istenen görev sayısını ve son hizmet olayını verir (ör. `unable to place a task ...`). Silinen (`INACTIVE`) ve kapatılan (`DRAINING`) hizmet de düşer. Süren dağıtım (`IN_PROGRESS`) beklenir.
+
+- **Hizmet**, **Küme** ve **Bölge**: konsoldaki hizmet adresi (`.../ecs/v2/clusters/<küme>/services/<hizmet>/health?region=eu-central-1`) ya da hizmet ARN'si (`arn:aws:ecs:<bölge>:<hesap>:service/<küme>/<hizmet>`) hizmet alanına yapıştırılırsa üçü de ayıklanır. Küme boşsa `default`.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `ecs:DescribeServices` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **En uzun dağıtım süresi (dk)**: süren dağıtım bundan uzun sürerse çalışmıyor sayılır (devre kesici kapalıyken takılan dağıtım için). 0 kapalı.
+- **Uç nokta**: boşsa `https://ecs.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC ya da FIPS uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS CloudFormation yığın durumu {#aws-cloudformation}
 
 Yığının durumu AWS CloudFormation API'den okunur (`DescribeStacks`; istek AWS imza sürümü 4 ile imzalanır). Başarısız durumlar (`CREATE_FAILED`, `UPDATE_ROLLBACK_FAILED` gibi `*_FAILED`), oluşturma sonrası geri alma (`ROLLBACK_COMPLETE`) ve silinmiş yığın çalışmıyor sayılır; ileti AWS'nin verdiği nedeni yazar. Süren işlemler (`*_IN_PROGRESS`) beklenir.

@@ -727,6 +727,10 @@ export default {
     aws_codebuild: {
       desc: 'Checks the result of the last finished build of an AWS CodeBuild project',
       about: 'Reads the latest builds of the project through the AWS CodeBuild API (ListBuildsForProject + BatchGetBuilds); the request is signed with AWS Signature Version 4. If the last finished build failed (FAILED, FAULT) or timed out (TIMED_OUT), the monitor is down and the failed phase and its reason are written to the message; running builds are not waited for and stopped builds (STOPPED) can optionally count as failures. You can set a maximum age. Read-only.',
+    },
+    aws_ecs: {
+      desc: 'Checks the deployment and running task count of an AWS ECS service',
+      about: 'Reads the service through the AWS ECS API (DescribeServices); the request is signed with AWS Signature Version 4. If the primary deployment failed (rolloutState FAILED), the monitor is down and the reason is written to the message; if the deployment has finished but fewer tasks run than desired, it is down with the latest service event; a deleted (INACTIVE) or shutting down (DRAINING) service is also down. A running deployment is waited for and you can set a time limit. Read-only.',
     },    aws_cloudformation: {
       desc: 'Checks the status of an AWS CloudFormation stack',
       about: 'Reads the stack status from the AWS CloudFormation API (DescribeStacks); requests are signed with AWS Signature Version 4. Failed states (*_FAILED) and a rollback after creation (ROLLBACK_COMPLETE) count as down, with the AWS reason in the message; a rolled back update (UPDATE_ROLLBACK_COMPLETE) and template drift (DRIFTED) can optionally count as down, operations in progress are waited for. Read only.',
@@ -3209,6 +3213,16 @@ export default {
       stoppedDown: 'Count stopped builds as failures',
       stoppedDownHelp: 'When off, stopped (STOPPED) builds are skipped and the result before them is used.',
       apiUrlHelp: 'Empty = the public endpoint of the region (codebuild.<region>.amazonaws.com). Fill in for a VPC or FIPS endpoint.',
+    },
+    aws_ecs: {
+      service: 'Service',
+      serviceHelp: 'Name of the ECS service. If you paste the service address from the console (.../ecs/v2/clusters/<cluster>/services/<service>/...) or the service ARN, the cluster, service and region are extracted.',
+      cluster: 'Cluster',
+      clusterHelp: 'Cluster of the service; empty = default.',
+      accessKeyHelp: 'Access key of an IAM user. The ecs:DescribeServices permission is enough.',
+      rolloutMax: 'Maximum deployment duration (min)',
+      rolloutMaxHelp: 'Down if a running deployment takes longer than this (for stuck deployments of services without the circuit breaker). 0 = off.',
+      apiUrlHelp: 'Empty = the public endpoint of the region (ecs.<region>.amazonaws.com). Fill in for a VPC or FIPS endpoint.',
     },    aws_cloudformation: {
       stack: 'Stack',
       stackHelp: 'Stack name (e.g. web-prod) or ARN. Paste the stack address from the console (...#/stacks/stackinfo?stackId=arn...) to extract the ARN and region.',

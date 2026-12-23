@@ -726,6 +726,10 @@ export default {
     aws_codebuild: {
       desc: 'AWS CodeBuild projesinin biten son derlemesinin sonucuna bakar',
       about: 'AWS CodeBuild API (ListBuildsForProject + BatchGetBuilds) ile projenin son derlemeleri okunur, istek AWS imza sürümü 4 ile imzalanır. Biten son derleme başarısızsa (FAILED, FAULT) ya da zaman aşımına uğradıysa (TIMED_OUT) çalışmıyor sayılır ve başarısız aşama ile nedeni iletide yazılır; süren derlemeler beklenmez, durdurulanlar (STOPPED) isteğe bağlı hata sayılır. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
+    aws_ecs: {
+      desc: 'AWS ECS hizmetinin dağıtımına ve çalışan görev sayısına bakar',
+      about: 'AWS ECS API (DescribeServices) ile hizmet okunur, istek AWS imza sürümü 4 ile imzalanır. Birincil dağıtım başarısızsa (rolloutState FAILED) neden iletide yazılarak çalışmıyor sayılır; dağıtım bittiği halde çalışan görev istenenden azsa son hizmet olayıyla çalışmıyor sayılır; silinen (INACTIVE) ve kapatılan (DRAINING) hizmet de düşer. Süren dağıtım beklenir, isteğe bağlı süre sınırı konabilir. Yalnız okuma yapılır.',
     },    aws_cloudformation: {
       desc: 'AWS CloudFormation yığınının durumuna bakar',
       about: 'AWS CloudFormation API (DescribeStacks) ile yığının durumu okunur, istek AWS imza sürümü 4 ile imzalanır. Başarısız durumlar (*_FAILED) ve oluşturma sonrası geri alma (ROLLBACK_COMPLETE) çalışmıyor sayılır, AWS nedeni iletide yazılır; güncellemenin geri alınması (UPDATE_ROLLBACK_COMPLETE) ve şablondan sapma (DRIFTED) isteğe bağlı hata sayılır, süren işlemler beklenir. Yalnız okuma yapılır.',
@@ -3212,6 +3216,16 @@ export default {
       stoppedDown: 'Durdurulan derleme hata sayılsın',
       stoppedDownHelp: 'Kapalıyken durdurulan (STOPPED) derlemeler geçilir, ondan önceki sonuca bakılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (codebuild.<bölge>.amazonaws.com). VPC uç noktası ya da FIPS uç noktası için doldurun.',
+    },
+    aws_ecs: {
+      service: 'Hizmet',
+      serviceHelp: 'ECS hizmetinin adı. Konsoldaki hizmet adresi (.../ecs/v2/clusters/<küme>/services/<hizmet>/...) ya da hizmet ARN\'si yapıştırılırsa küme, hizmet ve bölge ayıklanır.',
+      cluster: 'Küme',
+      clusterHelp: 'Hizmetin bulunduğu küme; boşsa default.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız ecs:DescribeServices izni yeterli.',
+      rolloutMax: 'En uzun dağıtım süresi (dk)',
+      rolloutMaxHelp: 'Süren dağıtım bundan uzun sürerse çalışmıyor sayılır (devre kesici kapalı hizmetlerde takılan dağıtım için). 0 kapalı.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (ecs.<bölge>.amazonaws.com). VPC ya da FIPS uç noktası için doldurun.',
     },    aws_cloudformation: {
       stack: 'Yığın',
       stackHelp: 'Yığının adı (ör. web-prod) ya da ARN. Konsoldaki yığın adresi (...#/stacks/stackinfo?stackId=arn...) yapıştırılırsa ARN ve bölge ayıklanır.',

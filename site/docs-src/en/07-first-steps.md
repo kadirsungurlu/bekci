@@ -1727,6 +1727,16 @@ The status and health colour of the environment are read from the AWS Elastic Be
 - **Endpoint**: empty = `https://elasticbeanstalk.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC endpoint.
 - Read-only; keys are never written to the message, redirects are not followed.
 
+#### AWS ECS service deployment {#aws-ecs}
+
+The service is read from the AWS ECS API (`DescribeServices`; the request is signed with AWS Signature Version 4). If the primary deployment failed (`rolloutState` `FAILED`, e.g. the circuit breaker tripped), the monitor is down and the AWS reason is written to the message. If the deployment has finished but fewer tasks run than desired, it is down; the message gives the running/desired task count and the latest service event (e.g. `unable to place a task ...`). A deleted (`INACTIVE`) or shutting down (`DRAINING`) service is also down. A running deployment (`IN_PROGRESS`) is waited for.
+
+- **Service**, **Cluster** and **Region**: if you paste the service address from the console (`.../ecs/v2/clusters/<cluster>/services/<service>/health?region=eu-central-1`) or the service ARN (`arn:aws:ecs:<region>:<account>:service/<cluster>/<service>`) into the service field, all three are extracted. Empty cluster = `default`.
+- **Access key ID** and **Secret access key**: an IAM user with only the `ecs:DescribeServices` permission is enough. The **Session token** is only needed for temporary credentials (STS).
+- **Maximum deployment duration (min)**: down if a running deployment takes longer than this (for stuck deployments without the circuit breaker). 0 = off.
+- **Endpoint**: empty = `https://ecs.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC or FIPS endpoint.
+- Read-only; the keys are never written to the message and redirects are not followed.
+
 #### AWS CloudFormation stack status {#aws-cloudformation}
 
 The stack status is read from the AWS CloudFormation API (`DescribeStacks`; requests are signed with AWS Signature Version 4). Failed states (`*_FAILED` such as `CREATE_FAILED`, `UPDATE_ROLLBACK_FAILED`), a rollback after creation (`ROLLBACK_COMPLETE`) and a deleted stack count as down; the message gives the reason reported by AWS. Operations in progress (`*_IN_PROGRESS`) are waited for.
