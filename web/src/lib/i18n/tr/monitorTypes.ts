@@ -814,6 +814,10 @@ export default {
       desc: 'Bir Amazon FSx dosya sisteminin durumunu izler',
       about: 'Amazon FSx dosya sisteminin (Windows File Server, Lustre, NetApp ONTAP ya da OpenZFS) durumunu AWS FSx API\'den (DescribeFileSystems) okur; istek AWS imza sürümü 4 ile imzalanır. FAILED, MISCONFIGURED, MISCONFIGURED_UNAVAILABLE ya da DELETING durumunda veya bulunamazsa düşer, ileti AWS\'nin verdiği hata ayrıntısını yazar; oluşturma ve güncelleme beklenir. Yalnız okunur.',
     },
+    aws_transfer: {
+      desc: 'Bir AWS Transfer Family sunucusunun durumunu izler',
+      about: 'AWS Transfer Family (SFTP, FTPS, FTP, AS2) sunucusunun durumunu AWS Transfer API\'den (DescribeServer) okur; istek AWS imza sürümü 4 ile imzalanır. ONLINE başarılıdır; START_FAILED, STOP_FAILED, OFFLINE durumunda ya da sunucu bulunamazsa düşer. Başlatma ve durdurma beklenir.',
+    },
     aws_dms: {
       desc: 'Bir AWS DMS çoğaltma görevinin durumunu izler',
       about: 'AWS Database Migration Service çoğaltma görevinin durumunu AWS DMS API\'den (DescribeReplicationTasks) okur; istek AWS imza sürümü 4 ile imzalanır. failed, failed-move ya da deleting durumunda, hata nedeniyle durunca, hata durumunda tablo varsa ya da bulunamazsa düşer, ileti AWS\'nin verdiği son hatayı yazar. Tam yüklemesi biten görev başarılıdır; başlatma ve değişiklik beklenir. Yalnız okunur.',
@@ -3552,6 +3556,16 @@ export default {
       transientMax: 'Geçici durum sınırı (dk)',
       transientMaxHelp: 'Dosya sistemi bundan uzun süre oluşturuluyor ya da güncelleniyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (fsx.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_transfer: {
+      server: 'Sunucu',
+      serverHelp: 'Sunucu kimliği (ör. s-0123456789abcdef0), ARN\'si (arn:aws:transfer:<bölge>:<hesap>:server/s-…) ya da konsoldaki sunucu sayfasının adresi.',
+      regionHelp: 'ARN ya da konsol adresi yapıştırıldıysa boş bırakılabilir; yalnız kimlik yazıldıysa gerekli.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. transfer:DescribeServer izni yeterli.',
+      offlineOk: 'Durdurulan sunucu hata sayılmasın',
+      offlineOkHelp: 'Açıkken elle durdurulan (OFFLINE) sunucu başarılı sayılır; başlatılamayan ya da durdurulamayan sunucu yine düşürür.',
+      transientMaxHelp: 'Sunucu bundan uzun süre başlatılıyor ya da durduruluyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (transfer.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_dms: {
       task: 'Çoğaltma görevi',

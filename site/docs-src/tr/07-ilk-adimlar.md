@@ -1917,6 +1917,18 @@ Bir AWS Database Migration Service çoğaltma görevinin durumu AWS DMS API'den 
 - **Uç nokta**: boşsa `https://dms.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS Transfer Family sunucu durumu {#aws-transfer}
+
+Bir AWS Transfer Family sunucusunun (SFTP, FTPS, FTP, AS2) durumu AWS Transfer API'den okunur (`DescribeServer`; istek AWS imza sürümü 4 ile imzalanır). `ONLINE` başarılıdır. `START_FAILED`, `STOP_FAILED` ya da `OFFLINE` durumunda ve sunucu bulunamazsa düşer; `STARTING` ve `STOPPING` beklenir. İletide sunucunun `Name` etiketi ve protokolleri yazılır.
+
+- **Sunucu**: kimlik (ör. `s-0123456789abcdef0`), ARN (`arn:aws:transfer:<bölge>:<hesap>:server/s-…`) ya da konsoldaki sunucu sayfasının adresi.
+- **Bölge**: ARN ya da konsol adresinden alınır; yalnız kimlik yazıldıysa gerekli.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `transfer:DescribeServer` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Durdurulan sunucu hata sayılmasın**: elle durdurulan (`OFFLINE`) sunucuyu başarılı sayar; başlatılamayan ya da durdurulamayan sunucu yine düşürür.
+- **Geçici durum sınırı (dk)**: sunucu bundan uzun süre başlatılıyor ya da durduruluyorsa düşer; boş ya da 0 ise yalnız iletide yazılır. Süre panelin belleğinde tutulur.
+- **Uç nokta**: boşsa `https://transfer.<bölge>.amazonaws.com`.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Amazon MQ aracı durumu {#aws-mq}
 
 Bir Amazon MQ aracısının (ActiveMQ ya da RabbitMQ) durumu AWS Amazon MQ API'den okunur (`DescribeBroker`; istek AWS imza sürümü 4 ile imzalanır). `RUNNING` başarılıdır; bölgeler arası yedek (`REPLICA`) aracı da başarılı sayılır. `CRITICAL_ACTION_REQUIRED`, `DELETION_IN_PROGRESS` ya da `CREATION_FAILED` durumunda veya aracı bulunamazsa izleyici düşer; ileti AWS'nin istediği eylemleri (`actionsRequired`, ör. `RABBITMQ_MEMORY_ALARM`) verir. Aracı çalışırken istenen bir eylem varsa iletide yazılır. Oluşturma ve yeniden başlatma geçicidir, beklenir.

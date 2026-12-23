@@ -1920,6 +1920,18 @@ The state of an AWS Database Migration Service replication task is read from the
 - **API endpoint**: empty means `https://dms.<region>.amazonaws.com`.
 - Read-only; keys are not written to messages and redirects are not followed.
 
+#### AWS Transfer Family server state {#aws-transfer}
+
+The state of an AWS Transfer Family server (SFTP, FTPS, FTP, AS2) is read from the AWS Transfer API (`DescribeServer`; requests are signed with AWS Signature Version 4). `ONLINE` is healthy. It goes down when the server is `START_FAILED`, `STOP_FAILED` or `OFFLINE`, or cannot be found; `STARTING` and `STOPPING` are waited for. The message shows the server's `Name` tag and protocols.
+
+- **Server**: ID (e.g. `s-0123456789abcdef0`), ARN (`arn:aws:transfer:<region>:<account>:server/s-…`) or the address of its console page.
+- **Region**: taken from the ARN or console address; required when only the ID is given.
+- **Access key ID** and **Secret access key**: an IAM user with only the `transfer:DescribeServer` permission is enough. **Session token** is needed only for temporary credentials (STS).
+- **Do not count a stopped server as down**: a server stopped by hand (`OFFLINE`) counts as up; a server that failed to start or stop still goes down.
+- **Transition limit (min)**: goes down when the server stays starting or stopping longer than this; empty or 0 only notes it in the message. The time is kept in the panel's memory.
+- **API endpoint**: empty means `https://transfer.<region>.amazonaws.com`.
+- Read-only; keys are not written to messages and redirects are not followed.
+
 #### Amazon MQ broker state {#aws-mq}
 
 The state of an Amazon MQ broker (ActiveMQ or RabbitMQ) is read from the AWS Amazon MQ API (`DescribeBroker`; requests are signed with AWS Signature Version 4). `RUNNING` is healthy; a cross-region standby (`REPLICA`) broker also counts as healthy. When the broker is `CRITICAL_ACTION_REQUIRED`, `DELETION_IN_PROGRESS` or `CREATION_FAILED` or cannot be found the monitor goes down, and the message gives the actions AWS asks for (`actionsRequired`, e.g. `RABBITMQ_MEMORY_ALARM`). A required action on a running broker is noted in the message. Creation and reboots are transitional and waited out.

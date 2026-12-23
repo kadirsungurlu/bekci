@@ -815,6 +815,10 @@ export default {
       desc: 'Monitors the state of an Amazon FSx file system',
       about: 'Reads the state of the Amazon FSx file system (Windows File Server, Lustre, NetApp ONTAP or OpenZFS) from the AWS FSx API (DescribeFileSystems); requests are signed with AWS Signature Version 4. Goes down when the file system is FAILED, MISCONFIGURED, MISCONFIGURED_UNAVAILABLE or DELETING or cannot be found, and the failure details AWS gives are written in the message; creation and updates are waited out. Read-only.',
     },
+    aws_transfer: {
+      desc: 'Monitors the state of an AWS Transfer Family server',
+      about: 'Reads the state of the AWS Transfer Family (SFTP, FTPS, FTP, AS2) server from the AWS Transfer API (DescribeServer); requests are signed with AWS Signature Version 4. ONLINE is healthy; goes down when the server is START_FAILED, STOP_FAILED, OFFLINE or cannot be found. Starting and stopping are waited for.',
+    },
     aws_dms: {
       desc: 'Monitors the state of an AWS DMS replication task',
       about: 'Reads the state of the AWS Database Migration Service replication task from the AWS DMS API (DescribeReplicationTasks); requests are signed with AWS Signature Version 4. Goes down when the task is failed, failed-move or deleting, stopped because of an error, has tables in error or cannot be found, and the last error AWS gives is written in the message. A task whose full load finished is healthy; starting and modifying are waited out. Read-only.',
@@ -3549,6 +3553,16 @@ export default {
       transientMax: 'Transition limit (min)',
       transientMaxHelp: 'Counts as down when the file system stays being created or updated longer than this. Empty or 0 only writes it in the message.',
       apiUrlHelp: 'Empty uses the public endpoint of the region (fsx.<region>.amazonaws.com).',
+    },
+    aws_transfer: {
+      server: 'Server',
+      serverHelp: 'Server ID (e.g. s-0123456789abcdef0), its ARN (arn:aws:transfer:<region>:<account>:server/s-…) or the address of its console page.',
+      regionHelp: 'Can be left empty when an ARN or console address was pasted; required when only the ID is given.',
+      accessKeyHelp: 'Access key of an IAM user. The transfer:DescribeServer permission is enough.',
+      offlineOk: 'Do not count a stopped server as down',
+      offlineOkHelp: 'When on, a server stopped by hand (OFFLINE) counts as up; a server that failed to start or stop still goes down.',
+      transientMaxHelp: 'Counts as down when the server stays starting or stopping longer than this. Empty or 0 only writes it in the message.',
+      apiUrlHelp: 'Empty uses the public endpoint of the region (transfer.<region>.amazonaws.com).',
     },
     aws_dms: {
       task: 'Replication task',

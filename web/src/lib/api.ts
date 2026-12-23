@@ -214,6 +214,7 @@ export type MonitorType =
   | "aws_emr"
   | "aws_fsx"
   | "aws_dms"
+  | "aws_transfer"
   | "aws_datasync"
   | "aws_eks"
   | "aws_dynamodb"
