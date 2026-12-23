@@ -141,18 +141,32 @@ func (natsChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 
 // natsVerdict /varz değerlerini yapılandırmaya göre değerlendirir (saf).
 func natsVerdict(c NATSConfig, v natsVarz, prev int64, hasPrev bool, ping int64) Result {
-	name := v.ServerName
-	if name == "" {
-		name = "NATS"
+	name := "" // " <server_name>"; ad verilmemiş sunucuda kimlik yazılmaz
+	if v.ServerName != "" && !natsServerID(v.ServerName) {
+		name = " " + v.ServerName
 	}
 	if c.SlowCheck && hasPrev && v.SlowConsumers > prev {
-		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("NATS %s: son denetimden beri %d yavaş tüketici (toplam %d)", name, v.SlowConsumers-prev, v.SlowConsumers)}
+		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("NATS%s: son denetimden beri %d yavaş tüketici (toplam %d)", name, v.SlowConsumers-prev, v.SlowConsumers)}
 	}
 	if c.MaxConnPct > 0 && v.MaxConnections > 0 {
 		pct := v.Connections * 100 / v.MaxConnections
 		if pct >= c.MaxConnPct {
-			return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("NATS %s: bağlantı doluluğu %%%d (%d/%d, sınır %%%d)", name, pct, v.Connections, v.MaxConnections, c.MaxConnPct)}
+			return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("NATS%s: bağlantı doluluğu %%%d (%d/%d, sınır %%%d)", name, pct, v.Connections, v.MaxConnections, c.MaxConnPct)}
 		}
 	}
-	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("NATS %s %s sağlıklı; %d bağlantı", name, v.Version, v.Connections)}
+	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("NATS%s %s sağlıklı; %d bağlantı", name, v.Version, v.Connections)}
+}
+
+// natsServerID server_name verilmemiş sunucuda ad yerine gelen 56 karakterlik
+// kimliği tanır (NATS 2.15.4: "NBIGV...R4"); iletiye okunur ad yazılır.
+func natsServerID(s string) bool {
+	if len(s) != 56 || s[0] != 'N' {
+		return false
+	}
+	for _, r := range s {
+		if !(r >= 'A' && r <= 'Z' || r >= '2' && r <= '7') {
+			return false
+		}
+	}
+	return true
 }

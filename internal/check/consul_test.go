@@ -59,15 +59,21 @@ func TestConsulVerdict(t *testing.T) {
 func TestConsulCheck(t *testing.T) {
 	cases := []struct {
 		name, leader, crit string
+		nodes, svcs, filt  string
 		code               int
 		up                 bool
 		msg                string
 	}{
-		{"sağlıklı", `"10.0.0.1:8300"`, `[]`, 200, true, "lider 10.0.0.1:8300"},
-		{"lider yok", `""`, `[]`, 200, false, "lider yok"},
-		{"kritik", `"10.0.0.1:8300"`, `[{"Node":"n1","ServiceName":"db"}]`, 200, false, "db@n1"},
-		{"acl", ``, ``, 403, false, "belirteci reddetti"},
-		{"başka yanıt", `<html>`, ``, 200, false, "Consul API"},
+		{"sağlıklı", `"10.0.0.1:8300"`, `[]`, ``, ``, ``, 200, true, "lider 10.0.0.1:8300"},
+		{"lider yok", `""`, `[]`, ``, ``, ``, 200, false, "lider yok"},
+		{"kritik", `"10.0.0.1:8300"`, `[{"Node":"n1","ServiceName":"db"}]`, ``, ``, ``, 200, false, "db@n1"},
+		{"acl", ``, ``, ``, ``, ``, 403, false, "belirteci reddetti"},
+		{"başka yanıt", `<html>`, ``, ``, ``, ``, 200, false, "Consul API"},
+		// ACL deny + yetkisiz belirteç: Consul 200 [] verir (2.1.1 ölçümü).
+		{"acl süzmesi", `"10.0.0.1:8300"`, `[]`, `[]`, ``, ``, 200, false, "node:read"},
+		{"düğüm görünür", `"10.0.0.1:8300"`, `[]`, `[{"Node":"n1"}]`, `{"db":[]}`, `db`, 200, true, "kritik denetim yok"},
+		{"servis yetkisi yok", `"10.0.0.1:8300"`, `[]`, `[{"Node":"n1"}]`, `{}`, ``, 200, false, "service:read"},
+		{"servis görünmez", `"10.0.0.1:8300"`, `[]`, `[{"Node":"n1"}]`, `{"consul":[]}`, `db,web`, 200, false, "görünmüyor: db, web"},
 	}
 	for _, c := range cases {
 		var token string
@@ -82,11 +88,20 @@ func TestConsulCheck(t *testing.T) {
 				w.Write([]byte(c.leader))
 			case "/v1/health/state/critical":
 				w.Write([]byte(c.crit))
+			case "/v1/catalog/nodes", "/v1/catalog/services":
+				v := c.nodes
+				if r.URL.Path == "/v1/catalog/services" {
+					v = c.svcs
+				}
+				if v == "" {
+					w.WriteHeader(404)
+				}
+				w.Write([]byte(v))
 			default:
 				w.WriteHeader(404)
 			}
 		}))
-		raw, err := (consulChecker{}).Normalize(json.RawMessage(`{"url":"` + srv.URL + `","token":"gizli"}`))
+		raw, err := (consulChecker{}).Normalize(json.RawMessage(`{"url":"` + srv.URL + `","token":"gizli","services":"` + c.filt + `"}`))
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -142,7 +142,43 @@ func (consulChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if code != http.StatusOK || json.Unmarshal(body, &checks) != nil {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Consul sağlık yanıtı okunamadı (HTTP %d)", code)}
 	}
+	if msg := consulVisibility(c, get); msg != "" {
+		return Result{Up: false, PingMs: ping, Message: msg}
+	}
 	return consulVerdict(c, leader, checks, ping)
+}
+
+// consulVisibility ACL süzmesini yakalar: varsayılan politika deny iken
+// belirteçsiz ya da yetkisi dar belirteçle Consul 403 vermez, görünmeyen
+// kayıtları listeden sessizce çıkarır (Consul 2.1.1'de ölçüldü). Lideri olan
+// kümede en az bir düğüm vardır; düğüm listesi boşsa belirteç göremiyordur.
+// Servis süzgecindeki ad katalogda görünmüyorsa (yanlış ad ya da service:read
+// yok) kritik denetimi de görünmez; hiç servis görünmüyorsa (sunucularda
+// "consul" servisi hep vardır) service:read yoktur. Uç okunamazsa karar verilmez.
+func consulVisibility(c ConsulConfig, get func(string) (int, []byte, error)) string {
+	code, body, err := get("/v1/catalog/nodes")
+	var nodes []json.RawMessage
+	if err == nil && code == http.StatusOK && json.Unmarshal(body, &nodes) == nil && body != nil && len(nodes) == 0 {
+		return "Consul düğüm listesi boş: ACL açık, belirteç yok ya da node:read yetkisi eksik; kritik denetimler görünmez"
+	}
+	code, body, err = get("/v1/catalog/services")
+	var svcs map[string]json.RawMessage
+	if err != nil || code != http.StatusOK || json.Unmarshal(body, &svcs) != nil || svcs == nil {
+		return ""
+	}
+	if len(svcs) == 0 { // sunucularda "consul" servisi hep vardır
+		return "Consul servis listesi boş: ACL açık, belirteçte service:read yetkisi yok; servis denetimleri görünmez"
+	}
+	var missing []string
+	for _, s := range strings.Split(c.Services, ",") {
+		if s != "" && svcs[s] == nil {
+			missing = append(missing, s)
+		}
+	}
+	if len(missing) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("Consul servisi görünmüyor: %s (ad yanlış ya da belirteçte service:read yetkisi yok)", strings.Join(missing, ", "))
 }
 
 // consulVerdict lider ve kritik denetim listesini yapılandırmaya göre değerlendirir (saf).

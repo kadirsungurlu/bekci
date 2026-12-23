@@ -32,6 +32,11 @@ ayrı ileti, gerçek hata durumu (alarm, kırmızı küme, ölü düğüm vb.) d
 | `authentik` | authentik 2026.11.1 | 2026-12-23 | geçti (düzeltildi): işçi ucu taşınmıştı (işçi yok denetimi çalışmıyordu), geçersiz belirteç 403 yetkisizlikten ayrıldı; bağlı olmayan outpost, işçi durması, PostgreSQL durması | SAĞLAM-4b |
 | `vmalert` | vmalert + VictoriaMetrics (latest, 2026-12-23) | 2026-12-23 | geçti (ileti düzeltildi: kural hatasının sonu görünür): hatalı kural, tetiklenen sınırı, grup, yanlış parola 401, veri kaynağı durması | SAĞLAM-4b |
 | `grafana` | Grafana 13.4.1 | 2026-12-23 | geçti (ileti düzeltildi): tetiklenen, error/nodata kuralı, süzgeç, yanlış belirteç ve rolsüz hesap 401, PostgreSQL durması | SAĞLAM-4b |
+| `consul` | Consul 2.1.1 (dev, ACL deny) | 2026-12-24 | geçti (düzeltildi): ACL deny iken belirteçsiz ya da node:read/service:read eksik belirteçte Consul 200 + boş liste verir, "kritik denetim yok" deniyordu; artık düğüm/servis listesi boşsa ve süzgeçteki servis görünmüyorsa düşer. Kritik TTL denetimi, sınır, yanlış belirteç 403, durma | SAĞLAM-4c |
+| `vault` | Vault 2.2.3 | 2026-12-24 | geçti: açık/etkin, mühürlü, başlatılmamış (inmem), durma; sağlık ucu kimliksiz, parola denemesi uygulanmaz; yedek (standby) tek düğümde denenmedi | SAĞLAM-4c |
+| `nats` | NATS 2.15.4 (JetStream) | 2026-12-24 | geçti (ileti düzeltildi: server_name yokken 56 karakterlik kimlik yazılmaz): bağlantı doluluğu 3/3, durma; izleme ucu kimliksiz; yavaş tüketici gerçek serviste denenmedi | SAĞLAM-4c |
+| `influxdb` | InfluxDB 2.10.3 | 2026-12-24 | geçti: sağlık, başarısız görev (olmayan kova) ve görev süzgeci, yanlış belirteç 401, durma | SAĞLAM-4c |
+| `clickhouse` | ClickHouse 26.12.5.12 + ayrı Keeper | 2026-12-24 | geçti: ping, ReplicatedMergeTree, Keeper durunca salt okunur replika, yanlış parola, replikasız sunucuda replika denetimi açık iletiyle düşer, durma | SAĞLAM-4c |
 
 `mongodb` (temel tür) da SAĞLAM-4a'da MongoDB 8 üç üyeli küme + kimlikle denendi: rol, durmuş üye,
 yetkisiz kullanıcı doğru; yanlış parola ve reddedilen bağlantı iletileri düzeltildi.
