@@ -1756,6 +1756,17 @@ Yığının durumu AWS CloudFormation API'den okunur (`DescribeStacks`; istek AW
 - **Uç nokta**: boşsa `https://cloudformation.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS CloudWatch alarm durumu {#aws-cloudwatch}
+
+Alarmların durumu AWS CloudWatch API'den okunur (`DescribeAlarms`; istek AWS imza sürümü 4 ile imzalanır). Ölçüm ve bileşik alarmlar birlikte okunur. `ALARM` durumundaki her alarm izleyiciyi düşürür; ileti ilk üç alarmın adını ve AWS'nin verdiği nedeni (`StateReason`) yazar. Adı yazılıp bulunamayan alarm da çalışmıyor sayılır.
+
+- **Alarm adları**: satır başına bir ad (virgül de olur), en çok 100; konsoldaki alarm adresi (`...#alarmsV2:alarm/<ad>`) yapıştırılırsa ad ve bölge ayıklanır.
+- **Alarm öneki**: alarm adları yerine; bu önekle başlayan tüm alarmlar izlenir (en çok 500). Önekle eşleşen alarm yoksa düşer.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `cloudwatch:DescribeAlarms` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Yeterli veri yoksa hata sayılsın**: kapalıyken `INSUFFICIENT_DATA` durumundaki alarmlar başarılı sayılır, iletide yazılır.
+- **Uç nokta**: boşsa `https://monitoring.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Google Cloud Build sonucu {#gcp-cloudbuild}
 
 Projenin ya da tetikleyicinin son derlemeleri Google Cloud Build API'den okunur (`builds.list`; erişim belirteci hizmet hesabı anahtarıyla imzalanan JWT ile alınır ve süresi boyunca bellekte tutulur). Biten son derleme başarısızsa (`FAILURE`), zaman aşımına uğradıysa (`TIMEOUT`) ya da iç hatayla bittiyse (`INTERNAL_ERROR`) çalışmıyor sayılır; ileti tetikleyici adını (yoksa projeyi), derleme kimliğinin ilk 8 karakterini, ne kadar önce bittiğini ve hata ayrıntısının ilk satırını verir. Süren, kuyruktaki ve süresi dolan (`EXPIRED`) derlemeler beklenmez.

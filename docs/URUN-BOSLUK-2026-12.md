@@ -1500,6 +1500,17 @@ Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): 
 | 872 | AWS Lambda işlev durumu (GET lambda.<bölge>.amazonaws.com/2015-03-31/functions/{ad}/configuration, SigV4; State Failed/Inactive, LastUpdateStatus Failed down + StateReason) | - | yok (0) | P0 yapıldı (aws_lambda) |
 | 873 | Azure App Service / Container Apps durumu (karar: Azure AD kimlik akışı, 833 ile birlikte) | - | yok (0) | P1 |
 
+## 88. tur (2026-12-23, ÜRÜN-1)
+87. turun yapılabilir maddeleri bitti (870-872). AWS tarafında CI/CD, uygulama ortamı, yığın, konteyner ve işlev durumu vardı; en çok kullanılan AWS bilgi kaynağı olan CloudWatch alarmları ve yönetilen veritabanı / sanal makine durumu yoktu. CloudWatch DescribeAlarms (sorgu API + XML + awsSignV4, CloudFormation ile aynı yol): mevcut AWS alarmlarını Bekci bildirim ve olay akışına taşır, P0, bu tur yapıldı. RDS DescribeDBInstances (aynı yol; DBInstanceStatus) P0. EC2 DescribeInstanceStatus (aynı yol; sistem/örnek durum denetimleri impaired, zamanlanmış olaylar) P0. ELB hedef sağlığı ve Route 53 sağlık denetimi: http izleyicisiyle çakışma kararı, P1.
+Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): cloudwatch 0, DescribeAlarms 0, DescribeDBInstances 0, DescribeInstanceStatus 0, DescribeTargetHealth 0, route53 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 880 | AWS CloudWatch alarm durumu aws_cloudwatch (GET monitoring.<bölge>.amazonaws.com ?Action=DescribeAlarms&Version=2010-08-01, SigV4, XML; ölçüm + bileşik; ALARM down + StateReason, INSUFFICIENT_DATA seçimli, bulunamayan ad down; ad listesi, önek (NextToken 5 sayfa) ya da konsol adresi) | Datadog/Grafana AWS entegrasyonları | yok (0) | P0 yapıldı (aws_cloudwatch) |
+| 881 | AWS RDS DB örneği durumu (DescribeDBInstances; available dışı down, bakım/yedek beklenir) | Datadog, Zabbix AWS şablonu | yok (0) | P0 |
+| 882 | AWS EC2 örnek durum denetimleri (DescribeInstanceStatus; impaired down, zamanlanmış olay bilgi) | Datadog, Zabbix AWS şablonu | yok (0) | P0 |
+| 883 | AWS ELB hedef sağlığı / Route 53 sağlık denetimi (karar: http izleyicisi ile çakışma) | Datadog | yok (0) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

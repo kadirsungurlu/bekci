@@ -1759,6 +1759,17 @@ The stack status is read from the AWS CloudFormation API (`DescribeStacks`; requ
 - **Endpoint**: empty uses `https://cloudformation.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read only; keys are never written to the message and redirects are not followed.
 
+#### AWS CloudWatch alarm state {#aws-cloudwatch}
+
+Alarm states are read from the AWS CloudWatch API (`DescribeAlarms`; requests are signed with AWS Signature Version 4). Metric and composite alarms are read together. Every alarm in `ALARM` state takes the monitor down; the message lists the first three alarm names with the reason reported by AWS (`StateReason`). A named alarm that cannot be found also counts as down.
+
+- **Alarm names**: one name per line (commas also work), up to 100; paste the alarm address from the console (`...#alarmsV2:alarm/<name>`) to extract the name and region.
+- **Alarm prefix**: instead of names; watches every alarm starting with this prefix (up to 500). Goes down when no alarm matches.
+- **Access key ID** and **Secret access key**: an IAM user with only the `cloudwatch:DescribeAlarms` permission is enough. **Session token** is needed only for temporary (STS) credentials.
+- **Count insufficient data as down**: when off, alarms in `INSUFFICIENT_DATA` state count as up and are noted in the message.
+- **Endpoint**: empty uses `https://monitoring.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read only; keys are never written to the message and redirects are not followed.
+
 #### Google Cloud Build result {#gcp-cloudbuild}
 
 The latest builds of the project or trigger are read from the Google Cloud Build API (`builds.list`; the access token is obtained with a JWT signed by the service account key and kept in memory while it is valid). If the last finished build failed (`FAILURE`), timed out (`TIMEOUT`) or ended with an internal error (`INTERNAL_ERROR`), the monitor is down; the message gives the trigger name (or the project), the first 8 characters of the build ID, how long ago it finished and the first line of the failure detail. Running, queued and expired (`EXPIRED`) builds are not waited for.

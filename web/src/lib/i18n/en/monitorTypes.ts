@@ -735,6 +735,10 @@ export default {
     aws_ecs: {
       desc: 'Checks the deployment and running task count of an AWS ECS service',
       about: 'Reads the service through the AWS ECS API (DescribeServices); the request is signed with AWS Signature Version 4. If the primary deployment failed (rolloutState FAILED), the monitor is down and the reason is written to the message; if the deployment has finished but fewer tasks run than desired, it is down with the latest service event; a deleted (INACTIVE) or shutting down (DRAINING) service is also down. A running deployment is waited for and you can set a time limit. Read-only.',
+    },
+    aws_cloudwatch: {
+      desc: 'Checks the state of AWS CloudWatch alarms',
+      about: 'Reads the state of the named or prefixed metric and composite alarms through the AWS CloudWatch API (DescribeAlarms); the request is signed with AWS Signature Version 4. Every alarm in ALARM state counts as down and the AWS reason is shown in the message; insufficient data (INSUFFICIENT_DATA) can optionally count as down. Read only.',
     },    aws_cloudformation: {
       desc: 'Checks the status of an AWS CloudFormation stack',
       about: 'Reads the stack status from the AWS CloudFormation API (DescribeStacks); requests are signed with AWS Signature Version 4. Failed states (*_FAILED) and a rollback after creation (ROLLBACK_COMPLETE) count as down, with the AWS reason in the message; a rolled back update (UPDATE_ROLLBACK_COMPLETE) and template drift (DRIFTED) can optionally count as down, operations in progress are waited for. Read only.',
@@ -3238,6 +3242,16 @@ export default {
       rolloutMax: 'Maximum deployment duration (min)',
       rolloutMaxHelp: 'Down if a running deployment takes longer than this (for stuck deployments of services without the circuit breaker). 0 = off.',
       apiUrlHelp: 'Empty = the public endpoint of the region (ecs.<region>.amazonaws.com). Fill in for a VPC or FIPS endpoint.',
+    },
+    aws_cloudwatch: {
+      alarms: 'Alarm names',
+      alarmsHelp: 'One alarm name per line (commas also work), up to 100. Paste the alarm address from the console (...#alarmsV2:alarm/<name>) to extract the name and region. Not used together with a prefix.',
+      prefix: 'Alarm prefix',
+      prefixHelp: 'Watches every alarm starting with this prefix (e.g. prod-). Used when alarm names are empty; up to 500 alarms are read.',
+      accessKeyHelp: 'Access key of an IAM user. The cloudwatch:DescribeAlarms permission is enough.',
+      insufficientDown: 'Count insufficient data as down',
+      insufficientDownHelp: 'When off, alarms in INSUFFICIENT_DATA state count as up and are noted in the message.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (monitoring.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },    aws_cloudformation: {
       stack: 'Stack',
       stackHelp: 'Stack name (e.g. web-prod) or ARN. Paste the stack address from the console (...#/stacks/stackinfo?stackId=arn...) to extract the ARN and region.',

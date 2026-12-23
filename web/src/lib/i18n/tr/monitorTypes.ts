@@ -734,6 +734,10 @@ export default {
     aws_ecs: {
       desc: 'AWS ECS hizmetinin dağıtımına ve çalışan görev sayısına bakar',
       about: 'AWS ECS API (DescribeServices) ile hizmet okunur, istek AWS imza sürümü 4 ile imzalanır. Birincil dağıtım başarısızsa (rolloutState FAILED) neden iletide yazılarak çalışmıyor sayılır; dağıtım bittiği halde çalışan görev istenenden azsa son hizmet olayıyla çalışmıyor sayılır; silinen (INACTIVE) ve kapatılan (DRAINING) hizmet de düşer. Süren dağıtım beklenir, isteğe bağlı süre sınırı konabilir. Yalnız okuma yapılır.',
+    },
+    aws_cloudwatch: {
+      desc: 'AWS CloudWatch alarmlarının durumuna bakar',
+      about: 'AWS CloudWatch API (DescribeAlarms) ile adı verilen ya da önekle başlayan ölçüm ve bileşik alarmların durumu okunur, istek AWS imza sürümü 4 ile imzalanır. ALARM durumundaki her alarm çalışmıyor sayılır, AWS nedeni iletide yazılır; yeterli veri yok (INSUFFICIENT_DATA) isteğe bağlı hata sayılır. Yalnız okuma yapılır.',
     },    aws_cloudformation: {
       desc: 'AWS CloudFormation yığınının durumuna bakar',
       about: 'AWS CloudFormation API (DescribeStacks) ile yığının durumu okunur, istek AWS imza sürümü 4 ile imzalanır. Başarısız durumlar (*_FAILED) ve oluşturma sonrası geri alma (ROLLBACK_COMPLETE) çalışmıyor sayılır, AWS nedeni iletide yazılır; güncellemenin geri alınması (UPDATE_ROLLBACK_COMPLETE) ve şablondan sapma (DRIFTED) isteğe bağlı hata sayılır, süren işlemler beklenir. Yalnız okuma yapılır.',
@@ -3241,6 +3245,16 @@ export default {
       rolloutMax: 'En uzun dağıtım süresi (dk)',
       rolloutMaxHelp: 'Süren dağıtım bundan uzun sürerse çalışmıyor sayılır (devre kesici kapalı hizmetlerde takılan dağıtım için). 0 kapalı.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (ecs.<bölge>.amazonaws.com). VPC ya da FIPS uç noktası için doldurun.',
+    },
+    aws_cloudwatch: {
+      alarms: 'Alarm adları',
+      alarmsHelp: 'Satır başına bir alarm adı (virgül de olur), en çok 100. Konsoldaki alarm adresi (...#alarmsV2:alarm/<ad>) yapıştırılırsa ad ve bölge ayıklanır. Önekle birlikte kullanılmaz.',
+      prefix: 'Alarm öneki',
+      prefixHelp: 'Bu önekle başlayan tüm alarmlar izlenir (ör. prod-). Alarm adları boşken kullanılır; en çok 500 alarm okunur.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız cloudwatch:DescribeAlarms izni yeterli.',
+      insufficientDown: 'Yeterli veri yoksa hata sayılsın',
+      insufficientDownHelp: 'Kapalıyken INSUFFICIENT_DATA durumundaki alarmlar başarılı sayılır, iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (monitoring.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
     },    aws_cloudformation: {
       stack: 'Yığın',
       stackHelp: 'Yığının adı (ör. web-prod) ya da ARN. Konsoldaki yığın adresi (...#/stacks/stackinfo?stackId=arn...) yapıştırılırsa ARN ve bölge ayıklanır.',
