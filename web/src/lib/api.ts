@@ -190,6 +190,7 @@ export type MonitorType =
   | "buddy_pipeline"
   | "aws_codepipeline"
   | "aws_codebuild"
+  | "aws_codedeploy"
   | "aws_beanstalk"
   | "aws_cloudformation"
   | "aws_ecs"

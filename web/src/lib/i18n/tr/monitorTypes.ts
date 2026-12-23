@@ -727,6 +727,10 @@ export default {
       desc: 'AWS CodeBuild projesinin biten son derlemesinin sonucuna bakar',
       about: 'AWS CodeBuild API (ListBuildsForProject + BatchGetBuilds) ile projenin son derlemeleri okunur, istek AWS imza sürümü 4 ile imzalanır. Biten son derleme başarısızsa (FAILED, FAULT) ya da zaman aşımına uğradıysa (TIMED_OUT) çalışmıyor sayılır ve başarısız aşama ile nedeni iletide yazılır; süren derlemeler beklenmez, durdurulanlar (STOPPED) isteğe bağlı hata sayılır. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
+    aws_codedeploy: {
+      desc: 'AWS CodeDeploy dağıtım grubunun biten son dağıtımının sonucuna bakar',
+      about: 'AWS CodeDeploy API (ListDeployments + BatchGetDeployments) ile uygulamanın dağıtım grubundaki son dağıtımlar okunur, istek AWS imza sürümü 4 ile imzalanır. Biten son dağıtım başarısızsa (Failed) hata kodu ve iletisi yazılarak çalışmıyor sayılır; durdurulan dağıtım (Stopped) varsayılan olarak düşer, isterseniz geçilir. Süren dağıtımlar beklenmez. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
+    },
     aws_lambda: {
       desc: 'AWS Lambda işlevinin durumuna ve son güncellemesine bakar',
       about: 'AWS Lambda API (GetFunctionConfiguration) ile işlev okunur, istek AWS imza sürümü 4 ile imzalanır. İşlev hatalı durumdaysa (State Failed) ya da son kod/yapılandırma güncellemesi başarısızsa (LastUpdateStatus Failed) AWS nedeni iletide yazılarak çalışmıyor sayılır. Uzun süre çağrılmadığı için etkin olmayan (Inactive) işlev varsayılan olarak düşer; isterseniz yalnız bilgi olarak gösterilir. Hazırlanan (Pending) ve güncellenen işlev beklenir. Yalnız okuma yapılır.',
@@ -3300,6 +3304,17 @@ export default {
       stoppedDown: 'Durdurulan derleme hata sayılsın',
       stoppedDownHelp: 'Kapalıyken durdurulan (STOPPED) derlemeler geçilir, ondan önceki sonuca bakılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (codebuild.<bölge>.amazonaws.com). VPC uç noktası ya da FIPS uç noktası için doldurun.',
+    },
+    aws_codedeploy: {
+      application: 'Uygulama',
+      applicationHelp: 'CodeDeploy uygulamasının adı. Konsoldaki dağıtım grubu adresi (.../codedeploy/applications/<uygulama>/deployment-groups/<grup>?region=...) yapıştırılırsa uygulama, grup ve bölge ayıklanır.',
+      group: 'Dağıtım grubu',
+      groupHelp: 'Uygulamadaki dağıtım grubunun adı. Konsol adresi yapıştırıldıysa boş bırakılabilir.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız codedeploy:ListDeployments ve codedeploy:BatchGetDeployments izni yeterli.',
+      maxAgeHelp: 'Biten son dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.',
+      stoppedOk: 'Durdurulan dağıtım hata sayılmasın',
+      stoppedOkHelp: 'Açıkken durdurulan (Stopped) dağıtımlar geçilir, ondan önceki sonuca bakılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (codedeploy.<bölge>.amazonaws.com). VPC uç noktası ya da FIPS uç noktası için doldurun.',
     },
     aws_lambda: {
       function: 'İşlev',

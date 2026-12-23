@@ -728,6 +728,10 @@ export default {
       desc: 'Checks the result of the last finished build of an AWS CodeBuild project',
       about: 'Reads the latest builds of the project through the AWS CodeBuild API (ListBuildsForProject + BatchGetBuilds); the request is signed with AWS Signature Version 4. If the last finished build failed (FAILED, FAULT) or timed out (TIMED_OUT), the monitor is down and the failed phase and its reason are written to the message; running builds are not waited for and stopped builds (STOPPED) can optionally count as failures. You can set a maximum age. Read-only.',
     },
+    aws_codedeploy: {
+      desc: 'Checks the result of the latest finished deployment of an AWS CodeDeploy deployment group',
+      about: 'The latest deployments of the application\'s deployment group are read via the AWS CodeDeploy API (ListDeployments + BatchGetDeployments); requests are signed with AWS Signature Version 4. If the latest finished deployment failed (Failed), the monitor is down and the error code and message are shown; a stopped deployment (Stopped) is down by default and can be skipped instead. Running deployments are not waited for. A maximum age can be set. Read only.',
+    },
     aws_lambda: {
       desc: 'Checks the state and last update of an AWS Lambda function',
       about: 'Reads the function through the AWS Lambda API (GetFunctionConfiguration); the request is signed with AWS Signature Version 4. If the function is in a failed state (State Failed) or its last code/configuration update failed (LastUpdateStatus Failed), the monitor is down and the AWS reason is written to the message. A function that is inactive because it has not been invoked for a long time (Inactive) is down by default; you can show it as information only. A function being prepared (Pending) or updated is waited for. Read-only.',
@@ -3297,6 +3301,17 @@ export default {
       stoppedDown: 'Count stopped builds as failures',
       stoppedDownHelp: 'When off, stopped (STOPPED) builds are skipped and the result before them is used.',
       apiUrlHelp: 'Empty = the public endpoint of the region (codebuild.<region>.amazonaws.com). Fill in for a VPC or FIPS endpoint.',
+    },
+    aws_codedeploy: {
+      application: 'Application',
+      applicationHelp: 'Name of the CodeDeploy application. If you paste the deployment group address from the console (.../codedeploy/applications/<application>/deployment-groups/<group>?region=...), the application, group and region are extracted.',
+      group: 'Deployment group',
+      groupHelp: 'Name of the deployment group in the application. Can be left empty if you pasted the console address.',
+      accessKeyHelp: 'Access key of an IAM user. The codedeploy:ListDeployments and codedeploy:BatchGetDeployments permissions are enough.',
+      maxAgeHelp: 'The monitor is down if the latest finished deployment is older than this. 0 = off.',
+      stoppedOk: 'Do not count stopped deployments as failures',
+      stoppedOkHelp: 'When on, stopped (Stopped) deployments are skipped and the result before them is used.',
+      apiUrlHelp: 'Empty = the public endpoint of the region (codedeploy.<region>.amazonaws.com). Fill in for a VPC or FIPS endpoint.',
     },
     aws_lambda: {
       function: 'Function',

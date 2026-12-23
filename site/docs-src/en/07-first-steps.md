@@ -1717,6 +1717,17 @@ The latest builds of the project are read from the AWS CodeBuild API (`ListBuild
 - **Endpoint**: empty = `https://codebuild.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC or FIPS endpoint.
 - Read-only; the keys are never written to the message and redirects are not followed.
 
+#### AWS CodeDeploy result {#aws-codedeploy}
+
+The latest deployments of the deployment group are read from the AWS CodeDeploy API (`ListDeployments` with finished statuses only, then `BatchGetDeployments` for the first 25 deployments, newest first by creation time; requests are signed with AWS Signature Version 4). If the latest finished deployment failed (`Failed`), the monitor is down; the message gives the application, the group, the deployment ID, how long ago it finished and the CodeDeploy error code with its message (e.g. `HEALTH_CONSTRAINTS: ...`). A stopped deployment (`Stopped`, e.g. automatic rollback or a manual stop) is down by default. Running deployments (`InProgress`, `Baking`, `Ready`) are not waited for.
+
+- **Application**, **Deployment group** and **Region**: if you paste the deployment group address from the console (`.../codedeploy/applications/<application>/deployment-groups/<group>?region=eu-central-1`) into the application field, all three are extracted.
+- **Access key ID** and **Secret access key**: an IAM user with only the `codedeploy:ListDeployments` and `codedeploy:BatchGetDeployments` permissions is enough. The **Session token** is only needed for temporary credentials (STS).
+- **Do not count stopped deployments as failures**: when on, stopped deployments are skipped and the result before them is used.
+- **Maximum age (hours)**: the monitor is down if the latest finished deployment is older than this. 0 = off.
+- **Endpoint**: empty = `https://codedeploy.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC or FIPS endpoint.
+- Read only; keys are never written to the message and redirects are not followed.
+
 #### AWS Elastic Beanstalk environment health {#aws-beanstalk}
 
 The status and health colour of the environment are read from the AWS Elastic Beanstalk API (`DescribeEnvironments`; the request is signed with AWS Signature Version 4). If the health is red (`Red`) or the environment was terminated (`Terminated`, `Terminating`), the monitor is down; the message shows the detailed health status (`Severe`, `Degraded`), the environment status and the application version. Grey (`Grey`, e.g. while an update runs) is waited out.

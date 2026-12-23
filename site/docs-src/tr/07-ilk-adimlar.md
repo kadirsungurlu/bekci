@@ -1714,6 +1714,17 @@ Projenin son derlemeleri AWS CodeBuild API'den okunur (`ListBuildsForProject` ye
 - **Uç nokta**: boşsa `https://codebuild.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC ya da FIPS uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS CodeDeploy sonucu {#aws-codedeploy}
+
+Dağıtım grubunun son dağıtımları AWS CodeDeploy API'den okunur (`ListDeployments` yalnız biten durumlar, ardından ilk 25 dağıtım için `BatchGetDeployments`, oluşturma zamanına göre yeni önce; istekler AWS imza sürümü 4 ile imzalanır). Biten son dağıtım başarısızsa (`Failed`) çalışmıyor sayılır; ileti uygulamayı, grubu, dağıtım kimliğini, ne kadar önce bittiğini ve CodeDeploy hata kodunu iletisiyle verir (ör. `HEALTH_CONSTRAINTS: ...`). Durdurulan dağıtım (`Stopped`, ör. otomatik geri alma ya da elle durdurma) varsayılan olarak düşer. Süren dağıtımlar (`InProgress`, `Baking`, `Ready`) beklenmez.
+
+- **Uygulama**, **Dağıtım grubu** ve **Bölge**: konsoldaki dağıtım grubu adresi (`.../codedeploy/applications/<uygulama>/deployment-groups/<grup>?region=eu-central-1`) uygulama alanına yapıştırılırsa üçü de ayıklanır.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `codedeploy:ListDeployments` ve `codedeploy:BatchGetDeployments` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Durdurulan dağıtım hata sayılmasın**: açıkken durdurulan dağıtımlar geçilir, ondan önceki sonuca bakılır.
+- **En fazla yaş (saat)**: biten son dağıtım bundan eskiyse çalışmıyor sayılır. 0 kapalı.
+- **Uç nokta**: boşsa `https://codedeploy.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC ya da FIPS uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS Elastic Beanstalk ortam sağlığı {#aws-beanstalk}
 
 Ortamın durumu ve sağlık rengi AWS Elastic Beanstalk API'den okunur (`DescribeEnvironments`; istek AWS imza sürümü 4 ile imzalanır). Sağlık kırmızıysa (`Red`) ya da ortam sonlandırıldıysa (`Terminated`, `Terminating`) çalışmıyor sayılır; ileti ayrıntılı sağlık durumunu (`Severe`, `Degraded`), ortam durumunu ve uygulama sürümünü verir. Gri (`Grey`, ör. güncelleme sürerken) beklenir.
