@@ -46,10 +46,9 @@ func parseFstabRW(data string) map[string]bool {
 
 // roMounts yazılabilir olması beklenirken salt okunur bağlı bölümler:
 // bu ajan çalışırken rw görülmüş ya da fstab'da rw tanımlı. Kasıtlı salt
-// okunur bağlamalar (ro ile açılmış yedek diski, ISO) böylece sayılmaz.
+// okunur bağlamalar (ro ile açılmış yedek diski, ISO) böylece sayılmaz. c.mu Collect'te tutulur;
+// burada yeniden kilitlenmez (kilitlenirse ajan ilk örnekte sonsuza dek takılır).
 func (c *Collector) roMounts(disks []Disk, fstab map[string]bool) []string {
-	c.mu.Lock()
-	defer c.mu.Unlock()
 	if c.seenRW == nil {
 		c.seenRW = map[string]bool{}
 	}
