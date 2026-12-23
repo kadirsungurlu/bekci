@@ -1780,6 +1780,16 @@ DB instance states are read from the AWS RDS API (`DescribeDBInstances`; request
 - **Endpoint**: empty uses `https://rds.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read only; keys are never written to the message and redirects are not followed. Aurora cluster state is not watched separately; watch the cluster's instances.
 
+#### AWS EC2 instance status checks {#aws-ec2-status}
+
+EC2 instance states and status checks are read from the AWS EC2 API (`DescribeInstanceStatus`, `IncludeAllInstances`; requests are signed with AWS Signature Version 4). A `running` instance whose system, instance and attached EBS checks are `ok` counts as up. An `impaired` check and a `stopped`, `stopping`, `shutting-down` or `terminated` instance take the monitor down; the message lists the first three instances with the reason. Starting (`pending`) instances and `initializing` or `insufficient-data` checks are waited out. Scheduled events (for example `system-reboot`, `instance-retirement`) are added to the message with their start time; completed and canceled events are left out. A named instance that is not found also takes the monitor down.
+
+- **EC2 instances**: one instance ID per line (`i-...`, commas also work), up to 100; paste an ARN (`arn:aws:ec2:<region>:<account>:instance/i-...`) or the console address (`...#InstanceDetails:instanceId=i-...`) to extract the ID and region. Empty watches every instance in the region (up to 500).
+- **Access key ID** and **Secret access key**: an IAM user with only the `ec2:DescribeInstanceStatus` permission is enough. **Session token** is needed only for temporary (STS) credentials.
+- **Do not count stopped instances as down**: when off, `stopped` and `stopping` instances take the monitor down; when on they count as up and are noted in the message.
+- **Endpoint**: empty uses `https://ec2.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read only; keys are never written to the message and redirects are not followed.
+
 #### Google Cloud Build result {#gcp-cloudbuild}
 
 The latest builds of the project or trigger are read from the Google Cloud Build API (`builds.list`; the access token is obtained with a JWT signed by the service account key and kept in memory while it is valid). If the last finished build failed (`FAILURE`), timed out (`TIMEOUT`) or ended with an internal error (`INTERNAL_ERROR`), the monitor is down; the message gives the trigger name (or the project), the first 8 characters of the build ID, how long ago it finished and the first line of the failure detail. Running, queued and expired (`EXPIRED`) builds are not waited for.

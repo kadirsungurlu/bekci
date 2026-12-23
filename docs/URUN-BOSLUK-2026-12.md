@@ -1508,7 +1508,7 @@ Kanıt (internal/check altında git grep -li, test hariç .go, bu tur öncesi): 
 |---|---|---|---|---|
 | 880 | AWS CloudWatch alarm durumu aws_cloudwatch (GET monitoring.<bölge>.amazonaws.com ?Action=DescribeAlarms&Version=2010-08-01, SigV4, XML; ölçüm + bileşik; ALARM down + StateReason, INSUFFICIENT_DATA seçimli, bulunamayan ad down; ad listesi, önek (NextToken 5 sayfa) ya da konsol adresi) | Datadog/Grafana AWS entegrasyonları | yok (0) | P0 yapıldı (aws_cloudwatch) |
 | 881 | AWS RDS DB örneği durumu (DescribeDBInstances; available dışı down, bakım/yedek beklenir) | Datadog, Zabbix AWS şablonu | yok (0) |P0 yapıldı (aws_rds) |
-| 882 | AWS EC2 örnek durum denetimleri (DescribeInstanceStatus; impaired down, zamanlanmış olay bilgi) | Datadog, Zabbix AWS şablonu | yok (0) | P0 |
+| 882 | AWS EC2 örnek durum denetimleri (DescribeInstanceStatus; impaired down, zamanlanmış olay bilgi) | Datadog, Zabbix AWS şablonu | yok (0) |P0 yapıldı (aws_ec2_status) |
 | 883 | AWS ELB hedef sağlığı / Route 53 sağlık denetimi (karar: http izleyicisi ile çakışma) | Datadog | yok (0) | P1 |
 
 ## Kaynaklar

@@ -742,6 +742,10 @@ export default {
       desc: 'AWS CloudFormation yığınının durumuna bakar',
       about: 'AWS CloudFormation API (DescribeStacks) ile yığının durumu okunur, istek AWS imza sürümü 4 ile imzalanır. Başarısız durumlar (*_FAILED) ve oluşturma sonrası geri alma (ROLLBACK_COMPLETE) çalışmıyor sayılır, AWS nedeni iletide yazılır; güncellemenin geri alınması (UPDATE_ROLLBACK_COMPLETE) ve şablondan sapma (DRIFTED) isteğe bağlı hata sayılır, süren işlemler beklenir. Yalnız okuma yapılır.',
     },
+    aws_ec2_status: {
+      desc: 'AWS EC2 örneklerinin durum denetimlerine bakar',
+      about: 'AWS EC2 API (DescribeInstanceStatus) ile adı verilen ya da bölgedeki tüm örneklerin durumu ve sistem, örnek, EBS durum denetimleri okunur, istek AWS imza sürümü 4 ile imzalanır. running ve ok başarılıdır; impaired denetim, durdurulmuş ya da sonlandırılmış örnek çalışmıyor sayılır; başlatılan örnek beklenir; zamanlanmış bakım olayları iletide yazılır. Yalnız okuma yapılır.',
+    },
     aws_rds: {
       desc: 'AWS RDS veritabanı örneklerinin durumuna bakar',
       about: 'AWS RDS API (DescribeDBInstances) ile adı verilen ya da bölgedeki tüm DB örneklerinin durumu okunur, istek AWS imza sürümü 4 ile imzalanır. available başarılıdır; failed, storage-full, incompatible-* gibi durumlar ve durdurulmuş örnek çalışmıyor sayılır; yedekleme, değişiklik ve bakım beklenir. Yalnız okuma yapılır.',
@@ -3268,6 +3272,14 @@ export default {
       driftDown: 'Şablondan sapma hata sayılsın',
       driftDownHelp: 'Sapma denetimi çalıştırılmışsa ve kaynaklar elle değiştirilmişse (DRIFTED) düşer. Kapalıyken iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (cloudformation.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
+    },
+    aws_ec2_status: {
+      instances: 'EC2 örnekleri',
+      instancesHelp: 'Satır başına bir örnek kimliği (i-..., virgül de olur), en çok 100. ARN ya da konsol adresi (...#InstanceDetails:instanceId=i-...) yapıştırılırsa kimlik ve bölge ayıklanır. Boşsa bölgedeki tüm örnekler (en çok 500) izlenir.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız ec2:DescribeInstanceStatus izni yeterli.',
+      stoppedOk: 'Durdurulmuş örnek hata sayılmasın',
+      stoppedOkHelp: 'Açıkken stopped ve stopping durumundaki örnekler başarılı sayılır, iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (ec2.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
     },
     aws_rds: {
       instances: 'DB örnekleri',

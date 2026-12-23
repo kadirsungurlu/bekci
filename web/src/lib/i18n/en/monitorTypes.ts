@@ -743,6 +743,10 @@ export default {
       desc: 'Checks the status of an AWS CloudFormation stack',
       about: 'Reads the stack status from the AWS CloudFormation API (DescribeStacks); requests are signed with AWS Signature Version 4. Failed states (*_FAILED) and a rollback after creation (ROLLBACK_COMPLETE) count as down, with the AWS reason in the message; a rolled back update (UPDATE_ROLLBACK_COMPLETE) and template drift (DRIFTED) can optionally count as down, operations in progress are waited for. Read only.',
     },
+    aws_ec2_status: {
+      desc: 'Checks the status checks of AWS EC2 instances',
+      about: 'Reads the state and the system, instance and EBS status checks of the named instances, or of every instance in the region, through the AWS EC2 API (DescribeInstanceStatus); the request is signed with AWS Signature Version 4. running with ok checks counts as up; an impaired check and a stopped or terminated instance count as down; starting instances are waited out; scheduled maintenance events are noted in the message. Read only.',
+    },
     aws_rds: {
       desc: 'Checks the state of AWS RDS database instances',
       about: 'Reads the state of the named DB instances, or of every instance in the region, through the AWS RDS API (DescribeDBInstances); the request is signed with AWS Signature Version 4. available counts as up; states such as failed, storage-full and incompatible-*, and a stopped instance, count as down; backups, modifications and maintenance are waited out. Read only.',
@@ -3265,6 +3269,14 @@ export default {
       driftDown: 'Count template drift as down',
       driftDownHelp: 'Goes down when drift detection has run and resources were changed by hand (DRIFTED). When off, it is noted in the message.',
       apiUrlHelp: 'Empty uses the public regional endpoint (cloudformation.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },
+    aws_ec2_status: {
+      instances: 'EC2 instances',
+      instancesHelp: 'One instance ID per line (i-..., commas also work), up to 100. Paste an ARN or the console address (...#InstanceDetails:instanceId=i-...) to extract the ID and region. Empty watches every instance in the region (up to 500).',
+      accessKeyHelp: 'Access key of an IAM user. The ec2:DescribeInstanceStatus permission is enough.',
+      stoppedOk: 'Do not count stopped instances as down',
+      stoppedOkHelp: 'When on, instances in stopped or stopping state count as up and are noted in the message.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (ec2.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },
     aws_rds: {
       instances: 'DB instances',

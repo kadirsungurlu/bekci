@@ -1777,6 +1777,16 @@ DB örneklerinin durumu AWS RDS API'den okunur (`DescribeDBInstances`; istek AWS
 - **Uç nokta**: boşsa `https://rds.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. Aurora küme durumu ayrı izlenmez, kümenin örnekleri izlenir.
 
+#### AWS EC2 örnek durum denetimleri {#aws-ec2-status}
+
+EC2 örneklerinin durumu ve durum denetimleri AWS EC2 API'den okunur (`DescribeInstanceStatus`, `IncludeAllInstances`; istek AWS imza sürümü 4 ile imzalanır). `running` örnekte sistem, örnek ve bağlı EBS denetimlerinin `ok` olması başarılıdır. `impaired` denetim, `stopped`, `stopping`, `shutting-down` ve `terminated` örnek izleyiciyi düşürür; ileti ilk üç örneği nedeniyle yazar. Başlatılan (`pending`) örnek ve `initializing`, `insufficient-data` denetimleri beklenir. Zamanlanmış olaylar (ör. `system-reboot`, `instance-retirement`) başlangıç zamanıyla iletiye eklenir; tamamlanan ve iptal edilen olaylar yazılmaz. Adı verilen ama bulunamayan örnek de düşürür.
+
+- **EC2 örnekleri**: satır başına bir örnek kimliği (`i-...`, virgül de olur), en çok 100; ARN (`arn:aws:ec2:<bölge>:<hesap>:instance/i-...`) ya da konsol adresi (`...#InstanceDetails:instanceId=i-...`) yapıştırılırsa kimlik ve bölge ayıklanır. Boşsa bölgedeki tüm örnekler izlenir (en çok 500).
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `ec2:DescribeInstanceStatus` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Durdurulmuş örnek hata sayılmasın**: kapalıyken `stopped` ve `stopping` örnekler düşürür; açıkken başarılı sayılır, iletide yazılır.
+- **Uç nokta**: boşsa `https://ec2.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Google Cloud Build sonucu {#gcp-cloudbuild}
 
 Projenin ya da tetikleyicinin son derlemeleri Google Cloud Build API'den okunur (`builds.list`; erişim belirteci hizmet hesabı anahtarıyla imzalanan JWT ile alınır ve süresi boyunca bellekte tutulur). Biten son derleme başarısızsa (`FAILURE`), zaman aşımına uğradıysa (`TIMEOUT`) ya da iç hatayla bittiyse (`INTERNAL_ERROR`) çalışmıyor sayılır; ileti tetikleyici adını (yoksa projeyi), derleme kimliğinin ilk 8 karakterini, ne kadar önce bittiğini ve hata ayrıntısının ilk satırını verir. Süren, kuyruktaki ve süresi dolan (`EXPIRED`) derlemeler beklenmez.
