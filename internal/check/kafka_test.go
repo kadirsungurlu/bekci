@@ -331,7 +331,7 @@ func TestKafka(t *testing.T) {
 		s := &sahteKafka{metaVer: mv, leaders: []int32{1, 2, 1}, isr: 2}
 		addr := s.serve(t)
 		r := kafkaRun(t, map[string]any{"brokers": "127.0.0.1:1, " + addr})
-		if !r.Up || r.Message != "Kafka kümesi: 2 broker, denetleyici 1" {
+		if !r.Up || r.Message != "Kafka kümesi: 2 broker" {
 			t.Fatalf("v%d küme: %+v", mv, r)
 		}
 		r = kafkaRun(t, map[string]any{"brokers": addr, "topic": "olaylar"})
@@ -357,8 +357,8 @@ func TestKafka(t *testing.T) {
 		{"lidersiz", &sahteKafka{metaVer: 5, leaders: []int32{1, -1}, isr: 2}, map[string]any{"topic": "olaylar"}, false, "1/2 bölümün lideri yok (olaylar)"},
 		{"eksik eşleme", &sahteKafka{metaVer: 5, leaders: []int32{1, 2}, isr: 1}, map[string]any{"topic": "olaylar"}, true, "2 bölüm, 2 bölümde eksik eşleme (2 broker)"},
 		{"konu yok", &sahteKafka{metaVer: 5}, map[string]any{"topic": "yok"}, false, "Konu bulunamadı: yok"},
-		{"sasl", &sahteKafka{metaVer: 5, sasl: true}, map[string]any{"sasl": "plain", "username": "mon", "password": "gizli"}, true, "Kafka kümesi: 2 broker, denetleyici 1"},
-		{"scram", &sahteKafka{metaVer: 5, scram: "SCRAM-SHA-512"}, map[string]any{"sasl": "scram-sha-512", "username": "mon", "password": "gizli"}, true, "Kafka kümesi: 2 broker, denetleyici 1"},
+		{"sasl", &sahteKafka{metaVer: 5, sasl: true}, map[string]any{"sasl": "plain", "username": "mon", "password": "gizli"}, true, "Kafka kümesi: 2 broker"},
+		{"scram", &sahteKafka{metaVer: 5, scram: "SCRAM-SHA-512"}, map[string]any{"sasl": "scram-sha-512", "username": "mon", "password": "gizli"}, true, "Kafka kümesi: 2 broker"},
 		{"scram yanlış", &sahteKafka{metaVer: 5, scram: "SCRAM-SHA-512"}, map[string]any{"sasl": "scram-sha-512", "username": "mon", "password": "x"}, false, "Kimlik doğrulama başarısız (kullanıcı adı ya da parola)"},
 		{"scram yöntem yok", &sahteKafka{metaVer: 5, sasl: true}, map[string]any{"sasl": "scram-sha-256", "username": "mon", "password": "gizli"}, false, "Broker SCRAM-SHA-256 yöntemini kabul etmiyor (desteklenen: PLAIN)"},
 		{"sasl yanlış", &sahteKafka{metaVer: 5, sasl: true}, map[string]any{"sasl": "plain", "username": "mon", "password": "x"}, false, "Kimlik doğrulama başarısız (kullanıcı adı ya da parola)"},

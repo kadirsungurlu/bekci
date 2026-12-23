@@ -21,7 +21,8 @@ import (
 //  1. önyükleme listesindeki ilk erişilen broker'a bağlanır (isteğe bağlı TLS),
 //  2. ApiVersions ile desteklenen sürümleri öğrenir,
 //  3. isteğe bağlı SASL/PLAIN ya da SCRAM-SHA-256/512 kimlik doğrulaması yapar,
-//  4. Metadata ile kümedeki broker sayısını ve denetleyiciyi alır; konu
+//  4. Metadata ile kümedeki broker sayısını alır (denetleyici kimliği iletiye
+//     yazılmaz: KRaft kümesi istemciye her seferinde rastgele broker verir); konu
 //     verilirse konunun varlığına ve liderli bölümlerine bakar.
 // Lidersiz bölüm çalışmıyor sayılır; eksik eşlemeli (ISR < kopya) bölüm
 // iletide belirtilir ama izleyiciyi düşürmez.
@@ -151,7 +152,7 @@ func (kafkaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 	}
 	if err != nil {
-		return down(describeErr(ctx, err))
+		return down(kafkaMsg(ctx, err))
 	}
 	defer conn.Close()
 	ping := time.Since(start).Milliseconds()
@@ -169,7 +170,7 @@ func (kafkaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail(err)
 	}
 	if c.Topic == "" {
-		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Kafka kümesi: %d broker, denetleyici %d", md.brokers, md.controller)}
+		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Kafka kümesi: %d broker", md.brokers)}
 	}
 	if md.topicErr == 3 || !md.topicFound {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Konu bulunamadı: %s", c.Topic)}
@@ -256,6 +257,10 @@ func kafkaMsg(ctx context.Context, err error) string {
 	}
 	if errors.Is(err, errKafkaProto) {
 		return "Yanıt Kafka protokolüne uymuyor"
+	}
+	// Broker, beklemediği TLS/SASL biçimini görünce yanıt vermeden kapatır.
+	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+		return "Broker bağlantıyı yanıt vermeden kapattı (TLS ve SASL ayarını denetleyin)"
 	}
 	return describeErr(ctx, err)
 }
@@ -480,7 +485,7 @@ type kafkaMeta struct {
 	addrs                map[int32]string // node id -> host:port
 	leaders              map[int32]int32  // konunun bölümü -> lider
 	leader0              int32            // konunun 0. bölümünün lideri
-	brokers, controller  int
+	brokers              int
 	topicFound           bool
 	topicErr             int16
 	partitions, noLeader int
@@ -527,7 +532,7 @@ func (k *kafkaConn) metadata(v kafkaVersions, topic string) (kafkaMeta, error) {
 	if ver >= 2 {
 		r.str() // cluster_id
 	}
-	md.controller = int(r.i32())
+	r.i32() // denetleyici
 	for i, n := 0, r.arr(); i < n && !r.bad; i++ {
 		code := r.i16()
 		name := r.str()

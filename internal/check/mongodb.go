@@ -141,7 +141,7 @@ func (mongodbChecker) Check(ctx context.Context, raw json.RawMessage) (res Resul
 	start := time.Now()
 	if err := client.Ping(ctx, rp); err != nil {
 		dg.failConn(ctx, err)
-		return down(describeErr(ctx, err))
+		return down(mongoConnErr(ctx, err))
 	}
 
 	dbName := c.Database
@@ -186,6 +186,22 @@ func (mongodbChecker) Check(ctx context.Context, raw json.RawMessage) (res Resul
 	}
 	res.Message += "; " + msg
 	return res
+}
+
+// mongoConnErr yanlış parolayı ayrı iletiyle bildirir; sürücü bunu uzun
+// İngilizce el sıkışma metnine gömer.
+func mongoConnErr(ctx context.Context, err error) string {
+	var ce mongo.CommandError
+	if (errors.As(err, &ce) && ce.Code == 18) || strings.Contains(err.Error(), "(AuthenticationFailed)") {
+		return "Kimlik doğrulama başarısız (kullanıcı adı ya da parola)"
+	}
+	// Sürücü reddedilen bağlantıyı süre dolana dek yeniden dener; asıl sebep
+	// topoloji özetinde kalır. Kümenin bir üyesi bile yanıt verdiyse
+	// (Type: RS...) sebep o değildir.
+	if s := err.Error(); strings.Contains(s, "connection refused") && !strings.Contains(s, "Type: RS") {
+		return "Bağlantı reddedildi"
+	}
+	return describeErr(ctx, err)
 }
 
 // mongoHello hello / isMaster yanıtının gereken alanları.

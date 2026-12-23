@@ -4664,9 +4664,10 @@ var checkEN = map[string]string{
 	"ZooKeeper %s %s: %d takipçi, %d bekleyen istek":                         "ZooKeeper %s %s: %d followers, %d outstanding requests",
 	"ZooKeeper %s %s: %d bekleyen istek":                                     "ZooKeeper %s %s: %d outstanding requests",
 	// Kafka
-	"En az bir broker adresi gerekli":                     "At least one broker address is required",
-	"Yanıt Kafka protokolüne uymuyor":                     "The response does not match the Kafka protocol",
-	"Kafka kümesi: %d broker, denetleyici %d":             "Kafka cluster: %d brokers, controller %d",
+	"En az bir broker adresi gerekli": "At least one broker address is required",
+	"Yanıt Kafka protokolüne uymuyor": "The response does not match the Kafka protocol",
+	"Kafka kümesi: %d broker":         "Kafka cluster: %d brokers",
+	"Broker bağlantıyı yanıt vermeden kapattı (TLS ve SASL ayarını denetleyin)": "The broker closed the connection without replying (check the TLS and SASL settings)",
 	"Konu bulunamadı: %s":                                 "Topic not found: %s",
 	"Konuya erişim yetkisi yok: %s":                       "Not authorized to access topic: %s",
 	"Konu hatası: %s (kod %d)":                            "Topic error: %s (code %d)",

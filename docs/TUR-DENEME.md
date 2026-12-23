@@ -23,3 +23,13 @@ ayrı ileti, gerçek hata durumu (alarm, kırmızı küme, ölü düğüm vb.) d
 | `pushgateway` | prom/pushgateway | 2026-12-19 | geçti (BEKCI_TEST_PGW) | ÜRÜN-270, gelistirme eed8f69 |
 | `garage` | dxflrs/garage v2.1.0 | 2026-12-19 | geçti: yönetim API sağlığı | ÜRÜN-271, gelistirme 7fd0257 |
 | `apisix` | apache/apisix (yaml kipi) | 2026-12-19 | geçti: 1 sağlıklı + 1 ölü düğümle down, süzgeç + sınır up | ÜRÜN-272, gelistirme 464a81a |
+| `rabbitmq` | RabbitMQ 4.4.2 | 2026-12-23 | geçti: kuyruk/tüketici sınırı, bellek alarmı, yanlış parola; etiketsiz kullanıcı iletisi düzeltildi | SAĞLAM-4a |
+| `kafka` | Apache Kafka 4.3.1 (KRaft, 2 broker) | 2026-12-23 | geçti: konu, yazma, grup gecikmesi, PLAIN + SCRAM-256/512, lidersiz bölüm; KRaft denetleyici kimliği ve EOF iletisi düzeltildi | SAĞLAM-4a |
+| `elasticsearch` | Elasticsearch 9.2.0 | 2026-12-23 | geçti: yeşil/sarı/kırmızı küme, düğüm sınırı, yanlış parola | SAĞLAM-4a |
+| `minio` | MinIO RELEASE.2026-12-21T00-09-29Z (Chainguard derlemesi, 4 düğüm) | 2026-12-23 | geçti: 2 düğüm durunca yazma çoğunluğu yok, bakım 412, okuma ve ayakta kipleri; sağlık ucu kimliksiz, parola denemesi uygulanmaz | SAĞLAM-4a |
+
+`mongodb` (temel tür) da SAĞLAM-4a'da MongoDB 8 üç üyeli küme + kimlikle denendi: rol, durmuş üye,
+yetkisiz kullanıcı doğru; yanlış parola ve reddedilen bağlantı iletileri düzeltildi.
+
+Yeniden deneme: `BEKCI_TEST_GERCEK=<liste.json> go test ./internal/check -run TestGercekServis -v`
+(liste biçimi `internal/check/gercek_test.go` başında).

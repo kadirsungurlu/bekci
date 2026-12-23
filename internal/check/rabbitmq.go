@@ -132,6 +132,10 @@ func (rabbitmqChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	code, err := get("/api/health/checks/alarms", &alarm)
 	ping := time.Since(start).Milliseconds()
+	if err == nil && code == http.StatusUnauthorized && strings.Contains(strings.ToLower(alarm.Reason), "not management user") {
+		// Parola doğru ama kullanıcının etiketi yok: RabbitMQ bunu da 401 ile bildirir.
+		code = http.StatusForbidden
+	}
 	if r, bad := rabbitStatus(ctx, code, err); bad {
 		return r
 	}
