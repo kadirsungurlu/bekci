@@ -31,7 +31,7 @@ func sahteRabbit(t *testing.T, alarm bool, msgs, cons int) *httptest.Server {
 		case "/api/overview":
 			w.Write([]byte(`{"rabbitmq_version":"4.0.5","queue_totals":{"messages":42}}`))
 		case "/api/queues/%2F/isler", "/api/queues/v%2Fh/i%C5%9F%20ler":
-			json.NewEncoder(w).Encode(map[string]any{"messages": msgs, "consumers": cons, "state": "running"})
+			json.NewEncoder(w).Encode(map[string]any{"name": "isler", "messages": msgs, "consumers": cons, "state": "running"})
 		default:
 			http.NotFound(w, r)
 		}

@@ -150,6 +150,9 @@ func (rabbitmqChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if code != http.StatusOK {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Beklenmeyen HTTP yanıtı: %d", code)}
 	}
+	if alarm.Status != "ok" {
+		return Result{Up: false, PingMs: ping, Message: "RabbitMQ beklenmeyen yanıt: alarm denetimi {\"status\":\"ok\"} döndürmedi"}
+	}
 
 	var ov struct {
 		Version     string `json:"rabbitmq_version"`
@@ -166,13 +169,14 @@ func (rabbitmqChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	ver := ov.Version
 	if ver == "" {
-		ver = "?"
+		return Result{Up: false, PingMs: ping, Message: "RabbitMQ beklenmeyen yanıt: /api/overview sürüm (rabbitmq_version) vermedi"}
 	}
 	if c.Queue == "" {
 		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("RabbitMQ %s, alarm yok, toplam %d mesaj", ver, ov.QueueTotals.Messages)}
 	}
 
 	var q struct {
+		Name      string `json:"name"`
 		Messages  int64  `json:"messages"`
 		Consumers int    `json:"consumers"`
 		State     string `json:"state"`
@@ -186,6 +190,9 @@ func (rabbitmqChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	if code != http.StatusOK {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Beklenmeyen HTTP yanıtı: %d", code)}
+	}
+	if q.Name == "" {
+		return Result{Up: false, PingMs: ping, Message: "RabbitMQ beklenmeyen yanıt: kuyruk bilgisi (name) yok"}
 	}
 	if q.State != "" && q.State != "running" {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Kuyruk durumu: %s", q.State)}

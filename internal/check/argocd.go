@@ -128,6 +128,9 @@ func argocdVerdict(c ArgoCDConfig, code int, ctype string, body []byte) (bool, s
 	if !strings.Contains(strings.ToLower(ctype), "json") || json.Unmarshal(body, &resp) != nil {
 		return false, "Argo CD yanıtı okunamadı: adres Argo CD API'si değil olabilir"
 	}
+	if !jsonHas(body, "items") && !jsonHas(body, "metadata") {
+		return false, "Argo CD beklenmeyen yanıt: uygulama listesi (items) yok"
+	}
 	var projects map[string]bool
 	if c.Projects != "" {
 		projects = map[string]bool{}

@@ -152,14 +152,14 @@ func (n8nChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		return resp.StatusCode, body, nil
 	}
-	code, _, r := get("/healthz/readiness", false)
+	code, hb, r := get("/healthz/readiness", false)
 	if r != nil {
 		return *r
 	}
 	probe := "/healthz/readiness"
 	if code == http.StatusNotFound {
 		probe = "/healthz"
-		if code, _, r = get(probe, false); r != nil {
+		if code, hb, r = get(probe, false); r != nil {
 			return *r
 		}
 	}
@@ -171,6 +171,12 @@ func (n8nChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("n8n hazır değil (%s HTTP 503): veritabanı bağlantısı ya da migration bekleniyor", probe)}
 	case code != http.StatusOK:
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("n8n sağlıksız (%s HTTP %d)", probe, code)}
+	}
+	var hs struct {
+		Status string `json:"status"`
+	}
+	if json.Unmarshal(hb, &hs) != nil || hs.Status != "ok" {
+		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("n8n beklenmeyen yanıt (%s): {\"status\":\"ok\"} bekleniyordu", probe)}
 	}
 	if c.APIKey == "" {
 		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("n8n hazır (%s)", probe)}
@@ -206,6 +212,9 @@ func (n8nChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			var p n8nExecutions
 			if err := json.Unmarshal(body, &p); err != nil {
 				return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: "n8n yürütme yanıtı okunamadı"}
+			}
+			if !jsonHas(body, "data") {
+				return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: "n8n beklenmeyen yanıt: yürütme listesi (data) yok"}
 			}
 			n, more := n8nCount(p, since)
 			failed += n

@@ -229,6 +229,9 @@ func (authentikChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		if json.Unmarshal(body, &p) != nil {
 			return fail("authentik outpost yanıtı okunamadı")
 		}
+		if !jsonHas(body, "results") {
+			return fail("authentik beklenmeyen yanıt: outpost listesi (results) yok")
+		}
 		for _, o := range p.Results {
 			if names == nil || netbirdMatch(names, o.Name) {
 				outposts = append(outposts, o)

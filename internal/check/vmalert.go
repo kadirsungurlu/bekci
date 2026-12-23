@@ -223,8 +223,8 @@ func (vmalertChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if r := get("/api/v1/rules", &rules); r != nil {
 		return *r
 	}
-	if rules.Status != "" && rules.Status != "success" {
-		return fail("vmalert yanıtı okunamadı")
+	if rules.Status != "success" {
+		return fail("vmalert beklenmeyen yanıt: /api/v1/rules {\"status\":\"success\"} döndürmedi")
 	}
 	ok, msg, ids, _ := vmalertRulesVerdict(c, rules)
 	if !ok || c.MaxFiring <= 0 {
@@ -233,6 +233,9 @@ func (vmalertChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	var alerts vmalertAlerts
 	if r := get("/api/v1/alerts", &alerts); r != nil {
 		return *r
+	}
+	if alerts.Status != "success" {
+		return fail("vmalert beklenmeyen yanıt: /api/v1/alerts {\"status\":\"success\"} döndürmedi")
 	}
 	firing := 0
 	for _, a := range alerts.Data.Alerts {

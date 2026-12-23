@@ -19,6 +19,7 @@ func TestN8nCheck(t *testing.T) {
 		switch r.URL.Path {
 		case "/healthz/readiness":
 			w.WriteHeader(ready)
+			w.Write([]byte(`{"status":"ok"}`))
 		case "/api/v1/executions":
 			if r.Header.Get("X-N8N-API-KEY") != "gizli" {
 				w.WriteHeader(http.StatusUnauthorized)

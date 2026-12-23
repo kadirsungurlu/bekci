@@ -212,10 +212,15 @@ func (ovirtChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if !up {
 		return fail(msg)
 	}
+	v := ""
 	if vc, _, vb, err := get("/ovirt-engine/api", 64<<10); err == nil && vc == http.StatusOK {
-		if v := ovirtVersion(vb); v != "" {
-			msg += "; " + fmt.Sprintf("oVirt sürümü %s", v)
-		}
+		v = ovirtVersion(vb)
+	}
+	if v != "" {
+		msg += "; " + fmt.Sprintf("oVirt sürümü %s", v)
+	} else if _, ok := probe["host"]; !ok {
+		// Boş koleksiyon ({}) ancak API kökü oVirt olduğunu doğrularsa kabul edilir.
+		return fail("oVirt beklenmeyen yanıt: ana makine listesi boş ve API kökü oVirt sürümü vermedi")
 	}
 	return Result{Up: true, PingMs: ping, Message: msg}
 }
