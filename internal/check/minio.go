@@ -105,9 +105,12 @@ func (minioChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if err != nil {
 		return down(describeErr(ctx, err))
 	}
-	io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
+	b, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
 	resp.Body.Close()
 	ping := time.Since(start).Milliseconds()
+	if resp.StatusCode == http.StatusOK && htmlPage(b) {
+		return Result{Up: false, PingMs: ping, Message: htmlPageMsg("MinIO")}
+	}
 	return minioVerdict(c, resp.StatusCode, resp.Header, ping)
 }
 

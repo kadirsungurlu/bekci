@@ -187,6 +187,9 @@ func (pinotChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		return fail(fmt.Sprintf("Pinot controller sağlıklı değil (HTTP %d)", code))
 	}
+	if htmlPage(b) {
+		return fail(htmlPageMsg("Pinot controller"))
+	}
 	tables := strings.Split(c.Tables, ",")
 	if c.Tables == "" {
 		return Result{Up: true, PingMs: time.Since(start).Milliseconds(), Message: "Pinot controller sağlıklı"}

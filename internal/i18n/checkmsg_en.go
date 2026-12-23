@@ -1872,6 +1872,7 @@ var checkEN = map[string]string{
 	"Ölü düğüm sınırı 0-10000 olmalı":                                                                                  "Dead node limit must be 0-10000",
 	"CockroachDB düğümü hazır değil (HTTP 503)":                                                                        "CockroachDB node is not ready (HTTP 503)",
 	"Yanıt CockroachDB sağlık ucu gibi görünmüyor (HTTP %d)":                                                           "Response does not look like the CockroachDB health endpoint (HTTP %d)",
+	"Yanıt %s sağlık ucu gibi görünmüyor (HTML sayfa döndü): adresi denetleyin":                                        "Response does not look like the %s health endpoint (an HTML page was returned): check the address",
 	"CockroachDB düğümü hazır":                                                                                         "CockroachDB node is ready",
 	"CockroachDB girişi başarısız (kullanıcı adı ya da parola)":                                                        "CockroachDB login failed (username or password)",
 	"CockroachDB girişi başarısız (HTTP %d)":                                                                           "CockroachDB login failed (HTTP %d)",

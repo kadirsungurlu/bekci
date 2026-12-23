@@ -138,6 +138,9 @@ func (jitsiChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: msg}
 	}
+	if htmlPage(body) {
+		return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: htmlPageMsg("Jitsi Videobridge")}
+	}
 	code, body, r = get("/colibri/stats")
 	if r != nil {
 		return *r

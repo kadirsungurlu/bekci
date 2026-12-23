@@ -105,7 +105,7 @@ func (tgiChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fmt.Sprintf("TGI yanıtı HTTP %d", code)
 	}
 
-	code, _, err := get("/health")
+	code, hb, err := get("/health")
 	if err != nil {
 		r := down(describeErr(ctx, err))
 		r.PingMs = time.Since(start).Milliseconds()
@@ -117,6 +117,8 @@ func (tgiChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return Result{Up: false, PingMs: ping, Message: "TGI hazır değil (HTTP 503): model yükleniyor ya da sağlıksız"}
 	case code != http.StatusOK:
 		return Result{Up: false, PingMs: ping, Message: httpMsg(code)}
+	case htmlPage(hb):
+		return Result{Up: false, PingMs: ping, Message: htmlPageMsg("TGI")}
 	}
 	var info struct {
 		ModelID string `json:"model_id"`

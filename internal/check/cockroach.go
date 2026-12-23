@@ -164,6 +164,9 @@ func (cockroachChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	case code != http.StatusOK:
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Yanıt CockroachDB sağlık ucu gibi görünmüyor (HTTP %d)", code)}
 	}
+	if htmlPage(body) {
+		return Result{Up: false, PingMs: ping, Message: htmlPageMsg("CockroachDB")}
+	}
 	if !c.CheckNodes {
 		return Result{Up: true, PingMs: ping, Message: "CockroachDB düğümü hazır"}
 	}

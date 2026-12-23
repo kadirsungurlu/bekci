@@ -171,13 +171,16 @@ func (vllmChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fmt.Sprintf("vLLM yanıtı HTTP %d", code)
 	}
 
-	code, _, err := get("/health", 64*1024)
+	code, hb, err := get("/health", 64*1024)
 	if err != nil {
 		return fail(err)
 	}
 	ping := time.Since(start).Milliseconds()
 	if code != http.StatusOK {
 		return Result{Up: false, PingMs: ping, Message: httpMsg(code)}
+	}
+	if htmlPage(hb) {
+		return Result{Up: false, PingMs: ping, Message: htmlPageMsg("vLLM")}
 	}
 	if c.Model != "" {
 		code, body, err := get("/v1/models", 1<<20)

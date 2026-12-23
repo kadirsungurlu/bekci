@@ -123,7 +123,7 @@ func (tritonChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fmt.Sprintf("Triton yanıtı HTTP %d", code)
 	}
 
-	code, _, err := get("/v2/health/ready", 64*1024)
+	code, hb, err := get("/v2/health/ready", 64*1024)
 	if err != nil {
 		return fail(err)
 	}
@@ -133,6 +133,8 @@ func (tritonChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Triton hazır değil (HTTP %d)", code)}
 	case code != http.StatusOK:
 		return Result{Up: false, PingMs: ping, Message: httpMsg(code)}
+	case htmlPage(hb):
+		return Result{Up: false, PingMs: ping, Message: htmlPageMsg("Triton")}
 	}
 	if c.Model != "" {
 		p := "/v2/models/" + url.PathEscape(c.Model)

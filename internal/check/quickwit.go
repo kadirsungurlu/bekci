@@ -162,7 +162,7 @@ func (quickwitChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		r.PingMs = time.Since(start).Milliseconds()
 		return r
 	}
-	code, _, err := get("/health/readyz")
+	code, hb, err := get("/health/readyz")
 	if err != nil {
 		return fail(err)
 	}
@@ -178,6 +178,9 @@ func (quickwitChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return Result{Up: false, PingMs: ping, Message: "Quickwit hazır değil (HTTP 503)"}
 	case code != http.StatusOK:
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Quickwit yanıtı HTTP %d", code)}
+	}
+	if htmlPage(hb) {
+		return Result{Up: false, PingMs: ping, Message: htmlPageMsg("Quickwit")}
 	}
 	if !c.CheckCluster {
 		return Result{Up: true, PingMs: ping, Message: "Quickwit hazır"}
