@@ -40,11 +40,13 @@ on:
         type: boolean
         default: false
 
-# Aynı dalda yeni bir çalıştırma başlayınca eskisi iptal edilir: eski bir
-# commit'in imajı yenisinin üstüne yazılıp :latest geriye gidemez.
+# Aynı dalda çalıştırmalar sıraya girer: süren iptal edilmez (yoksa sık
+# gönderimde hiçbir çalıştırma bitmez), GitHub grupta bir süren + en yeni
+# bekleyeni tutar, aradakiler atlanır. Sıra korunduğu için eski bir commit'in
+# imajı yenisinin üstüne yazılmaz. Yalnız pull request'te süren iptal edilir.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
