@@ -118,6 +118,15 @@ func TestTimescaleReadParity(t *testing.T) {
 				}
 				ids = append(ids, id)
 			}
+			// Dönüşüm (tsConvertFull) eski saatlik özeti o anki saat başında keser;
+			// "cur" atışları dönüşümden sonra yazılır ve test bu sınırın hour ile
+			// aynı olduğunu varsayar. Tohumlama + yeniden açma saat sınırını
+			// geçerse sınır hour+3600 olur ve cur atışları (hour kovası) donmuş
+			// eski özetten okunur (CI 51385518259, 17:00 geçişi). Saatin son
+			// dakikalarındaysak sonraki saate kadar bekle.
+			if left := 3600 - time.Now().Unix()%3600; left < 180 {
+				time.Sleep(time.Duration(left+1) * time.Second)
+			}
 			now := time.Now().Unix()
 			hour := now - now%3600
 			write := func(st []*Store, b BeatUpdate) {
@@ -165,6 +174,9 @@ func TestTimescaleReadParity(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer conv.Close()
+			if n := time.Now().Unix(); n-n%3600 != hour {
+				t.Fatalf("tohumlama saat sınırını geçti (%d -> %d): bekleme payı yetmedi", hour, n-n%3600)
+			}
 			if !conv.tsFull() || conv.tsDailyCutoff == 0 || conv.tsHourlyCutoff == 0 {
 				t.Fatalf("dönüşüm: kip %s, sınırlar %d %d", conv.DBMode(), conv.tsDailyCutoff, conv.tsHourlyCutoff)
 			}
