@@ -5901,6 +5901,114 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
     ],
+  },  {
+    key: "aws_acm",
+    label: "AWS ACM",
+    badge: "ACM",
+    get desc() {
+      return t("monitorTypes.types.aws_acm.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_acm.about");
+    },
+    icon: "certificate",
+    category: "system",
+    keywords: "aws amazon acm certificate manager ssl tls sertifika bitis yenileme renewal",
+    fields: [
+      {
+        key: "certificate",
+        get label() {
+          return t("monitorTypes.f.aws_acm.certificate");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "arn:aws:acm:eu-central-1:123456789012:certificate/...",
+        get help() {
+          return t("monitorTypes.f.aws_acm.certificateHelp");
+        },
+      },
+      {
+        key: "account",
+        get label() {
+          return t("monitorTypes.f.aws_acm.account");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "123456789012",
+        pattern: /^[0-9]{12}$/,
+        get help() {
+          return t("monitorTypes.f.aws_acm.accountHelp");
+        },
+        showIf: (v) => /console\.aws\.amazon\.com/i.test(String(v.certificate ?? "")),
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_acm.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "days",
+        get label() {
+          return t("monitorTypes.f.aws_acm.days");
+        },
+        kind: "number",
+        optional: true,
+        min: 0,
+        max: 365,
+        get help() {
+          return t("monitorTypes.f.aws_acm.daysHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://acm.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_acm.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
   },
   {
     key: "aws_backup",

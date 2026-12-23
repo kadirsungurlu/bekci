@@ -1820,6 +1820,16 @@ Bir Route 53 sağlık denetimini yapan denetleyicilerin (dünyanın farklı böl
 - **Uç nokta**: boşsa `https://route53.amazonaws.com`.
 - Hesaplanan (calculated) ve CloudWatch alarmına bağlı denetimler bu API ile okunamaz; onlar için alt denetimleri ya da [AWS CloudWatch alarmı](#aws-cloudwatch) izleyicisini kullanın. Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS Certificate Manager sertifikası {#aws-acm}
+
+Bir ACM sertifikasının durumu AWS Certificate Manager API'den okunur (`DescribeCertificate`; istek AWS imza sürümü 4 ile sertifikanın bölgesi için imzalanır). Sertifika verilmiş (`ISSUED`) değilse (`PENDING_VALIDATION`, `EXPIRED`, `REVOKED`, `FAILED`, `VALIDATION_TIMED_OUT`, `INACTIVE`) izleyici düşer; ileti ACM'nin nedenini verir. Yönetilen yenileme `FAILED` ya da `PENDING_VALIDATION` durumundaysa (çoğunlukla DNS doğrulama kaydı silinmiştir) düşer. Bitişine **Kalan gün sınırı** değerinden az kalmışsa düşer; içe aktarılan (`IMPORTED`) sertifikalar kendiliğinden yenilenmediği için asıl uyarı budur. Sertifika hiçbir kaynakta kullanılmıyorsa yalnız iletide yazılır.
+
+- **Sertifika**: ARN (`arn:aws:acm:eu-central-1:123456789012:certificate/<kimlik>`) ya da ACM konsolundaki sertifika sayfasının adresi; konsol adresinde hesap kimliği bulunmadığından o durumda **Hesap kimliği** (12 hane) de girilir. Bölge ARN'den alınır; CloudFront sertifikaları `us-east-1` bölgesindedir.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `acm:DescribeCertificate` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Kalan gün sınırı**: boş ya da 0 ise 14 gün. ACM kendi verdiği sertifikaları bitişten 60 gün önce yenilemeye başlar.
+- **Uç nokta**: boşsa `https://acm.<bölge>.amazonaws.com`.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS Backup iş sonucu {#aws-backup}
 
 Son yedek işleri AWS Backup API'den okunur (`ListBackupJobs`; istek AWS imza sürümü 4 ile imzalanır; son 7 gün, son başarılı yedek süresi daha uzunsa o kadar, en çok 1000 iş). Her kaynağın biten en yeni işine bakılır: `FAILED`, `ABORTED` ya da `EXPIRED` ise izleyici düşer; ileti kaynağı, durumu, ne kadar önce bittiğini ve AWS iletisinin ilk satırını verir, başka kaynaklar da sorunluysa sayısı eklenir. Eski bir başarısızlık, aynı kaynağın sonraki başarılı yedeğiyle kapanır. Süren işler (`CREATED`, `PENDING`, `RUNNING`) beklenmez.

@@ -1823,6 +1823,16 @@ The latest observations of the checkers (in different regions of the world) runn
 - **Endpoint**: empty uses `https://route53.amazonaws.com`.
 - Calculated and CloudWatch alarm health checks cannot be read with this API; monitor their child checks or use the [AWS CloudWatch alarm](#aws-cloudwatch) monitor. Read only; keys are never written to the message and redirects are not followed.
 
+#### AWS Certificate Manager certificate {#aws-acm}
+
+The status of an ACM certificate is read from the AWS Certificate Manager API (`DescribeCertificate`; requests are signed with AWS Signature Version 4 for the certificate's region). When the certificate is not issued (`ISSUED`), that is `PENDING_VALIDATION`, `EXPIRED`, `REVOKED`, `FAILED`, `VALIDATION_TIMED_OUT` or `INACTIVE`, the monitor goes down; the message gives the ACM reason. When managed renewal is `FAILED` or `PENDING_VALIDATION` (usually the DNS validation record was removed) it goes down. When fewer than **Days left limit** days are left until expiry it goes down; imported (`IMPORTED`) certificates are not renewed automatically, so this is the main warning for them. A certificate not used by any resource is only noted in the message.
+
+- **Certificate**: the ARN (`arn:aws:acm:eu-central-1:123456789012:certificate/<id>`) or the address of the certificate page in the ACM console; the console address has no account ID, so enter **Account ID** (12 digits) as well in that case. The region is taken from the ARN; CloudFront certificates are in `us-east-1`.
+- **Access key ID** and **Secret access key**: an IAM user with only the `acm:DescribeCertificate` permission is enough. **Session token** is needed only for temporary (STS) credentials.
+- **Days left limit**: empty or 0 means 14 days. ACM starts renewing the certificates it issues 60 days before expiry.
+- **Endpoint**: empty uses `https://acm.<region>.amazonaws.com`.
+- Read only; keys are never written to the message and redirects are not followed.
+
 #### AWS Backup job result {#aws-backup}
 
 The latest backup jobs are read from the AWS Backup API (`ListBackupJobs`; the request is signed with AWS Signature Version 4; the last 7 days, or longer when the last successful backup age is longer, up to 1000 jobs). The newest finished job of each resource counts: when it is `FAILED`, `ABORTED` or `EXPIRED` the monitor goes down; the message gives the resource, the state, how long ago it finished and the first line of the AWS message, plus the number of other failing resources. An old failure is cleared by a later successful backup of the same resource. Running jobs (`CREATED`, `PENDING`, `RUNNING`) are waited out.

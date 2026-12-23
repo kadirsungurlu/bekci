@@ -755,6 +755,10 @@ export default {
       desc: 'Checks the health of an AWS load balancer target group',
       about: 'Reads the health state of the targets in an ALB, NLB or GWLB target group through the AWS Elastic Load Balancing API (DescribeTargetHealth); the request is signed with AWS Signature Version 4. Goes down when the number of healthy targets falls below the set count or when a target is unhealthy; the AWS reason code and description are written in the message. Registering and draining targets are not counted. Read only.',
     },
+    aws_acm: {
+      desc: 'Watches the status and expiry of an AWS Certificate Manager certificate',
+      about: 'Reads the status of an ACM certificate through the AWS Certificate Manager API (DescribeCertificate); the request is signed with AWS Signature Version 4. Goes down when the certificate is not issued (ISSUED), when managed renewal failed or is waiting for validation, or when fewer than the set days are left until expiry. Read only.',
+    },
     aws_route53_health: {
       desc: 'Watches the status of an AWS Route 53 health check',
       about: 'Reads the latest observations of the checkers running a Route 53 health check through the AWS Route 53 API (GetHealthCheckStatus); the request is signed with AWS Signature Version 4. Goes down when the share of failing checkers rises above the set limit; the first failing region and the Route 53 reason are written in the message. Read only.',
@@ -3326,6 +3330,16 @@ export default {
       unhealthyOk: 'Single unhealthy targets do not count as down',
       unhealthyOkHelp: 'When on, only the minimum healthy count is checked; unhealthy targets are written in the message.',
       apiUrlHelp: 'Empty uses the public regional endpoint (elasticloadbalancing.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },
+    aws_acm: {
+      certificate: 'Certificate',
+      certificateHelp: 'Certificate ARN (arn:aws:acm:<region>:<account>:certificate/<id>) or the address of the certificate page in the ACM console; the region is taken from the ARN.',
+      account: 'Account ID',
+      accountHelp: '12-digit AWS account ID. Needed only when a console address is pasted.',
+      accessKeyHelp: 'Access key of an IAM user. The acm:DescribeCertificate permission is enough.',
+      days: 'Days left limit',
+      daysHelp: 'Goes down when fewer days than this are left until expiry. Empty or 0 means 14. Imported certificates are not renewed automatically.',
+      apiUrlHelp: 'Empty uses the public endpoint of the region (acm.<region>.amazonaws.com).',
     },
     aws_route53_health: {
       healthCheck: 'Health check',

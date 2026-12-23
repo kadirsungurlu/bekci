@@ -754,6 +754,10 @@ export default {
       desc: 'AWS yük dengeleyici hedef grubunun sağlığını denetler',
       about: "ALB, NLB ya da GWLB hedef grubundaki hedeflerin sağlık durumunu AWS Elastic Load Balancing API'den okur (DescribeTargetHealth); istek AWS imza sürümü 4 ile imzalanır. Sağlıklı hedef sayısı belirlenen sayının altına inerse ya da bir hedef sağlıksızsa düşer; AWS neden kodu ve açıklaması iletide yazılır. Kaydolan ve boşaltılan hedefler sayılmaz. Yalnız okunur.",
     },
+    aws_acm: {
+      desc: 'AWS Certificate Manager sertifikasının durumunu ve bitişini izler',
+      about: "ACM sertifikasının durumunu AWS Certificate Manager API'den okur (DescribeCertificate); istek AWS imza sürümü 4 ile imzalanır. Sertifika verilmiş (ISSUED) değilse, yönetilen yenileme başarısız ya da doğrulama bekliyorsa veya bitişine belirlenen günden az kalmışsa düşer. Yalnız okunur.",
+    },
     aws_route53_health: {
       desc: 'AWS Route 53 sağlık denetiminin durumunu izler',
       about: "Route 53 sağlık denetimini yapan denetleyicilerin son gözlemlerini AWS Route 53 API'den okur (GetHealthCheckStatus); istek AWS imza sürümü 4 ile imzalanır. Başarısız denetleyici oranı belirlenen sınırın üstüne çıkarsa düşer; ilk başarısız bölge ve Route 53'ün nedeni iletide yazılır. Yalnız okunur.",
@@ -3329,6 +3333,16 @@ export default {
       unhealthyOk: 'Tek tek sağlıksız hedefler düşürmesin',
       unhealthyOkHelp: 'Açıkken yalnız en az sağlıklı hedef sayısına bakılır; sağlıksız hedefler iletide yazılır.',
       apiUrlHelp: 'Boş bırakılırsa genel bölge uç noktası (elasticloadbalancing.<bölge>.amazonaws.com) kullanılır. VPC uç noktası için doldurun.',
+    },
+    aws_acm: {
+      certificate: 'Sertifika',
+      certificateHelp: "Sertifika ARN'si (arn:aws:acm:<bölge>:<hesap>:certificate/<kimlik>) ya da ACM konsolundaki sertifika sayfasının adresi; bölge ARN'den alınır.",
+      account: 'Hesap kimliği',
+      accountHelp: '12 haneli AWS hesap kimliği. Yalnız konsol adresi yapıştırıldığında gerekir.',
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. acm:DescribeCertificate izni yeter.',
+      days: 'Kalan gün sınırı',
+      daysHelp: 'Bitişine bundan az gün kalınca düşer. Boş ya da 0 ise 14. İçe aktarılan sertifikalar kendiliğinden yenilenmez.',
+      apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (acm.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_route53_health: {
       healthCheck: 'Sağlık denetimi',
