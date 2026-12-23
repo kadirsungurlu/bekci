@@ -747,6 +747,10 @@ export default {
       desc: 'Checks the latest execution of an AWS Step Functions state machine',
       about: 'Reads the recent executions of a state machine through the AWS Step Functions API (ListExecutions); the request is signed with AWS Signature Version 4. Goes down when the newest finished execution is FAILED, TIMED_OUT or ABORTED, with the error name and cause (when DescribeExecution is allowed); running executions are waited out. Also goes down when the last successful execution is older than the set age. Express state machines are not supported. Read only.',
     },
+    aws_glue: {
+      desc: 'Checks the latest run of an AWS Glue job',
+      about: 'Reads the recent runs of a job through the AWS Glue API (GetJobRuns); the request is signed with AWS Signature Version 4. Goes down when the newest finished run is FAILED, TIMEOUT, ERROR or EXPIRED, with the Glue error message; runs in progress are waited out. Also goes down when the last successful run is older than the set age. Read only.',
+    },
     aws_backup: {
       desc: 'Checks the result of AWS Backup jobs',
       about: 'Reads the latest backup jobs of a vault, a resource type or a single resource through the AWS Backup API (ListBackupJobs); the request is signed with AWS Signature Version 4. Goes down when the newest finished job of any resource is FAILED, ABORTED or EXPIRED, with the AWS message; a partially completed job (PARTIAL) is optional; running jobs are waited out. Also goes down when the last successful backup is older than the set age. Read only.',
@@ -3308,6 +3312,17 @@ export default {
       abortedOk: 'Do not count aborted executions as failures',
       abortedOkHelp: 'An execution stopped by hand (ABORTED) does not take the monitor down.',
       apiUrlHelp: 'Empty uses the public regional endpoint (states.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },
+    aws_glue: {
+      job: 'Glue job',
+      jobHelp: 'Job name, job ARN (arn:aws:glue:<region>:<account>:job/<name>) or the address of the job page in Glue Studio; region is taken from the ARN or address.',
+      regionHelp: 'Required only when a bare job name is given.',
+      accessKeyHelp: 'Access key of an IAM user. glue:GetJobRuns is enough.',
+      maxAge: 'Last successful run at most (hours)',
+      maxAgeHelp: 'Goes down when the last successful (SUCCEEDED) run is older than this; catches a scheduled job that stopped. 0 is off.',
+      stoppedOk: 'Do not count stopped runs as failures',
+      stoppedOkHelp: 'A run stopped by hand (STOPPED) does not take the monitor down.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (glue.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },
     aws_backup: {
       vault: 'Backup vault',

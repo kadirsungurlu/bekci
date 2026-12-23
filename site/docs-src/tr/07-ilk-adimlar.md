@@ -1862,6 +1862,17 @@ Durum makinesinin son 50 yürütmesi AWS Step Functions API'den okunur (`ListExe
 - **Uç nokta**: boşsa `https://states.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; yürütme girdisi ve çıktısı okunmaz, anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS Glue iş çalıştırma sonucu {#aws-glue}
+
+İşin son 50 çalıştırması AWS Glue API'den okunur (`GetJobRuns`; istek AWS imza sürümü 4 ile imzalanır). Biten en yeni çalıştırma `FAILED`, `TIMEOUT`, `ERROR` ya da `EXPIRED` ise izleyici düşer; ileti çalıştırma kimliğini, durumunu, ne kadar önce bittiğini ve Glue'nun hata iletisinin ilk satırını verir; son başarılı çalıştırmadan bu yana art arda kaç çalıştırmanın başarısız olduğu eklenir. Süren çalıştırmalar (`STARTING`, `RUNNING`, `STOPPING`, `WAITING`) beklenmez.
+
+- **Glue işi**: iş adı, iş ARN'si (`arn:aws:glue:<bölge>:<hesap>:job/<ad>`) ya da Glue Studio'daki iş sayfasının adresi; ARN ve adresten bölge alınır, yalnız ad verilirse **Bölge** gerekir.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: `glue:GetJobRuns` izni yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Son başarılı çalıştırma en çok (saat)**: son `SUCCEEDED` çalıştırma bundan eskiyse ya da son 50 çalıştırmada hiç yoksa düşer; zamanlanmış (tetikleyici) işin çalışmayı bıraktığını fark etmek içindir. 0 kapalı.
+- **Durdurulan çalıştırma hata sayılmasın**: açıkken elle durdurulan (`STOPPED`) çalıştırma düşürmez.
+- **Uç nokta**: boşsa `https://glue.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; iş betiği ve parametreleri okunmaz, anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Google Cloud Build sonucu {#gcp-cloudbuild}
 
 Projenin ya da tetikleyicinin son derlemeleri Google Cloud Build API'den okunur (`builds.list`; erişim belirteci hizmet hesabı anahtarıyla imzalanan JWT ile alınır ve süresi boyunca bellekte tutulur). Biten son derleme başarısızsa (`FAILURE`), zaman aşımına uğradıysa (`TIMEOUT`) ya da iç hatayla bittiyse (`INTERNAL_ERROR`) çalışmıyor sayılır; ileti tetikleyici adını (yoksa projeyi), derleme kimliğinin ilk 8 karakterini, ne kadar önce bittiğini ve hata ayrıntısının ilk satırını verir. Süren, kuyruktaki ve süresi dolan (`EXPIRED`) derlemeler beklenmez.

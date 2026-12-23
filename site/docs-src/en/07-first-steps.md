@@ -1865,6 +1865,17 @@ The latest 50 executions of the state machine are read from the AWS Step Functio
 - **Endpoint**: empty uses `https://states.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read only; execution input and output are not read, keys are not written to the message, redirects are not followed.
 
+#### AWS Glue job run result {#aws-glue}
+
+The latest 50 runs of the job are read from the AWS Glue API (`GetJobRuns`; the request is signed with AWS Signature Version 4). If the newest finished run is `FAILED`, `TIMEOUT`, `ERROR` or `EXPIRED`, the monitor is down; the message gives the run ID, its state, how long ago it finished and the first line of the Glue error message; the number of failed runs in a row since the last success is added. Runs in progress (`STARTING`, `RUNNING`, `STOPPING`, `WAITING`) are not waited for.
+
+- **Glue job**: job name, job ARN (`arn:aws:glue:<region>:<account>:job/<name>`) or the address of the job page in Glue Studio; the region is taken from the ARN or address, **Region** is needed when only a name is given.
+- **Access key ID** and **Secret access key**: `glue:GetJobRuns` is enough. **Session token** is only needed for temporary credentials (STS).
+- **Last successful run at most (hours)**: goes down when the last `SUCCEEDED` run is older than this, or there is none in the latest 50; this catches a scheduled (trigger) job that stopped running. 0 turns it off.
+- **Do not count stopped runs as failures**: when on, a run stopped by hand (`STOPPED`) does not take the monitor down.
+- **Endpoint**: empty uses `https://glue.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read only; the job script and arguments are not read, keys are not written to the message, redirects are not followed.
+
 #### Google Cloud Build result {#gcp-cloudbuild}
 
 The latest builds of the project or trigger are read from the Google Cloud Build API (`builds.list`; the access token is obtained with a JWT signed by the service account key and kept in memory while it is valid). If the last finished build failed (`FAILURE`), timed out (`TIMEOUT`) or ended with an internal error (`INTERNAL_ERROR`), the monitor is down; the message gives the trigger name (or the project), the first 8 characters of the build ID, how long ago it finished and the first line of the failure detail. Running, queued and expired (`EXPIRED`) builds are not waited for.

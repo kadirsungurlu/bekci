@@ -750,6 +750,10 @@ export default {
       desc: 'AWS Step Functions durum makinesinin son yürütmesine bakar',
       about: "Durum makinesinin son yürütmelerini AWS Step Functions API'den okur (ListExecutions); istek AWS imza sürümü 4 ile imzalanır. Biten en yeni yürütme FAILED, TIMED_OUT ya da ABORTED ise düşer; hata adı ve nedeni (DescribeExecution izni varsa) iletide yazılır; süren yürütmeler beklenmez. Son başarılı yürütme belirlenen süreden eskiyse de düşer. Express durum makineleri desteklenmez. Yalnız okunur.",
     },
+    aws_glue: {
+      desc: 'AWS Glue işinin son çalıştırmasına bakar',
+      about: "İşin son çalıştırmalarını AWS Glue API'den okur (GetJobRuns); istek AWS imza sürümü 4 ile imzalanır. Biten en yeni çalıştırma FAILED, TIMEOUT, ERROR ya da EXPIRED ise düşer; Glue'nun hata iletisi yazılır; süren çalıştırmalar beklenmez. Son başarılı çalıştırma belirlenen süreden eskiyse de düşer. Yalnız okunur.",
+    },
     aws_elb_targets: {
       desc: 'AWS yük dengeleyici hedef grubunun sağlığını denetler',
       about: "ALB, NLB ya da GWLB hedef grubundaki hedeflerin sağlık durumunu AWS Elastic Load Balancing API'den okur (DescribeTargetHealth); istek AWS imza sürümü 4 ile imzalanır. Sağlıklı hedef sayısı belirlenen sayının altına inerse ya da bir hedef sağlıksızsa düşer; AWS neden kodu ve açıklaması iletide yazılır. Kaydolan ve boşaltılan hedefler sayılmaz. Yalnız okunur.",
@@ -3326,6 +3330,17 @@ export default {
       abortedOk: 'Durdurulan yürütme hata sayılmasın',
       abortedOkHelp: 'Elle durdurulan (ABORTED) yürütme düşürmez.',
       apiUrlHelp: 'Boş bırakılırsa genel bölge uç noktası (states.<bölge>.amazonaws.com) kullanılır. VPC uç noktası için doldurun.',
+    },
+    aws_glue: {
+      job: 'Glue işi',
+      jobHelp: "İş adı, iş ARN'si (arn:aws:glue:<bölge>:<hesap>:job/<ad>) ya da Glue Studio'daki iş sayfasının adresi; ARN ve adresten bölge alınır.",
+      regionHelp: 'Yalnız iş adı verildiyse gerekli.',
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. glue:GetJobRuns izni yeter.',
+      maxAge: 'Son başarılı çalıştırma en çok (saat)',
+      maxAgeHelp: 'Son başarılı (SUCCEEDED) çalıştırma bundan eskiyse düşer; zamanlanmış iş durduysa fark edilir. 0 kapalı.',
+      stoppedOk: 'Durdurulan çalıştırma hata sayılmasın',
+      stoppedOkHelp: 'Elle durdurulan (STOPPED) çalıştırma düşürmez.',
+      apiUrlHelp: 'Boş bırakılırsa genel bölge uç noktası (glue.<bölge>.amazonaws.com) kullanılır. VPC uç noktası için doldurun.',
     },
     aws_elb_targets: {
       targetGroup: 'Hedef grubu',
