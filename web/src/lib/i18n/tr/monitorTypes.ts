@@ -742,6 +742,10 @@ export default {
       desc: 'AWS CloudFormation yığınının durumuna bakar',
       about: 'AWS CloudFormation API (DescribeStacks) ile yığının durumu okunur, istek AWS imza sürümü 4 ile imzalanır. Başarısız durumlar (*_FAILED) ve oluşturma sonrası geri alma (ROLLBACK_COMPLETE) çalışmıyor sayılır, AWS nedeni iletide yazılır; güncellemenin geri alınması (UPDATE_ROLLBACK_COMPLETE) ve şablondan sapma (DRIFTED) isteğe bağlı hata sayılır, süren işlemler beklenir. Yalnız okuma yapılır.',
     },
+    aws_rds: {
+      desc: 'AWS RDS veritabanı örneklerinin durumuna bakar',
+      about: 'AWS RDS API (DescribeDBInstances) ile adı verilen ya da bölgedeki tüm DB örneklerinin durumu okunur, istek AWS imza sürümü 4 ile imzalanır. available başarılıdır; failed, storage-full, incompatible-* gibi durumlar ve durdurulmuş örnek çalışmıyor sayılır; yedekleme, değişiklik ve bakım beklenir. Yalnız okuma yapılır.',
+    },
     aws_beanstalk: {
       desc: 'AWS Elastic Beanstalk ortamının sağlık rengine ve durumuna bakar',
       about: 'AWS Elastic Beanstalk API (DescribeEnvironments) ile ortamın durumu ve sağlık rengi okunur, istek AWS imza sürümü 4 ile imzalanır. Sağlık kırmızıysa (Red) ya da ortam sonlandırıldıysa çalışmıyor sayılır, ayrıntılı sağlık durumu (Severe, Degraded) iletide yazılır; sarı (Yellow) isteğe bağlı hata sayılır, gri (güncelleniyor) beklenir. Yalnız okuma yapılır.',
@@ -3264,6 +3268,14 @@ export default {
       driftDown: 'Şablondan sapma hata sayılsın',
       driftDownHelp: 'Sapma denetimi çalıştırılmışsa ve kaynaklar elle değiştirilmişse (DRIFTED) düşer. Kapalıyken iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (cloudformation.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
+    },
+    aws_rds: {
+      instances: 'DB örnekleri',
+      instancesHelp: 'Satır başına bir DB örneği kimliği (virgül de olur), en çok 100. ARN ya da konsol adresi (...#database:id=<kimlik>) yapıştırılırsa kimlik ve bölge ayıklanır. Boşsa bölgedeki tüm örnekler (en çok 500) izlenir.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız rds:DescribeDBInstances izni yeterli.',
+      stoppedOk: 'Durdurulmuş örnek hata sayılmasın',
+      stoppedOkHelp: 'Açıkken stopped ve stopping durumundaki örnekler başarılı sayılır, iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (rds.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
     },
     aws_beanstalk: {
       environment: 'Ortam',

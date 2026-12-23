@@ -743,6 +743,10 @@ export default {
       desc: 'Checks the status of an AWS CloudFormation stack',
       about: 'Reads the stack status from the AWS CloudFormation API (DescribeStacks); requests are signed with AWS Signature Version 4. Failed states (*_FAILED) and a rollback after creation (ROLLBACK_COMPLETE) count as down, with the AWS reason in the message; a rolled back update (UPDATE_ROLLBACK_COMPLETE) and template drift (DRIFTED) can optionally count as down, operations in progress are waited for. Read only.',
     },
+    aws_rds: {
+      desc: 'Checks the state of AWS RDS database instances',
+      about: 'Reads the state of the named DB instances, or of every instance in the region, through the AWS RDS API (DescribeDBInstances); the request is signed with AWS Signature Version 4. available counts as up; states such as failed, storage-full and incompatible-*, and a stopped instance, count as down; backups, modifications and maintenance are waited out. Read only.',
+    },
     aws_beanstalk: {
       desc: 'Checks the health colour and status of an AWS Elastic Beanstalk environment',
       about: 'Reads the status and health colour of the environment through the AWS Elastic Beanstalk API (DescribeEnvironments); the request is signed with AWS Signature Version 4. If the health is red (Red) or the environment was terminated, the monitor is down and the detailed health status (Severe, Degraded) is shown in the message; yellow (Yellow) optionally counts as a failure, grey (updating) is waited out. Read-only.',
@@ -3261,6 +3265,14 @@ export default {
       driftDown: 'Count template drift as down',
       driftDownHelp: 'Goes down when drift detection has run and resources were changed by hand (DRIFTED). When off, it is noted in the message.',
       apiUrlHelp: 'Empty uses the public regional endpoint (cloudformation.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },
+    aws_rds: {
+      instances: 'DB instances',
+      instancesHelp: 'One DB instance identifier per line (commas also work), up to 100. Paste an ARN or the console address (...#database:id=<identifier>) to extract the identifier and region. Empty watches every instance in the region (up to 500).',
+      accessKeyHelp: 'Access key of an IAM user. The rds:DescribeDBInstances permission is enough.',
+      stoppedOk: 'Do not count stopped instances as down',
+      stoppedOkHelp: 'When on, instances in stopped or stopping state count as up and are noted in the message.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (rds.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },
     aws_beanstalk: {
       environment: 'Environment',

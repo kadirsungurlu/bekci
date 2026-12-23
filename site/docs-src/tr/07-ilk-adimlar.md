@@ -1767,6 +1767,16 @@ Alarmların durumu AWS CloudWatch API'den okunur (`DescribeAlarms`; istek AWS im
 - **Uç nokta**: boşsa `https://monitoring.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS RDS DB örneği durumu {#aws-rds}
+
+DB örneklerinin durumu AWS RDS API'den okunur (`DescribeDBInstances`; istek AWS imza sürümü 4 ile imzalanır). `available` başarılıdır. `failed`, `storage-full`, `incompatible-*`, `inaccessible-encryption-credentials`, `restore-error`, `insufficient-capacity` ve `deleting` izleyiciyi düşürür; ileti ilk üç örneği durumuyla yazar. Yedekleme, değişiklik, bakım, yeniden başlatma gibi geçici durumlar beklenir ve iletide yazılır. Adı yazılıp bulunamayan örnek de çalışmıyor sayılır.
+
+- **DB örnekleri**: satır başına bir örnek kimliği (virgül de olur), en çok 100; ARN (`arn:aws:rds:<bölge>:<hesap>:db:<kimlik>`) ya da konsol adresi (`...#database:id=<kimlik>`) yapıştırılırsa kimlik ve bölge ayıklanır. Boşsa bölgedeki tüm örnekler izlenir (en çok 500).
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `rds:DescribeDBInstances` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Durdurulmuş örnek hata sayılmasın**: kapalıyken `stopped` ve `stopping` örnekler düşürür; açıkken başarılı sayılır, iletide yazılır.
+- **Uç nokta**: boşsa `https://rds.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. Aurora küme durumu ayrı izlenmez, kümenin örnekleri izlenir.
+
 #### Google Cloud Build sonucu {#gcp-cloudbuild}
 
 Projenin ya da tetikleyicinin son derlemeleri Google Cloud Build API'den okunur (`builds.list`; erişim belirteci hizmet hesabı anahtarıyla imzalanan JWT ile alınır ve süresi boyunca bellekte tutulur). Biten son derleme başarısızsa (`FAILURE`), zaman aşımına uğradıysa (`TIMEOUT`) ya da iç hatayla bittiyse (`INTERNAL_ERROR`) çalışmıyor sayılır; ileti tetikleyici adını (yoksa projeyi), derleme kimliğinin ilk 8 karakterini, ne kadar önce bittiğini ve hata ayrıntısının ilk satırını verir. Süren, kuyruktaki ve süresi dolan (`EXPIRED`) derlemeler beklenmez.

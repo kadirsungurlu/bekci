@@ -1770,6 +1770,16 @@ Alarm states are read from the AWS CloudWatch API (`DescribeAlarms`; requests ar
 - **Endpoint**: empty uses `https://monitoring.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read only; keys are never written to the message and redirects are not followed.
 
+#### AWS RDS DB instance state {#aws-rds}
+
+DB instance states are read from the AWS RDS API (`DescribeDBInstances`; requests are signed with AWS Signature Version 4). `available` counts as up. `failed`, `storage-full`, `incompatible-*`, `inaccessible-encryption-credentials`, `restore-error`, `insufficient-capacity` and `deleting` take the monitor down; the message lists the first three instances with their state. Transitional states such as backing up, modifying, maintenance and rebooting are waited out and noted in the message. A named instance that cannot be found also counts as down.
+
+- **DB instances**: one instance identifier per line (commas also work), up to 100; paste an ARN (`arn:aws:rds:<region>:<account>:db:<id>`) or the console address (`...#database:id=<id>`) to extract the identifier and region. Empty watches every instance in the region (up to 500).
+- **Access key ID** and **Secret access key**: an IAM user with only the `rds:DescribeDBInstances` permission is enough. **Session token** is needed only for temporary (STS) credentials.
+- **Do not count stopped instances as down**: when off, `stopped` and `stopping` instances take the monitor down; when on they count as up and are noted in the message.
+- **Endpoint**: empty uses `https://rds.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read only; keys are never written to the message and redirects are not followed. Aurora cluster state is not watched separately; watch the cluster's instances.
+
 #### Google Cloud Build result {#gcp-cloudbuild}
 
 The latest builds of the project or trigger are read from the Google Cloud Build API (`builds.list`; the access token is obtained with a JWT signed by the service account key and kept in memory while it is valid). If the last finished build failed (`FAILURE`), timed out (`TIMEOUT`) or ended with an internal error (`INTERNAL_ERROR`), the monitor is down; the message gives the trigger name (or the project), the first 8 characters of the build ID, how long ago it finished and the first line of the failure detail. Running, queued and expired (`EXPIRED`) builds are not waited for.
