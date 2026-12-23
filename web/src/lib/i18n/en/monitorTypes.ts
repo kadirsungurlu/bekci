@@ -779,6 +779,10 @@ export default {
       desc: 'Monitors the health of an AWS EKS cluster and its node groups',
       about: 'Reads the cluster state and health issues, then the managed node groups, from the AWS EKS API (DescribeCluster, ListNodegroups, DescribeNodegroup); requests are signed with AWS Signature Version 4. Goes down when the cluster is FAILED or being deleted, when the cluster or a node group reports a health issue, or when a group is DEGRADED, CREATE_FAILED or DELETE_FAILED; the code and message of the first issue are shown. Cluster creation and updates are waited out. Read-only.',
     },
+    aws_dynamodb: {
+      desc: 'Monitors the state and continuous backups of an AWS DynamoDB table',
+      about: 'Reads the table state from the AWS DynamoDB API (DescribeTable); requests are signed with AWS Signature Version 4. Goes down when the table is being deleted, archiving or archived, or its encryption key is inaccessible (INACCESSIBLE_ENCRYPTION_CREDENTIALS); also when a global table replica in a region has failed. Table and index creation and updates are waited out. Optionally goes down when point-in-time recovery (PITR) is off. Read-only.',
+    },
     aws_msk: {
       desc: 'Monitors the state of an AWS MSK (Kafka) cluster',
       about: 'Reads the state of the MSK cluster from the AWS MSK API (DescribeClusterV2); requests are signed with AWS Signature Version 4. Goes down when the cluster is FAILED or DELETING or cannot be found; creating, updating, maintenance, healing and broker reboots are waited out. Works with provisioned and serverless clusters. Read-only.',
@@ -3426,6 +3430,15 @@ export default {
       nodegroupsHelp: 'Comma-separated node group names (at most 20). If empty, the first 20 managed node groups of the cluster are checked; a group given by name goes down when it is missing or being deleted.',
       accessKeyHelp: 'Access key of an IAM user. The eks:DescribeCluster, eks:ListNodegroups and eks:DescribeNodegroup permissions are enough.',
       apiUrlHelp: 'Empty uses the public endpoint of the region (eks.<region>.amazonaws.com).',
+    },
+    aws_dynamodb: {
+      table: 'DynamoDB table',
+      tableHelp: 'Table name, ARN (arn:aws:dynamodb:<region>:<account>:table/<name>) or the address of its console page; the region is read from the ARN and the address.',
+      regionHelp: 'Only needed when a bare table name is given.',
+      pitr: 'Require PITR',
+      pitrHelp: 'When checked, goes down while point-in-time recovery is off; needs the dynamodb:DescribeContinuousBackups permission.',
+      accessKeyHelp: 'Access key of an IAM user. The dynamodb:DescribeTable permission is enough (plus dynamodb:DescribeContinuousBackups for PITR).',
+      apiUrlHelp: 'Empty uses the public endpoint of the region (dynamodb.<region>.amazonaws.com).',
     },
     aws_msk: {
       cluster: 'Cluster ARN',

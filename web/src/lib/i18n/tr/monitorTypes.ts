@@ -778,6 +778,10 @@ export default {
       desc: 'AWS EKS kümesinin ve düğüm gruplarının sağlığını izler',
       about: "Kümenin durumunu ve sağlık sorunlarını, ardından yönetilen düğüm gruplarını AWS EKS API'den okur (DescribeCluster, ListNodegroups, DescribeNodegroup); istek AWS imza sürümü 4 ile imzalanır. Küme FAILED ya da siliniyorsa, kümede ya da bir düğüm grubunda sağlık sorunu varsa ya da grup DEGRADED, CREATE_FAILED, DELETE_FAILED durumundaysa düşer; ilk sorunun kodu ve iletisi yazılır. Küme oluşturma ve güncelleme beklenir. Yalnız okunur.",
     },
+    aws_dynamodb: {
+      desc: 'AWS DynamoDB tablosunun durumunu ve sürekli yedeğini izler',
+      about: "Tablonun durumunu AWS DynamoDB API'den okur (DescribeTable); istek AWS imza sürümü 4 ile imzalanır. Tablo siliniyorsa, arşivleniyor ya da arşivlenmişse ya da şifreleme anahtarına erişilemiyorsa (INACCESSIBLE_ENCRYPTION_CREDENTIALS) düşer; küresel tablonun bir bölgedeki kopyası başarısızsa da düşer. Tablo ve dizin oluşturma, güncelleme beklenir. İsteğe bağlı olarak zamana göre geri yükleme (PITR) kapalıysa düşer. Yalnız okunur.",
+    },
     aws_msk: {
       desc: 'AWS MSK (Kafka) kümesinin durumunu izler',
       about: "MSK kümesinin durumunu AWS MSK API'den okur (DescribeClusterV2); istek AWS imza sürümü 4 ile imzalanır. Küme FAILED ya da DELETING durumundaysa veya bulunamazsa düşer; oluşturma, güncelleme, bakım, onarım ve aracı yeniden başlatma beklenir. Sağlanan ve sunucusuz kümelerde çalışır. Yalnız okunur.",
@@ -3429,6 +3433,15 @@ export default {
       nodegroupsHelp: 'Virgülle ayrılmış düğüm grubu adları (en çok 20). Boş bırakılırsa kümenin ilk 20 yönetilen düğüm grubuna bakılır; adıyla verilen grup bulunamazsa ya da siliniyorsa düşer.',
       accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. eks:DescribeCluster, eks:ListNodegroups ve eks:DescribeNodegroup izinleri yeter.',
       apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (eks.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_dynamodb: {
+      table: 'DynamoDB tablosu',
+      tableHelp: "Tablo adı, ARN'si (arn:aws:dynamodb:<bölge>:<hesap>:table/<ad>) ya da konsoldaki tablo sayfasının adresi; ARN'den ve adresten bölge alınır.",
+      regionHelp: 'Yalnız tablo adı verildiyse gerekli.',
+      pitr: 'PITR açık olmalı',
+      pitrHelp: 'Seçilirse zamana göre geri yükleme (point-in-time recovery) kapalıyken düşer; dynamodb:DescribeContinuousBackups izni gerekir.',
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. dynamodb:DescribeTable izni yeter (PITR için dynamodb:DescribeContinuousBackups da).',
+      apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (dynamodb.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_msk: {
       cluster: 'Küme ARN',

@@ -1882,6 +1882,17 @@ Kümenin durumu ve sağlık sorunları, ardından yönetilen düğüm grupları 
 - **Uç nokta**: boşsa `https://eks.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`).
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS DynamoDB tablo durumu {#aws-dynamodb}
+
+Tablonun durumu AWS DynamoDB API'den okunur (`DescribeTable`; istek AWS imza sürümü 4 ile imzalanır). `ACTIVE` başarılıdır; `CREATING` ve `UPDATING` beklenir, oluşturulan küresel ikincil dizin iletide yazılır. Tablo siliniyorsa (`DELETING`), arşivleniyor ya da arşivlenmişse (`ARCHIVING`, `ARCHIVED`; neden iletide) ya da şifreleme anahtarına erişilemiyorsa (`INACCESSIBLE_ENCRYPTION_CREDENTIALS`) düşer. Küresel tablonun bir bölgedeki kopyası `CREATION_FAILED`, `REGION_DISABLED` ya da `INACCESSIBLE_ENCRYPTION_CREDENTIALS` durumundaysa da düşer.
+
+- **DynamoDB tablosu**: tablo adı, ARN'si (`arn:aws:dynamodb:<bölge>:<hesap>:table/<ad>`) ya da konsoldaki tablo sayfasının adresi; bölge ARN'den ve adresten alınır.
+- **Bölge**: yalnız tablo adı verildiyse gerekli.
+- **PITR açık olmalı**: açıkken `DescribeContinuousBackups` ile zamana göre geri yükleme okunur; kapalıysa düşer.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: `dynamodb:DescribeTable` (PITR için ayrıca `dynamodb:DescribeContinuousBackups`) izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Uç nokta**: boşsa `https://dynamodb.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; tablo verisine erişilmez, anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS Backup iş sonucu {#aws-backup}
 
 Son yedek işleri AWS Backup API'den okunur (`ListBackupJobs`; istek AWS imza sürümü 4 ile imzalanır; son 7 gün, son başarılı yedek süresi daha uzunsa o kadar, en çok 1000 iş). Her kaynağın biten en yeni işine bakılır: `FAILED`, `ABORTED` ya da `EXPIRED` ise izleyici düşer; ileti kaynağı, durumu, ne kadar önce bittiğini ve AWS iletisinin ilk satırını verir, başka kaynaklar da sorunluysa sayısı eklenir. Eski bir başarısızlık, aynı kaynağın sonraki başarılı yedeğiyle kapanır. Süren işler (`CREATED`, `PENDING`, `RUNNING`) beklenmez.
