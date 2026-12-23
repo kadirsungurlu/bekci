@@ -57,7 +57,8 @@ func newCHServer(t *testing.T) *chServer {
 
 func newCHClient(t *testing.T, h *chServer, dir, token string) *Client {
 	t.Helper()
-	c, err := New(Config{Server: h.srv.URL, Token: token, AllowInsecure: true, Unit: time.Millisecond, NoMetrics: true, StateDir: dir})
+	// Birim saniye: kalp atışı elle çağrılır; 1 ms birimde zaman aşımı 2 ms olur, istek yavaş makinede kaçar.
+	c, err := New(Config{Server: h.srv.URL, Token: token, AllowInsecure: true, Unit: time.Second, NoMetrics: true, StateDir: dir})
 	if err != nil {
 		t.Fatal(err)
 	}
