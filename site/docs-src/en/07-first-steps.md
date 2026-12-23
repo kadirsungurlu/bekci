@@ -1885,6 +1885,18 @@ The state of an Amazon SageMaker inference endpoint is read from the AWS SageMak
 - **API endpoint**: empty means `https://api.sagemaker.<region>.amazonaws.com`.
 - Read-only; keys are not written to messages and redirects are not followed.
 
+#### Amazon EMR cluster state {#aws-emr}
+
+The state of an Amazon EMR cluster is read from the AWS EMR API (`DescribeCluster`; requests are signed with AWS Signature Version 4). `RUNNING` and `WAITING` are healthy. When the cluster is `TERMINATED_WITH_ERRORS` or cannot be found the monitor goes down, and the message gives the state change reason AWS reports (`StateChangeReason` code and message, e.g. `BOOTSTRAP_FAILURE`). `TERMINATING` and `TERMINATED` go down by default. `STARTING` and `BOOTSTRAPPING` are waited out.
+
+- **Cluster**: ID (`j-…`), ARN (`arn:aws:elasticmapreduce:<region>:<account>:cluster/j-…`) or the address of its console page.
+- **Region**: taken from the ARN or console address; required when only the ID is given.
+- **Access key ID** and **Secret access key**: an IAM user with only the `elasticmapreduce:DescribeCluster` permission is enough. **Session token** is needed only for temporary credentials (STS).
+- **Do not count a normal shutdown as down**: when on, a cluster terminated by user request (`USER_REQUEST`) or after its steps finished (`ALL_STEPS_COMPLETED`) counts as up; termination for any other reason still goes down. For transient clusters that shut down when their work is done.
+- **Startup limit (min)**: goes down when the cluster stays starting or bootstrapping longer than this; empty or 0 only notes it in the message. The time is kept in the panel's memory.
+- **API endpoint**: empty means `https://elasticmapreduce.<region>.amazonaws.com`.
+- Read-only; keys are not written to messages and redirects are not followed.
+
 #### Amazon MQ broker state {#aws-mq}
 
 The state of an Amazon MQ broker (ActiveMQ or RabbitMQ) is read from the AWS Amazon MQ API (`DescribeBroker`; requests are signed with AWS Signature Version 4). `RUNNING` is healthy; a cross-region standby (`REPLICA`) broker also counts as healthy. When the broker is `CRITICAL_ACTION_REQUIRED`, `DELETION_IN_PROGRESS` or `CREATION_FAILED` or cannot be found the monitor goes down, and the message gives the actions AWS asks for (`actionsRequired`, e.g. `RABBITMQ_MEMORY_ALARM`). A required action on a running broker is noted in the message. Creation and reboots are transitional and waited out.

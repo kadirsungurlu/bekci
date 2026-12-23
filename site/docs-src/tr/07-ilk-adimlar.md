@@ -1882,6 +1882,18 @@ Bir Amazon SageMaker çıkarım uç noktasının durumu AWS SageMaker API'den ok
 - **Uç nokta adresi**: boşsa `https://api.sagemaker.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### Amazon EMR küme durumu {#aws-emr}
+
+Bir Amazon EMR kümesinin durumu AWS EMR API'den okunur (`DescribeCluster`; istek AWS imza sürümü 4 ile imzalanır). `RUNNING` ve `WAITING` başarılıdır. `TERMINATED_WITH_ERRORS` durumunda ya da küme bulunamazsa izleyici düşer; ileti AWS'nin verdiği durum değişikliği nedenini (`StateChangeReason` kodu ve iletisi, ör. `BOOTSTRAP_FAILURE`) yazar. `TERMINATING` ve `TERMINATED` varsayılan olarak düşürür. `STARTING` ve `BOOTSTRAPPING` beklenir.
+
+- **Küme**: kimlik (`j-…`), ARN (`arn:aws:elasticmapreduce:<bölge>:<hesap>:cluster/j-…`) ya da konsoldaki küme sayfasının adresi.
+- **Bölge**: ARN ya da konsol adresinden alınır; yalnız kimlik yazıldıysa gerekli.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `elasticmapreduce:DescribeCluster` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Olağan kapanış hata sayılmasın**: açıkken kullanıcı isteğiyle (`USER_REQUEST`) ya da adımlar bitince (`ALL_STEPS_COMPLETED`) kapanan küme başarılı sayılır; başka bir nedenle kapanış yine düşürür. İş bitince kapanan geçici kümeler için.
+- **Başlangıç sınırı (dk)**: küme bundan uzun süre başlatılıyor ya da önyükleme yapıyorsa düşer; boş ya da 0 ise yalnız iletide yazılır. Süre panelin belleğinde tutulur.
+- **Uç nokta**: boşsa `https://elasticmapreduce.<bölge>.amazonaws.com`.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Amazon MQ aracı durumu {#aws-mq}
 
 Bir Amazon MQ aracısının (ActiveMQ ya da RabbitMQ) durumu AWS Amazon MQ API'den okunur (`DescribeBroker`; istek AWS imza sürümü 4 ile imzalanır). `RUNNING` başarılıdır; bölgeler arası yedek (`REPLICA`) aracı da başarılı sayılır. `CRITICAL_ACTION_REQUIRED`, `DELETION_IN_PROGRESS` ya da `CREATION_FAILED` durumunda veya aracı bulunamazsa izleyici düşer; ileti AWS'nin istediği eylemleri (`actionsRequired`, ör. `RABBITMQ_MEMORY_ALARM`) verir. Aracı çalışırken istenen bir eylem varsa iletide yazılır. Oluşturma ve yeniden başlatma geçicidir, beklenir.

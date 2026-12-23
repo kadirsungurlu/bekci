@@ -806,6 +806,10 @@ export default {
       desc: 'Bir Amazon SageMaker çıkarım uç noktasının durumunu izler',
       about: 'Amazon SageMaker uç noktasının durumunu AWS SageMaker API\'den (DescribeEndpoint) okur; istek AWS imza sürümü 4 ile imzalanır. Failed, OutOfService, UpdateRollbackFailed ya da Deleting durumunda, bulunamazsa ya da bir üretim varyantında hiç örnek çalışmıyorsa düşer, ileti AWS\'nin verdiği hata nedenini yazar; oluşturma ve güncelleme beklenir. Yalnız okunur.',
     },
+    aws_emr: {
+      desc: 'Bir Amazon EMR kümesinin durumunu izler',
+      about: 'Amazon EMR kümesinin durumunu AWS EMR API\'den (DescribeCluster) okur; istek AWS imza sürümü 4 ile imzalanır. TERMINATED_WITH_ERRORS durumunda, bulunamazsa ya da kapandıysa düşer, ileti AWS\'nin verdiği durum değişikliği nedenini yazar; başlatma ve önyükleme beklenir. Yalnız okunur.',
+    },
     aws_route53_health: {
       desc: 'AWS Route 53 sağlık denetiminin durumunu izler',
       about: "Route 53 sağlık denetimini yapan denetleyicilerin son gözlemlerini AWS Route 53 API'den okur (GetHealthCheckStatus); istek AWS imza sürümü 4 ile imzalanır. Başarısız denetleyici oranı belirlenen sınırın üstüne çıkarsa düşer; ilk başarısız bölge ve Route 53'ün nedeni iletide yazılır. Yalnız okunur.",
@@ -3520,6 +3524,17 @@ export default {
       transientMax: 'Geçici durum sınırı (dk)',
       transientMaxHelp: 'Uç nokta bundan uzun süre oluşturuluyor, güncelleniyor ya da geri alınıyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (api.sagemaker.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_emr: {
+      cluster: 'Küme',
+      clusterHelp: 'Küme kimliği (j-…), ARN\'si (arn:aws:elasticmapreduce:<bölge>:<hesap>:cluster/j-…) ya da konsoldaki küme sayfasının adresi.',
+      regionHelp: 'ARN ya da konsol adresi yapıştırıldıysa boş bırakılabilir; yalnız kimlik yazıldıysa gerekli.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. elasticmapreduce:DescribeCluster izni yeterli.',
+      terminatedOk: 'Olağan kapanış hata sayılmasın',
+      terminatedOkHelp: 'Açıkken kullanıcı isteğiyle ya da adımlar bitince kapanan (TERMINATED) küme başarılı sayılır; hatayla kapanış yine düşürür. Geçici kümeler için.',
+      transientMax: 'Başlangıç sınırı (dk)',
+      transientMaxHelp: 'Küme bundan uzun süre başlatılıyor ya da önyükleme yapıyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (elasticmapreduce.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_route53_health: {
       healthCheck: 'Sağlık denetimi',
