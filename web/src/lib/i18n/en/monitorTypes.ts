@@ -811,6 +811,10 @@ export default {
       desc: 'Monitors the state of an Amazon EMR cluster',
       about: 'Reads the state of the Amazon EMR cluster from the AWS EMR API (DescribeCluster); requests are signed with AWS Signature Version 4. Goes down when the cluster is TERMINATED_WITH_ERRORS, cannot be found or has shut down, and the state change reason AWS gives is written in the message; starting and bootstrapping are waited out. Read-only.',
     },
+    aws_fsx: {
+      desc: 'Monitors the state of an Amazon FSx file system',
+      about: 'Reads the state of the Amazon FSx file system (Windows File Server, Lustre, NetApp ONTAP or OpenZFS) from the AWS FSx API (DescribeFileSystems); requests are signed with AWS Signature Version 4. Goes down when the file system is FAILED, MISCONFIGURED, MISCONFIGURED_UNAVAILABLE or DELETING or cannot be found, and the failure details AWS gives are written in the message; creation and updates are waited out. Read-only.',
+    },
     aws_route53_health: {
       desc: 'Watches the status of an AWS Route 53 health check',
       about: 'Reads the latest observations of the checkers running a Route 53 health check through the AWS Route 53 API (GetHealthCheckStatus); the request is signed with AWS Signature Version 4. Goes down when the share of failing checkers rises above the set limit; the first failing region and the Route 53 reason are written in the message. Read only.',
@@ -3532,6 +3536,15 @@ export default {
       transientMax: 'Startup limit (min)',
       transientMaxHelp: 'Counts as down when the cluster stays starting or bootstrapping longer than this. Empty or 0 only writes it in the message.',
       apiUrlHelp: 'Empty uses the public endpoint of the region (elasticmapreduce.<region>.amazonaws.com).',
+    },
+    aws_fsx: {
+      fileSystem: 'File system',
+      fileSystemHelp: 'File system ID (fs-…), its ARN (arn:aws:fsx:<region>:<account>:file-system/fs-…) or the address of its console page.',
+      regionHelp: 'Can be left empty when an ARN or console address was pasted; required when only the ID is given.',
+      accessKeyHelp: 'Access key of an IAM user. The fsx:DescribeFileSystems permission is enough.',
+      transientMax: 'Transition limit (min)',
+      transientMaxHelp: 'Counts as down when the file system stays being created or updated longer than this. Empty or 0 only writes it in the message.',
+      apiUrlHelp: 'Empty uses the public endpoint of the region (fsx.<region>.amazonaws.com).',
     },
     aws_route53_health: {
       healthCheck: 'Health check',

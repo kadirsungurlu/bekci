@@ -1897,6 +1897,17 @@ The state of an Amazon EMR cluster is read from the AWS EMR API (`DescribeCluste
 - **API endpoint**: empty means `https://elasticmapreduce.<region>.amazonaws.com`.
 - Read-only; keys are not written to messages and redirects are not followed.
 
+#### Amazon FSx file system state {#aws-fsx}
+
+The state of an Amazon FSx file system (Windows File Server, Lustre, NetApp ONTAP or OpenZFS) is read from the AWS FSx API (`DescribeFileSystems`; requests are signed with AWS Signature Version 4). `AVAILABLE` is healthy. When the file system is `FAILED`, `MISCONFIGURED`, `MISCONFIGURED_UNAVAILABLE` or `DELETING` or cannot be found the monitor goes down, and the message gives the failure details AWS reports (`FailureDetails`, e.g. a Windows file system that cannot reach Active Directory). `CREATING` and `UPDATING` are waited out. The message also shows the `Name` tag and the file system type.
+
+- **File system**: ID (`fs-…`), ARN (`arn:aws:fsx:<region>:<account>:file-system/fs-…`) or the address of its console page.
+- **Region**: taken from the ARN or console address; required when only the ID is given.
+- **Access key ID** and **Secret access key**: an IAM user with only the `fsx:DescribeFileSystems` permission is enough. **Session token** is needed only for temporary credentials (STS).
+- **Transition limit (min)**: goes down when the file system stays being created or updated longer than this; empty or 0 only notes it in the message. The time is kept in the panel's memory.
+- **API endpoint**: empty means `https://fsx.<region>.amazonaws.com`.
+- Read-only; keys are not written to messages and redirects are not followed.
+
 #### Amazon MQ broker state {#aws-mq}
 
 The state of an Amazon MQ broker (ActiveMQ or RabbitMQ) is read from the AWS Amazon MQ API (`DescribeBroker`; requests are signed with AWS Signature Version 4). `RUNNING` is healthy; a cross-region standby (`REPLICA`) broker also counts as healthy. When the broker is `CRITICAL_ACTION_REQUIRED`, `DELETION_IN_PROGRESS` or `CREATION_FAILED` or cannot be found the monitor goes down, and the message gives the actions AWS asks for (`actionsRequired`, e.g. `RABBITMQ_MEMORY_ALARM`). A required action on a running broker is noted in the message. Creation and reboots are transitional and waited out.

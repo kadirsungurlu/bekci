@@ -1894,6 +1894,17 @@ Bir Amazon EMR kümesinin durumu AWS EMR API'den okunur (`DescribeCluster`; iste
 - **Uç nokta**: boşsa `https://elasticmapreduce.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### Amazon FSx dosya sistemi durumu {#aws-fsx}
+
+Bir Amazon FSx dosya sisteminin (Windows File Server, Lustre, NetApp ONTAP ya da OpenZFS) durumu AWS FSx API'den okunur (`DescribeFileSystems`; istek AWS imza sürümü 4 ile imzalanır). `AVAILABLE` başarılıdır. `FAILED`, `MISCONFIGURED`, `MISCONFIGURED_UNAVAILABLE` ya da `DELETING` durumunda veya dosya sistemi bulunamazsa izleyici düşer; ileti AWS'nin verdiği hata ayrıntısını (`FailureDetails`, ör. Windows dosya sisteminin Active Directory'ye ulaşamaması) yazar. `CREATING` ve `UPDATING` beklenir. İletide `Name` etiketi ve dosya sistemi türü de yazılır.
+
+- **Dosya sistemi**: kimlik (`fs-…`), ARN (`arn:aws:fsx:<bölge>:<hesap>:file-system/fs-…`) ya da konsoldaki dosya sistemi sayfasının adresi.
+- **Bölge**: ARN ya da konsol adresinden alınır; yalnız kimlik yazıldıysa gerekli.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `fsx:DescribeFileSystems` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Geçici durum sınırı (dk)**: dosya sistemi bundan uzun süre oluşturuluyor ya da güncelleniyorsa düşer; boş ya da 0 ise yalnız iletide yazılır. Süre panelin belleğinde tutulur.
+- **Uç nokta**: boşsa `https://fsx.<bölge>.amazonaws.com`.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Amazon MQ aracı durumu {#aws-mq}
 
 Bir Amazon MQ aracısının (ActiveMQ ya da RabbitMQ) durumu AWS Amazon MQ API'den okunur (`DescribeBroker`; istek AWS imza sürümü 4 ile imzalanır). `RUNNING` başarılıdır; bölgeler arası yedek (`REPLICA`) aracı da başarılı sayılır. `CRITICAL_ACTION_REQUIRED`, `DELETION_IN_PROGRESS` ya da `CREATION_FAILED` durumunda veya aracı bulunamazsa izleyici düşer; ileti AWS'nin istediği eylemleri (`actionsRequired`, ör. `RABBITMQ_MEMORY_ALARM`) verir. Aracı çalışırken istenen bir eylem varsa iletide yazılır. Oluşturma ve yeniden başlatma geçicidir, beklenir.

@@ -810,6 +810,10 @@ export default {
       desc: 'Bir Amazon EMR kümesinin durumunu izler',
       about: 'Amazon EMR kümesinin durumunu AWS EMR API\'den (DescribeCluster) okur; istek AWS imza sürümü 4 ile imzalanır. TERMINATED_WITH_ERRORS durumunda, bulunamazsa ya da kapandıysa düşer, ileti AWS\'nin verdiği durum değişikliği nedenini yazar; başlatma ve önyükleme beklenir. Yalnız okunur.',
     },
+    aws_fsx: {
+      desc: 'Bir Amazon FSx dosya sisteminin durumunu izler',
+      about: 'Amazon FSx dosya sisteminin (Windows File Server, Lustre, NetApp ONTAP ya da OpenZFS) durumunu AWS FSx API\'den (DescribeFileSystems) okur; istek AWS imza sürümü 4 ile imzalanır. FAILED, MISCONFIGURED, MISCONFIGURED_UNAVAILABLE ya da DELETING durumunda veya bulunamazsa düşer, ileti AWS\'nin verdiği hata ayrıntısını yazar; oluşturma ve güncelleme beklenir. Yalnız okunur.',
+    },
     aws_route53_health: {
       desc: 'AWS Route 53 sağlık denetiminin durumunu izler',
       about: "Route 53 sağlık denetimini yapan denetleyicilerin son gözlemlerini AWS Route 53 API'den okur (GetHealthCheckStatus); istek AWS imza sürümü 4 ile imzalanır. Başarısız denetleyici oranı belirlenen sınırın üstüne çıkarsa düşer; ilk başarısız bölge ve Route 53'ün nedeni iletide yazılır. Yalnız okunur.",
@@ -3535,6 +3539,15 @@ export default {
       transientMax: 'Başlangıç sınırı (dk)',
       transientMaxHelp: 'Küme bundan uzun süre başlatılıyor ya da önyükleme yapıyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (elasticmapreduce.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_fsx: {
+      fileSystem: 'Dosya sistemi',
+      fileSystemHelp: 'Dosya sistemi kimliği (fs-…), ARN\'si (arn:aws:fsx:<bölge>:<hesap>:file-system/fs-…) ya da konsoldaki dosya sistemi sayfasının adresi.',
+      regionHelp: 'ARN ya da konsol adresi yapıştırıldıysa boş bırakılabilir; yalnız kimlik yazıldıysa gerekli.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. fsx:DescribeFileSystems izni yeterli.',
+      transientMax: 'Geçici durum sınırı (dk)',
+      transientMaxHelp: 'Dosya sistemi bundan uzun süre oluşturuluyor ya da güncelleniyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (fsx.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_route53_health: {
       healthCheck: 'Sağlık denetimi',
