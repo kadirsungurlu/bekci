@@ -7128,6 +7128,117 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_vpn",
+    label: "AWS Site-to-Site VPN",
+    badge: "VPN",
+    get desc() {
+      return t("monitorTypes.types.aws_vpn.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_vpn.about");
+    },
+    icon: "router",
+    category: "system",
+    keywords: "aws amazon vpn site-to-site ipsec tunel tunnel vgw transit gateway baglanti",
+    fields: [
+      {
+        key: "connections",
+        get label() {
+          return t("monitorTypes.f.aws_vpn.connections");
+        },
+        kind: "textarea",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "vpn-0123456789abcdef0",
+        get help() {
+          return t("monitorTypes.f.aws_vpn.connectionsHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_vpn.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "min_tunnels",
+        get label() {
+          return t("monitorTypes.f.aws_vpn.minTunnels");
+        },
+        kind: "number",
+        optional: true,
+        min: 1,
+        max: 2,
+        get help() {
+          return t("monitorTypes.f.aws_vpn.minTunnelsHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://ec2.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_vpn.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "aws_transfer",
     label: "AWS Transfer Family",
     badge: "SFTP",

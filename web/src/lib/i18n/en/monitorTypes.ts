@@ -827,6 +827,10 @@ export default {
       desc: 'Monitors the status of an Amazon Data Firehose delivery stream',
       about: 'Reads the status of an Amazon Data Firehose delivery stream from the AWS Firehose API (DescribeDeliveryStream); requests are signed with AWS Signature Version 4. ACTIVE is healthy; CREATING_FAILED, DELETING_FAILED or DELETING, failed encryption enabling or disabling, or a missing stream count as down. Creation is waited for. Read only.',
     },
+    aws_vpn: {
+      desc: 'Monitors the tunnel status of AWS Site-to-Site VPN connections',
+      about: 'Reads the state of the given or all Site-to-Site VPN connections in the region and whether their tunnels (VgwTelemetry) are up from the AWS EC2 API (DescribeVpnConnections); requests are signed with AWS Signature Version 4. Fewer tunnels up than the minimum, a connection being deleted or a missing connection count as down; when one tunnel is down the message notes the lost redundancy. A connection being created is waited for. Read only.',
+    },
     aws_transfer: {
       desc: 'Monitors the state of an AWS Transfer Family server',
       about: 'Reads the state of the AWS Transfer Family (SFTP, FTPS, FTP, AS2) server from the AWS Transfer API (DescribeServer); requests are signed with AWS Signature Version 4. ONLINE is healthy; goes down when the server is START_FAILED, STOP_FAILED, OFFLINE or cannot be found. Starting and stopping are waited for.',
@@ -3604,6 +3608,14 @@ export default {
       transientMax: 'Transitional state limit (min)',
       transientMaxHelp: 'Counts as down when the stream is being created for longer than this. Empty or 0 only notes it in the message.',
       apiUrlHelp: 'If empty, the public endpoint of the region (firehose.<region>.amazonaws.com) is used.',
+    },
+    aws_vpn: {
+      connections: 'VPN connections',
+      connectionsHelp: 'One connection ID per line (vpn-..., commas work too), at most 50. Pasting an ARN or console address (...#VpnConnectionDetails:VpnConnectionId=vpn-...) extracts the ID and region. If empty, all connections in the region are monitored.',
+      accessKeyHelp: 'Access key of the IAM user. The ec2:DescribeVpnConnections permission is enough.',
+      minTunnels: 'Minimum tunnels up',
+      minTunnelsHelp: 'Goes down when fewer tunnels than this are UP. Empty or 1: one of the two tunnels is enough and the other being down is noted in the message. 2: a single tunnel going down also counts as down.',
+      apiUrlHelp: 'If empty, the public endpoint of the region (ec2.<region>.amazonaws.com) is used. Fill in for a VPC endpoint.',
     },
     aws_transfer: {
       server: 'Server',

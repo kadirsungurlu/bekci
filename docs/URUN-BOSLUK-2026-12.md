@@ -1624,6 +1624,19 @@ Kanıt (önce, `git grep -il` internal + web/src, test dosyaları hariç): Descr
 | 972 | Amazon Data Firehose teslim akışı durumu (DescribeDeliveryStream DeliveryStreamStatus, FailureDescription) | Datadog, CloudWatch | yok (DescribeDeliveryStream 0) | P0 |
 | 973 | Aurora/DocumentDB/Neptune küme durumu (DescribeDBClusters Status, üyeler) | Datadog, CloudWatch | yok (DescribeDBClusters 0); aws_rds yalnız örnek, karar: küme kipi mi ayrı tür mü | P1 |
 
+## 98. tur (2026-12-23, sira)
+
+AWS ağ bağlantısı ve yönetilen iş akışı ortamları izlenmiyor: Site-to-Site VPN'in iki IPsec tünelinden biri ya da ikisi düşer (şirket ağı ile VPC arası trafik kesilir ya da yedeklilik kaybolur), Amazon MWAA (Airflow) ortamı UNAVAILABLE ya da UPDATE_FAILED olur, AWS Network Firewall güvenlik duvarı kural eşitlemesinde takılır, Direct Connect bağlantısı down olur; Datadog ve CloudWatch bunları gösteriyor.
+
+Kanıt (önce, `git grep -il` internal + web/src, test dosyaları hariç): DescribeVpnConnections 0, VgwTelemetry 0, mwaa 0, DescribeFirewall 0, network-firewall 0, DescribeConnections 0 (directconnect yalnız MongoDB metninde).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 980 | AWS Site-to-Site VPN tünel durumu (DescribeVpnConnections state + VgwTelemetry UP/DOWN, en az açık tünel) | Datadog, CloudWatch | YAPILDI: tür aws_vpn (internal/check/vpn.go) | P0 |
+| 981 | Amazon MWAA (Airflow) ortam durumu (GetEnvironment Status, LastUpdate.Status/Error) | Datadog, CloudWatch | yok (mwaa 0); airflow türü yalnız kendi kurulan Airflow | P0 |
+| 982 | AWS Network Firewall durumu (DescribeFirewall FirewallStatus Status, ConfigurationSyncStateSummary, uç nokta eşlemeleri) | Datadog, CloudWatch | yok (DescribeFirewall 0) | P0 |
+| 983 | AWS Direct Connect bağlantı ve sanal arayüz durumu (DescribeConnections connectionState, DescribeVirtualInterfaces bgpPeers) | Datadog, CloudWatch | yok (DescribeConnections 0); karar: bağlantı mı sanal arayüz mü, BGP | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

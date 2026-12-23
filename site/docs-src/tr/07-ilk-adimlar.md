@@ -1928,6 +1928,17 @@ Bir Amazon Data Firehose (eski adıyla Kinesis Data Firehose) teslim akışını
 - **Uç nokta**: boşsa `https://firehose.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. Hedefe teslim hataları (ör. S3 erişimi) bu API'de görünmez; bunları `DeliveryToS3.Success` ölçüsüne bağlı bir CloudWatch alarmıyla (`aws_cloudwatch`) izleyin.
 
+#### AWS Site-to-Site VPN tünel durumu {#aws-vpn}
+
+AWS Site-to-Site VPN bağlantılarının durumu ve iki IPsec tünelinin açık olup olmadığı AWS EC2 API'den okunur (`DescribeVpnConnections`, tünel bilgisi `VgwTelemetry`; istek AWS imza sürümü 4 ile imzalanır). Bağlantı `available` ve açık (`UP`) tünel sayısı sınırın üstündeyse başarılıdır. Açık tünel sayısı sınırın altındaysa, bağlantı `deleting` ya da `deleted` durumundaysa veya adı verilen bağlantı bulunamazsa izleyici düşer; ileti ilk kapalı tünelin dış IP adresini ve AWS'nin verdiği iletiyi (ör. `IPSEC IS DOWN`) yazar. Tünellerden biri kapalı ama sınır karşılanıyorsa izleyici çalışır, iletide "yedeklilik yok" notu geçer. `pending` beklenir. İletide `Name` etiketi de yazılır. Hem sanal özel ağ geçidi (VGW) hem Transit Gateway bağlantıları desteklenir.
+
+- **VPN bağlantıları**: satır başına bir kimlik (`vpn-…`), ARN (`arn:aws:ec2:<bölge>:<hesap>:vpn-connection/vpn-…`) ya da konsoldaki bağlantı sayfasının adresi; en çok 50. Boşsa bölgedeki tüm bağlantılar izlenir (silinmiş olanlar sayılmaz).
+- **Bölge**: ARN ya da konsol adresinden alınır; yalnız kimlik yazıldıysa gerekli.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `ec2:DescribeVpnConnections` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **En az açık tünel**: boş ya da 1 ise iki tünelden biri yeterlidir; 2 ise tek tünelin kapanması da düşürür.
+- **Uç nokta**: boşsa `https://ec2.<bölge>.amazonaws.com`.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. AWS tünel durumunu birkaç dakika gecikmeyle günceller; anlık kopmaları yakalamak için uzak uçtaki bir adrese ayrıca `ping` izleyicisi kurun.
+
 #### AWS DMS çoğaltma görevi durumu {#aws-dms}
 
 Bir AWS Database Migration Service çoğaltma görevinin durumu AWS DMS API'den okunur (`DescribeReplicationTasks`; istek AWS imza sürümü 4 ile imzalanır). `running` başarılıdır. `failed`, `failed-move` ya da `deleting` durumunda, görev hata nedeniyle durduysa (`FATAL_ERROR`, `RECOVERABLE_ERROR`), hata durumunda tablo varsa (`TablesErrored`) veya görev bulunamazsa izleyici düşer; ileti AWS'nin verdiği son hatayı (`LastFailureMessage`) yazar. Tam yüklemesi biten görev (`FULL_LOAD_ONLY_FINISHED`) başarılıdır. Elle durdurulan ve hiç başlatılmamış (`ready`) görev varsayılan olarak düşer. `creating`, `starting`, `stopping`, `modifying`, `moving` ve `testing` beklenir.

@@ -826,6 +826,10 @@ export default {
       desc: 'Bir Amazon Data Firehose teslim akışının durumunu izler',
       about: 'Amazon Data Firehose teslim akışının durumunu AWS Firehose API\'den (DescribeDeliveryStream) okur; istek AWS imza sürümü 4 ile imzalanır. ACTIVE başarılıdır; CREATING_FAILED, DELETING_FAILED ya da DELETING durumunda, şifreleme açılamadı ya da kapatılamadıysa veya akış bulunamazsa düşer. Oluşturma beklenir. Yalnız okunur.',
     },
+    aws_vpn: {
+      desc: 'AWS Site-to-Site VPN bağlantılarının tünel durumuna bakar',
+      about: 'AWS EC2 API (DescribeVpnConnections) ile adı verilen ya da bölgedeki tüm Site-to-Site VPN bağlantılarının durumu ve tünellerin (VgwTelemetry) açık olup olmadığı okunur, istek AWS imza sürümü 4 ile imzalanır. Açık tünel sayısı en az açık tünel sınırının altındaysa, bağlantı siliniyorsa ya da bulunamazsa çalışmıyor sayılır; tünellerden biri kapalıysa iletide yedeklilik yok notu geçer. Oluşturulan bağlantı beklenir. Yalnız okuma yapılır.',
+    },
     aws_transfer: {
       desc: 'Bir AWS Transfer Family sunucusunun durumunu izler',
       about: 'AWS Transfer Family (SFTP, FTPS, FTP, AS2) sunucusunun durumunu AWS Transfer API\'den (DescribeServer) okur; istek AWS imza sürümü 4 ile imzalanır. ONLINE başarılıdır; START_FAILED, STOP_FAILED, OFFLINE durumunda ya da sunucu bulunamazsa düşer. Başlatma ve durdurma beklenir.',
@@ -3607,6 +3611,14 @@ export default {
       transientMax: 'Geçici durum sınırı (dk)',
       transientMaxHelp: 'Akış bundan uzun süre oluşturuluyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (firehose.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_vpn: {
+      connections: 'VPN bağlantıları',
+      connectionsHelp: 'Satır başına bir bağlantı kimliği (vpn-..., virgül de olur), en çok 50. ARN ya da konsol adresi (...#VpnConnectionDetails:VpnConnectionId=vpn-...) yapıştırılırsa kimlik ve bölge ayıklanır. Boşsa bölgedeki tüm bağlantılar izlenir.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız ec2:DescribeVpnConnections izni yeterli.',
+      minTunnels: 'En az açık tünel',
+      minTunnelsHelp: 'Açık (UP) tünel sayısı bundan azsa düşer. Boş ya da 1: iki tünelden biri yeterli, diğerinin kapanması iletide yazılır. 2: tek tünelin kapanması da düşürür.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (ec2.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
     },
     aws_transfer: {
       server: 'Sunucu',

@@ -1931,6 +1931,17 @@ The state of an Amazon Data Firehose (formerly Kinesis Data Firehose) delivery s
 - **Endpoint**: empty uses `https://firehose.<region>.amazonaws.com`.
 - Read only; keys are never written to the message and redirects are not followed. Delivery errors to the destination (e.g. S3 access) are not reported by this API; watch them with a CloudWatch alarm (`aws_cloudwatch`) on `DeliveryToS3.Success`.
 
+#### AWS Site-to-Site VPN tunnel state {#aws-vpn}
+
+The state of AWS Site-to-Site VPN connections and whether their two IPsec tunnels are up is read from the AWS EC2 API (`DescribeVpnConnections`, tunnel details in `VgwTelemetry`; requests are signed with AWS Signature Version 4). A connection that is `available` with enough tunnels `UP` is healthy. The monitor goes down when fewer tunnels than the minimum are up, when the connection is `deleting` or `deleted`, or when a given connection cannot be found; the message shows the outside IP address of the first down tunnel and the message AWS reports (e.g. `IPSEC IS DOWN`). When one tunnel is down but the minimum is still met the monitor stays up and the message notes "no redundancy". `pending` is waited out. The message also shows the `Name` tag. Both virtual private gateway (VGW) and Transit Gateway connections are supported.
+
+- **VPN connections**: one ID (`vpn-…`), ARN (`arn:aws:ec2:<region>:<account>:vpn-connection/vpn-…`) or the address of its console page per line; at most 50. If empty, all connections in the region are monitored (deleted ones are not counted).
+- **Region**: taken from the ARN or console address; required when only the ID is given.
+- **Access key ID** and **Secret access key**: an IAM user with only the `ec2:DescribeVpnConnections` permission is enough. **Session token** is only needed for temporary credentials (STS).
+- **Minimum tunnels up**: empty or 1 means one of the two tunnels is enough; 2 means a single tunnel going down also counts as down.
+- **Endpoint**: empty uses `https://ec2.<region>.amazonaws.com`.
+- Read only; keys are never written to the message and redirects are not followed. AWS updates the tunnel state with a few minutes of delay; to catch short drops, also add a `ping` monitor for an address on the remote side.
+
 #### AWS DMS replication task state {#aws-dms}
 
 The state of an AWS Database Migration Service replication task is read from the AWS DMS API (`DescribeReplicationTasks`; requests are signed with AWS Signature Version 4). `running` is healthy. When the task is `failed`, `failed-move` or `deleting`, stopped because of an error (`FATAL_ERROR`, `RECOVERABLE_ERROR`), has tables in error (`TablesErrored`) or cannot be found the monitor goes down, and the message gives the last error AWS reports (`LastFailureMessage`). A task whose full load finished (`FULL_LOAD_ONLY_FINISHED`) is healthy. A task stopped by hand or never started (`ready`) goes down by default. `creating`, `starting`, `stopping`, `modifying`, `moving` and `testing` are waited out.
