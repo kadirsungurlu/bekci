@@ -1860,6 +1860,17 @@ Bir MSK (Apache Kafka için yönetilen akış) kümesinin durumu AWS MSK API'den
 - **Uç nokta**: boşsa `https://kafka.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS DataSync görev yürütme sonucu {#aws-datasync}
+
+Görevin durumu ve son yürütmeleri AWS DataSync API'den okunur (`DescribeTask`, `ListTaskExecutions`, `DescribeTaskExecution`; istekler AWS imza sürümü 4 ile imzalanır). Yürütme listesi zaman taşımadığı ve sırası belgelenmediği için listenin (en çok 1000) iki ucundaki üçer yürütme ayrıntılı okunur ve başlangıç zamanına göre sıralanır. Biten en yeni yürütme `ERROR` ise izleyici düşer; ileti yürütme kimliğini, ne kadar önce başladığını, DataSync'in hata kodunu ve hata ayrıntısının ilk satırını verir; son başarılı yürütmeden bu yana art arda kaç yürütmenin başarısız olduğu eklenir. Süren yürütmeler (`QUEUED`, `LAUNCHING`, `PREPARING`, `TRANSFERRING`, `VERIFYING`) beklenmez. Görevin kendisi `UNAVAILABLE` ise (çoğunlukla aracı çevrimdışı) izleyici yine düşer.
+
+- **DataSync görevi**: görev ARN'si (`arn:aws:datasync:<bölge>:<hesap>:task/task-…`), konsoldaki görev sayfasının adresi ya da yalın görev kimliği; adres ya da kimlik verilirse **AWS hesap kimliği** (yalın kimlikte **Bölge** de) gerekir.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: `datasync:DescribeTask`, `datasync:ListTaskExecutions` ve `datasync:DescribeTaskExecution` izinleri yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Son başarılı yürütme en çok (saat)**: son `SUCCESS` yürütme bundan önce başladıysa ya da okunan yürütmelerde hiç yoksa düşer; zamanlanmış aktarımın çalışmayı bıraktığını fark etmek içindir. 0 kapalı.
+- **İptal edilen yürütme hata sayılmasın**: açıkken hata kodu iptal olduğunu söyleyen yürütme düşürmez.
+- **Uç nokta**: boşsa `https://datasync.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS Backup iş sonucu {#aws-backup}
 
 Son yedek işleri AWS Backup API'den okunur (`ListBackupJobs`; istek AWS imza sürümü 4 ile imzalanır; son 7 gün, son başarılı yedek süresi daha uzunsa o kadar, en çok 1000 iş). Her kaynağın biten en yeni işine bakılır: `FAILED`, `ABORTED` ya da `EXPIRED` ise izleyici düşer; ileti kaynağı, durumu, ne kadar önce bittiğini ve AWS iletisinin ilk satırını verir, başka kaynaklar da sorunluysa sayısı eklenir. Eski bir başarısızlık, aynı kaynağın sonraki başarılı yedeğiyle kapanır. Süren işler (`CREATED`, `PENDING`, `RUNNING`) beklenmez.

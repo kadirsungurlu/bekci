@@ -1863,6 +1863,17 @@ The state of an MSK (Managed Streaming for Apache Kafka) cluster is read from th
 - **Endpoint**: empty means `https://kafka.<region>.amazonaws.com`.
 - Read-only; keys are not written to messages and redirects are not followed.
 
+#### AWS DataSync task execution result {#aws-datasync}
+
+The task status and its latest executions are read from the AWS DataSync API (`DescribeTask`, `ListTaskExecutions`, `DescribeTaskExecution`; requests are signed with AWS Signature Version 4). The execution list carries no times and its order is not documented, so the three executions at each end of the list (up to 1000) are described and sorted by start time. When the newest finished execution is `ERROR` the monitor goes down; the message gives the execution ID, how long ago it started, DataSync's error code and the first line of the error detail, plus how many executions failed in a row since the last success. Running executions (`QUEUED`, `LAUNCHING`, `PREPARING`, `TRANSFERRING`, `VERIFYING`) are not waited for. When the task itself is `UNAVAILABLE` (usually an offline agent) the monitor also goes down.
+
+- **DataSync task**: the task ARN (`arn:aws:datasync:<region>:<account>:task/task-…`), the task page address from the console or the bare task ID; with an address or ID also fill in **AWS account ID** (and **Region** for a bare ID).
+- **Access key ID** and **Secret access key**: the `datasync:DescribeTask`, `datasync:ListTaskExecutions` and `datasync:DescribeTaskExecution` permissions are enough. **Session token** is needed only for temporary credentials (STS).
+- **Last successful execution at most (hours)**: goes down when the last `SUCCESS` execution started earlier than this, or none of the described executions succeeded; catches a scheduled transfer that stopped running. 0 is off.
+- **Do not count cancelled executions as errors**: when on, an execution whose error code says it was cancelled does not go down.
+- **Endpoint**: empty means `https://datasync.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read-only; keys are not written to messages and redirects are not followed.
+
 #### AWS Backup job result {#aws-backup}
 
 The latest backup jobs are read from the AWS Backup API (`ListBackupJobs`; the request is signed with AWS Signature Version 4; the last 7 days, or longer when the last successful backup age is longer, up to 1000 jobs). The newest finished job of each resource counts: when it is `FAILED`, `ABORTED` or `EXPIRED` the monitor goes down; the message gives the resource, the state, how long ago it finished and the first line of the AWS message, plus the number of other failing resources. An old failure is cleared by a later successful backup of the same resource. Running jobs (`CREATED`, `PENDING`, `RUNNING`) are waited out.

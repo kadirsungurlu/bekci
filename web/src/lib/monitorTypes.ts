@@ -6701,6 +6701,146 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_datasync",
+    label: "AWS DataSync",
+    badge: "DSYNC",
+    get desc() {
+      return t("monitorTypes.types.aws_datasync.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_datasync.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "aws amazon datasync aktarim transfer gorev task execution yurutme error hata s3 efs fsx nfs smb agent araci",
+    fields: [
+      {
+        key: "task",
+        get label() {
+          return t("monitorTypes.f.aws_datasync.task");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        suggestName: true,
+        placeholder: "arn:aws:datasync:eu-central-1:123456789012:task/task-0123456789abcdef0",
+        get help() {
+          return t("monitorTypes.f.aws_datasync.taskHelp");
+        },
+      },
+      {
+        key: "account",
+        get label() {
+          return t("monitorTypes.f.aws_datasync.account");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "123456789012",
+        pattern: /^[0-9]{12}$/,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_datasync.accountMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_datasync.accountHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_datasync.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_datasync.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "max_age_h",
+        get label() {
+          return t("monitorTypes.f.aws_datasync.maxAge");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 8760,
+        get help() {
+          return t("monitorTypes.f.aws_datasync.maxAgeHelp");
+        },
+      },
+      {
+        key: "cancel_ok",
+        get label() {
+          return t("monitorTypes.f.aws_datasync.cancelOk");
+        },
+        kind: "bool",
+        def: "false",
+        get help() {
+          return t("monitorTypes.f.aws_datasync.cancelOkHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://datasync.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_datasync.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "aws_batch",
     label: "AWS Batch",
     badge: "BATCH",

@@ -771,6 +771,10 @@ export default {
       desc: 'Monitors the email sending status and daily quota of an AWS SES account',
       about: 'Reads the sending status of the SES account from the AWS SES v2 API (GetAccount); requests are signed with AWS Signature Version 4. Goes down when sending is paused, the account is shut down (SHUTDOWN) or on probation (PROBATION), or the messages sent in the last 24 hours reach the given share of the daily quota. Read-only.',
     },
+    aws_datasync: {
+      desc: 'Checks the latest transfer of an AWS DataSync task',
+      about: "Reads the task status and its latest executions from the AWS DataSync API (DescribeTask, ListTaskExecutions, DescribeTaskExecution); requests are signed with AWS Signature Version 4. Goes down when the newest finished execution is ERROR, with DataSync's error code and detail in the message. Also goes down when the task is unavailable (agent offline); running executions are not waited for. Also goes down when the last successful execution is older than the set age. Read-only.",
+    },
     aws_msk: {
       desc: 'Monitors the state of an AWS MSK (Kafka) cluster',
       about: 'Reads the state of the MSK cluster from the AWS MSK API (DescribeClusterV2); requests are signed with AWS Signature Version 4. Goes down when the cluster is FAILED or DELETING or cannot be found; creating, updating, maintenance, healing and broker reboots are waited out. Works with provisioned and serverless clusters. Read-only.',
@@ -3395,6 +3399,20 @@ export default {
       probationOk: 'Probation (PROBATION) does not count as down',
       probationOkHelp: 'When on, an account on probation is only written in the message; sending continues. A shut down account always goes down.',
       apiUrlHelp: 'Empty uses the public endpoint of the region (email.<region>.amazonaws.com).',
+    },
+    aws_datasync: {
+      task: 'DataSync task',
+      taskHelp: 'Task ARN (arn:aws:datasync:<region>:<account>:task/task-…), the task page address from the console or the bare task ID; region and account are read from the ARN.',
+      account: 'AWS account ID',
+      accountMsg: 'Enter a 12-digit account ID.',
+      accountHelp: 'Only needed when a console address or task ID is given.',
+      regionHelp: 'Only needed when a bare task ID is given.',
+      accessKeyHelp: 'Access key of an IAM user. The datasync:DescribeTask, datasync:ListTaskExecutions and datasync:DescribeTaskExecution permissions are enough.',
+      maxAge: 'Last successful execution at most (hours)',
+      maxAgeHelp: 'Goes down when the last successful (SUCCESS) execution started earlier than this; catches a scheduled transfer that stopped. 0 is off.',
+      cancelOk: 'Do not count cancelled executions as errors',
+      cancelOkHelp: 'A manually cancelled execution does not go down.',
+      apiUrlHelp: 'If empty, the public regional endpoint (datasync.<region>.amazonaws.com) is used. Fill in for a VPC endpoint.',
     },
     aws_msk: {
       cluster: 'Cluster ARN',

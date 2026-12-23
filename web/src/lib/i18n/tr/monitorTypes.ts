@@ -770,6 +770,10 @@ export default {
       desc: 'AWS SES hesabının e-posta gönderim durumunu ve günlük kotasını izler',
       about: "SES hesabının gönderim durumunu AWS SES v2 API'den okur (GetAccount); istek AWS imza sürümü 4 ile imzalanır. Gönderim duraklatılmışsa, hesap kapatılmışsa (SHUTDOWN) ya da gözetimdeyse (PROBATION) veya son 24 saatte gönderilen ileti günlük kotanın belirlenen yüzdesine ulaşırsa düşer. Yalnız okunur.",
     },
+    aws_datasync: {
+      desc: 'AWS DataSync görevinin son aktarımına bakar',
+      about: "Görevin durumunu ve son yürütmelerini AWS DataSync API'den okur (DescribeTask, ListTaskExecutions, DescribeTaskExecution); istek AWS imza sürümü 4 ile imzalanır. Biten en yeni yürütme ERROR ise düşer; DataSync'in hata kodu ve ayrıntısı yazılır. Görev kullanılamıyorsa (aracı çevrimdışı) da düşer; süren yürütmeler beklenmez. Son başarılı yürütme belirlenen süreden eskiyse de düşer. Yalnız okunur.",
+    },
     aws_msk: {
       desc: 'AWS MSK (Kafka) kümesinin durumunu izler',
       about: "MSK kümesinin durumunu AWS MSK API'den okur (DescribeClusterV2); istek AWS imza sürümü 4 ile imzalanır. Küme FAILED ya da DELETING durumundaysa veya bulunamazsa düşer; oluşturma, güncelleme, bakım, onarım ve aracı yeniden başlatma beklenir. Sağlanan ve sunucusuz kümelerde çalışır. Yalnız okunur.",
@@ -3398,6 +3402,20 @@ export default {
       probationOk: 'Gözetim (PROBATION) düşürmesin',
       probationOkHelp: 'Açıkken gözetimdeki hesap yalnız iletide yazılır; gönderim sürer. Kapatılmış hesap her zaman düşürür.',
       apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (email.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_datasync: {
+      task: 'DataSync görevi',
+      taskHelp: "Görev ARN'si (arn:aws:datasync:<bölge>:<hesap>:task/task-…), konsoldaki görev sayfasının adresi ya da yalın görev kimliği; ARN'den bölge ve hesap alınır.",
+      account: 'AWS hesap kimliği',
+      accountMsg: '12 haneli hesap kimliği girin.',
+      accountHelp: 'Yalnız konsol adresi ya da görev kimliği verildiyse gerekli.',
+      regionHelp: 'Yalnız görev kimliği verildiyse gerekli.',
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. datasync:DescribeTask, datasync:ListTaskExecutions ve datasync:DescribeTaskExecution izinleri yeter.',
+      maxAge: 'Son başarılı yürütme en çok (saat)',
+      maxAgeHelp: 'Son başarılı (SUCCESS) yürütme bundan önce başladıysa düşer; zamanlanmış aktarım durduysa fark edilir. 0 kapalı.',
+      cancelOk: 'İptal edilen yürütme hata sayılmasın',
+      cancelOkHelp: 'Elle iptal edilen yürütme düşürmez.',
+      apiUrlHelp: 'Boş bırakılırsa genel bölge uç noktası (datasync.<bölge>.amazonaws.com) kullanılır. VPC uç noktası için doldurun.',
     },
     aws_msk: {
       cluster: 'Küme ARN',

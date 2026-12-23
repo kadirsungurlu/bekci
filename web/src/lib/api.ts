@@ -208,6 +208,7 @@ export type MonitorType =
   | "aws_acm"
   | "aws_ses"
   | "aws_msk"
+  | "aws_datasync"
   | "gcp_cloudbuild"
   | "gcp_cloudrun"
   | "spinnaker_pipeline"

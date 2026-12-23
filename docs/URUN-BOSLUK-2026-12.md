@@ -1556,7 +1556,7 @@ Kanıt (önce, `git grep -li` internal/check, test dosyaları hariç): `email/ac
 |---|---|---|---|---|
 | 920 | AWS SES hesap gönderim durumu (GetAccount: SendingEnabled, EnforcementStatus, günlük kota) | Datadog, CloudWatch | YAPILDI: tür aws_ses (internal/check/ses.go) | P0 |
 | 921 | AWS MSK küme durumu (DescribeClusterV2 State: ACTIVE dışı, HEALING, MAINTENANCE) | Datadog, New Relic | yok (DescribeClusterV2 0) | P0 (BİTTİ aws_msk) |
-| 922 | AWS DataSync görev yürütme sonucu (ListTaskExecutions + DescribeTaskExecution, ERROR) | Datadog, CloudWatch Events | yok (DescribeTaskExecution 0) | P0 |
+| 922 | AWS DataSync görev yürütme sonucu (ListTaskExecutions + DescribeTaskExecution, ERROR) | Datadog, CloudWatch Events | YAPILDI: tür aws_datasync (internal/check/datasync.go) | P0 (BİTTİ aws_datasync) |
 | 923 | AWS Kinesis veri akışı durumu ve okuma gecikmesi (DescribeStreamSummary; gecikme CloudWatch ister) | Datadog, CloudWatch | yok; gecikme ayrı ölçüm, karar | P1 |
 
 ## Kaynaklar
