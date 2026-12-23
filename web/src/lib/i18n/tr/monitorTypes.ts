@@ -880,6 +880,9 @@ export default {
     },    aws_config: {
       desc: 'AWS Config kurallarının uyum durumuna bakar',
       about: 'AWS Config API (DescribeComplianceByConfigRule) ile adı verilen, öneki uyan ya da bölgedeki tüm kuralların uyum durumu okunur, istek AWS imza sürümü 4 ile imzalanır. Uyumsuz (NON_COMPLIANT) kural sayısı izin verilen sınırı aşarsa çalışmıyor sayılır; iletide ilk uyumsuz kurallar ve uyumsuz kaynak sayıları yazar. Veri yetersiz kurallar not olur, uygulanamaz kurallar sayılmaz. Yalnız okuma izni yeter.',
+    },    aws_storage_gateway: {
+      desc: 'AWS Storage Gateway ağ geçitlerinin durumuna bakar',
+      about: 'AWS Storage Gateway API (DescribeGatewayInformation) ile adı verilen ağ geçitlerinin durumu okunur, istek AWS imza sürümü 4 ile imzalanır. Çalışan (RUNNING) ağ geçidi başarılıdır; kapalı (SHUTDOWN), AWS\'ye bağlanamayan (çevrimdışı) ve bulunamayan ağ geçidi izleyiciyi düşürür. İsteğe bağlı olarak yazılım güncellemelerinin bitişi ya da kullanımdan kalkma tarihi yaklaşınca da düşer. Yalnız okunur.',
     },    aws_kms: {
       desc: 'AWS KMS anahtarlarının durumuna bakar',
       about: 'AWS KMS API (DescribeKey) ile adı verilen anahtarların durumu okunur; anahtarla şifreleme yapılmaz, istek AWS imza sürümü 4 ile imzalanır. Etkin anahtar başarılıdır; devre dışı, silinmeyi bekleyen (silme tarihiyle), anahtar malzemesi olmayan, kullanılamayan (özel anahtar deposu bağlantısı kopuk) ve bulunamayan anahtar izleyiciyi düşürür. İsteğe bağlı olarak dışarıdan alınmış anahtar malzemesinin bitişi yaklaşınca da düşer. Yalnız okunur.',
@@ -3765,6 +3768,15 @@ export default {
       insufficientDown: 'Veri yetersiz kural uyumsuz sayılsın',
       insufficientDownHelp: 'Açıkken INSUFFICIENT_DATA durumundaki kurallar uyumsuz sayılır; kapalıyken yalnız iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (config.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
+    },    aws_storage_gateway: {
+      gateways: 'Ağ geçitleri',
+      gatewaysHelp: 'Satır başına bir ağ geçidi ARN\'si ya da sgw-… kimliği (virgül de olur), en çok 20. Konsol adresi (.../storagegateway/home?region=<bölge>#/gateways/sgw-…) yapıştırılırsa kimlik ve bölge ayıklanır; ARN\'den bölge alınır. Kimlik yazılırsa ARN ListGateways ile bulunur.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. storagegateway:DescribeGatewayInformation izni yeterli; kimlik yazıldıysa storagegateway:ListGateways da gerekir.',
+      shutdownOk: 'Kapalı ağ geçidi olağan sayılsın',
+      shutdownOkHelp: 'Açıkken bilerek kapatılmış (SHUTDOWN) ağ geçitleri izleyiciyi düşürmez, yalnız iletide sayılır. Çevrimdışı ağ geçidi yine düşürür.',
+      endDays: 'Destek bitiş uyarısı (gün)',
+      endDaysHelp: 'Yazılım güncellemelerinin bitişine ya da kullanımdan kalkma tarihine bu kadar gün kala izleyici düşer. 0 ya da boş: kapalı.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (storagegateway.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
     },    aws_kms: {
       keys: 'Anahtarlar',
       keysHelp: 'Satır başına bir anahtar kimliği, ARN ya da alias/<ad> (virgül de olur), en çok 20. Konsol adresi (.../kms/home?region=<bölge>#/kms/keys/<kimlik>) yapıştırılırsa kimlik ve bölge ayıklanır; ARN\'den bölge alınır.',

@@ -201,6 +201,7 @@ export type MonitorType =
   | "aws_config"
   | "aws_secrets"
   | "aws_kms"
+  | "aws_storage_gateway"
   | "aws_elasticache"
   | "aws_ec2_status"
   | "aws_sqs"

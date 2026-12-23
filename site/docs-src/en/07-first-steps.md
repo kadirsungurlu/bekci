@@ -1834,6 +1834,17 @@ The state of AWS KMS keys is read from the AWS KMS API (`DescribeKey`; the reque
 - **Endpoint**: empty uses `https://kms.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read-only; keys are never written to the message and redirects are not followed.
 
+#### AWS Storage Gateway state {#aws-storage-gateway}
+
+The state of AWS Storage Gateway gateways (file, volume, tape) is read from the AWS Storage Gateway API (`DescribeGatewayInformation`; the request is signed with AWS Signature Version 4). `RUNNING` is healthy; `SHUTDOWN`, a gateway not connected to AWS (offline, `GatewayNotConnected`) and a gateway that is not found count as down. For a single gateway a pending software update is noted in the message.
+
+- **Gateways**: one gateway ARN or `sgw-…` ID per line (commas also work), up to 20. Paste the console address (`.../storagegateway/home?region=<region>#/gateways/sgw-…`) to extract the ID and region; the region is taken from an ARN. For an ID the ARN is looked up with `ListGateways`.
+- **Access key ID** and **Secret access key**: an IAM user with the `storagegateway:DescribeGatewayInformation` permission is enough; `storagegateway:ListGateways` is also needed when IDs are given. **Session token** is only needed for temporary credentials (STS).
+- **Treat shut down gateways as normal**: when on, gateways shut down on purpose do not take the monitor down; they are counted in the message. An offline gateway still does.
+- **Support end warning (days)**: goes down this many days before the software updates end date (`SoftwareUpdatesEndDate`) or the deprecation date (`DeprecationDate`); 0 is off.
+- **Endpoint**: empty uses `https://storagegateway.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read-only; keys are never written to the message and redirects are not followed.
+
 #### AWS ElastiCache replication group state {#aws-elasticache}
 
 Redis OSS and Valkey replication group states are read from the AWS ElastiCache API (`DescribeReplicationGroups`; requests are signed with AWS Signature Version 4). A group that is `available` with all its shards (node groups) `available` counts as up. `create-failed` and `deleting` take the monitor down; the message lists the first three groups with their state. Modifications (`modifying`), snapshots (`snapshotting`), creation and shard operations are waited out and noted in the message. A named group that cannot be found also counts as down.

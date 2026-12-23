@@ -1831,6 +1831,17 @@ AWS KMS anahtarlarının durumu AWS KMS API'den okunur (`DescribeKey`; istek AWS
 - **Uç nokta**: boşsa `https://kms.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS Storage Gateway durumu {#aws-storage-gateway}
+
+AWS Storage Gateway ağ geçitlerinin (dosya, birim, bant) durumu AWS Storage Gateway API'den okunur (`DescribeGatewayInformation`; istek AWS imza sürümü 4 ile imzalanır). `RUNNING` başarılıdır; `SHUTDOWN`, AWS'ye bağlanamayan (çevrimdışı, `GatewayNotConnected`) ve bulunamayan ağ geçidi düşürür. Tek ağ geçidinde bekleyen yazılım güncellemesi iletide yazılır.
+
+- **Ağ geçitleri**: satır başına bir ağ geçidi ARN'si ya da `sgw-…` kimliği (virgül de olur), en çok 20. Konsol adresi (`.../storagegateway/home?region=<bölge>#/gateways/sgw-…`) yapıştırılırsa kimlik ve bölge ayıklanır; ARN'den bölge alınır. Kimlik yazılırsa ARN `ListGateways` ile bulunur.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: `storagegateway:DescribeGatewayInformation` izni olan bir IAM kullanıcısı yeterli; kimlik yazıldıysa `storagegateway:ListGateways` da gerekir. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Kapalı ağ geçidi olağan sayılsın**: açıkken bilerek kapatılmış ağ geçitleri düşürmez, iletide sayılır; çevrimdışı ağ geçidi yine düşürür.
+- **Destek bitiş uyarısı (gün)**: yazılım güncellemelerinin bitişine (`SoftwareUpdatesEndDate`) ya da kullanımdan kalkma tarihine (`DeprecationDate`) bu kadar gün kala düşer; 0 kapalı.
+- **Uç nokta**: boşsa `https://storagegateway.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS ElastiCache çoğaltma grubu durumu {#aws-elasticache}
 
 Redis OSS ve Valkey çoğaltma gruplarının durumu AWS ElastiCache API'den okunur (`DescribeReplicationGroups`; istek AWS imza sürümü 4 ile imzalanır). `available` ve tüm parçaları (düğüm grupları) `available` olan grup başarılıdır. `create-failed` ve `deleting` izleyiciyi düşürür; ileti ilk üç grubu durumuyla yazar. Değişiklik (`modifying`), anlık yedek (`snapshotting`), oluşturma ve parça işlemleri beklenir ve iletide yazılır. Adı yazılıp bulunamayan grup da çalışmıyor sayılır.
