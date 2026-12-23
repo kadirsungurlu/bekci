@@ -1908,6 +1908,18 @@ The state of an Amazon FSx file system (Windows File Server, Lustre, NetApp ONTA
 - **API endpoint**: empty means `https://fsx.<region>.amazonaws.com`.
 - Read-only; keys are not written to messages and redirects are not followed.
 
+#### AWS DMS replication task state {#aws-dms}
+
+The state of an AWS Database Migration Service replication task is read from the AWS DMS API (`DescribeReplicationTasks`; requests are signed with AWS Signature Version 4). `running` is healthy. When the task is `failed`, `failed-move` or `deleting`, stopped because of an error (`FATAL_ERROR`, `RECOVERABLE_ERROR`), has tables in error (`TablesErrored`) or cannot be found the monitor goes down, and the message gives the last error AWS reports (`LastFailureMessage`). A task whose full load finished (`FULL_LOAD_ONLY_FINISHED`) is healthy. A task stopped by hand or never started (`ready`) goes down by default. `creating`, `starting`, `stopping`, `modifying`, `moving` and `testing` are waited out.
+
+- **Replication task**: identifier (e.g. `orders-cdc`), ARN (`arn:aws:dms:<region>:<account>:task:…`) or the address of its console page.
+- **Region**: taken from the ARN or console address; required when only the identifier is given.
+- **Access key ID** and **Secret access key**: an IAM user with only the `dms:DescribeReplicationTasks` permission is enough. **Session token** is needed only for temporary credentials (STS).
+- **Do not count a stopped task as down**: a task stopped by hand or never started counts as up; a task stopped because of an error still goes down.
+- **Transition limit (min)**: goes down when the task stays starting, stopping or being modified longer than this; empty or 0 only notes it in the message. The time is kept in the panel's memory.
+- **API endpoint**: empty means `https://dms.<region>.amazonaws.com`.
+- Read-only; keys are not written to messages and redirects are not followed.
+
 #### Amazon MQ broker state {#aws-mq}
 
 The state of an Amazon MQ broker (ActiveMQ or RabbitMQ) is read from the AWS Amazon MQ API (`DescribeBroker`; requests are signed with AWS Signature Version 4). `RUNNING` is healthy; a cross-region standby (`REPLICA`) broker also counts as healthy. When the broker is `CRITICAL_ACTION_REQUIRED`, `DELETION_IN_PROGRESS` or `CREATION_FAILED` or cannot be found the monitor goes down, and the message gives the actions AWS asks for (`actionsRequired`, e.g. `RABBITMQ_MEMORY_ALARM`). A required action on a running broker is noted in the message. Creation and reboots are transitional and waited out.

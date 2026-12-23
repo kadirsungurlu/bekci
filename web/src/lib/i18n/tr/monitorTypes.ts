@@ -814,6 +814,10 @@ export default {
       desc: 'Bir Amazon FSx dosya sisteminin durumunu izler',
       about: 'Amazon FSx dosya sisteminin (Windows File Server, Lustre, NetApp ONTAP ya da OpenZFS) durumunu AWS FSx API\'den (DescribeFileSystems) okur; istek AWS imza sürümü 4 ile imzalanır. FAILED, MISCONFIGURED, MISCONFIGURED_UNAVAILABLE ya da DELETING durumunda veya bulunamazsa düşer, ileti AWS\'nin verdiği hata ayrıntısını yazar; oluşturma ve güncelleme beklenir. Yalnız okunur.',
     },
+    aws_dms: {
+      desc: 'Bir AWS DMS çoğaltma görevinin durumunu izler',
+      about: 'AWS Database Migration Service çoğaltma görevinin durumunu AWS DMS API\'den (DescribeReplicationTasks) okur; istek AWS imza sürümü 4 ile imzalanır. failed, failed-move ya da deleting durumunda, hata nedeniyle durunca, hata durumunda tablo varsa ya da bulunamazsa düşer, ileti AWS\'nin verdiği son hatayı yazar. Tam yüklemesi biten görev başarılıdır; başlatma ve değişiklik beklenir. Yalnız okunur.',
+    },
     aws_route53_health: {
       desc: 'AWS Route 53 sağlık denetiminin durumunu izler',
       about: "Route 53 sağlık denetimini yapan denetleyicilerin son gözlemlerini AWS Route 53 API'den okur (GetHealthCheckStatus); istek AWS imza sürümü 4 ile imzalanır. Başarısız denetleyici oranı belirlenen sınırın üstüne çıkarsa düşer; ilk başarısız bölge ve Route 53'ün nedeni iletide yazılır. Yalnız okunur.",
@@ -3548,6 +3552,17 @@ export default {
       transientMax: 'Geçici durum sınırı (dk)',
       transientMaxHelp: 'Dosya sistemi bundan uzun süre oluşturuluyor ya da güncelleniyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (fsx.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_dms: {
+      task: 'Çoğaltma görevi',
+      taskHelp: 'Görev tanımlayıcısı (ör. siparis-cdc), ARN\'si (arn:aws:dms:<bölge>:<hesap>:task:…) ya da konsoldaki görev sayfasının adresi.',
+      regionHelp: 'ARN ya da konsol adresi yapıştırıldıysa boş bırakılabilir; yalnız tanımlayıcı yazıldıysa gerekli.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. dms:DescribeReplicationTasks izni yeterli.',
+      stoppedOk: 'Durdurulan görev hata sayılmasın',
+      stoppedOkHelp: 'Açıkken elle durdurulan ya da hiç başlatılmamış (ready) görev başarılı sayılır; hata nedeniyle duran görev yine düşürür.',
+      transientMax: 'Geçici durum sınırı (dk)',
+      transientMaxHelp: 'Görev bundan uzun süre başlatılıyor, durduruluyor ya da değiştiriliyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (dms.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_route53_health: {
       healthCheck: 'Sağlık denetimi',

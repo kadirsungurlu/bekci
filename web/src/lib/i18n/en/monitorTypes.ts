@@ -815,6 +815,10 @@ export default {
       desc: 'Monitors the state of an Amazon FSx file system',
       about: 'Reads the state of the Amazon FSx file system (Windows File Server, Lustre, NetApp ONTAP or OpenZFS) from the AWS FSx API (DescribeFileSystems); requests are signed with AWS Signature Version 4. Goes down when the file system is FAILED, MISCONFIGURED, MISCONFIGURED_UNAVAILABLE or DELETING or cannot be found, and the failure details AWS gives are written in the message; creation and updates are waited out. Read-only.',
     },
+    aws_dms: {
+      desc: 'Monitors the state of an AWS DMS replication task',
+      about: 'Reads the state of the AWS Database Migration Service replication task from the AWS DMS API (DescribeReplicationTasks); requests are signed with AWS Signature Version 4. Goes down when the task is failed, failed-move or deleting, stopped because of an error, has tables in error or cannot be found, and the last error AWS gives is written in the message. A task whose full load finished is healthy; starting and modifying are waited out. Read-only.',
+    },
     aws_route53_health: {
       desc: 'Watches the status of an AWS Route 53 health check',
       about: 'Reads the latest observations of the checkers running a Route 53 health check through the AWS Route 53 API (GetHealthCheckStatus); the request is signed with AWS Signature Version 4. Goes down when the share of failing checkers rises above the set limit; the first failing region and the Route 53 reason are written in the message. Read only.',
@@ -3545,6 +3549,17 @@ export default {
       transientMax: 'Transition limit (min)',
       transientMaxHelp: 'Counts as down when the file system stays being created or updated longer than this. Empty or 0 only writes it in the message.',
       apiUrlHelp: 'Empty uses the public endpoint of the region (fsx.<region>.amazonaws.com).',
+    },
+    aws_dms: {
+      task: 'Replication task',
+      taskHelp: 'Task identifier (e.g. orders-cdc), its ARN (arn:aws:dms:<region>:<account>:task:…) or the address of its console page.',
+      regionHelp: 'Can be left empty when an ARN or console address was pasted; required when only the identifier is given.',
+      accessKeyHelp: 'Access key of an IAM user. The dms:DescribeReplicationTasks permission is enough.',
+      stoppedOk: 'Do not count a stopped task as down',
+      stoppedOkHelp: 'When on, a task stopped by hand or never started (ready) counts as up; a task stopped because of an error still goes down.',
+      transientMax: 'Transition limit (min)',
+      transientMaxHelp: 'Counts as down when the task stays starting, stopping or being modified longer than this. Empty or 0 only writes it in the message.',
+      apiUrlHelp: 'Empty uses the public endpoint of the region (dms.<region>.amazonaws.com).',
     },
     aws_route53_health: {
       healthCheck: 'Health check',

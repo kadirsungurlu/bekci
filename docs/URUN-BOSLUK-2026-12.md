@@ -1598,6 +1598,19 @@ Kanıt (önce, `git grep -il` internal + web/src, test dosyaları hariç): sagem
 | 952 | Amazon FSx dosya sistemi durumu (DescribeFileSystems Lifecycle MISCONFIGURED/FAILED) | Datadog, CloudWatch | yok (DescribeFileSystems 0) | P0 |
 | 953 | AWS Health hesap olayları (DescribeEvents; Business/Enterprise destek planı ister, us-east-1) | Datadog, PagerDuty | yok; destek planı gerekir, karar | P1 |
 
+## 96. tur (2026-12-23, sira)
+
+AWS'de veri taşıma, dosya aktarımı, sanal masaüstü ve dizin hizmetleri izlenmiyor: DMS çoğaltma görevi failed olur ya da hatayla durur (CDC akışı kesilir, hedef veritabanı eskir), Transfer Family SFTP sunucusu OFFLINE/START_FAILED olur, WorkSpaces masaüstü UNHEALTHY/ERROR olur, Managed Microsoft AD dizini Impaired olur; Datadog ve CloudWatch bunları gösteriyor.
+
+Kanıt (önce, `git grep -il` internal + web/src, test dosyaları hariç): DescribeReplicationTasks 0, AmazonDMS 0, TransferService 0, WorkspacesService 0, DescribeDirectories 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 960 | AWS DMS çoğaltma görevi durumu (DescribeReplicationTasks Status, StopReason, LastFailureMessage, TablesErrored) | Datadog, CloudWatch | YAPILDI: tür aws_dms (internal/check/dms.go) | P0 |
+| 961 | AWS Transfer Family sunucu durumu (DescribeServer State OFFLINE/START_FAILED/STOP_FAILED) | Datadog, CloudWatch | yok (TransferService 0) | P0 |
+| 962 | Amazon WorkSpaces masaüstü durumu (DescribeWorkspaces State UNHEALTHY/ERROR/IMPAIRED) | Datadog, CloudWatch | yok (WorkspacesService 0) | P0 |
+| 963 | AWS Directory Service dizin durumu (DescribeDirectories Stage Impaired/Failed/Inoperable) | Datadog, CloudWatch | yok (DescribeDirectories 0); dizin başına küçük kullanım, karar | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

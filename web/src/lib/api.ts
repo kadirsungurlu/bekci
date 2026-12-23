@@ -213,6 +213,7 @@ export type MonitorType =
   | "aws_sagemaker"
   | "aws_emr"
   | "aws_fsx"
+  | "aws_dms"
   | "aws_datasync"
   | "aws_eks"
   | "aws_dynamodb"
