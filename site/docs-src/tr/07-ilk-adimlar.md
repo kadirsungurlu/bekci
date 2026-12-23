@@ -1905,6 +1905,18 @@ Bir Amazon FSx dosya sisteminin (Windows File Server, Lustre, NetApp ONTAP ya da
 - **Uç nokta**: boşsa `https://fsx.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### Amazon EFS dosya sistemi durumu {#aws-efs}
+
+Bir Amazon EFS dosya sisteminin ve bağlama noktalarının (mount target) durumu AWS EFS API'den okunur (`DescribeFileSystems` ve `DescribeMountTargets`; istek AWS imza sürümü 4 ile imzalanır). `available` başarılıdır. `error`, `deleting` ya da `deleted` durumunda veya dosya sistemi bulunamazsa izleyici düşer. Dosya sistemi kullanılabilirken bağlama noktalarından biri `error` durumundaysa da düşer; ileti bağlama noktasını, kullanılabilirlik bölgesini ve alt ağı yazar. Silinmekte olan bağlama noktaları ve hiç bağlama noktası olmaması iletide not olarak geçer. `creating` ve `updating` beklenir. İletide `Name` etiketi de yazılır.
+
+- **Dosya sistemi**: kimlik (`fs-…`), ARN (`arn:aws:elasticfilesystem:<bölge>:<hesap>:file-system/fs-…`) ya da konsoldaki dosya sistemi sayfasının adresi.
+- **Bölge**: ARN ya da konsol adresinden alınır; yalnız kimlik yazıldıysa gerekli.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `elasticfilesystem:DescribeFileSystems` ve `elasticfilesystem:DescribeMountTargets` izinleri olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **En az bağlama noktası**: çalışan bağlama noktası bundan azsa düşer (ör. her kullanılabilirlik bölgesinde bir tane); boş ya da 0 ise yalnız hata durumundaki bağlama noktası düşürür.
+- **Geçici durum sınırı (dk)**: dosya sistemi bundan uzun süre oluşturuluyor ya da güncelleniyorsa düşer; boş ya da 0 ise yalnız iletide yazılır. Süre panelin belleğinde tutulur.
+- **Uç nokta**: boşsa `https://elasticfilesystem.<bölge>.amazonaws.com`.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS DMS çoğaltma görevi durumu {#aws-dms}
 
 Bir AWS Database Migration Service çoğaltma görevinin durumu AWS DMS API'den okunur (`DescribeReplicationTasks`; istek AWS imza sürümü 4 ile imzalanır). `running` başarılıdır. `failed`, `failed-move` ya da `deleting` durumunda, görev hata nedeniyle durduysa (`FATAL_ERROR`, `RECOVERABLE_ERROR`), hata durumunda tablo varsa (`TablesErrored`) veya görev bulunamazsa izleyici düşer; ileti AWS'nin verdiği son hatayı (`LastFailureMessage`) yazar. Tam yüklemesi biten görev (`FULL_LOAD_ONLY_FINISHED`) başarılıdır. Elle durdurulan ve hiç başlatılmamış (`ready`) görev varsayılan olarak düşer. `creating`, `starting`, `stopping`, `modifying`, `moving` ve `testing` beklenir.

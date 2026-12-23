@@ -818,6 +818,10 @@ export default {
       desc: 'Bir Amazon FSx dosya sisteminin durumunu izler',
       about: 'Amazon FSx dosya sisteminin (Windows File Server, Lustre, NetApp ONTAP ya da OpenZFS) durumunu AWS FSx API\'den (DescribeFileSystems) okur; istek AWS imza sürümü 4 ile imzalanır. FAILED, MISCONFIGURED, MISCONFIGURED_UNAVAILABLE ya da DELETING durumunda veya bulunamazsa düşer, ileti AWS\'nin verdiği hata ayrıntısını yazar; oluşturma ve güncelleme beklenir. Yalnız okunur.',
     },
+    aws_efs: {
+      desc: 'Bir Amazon EFS dosya sisteminin ve bağlama noktalarının durumunu izler',
+      about: 'Amazon EFS dosya sisteminin ve bağlama noktalarının (mount target) durumunu AWS EFS API\'den (DescribeFileSystems, DescribeMountTargets) okur; istek AWS imza sürümü 4 ile imzalanır. available başarılıdır; error, deleting ya da deleted durumunda, bulunamazsa ya da bir bağlama noktası hata durumundaysa düşer. Oluşturma ve güncelleme beklenir. Yalnız okunur.',
+    },
     aws_transfer: {
       desc: 'Bir AWS Transfer Family sunucusunun durumunu izler',
       about: 'AWS Transfer Family (SFTP, FTPS, FTP, AS2) sunucusunun durumunu AWS Transfer API\'den (DescribeServer) okur; istek AWS imza sürümü 4 ile imzalanır. ONLINE başarılıdır; START_FAILED, STOP_FAILED, OFFLINE durumunda ya da sunucu bulunamazsa düşer. Başlatma ve durdurma beklenir.',
@@ -3579,6 +3583,17 @@ export default {
       transientMax: 'Geçici durum sınırı (dk)',
       transientMaxHelp: 'Dosya sistemi bundan uzun süre oluşturuluyor ya da güncelleniyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (fsx.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_efs: {
+      fileSystem: 'Dosya sistemi',
+      fileSystemHelp: 'Dosya sistemi kimliği (fs-…), ARN\'si (arn:aws:elasticfilesystem:<bölge>:<hesap>:file-system/fs-…) ya da konsoldaki dosya sistemi sayfasının adresi.',
+      regionHelp: 'ARN ya da konsol adresi yapıştırıldıysa boş bırakılabilir; yalnız kimlik yazıldıysa gerekli.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. elasticfilesystem:DescribeFileSystems ve elasticfilesystem:DescribeMountTargets izinleri yeterli.',
+      minMounts: 'En az bağlama noktası',
+      minMountsHelp: 'Çalışan bağlama noktası bundan azsa düşmüş sayılır (ör. her kullanılabilirlik bölgesinde bir tane). Boş ya da 0 ise yalnız hata durumundaki bağlama noktası düşürür.',
+      transientMax: 'Geçici durum sınırı (dk)',
+      transientMaxHelp: 'Dosya sistemi bundan uzun süre oluşturuluyor ya da güncelleniyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (elasticfilesystem.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_transfer: {
       server: 'Sunucu',

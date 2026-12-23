@@ -819,6 +819,10 @@ export default {
       desc: 'Monitors the state of an Amazon FSx file system',
       about: 'Reads the state of the Amazon FSx file system (Windows File Server, Lustre, NetApp ONTAP or OpenZFS) from the AWS FSx API (DescribeFileSystems); requests are signed with AWS Signature Version 4. Goes down when the file system is FAILED, MISCONFIGURED, MISCONFIGURED_UNAVAILABLE or DELETING or cannot be found, and the failure details AWS gives are written in the message; creation and updates are waited out. Read-only.',
     },
+    aws_efs: {
+      desc: 'Monitors an Amazon EFS file system and its mount targets',
+      about: 'Reads the state of an Amazon EFS file system and its mount targets from the AWS EFS API (DescribeFileSystems, DescribeMountTargets); requests are signed with AWS Signature Version 4. available is healthy; it goes down in the error, deleting or deleted state, when the file system is not found or when a mount target is in the error state. Creation and updates are waited out. Read only.',
+    },
     aws_transfer: {
       desc: 'Monitors the state of an AWS Transfer Family server',
       about: 'Reads the state of the AWS Transfer Family (SFTP, FTPS, FTP, AS2) server from the AWS Transfer API (DescribeServer); requests are signed with AWS Signature Version 4. ONLINE is healthy; goes down when the server is START_FAILED, STOP_FAILED, OFFLINE or cannot be found. Starting and stopping are waited for.',
@@ -3576,6 +3580,17 @@ export default {
       transientMax: 'Transition limit (min)',
       transientMaxHelp: 'Counts as down when the file system stays being created or updated longer than this. Empty or 0 only writes it in the message.',
       apiUrlHelp: 'Empty uses the public endpoint of the region (fsx.<region>.amazonaws.com).',
+    },
+    aws_efs: {
+      fileSystem: 'File system',
+      fileSystemHelp: 'File system ID (fs-…), its ARN (arn:aws:elasticfilesystem:<region>:<account>:file-system/fs-…) or the address of its console page.',
+      regionHelp: 'Can be left empty when an ARN or console address is pasted; required when only the ID is given.',
+      accessKeyHelp: 'Access key of the IAM user. The elasticfilesystem:DescribeFileSystems and elasticfilesystem:DescribeMountTargets permissions are enough.',
+      minMounts: 'Minimum mount targets',
+      minMountsHelp: 'Goes down when fewer mount targets are running (e.g. one per availability zone). Empty or 0 means only a mount target in the error state takes it down.',
+      transientMax: 'Transient state limit (min)',
+      transientMaxHelp: 'The file system counts as down when it stays in creating or updating longer than this. Empty or 0 only notes it in the message.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (elasticfilesystem.<region>.amazonaws.com).',
     },
     aws_transfer: {
       server: 'Server',

@@ -1908,6 +1908,18 @@ The state of an Amazon FSx file system (Windows File Server, Lustre, NetApp ONTA
 - **API endpoint**: empty means `https://fsx.<region>.amazonaws.com`.
 - Read-only; keys are not written to messages and redirects are not followed.
 
+#### Amazon EFS file system state {#aws-efs}
+
+The state of an Amazon EFS file system and its mount targets is read from the AWS EFS API (`DescribeFileSystems` and `DescribeMountTargets`; requests are signed with AWS Signature Version 4). `available` is healthy. The monitor goes down in the `error`, `deleting` or `deleted` state, or when the file system is not found. It also goes down when the file system is available but one of its mount targets is in the `error` state; the message names the mount target, its availability zone and subnet. Mount targets being deleted and a file system without any mount target are noted in the message. `creating` and `updating` are waited out. The `Name` tag is shown in the message too.
+
+- **File system**: the ID (`fs-…`), the ARN (`arn:aws:elasticfilesystem:<region>:<account>:file-system/fs-…`) or the address of its console page.
+- **Region**: taken from the ARN or console address; required when only the ID is given.
+- **Access key ID** and **Secret access key**: an IAM user with only the `elasticfilesystem:DescribeFileSystems` and `elasticfilesystem:DescribeMountTargets` permissions is enough. **Session token** is only needed for temporary credentials (STS).
+- **Minimum mount targets**: goes down when fewer mount targets are running (e.g. one per availability zone); empty or 0 means only a mount target in the error state takes it down.
+- **Transient state limit (min)**: goes down when the file system stays in creating or updating longer than this; empty or 0 only notes it in the message. The duration is kept in the panel's memory.
+- **Endpoint**: empty uses `https://elasticfilesystem.<region>.amazonaws.com`.
+- Read only; keys are never written to the message and redirects are not followed.
+
 #### AWS DMS replication task state {#aws-dms}
 
 The state of an AWS Database Migration Service replication task is read from the AWS DMS API (`DescribeReplicationTasks`; requests are signed with AWS Signature Version 4). `running` is healthy. When the task is `failed`, `failed-move` or `deleting`, stopped because of an error (`FATAL_ERROR`, `RECOVERABLE_ERROR`), has tables in error (`TablesErrored`) or cannot be found the monitor goes down, and the message gives the last error AWS reports (`LastFailureMessage`). A task whose full load finished (`FULL_LOAD_ONLY_FINISHED`) is healthy. A task stopped by hand or never started (`ready`) goes down by default. `creating`, `starting`, `stopping`, `modifying`, `moving` and `testing` are waited out.
