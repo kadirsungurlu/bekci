@@ -1563,7 +1563,7 @@ Kanıt (önce, `git grep -li` internal/check, test dosyaları hariç): `email/ac
 
 Kubernetes'i AWS'de çalıştıranların en sık sorduğu soru izlenmiyor: EKS kümesi ve yönetilen düğüm grupları (DEGRADED, AsgInstanceLaunchFailures, NodeCreationFailure) sessizce bozulunca podlar yer bulamaz; Datadog ve CloudWatch Container Insights bunu gösteriyor. DynamoDB tablo durumu/PITR ve Redshift küme durumu da yok.
 
-Kanıt (önce, `git grep -li` internal/check, test dosyaları hariç): `node-groups` 0, DescribeNodegroup 0, DescribeTable 0, redshift 0, opensearch 0.
+Kanıt (önce, `git grep -li` internal/check, test dosyaları hariç): `node-groups` 0, DescribeNodegroup 0, DescribeTable 0, redshift 0; AWS OpenSearch yönetim API'si (DescribeDomain) 0 (genel küme sağlığı internal/check/elasticsearch.go ile var).
 
 | # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
 |---|---|---|---|---|
