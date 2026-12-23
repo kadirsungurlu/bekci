@@ -1798,6 +1798,17 @@ Aurora, Multi-AZ DB kümesi, DocumentDB ve Neptune kümelerinin durumu AWS RDS A
 - **Uç nokta**: boşsa `https://rds.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. Kümenin tek tek örneklerini [AWS RDS DB örneği](#aws-rds) izleyicisiyle izleyebilirsiniz.
 
+#### AWS Config kural uyumu {#aws-config}
+
+AWS Config kurallarının uyum durumu AWS Config API'den okunur (`DescribeComplianceByConfigRule`; istek AWS imza sürümü 4 ile imzalanır). Uyumsuz (`NON_COMPLIANT`) kural sayısı izin verilen sınırı aşarsa izleyici düşer; iletide ilk beş uyumsuz kural ve uyumsuz kaynak sayıları yazar (`100+` = AWS sınırı aşıldı). `INSUFFICIENT_DATA` varsayılan olarak yalnız iletide not olur, `NOT_APPLICABLE` sayılmaz. Adı verilip bulunamayan kural ve hiç kural olmayan bölge de düşürür.
+
+- **Kurallar**: satır başına bir kural adı (virgül de olur), en çok 100; sonu `*` ile biten satır önek süzgecidir (ör. `securityhub-*`). Konsol adresi (`...#/rules/details?configRuleName=<ad>`) yapıştırılırsa ad ve bölge ayıklanır. Boşsa bölgedeki tüm kurallar izlenir.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `config:DescribeComplianceByConfigRule` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **İzin verilen uyumsuz kural sayısı**: varsayılan 0, tek uyumsuz kural düşürür.
+- **Veri yetersiz kural uyumsuz sayılsın**: açıkken `INSUFFICIENT_DATA` kurallar uyumsuz sayılır.
+- **Uç nokta**: boşsa `https://config.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS ElastiCache çoğaltma grubu durumu {#aws-elasticache}
 
 Redis OSS ve Valkey çoğaltma gruplarının durumu AWS ElastiCache API'den okunur (`DescribeReplicationGroups`; istek AWS imza sürümü 4 ile imzalanır). `available` ve tüm parçaları (düğüm grupları) `available` olan grup başarılıdır. `create-failed` ve `deleting` izleyiciyi düşürür; ileti ilk üç grubu durumuyla yazar. Değişiklik (`modifying`), anlık yedek (`snapshotting`), oluşturma ve parça işlemleri beklenir ve iletide yazılır. Adı yazılıp bulunamayan grup da çalışmıyor sayılır.

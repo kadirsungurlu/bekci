@@ -1801,6 +1801,17 @@ The state of Aurora, Multi-AZ DB cluster, DocumentDB and Neptune clusters is rea
 - **Endpoint**: empty uses `https://rds.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read only; keys are never written to the message and redirects are not followed. Watch the cluster's individual instances with the [AWS RDS DB instance](#aws-rds) monitor.
 
+#### AWS Config rule compliance {#aws-config}
+
+The compliance of AWS Config rules is read from the AWS Config API (`DescribeComplianceByConfigRule`; requests are signed with AWS Signature Version 4). When the number of `NON_COMPLIANT` rules exceeds the allowed limit the monitor goes down; the message lists the first five non-compliant rules and their non-compliant resource counts (`100+` = the AWS cap was exceeded). `INSUFFICIENT_DATA` is only noted in the message by default, `NOT_APPLICABLE` is not counted. A named rule that is not found and a region without rules also take the monitor down.
+
+- **Rules**: one rule name per line (commas also work), up to 100; a line ending in `*` is a prefix filter (for example `securityhub-*`). Paste the console address (`...#/rules/details?configRuleName=<name>`) to extract the name and region. Empty watches every rule in the region.
+- **Access key ID** and **Secret access key**: an IAM user with only the `config:DescribeComplianceByConfigRule` permission is enough. **Session token** is needed only for temporary (STS) credentials.
+- **Allowed non-compliant rules**: default 0, a single non-compliant rule takes the monitor down.
+- **Count rules with insufficient data as non-compliant**: when on, `INSUFFICIENT_DATA` rules count as non-compliant.
+- **Endpoint**: empty uses `https://config.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read only; keys are never written to the message and redirects are not followed.
+
 #### AWS ElastiCache replication group state {#aws-elasticache}
 
 Redis OSS and Valkey replication group states are read from the AWS ElastiCache API (`DescribeReplicationGroups`; requests are signed with AWS Signature Version 4). A group that is `available` with all its shards (node groups) `available` counts as up. `create-failed` and `deleting` take the monitor down; the message lists the first three groups with their state. Modifications (`modifying`), snapshots (`snapshotting`), creation and shard operations are waited out and noted in the message. A named group that cannot be found also counts as down.

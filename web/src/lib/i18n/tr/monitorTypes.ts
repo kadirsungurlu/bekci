@@ -873,7 +873,11 @@ export default {
     aws_rds_cluster: {
       desc: 'AWS RDS DB kümelerinin (Aurora, DocumentDB, Neptune) durumuna bakar',
       about: 'AWS RDS API (DescribeDBClusters) ile adı verilen ya da bölgedeki tüm DB kümelerinin durumu ve yazıcı örneği okunur, istek AWS imza sürümü 4 ile imzalanır. available ve yazıcı örneği olan küme başarılıdır; failed, incompatible-*, şifreleme anahtarına erişilemeyen, silinen ve durdurulmuş küme ya da yazıcısız küme çalışmıyor sayılır; yedekleme, değişiklik ve bakım beklenir. Yalnız okuma yapılır.',
+    },    aws_config: {
+      desc: 'AWS Config kurallarının uyum durumuna bakar',
+      about: 'AWS Config API (DescribeComplianceByConfigRule) ile adı verilen, öneki uyan ya da bölgedeki tüm kuralların uyum durumu okunur, istek AWS imza sürümü 4 ile imzalanır. Uyumsuz (NON_COMPLIANT) kural sayısı izin verilen sınırı aşarsa çalışmıyor sayılır; iletide ilk uyumsuz kurallar ve uyumsuz kaynak sayıları yazar. Veri yetersiz kurallar not olur, uygulanamaz kurallar sayılmaz. Yalnız okuma izni yeter.',
     },
+
     aws_beanstalk: {
       desc: 'AWS Elastic Beanstalk ortamının sağlık rengine ve durumuna bakar',
       about: 'AWS Elastic Beanstalk API (DescribeEnvironments) ile ortamın durumu ve sağlık rengi okunur, istek AWS imza sürümü 4 ile imzalanır. Sağlık kırmızıysa (Red) ya da ortam sonlandırıldıysa çalışmıyor sayılır, ayrıntılı sağlık durumu (Severe, Degraded) iletide yazılır; sarı (Yellow) isteğe bağlı hata sayılır, gri (güncelleniyor) beklenir. Yalnız okuma yapılır.',
@@ -3734,7 +3738,17 @@ export default {
       stoppedOk: 'Durdurulmuş küme hata sayılmasın',
       stoppedOkHelp: 'Açıkken stopped ya da stopping durumundaki kümeler başarılı sayılır, iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (rds.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
+    },    aws_config: {
+      rules: 'Kurallar',
+      rulesHelp: 'Satır başına bir Config kuralı adı (virgül de olur), en çok 100. Sonu * ile biten satır önek süzgecidir (ör. securityhub-*). Konsol adresi (...#/rules/details?configRuleName=<ad>) yapıştırılırsa ad ve bölge ayıklanır. Boşsa bölgedeki tüm kurallar izlenir.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız config:DescribeComplianceByConfigRule izni yeterli.',
+      maxNonCompliant: 'İzin verilen uyumsuz kural sayısı',
+      maxNonCompliantHelp: 'Uyumsuz kural sayısı bunu aşarsa izleyici düşer. Varsayılan 0: tek uyumsuz kural yeter.',
+      insufficientDown: 'Veri yetersiz kural uyumsuz sayılsın',
+      insufficientDownHelp: 'Açıkken INSUFFICIENT_DATA durumundaki kurallar uyumsuz sayılır; kapalıyken yalnız iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (config.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
     },
+
     aws_beanstalk: {
       environment: 'Ortam',
       environmentHelp: 'Ortamın adı (ör. web-prod) ya da e-… kimliği. Konsoldaki ortam adresi (...#/environment/dashboard?environmentId=e-...) yapıştırılırsa kimlik ve bölge ayıklanır.',

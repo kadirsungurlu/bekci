@@ -874,7 +874,11 @@ export default {
     aws_rds_cluster: {
       desc: 'Checks the state of AWS RDS DB clusters (Aurora, DocumentDB, Neptune)',
       about: 'Reads the state and writer instance of the named DB clusters, or of every cluster in the region, through the AWS RDS API (DescribeDBClusters); the request is signed with AWS Signature Version 4. A cluster that is available and has a writer instance counts as up; failed, incompatible-*, encryption key inaccessible, deleting and stopped clusters, and a cluster without a writer, count as down; backups, modifications and maintenance are waited out. Read only.',
+    },    aws_config: {
+      desc: 'Checks the compliance of AWS Config rules',
+      about: 'Reads the compliance of the named rules, the rules matching a prefix, or every rule in the region through the AWS Config API (DescribeComplianceByConfigRule); the request is signed with AWS Signature Version 4. When the number of NON_COMPLIANT rules exceeds the allowed limit the monitor counts as down; the message lists the first non-compliant rules and their non-compliant resource counts. Rules with insufficient data are noted, not applicable rules are not counted. Read-only permission is enough.',
     },
+
     aws_beanstalk: {
       desc: 'Checks the health colour and status of an AWS Elastic Beanstalk environment',
       about: 'Reads the status and health colour of the environment through the AWS Elastic Beanstalk API (DescribeEnvironments); the request is signed with AWS Signature Version 4. If the health is red (Red) or the environment was terminated, the monitor is down and the detailed health status (Severe, Degraded) is shown in the message; yellow (Yellow) optionally counts as a failure, grey (updating) is waited out. Read-only.',
@@ -3731,7 +3735,17 @@ export default {
       stoppedOk: 'Do not count stopped clusters as down',
       stoppedOkHelp: 'When on, clusters in stopped or stopping state count as up and are noted in the message.',
       apiUrlHelp: 'Empty uses the public regional endpoint (rds.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },    aws_config: {
+      rules: 'Rules',
+      rulesHelp: 'One Config rule name per line (commas also work), up to 100. A line ending in * is a prefix filter (for example securityhub-*). Paste the console address (...#/rules/details?configRuleName=<name>) to extract the name and region. Empty watches every rule in the region.',
+      accessKeyHelp: 'Access key of an IAM user. The config:DescribeComplianceByConfigRule permission is enough.',
+      maxNonCompliant: 'Allowed non-compliant rules',
+      maxNonCompliantHelp: 'The monitor goes down when more rules than this are non-compliant. Default 0: a single non-compliant rule is enough.',
+      insufficientDown: 'Count rules with insufficient data as non-compliant',
+      insufficientDownHelp: 'When on, rules in INSUFFICIENT_DATA state count as non-compliant; when off they are only noted in the message.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (config.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },
+
     aws_beanstalk: {
       environment: 'Environment',
       environmentHelp: 'Name of the environment (e.g. web-prod) or its e-… ID. If you paste the environment address from the console (...#/environment/dashboard?environmentId=e-...), the ID and region are extracted.',

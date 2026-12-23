@@ -5680,6 +5680,128 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_config",
+    label: "AWS Config",
+    badge: "Config",
+    get desc() {
+      return t("monitorTypes.types.aws_config.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_config.about");
+    },
+    icon: "shield",
+    category: "system",
+    keywords: "aws amazon config rule kural compliance uyum uyumsuz non-compliant conformance guvenlik denetim",
+    fields: [
+      {
+        key: "rules",
+        get label() {
+          return t("monitorTypes.f.aws_config.rules");
+        },
+        kind: "textarea",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "s3-bucket-public-read-prohibited\nsecurityhub-*",
+        get help() {
+          return t("monitorTypes.f.aws_config.rulesHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_config.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "max_noncompliant",
+        get label() {
+          return t("monitorTypes.f.aws_config.maxNonCompliant");
+        },
+        kind: "number",
+        optional: true,
+        min: 0,
+        max: 1000,
+        placeholder: "0",
+        get help() {
+          return t("monitorTypes.f.aws_config.maxNonCompliantHelp");
+        },
+      },
+      {
+        key: "insufficient_down",
+        get label() {
+          return t("monitorTypes.f.aws_config.insufficientDown");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.aws_config.insufficientDownHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://config.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_config.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "aws_elasticache",
     label: "AWS ElastiCache",
     badge: "ElastiCache",
