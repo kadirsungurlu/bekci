@@ -826,6 +826,10 @@ export default {
       desc: 'Bir Amazon Data Firehose teslim akışının durumunu izler',
       about: 'Amazon Data Firehose teslim akışının durumunu AWS Firehose API\'den (DescribeDeliveryStream) okur; istek AWS imza sürümü 4 ile imzalanır. ACTIVE başarılıdır; CREATING_FAILED, DELETING_FAILED ya da DELETING durumunda, şifreleme açılamadı ya da kapatılamadıysa veya akış bulunamazsa düşer. Oluşturma beklenir. Yalnız okunur.',
     },
+    aws_network_firewall: {
+      desc: 'Bir AWS Network Firewall güvenlik duvarının durumunu izler',
+      about: 'AWS Network Firewall güvenlik duvarının durumunu AWS Network Firewall API\'den (DescribeFirewall) okur; istek AWS imza sürümü 4 ile imzalanır. READY ve yapılandırma eşitlemesi IN_SYNC başarılıdır; DELETING, CAPACITY_CONSTRAINED, bir erişilebilirlik bölgesindeki uç nokta eşlemesi FAILED ya da ERROR durumundaysa veya güvenlik duvarı bulunamazsa düşer. Hazırlanma ve eşitleme beklenir. Yalnız okunur.',
+    },
     aws_vpn: {
       desc: 'AWS Site-to-Site VPN bağlantılarının tünel durumuna bakar',
       about: 'AWS EC2 API (DescribeVpnConnections) ile adı verilen ya da bölgedeki tüm Site-to-Site VPN bağlantılarının durumu ve tünellerin (VgwTelemetry) açık olup olmadığı okunur, istek AWS imza sürümü 4 ile imzalanır. Açık tünel sayısı en az açık tünel sınırının altındaysa, bağlantı siliniyorsa ya da bulunamazsa çalışmıyor sayılır; tünellerden biri kapalıysa iletide yedeklilik yok notu geçer. Oluşturulan bağlantı beklenir. Yalnız okuma yapılır.',
@@ -3615,6 +3619,15 @@ export default {
       transientMax: 'Geçici durum sınırı (dk)',
       transientMaxHelp: 'Akış bundan uzun süre oluşturuluyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (firehose.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_network_firewall: {
+      firewall: 'Güvenlik duvarı',
+      firewallHelp: 'Güvenlik duvarının adı, ARN\'si (arn:aws:network-firewall:<bölge>:<hesap>:firewall/<ad>) ya da konsoldaki güvenlik duvarı sayfasının adresi.',
+      regionHelp: 'ARN ya da konsol adresi yapıştırıldıysa boş bırakılabilir; yalnız ad yazıldıysa gerekli.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. network-firewall:DescribeFirewall izni yeterli.',
+      transientMax: 'Geçici durum sınırı (dk)',
+      transientMaxHelp: 'Güvenlik duvarı bundan uzun süre hazırlanıyor ya da yapılandırması eşitlenmiyorsa düşmüş sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (network-firewall.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_vpn: {
       connections: 'VPN bağlantıları',

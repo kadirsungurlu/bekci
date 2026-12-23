@@ -827,6 +827,10 @@ export default {
       desc: 'Monitors the status of an Amazon Data Firehose delivery stream',
       about: 'Reads the status of an Amazon Data Firehose delivery stream from the AWS Firehose API (DescribeDeliveryStream); requests are signed with AWS Signature Version 4. ACTIVE is healthy; CREATING_FAILED, DELETING_FAILED or DELETING, failed encryption enabling or disabling, or a missing stream count as down. Creation is waited for. Read only.',
     },
+    aws_network_firewall: {
+      desc: 'Monitors the status of an AWS Network Firewall',
+      about: 'Reads the status of an AWS Network Firewall from the AWS Network Firewall API (DescribeFirewall); requests are signed with AWS Signature Version 4. READY with configuration sync IN_SYNC is healthy; DELETING, CAPACITY_CONSTRAINED, an endpoint attachment in FAILED or ERROR state in any Availability Zone, or a missing firewall count as down. Provisioning and syncing are waited for. Read only.',
+    },
     aws_vpn: {
       desc: 'Monitors the tunnel status of AWS Site-to-Site VPN connections',
       about: 'Reads the state of the given or all Site-to-Site VPN connections in the region and whether their tunnels (VgwTelemetry) are up from the AWS EC2 API (DescribeVpnConnections); requests are signed with AWS Signature Version 4. Fewer tunnels up than the minimum, a connection being deleted or a missing connection count as down; when one tunnel is down the message notes the lost redundancy. A connection being created is waited for. Read only.',
@@ -3612,6 +3616,15 @@ export default {
       transientMax: 'Transitional state limit (min)',
       transientMaxHelp: 'Counts as down when the stream is being created for longer than this. Empty or 0 only notes it in the message.',
       apiUrlHelp: 'If empty, the public endpoint of the region (firehose.<region>.amazonaws.com) is used.',
+    },
+    aws_network_firewall: {
+      firewall: 'Firewall',
+      firewallHelp: 'Firewall name, its ARN (arn:aws:network-firewall:<region>:<account>:firewall/<name>) or the address of the firewall page in the console.',
+      regionHelp: 'Can be left empty when an ARN or console address is pasted; required when only the name is given.',
+      accessKeyHelp: 'Access key of the IAM user. The network-firewall:DescribeFirewall permission is enough.',
+      transientMax: 'Transitional state limit (min)',
+      transientMaxHelp: 'Counts as down when the firewall is provisioning or its configuration is not synced for longer than this. Empty or 0 only notes it in the message.',
+      apiUrlHelp: 'If empty, the public endpoint of the region (network-firewall.<region>.amazonaws.com) is used.',
     },
     aws_vpn: {
       connections: 'VPN connections',

@@ -1954,6 +1954,17 @@ The state of an Amazon MWAA (Managed Workflows for Apache Airflow) environment i
 - **Endpoint**: empty means `https://airflow.<region>.amazonaws.com`.
 - Read-only; keys are not written to messages and redirects are not followed.
 
+#### AWS Network Firewall status {#aws-network-firewall}
+
+The status of an AWS Network Firewall is read from the AWS Network Firewall API (`DescribeFirewall`; requests are signed with AWS Signature Version 4). The `READY` state with configuration sync (`ConfigurationSyncStateSummary`) `IN_SYNC` is healthy. The monitor goes down in the `DELETING` state, when sync is `CAPACITY_CONSTRAINED`, when the endpoint attachment of an Availability Zone (`Attachment` under `SyncStates`) is `FAILED` or `ERROR`, when there are no endpoints, or when the firewall is not found; the message shows the zone and the message AWS reports (`StatusMessage`). `PROVISIONING` and a `PENDING` sync are waited out; endpoints in `CREATING`, `SCALING` or `DELETING` are noted in the message. The message also shows the VPC ID and the number of active endpoints.
+
+- **Firewall**: the name, the ARN (`arn:aws:network-firewall:<region>:<account>:firewall/<name>`) or the address of a console page that contains the ARN.
+- **Region**: taken from the ARN or console address; required when only the name is given.
+- **Access key ID** and **Secret access key**: an IAM user with only the `network-firewall:DescribeFirewall` permission is enough. **Session token** is only needed for temporary credentials (STS).
+- **Transient state limit (min)**: goes down when the firewall stays provisioning or its configuration stays unsynced longer than this; empty or 0 only notes it in the message. The duration is kept in the panel's memory.
+- **Endpoint**: empty uses `https://network-firewall.<region>.amazonaws.com`.
+- Read only; keys are never written to the message and redirects are not followed. Rule matches and dropped packets are not reported by this API; watch them with a CloudWatch alarm (`aws_cloudwatch`) on the `AWS/NetworkFirewall` metrics.
+
 #### AWS DMS replication task state {#aws-dms}
 
 The state of an AWS Database Migration Service replication task is read from the AWS DMS API (`DescribeReplicationTasks`; requests are signed with AWS Signature Version 4). `running` is healthy. When the task is `failed`, `failed-move` or `deleting`, stopped because of an error (`FATAL_ERROR`, `RECOVERABLE_ERROR`), has tables in error (`TablesErrored`) or cannot be found the monitor goes down, and the message gives the last error AWS reports (`LastFailureMessage`). A task whose full load finished (`FULL_LOAD_ONLY_FINISHED`) is healthy. A task stopped by hand or never started (`ready`) goes down by default. `creating`, `starting`, `stopping`, `modifying`, `moving` and `testing` are waited out.

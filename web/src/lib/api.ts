@@ -215,6 +215,7 @@ export type MonitorType =
   | "aws_fsx"
   | "aws_efs"
   | "aws_firehose"
+  | "aws_network_firewall"
   | "aws_vpn"
   | "aws_mwaa"
   | "aws_dms"
