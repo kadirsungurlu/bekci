@@ -830,6 +830,10 @@ export default {
       desc: 'AWS Site-to-Site VPN bağlantılarının tünel durumuna bakar',
       about: 'AWS EC2 API (DescribeVpnConnections) ile adı verilen ya da bölgedeki tüm Site-to-Site VPN bağlantılarının durumu ve tünellerin (VgwTelemetry) açık olup olmadığı okunur, istek AWS imza sürümü 4 ile imzalanır. Açık tünel sayısı en az açık tünel sınırının altındaysa, bağlantı siliniyorsa ya da bulunamazsa çalışmıyor sayılır; tünellerden biri kapalıysa iletide yedeklilik yok notu geçer. Oluşturulan bağlantı beklenir. Yalnız okuma yapılır.',
     },
+    aws_mwaa: {
+      desc: 'Bir Amazon MWAA (Airflow) ortamının durumunu izler',
+      about: 'Amazon MWAA ortamının durumunu AWS MWAA API\'den (GetEnvironment) okur; istek AWS imza sürümü 4 ile imzalanır. AVAILABLE başarılıdır; CREATE_FAILED, UPDATE_FAILED, UNAVAILABLE, DELETING ya da DELETED durumunda veya ortam bulunamazsa düşer. Son güncelleme başarısızsa (ortam geri alınmış olsa da) hata kodu ve iletisiyle düşer; isteğe bağlı yalnız iletide yazılır. Oluşturma, güncelleme, geri alma ve bakım beklenir. Yalnız okunur.',
+    },
     aws_transfer: {
       desc: 'Bir AWS Transfer Family sunucusunun durumunu izler',
       about: 'AWS Transfer Family (SFTP, FTPS, FTP, AS2) sunucusunun durumunu AWS Transfer API\'den (DescribeServer) okur; istek AWS imza sürümü 4 ile imzalanır. ONLINE başarılıdır; START_FAILED, STOP_FAILED, OFFLINE durumunda ya da sunucu bulunamazsa düşer. Başlatma ve durdurma beklenir.',
@@ -3619,6 +3623,17 @@ export default {
       minTunnels: 'En az açık tünel',
       minTunnelsHelp: 'Açık (UP) tünel sayısı bundan azsa düşer. Boş ya da 1: iki tünelden biri yeterli, diğerinin kapanması iletide yazılır. 2: tek tünelin kapanması da düşürür.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (ec2.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
+    },
+    aws_mwaa: {
+      environment: 'Ortam',
+      environmentHelp: 'Ortam adı (ör. veri-akisi), ARN\'si (arn:aws:airflow:<bölge>:<hesap>:environment/<ad>) ya da konsoldaki ortam sayfasının adresi.',
+      regionHelp: 'ARN ya da konsol adresi yapıştırıldıysa boş bırakılabilir; yalnız ad yazıldıysa gerekli.',
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. airflow:GetEnvironment izni yeter.',
+      lastUpdateOk: 'Başarısız son güncelleme hata sayılmasın',
+      lastUpdateOkHelp: 'Açıkken ortam kullanılabilirse başarısız son güncelleme (geri alınmış) yalnız iletide yazılır. Kapalıyken bir sonraki başarılı güncellemeye kadar düşmüş sayılır.',
+      transientMax: 'Geçici durum sınırı (dk)',
+      transientMaxHelp: 'Ortam bundan uzun süre oluşturma, güncelleme, geri alma ya da bakım durumunda kalırsa düşer. Boş ya da 0 ise yalnız iletide yazılır.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (airflow.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_transfer: {
       server: 'Sunucu',

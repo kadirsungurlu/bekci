@@ -1942,6 +1942,18 @@ The state of AWS Site-to-Site VPN connections and whether their two IPsec tunnel
 - **Endpoint**: empty uses `https://ec2.<region>.amazonaws.com`.
 - Read only; keys are never written to the message and redirects are not followed. AWS updates the tunnel state with a few minutes of delay; to catch short drops, also add a `ping` monitor for an address on the remote side.
 
+#### Amazon MWAA (Airflow) environment state {#aws-mwaa}
+
+The state of an Amazon MWAA (Managed Workflows for Apache Airflow) environment is read from the AWS MWAA API (`GetEnvironment`; requests are signed with AWS Signature Version 4). `AVAILABLE` is healthy; when the environment is `CREATE_FAILED`, `UPDATE_FAILED`, `UNAVAILABLE`, `DELETING` or `DELETED` or cannot be found the monitor goes down. Even when the environment is available, a failed last update (`LastUpdate`; AWS rolled the environment back to its previous configuration) takes the monitor down with its error code and message. `CREATING`, `UPDATING`, `ROLLING_BACK`, `CREATING_SNAPSHOT`, `PENDING` and `MAINTENANCE` are transitional, waited out and noted in the message.
+
+- **Environment**: name, ARN (`arn:aws:airflow:<region>:<account>:environment/<name>`) or the address of its console page.
+- **Region**: taken from the ARN or console address; required when only the name is given.
+- **Access key ID** and **Secret access key**: an IAM user with only the `airflow:GetEnvironment` permission is enough. **Session token** is needed only for temporary credentials (STS).
+- **Do not count a failed last update as down**: when on, a failed last update on an available environment is only noted in the message; when off the monitor stays down until the next successful update.
+- **Transitional state limit (min)**: goes down when the environment stays in a transitional state longer than this; empty or 0 only notes it in the message. The time is kept in the panel's memory and starts over when the panel restarts.
+- **Endpoint**: empty means `https://airflow.<region>.amazonaws.com`.
+- Read-only; keys are not written to messages and redirects are not followed.
+
 #### AWS DMS replication task state {#aws-dms}
 
 The state of an AWS Database Migration Service replication task is read from the AWS DMS API (`DescribeReplicationTasks`; requests are signed with AWS Signature Version 4). `running` is healthy. When the task is `failed`, `failed-move` or `deleting`, stopped because of an error (`FATAL_ERROR`, `RECOVERABLE_ERROR`), has tables in error (`TablesErrored`) or cannot be found the monitor goes down, and the message gives the last error AWS reports (`LastFailureMessage`). A task whose full load finished (`FULL_LOAD_ONLY_FINISHED`) is healthy. A task stopped by hand or never started (`ready`) goes down by default. `creating`, `starting`, `stopping`, `modifying`, `moving` and `testing` are waited out.

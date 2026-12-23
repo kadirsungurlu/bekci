@@ -7239,6 +7239,127 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_mwaa",
+    label: "Amazon MWAA (Airflow)",
+    badge: "MWAA",
+    get desc() {
+      return t("monitorTypes.types.aws_mwaa.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_mwaa.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "aws amazon mwaa managed workflows apache airflow ortam environment dag scheduler zamanlayici is akisi",
+    fields: [
+      {
+        key: "environment",
+        get label() {
+          return t("monitorTypes.f.aws_mwaa.environment");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "veri-akisi",
+        get help() {
+          return t("monitorTypes.f.aws_mwaa.environmentHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        optional: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_mwaa.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_mwaa.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "last_update_ok",
+        get label() {
+          return t("monitorTypes.f.aws_mwaa.lastUpdateOk");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.aws_mwaa.lastUpdateOkHelp");
+        },
+      },
+      {
+        key: "transient_max_min",
+        get label() {
+          return t("monitorTypes.f.aws_mwaa.transientMax");
+        },
+        kind: "number",
+        optional: true,
+        min: 0,
+        max: 10080,
+        get help() {
+          return t("monitorTypes.f.aws_mwaa.transientMaxHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://airflow.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_mwaa.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "aws_transfer",
     label: "AWS Transfer Family",
     badge: "SFTP",

@@ -831,6 +831,10 @@ export default {
       desc: 'Monitors the tunnel status of AWS Site-to-Site VPN connections',
       about: 'Reads the state of the given or all Site-to-Site VPN connections in the region and whether their tunnels (VgwTelemetry) are up from the AWS EC2 API (DescribeVpnConnections); requests are signed with AWS Signature Version 4. Fewer tunnels up than the minimum, a connection being deleted or a missing connection count as down; when one tunnel is down the message notes the lost redundancy. A connection being created is waited for. Read only.',
     },
+    aws_mwaa: {
+      desc: 'Monitors the state of an Amazon MWAA (Airflow) environment',
+      about: 'Reads the state of an Amazon MWAA environment from the AWS MWAA API (GetEnvironment); requests are signed with AWS Signature Version 4. AVAILABLE is healthy; CREATE_FAILED, UPDATE_FAILED, UNAVAILABLE, DELETING or DELETED, or an environment that cannot be found, goes down. A failed last update (even when the environment was rolled back) goes down with its error code and message; optionally it is only noted in the message. Creating, updating, rolling back and maintenance are waited out. Read-only.',
+    },
     aws_transfer: {
       desc: 'Monitors the state of an AWS Transfer Family server',
       about: 'Reads the state of the AWS Transfer Family (SFTP, FTPS, FTP, AS2) server from the AWS Transfer API (DescribeServer); requests are signed with AWS Signature Version 4. ONLINE is healthy; goes down when the server is START_FAILED, STOP_FAILED, OFFLINE or cannot be found. Starting and stopping are waited for.',
@@ -3616,6 +3620,17 @@ export default {
       minTunnels: 'Minimum tunnels up',
       minTunnelsHelp: 'Goes down when fewer tunnels than this are UP. Empty or 1: one of the two tunnels is enough and the other being down is noted in the message. 2: a single tunnel going down also counts as down.',
       apiUrlHelp: 'If empty, the public endpoint of the region (ec2.<region>.amazonaws.com) is used. Fill in for a VPC endpoint.',
+    },
+    aws_mwaa: {
+      environment: 'Environment',
+      environmentHelp: 'Environment name (e.g. data-flow), its ARN (arn:aws:airflow:<region>:<account>:environment/<name>) or the address of its console page.',
+      regionHelp: 'Can be left empty when an ARN or console address was pasted; required when only the name is given.',
+      accessKeyHelp: 'Access key of an IAM user. The airflow:GetEnvironment permission is enough.',
+      lastUpdateOk: 'Do not count a failed last update as down',
+      lastUpdateOkHelp: 'When on and the environment is available, a failed (rolled back) last update is only noted in the message. When off it counts as down until the next successful update.',
+      transientMax: 'Transitional state limit (min)',
+      transientMaxHelp: 'Goes down when the environment stays creating, updating, rolling back or in maintenance longer than this. Empty or 0 only notes it in the message.',
+      apiUrlHelp: 'If empty, the public endpoint of the region (airflow.<region>.amazonaws.com) is used.',
     },
     aws_transfer: {
       server: 'Server',

@@ -216,6 +216,7 @@ export type MonitorType =
   | "aws_efs"
   | "aws_firehose"
   | "aws_vpn"
+  | "aws_mwaa"
   | "aws_dms"
   | "aws_transfer"
   | "aws_workspaces"

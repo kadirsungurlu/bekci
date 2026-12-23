@@ -1939,6 +1939,18 @@ AWS Site-to-Site VPN bağlantılarının durumu ve iki IPsec tünelinin açık o
 - **Uç nokta**: boşsa `https://ec2.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. AWS tünel durumunu birkaç dakika gecikmeyle günceller; anlık kopmaları yakalamak için uzak uçtaki bir adrese ayrıca `ping` izleyicisi kurun.
 
+#### Amazon MWAA (Airflow) ortam durumu {#aws-mwaa}
+
+Bir Amazon MWAA (Apache Airflow için yönetilen iş akışları) ortamının durumu AWS MWAA API'den okunur (`GetEnvironment`; istek AWS imza sürümü 4 ile imzalanır). `AVAILABLE` başarılıdır; `CREATE_FAILED`, `UPDATE_FAILED`, `UNAVAILABLE`, `DELETING` ya da `DELETED` durumunda veya ortam bulunamazsa izleyici düşer. Ortam kullanılabilir olsa da son güncelleme (`LastUpdate`) başarısızsa (AWS ortamı önceki yapılandırmaya geri almıştır) izleyici hata kodu ve iletisiyle düşer. `CREATING`, `UPDATING`, `ROLLING_BACK`, `CREATING_SNAPSHOT`, `PENDING` ve `MAINTENANCE` geçicidir, beklenir ve iletide yazılır.
+
+- **Ortam**: ad, ARN (`arn:aws:airflow:<bölge>:<hesap>:environment/<ad>`) ya da konsoldaki ortam sayfasının adresi.
+- **Bölge**: ARN ya da konsol adresinden alınır; yalnız ad yazıldıysa gerekli.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `airflow:GetEnvironment` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Başarısız son güncelleme hata sayılmasın**: açıkken kullanılabilir ortamdaki başarısız son güncelleme yalnız iletide yazılır; kapalıyken bir sonraki başarılı güncellemeye kadar izleyici düşük kalır.
+- **Geçici durum sınırı (dk)**: ortam bundan uzun süre geçici durumda kalırsa düşer; boş ya da 0 ise yalnız iletide yazılır. Süre panelin belleğinde tutulur, panel yeniden başlayınca sıfırdan sayılır.
+- **Uç nokta**: boşsa `https://airflow.<bölge>.amazonaws.com`.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS DMS çoğaltma görevi durumu {#aws-dms}
 
 Bir AWS Database Migration Service çoğaltma görevinin durumu AWS DMS API'den okunur (`DescribeReplicationTasks`; istek AWS imza sürümü 4 ile imzalanır). `running` başarılıdır. `failed`, `failed-move` ya da `deleting` durumunda, görev hata nedeniyle durduysa (`FATAL_ERROR`, `RECOVERABLE_ERROR`), hata durumunda tablo varsa (`TablesErrored`) veya görev bulunamazsa izleyici düşer; ileti AWS'nin verdiği son hatayı (`LastFailureMessage`) yazar. Tam yüklemesi biten görev (`FULL_LOAD_ONLY_FINISHED`) başarılıdır. Elle durdurulan ve hiç başlatılmamış (`ready`) görev varsayılan olarak düşer. `creating`, `starting`, `stopping`, `modifying`, `moving` ve `testing` beklenir.
