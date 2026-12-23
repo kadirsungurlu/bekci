@@ -1812,6 +1812,17 @@ The compliance of AWS Config rules is read from the AWS Config API (`DescribeCom
 - **Endpoint**: empty uses `https://config.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read only; keys are never written to the message and redirects are not followed.
 
+#### AWS Secrets Manager secret rotation {#aws-secrets}
+
+The rotation settings and dates of AWS Secrets Manager secrets are read from the AWS Secrets Manager API (`DescribeSecret`; the request is signed with AWS Signature Version 4). The secret value is never requested. When rotation is on and the next rotation time (`NextRotationDate`) is more than an hour in the past, rotation counts as failed and the monitor goes down (AWS does not advance this date after a failed rotation). A secret scheduled for deletion or not found also counts as down; a leftover `AWSPENDING` version is noted in the message.
+
+- **Secrets**: one secret name or ARN per line (commas also work), up to 20. Paste the console address (`.../secretsmanager/secret?name=<name>&region=<region>`) to extract the name and region; the region is taken from an ARN.
+- **Access key ID** and **Secret access key**: an IAM user with only the `secretsmanager:DescribeSecret` permission is enough (`GetSecretValue` is not needed). **Session token** is only needed for temporary credentials (STS).
+- **Count secrets with rotation off as down**: when on, secrets without automatic rotation take the monitor down.
+- **Maximum secret age (days)**: goes down when more days than this have passed since the last rotation (or creation if never rotated); 0 is off.
+- **Endpoint**: empty uses `https://secretsmanager.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read-only; keys are never written to the message and redirects are not followed.
+
 #### AWS ElastiCache replication group state {#aws-elasticache}
 
 Redis OSS and Valkey replication group states are read from the AWS ElastiCache API (`DescribeReplicationGroups`; requests are signed with AWS Signature Version 4). A group that is `available` with all its shards (node groups) `available` counts as up. `create-failed` and `deleting` take the monitor down; the message lists the first three groups with their state. Modifications (`modifying`), snapshots (`snapshotting`), creation and shard operations are waited out and noted in the message. A named group that cannot be found also counts as down.

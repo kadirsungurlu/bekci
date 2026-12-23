@@ -880,6 +880,9 @@ export default {
     },    aws_config: {
       desc: 'AWS Config kurallarının uyum durumuna bakar',
       about: 'AWS Config API (DescribeComplianceByConfigRule) ile adı verilen, öneki uyan ya da bölgedeki tüm kuralların uyum durumu okunur, istek AWS imza sürümü 4 ile imzalanır. Uyumsuz (NON_COMPLIANT) kural sayısı izin verilen sınırı aşarsa çalışmıyor sayılır; iletide ilk uyumsuz kurallar ve uyumsuz kaynak sayıları yazar. Veri yetersiz kurallar not olur, uygulanamaz kurallar sayılmaz. Yalnız okuma izni yeter.',
+    },    aws_secrets: {
+      desc: 'AWS Secrets Manager sırlarının döndürme durumuna bakar',
+      about: 'AWS Secrets Manager API (DescribeSecret) ile adı verilen sırların döndürme ayarı ve tarihleri okunur; sırrın değeri hiç istenmez, istek AWS imza sürümü 4 ile imzalanır. Döndürme açıkken sonraki döndürme zamanı bir saatten fazla geçmişse döndürme başarısız sayılır ve izleyici düşer; silinmek üzere işaretli ya da bulunamayan sır da düşürür. İsteğe bağlı olarak döndürmesi kapalı sırlar ve belirli günden uzun süredir döndürülmeyen sırlar da düşürür. Yalnız okunur.',
     },
 
     aws_beanstalk: {
@@ -3759,6 +3762,15 @@ export default {
       insufficientDown: 'Veri yetersiz kural uyumsuz sayılsın',
       insufficientDownHelp: 'Açıkken INSUFFICIENT_DATA durumundaki kurallar uyumsuz sayılır; kapalıyken yalnız iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (config.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
+    },    aws_secrets: {
+      secrets: 'Sırlar',
+      secretsHelp: 'Satır başına bir sır adı ya da ARN (virgül de olur), en çok 20. Konsol adresi (.../secretsmanager/secret?name=<ad>&region=<bölge>) yapıştırılırsa ad ve bölge ayıklanır; ARN\'den bölge alınır.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız secretsmanager:DescribeSecret izni yeterli; sırrın değeri okunmaz.',
+      requireRotation: 'Döndürmesi kapalı sır hata sayılsın',
+      requireRotationHelp: 'Açıkken otomatik döndürmesi kapalı sırlar izleyiciyi düşürür; kapalıyken yalnız iletide yazılır.',
+      maxAge: 'En uzun sır yaşı (gün)',
+      maxAgeHelp: 'Son döndürmeden (hiç döndürülmediyse oluşturmadan) bu yana geçen gün bunu aşarsa izleyici düşer. 0 ya da boş: kapalı.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (secretsmanager.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
     },
 
     aws_beanstalk: {

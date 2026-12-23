@@ -1650,6 +1650,19 @@ Kanıt (önce, `git grep -il` internal + web/src, test dosyaları hariç): Descr
 | 992 | AWS Transit Gateway ve ek durumu (DescribeTransitGateways State, DescribeTransitGatewayAttachments failed/rejected) | Datadog, CloudWatch | yok (TransitGateway 0) | P0 |
 | 993 | Amazon GuardDuty bulguları (ListFindings önem eşiği, arşivlenmemiş) | Datadog, Security Hub | yok (GuardDuty 0); karar: güvenlik bulgusu izleyici mi gelen uyarı mı | P1 |
 
+## 100. tur (2026-12-23, sira)
+
+AWS hesabındaki kimlik bilgisi ve anahtar yaşam döngüsü ile hibrit depolama ağ geçidi izlenmiyor: Secrets Manager otomatik döndürmesi başarısız olur (NextRotationDate geçer, AWSPENDING kalır) ya da sır silinmeye işaretlenir, KMS anahtarı Disabled/PendingDeletion olur (bağlı şifreli kaynaklar okunamaz), Storage Gateway SHUTDOWN/OFFLINE kalır, ECR imaj taramasında kritik bulgu çıkar; Datadog ve CloudWatch (EventBridge kuralları) bunları gösteriyor.
+
+Kanıt (önce, `git grep -il` internal + web/src, test dosyaları hariç): DescribeSecret 0, secretsmanager 0, RotationEnabled 0, DescribeKey 0, DescribeGatewayInformation 0, ImageScanFindings 0 (KeyState yalnız ilgisiz api/push_slug.go pushKeyState).
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 1000 | AWS Secrets Manager sır döndürme (DescribeSecret RotationEnabled, NextRotationDate gecikmesi, DeletedDate, en uzun yaş) | Datadog, CloudWatch/EventBridge | YAPILDI: tür aws_secrets (internal/check/awssecrets.go) | P0 |
+| 1001 | AWS KMS anahtar durumu (DescribeKey KeyState Disabled/PendingDeletion/Unavailable/PendingImport, silme tarihi) | Datadog, CloudWatch | yok (DescribeKey 0) | P0 |
+| 1002 | AWS Storage Gateway durumu (DescribeGatewayInformation GatewayState, HostEnvironment, yazılım güncellemesi) | Datadog, CloudWatch | yok (DescribeGatewayInformation 0) | P0 |
+| 1003 | Amazon ECR imaj tarama bulguları (DescribeImageScanFindings önem eşiği) | Datadog, Inspector | yok (ImageScanFindings 0); karar: güvenlik bulgusu izleyici mi (993 ile birlikte) | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

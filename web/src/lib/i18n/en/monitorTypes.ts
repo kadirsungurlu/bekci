@@ -881,6 +881,9 @@ export default {
     },    aws_config: {
       desc: 'Checks the compliance of AWS Config rules',
       about: 'Reads the compliance of the named rules, the rules matching a prefix, or every rule in the region through the AWS Config API (DescribeComplianceByConfigRule); the request is signed with AWS Signature Version 4. When the number of NON_COMPLIANT rules exceeds the allowed limit the monitor counts as down; the message lists the first non-compliant rules and their non-compliant resource counts. Rules with insufficient data are noted, not applicable rules are not counted. Read-only permission is enough.',
+    },    aws_secrets: {
+      desc: 'Checks the rotation state of AWS Secrets Manager secrets',
+      about: 'Reads the rotation settings and dates of the named secrets through the AWS Secrets Manager API (DescribeSecret); the secret value is never requested and the request is signed with AWS Signature Version 4. When rotation is on and the next rotation time is more than an hour in the past, rotation counts as failed and the monitor goes down; a secret scheduled for deletion or not found also counts as down. Optionally secrets with rotation off and secrets not rotated for a given number of days count as down too. Read-only.',
     },
 
     aws_beanstalk: {
@@ -3756,6 +3759,15 @@ export default {
       insufficientDown: 'Count rules with insufficient data as non-compliant',
       insufficientDownHelp: 'When on, rules in INSUFFICIENT_DATA state count as non-compliant; when off they are only noted in the message.',
       apiUrlHelp: 'Empty uses the public regional endpoint (config.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },    aws_secrets: {
+      secrets: 'Secrets',
+      secretsHelp: 'One secret name or ARN per line (commas also work), up to 20. Paste the console address (.../secretsmanager/secret?name=<name>&region=<region>) to extract the name and region; the region is taken from an ARN.',
+      accessKeyHelp: 'Access key of an IAM user. The secretsmanager:DescribeSecret permission is enough; the secret value is not read.',
+      requireRotation: 'Count secrets with rotation off as down',
+      requireRotationHelp: 'When on, secrets without automatic rotation take the monitor down; when off they are only noted in the message.',
+      maxAge: 'Maximum secret age (days)',
+      maxAgeHelp: 'The monitor goes down when more days than this have passed since the last rotation (or creation if never rotated). 0 or empty: off.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (secretsmanager.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },
 
     aws_beanstalk: {

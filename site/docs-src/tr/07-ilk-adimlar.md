@@ -1809,6 +1809,17 @@ AWS Config kurallarının uyum durumu AWS Config API'den okunur (`DescribeCompli
 - **Uç nokta**: boşsa `https://config.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS Secrets Manager sır döndürme {#aws-secrets}
+
+AWS Secrets Manager sırlarının döndürme ayarı ve tarihleri AWS Secrets Manager API'den okunur (`DescribeSecret`; istek AWS imza sürümü 4 ile imzalanır). Sırrın değeri hiç istenmez. Döndürme açıkken sonraki döndürme zamanı (`NextRotationDate`) bir saatten fazla geçmişse döndürme başarısız sayılır ve izleyici düşer (AWS başarısız döndürmede bu tarihi ilerletmez). Silinmek üzere işaretli ya da bulunamayan sır da düşürür; kalmış `AWSPENDING` sürümü iletide not olur.
+
+- **Sırlar**: satır başına bir sır adı ya da ARN (virgül de olur), en çok 20. Konsol adresi (`.../secretsmanager/secret?name=<ad>&region=<bölge>`) yapıştırılırsa ad ve bölge ayıklanır; ARN'den bölge alınır.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `secretsmanager:DescribeSecret` izni olan bir IAM kullanıcısı yeterli (`GetSecretValue` gerekmez). **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Döndürmesi kapalı sır hata sayılsın**: açıkken otomatik döndürmesi kapalı sırlar düşürür.
+- **En uzun sır yaşı (gün)**: son döndürmeden (hiç döndürülmediyse oluşturmadan) bu yana geçen gün bunu aşarsa düşer; 0 kapalı.
+- **Uç nokta**: boşsa `https://secretsmanager.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS ElastiCache çoğaltma grubu durumu {#aws-elasticache}
 
 Redis OSS ve Valkey çoğaltma gruplarının durumu AWS ElastiCache API'den okunur (`DescribeReplicationGroups`; istek AWS imza sürümü 4 ile imzalanır). `available` ve tüm parçaları (düğüm grupları) `available` olan grup başarılıdır. `create-failed` ve `deleting` izleyiciyi düşürür; ileti ilk üç grubu durumuyla yazar. Değişiklik (`modifying`), anlık yedek (`snapshotting`), oluşturma ve parça işlemleri beklenir ve iletide yazılır. Adı yazılıp bulunamayan grup da çalışmıyor sayılır.

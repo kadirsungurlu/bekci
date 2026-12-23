@@ -5800,6 +5800,127 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
     ],
+  },  {
+    key: "aws_secrets",
+    label: "AWS Secrets Manager",
+    badge: "Secrets",
+    get desc() {
+      return t("monitorTypes.types.aws_secrets.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_secrets.about");
+    },
+    icon: "key",
+    category: "system",
+    keywords: "aws amazon secrets manager secret sir parola password rotation dondurme rotate credential kimlik",
+    fields: [
+      {
+        key: "secrets",
+        get label() {
+          return t("monitorTypes.f.aws_secrets.secrets");
+        },
+        kind: "textarea",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "prod/db\narn:aws:secretsmanager:eu-central-1:123456789012:secret:api-AbCdEf",
+        get help() {
+          return t("monitorTypes.f.aws_secrets.secretsHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_secrets.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "require_rotation",
+        get label() {
+          return t("monitorTypes.f.aws_secrets.requireRotation");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.aws_secrets.requireRotationHelp");
+        },
+      },
+      {
+        key: "max_age_d",
+        get label() {
+          return t("monitorTypes.f.aws_secrets.maxAge");
+        },
+        kind: "number",
+        optional: true,
+        min: 0,
+        max: 3650,
+        placeholder: "0",
+        get help() {
+          return t("monitorTypes.f.aws_secrets.maxAgeHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://secretsmanager.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_secrets.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
   },
   {
     key: "aws_elasticache",
