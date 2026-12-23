@@ -307,8 +307,9 @@ preset in the install command: [bekci.app/en/docs/environment-variables](https:/
   writes the steps to the log. In short: go back to the old image →
   `docker exec <c> pg_dump -h /run/postgresql -U postgres --format=custom --file=/data/backups/tasima.dump uptime`
   → rename the `/data/postgres` folder → start the new image →
-  `docker exec <c> pg_restore -h /run/postgresql -U postgres --clean --if-exists --no-owner -d uptime /data/backups/tasima.dump`
-  → restart.
+  restore the dump into an empty database and swap it in
+  ([commands](https://bekci.app/en/docs/updates-backups/#postgresql-upgrade))
+  → restart. Do not use `pg_restore --clean`.
 - With the `:postgres` image, two containers cannot use the same `/data` at
   the same time; if PostgreSQL or the app exits unexpectedly, the container
   exits too and is restarted.

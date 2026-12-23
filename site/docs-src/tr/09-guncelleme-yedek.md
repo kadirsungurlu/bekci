@@ -187,12 +187,25 @@ docker compose start bekci
 
 Bu, birimin mevcut içeriğini tamamen siler ve yedektekiyle değiştirir.
 @tab Gömülü PostgreSQL
-`postgres` imajında gece yedekleri `uptime-…dump` dosyalarıdır. Konteyner çalışırken:
+`postgres` imajında gece yedekleri `uptime-…dump` dosyalarıdır. Güncellemeden önce elle döküm alın:
 
 ```bash
-docker exec ⟦bekci⟧ pg_restore -h /run/postgresql -U postgres --clean --if-exists --no-owner -d uptime /data/backups/⟦uptime-2026-09-28.dump⟧
+docker exec ⟦bekci⟧ pg_dump -h /run/postgresql -U postgres --format=custom --file=/data/backups/elle.dump uptime
+```
+
+Geri yükleme, konteyner çalışırken:
+
+```bash
+docker exec ⟦bekci⟧ createdb -h /run/postgresql -U postgres uptime_yeni && \
+docker exec ⟦bekci⟧ pg_restore -h /run/postgresql -U postgres --exit-on-error --no-owner -d uptime_yeni /data/backups/⟦uptime-2026-09-28.dump⟧ && \
+docker exec ⟦bekci⟧ dropdb -h /run/postgresql -U postgres --force uptime && \
+docker exec ⟦bekci⟧ psql -h /run/postgresql -U postgres -d postgres -c "ALTER DATABASE uptime_yeni RENAME TO uptime"
 docker restart ⟦bekci⟧
 ```
+
+Döküm önce `uptime_yeni` adlı boş bir veritabanına yüklenir; ancak hatasız biterse eskisinin yerine geçer. Bir adım hata verirse sonrakiler çalışmaz, mevcut veritabanınız yerinde kalır; `uptime_yeni` oluştuysa yeniden denemeden önce `docker exec ⟦bekci⟧ dropdb -h /run/postgresql -U postgres uptime_yeni` ile silin. Diskte iki kopyalık yer gerekir.
+
+`pg_restore --clean` kullanmayın: yeni sürümün eklediği tablolar yerinde kalır, eski ve yeni veri karışır, sonraki güncellemede Bekci açılmayabilir. Eski sürüme dönüyorsanız son satırdaki `docker restart` komutunu çalıştırmayın; konteyneri durdurup aynı `/data` birimiyle eski etiketten (ör. `1.10.0-postgres`) yeniden oluşturun.
 @tab Harici PostgreSQL {#harici-postgresql}
 Gece yedeğine ek olarak `pg_dump` ile elle de yedek alabilirsiniz. [Docker Compose rehberindeki](/docs/kurulum/docker-compose/) kurulum için yedek:
 
@@ -292,7 +305,10 @@ Bu bölüm yalnızca gömülü PostgreSQL'li `postgres` imajı içindir. Bekci'n
 5. Yedeği geri yükleyip konteyneri yeniden başlatın:
 
    ```bash
-   docker exec ⟦bekci⟧ pg_restore -h /run/postgresql -U postgres --clean --if-exists --no-owner -d uptime /data/backups/tasima.dump
+   docker exec ⟦bekci⟧ createdb -h /run/postgresql -U postgres uptime_yeni && \
+   docker exec ⟦bekci⟧ pg_restore -h /run/postgresql -U postgres --exit-on-error --no-owner -d uptime_yeni /data/backups/tasima.dump && \
+   docker exec ⟦bekci⟧ dropdb -h /run/postgresql -U postgres --force uptime && \
+   docker exec ⟦bekci⟧ psql -h /run/postgresql -U postgres -d postgres -c "ALTER DATABASE uptime_yeni RENAME TO uptime"
    docker restart ⟦bekci⟧
    ```
 

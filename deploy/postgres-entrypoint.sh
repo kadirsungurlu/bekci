@@ -88,8 +88,12 @@ Ana sürümler arasında veri klasörü doğrudan açılamaz. Veriyi taşımak i
      adlandırın (ör. /data/postgres-$DATA_MAJOR-eski).
   4. Yeni imajı başlatın: boş bir PostgreSQL $SERVER_MAJOR veritabanı oluşur.
   5. Yedeği geri yükleyin:
+       docker exec <container> createdb -h /run/postgresql -U postgres uptime_yeni && \\
        docker exec <container> pg_restore -h /run/postgresql -U postgres \\
-         --clean --if-exists --no-owner -d uptime /data/backups/tasima.dump
+         --exit-on-error --no-owner -d uptime_yeni /data/backups/tasima.dump && \\
+       docker exec <container> dropdb -h /run/postgresql -U postgres --force uptime && \\
+       docker exec <container> psql -h /run/postgresql -U postgres -d postgres \\
+         -c "ALTER DATABASE uptime_yeni RENAME TO uptime"
      ve container'ı yeniden başlatın.
   6. Her şey yolundaysa eski klasörü (/data/postgres-$DATA_MAJOR-eski) silin.
 ================================================================================

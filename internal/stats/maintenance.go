@@ -206,7 +206,8 @@ func (m *Maintenance) prune(keep int) error {
 }
 
 // pgDump PostgreSQL veritabanını pg_dump'ın sıkıştırılmış özel biçiminde
-// yazar (geri yükleme: pg_restore --clean -d <veritabanı> dosya.dump).
+// yazar. Geri yükleme boş veritabanına yapılır (pg_restore --clean değil: yeni
+// sürümün tabloları kalır, sonraki migration düşer); belge 09 "Geri yükleme".
 func (m *Maintenance) pgDump(ctx context.Context, path string) error {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
 	defer cancel()

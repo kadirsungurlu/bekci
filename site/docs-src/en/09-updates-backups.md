@@ -187,12 +187,25 @@ docker compose start bekci
 
 This deletes the current content of the volume entirely and replaces it with the backup.
 @tab Embedded PostgreSQL
-With the `postgres` image the nightly backups are `uptime-…dump` files. While the container is running:
+With the `postgres` image the nightly backups are `uptime-…dump` files. Take a dump by hand before updating:
 
 ```bash
-docker exec ⟦bekci⟧ pg_restore -h /run/postgresql -U postgres --clean --if-exists --no-owner -d uptime /data/backups/⟦uptime-2026-09-28.dump⟧
+docker exec ⟦bekci⟧ pg_dump -h /run/postgresql -U postgres --format=custom --file=/data/backups/elle.dump uptime
+```
+
+To restore, while the container is running:
+
+```bash
+docker exec ⟦bekci⟧ createdb -h /run/postgresql -U postgres uptime_yeni && \
+docker exec ⟦bekci⟧ pg_restore -h /run/postgresql -U postgres --exit-on-error --no-owner -d uptime_yeni /data/backups/⟦uptime-2026-09-28.dump⟧ && \
+docker exec ⟦bekci⟧ dropdb -h /run/postgresql -U postgres --force uptime && \
+docker exec ⟦bekci⟧ psql -h /run/postgresql -U postgres -d postgres -c "ALTER DATABASE uptime_yeni RENAME TO uptime"
 docker restart ⟦bekci⟧
 ```
+
+The dump is first loaded into an empty database named `uptime_yeni`; it replaces the old one only if that finishes without errors. If a step fails, the following ones do not run and your current database stays in place; if `uptime_yeni` was created, delete it with `docker exec ⟦bekci⟧ dropdb -h /run/postgresql -U postgres uptime_yeni` before trying again. You need disk space for two copies.
+
+Do not use `pg_restore --clean`: tables added by the newer version stay in place, old and new data get mixed, and Bekci may fail to start on the next update. If you are going back to an older version, do not run the `docker restart` on the last line; stop the container and recreate it from the old tag (e.g. `1.10.0-postgres`) with the same `/data` volume.
 @tab External PostgreSQL {#external-postgresql}
 Besides the nightly backup you can also take one by hand with `pg_dump`. For the setup from the [Docker Compose guide](/en/docs/install/docker-compose/):
 
@@ -292,7 +305,10 @@ This section only applies to the `postgres` image with embedded PostgreSQL. If B
 5. Restore the backup and restart the container:
 
    ```bash
-   docker exec ⟦bekci⟧ pg_restore -h /run/postgresql -U postgres --clean --if-exists --no-owner -d uptime /data/backups/tasima.dump
+   docker exec ⟦bekci⟧ createdb -h /run/postgresql -U postgres uptime_yeni && \
+   docker exec ⟦bekci⟧ pg_restore -h /run/postgresql -U postgres --exit-on-error --no-owner -d uptime_yeni /data/backups/tasima.dump && \
+   docker exec ⟦bekci⟧ dropdb -h /run/postgresql -U postgres --force uptime && \
+   docker exec ⟦bekci⟧ psql -h /run/postgresql -U postgres -d postgres -c "ALTER DATABASE uptime_yeni RENAME TO uptime"
    docker restart ⟦bekci⟧
    ```
 

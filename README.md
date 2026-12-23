@@ -295,8 +295,9 @@ komutunda hazır gelir: [bekci.app/docs/ortam-degiskenleri](https://bekci.app/do
   Özetle: eski imaja dönün →
   `docker exec <c> pg_dump -h /run/postgresql -U postgres --format=custom --file=/data/backups/tasima.dump uptime`
   → `/data/postgres` klasörünü yeniden adlandırın → yeni imajı başlatın →
-  `docker exec <c> pg_restore -h /run/postgresql -U postgres --clean --if-exists --no-owner -d uptime /data/backups/tasima.dump`
-  → yeniden başlatın.
+  dökümü boş bir veritabanına geri yükleyip eskisinin yerine koyun
+  ([komutlar](https://bekci.app/docs/guncelleme-yedek/#postgresql-yukseltme))
+  → yeniden başlatın. `pg_restore --clean` kullanmayın.
 - `:postgres` imajında aynı `/data`'yı iki konteyner aynı anda kullanamaz;
   PostgreSQL ya da uygulama beklenmedik şekilde kapanırsa konteyner de kapanır
   ve yeniden başlatılır.
