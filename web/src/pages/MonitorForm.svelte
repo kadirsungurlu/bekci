@@ -21,7 +21,7 @@
   import { navigate, router } from '../lib/router.svelte';
   import { confirmDialog, toast } from '../lib/ui.svelte';
   import CopyButton from '../components/CopyButton.svelte';
-  import { collator, fmtInterval, lower } from '../lib/format';
+  import { collator, fmtInterval } from '../lib/format';
   import { session } from '../lib/session.svelte';
   import { NOTIFY_LABELS } from '../lib/notifyTypes';
   import { changedDestinations, destinationPhrase, guardUnsaved, markInvalid, snapshot } from '../lib/forms';
@@ -38,6 +38,7 @@
     hasUpsideDown,
     isRemoteCapable,
     typeDef,
+    type MonitorTypeDef,
   } from '../lib/monitorTypes';
   import Icon from '../components/Icon.svelte';
   import HttpStepsEditor from '../components/HttpStepsEditor.svelte';
@@ -51,6 +52,7 @@
   import TagDialog from '../components/TagDialog.svelte';
   import ConfigFields, { fieldConfig, fieldDefaults, fieldError, fieldValues } from '../components/ConfigFields.svelte';
   import { locale, t, tParts, type TKey } from '../lib/i18n';
+  import { loadRecent, popularTypes, pushRecent, searchTypes } from '../lib/typePicker';
 
   let { id }: { id?: number } = $props();
   // svelte-ignore state_referenced_locally
@@ -71,17 +73,58 @@
       .then((r) => (experimental = new Set(r.experimental ?? [])))
       .catch(() => {});
   });
-  const typeGroups = $derived.by(() => {
-    const q = lower(typeQuery.trim());
-    const match = (d: (typeof MONITOR_TYPES)[number]) =>
-      !q ||
-      lower(
-        `${d.label} ${d.badge} ${d.key} ${d.desc} ${d.keywords ?? ''} ${CATEGORY_LABELS[d.category]} ${experimental.has(d.key) ? t('monitors.form.experimental') : ''}`,
-      ).includes(q);
-    return CATEGORY_ORDER.map((c) => ({ key: c, label: CATEGORY_LABELS[c], types: MONITOR_TYPES.filter((d) => d.category === c && match(d)) })).filter(
-      (g) => g.types.length,
-    );
+  // Son kullanılanlar (bu tarayıcı) ve sık kullanılanlar (bu paneldeki monitörler).
+  let recentTypes = $state<string[]>(loadRecent());
+  const recentDefs = $derived(recentTypes.map((k) => typeDef(k)).filter((d): d is MonitorTypeDef => !!d));
+  const popularDefs = $derived(popularTypes(live.monitors, 6, recentTypes));
+  // Gruplar kapalı başlar (300'den çok tip); seçili tipin grubu açık.
+  let openGroups = $state(new Set<string>());
+  const searching = $derived(typeQuery.trim() !== '');
+  const searchResults = $derived(searching ? searchTypes(typeQuery, experimental, t('monitors.form.experimental')) : []);
+  const typeGroups = $derived(
+    CATEGORY_ORDER.map((c) => ({ key: c, label: CATEGORY_LABELS[c], types: MONITOR_TYPES.filter((d) => d.category === c) })),
+  );
+  function toggleGroup(c: string) {
+    const n = new Set(openGroups);
+    if (!n.delete(c)) n.add(c);
+    openGroups = n;
+  }
+  // Seçili tipin grubu açık gelsin (düzenlemede tip sonradan yüklenir).
+  $effect(() => {
+    const c = typeDef(type)?.category;
+    if (c) untrack(() => !openGroups.has(c) && (openGroups = new Set([...openGroups, c])));
   });
+  const isGroupOpen = (c: string) => openGroups.has(c);
+  /** Klavyeyle gezilen düz sıra: arama sonuçları ya da son + sık + açık gruplar. */
+  const kbdList = $derived<MonitorTypeDef[]>(
+    searching ? searchResults : [...recentDefs, ...popularDefs, ...typeGroups.filter((g) => isGroupOpen(g.key)).flatMap((g) => g.types)],
+  );
+  let kbdIdx = $state(-1);
+  $effect(() => {
+    void typeQuery;
+    kbdIdx = searching ? 0 : -1;
+  });
+  function chooseType(k: MonitorType) {
+    recentTypes = pushRecent(k);
+    pickType(k);
+  }
+  function typeSearchKey(e: KeyboardEvent) {
+    const n = kbdList.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!n) return;
+      e.preventDefault();
+      kbdIdx = e.key === 'ArrowDown' ? (kbdIdx + 1) % n : (kbdIdx - 1 + n) % n;
+      tick().then(() => document.querySelector('.type.kbd')?.scrollIntoView({ block: 'nearest' }));
+    } else if (e.key === 'Enter') {
+      // Formu göndermesin; vurgulu (aramada ilk) tipi seçsin.
+      e.preventDefault();
+      const d = kbdList[kbdIdx] ?? (searching ? kbdList[0] : undefined);
+      if (d) chooseType(d.key);
+    } else if (e.key === 'Escape' && typeQuery) {
+      e.preventDefault();
+      typeQuery = '';
+    }
+  }
 
   const PRESETS = [5, 10, 15, 20, 30, 60, 120, 300, 600, 900, 1800, 3600, 86400];
   /** Kontrol / tekrar deneme aralığı alt sınırı (sn); sunucu: store.MinIntervalSec. */
@@ -1270,6 +1313,8 @@
               placeholder={t('monitors.form.typeSearchPh')}
               bind:value={typeQuery}
               aria-label={t('monitors.form.typeSearchAria')}
+              aria-describedby="tsearch-hint"
+              onkeydown={typeSearchKey}
             />
           </div>
         {/if}
@@ -1290,34 +1335,39 @@
         {#if isEdit}
           <p class="help tp-warn">{t('monitors.form.typeChangeWarn')}</p>
         {/if}
-        {#each typeGroups as g (g.key)}
-          <h3 class="tgroup">{g.label}</h3>
-          <div class="types" role="radiogroup" aria-label={g.label}>
-            {#each g.types as tp (tp.key)}
-              <button
-                type="button"
-                role="radio"
-                aria-checked={type === tp.key}
-                class="type"
-                class:active={type === tp.key}
-                onclick={() => pickType(tp.key)}
-              >
-                <span class="ticon"><Icon name={tp.icon} size={20} /></span>
-                <span class="tlabel"
-                  >{tp.label}{#if experimental.has(tp.key)}<span class="exp" title={t('monitors.form.experimentalHelp')}
-                      >{t('monitors.form.experimental')}</span
-                    >{/if}</span
-                >
-                <span class="tdesc">{tp.desc}</span>
-              </button>
-            {/each}
-          </div>
+        <p id="tsearch-hint" class="sr-only">{t('monitors.form.typeKbdHint')}</p>
+        {#if searching}
+          {#if searchResults.length}
+            <h3 class="tgroup">{t('monitors.form.typeResults', { count: searchResults.length })}</h3>
+            {@render typeCards(searchResults, t('monitors.form.typeResults', { count: searchResults.length }))}
+          {:else}
+            <p class="muted small nomargin">
+              {t('monitors.form.noTypeMatch', { q: typeQuery })}
+              <button type="button" class="linkbtn" onclick={() => (typeQuery = '')}>{t('monitors.form.clearSearch')}</button>
+            </p>
+          {/if}
         {:else}
-          <p class="muted small nomargin">
-            {t('monitors.form.noTypeMatch', { q: typeQuery })}
-            <button type="button" class="linkbtn" onclick={() => (typeQuery = '')}>{t('monitors.form.clearSearch')}</button>
-          </p>
-        {/each}
+          {#if recentDefs.length}
+            <h3 class="tgroup">{t('monitors.form.typeRecent')}</h3>
+            {@render typeCards(recentDefs, t('monitors.form.typeRecent'))}
+          {/if}
+          {#if popularDefs.length}
+            <h3 class="tgroup">{t('monitors.form.typePopular')}</h3>
+            {@render typeCards(popularDefs, t('monitors.form.typePopular'))}
+          {/if}
+          {#each typeGroups as g (g.key)}
+            <h3 class="tgroup">
+              <button type="button" class="tg-btn" aria-expanded={isGroupOpen(g.key)} onclick={() => toggleGroup(g.key)}>
+                <span class="tg-chev" class:open={isGroupOpen(g.key)}><Icon name="chevron-right" size={14} /></span>
+                {g.label}
+                <span class="tg-n">{g.types.length}</span>
+              </button>
+            </h3>
+            {#if isGroupOpen(g.key)}
+              {@render typeCards(g.types, g.label)}
+            {/if}
+          {/each}
+        {/if}
         {#if isEdit}
           <button type="button" class="linkbtn tp-close" onclick={() => (pickerOpen = false)}>{t('monitors.form.closeList')}</button>
         {/if}
@@ -2244,6 +2294,31 @@
   {/key}
 {/if}
 
+
+{#snippet typeCards(list: MonitorTypeDef[], label: string)}
+  <div class="types" role="radiogroup" aria-label={label}>
+    {#each list as tp (tp.key)}
+      <button
+        type="button"
+        role="radio"
+        aria-checked={type === tp.key}
+        class="type"
+        class:active={type === tp.key}
+        class:kbd={kbdList[kbdIdx] === tp}
+        onclick={() => chooseType(tp.key)}
+      >
+        <span class="ticon"><Icon name={tp.icon} size={20} /></span>
+        <span class="tlabel"
+          >{tp.label}{#if experimental.has(tp.key)}<span class="exp" title={t('monitors.form.experimentalHelp')}
+              >{t('monitors.form.experimental')}</span
+            >{/if}</span
+        >
+        <span class="tdesc">{tp.desc}</span>
+      </button>
+    {/each}
+  </div>
+{/snippet}
+
 <style>
   .pushbox {
     display: flex;
@@ -2361,9 +2436,57 @@
     letter-spacing: 0.05em;
     margin: 16px 0 8px;
   }
-  .tp-head + .tgroup,
-  .tp-warn + .tgroup {
+  .sr-only + .tgroup {
     margin-top: 0;
+  }
+  .tg-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 6px 0 2px;
+    margin-left: -2px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+  }
+  @media (max-width: 640px) {
+    .tg-btn {
+      min-height: 44px;
+    }
+  }
+  .tg-btn:hover {
+    color: var(--text);
+  }
+  .tg-chev {
+    display: inline-flex;
+    transition: transform 0.15s;
+  }
+  .tg-chev.open {
+    transform: rotate(90deg);
+  }
+  .tg-n {
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .type.kbd {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
   }
   .about {
     margin: -4px 0 0;
