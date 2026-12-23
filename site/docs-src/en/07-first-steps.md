@@ -1801,6 +1801,18 @@ Message counts are read from the AWS SQS API (`GetQueueAttributes`; requests are
 - **Endpoint**: empty uses `https://sqs.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read only; messages are not received, keys are never written to the message and redirects are not followed. The age of the oldest message is not in the SQS API (only a CloudWatch metric); watch it with a CloudWatch alarm and the [AWS CloudWatch](#aws-cloudwatch) monitor.
 
+#### AWS Backup job result {#aws-backup}
+
+The latest backup jobs are read from the AWS Backup API (`ListBackupJobs`; the request is signed with AWS Signature Version 4; the last 7 days, or longer when the last successful backup age is longer, up to 1000 jobs). The newest finished job of each resource counts: when it is `FAILED`, `ABORTED` or `EXPIRED` the monitor goes down; the message gives the resource, the state, how long ago it finished and the first line of the AWS message, plus the number of other failing resources. An old failure is cleared by a later successful backup of the same resource. Running jobs (`CREATED`, `PENDING`, `RUNNING`) are waited out.
+
+- **Backup vault**: vault name, ARN (`arn:aws:backup:<region>:<account>:backup-vault:<name>`) or the console address of the vault page; the region is taken from it. Empty watches every vault in the region.
+- **Resource type** and **Resource ARN**: only jobs of this type (`EC2`, `EBS`, `RDS`, `Aurora`, `DynamoDB`, `EFS`, `S3`, `FSx` ...) or of this resource. With a resource ARN the region is taken from it.
+- **Access key ID** and **Secret access key**: an IAM user with only the `backup:ListBackupJobs` permission is enough. **Session token** is needed only for temporary credentials (STS).
+- **Last successful backup at most (hours)**: goes down when the last `COMPLETED` job is older than this, or there is none in the window; this catches a backup plan that stopped running. 26 for daily backups; 0 turns it off.
+- **Count partial backups as failed**: when on, a partially completed job (`PARTIAL`) goes down; when off, it is noted in the message.
+- **Endpoint**: empty uses `https://backup.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read only; backup contents are not accessed, keys are not written to the message, redirects are not followed.
+
 #### Google Cloud Build result {#gcp-cloudbuild}
 
 The latest builds of the project or trigger are read from the Google Cloud Build API (`builds.list`; the access token is obtained with a JWT signed by the service account key and kept in memory while it is valid). If the last finished build failed (`FAILURE`), timed out (`TIMEOUT`) or ended with an internal error (`INTERNAL_ERROR`), the monitor is down; the message gives the trigger name (or the project), the first 8 characters of the build ID, how long ago it finished and the first line of the failure detail. Running, queued and expired (`EXPIRED`) builds are not waited for.

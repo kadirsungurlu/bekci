@@ -198,6 +198,7 @@ export type MonitorType =
   | "aws_rds"
   | "aws_ec2_status"
   | "aws_sqs"
+  | "aws_backup"
   | "gcp_cloudbuild"
   | "gcp_cloudrun"
   | "spinnaker_pipeline"

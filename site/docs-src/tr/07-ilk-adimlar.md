@@ -1798,6 +1798,18 @@ Kuyruktaki ileti sayıları AWS SQS API'den okunur (`GetQueueAttributes`; istek 
 - **Uç nokta**: boşsa `https://sqs.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; iletiler okunmaz, anahtarlar iletiye yazılmaz, yönlendirme izlenmez. En eski iletinin yaşı SQS API'sinde yoktur (yalnız CloudWatch ölçümü); onun için CloudWatch alarmını [AWS CloudWatch](#aws-cloudwatch) izleyicisiyle izleyin.
 
+#### AWS Backup iş sonucu {#aws-backup}
+
+Son yedek işleri AWS Backup API'den okunur (`ListBackupJobs`; istek AWS imza sürümü 4 ile imzalanır; son 7 gün, son başarılı yedek süresi daha uzunsa o kadar, en çok 1000 iş). Her kaynağın biten en yeni işine bakılır: `FAILED`, `ABORTED` ya da `EXPIRED` ise izleyici düşer; ileti kaynağı, durumu, ne kadar önce bittiğini ve AWS iletisinin ilk satırını verir, başka kaynaklar da sorunluysa sayısı eklenir. Eski bir başarısızlık, aynı kaynağın sonraki başarılı yedeğiyle kapanır. Süren işler (`CREATED`, `PENDING`, `RUNNING`) beklenmez.
+
+- **Yedek kasası**: kasa adı, ARN (`arn:aws:backup:<bölge>:<hesap>:backup-vault:<ad>`) ya da konsoldaki kasa sayfasının adresi; bölge buradan alınır. Boşsa bölgedeki tüm kasalar.
+- **Kaynak türü** ve **Kaynak ARN**: yalnız bu türün (`EC2`, `EBS`, `RDS`, `Aurora`, `DynamoDB`, `EFS`, `S3`, `FSx` ...) ya da yalnız bu kaynağın işleri. Kaynak ARN verilirse bölge ondan alınır.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `backup:ListBackupJobs` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Son başarılı yedek en çok (saat)**: son `COMPLETED` iş bundan eskiyse ya da pencerede hiç yoksa düşer; yedek planı çalışmayı bıraktığında fark etmek içindir. Günlük yedekte 26; 0 kapalı.
+- **Kısmi yedek hata sayılsın**: açıkken kısmen tamamlanan iş (`PARTIAL`) düşürür; kapalıyken iletide yazılır.
+- **Uç nokta**: boşsa `https://backup.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; yedek içeriğine erişilmez, anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### Google Cloud Build sonucu {#gcp-cloudbuild}
 
 Projenin ya da tetikleyicinin son derlemeleri Google Cloud Build API'den okunur (`builds.list`; erişim belirteci hizmet hesabı anahtarıyla imzalanan JWT ile alınır ve süresi boyunca bellekte tutulur). Biten son derleme başarısızsa (`FAILURE`), zaman aşımına uğradıysa (`TIMEOUT`) ya da iç hatayla bittiyse (`INTERNAL_ERROR`) çalışmıyor sayılır; ileti tetikleyici adını (yoksa projeyi), derleme kimliğinin ilk 8 karakterini, ne kadar önce bittiğini ve hata ayrıntısının ilk satırını verir. Süren, kuyruktaki ve süresi dolan (`EXPIRED`) derlemeler beklenmez.

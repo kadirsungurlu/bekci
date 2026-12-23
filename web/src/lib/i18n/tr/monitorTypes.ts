@@ -742,6 +742,10 @@ export default {
       desc: 'AWS CloudFormation yığınının durumuna bakar',
       about: 'AWS CloudFormation API (DescribeStacks) ile yığının durumu okunur, istek AWS imza sürümü 4 ile imzalanır. Başarısız durumlar (*_FAILED) ve oluşturma sonrası geri alma (ROLLBACK_COMPLETE) çalışmıyor sayılır, AWS nedeni iletide yazılır; güncellemenin geri alınması (UPDATE_ROLLBACK_COMPLETE) ve şablondan sapma (DRIFTED) isteğe bağlı hata sayılır, süren işlemler beklenir. Yalnız okuma yapılır.',
     },
+    aws_backup: {
+      desc: 'AWS Backup yedek işlerinin sonucunu denetler',
+      about: "Kasadaki, kaynak türündeki ya da tek kaynaktaki son yedek işlerini AWS Backup API'den okur (ListBackupJobs); istek AWS imza sürümü 4 ile imzalanır. Her kaynağın biten en yeni işi FAILED, ABORTED ya da EXPIRED ise düşer, AWS iletisi yazılır; kısmen tamamlanan (PARTIAL) iş seçimli; süren işler beklenmez. Son başarılı yedek belirlenen süreden eskiyse de düşer. Yalnız okunur.",
+    },
     aws_sqs: {
       desc: 'AWS SQS kuyruğundaki ileti birikimini denetler',
       about: 'Kuyruktaki bekleyen, işlenen ve gecikmeli ileti sayılarını AWS SQS API\'sinden (GetQueueAttributes) okur; istek AWS imza sürümü 4 ile imzalanır. Bekleyen ya da işlenen ileti sınırı aşınca, ölü mektup kuyruğunda ise tek bir ileti beklerken düşer; kuyruk yoksa düşer. Yalnız okur.',
@@ -3276,6 +3280,21 @@ export default {
       driftDown: 'Şablondan sapma hata sayılsın',
       driftDownHelp: 'Sapma denetimi çalıştırılmışsa ve kaynaklar elle değiştirilmişse (DRIFTED) düşer. Kapalıyken iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (cloudformation.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
+    },
+    aws_backup: {
+      vault: 'Yedek kasası',
+      vaultHelp: 'Kasa adı, ARN ya da konsoldaki kasa sayfasının adresi; bölge buradan alınır. Boş bırakılırsa bölgedeki tüm kasalar.',
+      regionHelp: 'Kasa ARN ya da konsol adresi, ya da kaynak ARN verildiyse boş bırakılabilir.',
+      resourceType: 'Kaynak türü',
+      resourceTypeHelp: 'Yalnız bu türün işleri: EC2, EBS, RDS, Aurora, DynamoDB, EFS, S3, FSx ... Boş tüm türler.',
+      resourceArn: 'Kaynak ARN',
+      resourceArnHelp: 'Yalnız bu kaynağın yedekleri (ör. tek bir veritabanı). Boş bırakılabilir.',
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. backup:ListBackupJobs izni yeter.',
+      maxAge: 'Son başarılı yedek en çok (saat)',
+      maxAgeHelp: 'Son başarılı (COMPLETED) yedek bundan eskiyse düşer. Günlük yedekte 26. 0 kapalı.',
+      partialDown: 'Kısmi yedek hata sayılsın',
+      partialDownHelp: 'Kısmen tamamlanan iş (PARTIAL) düşürür. Kapalıyken iletide yazılır.',
+      apiUrlHelp: 'Boş bırakılırsa genel bölge uç noktası (backup.<bölge>.amazonaws.com) kullanılır. VPC uç noktası için doldurun.',
     },
     aws_sqs: {
       queue: 'Kuyruk',

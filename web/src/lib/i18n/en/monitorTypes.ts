@@ -743,6 +743,10 @@ export default {
       desc: 'Checks the status of an AWS CloudFormation stack',
       about: 'Reads the stack status from the AWS CloudFormation API (DescribeStacks); requests are signed with AWS Signature Version 4. Failed states (*_FAILED) and a rollback after creation (ROLLBACK_COMPLETE) count as down, with the AWS reason in the message; a rolled back update (UPDATE_ROLLBACK_COMPLETE) and template drift (DRIFTED) can optionally count as down, operations in progress are waited for. Read only.',
     },
+    aws_backup: {
+      desc: 'Checks the result of AWS Backup jobs',
+      about: 'Reads the latest backup jobs of a vault, a resource type or a single resource through the AWS Backup API (ListBackupJobs); the request is signed with AWS Signature Version 4. Goes down when the newest finished job of any resource is FAILED, ABORTED or EXPIRED, with the AWS message; a partially completed job (PARTIAL) is optional; running jobs are waited out. Also goes down when the last successful backup is older than the set age. Read only.',
+    },
     aws_sqs: {
       desc: 'Checks the message backlog of an AWS SQS queue',
       about: 'Reads the waiting, in-flight and delayed message counts of the queue through the AWS SQS API (GetQueueAttributes); the request is signed with AWS Signature Version 4. Goes down when waiting or in-flight messages exceed the limits, or, for a dead-letter queue, when any message is waiting; a missing queue counts as down. Read only.',
@@ -3273,6 +3277,21 @@ export default {
       driftDown: 'Count template drift as down',
       driftDownHelp: 'Goes down when drift detection has run and resources were changed by hand (DRIFTED). When off, it is noted in the message.',
       apiUrlHelp: 'Empty uses the public regional endpoint (cloudformation.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },
+    aws_backup: {
+      vault: 'Backup vault',
+      vaultHelp: 'Vault name, ARN or the console address of the vault page; region is taken from it. Empty watches every vault in the region.',
+      regionHelp: 'Can be left empty when a vault ARN, console address or resource ARN is given.',
+      resourceType: 'Resource type',
+      resourceTypeHelp: 'Only jobs of this type: EC2, EBS, RDS, Aurora, DynamoDB, EFS, S3, FSx ... Empty means all types.',
+      resourceArn: 'Resource ARN',
+      resourceArnHelp: 'Only backups of this resource (e.g. a single database). Optional.',
+      accessKeyHelp: 'Access key of an IAM user. The backup:ListBackupJobs permission is enough.',
+      maxAge: 'Last successful backup at most (hours)',
+      maxAgeHelp: 'Goes down when the last successful (COMPLETED) backup is older than this. 26 for daily backups. 0 turns it off.',
+      partialDown: 'Count partial backups as failed',
+      partialDownHelp: 'A partially completed job (PARTIAL) goes down. When off, it is noted in the message.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (backup.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },
     aws_sqs: {
       queue: 'Queue',
