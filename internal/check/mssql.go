@@ -131,6 +131,9 @@ func mssqlDSN(ctx context.Context, c MSSQLConfig) string {
 	}
 	if secs := int(remainingTimeout(ctx).Seconds()); secs > 0 {
 		q.Set("dial timeout", strconv.Itoa(secs))
+		// Bağlantı kabul edip TDS konuşmayan uçta (ör. HTTP sunucusu)
+		// sürücü ctx'i okumada dinlemiyor; okuma süresini sınırlar.
+		q.Set("connection timeout", strconv.Itoa(secs))
 	}
 	u.RawQuery = q.Encode()
 	return u.String()

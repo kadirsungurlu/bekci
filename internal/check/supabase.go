@@ -155,6 +155,10 @@ func (supabaseChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			}
 			if json.Unmarshal(body, &h) != nil {
 				failed = append(failed, "auth (JSON değil)")
+			} else if strings.TrimSpace(h.Version) == "" && strings.TrimSpace(h.Name) == "" {
+				// GoTrue sağlık yanıtı version ve name taşır; {} ya da
+				// {"error":..} Supabase değildir.
+				failed = append(failed, "auth (beklenmeyen yanıt)")
 			} else {
 				version = truncate(strings.TrimSpace(h.Version), 40)
 			}

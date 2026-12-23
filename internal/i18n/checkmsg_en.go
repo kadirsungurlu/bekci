@@ -2365,6 +2365,7 @@ var checkEN = map[string]string{
 	"Supabase bileşeni çalışmıyor: %s":                                      "Supabase component down: %s",
 	"Supabase sağlıklı: %s (auth sürüm %s)":                                 "Supabase is healthy: %s (auth version %s)",
 	"auth (JSON değil)":                                                     "auth (not JSON)",
+	"auth (beklenmeyen yanıt)":                                              "auth (unexpected response)",
 	"Supabase sağlıklı: %s":                                                 "Supabase is healthy: %s",
 	// gatus
 	"Gatus adresi gerekli": "Gatus address is required",

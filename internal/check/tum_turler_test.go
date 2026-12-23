@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -37,17 +38,34 @@ func turDenemeAyari(u, host, port string) map[string]any {
 func TestTumTurlerAnlamsizYanit(t *testing.T) {
 	var mu sync.Mutex
 	cur := anlamsizGovdeler[0]
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		mu.Lock()
-		b := cur
-		mu.Unlock()
-		w.Header().Set("Content-Type", b.ctype)
-		w.Write([]byte(b.body))
-	}))
-	defer srv.Close()
-	host, port, _ := net.SplitHostPort(strings.TrimPrefix(srv.URL, "http://"))
+	// Her türe ayrı sahte sunucu: hangi türün gerçekten sahte sunucuya
+	// ulaştığı (isabet) ayrı sayılır; ulaşmayan tür raporda görünür.
+	isabet := map[string]int{}
+	sunucular := map[string]*httptest.Server{}
+	for _, ty := range Types() {
+		ty := ty
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			mu.Lock()
+			b := cur
+			isabet[ty]++
+			mu.Unlock()
+			w.Header().Set("Content-Type", b.ctype)
+			w.Write([]byte(b.body))
+		}))
+		defer srv.Close()
+		sunucular[ty] = srv
+	}
+	// Taban adresi paket değişkeninde olan türler sahte sunucuya yönlenir.
+	for ty, v := range turTabanAdres {
+		eski := *v.p
+		*v.p = sunucular[ty].URL + v.ek
+		defer func() { *v.p = eski }()
+	}
+	defer turTabanIslevAyarla(sunucular)()
 	var normHata []string
+	var wg sync.WaitGroup
 	sonuc := map[string][]string{}
+	sonMesaj := map[string]string{}
 	for _, b := range anlamsizGovdeler {
 		mu.Lock()
 		cur = b
@@ -56,8 +74,10 @@ func TestTumTurlerAnlamsizYanit(t *testing.T) {
 			if _, ok := tumTurIstisna[ty]; ok {
 				continue
 			}
+			srv := sunucular[ty]
+			host, port, _ := net.SplitHostPort(strings.TrimPrefix(srv.URL, "http://"))
 			c, _ := Get(ty)
-			n, err := turNormalize(c, turDenemeAyari(srv.URL, host, port))
+			n, err := turNormalize(c, turAyar(ty, srv.URL, host, port))
 			if err != nil {
 				if b.ad == "bos-nesne" {
 					normHata = append(normHata, ty+": "+err.Error())
@@ -70,13 +90,25 @@ func TestTumTurlerAnlamsizYanit(t *testing.T) {
 			if b.ad == "bos-nesne" && tumTurKapsamDisi[ty] {
 				t.Errorf("%s artık ortak ayarla kuruluyor: tumTurKapsamDisi listesinden çıkarın", ty)
 			}
-			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-			r := c.Check(ctx, n)
-			cancel()
-			if r.Up {
-				sonuc[ty] = append(sonuc[ty], b.ad+" -> "+r.Message)
-			}
+			// Türler aynı gövdeyle paralel denenir: ağ dışı (TCP, UDP)
+			// türlerin zaman aşımları toplanıp testi uzatmasın.
+			wg.Add(1)
+			go func(ty string, c Checker, n json.RawMessage) {
+				defer wg.Done()
+				ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+				r := c.Check(ctx, n)
+				cancel()
+				mu.Lock()
+				sonMesaj[ty] = r.Message
+				mu.Unlock()
+				if r.Up {
+					mu.Lock()
+					sonuc[ty] = append(sonuc[ty], b.ad+" -> "+r.Message)
+					mu.Unlock()
+				}
+			}(ty, c, n)
 		}
+		wg.Wait()
 	}
 	turler := make([]string, 0, len(sonuc))
 	for k := range sonuc {
@@ -91,11 +123,47 @@ func TestTumTurlerAnlamsizYanit(t *testing.T) {
 		for _, s := range normHata {
 			f.WriteString("NORM " + s + "\n")
 		}
+		for _, ty := range Types() {
+			if _, ok := tumTurIstisna[ty]; !ok && isabet[ty] == 0 {
+				f.WriteString("ISABETSIZ " + ty + " | " + sonMesaj[ty] + "\n")
+			}
+		}
 		f.Close()
 	}
 	for _, k := range turler {
 		t.Errorf("%s anlamsız yanıtı çalışıyor saydı: %s", k, strings.Join(sonuc[k], " ; "))
 	}
+}
+
+// turTabanAdres: taban adresi paket değişkeninde olan türler (ek: yol).
+var turTabanAdres = map[string]struct {
+	p  *string
+	ek string
+}{
+	"cfpages_deploy":    {&cfPagesAPI, ""},
+	"ct":                {&ctBaseURL, "/"},
+	"doapp_deploy":      {&doAPI, ""},
+	"flyio_machines":    {&flyioAPI, ""},
+	"heroku_release":    {&herokuAPI, ""},
+	"koyeb_deploy":      {&koyebAPI, ""},
+	"netlify_deploy":    {&netlifyAPI, ""},
+	"northflank_build":  {&northflankAPI, ""},
+	"railway_deploy":    {&railwayAPI, "/graphql/v2"},
+	"render_deploy":     {&renderAPI, ""},
+	"snds":              {&sndsBaseURL, "/snds/"},
+	"vercel_deployment": {&vercelAPI, ""},
+}
+
+// turTabanIslev: taban adresi bölgeye/sağlayıcıya göre işlevle kurulan türler.
+func turTabanIslevAyarla(sunucular map[string]*httptest.Server) func() {
+	sa, sp := scalingoAuthURL, scalingoAPIURL
+	ua, up := upsunAuthURL, upsunAPIURL
+	s, u := sunucular["scalingo_deploy"].URL, sunucular["upsun_activity"].URL
+	scalingoAuthURL = s
+	scalingoAPIURL = func(string) string { return s }
+	upsunAuthURL = func(string) string { return u }
+	upsunAPIURL = func(string) string { return u }
+	return func() { scalingoAuthURL, scalingoAPIURL, upsunAuthURL, upsunAPIURL = sa, sp, ua, up }
 }
 
 // turNormalize bilinmeyen alanları ayıklayarak ayarı türe uydurur.
@@ -107,6 +175,19 @@ func turNormalize(c Checker, cfg map[string]any) (json.RawMessage, error) {
 			return n, nil
 		}
 		msg := err.Error()
+		// Sayı bekleyen alan (ör. port): metni sayıya çevirip yeniden dene.
+		if j := strings.Index(msg, "Go struct field "); j >= 0 && strings.HasSuffix(msg, "of type int") {
+			f := msg[j+len("Go struct field "):]
+			f = f[strings.IndexByte(f, '.')+1:]
+			f = f[:strings.IndexByte(f, ' ')]
+			if v, ok := cfg[f].(string); ok {
+				if n, e := strconv.Atoi(v); e == nil {
+					cfg[f] = n
+					continue
+				}
+			}
+			return nil, err
+		}
 		i := strings.Index(msg, `unknown field "`)
 		if i < 0 {
 			return nil, err
@@ -124,6 +205,10 @@ func turNormalize(c Checker, cfg map[string]any) (json.RawMessage, error) {
 // Yalnız durum koduna bakan sağlık uçlarının HTML sayfa koruması
 // TestHealthHTMLPageIsDown'da ayrıca denenir.
 var tumTurIstisna = map[string]string{
+	"tcp":          "yalnız bağlantı; gövde okunmaz",
+	"ct":           "crt.sh okunamazsa denetim atlanır (KARAR 2026-12-16); [] = geçerli sertifika yok",
+	"http_steps":   "doğrulamasız adım 2xx ile geçer; kural kullanıcının",
+	"snds":         "boş CSV = engelli IP yok; JSON/HTML yanıt reddedilir",
 	"http":         "durum kodu ve isteğe bağlı anahtar sözcük; gövde kuralı kullanıcının",
 	"incoming":     "gelen uyarı; kendisi istek atmaz",
 	"ping":         "ICMP; HTTP gövdesi yok",
@@ -144,147 +229,8 @@ var tumTurIstisna = map[string]string{
 	"vllm":         "/health yalnız durum kodu (gövde boş)",
 }
 
-// Ortak deneme ayarıyla kurulamayan türler (kaynak kimliği, özel biçim vb.):
-// SAĞLAM-2b her birine tür ayarı ekleyip listeden çıkaracak. Yeni tür buraya
-// EKLENMEZ: ortak ayarla kurulmalı ya da tür ayarı verilmeli.
+// Ortak deneme ayarıyla kurulamayan türler. Diğer her tür ortak ayarla ya da
+// tum_turler_ayar_test.go turOzelAyar ile kurulur; yeni tür buraya EKLENMEZ.
 var tumTurKapsamDisi = map[string]bool{
-	"amplify_job":          true,
-	"appveyor_build":       true,
-	"arangodb":             true,
-	"argo_workflows":       true,
-	"aws_acm":              true,
-	"aws_apprunner":        true,
-	"aws_autoscaling":      true,
-	"aws_batch":            true,
-	"aws_beanstalk":        true,
-	"aws_cloudformation":   true,
-	"aws_cloudwatch":       true,
-	"aws_codebuild":        true,
-	"aws_codedeploy":       true,
-	"aws_codepipeline":     true,
-	"aws_datasync":         true,
-	"aws_dms":              true,
-	"aws_dynamodb":         true,
-	"aws_ecs":              true,
-	"aws_efs":              true,
-	"aws_eks":              true,
-	"aws_elb_targets":      true,
-	"aws_emr":              true,
-	"aws_firehose":         true,
-	"aws_fsx":              true,
-	"aws_glue":             true,
-	"aws_kms":              true,
-	"aws_lambda":           true,
-	"aws_mq":               true,
-	"aws_msk":              true,
-	"aws_mwaa":             true,
-	"aws_network_firewall": true,
-	"aws_redshift":         true,
-	"aws_route53_health":   true,
-	"aws_sagemaker":        true,
-	"aws_secrets":          true,
-	"aws_sqs":              true,
-	"aws_stepfunctions":    true,
-	"aws_storage_gateway":  true,
-	"aws_transfer":         true,
-	"aws_workspaces":       true,
-	"azure_agents":         true,
-	"azure_pipeline":       true,
-	"bamboo_build":         true,
-	"beanstalkd":           true,
-	"bitbucket_pipeline":   true,
-	"bitrise_build":        true,
-	"buddy_pipeline":       true,
-	"buildkite_agents":     true,
-	"buildkite_build":      true,
-	"cfpages_deploy":       true,
-	"checkmk":              true,
-	"circleci_pipeline":    true,
-	"clamav":               true,
-	"codemagic_build":      true,
-	"concourse_job":        true,
-	"coolify_deploy":       true,
-	"ct":                   true,
-	"dns":                  true,
-	"doapp_deploy":         true,
-	"docker":               true,
-	"dokploy_deploy":       true,
-	"drone_build":          true,
-	"elasticsearch":        true,
-	"flyio_machines":       true,
-	"ftp":                  true,
-	"gameserver":           true,
-	"gcp_cloudbuild":       true,
-	"gcp_cloudrun":         true,
-	"gearman":              true,
-	"gitea_actions":        true,
-	"github_queue":         true,
-	"github_runners":       true,
-	"github_workflow":      true,
-	"gitlab_pipeline":      true,
-	"gitlab_runners":       true,
-	"gocd_pipeline":        true,
-	"group":                true,
-	"grpc":                 true,
-	"harness_pipeline":     true,
-	"heroku_release":       true,
-	"http_steps":           true,
-	"imap":                 true,
-	"jenkins_job":          true,
-	"kafka":                true,
-	"koyeb_deploy":         true,
-	"kuma_status":          true,
-	"ldap":                 true,
-	"listmonk":             true,
-	"mailauth":             true,
-	"mailrt":               true,
-	"memcached":            true,
-	"mongodb":              true,
-	"mosquitto":            true,
-	"mqtt":                 true,
-	"mssql":                true,
-	"mysql":                true,
-	"netlify_deploy":       true,
-	"nifi":                 true,
-	"northflank_build":     true,
-	"npm":                  true,
-	"ntp":                  true,
-	"omada":                true,
-	"openvpn":              true,
-	"pbs":                  true,
-	"pgbouncer":            true,
-	"pgpool":               true,
-	"pop3":                 true,
-	"postgres":             true,
-	"prom_targets":         true,
-	"proxmox":              true,
-	"proxysql":             true,
-	"radius":               true,
-	"railway_deploy":       true,
-	"rbl":                  true,
-	"redis":                true,
-	"render_deploy":        true,
-	"s3":                   true,
-	"scalingo_deploy":      true,
-	"semaphore_pipeline":   true,
-	"sftp":                 true,
-	"sip":                  true,
-	"smtp":                 true,
-	"snds":                 true,
-	"snmp":                 true,
-	"spinnaker_pipeline":   true,
-	"ssh":                  true,
-	"supabase":             true,
-	"tcp":                  true,
-	"teamcity_build":       true,
-	"tlscert":              true,
-	"travis_build":         true,
-	"udp":                  true,
-	"unbound":              true,
-	"upsun_activity":       true,
-	"vercel_deployment":    true,
-	"websocket":            true,
-	"woodpecker_pipeline":  true,
-	"zeebe":                true,
-	"zookeeper":            true,
+	"group": true, // alt monitör kimliği ister, kendisi istek atmaz
 }

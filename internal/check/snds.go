@@ -146,7 +146,7 @@ func sndsFetch(ctx context.Context, client *http.Client, page, key string) ([][]
 		return nil, fmt.Errorf("SNDS HTTP %d döndü", resp.StatusCode)
 	}
 	t := strings.TrimSpace(string(body))
-	if strings.HasPrefix(t, "<") {
+	if strings.HasPrefix(t, "<") || strings.HasPrefix(t, "{") || strings.HasPrefix(t, "[") {
 		return nil, errors.New("SNDS yanıtı CSV değil (anahtar geçersiz ya da erişim kapatılmış olabilir)")
 	}
 	r := csv.NewReader(strings.NewReader(t))
