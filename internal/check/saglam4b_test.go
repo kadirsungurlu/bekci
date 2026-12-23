@@ -30,3 +30,13 @@ func TestSaglam4bIletileri(t *testing.T) {
 		}
 	}
 }
+
+// authentik 2026.11.1 geçersiz belirtece 403 döndürür; yetkisizlikten ayrılmalı.
+func TestAuthentikGecersizBelirtec(t *testing.T) {
+	if got := authentikAuthErr(403, []byte(`{"detail":"Token invalid/expired"}`)); !strings.Contains(got, "geçersiz") {
+		t.Errorf("geçersiz belirteç: %q", got)
+	}
+	if got := authentikAuthErr(403, []byte(`{"detail":"You do not have permission to perform this action."}`)); !strings.Contains(got, "yetkisi yok") {
+		t.Errorf("yetkisiz: %q", got)
+	}
+}

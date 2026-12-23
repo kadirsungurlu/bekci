@@ -27,6 +27,11 @@ ayrı ileti, gerçek hata durumu (alarm, kırmızı küme, ölü düğüm vb.) d
 | `kafka` | Apache Kafka 4.3.1 (KRaft, 2 broker) | 2026-12-23 | geçti: konu, yazma, grup gecikmesi, PLAIN + SCRAM-256/512, lidersiz bölüm; KRaft denetleyici kimliği ve EOF iletisi düzeltildi | SAĞLAM-4a |
 | `elasticsearch` | Elasticsearch 9.2.0 | 2026-12-23 | geçti: yeşil/sarı/kırmızı küme, düğüm sınırı, yanlış parola | SAĞLAM-4a |
 | `minio` | MinIO RELEASE.2026-12-21T00-09-29Z (Chainguard derlemesi, 4 düğüm) | 2026-12-23 | geçti: 2 düğüm durunca yazma çoğunluğu yok, bakım 412, okuma ve ayakta kipleri; sağlık ucu kimliksiz, parola denemesi uygulanmaz | SAĞLAM-4a |
+| `argocd` | Argo CD 3.6.7 (k3s 1.34) | 2026-12-23 | geçti (düzeltildi): alan süzgeci sağlığı hiç getirmiyordu, Degraded/Missing uygulama düşürmüyordu; bozuk/eksik/ilerleyen/sağlıklı, sınır, yanlış belirteç 401, yetkisiz hesap (0 uygulama, uyarılı ileti), durma | SAĞLAM-4b |
+| `n8n` | n8n (latest, 2026-12-23) | 2026-12-23 | geçti (düzeltildi): olmayan iş akışı kimliği artık düşer; başarısız yürütme, sınır, yanlış anahtar 401, dar anahtar 403, PostgreSQL durunca 503 | SAĞLAM-4b |
+| `authentik` | authentik 2026.11.1 | 2026-12-23 | geçti (düzeltildi): işçi ucu taşınmıştı (işçi yok denetimi çalışmıyordu), geçersiz belirteç 403 yetkisizlikten ayrıldı; bağlı olmayan outpost, işçi durması, PostgreSQL durması | SAĞLAM-4b |
+| `vmalert` | vmalert + VictoriaMetrics (latest, 2026-12-23) | 2026-12-23 | geçti (ileti düzeltildi: kural hatasının sonu görünür): hatalı kural, tetiklenen sınırı, grup, yanlış parola 401, veri kaynağı durması | SAĞLAM-4b |
+| `grafana` | Grafana 13.4.1 | 2026-12-23 | geçti (ileti düzeltildi): tetiklenen, error/nodata kuralı, süzgeç, yanlış belirteç ve rolsüz hesap 401, PostgreSQL durması | SAĞLAM-4b |
 
 `mongodb` (temel tür) da SAĞLAM-4a'da MongoDB 8 üç üyeli küme + kimlikle denendi: rol, durmuş üye,
 yetkisiz kullanıcı doğru; yanlış parola ve reddedilen bağlantı iletileri düzeltildi.

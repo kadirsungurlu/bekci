@@ -14,6 +14,7 @@ import (
 
 func TestAuthentikCheck(t *testing.T) {
 	ready := 200
+	workersPath := "/api/v3/tasks/workers/"
 	workers := `[{"worker_id":"a"},{"worker_id":"b"}]`
 	seen := map[string]string{
 		"p1": time.Now().Add(-time.Minute).UTC().Format(time.RFC3339Nano),
@@ -52,7 +53,7 @@ func TestAuthentikCheck(t *testing.T) {
 			}
 			b, _ := json.Marshal([]map[string]string{{"last_seen": seen[pk]}})
 			w.Write(b)
-		case r.URL.Path == "/api/v3/admin/workers/":
+		case r.URL.Path == workersPath:
 			w.Write([]byte(workers))
 		case r.URL.Path == "/api/v3/admin/version/":
 			w.Write([]byte(`{"version_current":"2025.6.3","outdated":true}`))
@@ -103,6 +104,7 @@ func TestAuthentikCheck(t *testing.T) {
 	if r := run(tok + `,"outposts":"yok"}`); r.Up || r.Message != "authentik: süzgece uyan outpost yok" {
 		t.Fatalf("uymayan: %+v", r)
 	}
+	workersPath = "/api/v3/admin/workers/" // 2025.10 öncesi
 	workers = `{"count":0}`
 	if r := run(tok + `,"max_down":5}`); r.Up || r.Message != "authentik: çalışan işçi yok" {
 		t.Fatalf("işçi: %+v", r)

@@ -104,8 +104,11 @@ func authentikHealth(which string, code int) (bool, string) {
 }
 
 // authentikAuthErr kimlikli uç hata kodunu iletiye çevirir.
-func authentikAuthErr(code int) string {
+func authentikAuthErr(code int, body []byte) string {
 	switch {
+	case code == http.StatusForbidden && strings.Contains(string(body), "Token invalid/expired"):
+		// authentik 2026 geçersiz belirtece 401 değil 403 döndürür.
+		return "authentik API belirteci geçersiz ya da süresi dolmuş (HTTP 403)"
 	case code == http.StatusUnauthorized:
 		return "authentik API belirteci reddedildi (HTTP 401)"
 	case code == http.StatusForbidden:
@@ -145,7 +148,7 @@ func authentikLastSeen(body []byte) (time.Time, bool) {
 	return last, !last.IsZero()
 }
 
-// authentikWorkers /api/v3/admin/workers/ yanıtından işçi sayısını okur:
+// authentikWorkers işçi ucunun (/api/v3/tasks/workers/, eskide /api/v3/admin/workers/) yanıtından işçi sayısını okur:
 // yeni sürümler dizi, eskiler {"count": n} döner (saf).
 func authentikWorkers(body []byte) (int, bool) {
 	var list []json.RawMessage
@@ -223,7 +226,7 @@ func (authentikChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return fail(describeErr(ctx, err))
 		}
 		if code != http.StatusOK {
-			return fail(authentikAuthErr(code))
+			return fail(authentikAuthErr(code, body))
 		}
 		var p authentikPage
 		if json.Unmarshal(body, &p) != nil {
@@ -256,7 +259,7 @@ func (authentikChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return fail(describeErr(ctx, err))
 		}
 		if code != http.StatusOK {
-			return fail(authentikAuthErr(code))
+			return fail(authentikAuthErr(code, body))
 		}
 		if last, ok := authentikLastSeen(body); !ok || time.Since(last) > limit {
 			bad = append(bad, truncate(o.Name, 60))
@@ -271,7 +274,11 @@ func (authentikChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail(fmt.Sprintf("authentik: %d outpost bağlı değil: %s", n, strings.Join(bad, ", ")))
 	}
 	msg := fmt.Sprintf("authentik çalışıyor: %d outpost, %d bağlı değil", len(outposts), len(bad))
-	if code, body, err := get("/api/v3/admin/workers/", true); err == nil && code == http.StatusOK {
+	code, body, err := get("/api/v3/tasks/workers/", true)
+	if err == nil && code == http.StatusNotFound { // 2025.10 öncesi
+		code, body, err = get("/api/v3/admin/workers/", true)
+	}
+	if err == nil && code == http.StatusOK {
 		if n, ok := authentikWorkers(body); ok {
 			if n == 0 {
 				return fail("authentik: çalışan işçi yok")

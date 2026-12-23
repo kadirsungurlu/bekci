@@ -4818,6 +4818,7 @@ var checkEN = map[string]string{
 	"authentik hazır değil (HTTP %d): veritabanı ya da önbellek erişilemiyor":             "authentik is not ready (HTTP %d): database or cache unreachable",
 	"authentik yanıtı HTTP %d":                                                            "authentik responded with HTTP %d",
 	"authentik API belirteci reddedildi (HTTP 401)":                                       "authentik rejected the API token (HTTP 401)",
+	"authentik API belirteci geçersiz ya da süresi dolmuş (HTTP 403)":                     "The authentik API token is invalid or expired (HTTP 403)",
 	"authentik API belirtecinin yetkisi yok (HTTP 403)":                                   "The authentik API token lacks permission (HTTP 403)",
 	"authentik API'si HTTP %d":                                                            "authentik API responded with HTTP %d",
 	"authentik outpost yanıtı okunamadı":                                                  "Could not read the authentik outpost response",
