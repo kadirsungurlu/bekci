@@ -1581,7 +1581,7 @@ Kanıt (önce, `git grep -il` internal, test dosyaları hariç): apprunner 0, De
 | # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
 |---|---|---|---|---|
 | 940 | AWS App Runner hizmet durumu ve son işlem (DescribeService Status, ListOperations FAILED/ROLLBACK_*) | Datadog, CloudWatch | YAPILDI: tür aws_apprunner (internal/check/apprunner.go) | P0 |
-| 941 | Amazon MQ aracı durumu (DescribeBroker BrokerState, ActionsRequired) | Datadog, CloudWatch | yok (DescribeBroker 0) | P0 |
+| 941 | Amazon MQ aracı durumu (DescribeBroker BrokerState, ActionsRequired) | Datadog, CloudWatch | yok (DescribeBroker 0) | P0 (BİTTİ aws_mq) |
 | 942 | AWS CodeDeploy dağıtım sonucu (ListDeployments + BatchGetDeployments, ErrorInformation) | Datadog, New Relic | yok (codedeploy 0) | P0 |
 | 943 | AWS Transfer Family sunucu durumu (DescribeServer State) | Datadog | yok; kullanım az, karar | P1 |
 

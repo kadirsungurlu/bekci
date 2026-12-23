@@ -794,6 +794,10 @@ export default {
       desc: 'AWS MSK (Kafka) kümesinin durumunu izler',
       about: "MSK kümesinin durumunu AWS MSK API'den okur (DescribeClusterV2); istek AWS imza sürümü 4 ile imzalanır. Küme FAILED ya da DELETING durumundaysa veya bulunamazsa düşer; oluşturma, güncelleme, bakım, onarım ve aracı yeniden başlatma beklenir. Sağlanan ve sunucusuz kümelerde çalışır. Yalnız okunur.",
     },
+    aws_mq: {
+      desc: 'Amazon MQ aracısının (ActiveMQ, RabbitMQ) durumunu izler',
+      about: "Amazon MQ aracısının durumunu AWS Amazon MQ API'den okur (DescribeBroker); istek AWS imza sürümü 4 ile imzalanır. Aracı CRITICAL_ACTION_REQUIRED, DELETION_IN_PROGRESS ya da CREATION_FAILED durumundaysa veya bulunamazsa düşer, AWS'nin istediği eylem iletide yazılır; oluşturma ve yeniden başlatma beklenir. Yalnız okunur.",
+    },
     aws_route53_health: {
       desc: 'AWS Route 53 sağlık denetiminin durumunu izler',
       about: "Route 53 sağlık denetimini yapan denetleyicilerin son gözlemlerini AWS Route 53 API'den okur (GetHealthCheckStatus); istek AWS imza sürümü 4 ile imzalanır. Başarısız denetleyici oranı belirlenen sınırın üstüne çıkarsa düşer; ilk başarısız bölge ve Route 53'ün nedeni iletide yazılır. Yalnız okunur.",
@@ -3479,6 +3483,15 @@ export default {
       transientMax: 'Geçici durum sınırı (dk)',
       transientMaxHelp: 'Küme bundan uzun süre güncelleme, bakım ya da onarım durumunda kalırsa çalışmıyor sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
       apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (kafka.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_mq: {
+      broker: 'Aracı',
+      brokerHelp: "Aracı kimliği (b-…), ARN'si (arn:aws:mq:<bölge>:<hesap>:broker:<ad>:b-…) ya da konsoldaki aracı sayfasının adresi.",
+      regionHelp: "ARN ya da konsol adresi yapıştırıldıysa boş bırakılabilir; yalnız kimlik yazıldıysa gerekli.",
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. mq:DescribeBroker izni yeter.',
+      transientMax: 'Geçici durum sınırı (dk)',
+      transientMaxHelp: 'Aracı bundan uzun süre oluşturma ya da yeniden başlatma durumunda kalırsa çalışmıyor sayılır. Boş ya da 0 ise yalnız iletide yazılır.',
+      apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (mq.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_route53_health: {
       healthCheck: 'Sağlık denetimi',

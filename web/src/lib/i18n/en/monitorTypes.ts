@@ -795,6 +795,10 @@ export default {
       desc: 'Monitors the state of an AWS MSK (Kafka) cluster',
       about: 'Reads the state of the MSK cluster from the AWS MSK API (DescribeClusterV2); requests are signed with AWS Signature Version 4. Goes down when the cluster is FAILED or DELETING or cannot be found; creating, updating, maintenance, healing and broker reboots are waited out. Works with provisioned and serverless clusters. Read-only.',
     },
+    aws_mq: {
+      desc: 'Monitors the state of an Amazon MQ broker (ActiveMQ, RabbitMQ)',
+      about: 'Reads the state of the Amazon MQ broker from the AWS Amazon MQ API (DescribeBroker); requests are signed with AWS Signature Version 4. Goes down when the broker is CRITICAL_ACTION_REQUIRED, DELETION_IN_PROGRESS or CREATION_FAILED or cannot be found, and the action AWS asks for is written in the message; creation and reboots are waited out. Read-only.',
+    },
     aws_route53_health: {
       desc: 'Watches the status of an AWS Route 53 health check',
       about: 'Reads the latest observations of the checkers running a Route 53 health check through the AWS Route 53 API (GetHealthCheckStatus); the request is signed with AWS Signature Version 4. Goes down when the share of failing checkers rises above the set limit; the first failing region and the Route 53 reason are written in the message. Read only.',
@@ -3476,6 +3480,15 @@ export default {
       transientMax: 'Transitional state limit (min)',
       transientMaxHelp: 'Counts as down when the cluster stays updating, in maintenance or healing longer than this. Empty or 0 only writes it in the message.',
       apiUrlHelp: 'Empty uses the public endpoint of the region (kafka.<region>.amazonaws.com).',
+    },
+    aws_mq: {
+      broker: 'Broker',
+      brokerHelp: 'Broker ID (b-…), its ARN (arn:aws:mq:<region>:<account>:broker:<name>:b-…) or the address of its console page.',
+      regionHelp: 'Can be left empty when an ARN or console address was pasted; required when only the ID is given.',
+      accessKeyHelp: 'Access key of an IAM user. The mq:DescribeBroker permission is enough.',
+      transientMax: 'Transitional state limit (min)',
+      transientMaxHelp: 'Counts as down when the broker stays being created or rebooting longer than this. Empty or 0 only writes it in the message.',
+      apiUrlHelp: 'Empty uses the public endpoint of the region (mq.<region>.amazonaws.com).',
     },
     aws_route53_health: {
       healthCheck: 'Health check',

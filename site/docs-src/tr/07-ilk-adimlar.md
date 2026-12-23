@@ -1860,6 +1860,17 @@ Bir MSK (Apache Kafka için yönetilen akış) kümesinin durumu AWS MSK API'den
 - **Uç nokta**: boşsa `https://kafka.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### Amazon MQ aracı durumu {#aws-mq}
+
+Bir Amazon MQ aracısının (ActiveMQ ya da RabbitMQ) durumu AWS Amazon MQ API'den okunur (`DescribeBroker`; istek AWS imza sürümü 4 ile imzalanır). `RUNNING` başarılıdır; bölgeler arası yedek (`REPLICA`) aracı da başarılı sayılır. `CRITICAL_ACTION_REQUIRED`, `DELETION_IN_PROGRESS` ya da `CREATION_FAILED` durumunda veya aracı bulunamazsa izleyici düşer; ileti AWS'nin istediği eylemleri (`actionsRequired`, ör. `RABBITMQ_MEMORY_ALARM`) verir. Aracı çalışırken istenen bir eylem varsa iletide yazılır. Oluşturma ve yeniden başlatma geçicidir, beklenir.
+
+- **Aracı**: kimlik (`b-…`), ARN (`arn:aws:mq:<bölge>:<hesap>:broker:<ad>:b-…`) ya da konsoldaki aracı sayfasının adresi.
+- **Bölge**: ARN ya da konsol adresinden alınır; yalnız kimlik yazıldıysa gerekli.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `mq:DescribeBroker` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Geçici durum sınırı (dk)**: aracı bundan uzun süre geçici durumda kalırsa düşer; boş ya da 0 ise yalnız iletide yazılır. Süre panelin belleğinde tutulur.
+- **Uç nokta**: boşsa `https://mq.<bölge>.amazonaws.com`.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS DataSync görev yürütme sonucu {#aws-datasync}
 
 Görevin durumu ve son yürütmeleri AWS DataSync API'den okunur (`DescribeTask`, `ListTaskExecutions`, `DescribeTaskExecution`; istekler AWS imza sürümü 4 ile imzalanır). Yürütme listesi zaman taşımadığı ve sırası belgelenmediği için listenin (en çok 1000) iki ucundaki üçer yürütme ayrıntılı okunur ve başlangıç zamanına göre sıralanır. Biten en yeni yürütme `ERROR` ise izleyici düşer; ileti yürütme kimliğini, ne kadar önce başladığını, DataSync'in hata kodunu ve hata ayrıntısının ilk satırını verir; son başarılı yürütmeden bu yana art arda kaç yürütmenin başarısız olduğu eklenir. Süren yürütmeler (`QUEUED`, `LAUNCHING`, `PREPARING`, `TRANSFERRING`, `VERIFYING`) beklenmez. Görevin kendisi `UNAVAILABLE` ise (çoğunlukla aracı çevrimdışı) izleyici yine düşer.

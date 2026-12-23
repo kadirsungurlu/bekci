@@ -1863,6 +1863,17 @@ The state of an MSK (Managed Streaming for Apache Kafka) cluster is read from th
 - **Endpoint**: empty means `https://kafka.<region>.amazonaws.com`.
 - Read-only; keys are not written to messages and redirects are not followed.
 
+#### Amazon MQ broker state {#aws-mq}
+
+The state of an Amazon MQ broker (ActiveMQ or RabbitMQ) is read from the AWS Amazon MQ API (`DescribeBroker`; requests are signed with AWS Signature Version 4). `RUNNING` is healthy; a cross-region standby (`REPLICA`) broker also counts as healthy. When the broker is `CRITICAL_ACTION_REQUIRED`, `DELETION_IN_PROGRESS` or `CREATION_FAILED` or cannot be found the monitor goes down, and the message gives the actions AWS asks for (`actionsRequired`, e.g. `RABBITMQ_MEMORY_ALARM`). A required action on a running broker is noted in the message. Creation and reboots are transitional and waited out.
+
+- **Broker**: ID (`b-…`), ARN (`arn:aws:mq:<region>:<account>:broker:<name>:b-…`) or the address of its console page.
+- **Region**: taken from the ARN or console address; required when only the ID is given.
+- **Access key ID** and **Secret access key**: an IAM user with only the `mq:DescribeBroker` permission is enough. **Session token** is needed only for temporary credentials (STS).
+- **Transitional state limit (min)**: goes down when the broker stays in a transitional state longer than this; empty or 0 only notes it in the message. The time is kept in the panel's memory.
+- **Endpoint**: empty means `https://mq.<region>.amazonaws.com`.
+- Read-only; keys are not written to messages and redirects are not followed.
+
 #### AWS DataSync task execution result {#aws-datasync}
 
 The task status and its latest executions are read from the AWS DataSync API (`DescribeTask`, `ListTaskExecutions`, `DescribeTaskExecution`; requests are signed with AWS Signature Version 4). The execution list carries no times and its order is not documented, so the three executions at each end of the list (up to 1000) are described and sorted by start time. When the newest finished execution is `ERROR` the monitor goes down; the message gives the execution ID, how long ago it started, DataSync's error code and the first line of the error detail, plus how many executions failed in a row since the last success. Running executions (`QUEUED`, `LAUNCHING`, `PREPARING`, `TRANSFERRING`, `VERIFYING`) are not waited for. When the task itself is `UNAVAILABLE` (usually an offline agent) the monitor also goes down.
