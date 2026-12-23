@@ -7062,6 +7062,109 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_apprunner",
+    label: "AWS App Runner",
+    badge: "AR",
+    get desc() {
+      return t("monitorTypes.types.aws_apprunner.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_apprunner.about");
+    },
+    icon: "server",
+    category: "system",
+    keywords: "aws amazon app runner apprunner konteyner container hizmet service dağıtım deploy deployment geri alma rollback",
+    fields: [
+      {
+        key: "service",
+        get label() {
+          return t("monitorTypes.f.aws_apprunner.service");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "arn:aws:apprunner:eu-central-1:123456789012:service/web-api/0123…",
+        get help() {
+          return t("monitorTypes.f.aws_apprunner.serviceHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_apprunner.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "paused_ok",
+        get label() {
+          return t("monitorTypes.f.aws_apprunner.pausedOk");
+        },
+        kind: "bool",
+        def: "false",
+        get help() {
+          return t("monitorTypes.f.aws_apprunner.pausedOkHelp");
+        },
+      },
+      {
+        key: "rollback_ok",
+        get label() {
+          return t("monitorTypes.f.aws_apprunner.rollbackOk");
+        },
+        kind: "bool",
+        def: "false",
+        get help() {
+          return t("monitorTypes.f.aws_apprunner.rollbackOkHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://apprunner.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_apprunner.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "aws_redshift",
     label: "AWS Redshift",
     badge: "RS",

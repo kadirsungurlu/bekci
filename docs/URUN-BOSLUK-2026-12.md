@@ -1572,6 +1572,19 @@ Kanıt (önce, `git grep -li` internal/check, test dosyaları hariç): `node-gro
 | 932 | AWS Redshift küme durumu (DescribeClusters ClusterStatus, ClusterAvailabilityStatus, bakım) | Datadog, New Relic | YAPILDI: tür aws_redshift (internal/check/redshift.go) | P0 |
 | 933 | AWS OpenSearch alan adı sağlığı (DescribeDomain Processing/UpgradeProcessing; küme rengi CloudWatch ClusterStatus.red ister) | Datadog, CloudWatch | yok; renk ayrı ölçüm, karar | P1 |
 
+## 94. tur (2026-12-23, sira)
+
+AWS'de konteyner ve dağıtım hattının kalan parçaları izlenmiyor: App Runner hizmeti başarısız dağıtımı sessizce geri alır (ROLLBACK_SUCCEEDED, eski sürüm çalışır), Amazon MQ aracı CRITICAL_ACTION_REQUIRED durumuna düşer, CodeDeploy dağıtımı Failed olur; Datadog ve CloudWatch bunları gösteriyor.
+
+Kanıt (önce, `git grep -il` internal, test dosyaları hariç): apprunner 0, DescribeBroker 0, codedeploy 0; Transfer Family DescribeServer 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 940 | AWS App Runner hizmet durumu ve son işlem (DescribeService Status, ListOperations FAILED/ROLLBACK_*) | Datadog, CloudWatch | YAPILDI: tür aws_apprunner (internal/check/apprunner.go) | P0 |
+| 941 | Amazon MQ aracı durumu (DescribeBroker BrokerState, ActionsRequired) | Datadog, CloudWatch | yok (DescribeBroker 0) | P0 |
+| 942 | AWS CodeDeploy dağıtım sonucu (ListDeployments + BatchGetDeployments, ErrorInformation) | Datadog, New Relic | yok (codedeploy 0) | P0 |
+| 943 | AWS Transfer Family sunucu durumu (DescribeServer State) | Datadog | yok; kullanım az, karar | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

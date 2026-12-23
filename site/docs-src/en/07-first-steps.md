@@ -1907,6 +1907,16 @@ The state of the provisioned cluster is read from the AWS Redshift API (`Describ
 - **Endpoint**: empty = `https://redshift.<region>.amazonaws.com` (`.amazonaws.com.cn` in the China regions); fill in for a VPC endpoint.
 - Read-only; keys are never written to the message, redirects are not followed.
 
+#### AWS App Runner service state {#aws-apprunner}
+
+The service state is read from the AWS App Runner API (`DescribeService`; requests are signed with AWS Signature Version 4). While `RUNNING`, the latest operation is read too (`ListOperations`). Goes down when the service is `CREATE_FAILED`, `DELETE_FAILED` or `DELETED`, or the last operation is `FAILED` or `ROLLBACK_FAILED`. Also goes down when a deployment failed and was rolled back to the previous version (`ROLLBACK_SUCCEEDED`) and when the service is paused (`PAUSED`). Operations in progress (`OPERATION_IN_PROGRESS`) are waited out.
+
+- **App Runner service**: service ARN (`arn:aws:apprunner:<region>:<account>:service/<name>/<id>`) or the address of its console page (contains `service_arn`); the region is read from the ARN.
+- **Do not go down while paused** and **Do not go down on a rolled back deployment**: when checked, these states count as success.
+- **Access key ID** and **Secret access key**: an IAM user with the `apprunner:DescribeService` and `apprunner:ListOperations` permissions is enough. **Session token** is only needed for temporary (STS) credentials.
+- **Endpoint**: empty uses `https://apprunner.<region>.amazonaws.com`.
+- Read-only; keys are not written to messages, redirects are not followed.
+
 #### AWS Backup job result {#aws-backup}
 
 The latest backup jobs are read from the AWS Backup API (`ListBackupJobs`; the request is signed with AWS Signature Version 4; the last 7 days, or longer when the last successful backup age is longer, up to 1000 jobs). The newest finished job of each resource counts: when it is `FAILED`, `ABORTED` or `EXPIRED` the monitor goes down; the message gives the resource, the state, how long ago it finished and the first line of the AWS message, plus the number of other failing resources. An old failure is cleared by a later successful backup of the same resource. Running jobs (`CREATED`, `PENDING`, `RUNNING`) are waited out.

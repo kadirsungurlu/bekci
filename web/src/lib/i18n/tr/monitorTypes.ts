@@ -778,6 +778,10 @@ export default {
       desc: 'AWS EKS kümesinin ve düğüm gruplarının sağlığını izler',
       about: "Kümenin durumunu ve sağlık sorunlarını, ardından yönetilen düğüm gruplarını AWS EKS API'den okur (DescribeCluster, ListNodegroups, DescribeNodegroup); istek AWS imza sürümü 4 ile imzalanır. Küme FAILED ya da siliniyorsa, kümede ya da bir düğüm grubunda sağlık sorunu varsa ya da grup DEGRADED, CREATE_FAILED, DELETE_FAILED durumundaysa düşer; ilk sorunun kodu ve iletisi yazılır. Küme oluşturma ve güncelleme beklenir. Yalnız okunur.",
     },
+    aws_apprunner: {
+      desc: 'AWS App Runner hizmetinin durumunu ve son dağıtımını izler',
+      about: "Hizmetin durumunu AWS App Runner API'den okur (DescribeService), çalışırken en yeni işlemi de okur (ListOperations); istek AWS imza sürümü 4 ile imzalanır. Hizmet CREATE_FAILED, DELETE_FAILED ya da DELETED durumundaysa, son işlem başarısızsa (FAILED, ROLLBACK_FAILED) düşer. Dağıtım başarısız olup önceki sürüme geri dönüldüyse ve hizmet duraklatılmışsa da düşer; ikisi seçimle başarılı sayılır. Süren işlem beklenir. Yalnız okunur.",
+    },
     aws_dynamodb: {
       desc: 'AWS DynamoDB tablosunun durumunu ve sürekli yedeğini izler',
       about: "Tablonun durumunu AWS DynamoDB API'den okur (DescribeTable); istek AWS imza sürümü 4 ile imzalanır. Tablo siliniyorsa, arşivleniyor ya da arşivlenmişse ya da şifreleme anahtarına erişilemiyorsa (INACCESSIBLE_ENCRYPTION_CREDENTIALS) düşer; küresel tablonun bir bölgedeki kopyası başarısızsa da düşer. Tablo ve dizin oluşturma, güncelleme beklenir. İsteğe bağlı olarak zamana göre geri yükleme (PITR) kapalıysa düşer. Yalnız okunur.",
@@ -3437,6 +3441,16 @@ export default {
       nodegroupsHelp: 'Virgülle ayrılmış düğüm grubu adları (en çok 20). Boş bırakılırsa kümenin ilk 20 yönetilen düğüm grubuna bakılır; adıyla verilen grup bulunamazsa ya da siliniyorsa düşer.',
       accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. eks:DescribeCluster, eks:ListNodegroups ve eks:DescribeNodegroup izinleri yeter.',
       apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (eks.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_apprunner: {
+      service: 'App Runner hizmeti',
+      serviceHelp: "Hizmet ARN'si (arn:aws:apprunner:<bölge>:<hesap>:service/<ad>/<kimlik>) ya da konsoldaki hizmet sayfasının adresi (service_arn içerir); bölge ARN'den alınır.",
+      pausedOk: 'Duraklatılmışken düşme',
+      pausedOkHelp: 'Seçiliyse duraklatılmış (PAUSED) hizmet başarılı sayılır.',
+      rollbackOk: 'Geri alınan dağıtımda düşme',
+      rollbackOkHelp: 'Seçiliyse başarısız olup önceki sürüme geri dönülen dağıtım başarılı sayılır.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. apprunner:DescribeService ve apprunner:ListOperations izinleri yeterli.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (apprunner.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_dynamodb: {
       table: 'DynamoDB tablosu',

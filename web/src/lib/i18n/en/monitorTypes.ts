@@ -779,6 +779,10 @@ export default {
       desc: 'Monitors the health of an AWS EKS cluster and its node groups',
       about: 'Reads the cluster state and health issues, then the managed node groups, from the AWS EKS API (DescribeCluster, ListNodegroups, DescribeNodegroup); requests are signed with AWS Signature Version 4. Goes down when the cluster is FAILED or being deleted, when the cluster or a node group reports a health issue, or when a group is DEGRADED, CREATE_FAILED or DELETE_FAILED; the code and message of the first issue are shown. Cluster creation and updates are waited out. Read-only.',
     },
+    aws_apprunner: {
+      desc: 'Monitors the state and last deployment of an AWS App Runner service',
+      about: 'Reads the service state from the AWS App Runner API (DescribeService) and, while running, the latest operation (ListOperations); requests are signed with AWS Signature Version 4. Goes down when the service is CREATE_FAILED, DELETE_FAILED or DELETED, or the last operation failed (FAILED, ROLLBACK_FAILED). Also goes down when a deployment failed and was rolled back to the previous version, and when the service is paused; both can be counted as success. Operations in progress are waited out. Read-only.',
+    },
     aws_dynamodb: {
       desc: 'Monitors the state and continuous backups of an AWS DynamoDB table',
       about: 'Reads the table state from the AWS DynamoDB API (DescribeTable); requests are signed with AWS Signature Version 4. Goes down when the table is being deleted, archiving or archived, or its encryption key is inaccessible (INACCESSIBLE_ENCRYPTION_CREDENTIALS); also when a global table replica in a region has failed. Table and index creation and updates are waited out. Optionally goes down when point-in-time recovery (PITR) is off. Read-only.',
@@ -3434,6 +3438,16 @@ export default {
       nodegroupsHelp: 'Comma-separated node group names (at most 20). If empty, the first 20 managed node groups of the cluster are checked; a group given by name goes down when it is missing or being deleted.',
       accessKeyHelp: 'Access key of an IAM user. The eks:DescribeCluster, eks:ListNodegroups and eks:DescribeNodegroup permissions are enough.',
       apiUrlHelp: 'Empty uses the public endpoint of the region (eks.<region>.amazonaws.com).',
+    },
+    aws_apprunner: {
+      service: 'App Runner service',
+      serviceHelp: 'Service ARN (arn:aws:apprunner:<region>:<account>:service/<name>/<id>) or the address of its console page (contains service_arn); the region is read from the ARN.',
+      pausedOk: 'Do not go down while paused',
+      pausedOkHelp: 'When checked, a paused (PAUSED) service counts as success.',
+      rollbackOk: 'Do not go down on a rolled back deployment',
+      rollbackOkHelp: 'When checked, a deployment that failed and was rolled back to the previous version counts as success.',
+      accessKeyHelp: 'Access key of an IAM user. The apprunner:DescribeService and apprunner:ListOperations permissions are enough.',
+      apiUrlHelp: 'Empty uses the public endpoint of the region (apprunner.<region>.amazonaws.com).',
     },
     aws_dynamodb: {
       table: 'DynamoDB table',
