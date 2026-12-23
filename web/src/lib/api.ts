@@ -200,6 +200,7 @@ export type MonitorType =
   | "aws_rds_cluster"
   | "aws_config"
   | "aws_secrets"
+  | "aws_kms"
   | "aws_elasticache"
   | "aws_ec2_status"
   | "aws_sqs"

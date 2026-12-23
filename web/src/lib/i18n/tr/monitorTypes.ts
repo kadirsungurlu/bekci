@@ -880,6 +880,9 @@ export default {
     },    aws_config: {
       desc: 'AWS Config kurallarının uyum durumuna bakar',
       about: 'AWS Config API (DescribeComplianceByConfigRule) ile adı verilen, öneki uyan ya da bölgedeki tüm kuralların uyum durumu okunur, istek AWS imza sürümü 4 ile imzalanır. Uyumsuz (NON_COMPLIANT) kural sayısı izin verilen sınırı aşarsa çalışmıyor sayılır; iletide ilk uyumsuz kurallar ve uyumsuz kaynak sayıları yazar. Veri yetersiz kurallar not olur, uygulanamaz kurallar sayılmaz. Yalnız okuma izni yeter.',
+    },    aws_kms: {
+      desc: 'AWS KMS anahtarlarının durumuna bakar',
+      about: 'AWS KMS API (DescribeKey) ile adı verilen anahtarların durumu okunur; anahtarla şifreleme yapılmaz, istek AWS imza sürümü 4 ile imzalanır. Etkin anahtar başarılıdır; devre dışı, silinmeyi bekleyen (silme tarihiyle), anahtar malzemesi olmayan, kullanılamayan (özel anahtar deposu bağlantısı kopuk) ve bulunamayan anahtar izleyiciyi düşürür. İsteğe bağlı olarak dışarıdan alınmış anahtar malzemesinin bitişi yaklaşınca da düşer. Yalnız okunur.',
     },    aws_secrets: {
       desc: 'AWS Secrets Manager sırlarının döndürme durumuna bakar',
       about: 'AWS Secrets Manager API (DescribeSecret) ile adı verilen sırların döndürme ayarı ve tarihleri okunur; sırrın değeri hiç istenmez, istek AWS imza sürümü 4 ile imzalanır. Döndürme açıkken sonraki döndürme zamanı bir saatten fazla geçmişse döndürme başarısız sayılır ve izleyici düşer; silinmek üzere işaretli ya da bulunamayan sır da düşürür. İsteğe bağlı olarak döndürmesi kapalı sırlar ve belirli günden uzun süredir döndürülmeyen sırlar da düşürür. Yalnız okunur.',
@@ -3762,6 +3765,15 @@ export default {
       insufficientDown: 'Veri yetersiz kural uyumsuz sayılsın',
       insufficientDownHelp: 'Açıkken INSUFFICIENT_DATA durumundaki kurallar uyumsuz sayılır; kapalıyken yalnız iletide yazılır.',
       apiUrlHelp: 'Boşsa bölgenin genel uç noktası (config.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
+    },    aws_kms: {
+      keys: 'Anahtarlar',
+      keysHelp: 'Satır başına bir anahtar kimliği, ARN ya da alias/<ad> (virgül de olur), en çok 20. Konsol adresi (.../kms/home?region=<bölge>#/kms/keys/<kimlik>) yapıştırılırsa kimlik ve bölge ayıklanır; ARN\'den bölge alınır.',
+      accessKeyHelp: 'IAM kullanıcısının erişim anahtarı. Yalnız kms:DescribeKey izni yeterli; anahtar ilkesi de bu kullanıcıya izin vermeli.',
+      disabledOk: 'Devre dışı anahtar olağan sayılsın',
+      disabledOkHelp: 'Açıkken bilerek kapatılmış anahtarlar izleyiciyi düşürmez, yalnız iletide sayılır.',
+      validDays: 'Malzeme bitiş uyarısı (gün)',
+      validDaysHelp: 'Dışarıdan alınmış (BYOK) anahtar malzemesinin bitişine bu kadar gün kala izleyici düşer. 0 ya da boş: kapalı.',
+      apiUrlHelp: 'Boşsa bölgenin genel uç noktası (kms.<bölge>.amazonaws.com). VPC uç noktası için doldurun.',
     },    aws_secrets: {
       secrets: 'Sırlar',
       secretsHelp: 'Satır başına bir sır adı ya da ARN (virgül de olur), en çok 20. Konsol adresi (.../secretsmanager/secret?name=<ad>&region=<bölge>) yapıştırılırsa ad ve bölge ayıklanır; ARN\'den bölge alınır.',

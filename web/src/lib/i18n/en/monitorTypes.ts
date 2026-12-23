@@ -881,6 +881,9 @@ export default {
     },    aws_config: {
       desc: 'Checks the compliance of AWS Config rules',
       about: 'Reads the compliance of the named rules, the rules matching a prefix, or every rule in the region through the AWS Config API (DescribeComplianceByConfigRule); the request is signed with AWS Signature Version 4. When the number of NON_COMPLIANT rules exceeds the allowed limit the monitor counts as down; the message lists the first non-compliant rules and their non-compliant resource counts. Rules with insufficient data are noted, not applicable rules are not counted. Read-only permission is enough.',
+    },    aws_kms: {
+      desc: 'Checks the state of AWS KMS keys',
+      about: 'Reads the state of the named keys through the AWS KMS API (DescribeKey); no cryptographic operation is done with the key and the request is signed with AWS Signature Version 4. An enabled key is healthy; a disabled key, a key pending deletion (with its deletion date), a key without key material, an unavailable key (custom key store disconnected) and a key that is not found take the monitor down. Optionally the monitor also goes down when imported key material is about to expire. Read-only.',
     },    aws_secrets: {
       desc: 'Checks the rotation state of AWS Secrets Manager secrets',
       about: 'Reads the rotation settings and dates of the named secrets through the AWS Secrets Manager API (DescribeSecret); the secret value is never requested and the request is signed with AWS Signature Version 4. When rotation is on and the next rotation time is more than an hour in the past, rotation counts as failed and the monitor goes down; a secret scheduled for deletion or not found also counts as down. Optionally secrets with rotation off and secrets not rotated for a given number of days count as down too. Read-only.',
@@ -3759,6 +3762,15 @@ export default {
       insufficientDown: 'Count rules with insufficient data as non-compliant',
       insufficientDownHelp: 'When on, rules in INSUFFICIENT_DATA state count as non-compliant; when off they are only noted in the message.',
       apiUrlHelp: 'Empty uses the public regional endpoint (config.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },    aws_kms: {
+      keys: 'Keys',
+      keysHelp: 'One key ID, ARN or alias/<name> per line (commas also work), up to 20. Paste the console address (.../kms/home?region=<region>#/kms/keys/<id>) to extract the ID and region; the region is taken from an ARN.',
+      accessKeyHelp: 'Access key of an IAM user. The kms:DescribeKey permission is enough; the key policy must also allow this user.',
+      disabledOk: 'Treat disabled keys as normal',
+      disabledOkHelp: 'When on, keys that were turned off on purpose do not take the monitor down; they are only counted in the message.',
+      validDays: 'Key material expiry warning (days)',
+      validDaysHelp: 'The monitor goes down this many days before imported (BYOK) key material expires. 0 or empty: off.',
+      apiUrlHelp: 'Empty uses the public regional endpoint (kms.<region>.amazonaws.com). Fill in for a VPC endpoint.',
     },    aws_secrets: {
       secrets: 'Secrets',
       secretsHelp: 'One secret name or ARN per line (commas also work), up to 20. Paste the console address (.../secretsmanager/secret?name=<name>&region=<region>) to extract the name and region; the region is taken from an ARN.',

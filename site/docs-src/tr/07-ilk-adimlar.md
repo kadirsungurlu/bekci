@@ -1820,6 +1820,17 @@ AWS Secrets Manager sırlarının döndürme ayarı ve tarihleri AWS Secrets Man
 - **Uç nokta**: boşsa `https://secretsmanager.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS KMS anahtar durumu {#aws-kms}
+
+AWS KMS anahtarlarının durumu AWS KMS API'den okunur (`DescribeKey`; istek AWS imza sürümü 4 ile imzalanır). Anahtarla hiçbir şifreleme işlemi yapılmaz. `Enabled` başarılıdır; `Disabled`, silme tarihiyle `PendingDeletion`, `PendingReplicaDeletion`, `PendingImport` (anahtar malzemesi yok) ve `Unavailable` (özel anahtar deposu bağlantısı kopuk) düşürür; `Creating` ve `Updating` beklenir. Bulunamayan anahtar da düşürür.
+
+- **Anahtarlar**: satır başına bir anahtar kimliği (UUID ya da çok bölgeli `mrk-…`), ARN, `alias/<ad>` ya da alias ARN'si (virgül de olur), en çok 20. Konsol adresi (`.../kms/home?region=<bölge>#/kms/keys/<kimlik>`) yapıştırılırsa kimlik ve bölge ayıklanır; ARN'den bölge alınır.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `kms:DescribeKey` izni olan bir IAM kullanıcısı yeterli; anahtar ilkesi de bu kullanıcıya izin vermeli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Devre dışı anahtar olağan sayılsın**: açıkken bilerek kapatılmış anahtarlar düşürmez, iletide sayılır.
+- **Malzeme bitiş uyarısı (gün)**: dışarıdan alınmış (BYOK) anahtar malzemesinin bitişine (`ValidTo`) bu kadar gün kala düşer; 0 kapalı.
+- **Uç nokta**: boşsa `https://kms.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS ElastiCache çoğaltma grubu durumu {#aws-elasticache}
 
 Redis OSS ve Valkey çoğaltma gruplarının durumu AWS ElastiCache API'den okunur (`DescribeReplicationGroups`; istek AWS imza sürümü 4 ile imzalanır). `available` ve tüm parçaları (düğüm grupları) `available` olan grup başarılıdır. `create-failed` ve `deleting` izleyiciyi düşürür; ileti ilk üç grubu durumuyla yazar. Değişiklik (`modifying`), anlık yedek (`snapshotting`), oluşturma ve parça işlemleri beklenir ve iletide yazılır. Adı yazılıp bulunamayan grup da çalışmıyor sayılır.

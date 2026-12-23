@@ -1823,6 +1823,17 @@ The rotation settings and dates of AWS Secrets Manager secrets are read from the
 - **Endpoint**: empty uses `https://secretsmanager.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read-only; keys are never written to the message and redirects are not followed.
 
+#### AWS KMS key state {#aws-kms}
+
+The state of AWS KMS keys is read from the AWS KMS API (`DescribeKey`; the request is signed with AWS Signature Version 4). No cryptographic operation is done with the key. `Enabled` is healthy; `Disabled`, `PendingDeletion` (with its deletion date), `PendingReplicaDeletion`, `PendingImport` (no key material) and `Unavailable` (custom key store disconnected) count as down; `Creating` and `Updating` are waited for. A key that is not found also counts as down.
+
+- **Keys**: one key ID (UUID or multi-Region `mrk-…`), ARN, `alias/<name>` or alias ARN per line (commas also work), up to 20. Paste the console address (`.../kms/home?region=<region>#/kms/keys/<id>`) to extract the ID and region; the region is taken from an ARN.
+- **Access key ID** and **Secret access key**: an IAM user with only the `kms:DescribeKey` permission is enough; the key policy must also allow this user. **Session token** is only needed for temporary credentials (STS).
+- **Treat disabled keys as normal**: when on, keys turned off on purpose do not take the monitor down; they are counted in the message.
+- **Key material expiry warning (days)**: goes down this many days before imported (BYOK) key material expires (`ValidTo`); 0 is off.
+- **Endpoint**: empty uses `https://kms.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
+- Read-only; keys are never written to the message and redirects are not followed.
+
 #### AWS ElastiCache replication group state {#aws-elasticache}
 
 Redis OSS and Valkey replication group states are read from the AWS ElastiCache API (`DescribeReplicationGroups`; requests are signed with AWS Signature Version 4). A group that is `available` with all its shards (node groups) `available` counts as up. `create-failed` and `deleting` take the monitor down; the message lists the first three groups with their state. Modifications (`modifying`), snapshots (`snapshotting`), creation and shard operations are waited out and noted in the message. A named group that cannot be found also counts as down.

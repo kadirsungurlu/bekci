@@ -5801,6 +5801,127 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
     ],
   },  {
+    key: "aws_kms",
+    label: "AWS KMS",
+    badge: "KMS",
+    get desc() {
+      return t("monitorTypes.types.aws_kms.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_kms.about");
+    },
+    icon: "key",
+    category: "system",
+    keywords: "aws amazon kms key management anahtar sifreleme encryption cmk byok alias",
+    fields: [
+      {
+        key: "keys",
+        get label() {
+          return t("monitorTypes.f.aws_kms.keys");
+        },
+        kind: "textarea",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "alias/prod\n1234abcd-12ab-34cd-56ef-1234567890ab",
+        get help() {
+          return t("monitorTypes.f.aws_kms.keysHelp");
+        },
+      },
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.region");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.regionMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_kms.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "disabled_ok",
+        get label() {
+          return t("monitorTypes.f.aws_kms.disabledOk");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.aws_kms.disabledOkHelp");
+        },
+      },
+      {
+        key: "valid_days",
+        get label() {
+          return t("monitorTypes.f.aws_kms.validDays");
+        },
+        kind: "number",
+        optional: true,
+        min: 0,
+        max: 3650,
+        placeholder: "0",
+        get help() {
+          return t("monitorTypes.f.aws_kms.validDaysHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://kms.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_kms.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },  {
     key: "aws_secrets",
     label: "AWS Secrets Manager",
     badge: "Secrets",
