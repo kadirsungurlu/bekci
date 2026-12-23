@@ -211,11 +211,14 @@ func (milvusChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		if len(txt) > 200 {
 			txt = txt[:200]
 		}
-		if code == http.StatusOK && (strings.EqualFold(txt, "OK") || jsonErr == nil) {
+		if code == http.StatusOK && strings.EqualFold(txt, "OK") {
 			if c.Components != "" {
 				return fail("Milvus bileşen ayrıntısı vermedi: adresin metrik portu (9091) olduğunu denetleyin")
 			}
 			return Result{Up: true, PingMs: time.Since(start).Milliseconds(), Message: "Milvus sağlıklı"}
+		}
+		if code == http.StatusOK && jsonErr == nil {
+			return fail("Milvus beklenmeyen yanıt verdi: durum bilgisi yok")
 		}
 		if txt == "" {
 			return fail(fmt.Sprintf("Milvus yanıtı HTTP %d", code))

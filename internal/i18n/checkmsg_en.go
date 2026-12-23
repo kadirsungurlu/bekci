@@ -2138,6 +2138,7 @@ var checkEN = map[string]string{
 	"Milvus erişimi reddetti (HTTP %d)":                                                  "Milvus denied access (HTTP %d)",
 	"Milvus bileşen ayrıntısı vermedi: adresin metrik portu (9091) olduğunu denetleyin":  "Milvus returned no component detail: check that the address is the metrics port (9091)",
 	"Milvus yanıtı HTTP %d":                                                              "Milvus response HTTP %d",
+	"Milvus beklenmeyen yanıt verdi: durum bilgisi yok":                                  "Milvus returned an unexpected response: no status information",
 	"Milvus yanıtı HTTP %d: %s":                                                          "Milvus response HTTP %d: %s",
 	// Weaviate
 	"Weaviate adresi gerekli": "Weaviate address is required",

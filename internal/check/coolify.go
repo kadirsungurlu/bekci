@@ -159,7 +159,7 @@ func coolifyVersion(body []byte) string {
 	if json.Unmarshal(body, &s) == nil {
 		v = strings.TrimSpace(s)
 	}
-	if v == "" || len(v) > 40 || strings.ContainsAny(v, "<>{} \r\n\t") {
+	if v == "" || len(v) > 40 || strings.ContainsAny(v, "<>{}[] \r\n\t") {
 		return ""
 	}
 	return v
