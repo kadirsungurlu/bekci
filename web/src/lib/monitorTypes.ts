@@ -5798,6 +5798,111 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     ],
   },
   {
+    key: "aws_route53_health",
+    label: "AWS Route 53",
+    badge: "R53",
+    get desc() {
+      return t("monitorTypes.types.aws_route53_health.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_route53_health.about");
+    },
+    icon: "globe",
+    category: "system",
+    keywords: "aws amazon route53 route 53 dns health check saglik denetimi failover yuk devretme",
+    fields: [
+      {
+        key: "health_check",
+        get label() {
+          return t("monitorTypes.f.aws_route53_health.healthCheck");
+        },
+        kind: "text",
+        required: true,
+        wide: true,
+        mono: true,
+        placeholder: "abcdef12-3456-7890-abcd-ef1234567890",
+        get help() {
+          return t("monitorTypes.f.aws_route53_health.healthCheckHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_route53_health.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "fail_pct",
+        get label() {
+          return t("monitorTypes.f.aws_route53_health.failPct");
+        },
+        kind: "number",
+        optional: true,
+        min: 0,
+        max: 99,
+        get help() {
+          return t("monitorTypes.f.aws_route53_health.failPctHelp");
+        },
+      },
+      {
+        key: "name",
+        get label() {
+          return t("monitorTypes.f.aws_route53_health.name");
+        },
+        kind: "text",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_route53_health.nameHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://route53.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_route53_health.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
+  },
+  {
     key: "aws_backup",
     label: "AWS Backup",
     badge: "BAK",

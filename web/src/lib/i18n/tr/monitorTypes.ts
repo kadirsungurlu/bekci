@@ -754,6 +754,10 @@ export default {
       desc: 'AWS yük dengeleyici hedef grubunun sağlığını denetler',
       about: "ALB, NLB ya da GWLB hedef grubundaki hedeflerin sağlık durumunu AWS Elastic Load Balancing API'den okur (DescribeTargetHealth); istek AWS imza sürümü 4 ile imzalanır. Sağlıklı hedef sayısı belirlenen sayının altına inerse ya da bir hedef sağlıksızsa düşer; AWS neden kodu ve açıklaması iletide yazılır. Kaydolan ve boşaltılan hedefler sayılmaz. Yalnız okunur.",
     },
+    aws_route53_health: {
+      desc: 'AWS Route 53 sağlık denetiminin durumunu izler',
+      about: "Route 53 sağlık denetimini yapan denetleyicilerin son gözlemlerini AWS Route 53 API'den okur (GetHealthCheckStatus); istek AWS imza sürümü 4 ile imzalanır. Başarısız denetleyici oranı belirlenen sınırın üstüne çıkarsa düşer; ilk başarısız bölge ve Route 53'ün nedeni iletide yazılır. Yalnız okunur.",
+    },
     aws_sqs: {
       desc: 'AWS SQS kuyruğundaki ileti birikimini denetler',
       about: 'Kuyruktaki bekleyen, işlenen ve gecikmeli ileti sayılarını AWS SQS API\'sinden (GetQueueAttributes) okur; istek AWS imza sürümü 4 ile imzalanır. Bekleyen ya da işlenen ileti sınırı aşınca, ölü mektup kuyruğunda ise tek bir ileti beklerken düşer; kuyruk yoksa düşer. Yalnız okur.',
@@ -3325,6 +3329,16 @@ export default {
       unhealthyOk: 'Tek tek sağlıksız hedefler düşürmesin',
       unhealthyOkHelp: 'Açıkken yalnız en az sağlıklı hedef sayısına bakılır; sağlıksız hedefler iletide yazılır.',
       apiUrlHelp: 'Boş bırakılırsa genel bölge uç noktası (elasticloadbalancing.<bölge>.amazonaws.com) kullanılır. VPC uç noktası için doldurun.',
+    },
+    aws_route53_health: {
+      healthCheck: 'Sağlık denetimi',
+      healthCheckHelp: 'Sağlık denetimi kimliği (UUID) ya da Route 53 konsolundaki denetim sayfasının adresi.',
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. route53:GetHealthCheckStatus izni yeter.',
+      failPct: 'Başarısız denetleyici sınırı (%)',
+      failPctHelp: 'Başarısız denetleyicilerin oranı bunun üstüne çıkarsa düşer. Boş ya da 0 ise %50.',
+      name: 'Görünen ad',
+      nameHelp: 'İletide kimlik yerine yazılır (isteğe bağlı).',
+      apiUrlHelp: 'Boş bırakılırsa genel uç nokta (route53.amazonaws.com) kullanılır.',
     },
     aws_sqs: {
       queue: 'Kuyruk',

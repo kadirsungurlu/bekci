@@ -755,6 +755,10 @@ export default {
       desc: 'Checks the health of an AWS load balancer target group',
       about: 'Reads the health state of the targets in an ALB, NLB or GWLB target group through the AWS Elastic Load Balancing API (DescribeTargetHealth); the request is signed with AWS Signature Version 4. Goes down when the number of healthy targets falls below the set count or when a target is unhealthy; the AWS reason code and description are written in the message. Registering and draining targets are not counted. Read only.',
     },
+    aws_route53_health: {
+      desc: 'Watches the status of an AWS Route 53 health check',
+      about: 'Reads the latest observations of the checkers running a Route 53 health check through the AWS Route 53 API (GetHealthCheckStatus); the request is signed with AWS Signature Version 4. Goes down when the share of failing checkers rises above the set limit; the first failing region and the Route 53 reason are written in the message. Read only.',
+    },
     aws_sqs: {
       desc: 'Checks the message backlog of an AWS SQS queue',
       about: 'Reads the waiting, in-flight and delayed message counts of the queue through the AWS SQS API (GetQueueAttributes); the request is signed with AWS Signature Version 4. Goes down when waiting or in-flight messages exceed the limits, or, for a dead-letter queue, when any message is waiting; a missing queue counts as down. Read only.',
@@ -3322,6 +3326,16 @@ export default {
       unhealthyOk: 'Single unhealthy targets do not count as down',
       unhealthyOkHelp: 'When on, only the minimum healthy count is checked; unhealthy targets are written in the message.',
       apiUrlHelp: 'Empty uses the public regional endpoint (elasticloadbalancing.<region>.amazonaws.com). Fill in for a VPC endpoint.',
+    },
+    aws_route53_health: {
+      healthCheck: 'Health check',
+      healthCheckHelp: 'Health check ID (UUID) or the address of the health check page in the Route 53 console.',
+      accessKeyHelp: 'Access key of an IAM user. The route53:GetHealthCheckStatus permission is enough.',
+      failPct: 'Failing checker limit (%)',
+      failPctHelp: 'Goes down when the share of failing checkers rises above this. Empty or 0 means 50%.',
+      name: 'Display name',
+      nameHelp: 'Written in the message instead of the ID (optional).',
+      apiUrlHelp: 'Empty uses the public endpoint (route53.amazonaws.com).',
     },
     aws_sqs: {
       queue: 'Queue',

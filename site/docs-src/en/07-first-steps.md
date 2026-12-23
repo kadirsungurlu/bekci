@@ -1812,6 +1812,17 @@ The health state of the targets in an ALB, NLB or GWLB target group is read from
 - **Endpoint**: empty uses `https://elasticloadbalancing.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read only; keys are never written to the message and redirects are not followed. Classic Load Balancers (CLB) are not supported.
 
+#### AWS Route 53 health check {#aws-route53-health}
+
+The latest observations of the checkers (in different regions of the world) running a Route 53 health check are read from the AWS Route 53 API (`GetHealthCheckStatus`; requests are signed with AWS Signature Version 4 for `us-east-1`). Each observation starts with `Success: ...` or `Failure: ...`; when the share of failing checkers rises above **Failing checker limit**, the monitor goes down. The message gives the number of failing checkers, the first failing region and the Route 53 reason (`Connection timed out`, `HTTP Status Code 503` ...); failures below the limit are also written in the message. With no observations yet, or when the health check is not found, the monitor is down.
+
+- **Health check**: the ID (`abcdef12-3456-7890-abcd-ef1234567890`) or the address of the health check page in the Route 53 console (`...#/details/<id>`).
+- **Access key ID** and **Secret access key**: an IAM user with only the `route53:GetHealthCheckStatus` permission is enough. **Session token** is needed only for temporary (STS) credentials.
+- **Failing checker limit (%)**: empty or 0 means 50%. Route 53 itself considers a check healthy when more than 18% of checkers succeed; lower the limit for an earlier warning.
+- **Display name**: written in the message instead of the ID.
+- **Endpoint**: empty uses `https://route53.amazonaws.com`.
+- Calculated and CloudWatch alarm health checks cannot be read with this API; monitor their child checks or use the [AWS CloudWatch alarm](#aws-cloudwatch) monitor. Read only; keys are never written to the message and redirects are not followed.
+
 #### AWS Backup job result {#aws-backup}
 
 The latest backup jobs are read from the AWS Backup API (`ListBackupJobs`; the request is signed with AWS Signature Version 4; the last 7 days, or longer when the last successful backup age is longer, up to 1000 jobs). The newest finished job of each resource counts: when it is `FAILED`, `ABORTED` or `EXPIRED` the monitor goes down; the message gives the resource, the state, how long ago it finished and the first line of the AWS message, plus the number of other failing resources. An old failure is cleared by a later successful backup of the same resource. Running jobs (`CREATED`, `PENDING`, `RUNNING`) are waited out.

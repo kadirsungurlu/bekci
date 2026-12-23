@@ -1809,6 +1809,17 @@ ALB, NLB ya da GWLB hedef grubundaki hedeflerin sağlık durumu AWS Elastic Load
 - **Uç nokta**: boşsa `https://elasticloadbalancing.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez. Klasik yük dengeleyici (CLB) desteklenmez.
 
+#### AWS Route 53 sağlık denetimi {#aws-route53-health}
+
+Bir Route 53 sağlık denetimini yapan denetleyicilerin (dünyanın farklı bölgelerinden) son gözlemleri AWS Route 53 API'den okunur (`GetHealthCheckStatus`; istek AWS imza sürümü 4 ile `us-east-1` bölgesi için imzalanır). Her gözlem `Success: ...` ya da `Failure: ...` ile başlar; başarısız denetleyici oranı **Başarısız denetleyici sınırı** değerinin üstüne çıkarsa izleyici düşer. İleti başarısız denetleyici sayısını, ilk başarısız bölgeyi ve Route 53'ün nedenini (`Connection timed out`, `HTTP Status Code 503` ...) verir; sınırın altındaki başarısızlıklar da iletide yazılır. Henüz gözlem yoksa ya da denetim bulunamazsa düşer.
+
+- **Sağlık denetimi**: kimlik (`abcdef12-3456-7890-abcd-ef1234567890`) ya da Route 53 konsolundaki denetim sayfasının adresi (`...#/details/<kimlik>`).
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `route53:GetHealthCheckStatus` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Başarısız denetleyici sınırı (%)**: boş ya da 0 ise %50. Route 53'ün kendisi denetimi, denetleyicilerin %18'inden fazlası başarılıysa sağlıklı sayar; daha erken uyarı için düşürün.
+- **Görünen ad**: iletide kimlik yerine yazılır.
+- **Uç nokta**: boşsa `https://route53.amazonaws.com`.
+- Hesaplanan (calculated) ve CloudWatch alarmına bağlı denetimler bu API ile okunamaz; onlar için alt denetimleri ya da [AWS CloudWatch alarmı](#aws-cloudwatch) izleyicisini kullanın. Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS Backup iş sonucu {#aws-backup}
 
 Son yedek işleri AWS Backup API'den okunur (`ListBackupJobs`; istek AWS imza sürümü 4 ile imzalanır; son 7 gün, son başarılı yedek süresi daha uzunsa o kadar, en çok 1000 iş). Her kaynağın biten en yeni işine bakılır: `FAILED`, `ABORTED` ya da `EXPIRED` ise izleyici düşer; ileti kaynağı, durumu, ne kadar önce bittiğini ve AWS iletisinin ilk satırını verir, başka kaynaklar da sorunluysa sayısı eklenir. Eski bir başarısızlık, aynı kaynağın sonraki başarılı yedeğiyle kapanır. Süren işler (`CREATED`, `PENDING`, `RUNNING`) beklenmez.
