@@ -1546,6 +1546,19 @@ Kanıt (önce, `git grep -li` internal/check, test dosyaları hariç): DescribeR
 | 912 | AWS Batch başarısız iş (ListJobs jobStatus=FAILED, kuyruk durumu) | Datadog, CloudWatch | yok (DescribeJobQueues 0) | P0 |
 | 913 | AWS DMS çoğaltma görevi durumu (DescribeReplicationTasks) | Datadog, CloudWatch | yok; az kullanıcı, karar | P1 |
 
+## 92. tur (2026-12-23, sira)
+
+AWS'de e-posta gönderimi ve akış/olay hizmetleri izlenmiyor: SES hesabı gözetime (PROBATION) alınınca ya da gönderim duraklatılınca uygulamaların e-postası sessizce durur; Datadog ve CloudWatch bunu hesap ölçümleriyle izliyor. MSK (Kafka) küme durumu ve DataSync aktarım sonucu da yok.
+
+Kanıt (önce, `git grep -li` internal/check, test dosyaları hariç): `email/account` 0, `"ses"` 0, DescribeClusterV2 0, DescribeTaskExecution 0, DescribeStream 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 920 | AWS SES hesap gönderim durumu (GetAccount: SendingEnabled, EnforcementStatus, günlük kota) | Datadog, CloudWatch | YAPILDI: tür aws_ses (internal/check/ses.go) | P0 |
+| 921 | AWS MSK küme durumu (DescribeClusterV2 State: ACTIVE dışı, HEALING, MAINTENANCE) | Datadog, New Relic | yok (DescribeClusterV2 0) | P0 |
+| 922 | AWS DataSync görev yürütme sonucu (ListTaskExecutions + DescribeTaskExecution, ERROR) | Datadog, CloudWatch Events | yok (DescribeTaskExecution 0) | P0 |
+| 923 | AWS Kinesis veri akışı durumu ve okuma gecikmesi (DescribeStreamSummary; gecikme CloudWatch ister) | Datadog, CloudWatch | yok; gecikme ayrı ölçüm, karar | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

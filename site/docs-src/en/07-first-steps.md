@@ -1842,6 +1842,17 @@ The status of an ACM certificate is read from the AWS Certificate Manager API (`
 - **Endpoint**: empty uses `https://acm.<region>.amazonaws.com`.
 - Read only; keys are never written to the message and redirects are not followed.
 
+#### AWS SES sending status {#aws-ses}
+
+The sending status of the SES account in a region is read from the AWS SES v2 API (`GetAccount`; requests are signed with AWS Signature Version 4). When sending is paused (`SendingEnabled` off) or the account is shut down (`SHUTDOWN`), the monitor goes down. An account on probation (`PROBATION`; high bounce or complaint rate) goes down by default. When the messages sent in the last 24 hours reach **Quota limit** percent of the daily quota it goes down; the message gives the sent and allowed counts. An account in the sandbox is only noted in the message.
+
+- **Region**: the region of the SES account (such as `eu-central-1`); sending status and quota are per region.
+- **Access key ID** and **Secret access key**: an IAM user with only the `ses:GetAccount` permission is enough. **Session token** is needed only for temporary credentials (STS).
+- **Quota limit (%)**: empty or 0 means 90%.
+- **Probation (PROBATION) does not count as down**: when on, an account on probation is only noted in the message.
+- **Endpoint**: empty means `https://email.<region>.amazonaws.com`.
+- Read-only; keys are not written to messages and redirects are not followed.
+
 #### AWS Backup job result {#aws-backup}
 
 The latest backup jobs are read from the AWS Backup API (`ListBackupJobs`; the request is signed with AWS Signature Version 4; the last 7 days, or longer when the last successful backup age is longer, up to 1000 jobs). The newest finished job of each resource counts: when it is `FAILED`, `ABORTED` or `EXPIRED` the monitor goes down; the message gives the resource, the state, how long ago it finished and the first line of the AWS message, plus the number of other failing resources. An old failure is cleared by a later successful backup of the same resource. Running jobs (`CREATED`, `PENDING`, `RUNNING`) are waited out.

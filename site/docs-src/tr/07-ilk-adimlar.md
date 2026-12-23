@@ -1839,6 +1839,17 @@ Bir ACM sertifikasının durumu AWS Certificate Manager API'den okunur (`Describ
 - **Uç nokta**: boşsa `https://acm.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS SES gönderim durumu {#aws-ses}
+
+Bir bölgedeki SES hesabının gönderim durumu AWS SES v2 API'den okunur (`GetAccount`; istek AWS imza sürümü 4 ile imzalanır). Gönderim duraklatılmışsa (`SendingEnabled` kapalı) ya da hesap kapatılmışsa (`SHUTDOWN`) izleyici düşer. Hesap gözetimdeyse (`PROBATION`; geri dönme ya da şikayet oranı yüksek) varsayılan olarak düşer. Son 24 saatte gönderilen ileti günlük kotanın **Kota sınırı** yüzdesine ulaşırsa düşer; ileti gönderilen ve izin verilen sayıyı verir. Hesap korumalı alandaysa (sandbox) yalnız iletide yazılır.
+
+- **Bölge**: SES hesabının bölgesi (`eu-central-1` gibi); gönderim durumu ve kota bölge başınadır.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `ses:GetAccount` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Kota sınırı (%)**: boş ya da 0 ise %90.
+- **Gözetim (PROBATION) düşürmesin**: açıkken gözetimdeki hesap yalnız iletide yazılır.
+- **Uç nokta**: boşsa `https://email.<bölge>.amazonaws.com`.
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS Backup iş sonucu {#aws-backup}
 
 Son yedek işleri AWS Backup API'den okunur (`ListBackupJobs`; istek AWS imza sürümü 4 ile imzalanır; son 7 gün, son başarılı yedek süresi daha uzunsa o kadar, en çok 1000 iş). Her kaynağın biten en yeni işine bakılır: `FAILED`, `ABORTED` ya da `EXPIRED` ise izleyici düşer; ileti kaynağı, durumu, ne kadar önce bittiğini ve AWS iletisinin ilk satırını verir, başka kaynaklar da sorunluysa sayısı eklenir. Eski bir başarısızlık, aynı kaynağın sonraki başarılı yedeğiyle kapanır. Süren işler (`CREATED`, `PENDING`, `RUNNING`) beklenmez.

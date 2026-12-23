@@ -6107,6 +6107,109 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
     ],
+  },  {
+    key: "aws_ses",
+    label: "AWS SES",
+    badge: "SES",
+    get desc() {
+      return t("monitorTypes.types.aws_ses.desc");
+    },
+    get about() {
+      return t("monitorTypes.types.aws_ses.about");
+    },
+    icon: "mail",
+    category: "system",
+    keywords: "aws amazon ses simple email service eposta e-posta gonderim kota quota probation sandbox",
+    fields: [
+      {
+        key: "region",
+        get label() {
+          return t("monitorTypes.f.aws_ses.region");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "eu-central-1",
+        pattern: /^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$/,
+        get help() {
+          return t("monitorTypes.f.aws_ses.regionHelp");
+        },
+      },
+      {
+        key: "access_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.accessKey");
+        },
+        kind: "text",
+        required: true,
+        mono: true,
+        placeholder: "AKIA...",
+        get help() {
+          return t("monitorTypes.f.aws_ses.accessKeyHelp");
+        },
+      },
+      {
+        key: "secret_key",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.secretKey");
+        },
+        kind: "secret",
+        required: true,
+      },
+      {
+        key: "session_token",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.sessionToken");
+        },
+        kind: "secret",
+        optional: true,
+        get help() {
+          return t("monitorTypes.f.aws_codepipeline.sessionTokenHelp");
+        },
+      },
+      {
+        key: "quota_pct",
+        get label() {
+          return t("monitorTypes.f.aws_ses.quotaPct");
+        },
+        kind: "number",
+        optional: true,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.aws_ses.quotaPctHelp");
+        },
+      },
+      {
+        key: "probation_ok",
+        get label() {
+          return t("monitorTypes.f.aws_ses.probationOk");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.aws_ses.probationOkHelp");
+        },
+      },
+      {
+        key: "api_url",
+        get label() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrl");
+        },
+        kind: "text",
+        optional: true,
+        wide: true,
+        mono: true,
+        placeholder: "https://email.eu-central-1.amazonaws.com",
+        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        get patternMsg() {
+          return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");
+        },
+        get help() {
+          return t("monitorTypes.f.aws_ses.apiUrlHelp");
+        },
+      },
+      ignoreTls({ showIf: (v) => /^https:/i.test(String(v.api_url ?? "")) && !/amazonaws\.com/i.test(String(v.api_url ?? "")) }),
+    ],
   },
   {
     key: "aws_backup",

@@ -766,6 +766,10 @@ export default {
       desc: 'AWS Certificate Manager sertifikasının durumunu ve bitişini izler',
       about: "ACM sertifikasının durumunu AWS Certificate Manager API'den okur (DescribeCertificate); istek AWS imza sürümü 4 ile imzalanır. Sertifika verilmiş (ISSUED) değilse, yönetilen yenileme başarısız ya da doğrulama bekliyorsa veya bitişine belirlenen günden az kalmışsa düşer. Yalnız okunur.",
     },
+    aws_ses: {
+      desc: 'AWS SES hesabının e-posta gönderim durumunu ve günlük kotasını izler',
+      about: "SES hesabının gönderim durumunu AWS SES v2 API'den okur (GetAccount); istek AWS imza sürümü 4 ile imzalanır. Gönderim duraklatılmışsa, hesap kapatılmışsa (SHUTDOWN) ya da gözetimdeyse (PROBATION) veya son 24 saatte gönderilen ileti günlük kotanın belirlenen yüzdesine ulaşırsa düşer. Yalnız okunur.",
+    },
     aws_route53_health: {
       desc: 'AWS Route 53 sağlık denetiminin durumunu izler',
       about: "Route 53 sağlık denetimini yapan denetleyicilerin son gözlemlerini AWS Route 53 API'den okur (GetHealthCheckStatus); istek AWS imza sürümü 4 ile imzalanır. Başarısız denetleyici oranı belirlenen sınırın üstüne çıkarsa düşer; ilk başarısız bölge ve Route 53'ün nedeni iletide yazılır. Yalnız okunur.",
@@ -3380,6 +3384,16 @@ export default {
       days: 'Kalan gün sınırı',
       daysHelp: 'Bitişine bundan az gün kalınca düşer. Boş ya da 0 ise 14. İçe aktarılan sertifikalar kendiliğinden yenilenmez.',
       apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (acm.<bölge>.amazonaws.com) kullanılır.',
+    },
+    aws_ses: {
+      region: 'Bölge',
+      regionHelp: 'SES hesabının bölgesi (ör. eu-central-1). Gönderim durumu ve kota bölge başınadır.',
+      accessKeyHelp: 'Bir IAM kullanıcısının erişim anahtarı. ses:GetAccount izni yeter.',
+      quotaPct: 'Kota sınırı (%)',
+      quotaPctHelp: 'Son 24 saatte gönderilen ileti günlük kotanın bu yüzdesine ulaşınca düşer. Boş ya da 0 ise %90.',
+      probationOk: 'Gözetim (PROBATION) düşürmesin',
+      probationOkHelp: 'Açıkken gözetimdeki hesap yalnız iletide yazılır; gönderim sürer. Kapatılmış hesap her zaman düşürür.',
+      apiUrlHelp: 'Boş bırakılırsa bölgenin genel uç noktası (email.<bölge>.amazonaws.com) kullanılır.',
     },
     aws_route53_health: {
       healthCheck: 'Sağlık denetimi',

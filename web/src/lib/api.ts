@@ -206,6 +206,7 @@ export type MonitorType =
   | "aws_elb_targets"
   | "aws_route53_health"
   | "aws_acm"
+  | "aws_ses"
   | "gcp_cloudbuild"
   | "gcp_cloudrun"
   | "spinnaker_pipeline"

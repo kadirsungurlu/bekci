@@ -767,6 +767,10 @@ export default {
       desc: 'Watches the status and expiry of an AWS Certificate Manager certificate',
       about: 'Reads the status of an ACM certificate through the AWS Certificate Manager API (DescribeCertificate); the request is signed with AWS Signature Version 4. Goes down when the certificate is not issued (ISSUED), when managed renewal failed or is waiting for validation, or when fewer than the set days are left until expiry. Read only.',
     },
+    aws_ses: {
+      desc: 'Monitors the email sending status and daily quota of an AWS SES account',
+      about: 'Reads the sending status of the SES account from the AWS SES v2 API (GetAccount); requests are signed with AWS Signature Version 4. Goes down when sending is paused, the account is shut down (SHUTDOWN) or on probation (PROBATION), or the messages sent in the last 24 hours reach the given share of the daily quota. Read-only.',
+    },
     aws_route53_health: {
       desc: 'Watches the status of an AWS Route 53 health check',
       about: 'Reads the latest observations of the checkers running a Route 53 health check through the AWS Route 53 API (GetHealthCheckStatus); the request is signed with AWS Signature Version 4. Goes down when the share of failing checkers rises above the set limit; the first failing region and the Route 53 reason are written in the message. Read only.',
@@ -3377,6 +3381,16 @@ export default {
       days: 'Days left limit',
       daysHelp: 'Goes down when fewer days than this are left until expiry. Empty or 0 means 14. Imported certificates are not renewed automatically.',
       apiUrlHelp: 'Empty uses the public endpoint of the region (acm.<region>.amazonaws.com).',
+    },
+    aws_ses: {
+      region: 'Region',
+      regionHelp: 'Region of the SES account (e.g. eu-central-1). Sending status and quota are per region.',
+      accessKeyHelp: 'Access key of an IAM user. The ses:GetAccount permission is enough.',
+      quotaPct: 'Quota limit (%)',
+      quotaPctHelp: 'Goes down when the messages sent in the last 24 hours reach this share of the daily quota. Empty or 0 means 90%.',
+      probationOk: 'Probation (PROBATION) does not count as down',
+      probationOkHelp: 'When on, an account on probation is only written in the message; sending continues. A shut down account always goes down.',
+      apiUrlHelp: 'Empty uses the public endpoint of the region (email.<region>.amazonaws.com).',
     },
     aws_route53_health: {
       healthCheck: 'Health check',
