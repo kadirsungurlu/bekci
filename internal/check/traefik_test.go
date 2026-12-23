@@ -19,6 +19,18 @@ func TestTraefikNormalize(t *testing.T) {
 	if c.URL != "https://t.example.com/traefik" || c.Mode != "api" || c.Password != "" {
 		t.Errorf("%+v", c)
 	}
+	for _, in := range []string{"http://t:8080/dashboard", "http://t:8080/dashboard/", "http://t:8080/dashboard/#/", "http://t:8080/dashboard/#/http/routers?status=disabled"} {
+		n, err := (traefikChecker{}).Normalize(json.RawMessage(`{"url":"` + in + `"}`))
+		if err != nil {
+			t.Errorf("%s: %v", in, err)
+			continue
+		}
+		var d TraefikConfig
+		json.Unmarshal(n, &d)
+		if d.URL != "http://t:8080" {
+			t.Errorf("%s: %s", in, d.URL)
+		}
+	}
 	bad := []string{`{"url":""}`, `{"url":"ftp://x"}`, `{"url":"http://x/api/overview"}`, `{"url":"http://x/ping"}`,
 		`{"url":"http://u:p@x"}`, `{"url":"http://x?a=1"}`, `{"url":"http://x","mode":"zz"}`,
 		`{"url":"http://x","max_errors":-1}`, `{"url":"http://x","username":"a:b"}`}

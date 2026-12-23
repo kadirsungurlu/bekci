@@ -74,6 +74,32 @@ func TestHAProxy(t *testing.T) {
 	}
 }
 
+func TestHAProxyCSVURL(t *testing.T) {
+	for in, want := range map[string]string{
+		"http://lb:8404":              "http://lb:8404/;csv",
+		"http://lb:8404/":             "http://lb:8404/;csv",
+		"http://lb:8404/;csv":         "http://lb:8404/;csv",
+		"http://lb:8404/stats":        "http://lb:8404/stats;csv",
+		"http://lb:8404/durum/":       "http://lb:8404/durum/;csv",
+		"https://lb.example.com/a/b/": "https://lb.example.com/a/b/;csv",
+	} {
+		raw, _ := json.Marshal(map[string]string{"url": in})
+		n, err := haproxyChecker{}.Normalize(raw)
+		if err != nil {
+			t.Fatalf("%s: %v", in, err)
+		}
+		var c HAProxyConfig
+		json.Unmarshal(n, &c)
+		if got := hapCSVURL(c.URL); got != want {
+			t.Errorf("%s: %s, beklenen %s", in, got, want)
+		}
+	}
+	// Eski kayıtlarda adres eğik çizgisiz saklanmış olabilir.
+	if got := hapCSVURL("http://lb:8404"); got != "http://lb:8404/;csv" {
+		t.Error(got)
+	}
+}
+
 func TestHAProxyNormalize(t *testing.T) {
 	n, err := haproxyChecker{}.Normalize(json.RawMessage(`{"url":" http://lb:8404/stats;csv ","backends":"a, b,a,,"}`))
 	if err != nil {

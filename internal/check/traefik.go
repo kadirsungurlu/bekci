@@ -39,7 +39,12 @@ func (traefikChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = strings.TrimSpace(c.URL)
+	// Tarayıcıdan kopyalanan pano adresi (…/dashboard/#/http/routers) kabul edilir.
+	if i := strings.Index(c.URL, "/dashboard/#"); i >= 0 {
+		c.URL = c.URL[:i]
+	}
+	c.URL = strings.TrimSuffix(strings.TrimRight(c.URL, "/"), "/dashboard")
 	if c.URL == "" {
 		return nil, invalid("Traefik adresi gerekli")
 	}

@@ -42,7 +42,6 @@ func (haproxyChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	}
 	c.URL = strings.TrimSpace(c.URL)
 	c.URL = strings.TrimSuffix(c.URL, ";csv")
-	c.URL = strings.TrimRight(c.URL, "/")
 	if c.URL == "" {
 		return nil, invalid("İstatistik sayfası adresi gerekli")
 	}
@@ -87,6 +86,16 @@ func (haproxyChecker) Target(raw json.RawMessage) string {
 		return u.Host
 	}
 	return c.URL
+}
+
+// hapCSVURL CSV adresini kurar (saf). Yolsuz adreste (stats uri /) kök eğik çizgi eklenir:
+// "http://lb:8404;csv" geçersiz bir bağlantı noktası olurdu. Sondaki eğik çizgi korunur,
+// "stats uri /durum/" yalnız onunla eşleşir.
+func hapCSVURL(base string) string {
+	if u, err := url.Parse(base); err == nil && u.Path == "" {
+		base += "/"
+	}
+	return base + ";csv"
 }
 
 type hapRow struct {
@@ -149,7 +158,7 @@ func (haproxyChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+";csv", nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, hapCSVURL(c.URL), nil)
 	if err != nil {
 		return down(describeErr(ctx, err))
 	}
