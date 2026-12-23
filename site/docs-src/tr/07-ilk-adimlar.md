@@ -1871,6 +1871,17 @@ Görevin durumu ve son yürütmeleri AWS DataSync API'den okunur (`DescribeTask`
 - **Uç nokta**: boşsa `https://datasync.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`); VPC uç noktası için doldurun.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
+#### AWS EKS küme ve düğüm grubu sağlığı {#aws-eks}
+
+Kümenin durumu ve sağlık sorunları, ardından yönetilen düğüm grupları AWS EKS API'den okunur (`DescribeCluster`, `ListNodegroups`, `DescribeNodegroup`; istekler AWS imza sürümü 4 ile imzalanır). Küme `ACTIVE` ve sorunsuzsa başarılıdır. Küme `FAILED` ya da siliniyorsa, bulunamazsa, kümede ya da bir düğüm grubunda sağlık sorunu (`health.issues`) varsa ya da grup `DEGRADED`, `CREATE_FAILED`, `DELETE_FAILED` durumundaysa izleyici düşer; ileti ilk sorunun kodunu (ör. `AsgInstanceLaunchFailures`, `NodeCreationFailure`) ve iletisini verir. Küme oluşturma ve güncelleme (`CREATING`, `UPDATING`, `PENDING`) beklenir. Kendi yönettiğiniz (yönetilmeyen) düğümler ve Fargate profilleri değerlendirilmez.
+
+- **EKS kümesi**: küme adı, ARN'si (`arn:aws:eks:<bölge>:<hesap>:cluster/<ad>`) ya da konsoldaki küme sayfasının adresi; bölge ARN'den ve adresten alınır.
+- **Bölge**: yalnız küme adı verildiyse gerekli.
+- **Düğüm grupları**: virgülle ayrılmış adlar (en çok 20). Boşsa kümenin ilk 20 yönetilen düğüm grubuna bakılır ve silinmekte olan gruplar atlanır; adıyla verilen grup bulunamazsa ya da siliniyorsa düşer.
+- **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: `eks:DescribeCluster`, `eks:ListNodegroups` ve `eks:DescribeNodegroup` izinleri olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
+- **Uç nokta**: boşsa `https://eks.<bölge>.amazonaws.com` (Çin bölgelerinde `.amazonaws.com.cn`).
+- Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
+
 #### AWS Backup iş sonucu {#aws-backup}
 
 Son yedek işleri AWS Backup API'den okunur (`ListBackupJobs`; istek AWS imza sürümü 4 ile imzalanır; son 7 gün, son başarılı yedek süresi daha uzunsa o kadar, en çok 1000 iş). Her kaynağın biten en yeni işine bakılır: `FAILED`, `ABORTED` ya da `EXPIRED` ise izleyici düşer; ileti kaynağı, durumu, ne kadar önce bittiğini ve AWS iletisinin ilk satırını verir, başka kaynaklar da sorunluysa sayısı eklenir. Eski bir başarısızlık, aynı kaynağın sonraki başarılı yedeğiyle kapanır. Süren işler (`CREATED`, `PENDING`, `RUNNING`) beklenmez.

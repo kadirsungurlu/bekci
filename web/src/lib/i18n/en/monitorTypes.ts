@@ -775,6 +775,10 @@ export default {
       desc: 'Checks the latest transfer of an AWS DataSync task',
       about: "Reads the task status and its latest executions from the AWS DataSync API (DescribeTask, ListTaskExecutions, DescribeTaskExecution); requests are signed with AWS Signature Version 4. Goes down when the newest finished execution is ERROR, with DataSync's error code and detail in the message. Also goes down when the task is unavailable (agent offline); running executions are not waited for. Also goes down when the last successful execution is older than the set age. Read-only.",
     },
+    aws_eks: {
+      desc: 'Monitors the health of an AWS EKS cluster and its node groups',
+      about: 'Reads the cluster state and health issues, then the managed node groups, from the AWS EKS API (DescribeCluster, ListNodegroups, DescribeNodegroup); requests are signed with AWS Signature Version 4. Goes down when the cluster is FAILED or being deleted, when the cluster or a node group reports a health issue, or when a group is DEGRADED, CREATE_FAILED or DELETE_FAILED; the code and message of the first issue are shown. Cluster creation and updates are waited out. Read-only.',
+    },
     aws_msk: {
       desc: 'Monitors the state of an AWS MSK (Kafka) cluster',
       about: 'Reads the state of the MSK cluster from the AWS MSK API (DescribeClusterV2); requests are signed with AWS Signature Version 4. Goes down when the cluster is FAILED or DELETING or cannot be found; creating, updating, maintenance, healing and broker reboots are waited out. Works with provisioned and serverless clusters. Read-only.',
@@ -3413,6 +3417,15 @@ export default {
       cancelOk: 'Do not count cancelled executions as errors',
       cancelOkHelp: 'A manually cancelled execution does not go down.',
       apiUrlHelp: 'If empty, the public regional endpoint (datasync.<region>.amazonaws.com) is used. Fill in for a VPC endpoint.',
+    },
+    aws_eks: {
+      cluster: 'EKS cluster',
+      clusterHelp: 'Cluster name, ARN (arn:aws:eks:<region>:<account>:cluster/<name>) or the address of its console page; the region is read from the ARN and the address.',
+      regionHelp: 'Only needed when a bare cluster name is given.',
+      nodegroups: 'Node groups',
+      nodegroupsHelp: 'Comma-separated node group names (at most 20). If empty, the first 20 managed node groups of the cluster are checked; a group given by name goes down when it is missing or being deleted.',
+      accessKeyHelp: 'Access key of an IAM user. The eks:DescribeCluster, eks:ListNodegroups and eks:DescribeNodegroup permissions are enough.',
+      apiUrlHelp: 'Empty uses the public endpoint of the region (eks.<region>.amazonaws.com).',
     },
     aws_msk: {
       cluster: 'Cluster ARN',

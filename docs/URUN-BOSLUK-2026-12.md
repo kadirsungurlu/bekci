@@ -1559,6 +1559,19 @@ Kanıt (önce, `git grep -li` internal/check, test dosyaları hariç): `email/ac
 | 922 | AWS DataSync görev yürütme sonucu (ListTaskExecutions + DescribeTaskExecution, ERROR) | Datadog, CloudWatch Events | YAPILDI: tür aws_datasync (internal/check/datasync.go) | P0 (BİTTİ aws_datasync) |
 | 923 | AWS Kinesis veri akışı durumu ve okuma gecikmesi (DescribeStreamSummary; gecikme CloudWatch ister) | Datadog, CloudWatch | yok; gecikme ayrı ölçüm, karar | P1 |
 
+## 93. tur (2026-12-23, sira)
+
+Kubernetes'i AWS'de çalıştıranların en sık sorduğu soru izlenmiyor: EKS kümesi ve yönetilen düğüm grupları (DEGRADED, AsgInstanceLaunchFailures, NodeCreationFailure) sessizce bozulunca podlar yer bulamaz; Datadog ve CloudWatch Container Insights bunu gösteriyor. DynamoDB tablo durumu/PITR ve Redshift küme durumu da yok.
+
+Kanıt (önce, `git grep -li` internal/check, test dosyaları hariç): `node-groups` 0, DescribeNodegroup 0, DescribeTable 0, redshift 0, opensearch 0.
+
+| # | Özellik | Kimde var | Bekci durumu (kanıt) | Öncelik |
+|---|---|---|---|---|
+| 930 | AWS EKS küme ve yönetilen düğüm grubu sağlığı (DescribeCluster + DescribeNodegroup health.issues) | Datadog, CloudWatch Container Insights | YAPILDI: tür aws_eks (internal/check/eks.go) | P0 |
+| 931 | AWS DynamoDB tablo durumu ve sürekli yedek (DescribeTable TableStatus, GSI durumu; DescribeContinuousBackups PITR kapalı) | Datadog, AWS Config | yok (DescribeTable 0) | P0 |
+| 932 | AWS Redshift küme durumu (DescribeClusters ClusterStatus, ClusterAvailabilityStatus, bakım) | Datadog, New Relic | yok (redshift 0) | P0 |
+| 933 | AWS OpenSearch alan adı sağlığı (DescribeDomain Processing/UpgradeProcessing; küme rengi CloudWatch ClusterStatus.red ister) | Datadog, CloudWatch | yok; renk ayrı ölçüm, karar | P1 |
+
 ## Kaynaklar
 - Better Stack: https://betterstack.com/uptime , https://betterstack.com/better-uptime/incident-management
 - Uptime Kuma 2.x: https://linuxiac.com/uptime-kuma-2-0-arrives-with-mariadb-support-modern-ui-refresh/ , 2.1 ve 2.5 haberleri (linuxiac), https://newreleases.io/project/github/louislam/uptime-kuma/release/2.0.0

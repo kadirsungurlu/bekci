@@ -1874,6 +1874,17 @@ The task status and its latest executions are read from the AWS DataSync API (`D
 - **Endpoint**: empty means `https://datasync.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions); fill in for a VPC endpoint.
 - Read-only; keys are not written to messages and redirects are not followed.
 
+#### AWS EKS cluster and node group health {#aws-eks}
+
+The cluster state and health issues, then the managed node groups, are read from the AWS EKS API (`DescribeCluster`, `ListNodegroups`, `DescribeNodegroup`; requests are signed with AWS Signature Version 4). An `ACTIVE` cluster without issues is successful. The monitor goes down when the cluster is `FAILED` or being deleted, cannot be found, when the cluster or a node group reports a health issue (`health.issues`), or when a group is `DEGRADED`, `CREATE_FAILED` or `DELETE_FAILED`; the message gives the code (e.g. `AsgInstanceLaunchFailures`, `NodeCreationFailure`) and text of the first issue. Cluster creation and updates (`CREATING`, `UPDATING`, `PENDING`) are waited out. Self-managed nodes and Fargate profiles are not evaluated.
+
+- **EKS cluster**: cluster name, ARN (`arn:aws:eks:<region>:<account>:cluster/<name>`) or the address of its console page; the region is read from the ARN and the address.
+- **Region**: only needed when a bare cluster name is given.
+- **Node groups**: comma-separated names (at most 20). If empty, the first 20 managed node groups of the cluster are checked and groups being deleted are skipped; a group given by name goes down when it is missing or being deleted.
+- **Access key ID** and **Secret access key**: an IAM user with the `eks:DescribeCluster`, `eks:ListNodegroups` and `eks:DescribeNodegroup` permissions is enough. **Session token** is only needed for temporary credentials (STS).
+- **Endpoint**: if empty, `https://eks.<region>.amazonaws.com` (`.amazonaws.com.cn` in China regions).
+- Read-only; keys are never written to messages and redirects are not followed.
+
 #### AWS Backup job result {#aws-backup}
 
 The latest backup jobs are read from the AWS Backup API (`ListBackupJobs`; the request is signed with AWS Signature Version 4; the last 7 days, or longer when the last successful backup age is longer, up to 1000 jobs). The newest finished job of each resource counts: when it is `FAILED`, `ABORTED` or `EXPIRED` the monitor goes down; the message gives the resource, the state, how long ago it finished and the first line of the AWS message, plus the number of other failing resources. An old failure is cleared by a later successful backup of the same resource. Running jobs (`CREATED`, `PENDING`, `RUNNING`) are waited out.
