@@ -1,6 +1,11 @@
 package api
 
-import "testing"
+import (
+	"slices"
+	"testing"
+
+	"github.com/kadirsungurlu/bekci/internal/check"
+)
 
 func TestMonitorTypesExperimental(t *testing.T) {
 	e := newEnv(t)
@@ -18,12 +23,26 @@ func TestMonitorTypesExperimental(t *testing.T) {
 	for _, tp := range out.Types {
 		got[tp.Type] = tp.Experimental
 	}
-	for k, want := range map[string]bool{"http": false, "apisix": false, "proxysql": false, "aws_kms": true, "rabbitmq": true} {
-		if v, ok := got[k]; !ok || v != want {
-			t.Errorf("%s: experimental=%v (var=%v), beklenen %v", k, v, ok, want)
+	// Hep denenmiş sayılan türler deneysel görünmemeli.
+	for _, k := range []string{"http", "apisix", "proxysql"} {
+		if v, ok := got[k]; !ok || v {
+			t.Errorf("%s: experimental=%v (var=%v), beklenen false", k, v, ok)
 		}
 	}
-	if len(out.Experimental) < 200 {
-		t.Errorf("deneysel liste kısa: %d", len(out.Experimental))
+	// Uç, tek listeyi (check/deneysel.go) aynen yansıtmalı. Deneysel tür adı
+	// elle yazılmaz: tür gerçek serviste denenince listeden çıkar.
+	if len(got) != len(check.Types()) {
+		t.Errorf("tür sayısı %d, beklenen %d", len(got), len(check.Types()))
+	}
+	for _, k := range check.Types() {
+		if v, ok := got[k]; !ok || v != check.Experimental(k) {
+			t.Errorf("%s: experimental=%v (var=%v), beklenen %v", k, v, ok, check.Experimental(k))
+		}
+	}
+	if !slices.Equal(out.Experimental, check.ExperimentalTypes()) {
+		t.Errorf("deneysel liste check.ExperimentalTypes ile aynı değil: %d / %d", len(out.Experimental), len(check.ExperimentalTypes()))
+	}
+	if len(out.Experimental) == 0 {
+		t.Error("deneysel liste boş")
 	}
 }
