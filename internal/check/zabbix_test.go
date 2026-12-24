@@ -6,8 +6,10 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kadirsungurlu/bekci/internal/i18n"
 )
@@ -15,6 +17,9 @@ import (
 func TestZabbixCheck(t *testing.T) {
 	version := "7.0.5"
 	problems := `[]`
+	nodes := `[{"name":"","status":"3","lastaccess":"` + strconv.FormatInt(time.Now().Unix(), 10) + `"}]`
+	hosts := `"4"`
+	denyAPI := false
 	var lastParams map[string]any
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/zabbix/api_jsonrpc.php" {
@@ -52,7 +57,19 @@ func TestZabbixCheck(t *testing.T) {
 			w.Write([]byte(`{"jsonrpc":"2.0","error":{"code":-32602,"message":"Invalid params.","data":"Not authorized."},"id":1}`))
 			return
 		}
+		if denyAPI {
+			w.Write([]byte(`{"jsonrpc":"2.0","error":{"code":-32500,"message":"Application error.","data":"No permissions to call \"` + req.Method + `\"."},"id":1}`))
+			return
+		}
 		switch req.Method {
+		case "hanode.get":
+			if nodes == "" {
+				w.Write([]byte(`{"jsonrpc":"2.0","error":{"code":-32500,"message":"Application error.","data":"You do not have permission to perform this operation."},"id":1}`))
+				return
+			}
+			reply(nodes)
+		case "host.get":
+			reply(hosts)
 		case "hostgroup.get":
 			reply(`[{"groupid":"2","name":"Linux servers"},{"groupid":"7","name":"Web"}]`)
 		case "problem.get":
@@ -118,6 +135,38 @@ func TestZabbixCheck(t *testing.T) {
 	if r := run(base + `}`); r.Up || r.Message != "Zabbix API belirteci 5.4 ve üstü sürüm ister" {
 		t.Fatalf("5.0: %+v", r)
 	}
+	// Gerçek 8.0.1'de ölçülen durumlar (SAĞLAM-39b).
+	version = "8.0.1"
+	if r := run(base + `}`); !r.Up {
+		t.Fatalf("8.0: %+v", r)
+	}
+	// Sunucu süreci durdurulmuş: ön yüz eski veriyi verir, düğüm durumu 1.
+	nodes = `[{"name":"","status":"1","lastaccess":"1798100486"}]`
+	if r := run(base + `}`); r.Up || r.Message != "Zabbix sunucu süreci çalışmıyor (etkin düğüm yok): sorunlar güncellenmiyor" {
+		t.Fatalf("durmuş sunucu: %+v", r)
+	}
+	// Öldürülmüş süreç: durum 3 kalır, son erişim eskir.
+	nodes = `[{"name":"","status":"3","lastaccess":"` + strconv.FormatInt(time.Now().Add(-10*time.Minute).Unix(), 10) + `"}]`
+	if r := run(base + `}`); r.Up || !strings.HasPrefix(r.Message, "Zabbix sunucu süreci 10 dakikadır yanıt vermiyor") {
+		t.Fatalf("bayat düğüm: %+v", r)
+	}
+	// Super admin olmayan kullanıcı hanode.get okuyamaz: atlanır.
+	nodes = ""
+	if r := run(base + `}`); !r.Up {
+		t.Fatalf("hanode yetkisi: %+v", r)
+	}
+	// Hiç ana makine göremeyen kullanıcı: 0 sorun yeşil değil.
+	hosts = `"0"`
+	if r := run(base + `}`); r.Up || !strings.Contains(r.Message, "hiç ana makine göremiyor") {
+		t.Fatalf("izinsiz: %+v", r)
+	}
+	hosts = `"4"`
+	// Rolünde API erişimi kapalı (8.0 varsayılan rolleri).
+	denyAPI = true
+	if r := run(base + `}`); r.Up || !strings.HasPrefix(r.Message, "Zabbix API erişimi kapalı") {
+		t.Fatalf("api erişimi: %+v", r)
+	}
+	denyAPI = false
 	// Yanlış yol: 404.
 	if r := run(`{"url":"` + srv.URL + `","api_token":"gizli"}`); r.Up || !strings.Contains(r.Message, "HTTP 404") {
 		t.Fatalf("404: %+v", r)

@@ -3135,6 +3135,10 @@ var checkEN = map[string]string{
 	"Zabbix hata döndürdü: %s":                     "Zabbix returned an error: %s",
 	"Zabbix API belirteci 5.4 ve üstü sürüm ister": "Zabbix API tokens require version 5.4 or later",
 	"Zabbix: süzgece uyan ana makine grubu yok":    "Zabbix: no host groups match the filter",
+	"Zabbix API erişimi kapalı: belirtecin kullanıcısının rolünde API erişimini açın (Kullanıcılar > Kullanıcı rolleri; varsayılan rollerde kapalı olabilir)": "Zabbix API access is disabled: enable API access in the token user's role (Users > User roles; it may be off in the default roles)",
+	"Zabbix sunucu süreci %d dakikadır yanıt vermiyor: sorunlar güncellenmiyor":                                                                               "Zabbix server process has not responded for %d minutes: problems are not being updated",
+	"Zabbix sunucu süreci çalışmıyor (etkin düğüm yok): sorunlar güncellenmiyor":                                                                              "Zabbix server process is not running (no active node): problems are not being updated",
+	"Zabbix: belirtecin kullanıcısı hiç ana makine göremiyor; kullanıcı grubunun ana makine grubu izinlerini denetleyin":                                      "Zabbix: the token's user cannot see any hosts; check the user group's host group permissions",
 	// nagiosxi
 	"Nagios XI adresi gerekli": "Nagios XI address is required",
 	"Nagios XI adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Nagios XI address must start with http:// or https:// and contain no query or credentials",

@@ -101,17 +101,54 @@ func (zabbixChecker) Target(raw json.RawMessage) string {
 // zabbixBearer: belirteç başlıkta mı (6.4+) gider? ok=false: sürüm
 // okunamadı ya da 5.4 öncesi (belirteç yok).
 func zabbixBearer(version string) (bearer, ok bool) {
+	v, ok := zabbixVer(version)
+	if !ok {
+		return false, false
+	}
+	return v >= 604, v >= 504
+}
+
+// zabbixVer "8.0.1" -> 800.
+func zabbixVer(version string) (int, bool) {
 	p := strings.SplitN(strings.TrimSpace(version), ".", 3)
 	if len(p) < 2 {
-		return false, false
+		return 0, false
 	}
 	major, e1 := strconv.Atoi(p[0])
 	minor, e2 := strconv.Atoi(p[1])
 	if e1 != nil || e2 != nil {
-		return false, false
+		return 0, false
 	}
-	v := major*100 + minor
-	return v >= 604, v >= 504
+	return major*100 + minor, true
+}
+
+type zabbixNode struct {
+	Name       string          `json:"name"`
+	Status     json.RawMessage `json:"status"`
+	LastAccess json.RawMessage `json:"lastaccess"`
+}
+
+// zabbixStale: etkin düğümün son erişimi bundan eskiyse sunucu süreci
+// yanıt vermiyor sayılır (düğüm 5 sn'de bir yazar; saat farkına pay).
+const zabbixStale = 5 * time.Minute
+
+// zabbixNodesVerdict sunucu düğümlerini değerlendirir (saf); boş = sağlıklı.
+// Durum: 0 bekleme, 1 durmuş, 2 erişilemez, 3 etkin.
+func zabbixNodesVerdict(nodes []zabbixNode, now time.Time) string {
+	if len(nodes) == 0 {
+		return ""
+	}
+	for _, n := range nodes {
+		if nagiosInt(n.Status) != 3 {
+			continue
+		}
+		last := time.Unix(int64(nagiosInt(n.LastAccess)), 0)
+		if age := now.Sub(last); age > zabbixStale {
+			return fmt.Sprintf("Zabbix sunucu süreci %d dakikadır yanıt vermiyor: sorunlar güncellenmiyor", int(age.Minutes()))
+		}
+		return ""
+	}
+	return "Zabbix sunucu süreci çalışmıyor (etkin düğüm yok): sorunlar güncellenmiyor"
 }
 
 type zabbixProblem struct {
@@ -176,10 +213,12 @@ func (zabbixChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	var ping int64
 	fail := func(msg string) Result { return Result{Up: false, PingMs: ping, Message: msg} }
 	bearer, auth := false, false
+	rpcErr := false // son çağrı Zabbix'in kendi hata yanıtıyla mı düştü
 	id := 0
 	// call bir JSON-RPC yöntemi çağırır; dönen ileti boş değilse hatadır.
 	call := func(method string, params any, out any) string {
 		id++
+		rpcErr = false
 		body := map[string]any{"jsonrpc": "2.0", "method": method, "params": params, "id": id}
 		if auth && !bearer {
 			body["auth"] = c.APIToken
@@ -222,7 +261,11 @@ func (zabbixChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			}
 			return "Zabbix yanıtı okunamadı: adres Zabbix API'si değil olabilir"
 		case r.Error != nil:
+			rpcErr = true
 			d := strings.ToLower(r.Error.Data + " " + r.Error.Message)
+			if strings.Contains(d, "no permissions to call") {
+				return "Zabbix API erişimi kapalı: belirtecin kullanıcısının rolünde API erişimini açın (Kullanıcılar > Kullanıcı rolleri; varsayılan rollerde kapalı olabilir)"
+			}
 			if strings.Contains(d, "authori") || strings.Contains(d, "re-login") || strings.Contains(d, "api token") {
 				return "Zabbix API belirtecini reddetti: belirteci denetleyin (Kullanıcılar > API belirteçleri), süresi dolmamış ve kullanıcısı etkin olmalı"
 			}
@@ -242,6 +285,19 @@ func (zabbixChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail("Zabbix API belirteci 5.4 ve üstü sürüm ister")
 	}
 	auth = true
+	// Sunucu süreci (6.0+ ha_node; tek sunucu da kayıtlıdır) durmuşsa ön
+	// yüz veritabanındaki eski sorunları vermeyi sürdürür: düğüm durumu
+	// okunur. hanode.get yalnız Super admin'e açık; yetki hatası atlanır.
+	if v, ok := zabbixVer(version); ok && v >= 600 {
+		var nodes []zabbixNode
+		if msg := call("hanode.get", map[string]any{"output": []string{"name", "status", "lastaccess"}}, &nodes); msg == "" {
+			if msg := zabbixNodesVerdict(nodes, time.Now()); msg != "" {
+				return fail(msg)
+			}
+		} else if !rpcErr {
+			return fail(msg)
+		}
+	}
 	sevs := []int{}
 	for i := c.minSev(); i <= 5; i++ {
 		sevs = append(sevs, i)
@@ -274,6 +330,21 @@ func (zabbixChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	var problems []zabbixProblem
 	if msg := call("problem.get", params, &problems); msg != "" {
 		return fail(msg)
+	}
+	// Hiç ana makine göremeyen kullanıcı (izinsiz kullanıcı grubu) her
+	// zaman 0 sorun görür: sessiz yeşil yerine down.
+	if len(problems) == 0 {
+		hp := map[string]any{"countOutput": true}
+		if ids, ok := params["groupids"]; ok {
+			hp["groupids"] = ids
+		}
+		var n json.RawMessage
+		if msg := call("host.get", hp, &n); msg != "" {
+			return fail(msg)
+		}
+		if nagiosInt(n) == 0 {
+			return fail("Zabbix: belirtecin kullanıcısı hiç ana makine göremiyor; kullanıcı grubunun ana makine grubu izinlerini denetleyin")
+		}
 	}
 	up, msg := zabbixVerdict(c, problems)
 	if !up {

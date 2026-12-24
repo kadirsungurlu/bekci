@@ -132,7 +132,6 @@ var deneysel = map[string]bool{
 	"render_deploy":        true,
 	"routeros":             true,
 	"scalingo_deploy":      true,
-	"scylla":               true,
 	"semaphore_pipeline":   true,
 	"sentry":               true,
 	"snds":                 true,
@@ -159,7 +158,6 @@ var deneysel = map[string]bool{
 	"xenorchestra":         true,
 	"yarn":                 true,
 	"yugabyte":             true,
-	"zabbix":               true,
 	"zammad":               true,
 }
 
