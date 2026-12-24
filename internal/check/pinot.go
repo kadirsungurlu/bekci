@@ -17,11 +17,15 @@ import (
 )
 
 // Apache Pinot izleyicisi. Controller adresinde (varsayılan 9000) GET /health
-// 200 değilse down. tables verilirse her tablo için
-// GET /tables/{ad}/externalview okunur: kopyalarından biri ERROR olan ya da
-// hiç ONLINE/CONSUMING kopyası olmayan parça (segment) sorunlu sayılır;
-// toplam sorunlu parça max_bad_segments'i (varsayılan 0) aşarsa down.
-// Tablo yoksa (404 ya da iki tür de boş) down.
+// 200 değilse down; broker ve server de /health verdiği için controller'a özel
+// GET /cluster/info ile adresin controller olduğu (ve kimlik) doğrulanır.
+// tables verilirse her tablo için GET /tables/{ad}/idealstate (olması gereken)
+// ile /externalview (olan) karşılaştırılır: bir server düşünce parçaları
+// externalview'den tümden silinir, tek başına bakılırsa eksik görünmez.
+// ERROR kopyası olan ya da hiç ONLINE/CONSUMING kopyası olmayan parça sorunlu
+// sayılır; toplam max_bad_segments'i (varsayılan 0) aşarsa down. Tablonun canlı
+// broker'ı yoksa (GET /brokers/tables/{ad}?state=ONLINE boş) sorgulanamaz: down.
+// Tablo yoksa down.
 
 type PinotConfig struct {
 	URL            string `json:"url"`              // ör. http://10.0.0.5:9000
@@ -46,7 +50,8 @@ func (pinotChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if strings.TrimSpace(c.URL) == "" {
 		return nil, invalid("Pinot controller adresi gerekli")
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Arayüz adresleri "#/..." ile biter; API yolları köke iner.
+	c.URL = panoKoku(c.URL, "help", "health", "tables", "cluster", "instances", "query")
 	u, err := url.Parse(c.URL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Pinot controller adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
@@ -99,27 +104,41 @@ func (pinotChecker) Target(raw json.RawMessage) string {
 // pinotView: tür (OFFLINE/REALTIME) -> parça -> sunucu -> durum.
 type pinotView map[string]map[string]map[string]string
 
-// pinotViewVerdict bir tablonun externalview'ünde sorunlu parçaları sayar (saf).
-// found: en az bir tür boş değil.
-func pinotViewVerdict(v pinotView) (bad, total int, found bool) {
-	for _, segs := range v {
+// pinotViewVerdict olması gereken görünümdeki (ideal) parçaları gerçek görünümle
+// (ext) karşılaştırır (saf). Bilerek kapatılmış parça (ideal'de ONLINE/CONSUMING
+// kopyası yok) sayılmaz. missing: sorgulanabilen ama kopyası eksik parça.
+// found: tablonun en az bir türü var.
+func pinotViewVerdict(ideal, ext pinotView) (bad, missing, total int, found bool) {
+	live := func(st string) bool { return strings.EqualFold(st, "ONLINE") || strings.EqualFold(st, "CONSUMING") }
+	for typ, segs := range ideal {
 		if segs == nil {
 			continue
 		}
 		found = true
-		for _, reps := range segs {
+		for name, want := range segs {
+			wanted := 0
+			for _, st := range want {
+				if live(st) {
+					wanted++
+				}
+			}
+			if wanted == 0 {
+				continue
+			}
 			total++
-			good, errState := false, false
-			for _, st := range reps {
-				switch strings.ToUpper(st) {
-				case "ONLINE", "CONSUMING":
-					good = true
-				case "ERROR":
+			good, errState := 0, false
+			for _, st := range ext[typ][name] {
+				if live(st) {
+					good++
+				} else if strings.EqualFold(st, "ERROR") {
 					errState = true
 				}
 			}
-			if errState || !good {
+			switch {
+			case errState || good == 0:
 				bad++
+			case good < wanted:
+				missing++
 			}
 		}
 	}
@@ -190,14 +209,35 @@ func (pinotChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if htmlPage(b) {
 		return fail(htmlPageMsg("Pinot controller"))
 	}
+	b, code, r = get("/cluster/info")
+	// Yetkisi tabloyla sınırlı kullanıcı küme bilgisini okuyamaz (403); tablo
+	// uçları zaten yalnız controller'da olduğundan denetim onlarla sürer.
+	if r != nil && (code != http.StatusForbidden || c.Tables == "") {
+		return *r
+	}
+	if r == nil {
+		if code == http.StatusNotFound {
+			return fail("Bu adres Pinot controller değil (broker ya da server olabilir): controller adresini (varsayılan 9000) girin")
+		}
+		if code != http.StatusOK {
+			return fail(fmt.Sprintf("Pinot yanıtı HTTP %d", code))
+		}
+		var info struct {
+			ClusterName string `json:"clusterName"`
+		}
+		if json.Unmarshal(b, &info) != nil || info.ClusterName == "" {
+			return fail("Pinot yanıtı okunamadı")
+		}
+	}
 	tables := strings.Split(c.Tables, ",")
 	if c.Tables == "" {
 		return Result{Up: true, PingMs: time.Since(start).Milliseconds(), Message: "Pinot controller sağlıklı"}
 	}
 	var badTables []string
-	sumBad, sumTotal := 0, 0
+	sumBad, sumMissing, sumTotal := 0, 0, 0
 	for _, t := range tables {
-		b, code, r := get("/tables/" + url.PathEscape(t) + "/externalview")
+		esc := url.PathEscape(t)
+		b, code, r := get("/tables/" + esc + "/idealstate")
 		if r != nil {
 			return *r
 		}
@@ -207,14 +247,37 @@ func (pinotChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		if code != http.StatusOK {
 			return fail(fmt.Sprintf("Pinot yanıtı HTTP %d", code))
 		}
-		var v pinotView
-		if json.Unmarshal(b, &v) != nil {
+		var ideal, ext pinotView
+		if json.Unmarshal(b, &ideal) != nil {
 			return fail("Pinot yanıtı okunamadı")
 		}
-		bad, total, found := pinotViewVerdict(v)
+		// Hiç parça yüklenmemiş tabloda externalview 404 döner.
+		b, code, r = get("/tables/" + esc + "/externalview")
+		if r != nil {
+			return *r
+		}
+		if code != http.StatusOK && code != http.StatusNotFound {
+			return fail(fmt.Sprintf("Pinot yanıtı HTTP %d", code))
+		}
+		if code == http.StatusOK && json.Unmarshal(b, &ext) != nil {
+			return fail("Pinot yanıtı okunamadı")
+		}
+		bad, missing, total, found := pinotViewVerdict(ideal, ext)
 		if !found {
 			return fail("Pinot tablosu bulunamadı: " + t)
 		}
+		// Uç okunamazsa (eski sürüm, yetki) yalnız parçalara bakılır.
+		b, code, r = get("/brokers/tables/" + esc + "?state=ONLINE")
+		if r != nil && code == 0 {
+			return *r
+		}
+		if r == nil && code == http.StatusOK {
+			var brokers []json.RawMessage
+			if json.Unmarshal(b, &brokers) == nil && brokers != nil && len(brokers) == 0 {
+				return fail("Pinot tablosu sorgulanamaz, çalışan broker yok: " + t)
+			}
+		}
+		sumMissing += missing
 		sumBad += bad
 		sumTotal += total
 		if bad > 0 {
@@ -228,5 +291,9 @@ func (pinotChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		return fail(fmt.Sprintf("Pinot: sorunlu parça %d/%d, en çok %d (%s)", sumBad, sumTotal, c.MaxBadSegments, strings.Join(badTables, ", ")))
 	}
-	return Result{Up: true, PingMs: time.Since(start).Milliseconds(), Message: fmt.Sprintf("Pinot sağlıklı: %d tablo, %d/%d parça çevrim içi", len(tables), sumTotal-sumBad, sumTotal)}
+	msg := fmt.Sprintf("Pinot sağlıklı: %d tablo, %d/%d parça çevrim içi", len(tables), sumTotal-sumBad, sumTotal)
+	if sumMissing > 0 {
+		msg = fmt.Sprintf("Pinot sağlıklı: %d tablo, %d/%d parça çevrim içi, %d parçada eksik kopya", len(tables), sumTotal-sumBad, sumTotal, sumMissing)
+	}
+	return Result{Up: true, PingMs: time.Since(start).Milliseconds(), Message: msg}
 }

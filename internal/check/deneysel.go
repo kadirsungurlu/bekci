@@ -108,7 +108,6 @@ var deneysel = map[string]bool{
 	"opnsense":             true,
 	"ovirt":                true,
 	"pbs":                  true,
-	"pinot":                true,
 	"plesk":                true,
 	"plex":                 true,
 	"proxmox":              true,

@@ -222,7 +222,6 @@ var tumTurIstisna = map[string]string{
 	"cockroach":    "/health?ready=1 yalnız durum kodu (gövde boş)",
 	"jitsi":        "/about/health yalnız durum kodu (gövde boş)",
 	"minio":        "/minio/health/cluster yalnız durum kodu ve başlık",
-	"pinot":        "/health yalnız durum kodu",
 	"quickwit":     "/health/readyz yalnız durum kodu",
 	"tgi":          "/health yalnız durum kodu (gövde boş)",
 	"triton":       "/v2/health/ready yalnız durum kodu (gövde boş)",

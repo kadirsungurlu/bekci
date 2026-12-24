@@ -154,7 +154,7 @@ export default {
     },
     pinot: {
       desc: 'Checks Apache Pinot controller health and optionally table segments',
-      about: 'Reads /health on the controller; when tables are given, down when segments in ERROR or without an online replica in the external view exceed the limit.',
+      about: 'Reads /health and /cluster/info on the controller; when tables are given, down when segments with an ERROR replica or without an online replica exceed the limit, or when the table has no live broker.',
     },
     doris: {
       desc: 'Checks online BEs and optionally FE nodes in an Apache Doris cluster',
@@ -1639,10 +1639,10 @@ export default {
     },
     pinot: {
       url: 'Controller address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Pinot controller address (default 9000), e.g. http://10.0.0.5:9000.',
+      urlMsg: 'The address must start with http:// or https://.',
+      urlHelp: 'Pinot controller address (default 9000), e.g. http://10.0.0.5:9000. Do not enter a broker or server address. A copied UI address is reduced to the root.',
       tables: 'Tables',
-      tablesHelp: 'Optional comma-separated table names (at most 30); the external view of each is read.',
+      tablesHelp: 'Optional comma-separated table names (at most 30); the segments each should have are compared with those online.',
       maxBad: 'Max bad segments',
       maxBadHelp: 'Down when segments in ERROR or without an ONLINE/CONSUMING replica exceed this in total.',
       username: 'Username',

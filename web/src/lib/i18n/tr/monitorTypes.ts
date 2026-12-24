@@ -153,7 +153,7 @@ export default {
     },
     pinot: {
       desc: 'Apache Pinot controller sağlığına ve isteğe bağlı tablo parçalarına bakar',
-      about: 'Controller adresinde /health okunur; tablo verilirse externalview içinde ERROR ya da çevrim içi kopyası olmayan parça sayısı sınırı aşarsa çalışmıyor sayılır.',
+      about: 'Controller adresinde /health ve /cluster/info okunur; tablo verilirse ERROR kopyası olan ya da çevrim içi kopyası kalmayan parça sayısı sınırı aşarsa veya tablonun çalışan broker sunucusu yoksa çalışmıyor sayılır.',
     },
     doris: {
       desc: 'Apache Doris kümesinde çevrim içi BE ve isteğe bağlı FE düğümlerine bakar',
@@ -1642,10 +1642,10 @@ export default {
     },
     pinot: {
       url: 'Controller adresi',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Pinot controller adresi (varsayılan 9000), ör. http://10.0.0.5:9000.',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı.',
+      urlHelp: 'Pinot controller adresi (varsayılan 9000), ör. http://10.0.0.5:9000. Broker ya da server adresi girmeyin. Kopyalanan arayüz adresi köke iner.',
       tables: 'Tablolar',
-      tablesHelp: 'İsteğe bağlı, virgülle ayrılmış tablo adları (en çok 30); her birinin externalview görünümü okunur.',
+      tablesHelp: 'İsteğe bağlı, virgülle ayrılmış tablo adları (en çok 30); her birinde olması gereken parçalar çevrim içi olanlarla karşılaştırılır.',
       maxBad: 'En çok sorunlu parça',
       maxBadHelp: 'ERROR durumunda ya da ONLINE/CONSUMING kopyası olmayan parça (segment) toplamı bunu aşarsa çalışmıyor sayılır.',
       username: 'Kullanıcı adı',
