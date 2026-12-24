@@ -42,7 +42,10 @@ func (watchtowerChecker) Normalize(raw json.RawMessage) (json.RawMessage, error)
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// /v1/update gibi başka bir API yolu verildiyse metrik ucuna çevrilir.
+	given := panoKoku(c.URL)
+	c.URL = panoKoku(c.URL, "v1")
+	hadV1 := c.URL != given
 	if c.URL == "" {
 		return nil, invalid("Watchtower adresi gerekli")
 	}
@@ -52,8 +55,8 @@ func (watchtowerChecker) Normalize(raw json.RawMessage) (json.RawMessage, error)
 	}
 	path := strings.TrimRight(u.Path, "/")
 	// Yalnız sunucu adresi verildiyse metrik yolu eklenir.
-	if path == "" || path == "/v1" {
-		path = "/v1/metrics"
+	if path == "" || hadV1 {
+		path += "/v1/metrics"
 	}
 	u.Path, u.RawPath = path, ""
 	c.URL = u.String()
@@ -84,6 +87,7 @@ func (watchtowerChecker) Target(raw json.RawMessage) string {
 
 type wtMetrics struct {
 	scanned, updated, failed, scans float64
+	skipped                         float64 // yalnız nickfedor çatalı verir
 	hasScans                        bool
 }
 
@@ -108,6 +112,8 @@ func parseWatchtower(body []byte) wtMetrics {
 			m.updated = v
 		case "watchtower_containers_failed":
 			m.failed = v
+		case "watchtower_containers_skipped":
+			m.skipped = v
 		case "watchtower_scans_total":
 			m.scans, m.hasScans = v, true
 		}
@@ -150,6 +156,9 @@ func watchtowerVerdict(c WatchtowerConfig, m wtMetrics, age time.Duration) (bool
 	}
 	if int64(m.failed) > int64(c.MaxFailed) {
 		return false, fmt.Sprintf("Watchtower: son taramada %d konteyner güncellenemedi (%d tarandı, %d güncellendi)", int64(m.failed), int64(m.scanned), int64(m.updated))
+	}
+	if m.skipped > 0 {
+		return true, fmt.Sprintf("Watchtower: son taramada %d konteyner tarandı, %d güncellendi, %d başarısız, %d atlandı (toplam %d tarama)", int64(m.scanned), int64(m.updated), int64(m.failed), int64(m.skipped), int64(m.scans))
 	}
 	return true, fmt.Sprintf("Watchtower: son taramada %d konteyner tarandı, %d güncellendi, %d başarısız (toplam %d tarama)", int64(m.scanned), int64(m.updated), int64(m.failed), int64(m.scans))
 }

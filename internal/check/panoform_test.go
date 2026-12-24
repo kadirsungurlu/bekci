@@ -43,6 +43,8 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"sabnzbd":         "http://s:8080/config/general/#a",
 		"seaweedfs":       "http://s:9333/ui/index.html#a",
 		"fluentd":         "http://f:24220/api/plugins.json?debug=1",
+		"synapse":         "https://m/_matrix/static/?a=1#b",
+		"watchtower":      "http://w:8080/v1/update?image=a/b#c",
 		"scrutiny":        "http://s:8080/web/device/0x5000c500?a=1#b",
 		"tempo":           "http://t:3200/status/services#a",
 		"weaviate":        "http://w:8080/v1/nodes?output=verbose",

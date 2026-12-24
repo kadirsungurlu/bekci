@@ -28,6 +28,12 @@ func TestPanoAdresi(t *testing.T) {
 		{"seaweedfs", "http://s:9333/ui/index.html", "http://s:9333"},
 		{"seaweedfs", "http://s:9333/#a", "http://s:9333"},
 		{"fluentd", "http://f:24220/api/plugins.json?debug=1", "http://f:24220"},
+		{"synapse", "https://m/_matrix/static/", "https://m"},
+		{"synapse", "https://x/s/_synapse/admin/v1/federation/destinations?limit=5#a", "https://x/s"},
+		{"synapse", "http://m:8008/health", "http://m:8008"},
+		{"watchtower", "http://w:8080/v1/update?image=a/b", "http://w:8080/v1/metrics"},
+		{"watchtower", "https://x/wt/v1/metrics#a", "https://x/wt/v1/metrics"},
+		{"watchtower", "http://w:8080/#a", "http://w:8080/v1/metrics"},
 		{"fluentd", "https://x/fl/api/config.json", "https://x/fl"},
 		{"scrutiny", "http://s:8080/web/dashboard", "http://s:8080"},
 		{"scrutiny", "https://x/disk/web/device/0x5000c500?a=1#b", "https://x/disk"},
@@ -104,6 +110,9 @@ func TestPanoAdresi(t *testing.T) {
 		}
 		if c.tur == "npm" {
 			cfg["email"], cfg["password"] = "a@b.c", "p"
+		}
+		if c.tur == "watchtower" {
+			cfg["token"] = "a"
 		}
 		switch c.tur {
 		case "changedetection", "healthchecks", "sabnzbd", "bazarr", "headscale":

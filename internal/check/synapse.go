@@ -37,7 +37,7 @@ func (synapseChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "_matrix", "_synapse", "health")
 	if c.URL == "" {
 		return nil, invalid("Synapse adresi gerekli")
 	}

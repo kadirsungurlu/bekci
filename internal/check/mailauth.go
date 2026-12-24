@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/miekg/dns"
+	"golang.org/x/net/publicsuffix"
 )
 
 // E-posta alan adı denetimi (ÜRÜN-127): alan adının SPF, DMARC, isteğe
@@ -146,6 +147,7 @@ func (w *spfWalker) walk(ctx context.Context, domain string, depth int) error {
 	case len(spf) > 1:
 		return fmt.Errorf("Birden çok SPF kaydı: %s", domain)
 	}
+	hasAll := spfAll(spf[0]) != ""
 	for _, term := range strings.Fields(spf[0])[1:] {
 		mech := strings.ToLower(strings.TrimLeft(term, "+-~?"))
 		name, arg := mech, ""
@@ -159,6 +161,9 @@ func (w *spfWalker) walk(ctx context.Context, domain string, depth int) error {
 		case "a", "mx", "ptr", "exists":
 			w.lookups++
 		case "include", "redirect":
+			if name == "redirect" && hasAll {
+				continue // RFC 7208 6.1: all varken redirect yok sayılır
+			}
 			w.lookups++
 			if arg == "" || strings.Contains(arg, "%") {
 				continue // makro: çözülemez, yalnız sayılır
@@ -242,6 +247,14 @@ func (mailAuthChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	// DMARC
 	drecs, err := q.txt(ctx, "_dmarc."+c.Host)
 	dmarc := withPrefix(drecs, "v=DMARC1")
+	// Alt alan adında kayıt yoksa kuruluş alan adınınki geçerlidir (RFC 7489 6.6.3).
+	dmarcOrg := ""
+	if err == nil && len(dmarc) == 0 {
+		if org, perr := publicsuffix.EffectiveTLDPlusOne(c.Host); perr == nil && org != c.Host {
+			drecs, err = q.txt(ctx, "_dmarc."+org)
+			dmarc, dmarcOrg = withPrefix(drecs, "v=DMARC1"), org
+		}
+	}
 	dmarcP := ""
 	switch {
 	case err != nil:
@@ -251,16 +264,24 @@ func (mailAuthChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	case len(dmarc) > 1:
 		bad = append(bad, fmt.Sprintf("Birden çok DMARC kaydı (%d)", len(dmarc)))
 	default:
-		p := strings.ToLower(dmarcTags(dmarc[0])["p"])
+		tags := dmarcTags(dmarc[0])
+		p := strings.ToLower(tags["p"])
+		from := ""
+		if dmarcOrg != "" {
+			if sp := strings.ToLower(tags["sp"]); sp != "" {
+				p = sp
+			}
+			from = " (" + dmarcOrg + ")"
+		}
 		dmarcP = p
 		switch p {
 		case "reject", "quarantine":
-			ok = append(ok, fmt.Sprintf("DMARC p=%s", p))
+			ok = append(ok, fmt.Sprintf("DMARC p=%s%s", p, from))
 		case "none":
 			if c.DmarcNone {
 				bad = append(bad, "DMARC p=none (koruma yok)")
 			} else {
-				ok = append(ok, "DMARC p=none")
+				ok = append(ok, "DMARC p=none"+from)
 			}
 		default:
 			bad = append(bad, "DMARC p= etiketi geçersiz")

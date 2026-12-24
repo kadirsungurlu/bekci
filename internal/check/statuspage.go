@@ -50,11 +50,32 @@ func statuspageURL(raw string) (string, error) {
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil || len(raw) > 500 {
 		return "", invalid("Durum sayfası adresi http:// ya da https:// ile başlayan geçerli bir adres olmalı")
 	}
-	u.Fragment = ""
+	u.Fragment, u.RawFragment = "", ""
+	statuspageKok(u)
 	if !strings.HasSuffix(strings.ToLower(u.Path), ".json") {
 		u.Path = strings.TrimRight(u.Path, "/") + "/api/v2/summary.json"
 	}
 	return u.String(), nil
+}
+
+// statuspageKok tarayıcıdan kopyalanan alt sayfayı (/history, /incidents/<id>,
+// /uptime, Bekci'de /durum/<slug>/gecmis) sayfanın köküne indirir. Bekci'nin
+// /durum/<slug> kökü, slug bu adlardan biri olsa da korunur.
+func statuspageKok(u *url.URL) {
+	if strings.HasSuffix(strings.ToLower(u.Path), ".json") {
+		return
+	}
+	parts := strings.Split(u.Path, "/")
+	for i, p := range parts {
+		if i > 0 && parts[i-1] == "durum" {
+			continue
+		}
+		switch strings.ToLower(p) {
+		case "history", "history.rss", "history.atom", "incidents", "uptime", "api", "gecmis", "feed.xml":
+			u.Path, u.RawPath, u.RawQuery = strings.Join(parts[:i], "/"), "", ""
+			return
+		}
+	}
 }
 
 func (statuspageChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
@@ -93,6 +114,52 @@ func (statuspageChecker) Target(raw json.RawMessage) string {
 	return truncate(t, 120)
 }
 
+type spComponent struct {
+	ID      string `json:"id"`
+	GroupID string `json:"group_id"`
+	Name    string `json:"name"`
+	Status  string `json:"status"`
+}
+
+func (c spComponent) level() int {
+	if lvl, known := spCompLevels[c.Status]; known {
+		return lvl
+	}
+	return 1
+}
+
+// spFind adı "Bileşen" ya da "Grup / Bileşen" olarak arar. Aynı ad birden çok
+// bileşende geçebilir (bölge başına bir tane gibi): en kötü durumdaki seçilir
+// ve adı grubuyla yazılır.
+func spFind(comps []spComponent, want string) (spComponent, bool) {
+	groups := map[string]string{}
+	for _, c := range comps {
+		if c.ID != "" {
+			groups[c.ID] = strings.TrimSpace(c.Name)
+		}
+	}
+	var best spComponent
+	n := 0
+	for _, c := range comps {
+		c.Name = strings.TrimSpace(c.Name)
+		full := c.Name
+		if g := groups[c.GroupID]; c.GroupID != "" && g != "" {
+			full = g + " / " + c.Name
+		}
+		if !strings.EqualFold(c.Name, want) && !strings.EqualFold(full, want) {
+			continue
+		}
+		n++
+		if n > 1 {
+			c.Name = full
+		}
+		if n == 1 || c.level() > best.level() {
+			best = c
+		}
+	}
+	return best, n > 0
+}
+
 type spSummary struct {
 	Page struct {
 		Name string `json:"name"`
@@ -101,17 +168,32 @@ type spSummary struct {
 		Indicator   string `json:"indicator"`
 		Description string `json:"description"`
 	} `json:"status"`
-	Components []struct {
-		Name   string `json:"name"`
-		Status string `json:"status"`
-	} `json:"components"`
-	Incidents []struct {
+	Components []spComponent `json:"components"`
+	Incidents  []struct {
 		Name   string `json:"name"`
 		Impact string `json:"impact"`
 	} `json:"incidents"`
 }
 
+// statuspageFetch özeti okur. Bazı siteler (githubstatus.com) başka ana makineye
+// yönlendirirken yolu düşürür; o zaman özet varılan ana makineden bir kez daha
+// istenir.
 func statuspageFetch(ctx context.Context, target string) (*spSummary, int64, error) {
+	s, ms, final, err := statuspageGet(ctx, target)
+	if err == nil || final == nil || strings.HasSuffix(strings.ToLower(final.Path), ".json") {
+		return s, ms, err
+	}
+	if u, perr := url.Parse(target); perr != nil || strings.EqualFold(u.Host, final.Host) {
+		return s, ms, err
+	}
+	retry := url.URL{Scheme: final.Scheme, Host: final.Host, Path: "/api/v2/summary.json"}
+	if s2, ms2, _, err2 := statuspageGet(ctx, retry.String()); err2 == nil {
+		return s2, ms + ms2, nil
+	}
+	return s, ms, err
+}
+
+func statuspageGet(ctx context.Context, target string) (*spSummary, int64, *url.URL, error) {
 	client := &http.Client{
 		Transport: &http.Transport{
 			Proxy:               http.ProxyFromEnvironment,
@@ -128,7 +210,7 @@ func statuspageFetch(ctx context.Context, target string) (*spSummary, int64, err
 	defer client.CloseIdleConnections()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
 	if err != nil {
-		return nil, -1, err
+		return nil, -1, nil, err
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", "Bekci-Statuspage/1")
@@ -139,28 +221,28 @@ func statuspageFetch(ctx context.Context, target string) (*spSummary, int64, err
 		if errors.As(err, &ue) {
 			err = ue.Err
 		}
-		return nil, -1, fmt.Errorf("Durum sayfasına bağlanılamadı: %v", err)
+		return nil, -1, nil, fmt.Errorf("Durum sayfasına bağlanılamadı: %v", err)
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, statuspageMaxBody+1))
 	ms := time.Since(start).Milliseconds()
 	if err != nil {
-		return nil, ms, fmt.Errorf("Durum sayfası yanıtı okunamadı: %v", err)
+		return nil, ms, resp.Request.URL, fmt.Errorf("Durum sayfası yanıtı okunamadı: %v", err)
 	}
 	if resp.StatusCode != http.StatusOK {
-		return nil, ms, fmt.Errorf("Durum sayfası HTTP %d döndü", resp.StatusCode)
+		return nil, ms, resp.Request.URL, fmt.Errorf("Durum sayfası HTTP %d döndü", resp.StatusCode)
 	}
 	if len(body) > statuspageMaxBody {
-		return nil, ms, errors.New("Durum sayfası yanıtı 1 MiB sınırını aşıyor")
+		return nil, ms, resp.Request.URL, errors.New("Durum sayfası yanıtı 1 MiB sınırını aşıyor")
 	}
 	var s spSummary
 	if err := json.Unmarshal(body, &s); err != nil {
-		return nil, ms, fmt.Errorf("Durum sayfası yanıtı JSON değil: %v", err)
+		return nil, ms, resp.Request.URL, fmt.Errorf("Durum sayfası yanıtı JSON değil: %v", err)
 	}
 	if s.Status == nil && len(s.Components) == 0 {
-		return nil, ms, errors.New("Yanıt Statuspage biçiminde değil (status ya da components alanı yok)")
+		return nil, ms, resp.Request.URL, errors.New("Yanıt Statuspage biçiminde değil (status ya da components alanı yok)")
 	}
-	return &s, ms, nil
+	return &s, ms, resp.Request.URL, nil
 }
 
 func (statuspageChecker) Check(ctx context.Context, raw json.RawMessage) Result {
@@ -192,14 +274,8 @@ func statuspageEval(c StatuspageConfig, s *spSummary, ms int64) Result {
 	}
 
 	if c.Component != "" {
-		for _, comp := range s.Components {
-			if !strings.EqualFold(strings.TrimSpace(comp.Name), c.Component) {
-				continue
-			}
-			lvl, known := spCompLevels[comp.Status]
-			if !known {
-				lvl = 1
-			}
+		if comp, ok := spFind(s.Components, c.Component); ok {
+			lvl := comp.level()
 			switch {
 			case lvl >= limit:
 				return Result{Up: false, PingMs: ms, Message: fmt.Sprintf("Bileşen %s: %s; olaylar: %s", comp.Name, comp.Status, dashStr(extra))}

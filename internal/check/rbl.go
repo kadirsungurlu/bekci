@@ -3,6 +3,7 @@ package check
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/netip"
@@ -20,13 +21,17 @@ import (
 // IP'lerinin) DNSBL bölgelerinde listelenip listelenmediğine bakar. Sorgu
 // ters çevrilmiş IP + bölge adının A kaydıdır; 127.0.0.0/8 içinde yanıt
 // "listede" demektir (127.255.255.0/24 Spamhaus'un hata yanıtlarıdır: açık
-// çözücü, kota; listede sayılmaz, sorgulanamadı sayılır).
+// çözücü, kota; listede sayılmaz, sorgulanamadı sayılır). Bazı çözücüler
+// (ör. 8.8.8.8) engellenen listeye düz NXDOMAIN döner ve bu "temiz" gibi
+// görünür; bu yüzden her listeye RFC 5782 test adresi 127.0.0.2 de sorulur,
+// onu listelemeyen liste sorgulanamadı sayılır.
 
 // RBLMinInterval RBL izleyicisinin en kısa kontrol aralığı (saniye); liste
 // işletmecileri sık sorguyu engeller.
 const RBLMinInterval = 3600
 
-// DefaultRBLs varsayılan liste (SORBS 2024'te kapandı, eklenmez).
+// DefaultRBLs varsayılan liste. Eklenmeyenler: SORBS (2024'te kapandı),
+// ix.dnsbl.manitu.net ve db.wpbl.info (2026-12'de ad sunucuları yanıt vermiyor).
 var DefaultRBLs = []string{
 	"zen.spamhaus.org",
 	"bl.spamcop.net",
@@ -35,21 +40,22 @@ var DefaultRBLs = []string{
 	"psbl.surriel.com",
 	"bl.mailspike.net",
 	"dnsbl-1.uceprotect.net",
-	"ix.dnsbl.manitu.net",
 	"all.s5h.net",
 	"bl.blocklist.de",
 	"truncate.gbudb.net",
 	"dnsbl.spfbl.net",
 	"bl.0spam.org",
 	"rbl.interserver.net",
-	"db.wpbl.info",
 	"spam.dnsbl.anonmails.de",
 }
 
 const (
 	rblMaxLists = 50
 	rblMaxIPs   = 10
-	rblWorkers  = 8
+	rblWorkers  = 16
+	rblTestIP   = "127.0.0.2" // RFC 5782 5: her IPv4 listesi bunu listeler
+	dnsTryWait  = 2 * time.Second
+	dnsTries    = 3
 )
 
 type RBLConfig struct {
@@ -136,16 +142,30 @@ type rblQuery struct {
 	timeout time.Duration
 }
 
+func dnsTimeout(err error) bool {
+	var ne net.Error
+	return errors.As(err, &ne) && ne.Timeout()
+}
+
 // ask tek bir A/AAAA/MX sorgusu yapar; NXDOMAIN boş yanıt ve nil hata döner.
 func (q rblQuery) ask(ctx context.Context, name string, qtype uint16) ([]dns.RR, error) {
 	msg := new(dns.Msg)
 	msg.SetQuestion(dns.Fqdn(name), qtype)
 	msg.RecursionDesired = true
-	cl := &dns.Client{Net: "udp", Timeout: q.timeout, Dialer: netguard.Dialer(net.Dialer{Timeout: q.timeout})}
-	in, _, err := cl.ExchangeContext(ctx, msg, q.addr)
-	if err == nil && in.Truncated {
-		cl.Net = "tcp"
+	// UDP'de tek paket kaybı sonucu bozmasın: kısa bekleme ile yeniden denenir.
+	wait := min(q.timeout, dnsTryWait)
+	cl := &dns.Client{Net: "udp", Timeout: wait, Dialer: netguard.Dialer(net.Dialer{Timeout: wait})}
+	var in *dns.Msg
+	var err error
+	for range dnsTries {
 		in, _, err = cl.ExchangeContext(ctx, msg, q.addr)
+		if err == nil || ctx.Err() != nil || !dnsTimeout(err) {
+			break
+		}
+	}
+	if err == nil && in.Truncated {
+		tcp := &dns.Client{Net: "tcp", Timeout: q.timeout, Dialer: netguard.Dialer(net.Dialer{Timeout: q.timeout})}
+		in, _, err = tcp.ExchangeContext(ctx, msg, q.addr)
 	}
 	if err != nil {
 		return nil, err
@@ -255,41 +275,52 @@ func (rblChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return down(describeErr(ctx, err))
 	}
 
-	type job struct {
-		ip   netip.Addr
-		list string
-	}
 	var (
 		mu     sync.Mutex
 		listed = map[string][]string{} // ip -> listeler
 		failed = map[string]bool{}
 		wg     sync.WaitGroup
-		jobs   = make(chan job)
+		slots  = make(chan struct{}, rblWorkers)
 	)
-	for range rblWorkers {
+	// lookup sorguyu yapar; yanıt vermeyen liste için stop döner.
+	lookup := func(ip netip.Addr, list string) (hit, bad, stop bool) {
+		rrs, err := q.ask(ctx, reverseIPv4(ip)+"."+list, dns.TypeA)
+		hit, code := rblVerdict(rrs)
+		return hit, err != nil || code != "", err != nil && dnsTimeout(err)
+	}
+	for _, l := range lists {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			for j := range jobs {
-				rrs, err := q.ask(ctx, reverseIPv4(j.ip)+"."+j.list, dns.TypeA)
-				hit, code := rblVerdict(rrs)
-				mu.Lock()
-				switch {
-				case err != nil || code != "":
-					failed[j.list] = true
-				case hit:
-					listed[j.ip.String()] = append(listed[j.ip.String()], j.list)
+			slots <- struct{}{}
+			defer func() { <-slots }()
+			anyBad, stop := false, false
+			var hits []string
+			for _, ip := range ips {
+				var hit, bad bool
+				if hit, bad, stop = lookup(ip, l); hit {
+					hits = append(hits, ip.String())
 				}
-				mu.Unlock()
+				anyBad = anyBad || bad
+				if stop {
+					break
+				}
+			}
+			// Gerçek bir bulgu listenin çalıştığını zaten kanıtlar.
+			if !anyBad && len(hits) == 0 {
+				hit, _, _ := lookup(netip.MustParseAddr(rblTestIP), l)
+				anyBad = !hit
+			}
+			mu.Lock()
+			defer mu.Unlock()
+			for _, ip := range hits {
+				listed[ip] = append(listed[ip], l)
+			}
+			if anyBad {
+				failed[l] = true
 			}
 		}()
 	}
-	for _, ip := range ips {
-		for _, l := range lists {
-			jobs <- job{ip, l}
-		}
-	}
-	close(jobs)
 	wg.Wait()
 
 	ms := max(time.Since(start).Milliseconds(), 1)
@@ -316,7 +347,7 @@ func (rblChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return down("Hiçbir liste sorgulanamadı (çözücü engelleniyor olabilir)")
 	}
 	if len(failList) > 0 {
-		return Result{Up: true, PingMs: ms, Message: fmt.Sprintf("Listede değil (%d IP, %d liste); sorgulanamayan: %s", len(ips), len(lists), truncate(strings.Join(failList, ", "), 300))}
+		return Result{Up: true, PingMs: ms, Message: fmt.Sprintf("Listede değil (%d IP, %d liste); sorgulanamayan: %s", len(ips), len(lists)-len(failList), truncate(strings.Join(failList, ", "), 300))}
 	}
 	return Result{Up: true, PingMs: ms, Message: fmt.Sprintf("Listede değil (%d IP, %d liste)", len(ips), len(lists))}
 }

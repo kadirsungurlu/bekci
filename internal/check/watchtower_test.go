@@ -13,7 +13,7 @@ import (
 )
 
 func TestWatchtowerCheck(t *testing.T) {
-	failed, scans := "0", "4"
+	failed, scans, extra := "0", "4", ""
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/v1/metrics" {
 			w.WriteHeader(http.StatusNotFound)
@@ -26,7 +26,7 @@ func TestWatchtowerCheck(t *testing.T) {
 		w.Write([]byte("# HELP watchtower_containers_scanned Number of containers scanned for changes by watchtower during the last scan\n" +
 			"# TYPE watchtower_containers_scanned gauge\nwatchtower_containers_scanned 7\n" +
 			"watchtower_containers_updated 2\nwatchtower_containers_failed " + failed + "\n" +
-			"# TYPE watchtower_scans_total counter\nwatchtower_scans_total " + scans + "\nwatchtower_scans_skipped 0\n"))
+			"# TYPE watchtower_scans_total counter\nwatchtower_scans_total " + scans + "\nwatchtower_scans_skipped 0\n" + extra))
 	}))
 	defer srv.Close()
 	now := time.Date(2026, 12, 22, 1, 0, 0, 0, time.UTC)
@@ -48,6 +48,13 @@ func TestWatchtowerCheck(t *testing.T) {
 	if !r.Up || !strings.Contains(r.Message, "7 konteyner tarandı, 2 güncellendi, 0 başarısız (toplam 4 tarama)") {
 		t.Fatalf("sağlıklı: %+v", r)
 	}
+	// nickfedor çatalı kayıt defterine ulaşamadığı konteyneri "atlandı" sayar.
+	extra = "watchtower_containers_skipped 1\nwatchtower_containers_skipped_total 9\n"
+	if r = run(raw); !r.Up || !strings.Contains(r.Message, "0 başarısız, 1 atlandı (toplam 4 tarama)") {
+		t.Fatalf("atlanan: %+v", r)
+	}
+	assertEnglish(t, r.Message)
+	extra = ""
 	failed = "1"
 	if r = run(raw); r.Up || !strings.Contains(r.Message, "1 konteyner güncellenemedi") {
 		t.Fatalf("başarısız: %+v", r)
