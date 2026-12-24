@@ -42,7 +42,8 @@ func (couchbaseChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Tarayıcıdan kopyalanan pano adresi (/ui/index.html#/overview) köke iner.
+	c.URL = panoKoku(c.URL, "ui", "pools")
 	if c.URL == "" {
 		return nil, invalid("Couchbase adresi gerekli")
 	}
@@ -173,10 +174,16 @@ func couchbaseVerdict(c CouchbaseConfig, p couchbasePool, ping int64) Result {
 	if rebalancing {
 		extra += "; yeniden dengeleme sürüyor"
 	}
+	// Couchbase 8.0'da yük devriyle çıkarılan erişilemeyen düğüm listeden tamamen
+	// düşer; geride yalnız balanced=false kalır. Sessiz yeşil olmasın diye yazılır.
+	unbalanced := !rebalancing && p.Balanced != nil && !*p.Balanced
+	if unbalanced && len(added) == 0 && !c.FailUnbalanced {
+		extra += "; küme dengeli değil (düğüm çıkmış ya da yük devri yapılmış olabilir, yeniden dengeleme gerekli)"
+	}
 	if len(bad) > c.MaxUnhealthy {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Couchbase: %d/%d düğüm sağlıksız (sınır %d): %s%s", len(bad), total, c.MaxUnhealthy, couchbaseNames(bad), extra)}
 	}
-	if c.FailUnbalanced && !rebalancing && p.Balanced != nil && !*p.Balanced {
+	if c.FailUnbalanced && unbalanced {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Couchbase kümesi dengeli değil (yeniden dengeleme gerekli); %d düğüm%s", total, extra)}
 	}
 	if len(bad) > 0 {

@@ -21,6 +21,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"beszel":          "https://b/_/#/collections?collection=x",
 		"centrifugo":      "http://c:8000/#/status",
 		"changedetection": "http://c:5000/edit/ab-cd#general",
+		"couchbase":       "http://c:8091/ui/index.html#/overview/stats",
 		"couchdb":         "http://c:5984/_utils/#/_all_dbs",
 		"deluge":          "http://d:8112/#",
 		"duplicati":       "http://d:8200/ngax/index.html#/home",

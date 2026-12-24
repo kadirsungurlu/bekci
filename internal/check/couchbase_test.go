@@ -19,7 +19,13 @@ func TestCouchbaseNormalize(t *testing.T) {
 	if c.URL != "http://cb.example.com:8091" || c.Username != "ro" || c.MaxUnhealthy != 1 {
 		t.Errorf("%+v", c)
 	}
-	bad := []string{`{"url":"","username":"a"}`, `{"url":"ftp://x","username":"a"}`, `{"url":"http://x/pools","username":"a"}`,
+	for _, in := range []string{"http://cb:8091/ui/index.html#/overview/stats", "http://cb:8091/pools/default"} {
+		n, err := (couchbaseChecker{}).Normalize(json.RawMessage(`{"url":"` + in + `","username":"a"}`))
+		if err != nil || !strings.Contains(string(n), `"url":"http://cb:8091"`) {
+			t.Errorf("%s: %s %v", in, n, err)
+		}
+	}
+	bad := []string{`{"url":"","username":"a"}`, `{"url":"ftp://x","username":"a"}`, `{"url":"http://x/foo","username":"a"}`,
 		`{"url":"http://u:p@x","username":"a"}`, `{"url":"http://x"}`, `{"url":"http://x","username":"a:b"}`,
 		`{"url":"http://x","username":"a","max_unhealthy":-1}`}
 	for _, s := range bad {
@@ -48,6 +54,7 @@ func TestCouchbaseCheck(t *testing.T) {
 		{"sınır içinde", `{"nodes":[` + node("a:8091", "healthy", "active") + `,` + node("b:8091", "warmup", "active") + `]}`, 200, 1, false, true, "sınır içinde: b:8091 (warmup)"},
 		{"eklenmiş", `{"nodes":[` + node("a:8091", "healthy", "active") + `,` + node("d:8091", "healthy", "inactiveAdded") + `],"balanced":false,"rebalanceStatus":"none"}`, 200, 0, false, true, "yeniden dengeleme bekleyen düğüm: d:8091"},
 		{"dengesiz", `{"nodes":[` + node("a:8091", "healthy", "active") + `],"balanced":false,"rebalanceStatus":"none"}`, 200, 0, true, false, "dengeli değil"},
+		{"yük devri sonrası dengesiz", `{"nodes":[` + node("a:8091", "healthy", "active") + `],"balanced":false,"rebalanceStatus":"none"}`, 200, 0, false, true, "1/1 düğüm sağlıklı; küme dengeli değil"},
 		{"dengeleme sürüyor", `{"nodes":[` + node("a:8091", "healthy", "active") + `],"balanced":false,"rebalanceStatus":"running"}`, 200, 0, true, true, "yeniden dengeleme sürüyor"},
 		{"kimlik", `{}`, 401, 0, false, false, "kimliği reddetti"},
 		{"izin", `{"message":"Forbidden"}`, 403, 0, false, false, "Read-Only Admin"},

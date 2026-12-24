@@ -74,7 +74,6 @@ var deneysel = map[string]bool{
 	"concourse_job":        true,
 	"coolify":              true,
 	"coolify_deploy":       true,
-	"couchbase":            true,
 	"cpanel":               true,
 	"directadmin":          true,
 	"doapp_deploy":         true,
