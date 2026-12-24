@@ -1970,6 +1970,7 @@ var checkEN = map[string]string{
 	"Nexus salt okunur kipte (yazma kapalı)": "Nexus is in read-only mode (writes disabled)",
 	"Nexus sağlıksız: ":                      "Nexus unhealthy: ",
 	"Nexus sağlıklı: %d denetim":             "Nexus healthy: %d checks",
+	"; tavsiye: ":                            "; advisory: ",
 	// Pgpool-II
 	"status sütunu yok":                                                        "status column missing",
 	"Pgpool kullanıcı adı gerekli":                                             "Pgpool user name is required",

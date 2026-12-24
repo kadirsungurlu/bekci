@@ -270,6 +270,10 @@ func (concourseJobChecker) Check(ctx context.Context, raw json.RawMessage) Resul
 			return res(false, fmt.Sprintf("Concourse yetki reddi (HTTP %d): boru hattı herkese açık değil, kullanıcı adı ve parola ya da belirteç girin", resp.StatusCode))
 		}
 		return res(false, fmt.Sprintf("Concourse yetki reddi (HTTP %d): kimlik bilgisini ve takım üyeliğini denetleyin", resp.StatusCode))
+	case resp.StatusCode == http.StatusNotFound && strings.Contains(strings.ToLower(resp.Header.Get("Content-Type")), "html"):
+		// Concourse kendi 404'ünü gövdesiz verir; HTML sayfa başka bir servis
+		// (SAĞLAM-40b: Nexus'ta "boru hattı bulunamadı" deniyordu).
+		return res(false, fmt.Sprintf("Yanıt Concourse API'si gibi görünmüyor (HTTP %d)", resp.StatusCode))
 	case resp.StatusCode == http.StatusNotFound:
 		return res(false, fmt.Sprintf("Concourse: %s takımında %s bulunamadı", c.Team, what))
 	case resp.StatusCode >= 300 && resp.StatusCode < 400:

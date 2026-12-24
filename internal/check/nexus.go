@@ -23,7 +23,12 @@ import (
 // Descriptors, Default Admin Credentials ...) için healthy false olan varsa
 // çalışmıyor sayılır, iletisi gösterilir; exclude ile denetim yok sayılır.
 // check_writable ile /service/rest/v1/status/writable 503 (salt okunur kip)
-// de çalışmıyor sayılır.
+// de çalışmıyor sayılır. Kesinti değil tavsiye olan denetimler (Baseline
+// Telemetry, Default Secret Encryption Key, Recent version ...; nexusTavsiye)
+// varsayılan olarak yalnız iletide uyarı olarak geçer, advisory_down ile
+// çalışmıyor sayılır (SAĞLAM-40b: taze Nexus 3.99 kurulumunda ikisi false,
+// izleyici kutudan çıkar çıkmaz kırmızıydı). Denetim iletilerindeki HTML
+// etiketleri (<br>, <b>) atılır.
 
 const (
 	nexusStatusPath   = "/service/rest/v1/status"
@@ -33,12 +38,26 @@ const (
 
 var nexusNameRe = regexp.MustCompile(`^[\p{L}0-9 _.()/-]{1,60}$`)
 
+// nexusTavsiye kesinti değil yapılandırma tavsiyesi olan sistem denetimleri
+// (küçük harf).
+var nexusTavsiye = map[string]bool{
+	"baseline telemetry":            true,
+	"default secret encryption key": true,
+	"default admin credentials":     true,
+	"recent version":                true,
+	"re-encryption required":        true,
+	"defaultrolerealm":              true,
+}
+
+var nexusTagRe = regexp.MustCompile(`<[^>]*>`)
+
 type NexusConfig struct {
 	URL           string `json:"url"`                // ör. https://nexus.example.com
 	Username      string `json:"username,omitempty"` // boş: kimliksiz durum ucu
 	Password      string `json:"password,omitempty"`
 	Exclude       string `json:"exclude,omitempty"` // virgülle ayrılmış denetim adları
 	CheckWritable bool   `json:"check_writable,omitempty"`
+	AdvisoryDown  bool   `json:"advisory_down,omitempty"`
 	IgnoreTLS     bool   `json:"ignore_tls"`
 }
 
@@ -51,7 +70,8 @@ func (nexusChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Tarayıcıdan kopyalanan /#browse/... pano adresi köke iner.
+	c.URL = panoKoku(c.URL)
 	if c.URL == "" {
 		return nil, invalid("Nexus adresi gerekli")
 	}
@@ -69,6 +89,7 @@ func (nexusChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if c.Username == "" {
 		c.Password = ""
 		c.Exclude = ""
+		c.AdvisoryDown = false
 	}
 	exc := caddyList(c.Exclude)
 	for _, n := range exc {
@@ -107,6 +128,7 @@ func (nexusChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
+	ctype := ""
 	get := func(path string, auth bool) (int, []byte, error) {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+path, nil)
 		if err != nil {
@@ -121,6 +143,7 @@ func (nexusChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return 0, nil, err
 		}
 		defer resp.Body.Close()
+		ctype = strings.ToLower(resp.Header.Get("Content-Type"))
 		body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 		return resp.StatusCode, body, err
 	}
@@ -134,7 +157,10 @@ func (nexusChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return down(describeErr(ctx, err))
 		case code == http.StatusServiceUnavailable:
 			return Result{Up: false, PingMs: ping, Message: "Nexus kullanılamıyor (HTTP 503)"}
-		case code != http.StatusOK:
+		case code != http.StatusOK || strings.Contains(ctype, "html"):
+			// Nexus durum ucu gövdesiz 200 verir; HTML sayfa başka bir
+			// servisin tek sayfa uygulamasıdır (SAĞLAM-40b: Concourse'ta
+			// "Nexus hazır" deniyordu).
 			return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Yanıt Nexus durum ucu gibi görünmüyor (HTTP %d)", code)}
 		}
 		res = Result{Up: true, PingMs: ping, Message: "Nexus hazır"}
@@ -190,7 +216,7 @@ func nexusVerdict(c NexusConfig, checks map[string]nexusCheck, ping int64) Resul
 		names = append(names, n)
 	}
 	sort.Strings(names)
-	var bad []string
+	var bad, warn []string
 	n := 0
 	for _, name := range names {
 		if exc[strings.ToLower(name)] {
@@ -201,10 +227,15 @@ func nexusVerdict(c NexusConfig, checks map[string]nexusCheck, ping int64) Resul
 		if ch.Healthy {
 			continue
 		}
+		if nexusTavsiye[strings.ToLower(name)] && !c.AdvisoryDown {
+			warn = append(warn, name)
+			continue
+		}
 		s := name
-		if m := strings.TrimSpace(ch.Message); m != "" {
-			if len(m) > 160 {
-				m = m[:160] + "..."
+		m := strings.Join(strings.Fields(nexusTagRe.ReplaceAllString(ch.Message, " ")), " ")
+		if m != "" {
+			if r := []rune(m); len(r) > 160 {
+				m = string(r[:160]) + "..."
 			}
 			s += " (" + m + ")"
 		}
@@ -213,5 +244,9 @@ func nexusVerdict(c NexusConfig, checks map[string]nexusCheck, ping int64) Resul
 	if len(bad) > 0 {
 		return Result{Up: false, PingMs: ping, Message: "Nexus sağlıksız: " + strings.Join(bad, ", ")}
 	}
-	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Nexus sağlıklı: %d denetim", n)}
+	msg := fmt.Sprintf("Nexus sağlıklı: %d denetim", n)
+	if len(warn) > 0 {
+		msg += "; tavsiye: " + strings.Join(warn, ", ")
+	}
+	return Result{Up: true, PingMs: ping, Message: msg}
 }

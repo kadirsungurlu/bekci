@@ -14109,7 +14109,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.nexus.urlMsg");
         },
@@ -14149,6 +14149,17 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         showIf: (v) => String(v.username ?? "").trim() !== "",
         get help() {
           return t("monitorTypes.f.nexus.excludeHelp");
+        },
+      },
+      {
+        key: "advisory_down",
+        get label() {
+          return t("monitorTypes.f.nexus.advisory");
+        },
+        kind: "bool",
+        showIf: (v) => String(v.username ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.nexus.advisoryHelp");
         },
       },
       {

@@ -24,6 +24,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"couchbase":       "http://c:8091/ui/index.html#/overview/stats",
 		"checkmk":         "http://c/cmk/check_mk/index.py?start_url=%2Fcmk%2Fcheck_mk%2Fdashboard.py",
 		"librenms":        "http://n/devices/state=down#a",
+		"nexus":           "http://n:8081/#browse/browse:maven-releases",
 		"patroni":         "http://p:8008/cluster",
 		"couchdb":         "http://c:5984/_utils/#/_all_dbs",
 		"deluge":          "http://d:8112/#",

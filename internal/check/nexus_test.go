@@ -56,6 +56,9 @@ func TestNexusCheck(t *testing.T) {
 				return
 			}
 			w.Write([]byte(body))
+		case "/spa" + nexusStatusPath:
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Write([]byte("<!DOCTYPE html><html></html>"))
 		default:
 			w.WriteHeader(404)
 		}
@@ -101,5 +104,23 @@ func TestNexusCheck(t *testing.T) {
 	}
 	if r := run(`{"url":"` + srv.URL + `","username":"mon","password":"pw"}`); r.Up || !strings.Contains(r.Message, "HTTP 404") {
 		t.Errorf("404: %+v", r)
+	}
+	if r := run(`{"url":"` + srv.URL + `/spa"}`); r.Up || !strings.Contains(r.Message, "gibi görünmüyor") {
+		t.Errorf("başka servis: %+v", r)
+	}
+	// SAĞLAM-40b: taze Nexus 3.86'da tavsiye denetimleri false gelir.
+	body = `{"Blob Stores Ready":{"healthy":true,"message":"0/1 blob stores report issues<br>"},"Baseline Telemetry":{"healthy":false,"message":"Not acknowledged"},"Default Secret Encryption Key":{"healthy":false,"message":"Default key"}}`
+	if r := run(`{` + base + `,"username":"mon","password":"pw"}`); !r.Up || r.Message != "Nexus sağlıklı: 3 denetim; tavsiye: Baseline Telemetry, Default Secret Encryption Key" {
+		t.Errorf("tavsiye: %+v", r)
+	}
+	if r := run(`{` + base + `,"username":"mon","password":"pw","advisory_down":true}`); r.Up || !strings.Contains(r.Message, "Baseline Telemetry (Not acknowledged)") {
+		t.Errorf("advisory_down: %+v", r)
+	}
+	body = `{"Blob Stores Quota":{"healthy":false,"message":"1/1 blob stores violating their quota<br><b>x</b>"}}`
+	if r := run(`{` + base + `,"username":"mon","password":"pw"}`); r.Up || !strings.Contains(r.Message, "(1/1 blob stores violating their quota x)") {
+		t.Errorf("html: %+v", r)
+	}
+	if n, err := (nexusChecker{}).Normalize(json.RawMessage(`{"url":"http://n:8081/#browse/browse:maven-releases"}`)); err != nil || !strings.Contains(string(n), `"url":"http://n:8081"`) {
+		t.Errorf("pano adresi: %s %v", n, err)
 	}
 }

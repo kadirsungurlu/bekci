@@ -41,6 +41,10 @@ func TestConcourseJobCheck(t *testing.T) {
 				return
 			}
 			w.Write([]byte(jobs))
+		case "/api/v1/teams/main/pipelines/html404/jobs":
+			w.Header().Set("Content-Type", "text/html;charset=utf-8")
+			w.WriteHeader(404)
+			w.Write([]byte(`<html>Not found</html>`))
 		case "/api/v1/teams/main/pipelines/html/jobs":
 			w.Write([]byte(`<html></html>`))
 		case "/api/v1/teams/main/pipelines/yonlen/jobs":
@@ -154,6 +158,9 @@ func TestConcourseJobCheck(t *testing.T) {
 	srvURL := `{"url":"` + srv.URL + `","pipeline":`
 	if r = run(srvURL + `"yok"}`); r.Up || !strings.Contains(i18n.Message("en", r.Message), "in team main, yok was not found") {
 		t.Fatalf("404: %+v", r)
+	}
+	if r = run(srvURL + `"html404"}`); r.Up || !strings.Contains(i18n.Message("en", r.Message), "does not look like") {
+		t.Fatalf("html 404: %+v", r)
 	}
 	if r = run(srvURL + `"html"}`); r.Up || !strings.Contains(i18n.Message("en", r.Message), "does not look like") {
 		t.Fatalf("html: %+v", r)
