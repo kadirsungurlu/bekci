@@ -223,7 +223,6 @@ var deneysel = map[string]bool{
 	"spark":                true,
 	"speedtest":            true,
 	"spinnaker_pipeline":   true,
-	"ssh":                  true,
 	"statuspage":           true,
 	"storm":                true,
 	"supabase":             true,

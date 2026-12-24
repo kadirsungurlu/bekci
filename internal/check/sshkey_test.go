@@ -2,12 +2,20 @@ package check
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/ed25519"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/rsa"
 	"encoding/json"
 	"net"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
+
+	"golang.org/x/crypto/ssh"
 )
 
 func runSSH(t *testing.T, cfg map[string]any) Result {
@@ -43,7 +51,64 @@ func TestSSHHostKey(t *testing.T) {
 	}
 }
 
+// TestSSHCokAnahtar OpenSSH gibi birden çok anahtarı olan sunucuda ilk sunulan
+// ed25519 dışındaki parmak izi de sabitlenebilmeli (SAĞLAM-16).
+func TestSSHCokAnahtar(t *testing.T) {
+	_, ek, _ := ed25519.GenerateKey(rand.Reader)
+	ec, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	rk, _ := rsa.GenerateKey(rand.Reader, 2048)
+	cfg := &ssh.ServerConfig{NoClientAuth: true}
+	var fps []string
+	for _, k := range []any{ek, ec, rk} {
+		s, err := ssh.NewSignerFromKey(k)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cfg.AddHostKey(s)
+		fps = append(fps, ssh.FingerprintSHA256(s.PublicKey()))
+	}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	var conns atomic.Int32
+	go func() {
+		for {
+			nc, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			conns.Add(1)
+			go serveFakeSFTP(nc, cfg)
+		}
+	}()
+	port := ln.Addr().(*net.TCPAddr).Port
+	for _, d := range []struct {
+		ad, key string
+		up      bool
+		conns   int32
+	}{
+		{"sabitsiz", "", true, 1},
+		{"ed25519", fps[0], true, 1},
+		{"ecdsa", fps[1], true, 2},
+		{"rsa", fps[2], true, 3},
+		{"eski ve rsa", "SHA256:eski, " + fps[2], true, 3},
+		{"yabancı", "SHA256:baska", false, 4},
+	} {
+		conns.Store(0)
+		r := runSSH(t, map[string]any{"host": "127.0.0.1", "port": port, "host_key": d.key})
+		if r.Up != d.up || conns.Load() != d.conns {
+			t.Errorf("%s: %d bağlantı, %+v", d.ad, conns.Load(), r)
+		}
+		if !d.up && (!strings.Contains(r.Message, "değişmiş") || !strings.Contains(r.Message, fps[0])) {
+			t.Errorf("%s: %s", d.ad, r.Message)
+		}
+	}
+}
+
 func TestSSHNotSSH(t *testing.T) {
+	greeting := "220 smtp hazir\r\n"
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -55,13 +120,19 @@ func TestSSHNotSSH(t *testing.T) {
 			if err != nil {
 				return
 			}
-			c.Write([]byte("220 smtp hazir\r\n"))
+			c.Write([]byte(greeting))
 			c.Close()
 		}
 	}()
 	r := runSSH(t, map[string]any{"host": "127.0.0.1", "port": ln.Addr().(*net.TCPAddr).Port})
 	if r.Up || !strings.Contains(r.Message, "SSH bağlantısı kurulamadı") {
 		t.Fatalf("ssh olmayan: %+v", r)
+	}
+	// OpenSSH 10.3 ceza yanıtı (PerSourcePenalties).
+	greeting = "Not allowed at this time\r\n"
+	r = runSSH(t, map[string]any{"host": "127.0.0.1", "port": ln.Addr().(*net.TCPAddr).Port})
+	if r.Up || !strings.Contains(r.Message, "PerSourcePenalties") {
+		t.Fatalf("ceza: %+v", r)
 	}
 }
 

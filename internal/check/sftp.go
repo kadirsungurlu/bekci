@@ -160,7 +160,7 @@ func (sftpChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 			}
 		}
 		switch {
-		case mismatch != "", len(tried) > 0 && strings.Contains(err.Error(), "no common algorithm for host key"):
+		case mismatch != "", len(tried) > 0 && sshNoCommonHostKey(err):
 			dg.failClass(PhaseHandshake, ClassMismatch)
 			return down(fmt.Sprintf("Sunucu anahtarı değişmiş: %s (beklenen %s)", seenKey, c.HostKey))
 		case strings.Contains(err.Error(), "unable to authenticate"), errors.Is(err, errSFTPPrompt):
@@ -241,18 +241,7 @@ func sftpHostKeyAlgos(tried []string) []string {
 	if len(tried) == 0 {
 		return nil
 	}
-	var out []string
-	for _, a := range []string{ssh.KeyAlgoED25519, ssh.KeyAlgoECDSA256, ssh.KeyAlgoECDSA384,
-		ssh.KeyAlgoECDSA521, ssh.KeyAlgoRSASHA512, ssh.KeyAlgoRSASHA256} {
-		typ := a
-		if a == ssh.KeyAlgoRSASHA512 || a == ssh.KeyAlgoRSASHA256 {
-			typ = ssh.KeyAlgoRSA
-		}
-		if !slices.Contains(tried, typ) {
-			out = append(out, a)
-		}
-	}
-	return out
+	return slices.DeleteFunc(sshHostKeyAlgos(tried), func(a string) bool { return a == ssh.KeyAlgoRSA }) // SHA-1 imza yok
 }
 
 var errSFTPPrompt = errors.New("sftp: password already used")

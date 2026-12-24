@@ -55,7 +55,7 @@ export default {
     ssh: {
       label: 'SSH sunucu anahtarı',
       desc: 'Giriş yapmadan SSH sunucu anahtarının değişip değişmediğine bakar',
-      about: 'Sunucuyla SSH el sıkışmasını yapar, sunucu anahtarını alır ve giriş denemeden bağlantıyı kapatır (sunucu günlüğüne başarısız giriş düşmez). Anahtar parmak izi sabitlenmişse ve sunucu başka bir anahtar sunarsa ya da sürüm satırı beklenen ifadeyi içermiyorsa çalışmıyor sayılır. Kullanıcı adı ve parola gerekmez.',
+      about: 'Sunucuyla SSH el sıkışmasını yapar, sunucu anahtarını alır ve giriş denemeden bağlantıyı kapatır (sunucu günlüğüne başarısız giriş düşmez). Parmak izi sabitlenmişse ve sunucunun hiçbir anahtarı buna uymuyorsa ya da sürüm satırı beklenen ifadeyi içermiyorsa çalışmıyor sayılır. Kullanıcı adı ve parola gerekmez.',
     },
     ftp: {
       label: 'FTP / FTPS',
@@ -1452,7 +1452,7 @@ export default {
     },
     ssh: {
       hostKey: 'Beklenen sunucu anahtarı (SHA256)',
-      hostKeyHelp: 'Bir ya da birkaç parmak izi (virgülle). Sunucu başka bir anahtar sunarsa çalışmıyor sayılır. Boşken parmak izi kontrol iletisinde gösterilir; oradan kopyalayıp sabitleyin.',
+      hostKeyHelp: 'Bir ya da birkaç parmak izi (virgülle). Sunucunun ed25519, ecdsa ya da rsa anahtarlarından hiçbiri listede yoksa çalışmıyor sayılır. Boşken parmak izi kontrol iletisinde gösterilir; oradan kopyalayıp sabitleyin.',
       banner: 'Sürüm satırında aranan',
       bannerHelp: 'Sunucunun sürüm satırı (ör. SSH-2.0-OpenSSH_9.6) bu ifadeyi içermeli; büyük-küçük harf duyarlı. Boş = denetlenmez.',
     },

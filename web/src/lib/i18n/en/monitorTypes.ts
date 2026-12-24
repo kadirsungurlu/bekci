@@ -56,7 +56,7 @@ export default {
     ssh: {
       label: 'SSH host key',
       desc: 'Checks whether the SSH host key changed, without logging in',
-      about: 'Performs the SSH handshake, reads the host key and closes the connection before any login attempt (no failed login in the server log). The monitor is down when a pinned fingerprint does not match the key the server presents, or when the version line does not contain the expected text. No username or password is needed.',
+      about: 'Performs the SSH handshake, reads the host key and closes the connection before any login attempt (no failed login in the server log). The monitor is down when none of the server\'s keys matches a pinned fingerprint, or when the version line does not contain the expected text. No username or password is needed.',
     },
     ftp: {
       label: 'FTP / FTPS',
@@ -1449,7 +1449,7 @@ export default {
     },
     ssh: {
       hostKey: 'Expected host key (SHA256)',
-      hostKeyHelp: 'One or more fingerprints (comma-separated). The monitor is down if the server presents a different key. When empty, the fingerprint is shown in the check message; copy it from there to pin it.',
+      hostKeyHelp: 'One or more fingerprints (comma-separated). The monitor is down if none of the server\'s ed25519, ecdsa or rsa keys is in the list. When empty, the fingerprint is shown in the check message; copy it from there to pin it.',
       banner: 'Text in version line',
       bannerHelp: 'The server version line (e.g. SSH-2.0-OpenSSH_9.6) must contain this text; case-sensitive. Empty = not checked.',
     },

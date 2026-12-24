@@ -60,6 +60,7 @@ yetkisiz kullanıcı doğru; yanlış parola ve reddedilen bağlantı iletileri 
 | `solr` | Solr 10.1.0 (BasicAuth ve SolrCloud), 9.11.0 | 2026-12-24 | geçti (düzeltildi: tarayıcıdan kopyalanan `/solr/#/` adresi, yetkisiz kullanıcının iletisi): ping ve ping hatası, bozuk ve olmayan çekirdek, süzgeç, yanlış parola, durma | SAĞLAM-15 |
 | `couchdb` | CouchDB 3.5.4 (iki düğüm) | 2026-12-24 | geçti (düzeltildi: `/_utils/` pano adresi reddediliyordu): üyelik, düğüm düşmesi ve sınır, bakım kipi, zorunlu kimlik, yanlış parola, durma | SAĞLAM-15 |
 | `zookeeper` | ZooKeeper 3.10.0 (üç üyeli küme ve tek) | 2026-12-24 | geçti: lider, takipçi, takipçi sayısı, rol, yalnız `srvr`, çoğunluk kaybı ve dönüş, durma | SAĞLAM-15 |
+| `ssh` | OpenSSH 10.3p1, Dropbear 2026.95 | 2026-12-24 | geçti (düzeltildi: ecdsa ya da rsa parmak izi sabitlenince yanlış "anahtar değişmiş"; `PerSourcePenalties` reddinin iletisi): OpenSSH ile sabitsiz, ed25519/ecdsa/rsa/ecdsa-521 sabit, liste, yabancı anahtar, sürüm satırı, geçici ret, kapalı kapı, durma; 5 sn aralıkta ceza oluşmadı; Dropbear ile yalnız sabitsiz | SAĞLAM-16 |
 
 Yeniden deneme: `BEKCI_TEST_GERCEK=<liste.json> go test ./internal/check -run TestGercekServis -v`
 (liste biçimi `internal/check/gercek_test.go` başında).
