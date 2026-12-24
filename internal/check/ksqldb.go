@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -172,6 +173,11 @@ func (ksqldbChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	code, body, err := do(http.MethodGet, "/healthcheck", nil)
 	if err != nil {
+		// Kafka kapalıyken /healthcheck aracıyı yoklarken 10 sn'den uzun
+		// takılır (ksqlDB 0.29 ile görüldü, SAĞLAM-39).
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+			return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: "ksqlDB sağlık ucu zaman aşımına uğradı: sunucu Kafka kümesine ulaşamıyor olabilir"}
+		}
 		return fail(err)
 	}
 	ping := time.Since(start).Milliseconds()

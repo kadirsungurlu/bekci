@@ -21,8 +21,12 @@ import (
 // /connectors/<ad>/status). Bağlayıcı süzgeci verilirse yalnız onlar
 // /connectors/<ad>/status ile okunur, bulunamayan bağlayıcı çalışmıyor
 // sayılır. FAILED bağlayıcı ve görev sayısı max_failed sınırını aşarsa
-// çalışmıyor. PAUSED/STOPPED/UNASSIGNED sayılmaz, iletide gösterilir.
-// Basic kimlik isteğe bağlı (parola sır).
+// çalışmıyor. UNASSIGNED (hiçbir işçide çalışmayan) bağlayıcı ve görev de
+// başarısız sayılır: Kafka dönüşünden sonra dakikalarca atanmamış kalan
+// bağlayıcı izleyiciyi yeşil tutuyordu (SAĞLAM-39). PAUSED/STOPPED bilerek
+// durdurulmuştur, sayılmaz, iletide gösterilir.
+// Basic kimlik isteğe bağlı (parola sır). 3.9+ işçide GET /health de
+// yoklanır: Kafka'ya ulaşamayan işçi bağlayıcıları RUNNING gösterse de down.
 
 type KafkaConnectConfig struct {
 	URL        string `json:"url"`                  // ör. http://connect.example.com:8083
@@ -146,6 +150,25 @@ func (kafkaConnectChecker) Check(ctx context.Context, raw json.RawMessage) Resul
 	if code != http.StatusOK || json.Unmarshal(body, &root) != nil || root.Version == nil {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Yanıt Kafka Connect REST API'si gibi görünmüyor (HTTP %d)", code)}
 	}
+	// Kafka 3.9+ (KIP-1017) GET /health: aracı kümeye ulaşamayan işçi REST'te
+	// bağlayıcıları RUNNING göstermeyi sürdürür (gerçek Kafka 4.1.1 ile
+	// görüldü, SAĞLAM-39); sağlık ucu 500 "unhealthy" döner. 404 = eski sürüm.
+	if code, body, err := get("/health", 64<<10); err != nil {
+		if ctx.Err() != nil {
+			return Result{Up: false, PingMs: ping, Message: "Kafka Connect sağlık ucu yanıt vermedi: işçi Kafka kümesine ulaşamıyor olabilir"}
+		}
+		return down(describeErr(ctx, err))
+	} else if code != http.StatusOK && code != http.StatusNotFound {
+		var h struct {
+			Status  string `json:"status"`
+			Message string `json:"message"`
+		}
+		json.Unmarshal(body, &h)
+		if h.Message != "" {
+			return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Kafka Connect işçisi sağlıksız (HTTP %d): %s", code, kcTrace(h.Message))}
+		}
+		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Kafka Connect işçisi sağlıksız (HTTP %d)", code)}
+	}
 	statusOf := func(n string) (*kcStatus, Result, bool) {
 		code, body, err := get("/connectors/"+url.PathEscape(n)+"/status", 4<<20)
 		if err != nil {
@@ -242,12 +265,17 @@ func kcVerdict(c KafkaConnectConfig, version string, names []string, all map[str
 			if trace == "" {
 				trace = kcTrace(s.Connector.Trace)
 			}
-		case "PAUSED", "STOPPED", "UNASSIGNED":
+		case "UNASSIGNED":
+			failed = append(failed, n+" (unassigned)")
+		case "PAUSED", "STOPPED":
 			idle = append(idle, fmt.Sprintf("%s (%s)", n, strings.ToLower(st)))
 		}
 		for _, t := range s.Tasks {
 			tasks++
-			if strings.ToUpper(t.State) == "FAILED" {
+			switch strings.ToUpper(t.State) {
+			case "UNASSIGNED":
+				failed = append(failed, fmt.Sprintf("%s/%d (unassigned)", n, t.ID))
+			case "FAILED":
 				failed = append(failed, fmt.Sprintf("%s/%d", n, t.ID))
 				if trace == "" {
 					trace = kcTrace(t.Trace)

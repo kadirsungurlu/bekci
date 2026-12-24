@@ -67,6 +67,8 @@ func TestKafkaConnectCheck(t *testing.T) {
 		{"süzgeç yok", 200, root, "", false, "a,z", 0, "", false, "bağlayıcısı bulunamadı: z"},
 		{"yetki", 401, "", "", false, "", 0, "u", false, "yetki reddi (HTTP 401)"},
 		{"başka", 200, `<html>`, "", false, "", 0, "", false, "REST API'si gibi görünmüyor"},
+		{"atanmamış", 200, root, `{"u":{"status":` + st("u", "UNASSIGNED", "UNASSIGNED") + `}}`, false, "", 0, "", false, "2 başarısız bağlayıcı/görev (sınır 0): u (unassigned), u/0 (unassigned)"},
+		{"işçi sağlıksız", 200, root, `{"a":{"status":` + okA + `}}`, false, "", 0, "", false, "işçisi sağlıksız (HTTP 500): Worker was unable"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -81,6 +83,13 @@ func TestKafkaConnectCheck(t *testing.T) {
 				case "/":
 					w.WriteHeader(tc.rootCode)
 					w.Write([]byte(tc.rootBody))
+				case "/health":
+					if tc.name == "işçi sağlıksız" {
+						w.WriteHeader(500)
+						w.Write([]byte(`{"status":"unhealthy","message":"Worker was unable to handle this request"}`))
+						return
+					}
+					w.Write([]byte(`{"status":"healthy","message":"Worker has completed startup and is ready to handle requests."}`))
 				case "/connectors":
 					if tc.legacy || r.URL.Query().Get("expand") == "status" {
 						w.Write([]byte(tc.list))
