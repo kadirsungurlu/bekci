@@ -253,6 +253,11 @@ func (openvpnChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return res
 	}
 	if _, err := ovpnHello(r, conn, c.Password); err != nil {
+		// Arayüz doluyken çekirdek bağlantıyı kabul eder ama karşılama gelmez.
+		var ne net.Error
+		if errors.As(err, &ne) && ne.Timeout() && !errors.Is(ctx.Err(), context.Canceled) {
+			return Result{Up: false, PingMs: -1, Message: "OpenVPN yönetim arayüzü yanıt vermedi (zaman aşımı): başka bir yönetim bağlantısı açık ya da port yanlış olabilir"}
+		}
 		return fail(err)
 	}
 	ping := msSince(start)

@@ -40,10 +40,7 @@ func (scrutinyChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/api/summary")
-	c.URL = strings.TrimSuffix(c.URL, "/web")
-	c.URL = strings.TrimRight(c.URL, "/")
+	c.URL = panoKoku(panoAdresi(c.URL, "/api/summary"), "web") // /web/dashboard, /web/device/<wwn>
 	if c.URL == "" {
 		return nil, invalid("Scrutiny adresi gerekli")
 	}

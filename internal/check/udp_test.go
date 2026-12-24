@@ -243,3 +243,39 @@ func TestSIPNormalize(t *testing.T) {
 		t.Fatal("ws reddedilmeliydi")
 	}
 }
+
+// İlk paketi yutan sunucu: aynı istek (Call-ID, branch) yinelenmeli.
+func TestSIPUDPYineleme(t *testing.T) {
+	pc, err := net.ListenPacket("udp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pc.Close()
+	ayni := make(chan bool, 1)
+	go func() {
+		buf := make([]byte, 4096)
+		n, _, err := pc.ReadFrom(buf)
+		if err != nil {
+			return
+		}
+		ilk := string(buf[:n])
+		n, from, err := pc.ReadFrom(buf)
+		if err != nil {
+			return
+		}
+		ayni <- string(buf[:n]) == ilk
+		pc.WriteTo(sipReply(string(buf[:n]), 200, "OK", ""), from)
+	}()
+	raw, err := sipChecker{}.Normalize(json.RawMessage(fmt.Sprintf(`{"host":"127.0.0.1","port":%d}`, pc.LocalAddr().(*net.UDPAddr).Port)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if r := (sipChecker{}).Check(ctx, raw); !r.Up {
+		t.Fatalf("yinelenen istek yanıtlandı ama down: %q", r.Message)
+	}
+	if !<-ayni {
+		t.Fatal("yinelenen istek ilkiyle aynı değil")
+	}
+}

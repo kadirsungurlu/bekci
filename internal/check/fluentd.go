@@ -21,6 +21,10 @@ import (
 // kapalı) aşarsa, boş arabellek oranı buffer_available_buffer_space_ratios
 // min_free_pct'nin (0 = kapalı) altına düşerse down. plugins süzgeci @id ya da
 // @type ile eşleşir; bulunamayan down. İsteğe bağlı Basic kimlik (ters vekil).
+// monitor_agent retry nesnesini yalnız include_retry true iken verir (varsayılan
+// false, Fluentd 1.20). Yokken sayaçlara bakılır: tüm gönderimler geri alınmışsa
+// (rollback_count == write_count) ve kuyruk doluysa down; aksi halde iletiye ipucu
+// yazılır. forward çıkışında sağlıklı hedef kalmamışsa her durumda down.
 
 type FluentdConfig struct {
 	URL        string `json:"url"`               // ör. http://10.0.0.5:24220
@@ -42,7 +46,7 @@ func (fluentdChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, "/api/plugins.json", "/api/plugins", "/api/config.json", "/api/config")
 	if c.URL == "" {
 		return nil, invalid("Fluentd monitor_agent adresi gerekli")
 	}
@@ -90,6 +94,10 @@ type fluentdPlugin struct {
 	Type       string   `json:"type"`
 	Output     bool     `json:"output_plugin"`
 	RetryCount *int64   `json:"retry_count"`
+	Writes     *int64   `json:"write_count"`
+	Rollbacks  *int64   `json:"rollback_count"`
+	Healthy    *int64   `json:"healthy_nodes_count"`
+	Registered *int64   `json:"registered_nodes_count"`
 	QueueLen   *int64   `json:"buffer_queue_length"`
 	FreeRatio  *float64 `json:"buffer_available_buffer_space_ratios"`
 	Retry      *struct {
@@ -148,6 +156,7 @@ func fluentdVerdict(c FluentdConfig, plugins []fluentdPlugin) (bool, string) {
 	}
 	var queued int64
 	var retries int64
+	noRetry := false // arabellekli çıkışta retry nesnesi yok
 	seen := map[string]bool{}
 	for _, p := range outs {
 		key := p.ID + "|" + p.Type
@@ -158,6 +167,15 @@ func fluentdVerdict(c FluentdConfig, plugins []fluentdPlugin) (bool, string) {
 		n := p.name()
 		if p.Retry != nil && p.Retry.Steps != nil && *p.Retry.Steps+1 > int64(c.MaxRetry) {
 			bad = append(bad, fmt.Sprintf("%s yeniden deniyor (%d başarısız gönderim, en çok %d)", n, *p.Retry.Steps+1, c.MaxRetry))
+		}
+		if p.Registered != nil && p.Healthy != nil && *p.Registered > 0 && *p.Healthy == 0 {
+			bad = append(bad, fmt.Sprintf("%s sağlıklı hedefi yok (0/%d)", n, *p.Registered))
+		}
+		if p.Retry == nil && p.QueueLen != nil {
+			noRetry = true
+			if p.Writes != nil && p.Rollbacks != nil && *p.QueueLen > 0 && *p.Rollbacks == *p.Writes && *p.Rollbacks > int64(c.MaxRetry) {
+				bad = append(bad, fmt.Sprintf("%s hiç gönderim yapamadı (%d başarısız gönderim, en çok %d)", n, *p.Rollbacks, c.MaxRetry))
+			}
 		}
 		if p.QueueLen != nil {
 			queued += *p.QueueLen
@@ -177,6 +195,9 @@ func fluentdVerdict(c FluentdConfig, plugins []fluentdPlugin) (bool, string) {
 			bad = append(bad[:5], fmt.Sprintf("+%d", len(bad)-5))
 		}
 		return false, "Fluentd: " + strings.Join(bad, "; ")
+	}
+	if noRetry {
+		return true, fmt.Sprintf("Fluentd: %d çıkış eklentisi, kuyrukta %d parça, toplam yeniden deneme %d (süren yeniden deneme görünmüyor: monitor_agent'a include_retry true ekleyin)", len(seen), queued, retries)
 	}
 	return true, fmt.Sprintf("Fluentd: %d çıkış eklentisi, kuyrukta %d parça, toplam yeniden deneme %d", len(seen), queued, retries)
 }

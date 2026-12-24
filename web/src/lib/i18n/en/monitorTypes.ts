@@ -1586,7 +1586,7 @@ export default {
     fluentd: {
       url: 'monitor_agent address',
       urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Address of the <source> @type monitor_agent input in the Fluentd configuration (default 24220), e.g. http://10.0.0.5:24220.',
+      urlHelp: 'Address of the <source> @type monitor_agent input in the Fluentd configuration (default 24220), e.g. http://10.0.0.5:24220. Add include_retry true to it so ongoing retries are reported.',
       plugins: 'Plugins',
       pluginsHelp: 'Comma-separated @id or @type (e.g. es_out,s3); empty means all output plugins. A plugin that is not found counts as down.',
       maxRetry: 'Max failed flushes',

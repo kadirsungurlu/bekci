@@ -1589,7 +1589,7 @@ export default {
     fluentd: {
       url: 'monitor_agent adresi',
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Fluentd yapılandırmasında <source> @type monitor_agent girdisinin adresi (varsayılan 24220), ör. http://10.0.0.5:24220.',
+      urlHelp: 'Fluentd yapılandırmasında <source> @type monitor_agent girdisinin adresi (varsayılan 24220), ör. http://10.0.0.5:24220. Süren yeniden denemelerin görünmesi için girdiye include_retry true ekleyin.',
       plugins: 'Eklentiler',
       pluginsHelp: 'Virgülle ayrılmış @id ya da @type (ör. es_out,s3); boşsa tüm çıkış eklentileri. Bulunamayan eklenti çalışmıyor sayılır.',
       maxRetry: 'En çok başarısız gönderim',

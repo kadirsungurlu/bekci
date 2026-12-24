@@ -20,7 +20,8 @@ import (
 
 // SIP izleyicisi: hedefe SIP OPTIONS isteği (RFC 3261 11) gönderir. Herhangi
 // bir SIP yanıtı sunucunun ayakta olduğunu gösterir; 5xx/6xx kapalı sayılır.
-// only_2xx iken 401/403/404 gibi yanıtlar da kapalıdır.
+// only_2xx iken 401/403/404 gibi yanıtlar da kapalıdır. UDP'de yanıt gelmezse
+// aynı istek RFC 3261 17.1.2 aralıklarıyla (500 ms, 1, 2, 4, 4... sn) yinelenir.
 
 type SIPConfig struct {
 	Host      string `json:"host"`
@@ -107,6 +108,11 @@ type sipResp struct {
 	Server string
 }
 
+const (
+	sipT1 = 500 * time.Millisecond
+	sipT2 = 4 * time.Second
+)
+
 var errSIPBad = errors.New("sip: invalid status line")
 
 func parseSIPResp(r *bufio.Reader) (sipResp, error) {
@@ -162,11 +168,11 @@ func (sipChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 		return down(describeErr(ctx, err))
 	}
 	defer conn.Close()
-	if dl, ok := ctx.Deadline(); ok {
-		conn.SetDeadline(dl)
-	} else {
-		conn.SetDeadline(time.Now().Add(10 * time.Second))
+	deadline, ok := ctx.Deadline()
+	if !ok {
+		deadline = time.Now().Add(10 * time.Second)
 	}
+	conn.SetDeadline(deadline)
 	if c.Transport == "tls" {
 		tc := tls.Client(conn, &tls.Config{ServerName: c.Host, InsecureSkipVerify: c.IgnoreTLS})
 		if err := tc.HandshakeContext(ctx); err != nil {
@@ -177,14 +183,31 @@ func (sipChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 	}
 	callID := sipRand(12) + "@bekci"
 	start := time.Now()
-	if _, err := conn.Write(sipOptions(c, conn.LocalAddr(), callID)); err != nil {
+	req := sipOptions(c, conn.LocalAddr(), callID)
+	if _, err := conn.Write(req); err != nil {
 		return down(describeErr(ctx, err))
 	}
 	var s sipResp
 	if c.Transport == "udp" {
 		buf := make([]byte, 65535)
+		wait := sipT1
+		next := start.Add(wait)
 		for {
+			if next.Before(deadline) {
+				conn.SetReadDeadline(next)
+			} else {
+				conn.SetReadDeadline(deadline)
+			}
 			n, err := conn.Read(buf)
+			var ne net.Error
+			if errors.As(err, &ne) && ne.Timeout() && ctx.Err() == nil && time.Now().Before(deadline) {
+				if _, err := conn.Write(req); err != nil {
+					return down(describeErr(ctx, err))
+				}
+				wait = min(wait*2, sipT2)
+				next = time.Now().Add(wait)
+				continue
+			}
 			if err != nil {
 				return sipReadErr(ctx, err)
 			}
@@ -222,7 +245,7 @@ func (sipChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 
 func sipReadErr(ctx context.Context, err error) Result {
 	var ne net.Error
-	if errors.As(err, &ne) && ne.Timeout() && ctx.Err() == nil {
+	if errors.As(err, &ne) && ne.Timeout() && !errors.Is(ctx.Err(), context.Canceled) {
 		return down("SIP yanıtı gelmedi (zaman aşımı)")
 	}
 	return down(describeErr(ctx, err))
