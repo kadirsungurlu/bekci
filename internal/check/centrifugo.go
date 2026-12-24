@@ -19,7 +19,8 @@ import (
 // kapalıysa 404). api_key verilirse sunucu API'sinde POST /api/info
 // (X-API-Key ve Authorization: apikey başlıkları) okunur: düğüm sayısı
 // min_nodes altına düşerse, toplam istemci max_clients değerini aşarsa
-// (0 = kapalı) down.
+// (0 = kapalı) down. /health yalnız süreci gösterir: Redis kopunca da 200 döner,
+// kopuk düğüm yalnız min_nodes ile görülür.
 
 type CentrifugoConfig struct {
 	URL        string `json:"url"` // ör. http://10.0.0.5:8000
@@ -27,6 +28,14 @@ type CentrifugoConfig struct {
 	MinNodes   int    `json:"min_nodes,omitempty"`
 	MaxClients int    `json:"max_clients,omitempty"`
 	IgnoreTLS  bool   `json:"ignore_tls"`
+}
+
+// centrifugoNoKey: sınırlar yalnız /api/info ile sınanır; anahtarsız kaydedilirse
+// hiç bakılmadan yeşil görünürdü. min_nodes 1 form varsayılanıdır, /health yeter.
+const centrifugoNoKey = "Centrifugo düğüm ve istemci sınırı için API anahtarı gerekli"
+
+func (c CentrifugoConfig) keyMissing() bool {
+	return c.APIKey == "" && (c.MinNodes > 1 || c.MaxClients > 0)
 }
 
 type centrifugoChecker struct{}
@@ -41,7 +50,7 @@ func (centrifugoChecker) Normalize(raw json.RawMessage) (json.RawMessage, error)
 	if strings.TrimSpace(c.URL) == "" {
 		return nil, invalid("Centrifugo adresi gerekli")
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL) // yönetim arayüzü kökte: /#/status
 	u, err := url.Parse(c.URL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Centrifugo adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
@@ -52,6 +61,9 @@ func (centrifugoChecker) Normalize(raw json.RawMessage) (json.RawMessage, error)
 	c.APIKey = strings.TrimSpace(c.APIKey)
 	if len(c.APIKey) > 4096 || strings.ContainsAny(c.APIKey, "\r\n") {
 		return nil, invalid("Centrifugo API anahtarı geçersiz")
+	}
+	if c.keyMissing() {
+		return nil, invalid(centrifugoNoKey)
 	}
 	return encode(c), nil
 }
@@ -109,6 +121,9 @@ func centrifugoVerdict(c CentrifugoConfig, nodes []centrifugoNode) (bool, string
 func (centrifugoChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	var c CentrifugoConfig
 	json.Unmarshal(raw, &c)
+	if c.keyMissing() {
+		return down(centrifugoNoKey)
+	}
 	client := &http.Client{
 		Transport: &http.Transport{
 			Proxy:             http.ProxyFromEnvironment,

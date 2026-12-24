@@ -41,7 +41,8 @@ func (headscaleChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Pano ayrı kurulur, aynı alan adında durur: headscale-ui /web, Headplane /admin.
+	c.URL = panoKoku(c.URL, "web", "admin", "swagger", "apple", "windows")
 	c.URL = strings.TrimSuffix(c.URL, "/api/v1/node")
 	c.URL = strings.TrimSuffix(c.URL, "/api/v1")
 	c.URL = strings.TrimRight(c.URL, "/")

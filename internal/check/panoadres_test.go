@@ -19,6 +19,14 @@ func TestPanoAdresi(t *testing.T) {
 		{"nzbget", "https://x/nzb/#settings", "https://x/nzb/jsonrpc"},
 		{"deluge", "http://d:8112/#", "http://d:8112/json"},
 		{"deluge", "https://x/deluge/json", "https://x/deluge/json"},
+		{"pocketbase", "http://p:8090/_/#/collections?collection=x&filter=", "http://p:8090"},
+		{"pocketbase", "https://x/pb/_/", "https://x/pb"},
+		{"centrifugo", "http://c:8000/#/status", "http://c:8000"},
+		{"headscale", "https://h/web/devices.html", "https://h"},
+		{"headscale", "https://h/admin/machines?a=1", "https://h"},
+		{"headscale", "https://h/hs/api/v1/node", "https://h/hs"},
+		{"seaweedfs", "http://s:9333/ui/index.html", "http://s:9333"},
+		{"seaweedfs", "http://s:9333/#a", "http://s:9333"},
 		{"bazarr", "http://b:6767/system/status", "http://b:6767"},
 		{"bazarr", "https://x/bazarr/settings/general?a=1", "https://x/bazarr"},
 		{"glances", "http://g:61208/#/", "http://g:61208"},
@@ -84,7 +92,7 @@ func TestPanoAdresi(t *testing.T) {
 			cfg["email"], cfg["password"] = "a@b.c", "p"
 		}
 		switch c.tur {
-		case "changedetection", "healthchecks", "sabnzbd", "bazarr":
+		case "changedetection", "healthchecks", "sabnzbd", "bazarr", "headscale":
 			cfg["api_key"] = "k"
 		case "beszel", "nzbget", "deluge":
 			cfg["password"] = "p"

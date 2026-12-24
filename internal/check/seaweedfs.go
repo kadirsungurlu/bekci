@@ -39,7 +39,7 @@ func (seaweedChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, "/ui/index.html", "/ui", "/cluster/status", "/dir/status")
 	if c.URL == "" {
 		return nil, invalid("SeaweedFS master adresi gerekli")
 	}

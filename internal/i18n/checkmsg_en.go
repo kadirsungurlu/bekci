@@ -2125,6 +2125,7 @@ var checkEN = map[string]string{
 	"Centrifugo adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Centrifugo address must start with http:// or https:// and contain no query or credentials",
 	"Centrifugo sınırları geçersiz":       "Invalid Centrifugo limits",
 	"Centrifugo API anahtarı geçersiz":    "Invalid Centrifugo API key",
+	"Centrifugo düğüm ve istemci sınırı için API anahtarı gerekli": "An API key is required for the Centrifugo node and client limits",
 	"düğüm %d (en az %d)":                 "nodes %d (at least %d)",
 	"istemci %d (en çok %d)":              "clients %d (at most %d)",
 	"Centrifugo %s: düğüm %d, istemci %d": "Centrifugo %s: %d nodes, %d clients",
