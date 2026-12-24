@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -41,8 +42,10 @@ func (redashChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/status.json")
+	// tarayıcıdan kopyalanan pano adresi (/dashboards/1-ad?p=1, /queries/3#table) köke iner
+	c.URL = panoKoku(c.URL, "dashboards", "queries", "alerts", "data_sources", "destinations",
+		"users", "groups", "settings", "admin", "public", "query_snippets", "embed", "login")
+	c.URL = strings.TrimSuffix(strings.TrimRight(c.URL, "/"), "/status.json")
 	if c.URL == "" {
 		return nil, invalid("Redash adresi gerekli")
 	}
@@ -218,6 +221,7 @@ func (redashChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
+	loc := ""
 	get := func(path string) (int, []byte, error) {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+path, nil)
 		if err != nil {
@@ -230,6 +234,7 @@ func (redashChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return 0, nil, err
 		}
 		defer resp.Body.Close()
+		loc = resp.Header.Get("Location")
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 		return resp.StatusCode, body, nil
 	}
@@ -237,9 +242,18 @@ func (redashChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	code, body, err := get("/status.json")
 	ping := time.Since(start).Milliseconds()
 	if err != nil {
-		r := down(describeErr(ctx, err))
+		msg := describeErr(ctx, err)
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+			// Redash 26.9, Redis kapalıyken isteği yanıtlamadan bekletir (SAĞLAM-40d).
+			msg = "Redash zaman aşımına uğradı: Redis erişilemiyor olabilir"
+		}
+		r := down(msg)
 		r.PingMs = ping
 		return r
+	}
+	if code >= 300 && code < 400 && strings.Contains(loc, "/login") {
+		// geçersiz anahtar 302 ile giriş sayfasına gönderilir
+		return Result{PingMs: ping, Message: "Redash API anahtarı geçersiz: giriş sayfasına yönlendirdi"}
 	}
 	rqCode, rqBody := 0, []byte(nil)
 	if code == http.StatusOK && (c.Workers || c.MaxQueue > 0) {

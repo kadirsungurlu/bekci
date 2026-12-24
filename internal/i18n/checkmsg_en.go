@@ -4812,6 +4812,8 @@ var checkEN = map[string]string{
 	"Redash API anahtarı reddedildi (HTTP %d): yönetici kullanıcının anahtarı gerekir": "Redash API key was rejected (HTTP %d): an admin user's key is required",
 	"Redash durum ucu bulunamadı (HTTP 404): adresi denetleyin":                        "Redash status endpoint not found (HTTP 404): check the address",
 	"Redash yönlendirdi (HTTP %d): API anahtarını ve adresi denetleyin":                "Redash redirected (HTTP %d): check the API key and the address",
+	"Redash API anahtarı geçersiz: giriş sayfasına yönlendirdi":                        "Redash API key is invalid: redirected to the login page",
+	"Redash zaman aşımına uğradı: Redis erişilemiyor olabilir":                         "Redash timed out: Redis may be unreachable",
 	"Redash sağlıksız (HTTP %d): veritabanı ya da Redis erişilemiyor olabilir":         "Redash is unhealthy (HTTP %d): the database or Redis may be unreachable",
 	"Redash yanıtı HTTP %d": "Redash responded with HTTP %d",
 	"Redash durum yanıtı okunamadı: adres Redash değil olabilir": "Could not read the Redash status response: the address may not be Redash",

@@ -49,7 +49,9 @@ func TestRedashCheck(t *testing.T) {
 		want                  string
 	}{
 		{"sağlıklı", base + `}`, okStatus, "", 200, 200, true, "Redash 10.1.0 sağlıklı (Redis 1.00M), güncel olmayan sorgu 3"},
-		{"anahtar", `{"url":"` + srv.URL + `/rd","api_key":"x"}`, okStatus, "", 200, 200, false, "yönlendirdi (HTTP 302)"},
+		{"anahtar", `{"url":"` + srv.URL + `/rd","api_key":"x"}`, okStatus, "", 200, 200, false, "geçersiz: giriş sayfasına yönlendirdi"},
+		{"pano adresi", `{"url":"` + srv.URL + `/rd/dashboards/1-ozet?p_w=1#x","api_key":"rk1"}`, okStatus, "", 200, 200, true, "sağlıklı"},
+		{"sorgu adresi", `{"url":"` + srv.URL + `/rd/queries/3/source#table","api_key":"rk1"}`, okStatus, "", 200, 200, true, "sağlıklı"},
 		{"500", base + `}`, "err", "", 500, 200, false, "veritabanı ya da Redis"},
 		{"redash değil", base + `}`, `{"ok":true}`, "", 200, 200, false, "Redash değil"},
 		{"redis yok", base + `}`, `{"version":"10.1.0"}`, "", 200, 200, false, "Redis bilgisi yok"},

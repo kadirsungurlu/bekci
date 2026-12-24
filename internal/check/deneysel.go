@@ -123,7 +123,6 @@ var deneysel = map[string]bool{
 	"prtg":                 true,
 	"railway_deploy":       true,
 	"rancher":              true,
-	"redash":               true,
 	"render_deploy":        true,
 	"routeros":             true,
 	"scalingo_deploy":      true,
