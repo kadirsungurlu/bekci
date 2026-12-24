@@ -41,6 +41,8 @@ func (yarnChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
+	// Tarayıcıdan kopyalanan RM arayüzü adresi (/cluster/apps, /ui2/#/... vb.) köke iner.
+	c.URL = panoKoku(c.URL, "cluster", "ui2", "ws", "jmx", "logs", "conf", "stacks")
 	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
 	if c.URL == "" {
 		return nil, invalid("YARN ResourceManager adresi gerekli")
@@ -102,7 +104,10 @@ func yarnVerdict(c YARNConfig, ver string, m yarnMetrics) (bool, string) {
 	if cm.Lost > c.MaxLost {
 		bad = append(bad, fmt.Sprintf("kayıp düğüm %d (en çok %d)", cm.Lost, c.MaxLost))
 	}
-	if cm.Active < c.MinActive {
+	// Hiç etkin NodeManager yoksa iş çalışamaz: sınırlardan bağımsız düşer (SAĞLAM-40f).
+	if cm.Active == 0 {
+		bad = append(bad, "hiç etkin düğüm yok")
+	} else if cm.Active < c.MinActive {
 		bad = append(bad, fmt.Sprintf("etkin düğüm %d (en az %d)", cm.Active, c.MinActive))
 	}
 	if len(bad) > 0 {

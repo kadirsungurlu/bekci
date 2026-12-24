@@ -91,7 +91,6 @@ var deneysel = map[string]bool{
 	"gitlab_runners":       true,
 	"harbor":               true,
 	"harness_pipeline":     true,
-	"hdfs":                 true,
 	"heroku_release":       true,
 	"hestia":               true,
 	"immich":               true,
@@ -149,7 +148,6 @@ var deneysel = map[string]bool{
 	"wazuh":                true,
 	"woodpecker_pipeline":  true,
 	"xenorchestra":         true,
-	"yarn":                 true,
 	"zammad":               true,
 }
 

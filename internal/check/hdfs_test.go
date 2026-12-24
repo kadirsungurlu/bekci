@@ -94,3 +94,26 @@ func TestHDFSNotNameNode(t *testing.T) {
 		t.Fatalf("%+v", r)
 	}
 }
+
+// TestHDFSDiskDoluluk SAĞLAM-40f: HDFS dışı veriyle dolan disk de doluluk sayılır.
+func TestHDFSDiskDoluluk(t *testing.T) {
+	s := hdfsState{HAState: "active", FSState: "Operational", Live: 1, CapTotal: 1000, CapUsed: 1, CapRemaining: 150, HasRemaining: true}
+	if r := hdfsVerdict(HDFSConfig{MaxUsedPct: 80}, s, 1); r.Up || !strings.Contains(r.Message, "disk doluluğu %85.0 (DFS %0.1, sınır %80)") {
+		t.Fatalf("dolu disk: %+v", r)
+	}
+	if r := hdfsVerdict(HDFSConfig{MaxUsedPct: 90}, s, 1); !r.Up || r.Message != "HDFS sağlıklı: 1 canlı DataNode, disk doluluğu %85.0 (DFS %0.1)" {
+		t.Fatalf("sınır altı: %+v", r)
+	}
+}
+
+// TestHadoopHicDugumYok SAĞLAM-40f: gevşek sınırlarla da düğümsüz küme düşer.
+func TestHadoopHicDugumYok(t *testing.T) {
+	if r := hdfsVerdict(HDFSConfig{MaxDead: 1, MaxMissing: 5}, hdfsState{HAState: "active", Dead: 1}, 1); r.Up || !strings.Contains(r.Message, "hiç canlı DataNode yok") {
+		t.Fatalf("hdfs: %+v", r)
+	}
+	var m yarnMetrics
+	json.Unmarshal([]byte(`{"clusterMetrics":{"activeNodes":0,"lostNodes":1}}`), &m)
+	if up, msg := yarnVerdict(YARNConfig{MaxLost: 1}, "3.4.1", m); up || !strings.Contains(msg, "hiç etkin düğüm yok") {
+		t.Fatalf("yarn: %v %s", up, msg)
+	}
+}

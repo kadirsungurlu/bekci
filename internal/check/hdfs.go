@@ -44,6 +44,8 @@ func (hdfsChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
+	// Tarayıcıdan kopyalanan NameNode arayüzü adresi (dfshealth.html#tab-overview vb.) köke iner.
+	c.URL = panoKoku(c.URL, "dfshealth.html", "explorer.html", "datanode.html", "index.html", "jmx", "logs", "conf", "stacks", "startupprogress")
 	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
 	if c.URL == "" {
 		return nil, invalid("HDFS NameNode adresi gerekli")
@@ -95,6 +97,8 @@ type hdfsState struct {
 	Stale         int64
 	CapTotal      int64
 	CapUsed       int64
+	CapRemaining  int64
+	HasRemaining  bool
 	Missing       int64
 	HasMissing    bool
 	HasStatusBean bool
@@ -179,6 +183,7 @@ func (hdfsChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	s.Stale, _ = hdfsInt(fs, "NumStaleDataNodes")
 	s.CapTotal, _ = hdfsInt(fs, "CapacityTotal")
 	s.CapUsed, _ = hdfsInt(fs, "CapacityUsed")
+	s.CapRemaining, s.HasRemaining = hdfsInt(fs, "CapacityRemaining")
 	if ns, r := get("FSNamesystem"); r != nil {
 		return *r
 	} else if ns != nil {
@@ -203,7 +208,11 @@ func hdfsVerdict(c HDFSConfig, s hdfsState, ping int64) Result {
 	if strings.EqualFold(s.FSState, "safeMode") {
 		bad = append(bad, "güvenli kipte (yazma kapalı)")
 	}
-	if c.MinLive > 0 && s.Live < int64(c.MinLive) {
+	// Hiç canlı DataNode yoksa HDFS veri saklayamaz: sınırlardan bağımsız düşer
+	// (SAĞLAM-40f: max_dead/max_missing gevşekken "0 canlı DataNode" yeşildi).
+	if s.Live == 0 {
+		bad = append(bad, "hiç canlı DataNode yok")
+	} else if c.MinLive > 0 && s.Live < int64(c.MinLive) {
 		bad = append(bad, fmt.Sprintf("%d canlı DataNode (en az %d)", s.Live, c.MinLive))
 	}
 	dead := s.Dead - s.DecomDead
@@ -216,17 +225,32 @@ func hdfsVerdict(c HDFSConfig, s hdfsState, ping int64) Result {
 	if s.HasMissing && s.Missing > int64(c.MaxMissing) {
 		bad = append(bad, fmt.Sprintf("%d kayıp blok (sınır %d)", s.Missing, c.MaxMissing))
 	}
-	pct := 0.0
+	// Doluluk kalan alandan hesaplanır: aynı diskteki HDFS dışı veri (Non DFS Used)
+	// da yazmayı durdurur; yalnız CapacityUsed disk dolarken %0 gösterirdi
+	// (SAĞLAM-40f, gerçek kurulumda disk %85 doluyken "DFS doluluğu %0.0").
+	pct, dfs := 0.0, 0.0
 	if s.CapTotal > 0 {
-		pct = float64(s.CapUsed) * 100 / float64(s.CapTotal)
+		dfs = float64(s.CapUsed) * 100 / float64(s.CapTotal)
+		pct = dfs
+		if s.HasRemaining && s.CapRemaining <= s.CapTotal {
+			pct = float64(s.CapTotal-s.CapRemaining) * 100 / float64(s.CapTotal)
+		}
 	}
+	split := s.HasRemaining && s.CapTotal > 0
 	if c.MaxUsedPct > 0 && pct > float64(c.MaxUsedPct) {
-		bad = append(bad, fmt.Sprintf("DFS doluluğu %%%.1f (sınır %%%d)", pct, c.MaxUsedPct))
+		if split {
+			bad = append(bad, fmt.Sprintf("disk doluluğu %%%.1f (DFS %%%.1f, sınır %%%d)", pct, dfs, c.MaxUsedPct))
+		} else {
+			bad = append(bad, fmt.Sprintf("DFS doluluğu %%%.1f (sınır %%%d)", pct, c.MaxUsedPct))
+		}
 	}
 	if len(bad) > 0 {
 		return Result{Up: false, PingMs: ping, Message: "HDFS sağlıksız: " + strings.Join(bad, ", ")}
 	}
 	msg := fmt.Sprintf("HDFS sağlıklı: %d canlı DataNode, DFS doluluğu %%%.1f", s.Live, pct)
+	if split {
+		msg = fmt.Sprintf("HDFS sağlıklı: %d canlı DataNode, disk doluluğu %%%.1f (DFS %%%.1f)", s.Live, pct, dfs)
+	}
 	if dead > 0 {
 		msg += fmt.Sprintf(", %d ölü DataNode", dead)
 	}
