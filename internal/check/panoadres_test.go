@@ -33,6 +33,15 @@ func TestPanoAdresi(t *testing.T) {
 		{"synapse", "http://m:8008/health", "http://m:8008"},
 		{"kopia", "https://k:51515/snapshots/dir/abc?x=1", "https://k:51515"},
 		{"kopia", "https://k:51515/api/v1/sources", "https://k:51515"},
+		{"cockroach", "https://c:8080/#/overview/list", "https://c:8080"},
+		{"cockroach", "https://x/crdb/health?ready=1", "https://x/crdb"},
+		{"hasura", "http://h:8080/console/data/default?a=1", "http://h:8080"},
+		{"hasura", "https://x/hasura/v1/graphql", "https://x/hasura"},
+		{"directus", "http://d:8055/admin/content/x?a=1", "http://d:8055"},
+		{"directus", "https://x/cms/server/health", "https://x/cms"},
+		{"manticore", "http://m:9308/sql?mode=raw", "http://m:9308"},
+		{"traccar", "http://t:8082/settings/devices", "http://t:8082"},
+		{"traccar", "https://x/gps/api/server", "https://x/gps"},
 		{"kratos", "http://k:4434/admin/health/ready", "http://k:4434/admin"},
 		{"kratos", "https://x/kimlik/version", "https://x/kimlik"},
 		{"redpanda", "http://r:9644/v1/cluster/health_overview", "http://r:9644"},
@@ -118,7 +127,7 @@ func TestPanoAdresi(t *testing.T) {
 		if c.tur == "npm" {
 			cfg["email"], cfg["password"] = "a@b.c", "p"
 		}
-		if c.tur == "watchtower" {
+		if c.tur == "watchtower" || c.tur == "traccar" {
 			cfg["token"] = "a"
 		}
 		switch c.tur {

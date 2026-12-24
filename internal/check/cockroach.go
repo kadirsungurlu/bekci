@@ -20,8 +20,12 @@ import (
 // çalışmıyor sayılır. check_nodes ile /api/v2/nodes/ okunur ve canlılık
 // durumu DEAD, UNAVAILABLE ya da UNKNOWN olan düğüm sayısı max_dead'i aşarsa
 // çalışmıyor sayılır; DECOMMISSIONED düğümler atlanır, count_draining ile
-// DRAINING/DECOMMISSIONING de sayılır. Güvenli kümede kullanıcı adı + parola
-// ile /api/v2/login/ oturumu açılır (X-Cockroach-API-Session), denetim
+// DRAINING/DECOMMISSIONING de sayılır; kapalıyken yalnız iletide görünürler
+// (düzgün kapatılan düğüm DEAD olana dek DRAINING kalır). Güvenli kümede
+// kullanıcı adı + parola ile /api/v2/login/ oturumu açılır
+// (X-Cockroach-API-Session). Güvensiz (--insecure) kümede giriş ucu her
+// kullanıcıyı 401 ile reddeder ama liste kimliksiz açıktır; bu yüzden 401'den
+// sonra liste bir kez oturumsuz denenir. Oturum denetim
 // sonunda /api/v2/logout/ ile kapatılır.
 
 const (
@@ -51,7 +55,7 @@ func (cockroachChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, "/health", "/_status/vars", "/api/v2/nodes", "/api/v2")
 	if c.URL == "" {
 		return nil, invalid("CockroachDB adresi gerekli")
 	}
@@ -170,7 +174,7 @@ func (cockroachChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if !c.CheckNodes {
 		return Result{Up: true, PingMs: ping, Message: "CockroachDB düğümü hazır"}
 	}
-	session := ""
+	session, denied := "", false
 	if c.Username != "" {
 		code, body, err := do(http.MethodPost, crdbLoginPath, "", url.Values{"username": {c.Username}, "password": {c.Password}}, 64<<10)
 		if err != nil {
@@ -180,13 +184,20 @@ func (cockroachChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			Session string `json:"session"`
 		}
 		if code != http.StatusOK || json.Unmarshal(body, &s) != nil || s.Session == "" {
-			if code == http.StatusUnauthorized || code == http.StatusOK {
+			if code == http.StatusUnauthorized {
+				denied = true
+			} else if code == http.StatusOK {
 				return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: "CockroachDB girişi başarısız (kullanıcı adı ya da parola)"}
 			}
-			return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: fmt.Sprintf("CockroachDB girişi başarısız (HTTP %d)", code)}
+			if !denied {
+				return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: fmt.Sprintf("CockroachDB girişi başarısız (HTTP %d)", code)}
+			}
 		}
 		session = s.Session
 		defer func() {
+			if session == "" {
+				return
+			}
 			lctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 			defer cancel()
 			if req, err := http.NewRequestWithContext(lctx, http.MethodPost, c.URL+crdbLogoutPath, nil); err == nil {
@@ -204,6 +215,9 @@ func (cockroachChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	switch code {
 	case http.StatusUnauthorized:
+		if denied {
+			return Result{Up: false, PingMs: ping, Message: "CockroachDB girişi başarısız (kullanıcı adı ya da parola)"}
+		}
 		return Result{Up: false, PingMs: ping, Message: "CockroachDB düğüm listesi için giriş gerekli (HTTP 401): kullanıcı adı ve parola yazın"}
 	case http.StatusForbidden:
 		return Result{Up: false, PingMs: ping, Message: "CockroachDB kullanıcısının düğüm listesini okuma yetkisi yok (HTTP 403): VIEWCLUSTERMETADATA ya da admin gerekir"}
@@ -221,7 +235,7 @@ func (cockroachChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 func cockroachVerdict(c CockroachConfig, nodes []crdbNode, ping int64) Result {
 	sort.Slice(nodes, func(i, j int) bool { return nodes[i].NodeID < nodes[j].NodeID })
 	var bad []string
-	total, live := 0, 0
+	total, live, drain := 0, 0, 0
 	for _, n := range nodes {
 		var st string
 		switch n.Liveness {
@@ -234,10 +248,12 @@ func cockroachVerdict(c CockroachConfig, nodes []crdbNode, ping int64) Result {
 		case crdbUnavailable:
 			st = "UNAVAILABLE"
 		case crdbDraining:
+			drain++
 			if c.CountDrain {
 				st = "DRAINING"
 			}
 		case crdbDecommissioning:
+			drain++
 			if c.CountDrain {
 				st = "DECOMMISSIONING"
 			}
@@ -261,6 +277,9 @@ func cockroachVerdict(c CockroachConfig, nodes []crdbNode, ping int64) Result {
 			bad = append(bad[:10], "...")
 		}
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("CockroachDB: %d düğüm sağlıksız (sınır %d): %s", nb, c.MaxDead, strings.Join(bad, ", "))}
+	}
+	if drain > 0 {
+		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("CockroachDB hazır: %d/%d düğüm canlı, %d düğüm boşaltılıyor ya da kapatılmış", live, total, drain)}
 	}
 	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("CockroachDB hazır: %d/%d düğüm canlı", live, total)}
 }

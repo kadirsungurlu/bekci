@@ -39,7 +39,7 @@ func (hasuraChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "console", "healthz", "v1", "v1alpha1", "v2")
 	if c.URL == "" {
 		return nil, invalid("Hasura adresi gerekli")
 	}

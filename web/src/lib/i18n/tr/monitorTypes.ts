@@ -473,7 +473,7 @@ export default {
     },
     directus: {
       desc: 'Directus sağlık ucuna bakar, belirteçle sorunlu denetimleri iletiye yazar',
-      about: "/server/health durumu error ise ya da 200 değilse çalışmıyor sayılır. warn çalışıyor sayılır ve iletide belirtilir; 'Uyarıyı çalışmıyor say' açıksa çalışmıyor sayılır. Yönetici belirteci verilirse sürüm ve sorunlu denetimler (veritabanı, önbellek, depolama, e-posta) iletiye yazılır.",
+      about: "/server/health durumu error ise ya da 200 değilse çalışmıyor sayılır. warn çalışıyor sayılır ve iletide belirtilir; 'Uyarıyı çalışmıyor say' açıksa çalışmıyor sayılır. Yönetici belirteci verilirse sürüm ve sorunlu denetimler (veritabanı, önbellek, depolama, e-posta) iletiye yazılır. Directus 12 sağlık ucunu belirteçsiz açmaz; o zaman /server/info ile yalnız sunucunun ve veritabanının çalıştığına bakılır.",
     },
     pocketbase: {
       desc: 'PocketBase sağlık ucuna bakar',
@@ -2609,9 +2609,9 @@ export default {
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
       urlHelp: 'Directus adresi (varsayılan 8055), ör. http://10.0.0.5:8055.',
       token: 'Yönetici belirteci',
-      tokenHelp: 'İsteğe bağlı. Yönetici rolündeki bir kullanıcının statik belirteci; verilirse sürüm ve ayrıntılı denetimler okunur.',
+      tokenHelp: 'İsteğe bağlı, Directus 12 için önerilir. Yönetici rolündeki bir kullanıcının statik belirteci; verilirse sürüm ve ayrıntılı denetimler okunur.',
       warnDown: 'Uyarıyı çalışmıyor say',
-      warnDownHelp: 'Açıksa warn durumu (ör. yavaş veritabanı) da çalışmıyor sayılır.',
+      warnDownHelp: 'Açıksa warn durumu (ör. yavaş veritabanı) da çalışmıyor sayılır. Directus 12 için belirteç gerekir.',
     },
     pocketbase: {
       url: 'Adres',

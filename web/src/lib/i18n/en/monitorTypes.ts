@@ -474,7 +474,7 @@ export default {
     },
     directus: {
       desc: 'Checks the Directus health endpoint; with a token, reports failing checks',
-      about: "Counts as down when the /server/health status is error or the response is not 200. warn counts as up and is noted in the message; with 'Treat warnings as down' it counts as down. With an admin token, the version and failing checks (database, cache, storage, email) are shown in the message.",
+      about: "Counts as down when the /server/health status is error or the response is not 200. warn counts as up and is noted in the message; with 'Treat warnings as down' it counts as down. With an admin token, the version and failing checks (database, cache, storage, email) are shown in the message. Directus 12 does not open the health endpoint without a token; then /server/info is read and only checks that the server and its database work.",
     },
     pocketbase: {
       desc: 'Checks the PocketBase health endpoint',
@@ -2606,9 +2606,9 @@ export default {
       urlMsg: 'The address must start with http:// or https:// and contain no query.',
       urlHelp: 'Directus address (default 8055), e.g. http://10.0.0.5:8055.',
       token: 'Admin token',
-      tokenHelp: 'Optional. Static token of a user with the admin role; when set, the version and detailed checks are read.',
+      tokenHelp: 'Optional, recommended for Directus 12. Static token of a user with the admin role; when set, the version and detailed checks are read.',
       warnDown: 'Treat warnings as down',
-      warnDownHelp: 'When on, the warn status (e.g. slow database) also counts as down.',
+      warnDownHelp: 'When on, the warn status (e.g. slow database) also counts as down. Directus 12 needs a token for this.',
     },
     pocketbase: {
       url: 'Address',

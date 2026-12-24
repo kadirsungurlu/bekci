@@ -45,7 +45,7 @@ func (manticoreChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if strings.TrimSpace(c.URL) == "" {
 		return nil, invalid("Manticore adresi gerekli")
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, "/sql", "/search", "/cli", "/cli_json")
 	u, err := url.Parse(c.URL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Manticore adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")

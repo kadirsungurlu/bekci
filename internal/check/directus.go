@@ -20,7 +20,10 @@ import (
 // yönetici belirteci (statik belirteç, Bearer) verilirse releaseId (sürüm) ve
 // checks (veritabanı, önbellek, depolama, e-posta) da gelir, sorunlu denetimlerin
 // adları iletiye yazılır. warn çalışıyor sayılır (iletide uyarı); warn_down açıksa
-// çalışmıyor sayılır. Yönlendirme izlenmez.
+// çalışmıyor sayılır. Directus 12 kimliksiz /server/health isteğine 403 verir;
+// belirteç yoksa kimliksiz açık olan ve ayarları veritabanından okuyan
+// /server/info yoklanır (veritabanı durunca 500). warn_down durum bilgisi
+// gerektirdiğinden o zaman belirteç istenir. Yönlendirme izlenmez.
 
 type DirectusConfig struct {
 	URL       string `json:"url"` // ör. http://10.0.0.5:8055
@@ -38,7 +41,7 @@ func (directusChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(panoKoku(c.URL, "admin"), "/server/health", "/server/info", "/server/ping")
 	if c.URL == "" {
 		return nil, invalid("Directus adresi gerekli")
 	}
@@ -90,6 +93,23 @@ func (h directusHealth) sorunlu(level string) string {
 	return truncate(strings.Join(ad, ", "), 160) + ek
 }
 
+// directusForbidden gövdenin Directus'un FORBIDDEN hatası olup olmadığına bakar;
+// önündeki vekilin 403'ü ayrı tutulur.
+func directusForbidden(body []byte) bool {
+	var e struct {
+		Errors []struct {
+			Extensions struct {
+				Code string `json:"code"`
+			} `json:"extensions"`
+		} `json:"errors"`
+	}
+	return json.Unmarshal(body, &e) == nil && len(e.Errors) > 0 && e.Errors[0].Extensions.Code == "FORBIDDEN"
+}
+
+func directusServerErr(code int) string {
+	return fmt.Sprintf("Directus sunucu hatası (HTTP %d): veritabanına ulaşamıyor olabilir", code)
+}
+
 func (directusChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	var c DirectusConfig
 	json.Unmarshal(raw, &c)
@@ -103,28 +123,34 @@ func (directusChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 	start := time.Now()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/server/health", nil)
-	if err != nil {
-		return down(err.Error())
+	get := func(path string) (int, []byte, error) {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+path, nil)
+		if err != nil {
+			return 0, nil, err
+		}
+		req.Header.Set("Accept", "application/health+json, application/json")
+		if c.Token != "" {
+			req.Header.Set("Authorization", "Bearer "+c.Token)
+		}
+		resp, err := client.Do(req)
+		if err != nil {
+			return 0, nil, err
+		}
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 256*1024))
+		return resp.StatusCode, body, nil
 	}
-	req.Header.Set("Accept", "application/health+json, application/json")
-	if c.Token != "" {
-		req.Header.Set("Authorization", "Bearer "+c.Token)
-	}
-	resp, err := client.Do(req)
+	code, body, err := get("/server/health")
 	if err != nil {
 		r := down(describeErr(ctx, err))
 		r.PingMs = time.Since(start).Milliseconds()
 		return r
 	}
-	defer resp.Body.Close()
-	body, _ := io.ReadAll(io.LimitReader(resp.Body, 64*1024))
 	ping := time.Since(start).Milliseconds()
 	fail := func(msg string) Result { return Result{Up: false, PingMs: ping, Message: msg} }
 
 	var h directusHealth
 	jsonOK := json.Unmarshal(body, &h) == nil && h.Status != ""
-	code := resp.StatusCode
 	switch {
 	case code == http.StatusNotFound:
 		return fail("Directus sağlık ucu bulunamadı (HTTP 404): adresi denetleyin")
@@ -132,11 +158,36 @@ func (directusChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail(fmt.Sprintf("Directus yönlendirdi (HTTP %d): adresi denetleyin", code))
 	case (code == http.StatusUnauthorized || code == http.StatusForbidden) && c.Token != "":
 		return fail(fmt.Sprintf("Directus belirteci reddedildi (HTTP %d)", code))
+	case code == http.StatusForbidden && directusForbidden(body):
+		if c.WarnDown {
+			return fail("Directus sağlık ucu belirteç istiyor (HTTP 403): uyarıları izlemek için belirteç yazın")
+		}
+		code, body, err := get("/server/info")
+		if err != nil {
+			return fail(describeErr(ctx, err))
+		}
+		ping = time.Since(start).Milliseconds()
+		var info struct {
+			Data struct {
+				Project map[string]any `json:"project"`
+			} `json:"data"`
+		}
+		switch {
+		case code >= 500:
+			return fail(directusServerErr(code))
+		case code != http.StatusOK:
+			return fail(fmt.Sprintf("Directus sağlık ucu belirteç istiyor (HTTP %d): belirteç yazın", http.StatusForbidden))
+		case json.Unmarshal(body, &info) != nil || info.Data.Project == nil:
+			return fail("Directus sağlık yanıtı okunamadı: adres Directus değil olabilir")
+		}
+		return Result{Up: true, PingMs: ping, Message: "Directus çalışıyor (ayrıntılı sağlık durumu için belirteç gerekli)"}
 	case jsonOK && h.Status == "error":
 		if s := h.sorunlu("error"); s != "" {
 			return fail(fmt.Sprintf("Directus sağlıksız: %s", s))
 		}
 		return fail(fmt.Sprintf("Directus sağlıksız (HTTP %d)", code))
+	case code == http.StatusInternalServerError:
+		return fail(directusServerErr(code))
 	case code != http.StatusOK:
 		return fail(fmt.Sprintf("Directus yanıtı HTTP %d", code))
 	case !jsonOK:

@@ -42,7 +42,7 @@ func (traccarChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "api", "login", "settings", "reports", "replay", "geofences", "event", "position", "network", "emulator", "devices", "server")
 	if c.URL == "" {
 		return nil, invalid("Traccar adresi gerekli")
 	}
@@ -50,12 +50,6 @@ func (traccarChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Traccar adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
 	}
-	path := u.Path
-	for _, s := range []string{"/devices", "/server", "/api"} {
-		path = strings.TrimRight(strings.TrimSuffix(path, s), "/")
-	}
-	u.Path, u.RawPath = path, ""
-	c.URL = u.String()
 	c.User = strings.TrimSpace(c.User)
 	c.Token = strings.TrimSpace(c.Token)
 	if c.Token == "" && (c.User == "" || c.Password == "") {
@@ -209,6 +203,10 @@ func (traccarChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 16<<20))
+		// Traccar 6 biçimi bozuk belirtece 401 değil 400 döner.
+		if resp.StatusCode == http.StatusBadRequest && auth && c.Token != "" {
+			return fmt.Sprintf("Traccar kimliği reddetti (HTTP %d): kullanıcı/parola ya da belirteci denetleyin", resp.StatusCode), false
+		}
 		if resp.StatusCode != http.StatusOK {
 			return traccarStatus(resp.StatusCode), false
 		}
