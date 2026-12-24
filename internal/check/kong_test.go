@@ -73,6 +73,8 @@ func TestKongCheck(t *testing.T) {
 			case "/status/ready":
 				w.WriteHeader(c.readyCode)
 				w.Write([]byte(c.ready))
+			case "/upstreams":
+				w.Write([]byte(`{"data":[]}`))
 			case "/upstreams/web/health":
 				w.Write([]byte(c.upBody))
 			default:
@@ -90,5 +92,55 @@ func TestKongCheck(t *testing.T) {
 		if r.Up != c.want || !strings.Contains(r.Message, c.msg) {
 			t.Errorf("%s: up=%v %q", c.name, r.Up, r.Message)
 		}
+	}
+}
+
+// Kong hedef listesini sayfalar; imi sayı ya da metin olabilir.
+func TestKongPages(t *testing.T) {
+	mode := "sayi"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		off := r.URL.Query().Get("offset")
+		switch r.URL.Path {
+		case "/status":
+			w.Write([]byte(`{"database":{"reachable":true},"server":{"connections_active":1,"total_requests":2}}`))
+		case "/upstreams":
+			if mode == "durum" {
+				w.WriteHeader(404)
+				return
+			}
+			w.Write([]byte(`{"data":[]}`))
+		case "/upstreams/web/health":
+			switch {
+			case mode == "durum":
+				w.WriteHeader(404)
+			case mode == "sonsuz":
+				w.Write([]byte(`{"data":[{"target":"a:1","health":"HEALTHY"}],"offset":"` + off + `x"}`))
+			case off == "" && mode == "sayi":
+				w.Write([]byte(`{"data":[{"target":"a:1","health":"HEALTHY"}],"offset":100,"next":"/x"}`))
+			case off == "":
+				w.Write([]byte(`{"data":[{"target":"a:1","health":"HEALTHY"}],"offset":"a+b/=="}`))
+			case off == "100" || off == "a+b/==":
+				w.Write([]byte(`{"data":[{"target":"b:1","health":"UNHEALTHY"}],"offset":null}`))
+			default:
+				t.Errorf("offset %q", off)
+			}
+		default:
+			w.WriteHeader(404)
+		}
+	}))
+	defer srv.Close()
+	for _, c := range []struct{ mode, msg string }{
+		{"sayi", "1/2 hedef sağlıksız (sınır 0): web/b:1"},
+		{"metin", "1/2 hedef sağlıksız (sınır 0): web/b:1"},
+		{"sonsuz", "sonuna kadar okunamadı (web)"},
+		{"durum", "durum API'si (status_listen)"},
+	} {
+		mode = c.mode
+		raw, _ := (kongChecker{}).Normalize(json.RawMessage(`{"url":"` + srv.URL + `","upstreams":"web"}`))
+		r := (kongChecker{}).Check(context.Background(), raw)
+		if r.Up || !strings.Contains(r.Message, c.msg) {
+			t.Errorf("%s: %+v", c.mode, r)
+		}
+		assertEnglish(t, r.Message)
 	}
 }

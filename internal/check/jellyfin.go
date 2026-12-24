@@ -42,7 +42,15 @@ func (jellyfinChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Tarayıcıdan kopyalanan pano adresi (/web/#/home, /web/index.html#/dashboard) kabul edilir.
+	c.URL = strings.TrimSpace(c.URL)
+	if base, _, ok := strings.Cut(c.URL, "#"); ok {
+		base = strings.TrimRight(strings.TrimSuffix(base, "index.html"), "/")
+		if strings.HasSuffix(base, "/web") {
+			c.URL = base
+		}
+	}
+	c.URL = strings.TrimRight(c.URL, "/")
 	c.URL = strings.TrimSuffix(c.URL, "/health")
 	c.URL = strings.TrimSuffix(c.URL, "/web")
 	c.URL = strings.TrimRight(c.URL, "/")

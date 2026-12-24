@@ -96,7 +96,8 @@ type kongStatus struct {
 }
 
 type kongHealth struct {
-	Data []struct {
+	Offset json.RawMessage `json:"offset"`
+	Data   []struct {
 		Target string `json:"target"`
 		Health string `json:"health"`
 	} `json:"data"`
@@ -172,21 +173,64 @@ func (kongChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	health := map[string]*kongHealth{}
 	for _, n := range ups {
-		code, body, err := get("/upstreams/"+url.PathEscape(n)+"/health", 4<<20)
-		if err != nil {
-			return down(describeErr(ctx, err))
+		// Kong varsayılan olarak 100 hedef döner; kalanı offset ile okunur.
+		var all *kongHealth
+		offset := ""
+		for page := 0; page < kongMaxPages; page++ {
+			path := "/upstreams/" + url.PathEscape(n) + "/health?size=1000"
+			if offset != "" {
+				path += "&offset=" + url.QueryEscape(offset)
+			}
+			code, body, err := get(path, 4<<20)
+			if err != nil {
+				return down(describeErr(ctx, err))
+			}
+			if code == http.StatusNotFound && all == nil {
+				break
+			}
+			var h kongHealth
+			if code != http.StatusOK || json.Unmarshal(body, &h) != nil || h.Data == nil {
+				return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Yanıt Kong upstream sağlık ucu gibi görünmüyor (%s, HTTP %d)", n, code)}
+			}
+			if all == nil {
+				all = &h
+			} else {
+				all.Data = append(all.Data, h.Data...)
+			}
+			next := kongOffset(h.Offset)
+			if next == "" || next == offset {
+				break
+			}
+			if page == kongMaxPages-1 {
+				return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Kong upstream hedef listesi sonuna kadar okunamadı (%s)", n)}
+			}
+			offset = next
 		}
-		if code == http.StatusNotFound {
-			health[n] = nil
-			continue
+		health[n] = all
+		if all == nil {
+			// Durum API'sinde (status_listen) upstream uçları hiç yoktur.
+			if code, _, err := get("/upstreams?size=1", 4<<20); err == nil && code == http.StatusNotFound {
+				return Result{Up: false, PingMs: ping, Message: "Kong durum API'si (status_listen) upstream sağlığını vermez: yönetim API'si (admin_listen) adresini girin"}
+			}
 		}
-		var h kongHealth
-		if code != http.StatusOK || json.Unmarshal(body, &h) != nil || h.Data == nil {
-			return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Yanıt Kong upstream sağlık ucu gibi görünmüyor (%s, HTTP %d)", n, code)}
-		}
-		health[n] = &h
 	}
 	return kongVerdict(c, ups, health, head, ping)
+}
+
+// kongMaxPages tek upstream için okunan en çok sayfa (sayfa 1000 hedef).
+const kongMaxPages = 20
+
+// kongOffset sonraki sayfanın imini okur; Kong bunu sayı ya da metin verir.
+func kongOffset(raw json.RawMessage) string {
+	s := strings.TrimSpace(string(raw))
+	if s == "" || s == "null" {
+		return ""
+	}
+	var q string
+	if json.Unmarshal(raw, &q) == nil {
+		return q
+	}
+	return s
 }
 
 // kongVerdict upstream hedef durumlarını sınırla karşılaştırır (saf).

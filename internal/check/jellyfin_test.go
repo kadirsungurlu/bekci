@@ -121,4 +121,14 @@ func TestJellyfinNormalize(t *testing.T) {
 	if err != nil || !strings.Contains(string(raw), `"url":"https://medya.ornek.com"`) {
 		t.Fatalf("%s %v", raw, err)
 	}
+	for in, want := range map[string]string{
+		"https://m.ornek.com/web/#/home":                "https://m.ornek.com",
+		"https://m.ornek.com/web/index.html#/dashboard": "https://m.ornek.com",
+		"https://m.ornek.com/jf/web/#/details?id=1":     "https://m.ornek.com/jf",
+	} {
+		raw, err := jellyfinChecker{}.Normalize(json.RawMessage(`{"url":"` + in + `"}`))
+		if err != nil || !strings.Contains(string(raw), `"url":"`+want+`"`) {
+			t.Errorf("%s: %s %v", in, raw, err)
+		}
+	}
 }

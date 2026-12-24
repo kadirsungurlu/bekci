@@ -125,19 +125,22 @@ func homeAssistantVerdict(c HomeAssistantConfig, states []haState) (bool, string
 	return true, msg
 }
 
-// homeAssistantVersion GET /api/config yanıtından sürümü okur (saf).
-func homeAssistantVersion(body []byte) string {
+// homeAssistantVersion GET /api/config yanıtından sürümü ve kurtarma kipini
+// okur (saf). Yapılandırma okunamazsa Home Assistant kurtarma kipinde açılır:
+// API yanıt verir ama tümleştirmeler ve varlıkları yüklenmez.
+func homeAssistantVersion(body []byte) (string, bool) {
 	var cfg struct {
-		Version string `json:"version"`
+		Version  string `json:"version"`
+		Recovery bool   `json:"recovery_mode"`
 	}
 	if json.Unmarshal(body, &cfg) != nil {
-		return ""
+		return "", false
 	}
 	v := strings.TrimSpace(cfg.Version)
 	if v == "" || len(v) > 40 || strings.ContainsAny(v, "<>{}\r\n\t ") {
-		return ""
+		v = ""
 	}
-	return v
+	return v, cfg.Recovery
 }
 
 func (homeAssistantChecker) Check(ctx context.Context, raw json.RawMessage) Result {
@@ -200,7 +203,10 @@ func (homeAssistantChecker) Check(ctx context.Context, raw json.RawMessage) Resu
 	}
 	version := ""
 	if body, msg = get("/api/config"); msg == "" {
-		version = homeAssistantVersion(body)
+		var recovery bool
+		if version, recovery = homeAssistantVersion(body); recovery {
+			return fail("Home Assistant kurtarma kipinde (recovery_mode): yapılandırma yüklenemedi, tümleştirmeler çalışmıyor")
+		}
 	}
 	body, msg = get("/api/states")
 	if msg != "" {

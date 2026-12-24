@@ -115,6 +115,10 @@ func TestMessage(t *testing.T) {
 		{"HTTP 503 Service Unavailable", "HTTP 503 Service Unavailable"},
 		{"PONG", "PONG"},
 		{"Get \"https://x\": dial tcp: lookup x: no such host", "Get \"https://x\": dial tcp: lookup x: no such host"},
+		// Ayrıntısı koda eklenen iletiler (": " ile biten girdiler).
+		{"Kong upstream bulunamadı: web, api", "Kong upstream not found: web, api"},
+		{"Envoy: 2 küme, 1 uç sağlıklı; uçsuz küme: x", "Envoy: 2 clusters, 1 hosts healthy; clusters without hosts: x"},
+		{"ksqlDB hatalı sorgu 3 > 1: Q1", "ksqlDB failed queries 3 > 1: Q1"},
 		{"Hiç görülmemiş bir mesaj", "Hiç görülmemiş bir mesaj"},
 		{"", ""},
 	}

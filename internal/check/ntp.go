@@ -130,6 +130,9 @@ func ntpQuery(ctx context.Context, addr string) (ntpResult, error) {
 		r.Stratum = int(resp[1])
 		if r.Stratum == 0 {
 			r.RefID = strings.TrimRight(string(resp[12:16]), "\x00")
+			if ntpUnsyncKiss(r.RefID) {
+				return r, errNTPUnsync
+			}
 			return r, errNTPKoD
 		}
 		if resp[0]>>6 == 3 {
@@ -149,6 +152,21 @@ func ntpQuery(ctx context.Context, addr string) (ntpResult, error) {
 }
 
 var errNTPUnsync = errors.New("unsync")
+
+// ntpUnsyncKiss stratum 0 yanıtının ret değil eşitlenmemiş saat olduğunu
+// söyler: chrony kodu boş bırakır, ntpd ilk eşitlemeye dek INIT, saati
+// sıçratınca STEP yazar. Metin olmayan kod da ret kodu sayılmaz.
+func ntpUnsyncKiss(code string) bool {
+	if code == "" || code == "INIT" || code == "STEP" {
+		return true
+	}
+	for i := 0; i < len(code); i++ {
+		if code[i] < 0x20 || code[i] > 0x7e {
+			return true
+		}
+	}
+	return false
+}
 
 func (ntpChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 	var c NTPConfig

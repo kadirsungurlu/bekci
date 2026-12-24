@@ -24,7 +24,9 @@ import (
 // dışlama ise uç sağlıksız sayılır (DEGRADED sağlıksız değildir). Sağlıksız
 // uç sayısı max_unhealthy sınırını aşarsa çalışmıyor sayılır. Küme süzgeci
 // verilirse yalnız o kümeler sayılır ve bulunamayan küme de çalışmıyor
-// sayılır. Yönetim arayüzü kimlik istemez.
+// sayılır. Süzgeçteki kümenin hiç ucu yoksa (ör. adı çözülemeyen STRICT_DNS)
+// çalışmıyor sayılır; süzgeçsizken uçsuz kümeler yalnız iletide yazılır.
+// Yönetim arayüzü kimlik istemez.
 
 type EnvoyConfig struct {
 	URL          string `json:"url"`                // ör. http://envoy.example.com:9901
@@ -193,7 +195,7 @@ func envoyVerdict(c EnvoyConfig, cl envoyClusters, ping int64) Result {
 		want[n] = true
 	}
 	seen := map[string]bool{}
-	var bad []string
+	var bad, empty []string
 	total, clusters := 0, 0
 	for _, s := range cl.Statuses {
 		if len(want) > 0 && !want[s.Name] {
@@ -204,6 +206,9 @@ func envoyVerdict(c EnvoyConfig, cl envoyClusters, ping int64) Result {
 		}
 		seen[s.Name] = true
 		clusters++
+		if len(s.Hosts) == 0 {
+			empty = append(empty, s.Name)
+		}
 		for _, h := range s.Hosts {
 			total++
 			if r := envoyReason(h.Health); r != "" {
@@ -223,12 +228,19 @@ func envoyVerdict(c EnvoyConfig, cl envoyClusters, ping int64) Result {
 	if total == 0 {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Envoy: %d kümede hiç uç yok", clusters)}
 	}
+	if len(want) > 0 && len(empty) > 0 {
+		return Result{Up: false, PingMs: ping, Message: "Envoy kümesinde uç yok: " + caddyNames(empty)}
+	}
+	tail := ""
+	if len(empty) > 0 {
+		tail = "; " + "uçsuz küme: " + caddyNames(empty)
+	}
 	n := len(bad)
 	if n == 0 {
-		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Envoy: %d küme, %d uç sağlıklı", clusters, total)}
+		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Envoy: %d küme, %d uç sağlıklı", clusters, total) + tail}
 	}
 	if n > c.MaxUnhealthy {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Envoy: %d/%d uç sağlıksız (sınır %d): %s", n, total, c.MaxUnhealthy, caddyNames(bad))}
 	}
-	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Envoy: %d/%d uç sağlıksız, sınır içinde: %s", n, total, caddyNames(bad))}
+	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Envoy: %d/%d uç sağlıksız, sınır içinde: %s", n, total, caddyNames(bad)) + tail}
 }

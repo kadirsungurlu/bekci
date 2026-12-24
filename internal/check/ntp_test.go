@@ -136,3 +136,12 @@ func TestNTPNormalize(t *testing.T) {
 		}
 	}
 }
+
+// Stratum 0 her zaman ret değildir: eşitlenmemiş sunucu kodu boş, INIT ya da STEP yollar.
+func TestNTPUnsyncKiss(t *testing.T) {
+	for code, want := range map[string]bool{"": true, "INIT": true, "STEP": true, "\x7f\x01\x01\x01": true, "RATE": false, "DENY": false, "RSTR": false} {
+		if ntpUnsyncKiss(code) != want {
+			t.Errorf("%q: %v beklendi", code, want)
+		}
+	}
+}

@@ -14,6 +14,7 @@ import (
 func TestHomeAssistantCheck(t *testing.T) {
 	states := `[]`
 	apiMsg := `{"message":"API running."}`
+	config := `{"version":"2024.12.5","location_name":"Ev"}`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "Bearer gizli.belirtec" {
 			w.WriteHeader(http.StatusUnauthorized)
@@ -28,7 +29,7 @@ func TestHomeAssistantCheck(t *testing.T) {
 		case "/api/":
 			w.Write([]byte(apiMsg))
 		case "/api/config":
-			w.Write([]byte(`{"version":"2024.12.5","location_name":"Ev"}`))
+			w.Write([]byte(config))
 		case "/api/states":
 			w.Write([]byte(states))
 		default:
@@ -95,6 +96,13 @@ func TestHomeAssistantCheck(t *testing.T) {
 	if en := i18n.Message("en", r.Message); strings.Contains(en, "reddetti") {
 		t.Fatalf("çeviri 401: %q", en)
 	}
+	config = `{"version":"2026.12.3","state":"NOT_RUNNING","safe_mode":false,"recovery_mode":true}`
+	r = run(base + `}`)
+	if r.Up || !strings.Contains(r.Message, "kurtarma kipinde") {
+		t.Fatalf("kurtarma kipi: %+v", r)
+	}
+	assertEnglish(t, r.Message)
+	config = `{"version":"2024.12.5","recovery_mode":false}`
 	apiMsg = `{"message":"başka"}`
 	if r := run(base + `}`); r.Up || !strings.Contains(r.Message, "okunamadı") {
 		t.Fatalf("api değil: %+v", r)

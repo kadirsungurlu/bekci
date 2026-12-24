@@ -37,6 +37,7 @@ func TestEnvoyCheck(t *testing.T) {
 		host(81, `{"eds_health_status":"DEGRADED"}`) + `]},{"name":"api","host_statuses":[` + host(90, `{"eds_health_status":"HEALTHY"}`) + `]}]}`
 	sick := `{"cluster_statuses":[{"name":"web","host_statuses":[` + host(80, `{"failed_active_health_check":true,"eds_health_status":"HEALTHY"}`) + `,` +
 		host(81, `{"failed_outlier_check":true}`) + `]},{"name":"api","host_statuses":[` + host(90, `{"eds_health_status":"UNHEALTHY"}`) + `]}]}`
+	part := `{"cluster_statuses":[{"name":"web","host_statuses":[` + host(80, `{"eds_health_status":"HEALTHY"}`) + `]},{"name":"x"}]}`
 	cases := []struct {
 		name, ready, body string
 		readyCode, code   int
@@ -52,6 +53,9 @@ func TestEnvoyCheck(t *testing.T) {
 		{"süzgeç", "LIVE", sick, 200, 200, "api", 0, false, "1/1 uç sağlıksız"},
 		{"süzgeçte yok", "LIVE", ok, 200, 200, "web,z", 0, false, "kümesi bulunamadı: z"},
 		{"uç yok", "LIVE", `{"cluster_statuses":[{"name":"x"}]}`, 200, 200, "", 0, false, "1 kümede hiç uç yok"},
+		{"uçsuz küme süzgeçte", "LIVE", part, 200, 200, "web,x", 0, false, "Envoy kümesinde uç yok: x"},
+		{"uçsuz küme süzgeç dışı", "LIVE", part, 200, 200, "web", 0, true, "1 küme, 1 uç sağlıklı"},
+		{"uçsuz küme süzgeçsiz", "LIVE", part, 200, 200, "", 0, true, "2 küme, 1 uç sağlıklı; uçsuz küme: x"},
 		{"başka", "LIVE", `<html>`, 200, 200, "", 0, false, "ucu gibi görünmüyor"},
 		{"eski /ready", "", ok, 404, 200, "", 0, true, "sağlıklı"},
 	}
@@ -78,5 +82,6 @@ func TestEnvoyCheck(t *testing.T) {
 		if r.Up != c.want || !strings.Contains(r.Message, c.msg) {
 			t.Errorf("%s: up=%v %q", c.name, r.Up, r.Message)
 		}
+		assertEnglish(t, r.Message)
 	}
 }

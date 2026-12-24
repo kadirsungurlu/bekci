@@ -51,9 +51,34 @@ var (
 
 func unescapePct(s string) string { return strings.ReplaceAll(s, "%%", "%") }
 
+// expand iletilerde ayrıntısı koda eklenen girdileri kalıba çevirir:
+// "Kong upstream bulunamadı: " + adlar iletisi, sonuna %s eklenmiş kalıpla
+// eşleşir. Baştaki "; " atılır: ileti kalıptan önce oradan bölünür.
+func (t *table) expand() map[string]string {
+	if !t.anchoredFirst {
+		return t.src
+	}
+	out := make(map[string]string, len(t.src))
+	for tr, en := range t.src {
+		out[tr] = en
+	}
+	for tr, en := range t.src {
+		if !strings.HasSuffix(tr, ": ") || !strings.HasSuffix(en, ": ") {
+			continue
+		}
+		if strings.HasPrefix(tr, "; ") && strings.HasPrefix(en, "; ") {
+			tr, en = tr[2:], en[2:]
+		}
+		if _, ok := out[tr+"%s"]; !ok {
+			out[tr+"%s"] = en + "%s"
+		}
+	}
+	return out
+}
+
 func (t *table) compile() {
 	t.exact = make(map[string]string, len(t.src))
-	for tr, en := range t.src {
+	for tr, en := range t.expand() {
 		toks := tokRe.FindAllStringIndex(tr, -1)
 		hasVerb := false
 		for _, loc := range toks {
