@@ -2185,6 +2185,8 @@ var checkEN = map[string]string{
 	"Qdrant uzlaşma durumu %s: %s":                                                      "Qdrant consensus status %s: %s",
 	"Qdrant uzlaşma durumu %s":                                                          "Qdrant consensus status %s",
 	"Qdrant eş sayısı %d, en az %d":                                                     "Qdrant peer count %d, minimum %d",
+	"Qdrant ulaşılabilen eş sayısı %d, en az %d (%d eşe ulaşılamıyor)":                  "Qdrant reachable peer count %d, minimum %d (%d peers unreachable)",
+	", %d eşe ulaşılamıyor":                                                             ", %d peers unreachable",
 	"koleksiyon %s iyileştirici hatası: %s":                                             "collection %s optimizer error: %s",
 	"koleksiyon %s durumu okunamadı":                                                    "collection %s status could not be read",
 	"koleksiyon %s durumu %s":                                                           "collection %s status %s",

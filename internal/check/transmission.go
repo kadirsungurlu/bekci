@@ -40,7 +40,7 @@ func (transmissionChecker) Normalize(raw json.RawMessage) (json.RawMessage, erro
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, "/index.html")
 	if c.URL == "" {
 		return nil, invalid("Transmission adresi gerekli")
 	}
@@ -102,6 +102,8 @@ func transmissionVerdict(c TransmissionConfig, version string, ts []trTorrent) (
 		}
 	}
 	ver := ""
+	// "4.1.5 (004527f8d1)": derleme özeti iletiye yazılmaz.
+	version, _, _ = strings.Cut(version, " (")
 	if version != "" {
 		ver = fmt.Sprintf(" (Transmission %s)", truncate(version, 30))
 	}

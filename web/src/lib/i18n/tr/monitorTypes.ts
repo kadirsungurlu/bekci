@@ -1697,7 +1697,7 @@ export default {
       collections: 'Koleksiyonlar',
       collectionsHelp: 'İsteğe bağlı, virgülle ayrılmış koleksiyon adları. Durumu red olan, iyileştirici hatası veren ya da bulunamayan koleksiyon çalışmıyor sayılır; yellow/grey (iyileştirme sürüyor) sayılmaz.',
       minPeers: 'En az eş',
-      minPeersHelp: 'Kümedeki eş sayısı bunun altına düşerse çalışmıyor sayılır. 0 = denetlenmez; tek düğümde (dağıtık kip kapalı) 2 ve üstü çalışmıyor sayılır.',
+      minPeersHelp: 'Kümedeki ulaşılabilen eş sayısı bunun altına düşerse çalışmıyor sayılır; ulaşılamayan eşi yalnız lider düğüm bildirir, bu yüzden her düğümü ayrı izleyin. 0 = denetlenmez; tek düğümde (dağıtık kip kapalı) 2 ve üstü çalışmıyor sayılır.',
     },
     vmalert: {
       url: 'Adres',

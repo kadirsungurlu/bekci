@@ -34,12 +34,15 @@ type promTargetsChecker struct{}
 
 func init() { Register("prom_targets", promTargetsChecker{}) }
 
+// promPages Prometheus arayüzünün sayfaları; tarayıcıdan kopyalanan adresten düşülür.
+var promPages = []string{"/targets", "/graph", "/query", "/alerts", "/rules", "/service-discovery"}
+
 func (promTargetsChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	var c PromTargetsConfig
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, promPages...)
 	if c.URL == "" {
 		return nil, invalid("Prometheus adresi gerekli")
 	}

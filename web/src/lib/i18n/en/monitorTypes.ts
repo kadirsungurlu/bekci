@@ -1694,7 +1694,7 @@ export default {
       collections: 'Collections',
       collectionsHelp: 'Optional comma-separated collection names. A collection that is red, reports an optimizer error or is missing counts as down; yellow/grey (optimization in progress) does not.',
       minPeers: 'Minimum peers',
-      minPeersHelp: 'Counts as down when the cluster has fewer peers. 0 = not checked; on a single node (distributed mode off) 2 or more counts as down.',
+      minPeersHelp: 'Counts as down when the cluster has fewer reachable peers; only the leader node reports unreachable peers, so monitor each node separately. 0 = not checked; on a single node (distributed mode off) 2 or more counts as down.',
     },
     vmalert: {
       url: 'Address',

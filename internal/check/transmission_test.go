@@ -52,14 +52,14 @@ func TestTransmissionCheck(t *testing.T) {
 		return transmissionChecker{}.Check(context.Background(), raw)
 	}
 	base := `{"url":"` + srv.URL + `","username":"admin","password":"gizli"`
-	want := "Transmission: 2/3 torrent hatalı: arch.iso, ubuntu.iso (Transmission 4.0.6 (38c164933e))"
+	want := "Transmission: 2/3 torrent hatalı: arch.iso, ubuntu.iso (Transmission 4.0.6)"
 	if r := run(base + `}`); r.Up || r.Message != want {
 		t.Fatalf("hatalı: %+v", r)
 	}
-	if en := i18n.Message("en", want); en != "Transmission: 2/3 torrents in error: arch.iso, ubuntu.iso (Transmission 4.0.6 (38c164933e))" {
+	if en := i18n.Message("en", want); en != "Transmission: 2/3 torrents in error: arch.iso, ubuntu.iso (Transmission 4.0.6)" {
 		t.Fatalf("çeviri: %q", en)
 	}
-	if r := run(base + `,"max_errored":2}`); !r.Up || r.Message != "Transmission: 3 torrent, 2 hatalı (sınır 2) (Transmission 4.0.6 (38c164933e))" {
+	if r := run(base + `,"max_errored":2}`); !r.Up || r.Message != "Transmission: 3 torrent, 2 hatalı (sınır 2) (Transmission 4.0.6)" {
 		t.Fatalf("sınır: %+v", r)
 	}
 	r := run(`{"url":"` + srv.URL + `","username":"admin","password":"yanlisparola"}`)

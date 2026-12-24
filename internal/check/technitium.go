@@ -44,7 +44,7 @@ func (technitiumChecker) Normalize(raw json.RawMessage) (json.RawMessage, error)
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, "/index.html")
 	c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, "/api"), "/")
 	if c.URL == "" {
 		return nil, invalid("Technitium adresi gerekli")

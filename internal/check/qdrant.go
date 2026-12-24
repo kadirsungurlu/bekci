@@ -17,7 +17,9 @@ import (
 // Qdrant vektör veritabanı izleyicisi. GET /readyz 200 değilse down. Ardından
 // /cluster okunur: dağıtık kip kapalıysa (status disabled) min_peers > 1 down,
 // açıksa raft lideri yoksa, uzlaşma iş parçacığı "working" değilse ya da eş
-// sayısı min_peers altındaysa down. collections süzgeci verilirse her
+// sayısı min_peers altındaysa down. Ölen eş "peers" listesinde kalır; ulaşılamadığı
+// yalnız liderin message_send_failures alanından anlaşılır ve eş sayısından düşülür.
+// collections süzgeci verilirse her
 // koleksiyon için /collections/{ad}: status red, optimizer hatası ya da
 // koleksiyon yoksa down (yellow/grey iyileştirme sürüyor demektir, sayılmaz).
 // API anahtarı varsa "api-key" başlığıyla gönderilir.
@@ -42,7 +44,7 @@ func (qdrantChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if strings.TrimSpace(c.URL) == "" {
 		return nil, invalid("Qdrant adresi gerekli")
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, "/dashboard")
 	u, err := url.Parse(c.URL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Qdrant adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
@@ -87,8 +89,43 @@ type qdrantCluster struct {
 		Consensus *struct {
 			Status string `json:"consensus_thread_status"`
 			Err    string `json:"err"`
+			Last   string `json:"last_update"`
 		} `json:"consensus_thread_status"`
+		SendFailures map[string]struct {
+			At string `json:"latest_error_timestamp"`
+		} `json:"message_send_failures"` // anahtar: eşin uri'si
 	} `json:"result"`
+}
+
+// qdrantUnreachable düğümün şu an ileti gönderemediği eşleri sayar (saf). Lider ölü eşe
+// saniyede birkaç kez denediğinden zaman damgası tazedir; son uzlaşma güncellemesinden bir
+// dakikadan eski kayıt (ör. liderliği bırakmış düğümde kalan) sayılmaz. İki damga da aynı
+// düğümün saatidir.
+func qdrantUnreachable(cl qdrantCluster) int {
+	var now time.Time
+	if cl.Result.Consensus != nil {
+		now, _ = time.Parse(time.RFC3339Nano, cl.Result.Consensus.Last)
+	}
+	n := 0
+	for _, raw := range cl.Result.Peers {
+		var p struct {
+			URI string `json:"uri"`
+		}
+		if json.Unmarshal(raw, &p) != nil || p.URI == "" {
+			continue
+		}
+		for uri, f := range cl.Result.SendFailures {
+			if strings.TrimRight(uri, "/") != strings.TrimRight(p.URI, "/") {
+				continue
+			}
+			at, err := time.Parse(time.RFC3339Nano, f.At)
+			if err != nil || now.IsZero() || now.Sub(at) <= time.Minute {
+				n++
+			}
+			break
+		}
+	}
+	return n
 }
 
 // qdrantClusterVerdict /cluster yanıtını değerlendirir (saf).
@@ -104,7 +141,7 @@ func qdrantClusterVerdict(c QdrantConfig, cl qdrantCluster) (bool, string, int) 
 	default:
 		return false, "Qdrant küme durumu okunamadı", 0
 	}
-	if r.RaftInfo == nil || r.RaftInfo.Leader == nil {
+	if r.RaftInfo == nil || r.RaftInfo.Leader == nil || *r.RaftInfo.Leader == 0 {
 		return false, "Qdrant raft lideri yok", len(r.Peers)
 	}
 	if r.Consensus != nil && r.Consensus.Status != "" && r.Consensus.Status != "working" {
@@ -115,6 +152,9 @@ func qdrantClusterVerdict(c QdrantConfig, cl qdrantCluster) (bool, string, int) 
 	}
 	if c.MinPeers > 0 && len(r.Peers) < c.MinPeers {
 		return false, fmt.Sprintf("Qdrant eş sayısı %d, en az %d", len(r.Peers), c.MinPeers), len(r.Peers)
+	}
+	if dead := qdrantUnreachable(cl); c.MinPeers > 0 && len(r.Peers)-dead < c.MinPeers {
+		return false, fmt.Sprintf("Qdrant ulaşılabilen eş sayısı %d, en az %d (%d eşe ulaşılamıyor)", len(r.Peers)-dead, c.MinPeers, dead), len(r.Peers)
 	}
 	return true, "", len(r.Peers)
 }
@@ -250,6 +290,9 @@ func (qdrantChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	msg = "Qdrant hazır"
 	if cl.Result.Status == "enabled" {
 		msg = fmt.Sprintf("Qdrant hazır: %d eş, lider var", peers)
+		if dead := qdrantUnreachable(cl); dead > 0 {
+			msg += fmt.Sprintf(", %d eşe ulaşılamıyor", dead)
+		}
 	}
 	if len(cols) > 0 {
 		msg += fmt.Sprintf(", %d koleksiyon sağlıklı", len(cols))

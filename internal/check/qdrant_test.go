@@ -58,6 +58,28 @@ func TestQdrantCheck(t *testing.T) {
 	if r := run(base + `}`); r.Up || !strings.Contains(r.Message, "lideri yok") {
 		t.Fatalf("lidersiz: %+v", r)
 	}
+	cluster = strings.Replace(qdrantClusterOK, `"leader":1`, `"leader":0`, 1)
+	if r := run(base + `}`); r.Up || !strings.Contains(r.Message, "lideri yok") {
+		t.Fatalf("lider 0: %+v", r)
+	}
+	// Ölen eş peers'ta kalır, yalnız message_send_failures'ta görünür (Qdrant 1.21 yanıtı).
+	fails := func(at string) string {
+		return strings.Replace(qdrantClusterOK, `"message_send_failures":{}`, `"message_send_failures":{"http://b:6335/":{"count":72,"latest_error":"transport error","latest_error_timestamp":"`+at+`"}}`, 1)
+	}
+	cluster = fails("2026-12-20T05:00:00.04Z")
+	if r := run(base + `,"min_peers":3}`); r.Up || r.Message != "Qdrant ulaşılabilen eş sayısı 2, en az 3 (1 eşe ulaşılamıyor)" {
+		t.Fatalf("ölü eş: %+v", r)
+	}
+	if r := run(base + `,"min_peers":2}`); !r.Up || !strings.Contains(r.Message, "3 eş, lider var, 1 eşe ulaşılamıyor") {
+		t.Fatalf("ölü eş sınır içinde: %+v", r)
+	}
+	if r := run(base + `}`); !r.Up || !strings.Contains(r.Message, "1 eşe ulaşılamıyor") {
+		t.Fatalf("ölü eş sınırsız: %+v", r)
+	}
+	cluster = fails("2026-12-20T04:50:00Z") // eski kayıt
+	if r := run(base + `,"min_peers":3}`); !r.Up || strings.Contains(r.Message, "ulaşılamıyor") {
+		t.Fatalf("eski kayıt: %+v", r)
+	}
 	cluster = strings.Replace(qdrantClusterOK, `"consensus_thread_status":"working"`, `"consensus_thread_status":"stopped_with_err","err":"disk full"`, 1)
 	if r := run(base + `}`); r.Up || !strings.Contains(r.Message, "stopped_with_err: disk full") {
 		t.Fatalf("uzlaşma: %+v", r)
