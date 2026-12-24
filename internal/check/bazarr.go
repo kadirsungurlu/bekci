@@ -36,7 +36,7 @@ func (bazarrChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "api", "system", "settings", "series", "movies", "episodes", "wanted", "history", "blacklist", "login")
 	if c.URL == "" {
 		return nil, invalid("Bazarr adresi gerekli")
 	}
@@ -181,7 +181,7 @@ func (bazarrChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		Data *[]bazarrIssue `json:"data"`
 	}
 	if json.Unmarshal(body, &h) != nil || h.Data == nil {
-		return fail("Bazarr sağlık yanıtı okunamadı: adres Bazarr değil olabilir")
+		return fail("Bazarr sağlık yanıtı okunamadı: adres Bazarr değil ya da URL Base eksik olabilir")
 	}
 	version := ""
 	if sc, sb, err := get("status"); err == nil && sc == http.StatusOK {

@@ -3308,7 +3308,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.nzbget.urlMsg");
         },
@@ -11110,7 +11110,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.deluge.urlMsg");
         },
@@ -11183,7 +11183,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.bazarr.urlMsg");
         },
@@ -25444,7 +25444,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.beszel.urlMsg");
         },
@@ -25620,7 +25620,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.sabnzbd.urlMsg");
         },

@@ -57,7 +57,7 @@ func TestBeszelCheck(t *testing.T) {
 		{"onek", base + `,"names":"DB*"}`, mixed, true, "2 sistem, 0 çalışmıyor, 1 bekliyor, 1 duraklatılmış"},
 		{"ad", base + `,"names":"web1, x"}`, mixed, false, "1/1 sistem çalışmıyor: web1"},
 		{"suzgec bos", base + `,"names":"yok"}`, ok, false, "süzgece uyan sistem yok"},
-		{"bos liste", base + `}`, `{"items":[]}`, true, "0 sistem"},
+		{"bos liste", base + `}`, `{"items":[]}`, false, "gördüğü sistem yok"},
 		{"bozuk", base + `}`, `<html>`, false, "okunamadı"},
 		{"baska json", base + `}`, `{"items":[{"name":"x"}]}`, false, "okunamadı"},
 		{"parola yanlis", `{"url":"` + srv.URL + `/bz","username":"a@b.c","password":"zz"}`, ok, false, "HTTP 400"},

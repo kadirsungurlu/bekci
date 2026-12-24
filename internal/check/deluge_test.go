@@ -91,8 +91,13 @@ func TestDelugeCheck(t *testing.T) {
 }
 
 func TestDelugeVerdictNoFree(t *testing.T) {
-	up, msg := delugeVerdict(DelugeConfig{MinFreeMB: 100}, "", map[string]delugeTorrent{"a": {Name: "x", State: "Downloading"}}, -1)
+	up, msg := delugeVerdict(DelugeConfig{}, "", map[string]delugeTorrent{"a": {Name: "x", State: "Downloading"}}, -1)
 	if !up || msg != "Deluge: 1 torrent, 0 hata durumunda (sınır 0)" {
+		t.Fatalf("%v %q", up, msg)
+	}
+	// Sınır istenmişken okunamayan boş alan yeşil kalmamalı.
+	up, msg = delugeVerdict(DelugeConfig{MinFreeMB: 100}, "", nil, -1)
+	if up || !strings.Contains(msg, "boş alan bilgisi vermedi") {
 		t.Fatalf("%v %q", up, msg)
 	}
 }

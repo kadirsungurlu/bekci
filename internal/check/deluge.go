@@ -41,7 +41,7 @@ func (delugeChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "json")
 	if c.URL == "" {
 		return nil, invalid("Deluge adresi gerekli")
 	}
@@ -116,7 +116,10 @@ func delugeVerdict(c DelugeConfig, version string, torrents map[string]delugeTor
 		}
 		return false, fmt.Sprintf("Deluge: %d/%d torrent hata durumunda: %s%s", len(errs), len(torrents), strings.Join(first, ", "), ver)
 	}
-	if c.MinFreeMB > 0 && freeMB >= 0 && freeMB < c.MinFreeMB {
+	if c.MinFreeMB > 0 && freeMB < 0 {
+		return false, fmt.Sprintf("Deluge boş alan bilgisi vermedi: indirme klasörünü denetleyin%s", ver)
+	}
+	if c.MinFreeMB > 0 && freeMB < c.MinFreeMB {
 		return false, fmt.Sprintf("Deluge: boş disk %d MB, sınır %d MB%s", freeMB, c.MinFreeMB, ver)
 	}
 	if freeMB < 0 {
@@ -194,11 +197,28 @@ func (delugeChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail(m)
 	}
 	if !connected {
+		// Web arayüzü her yeniden başladığında bağlantı düşer (default_daemon yoksa);
+		// daemon'un kendisi kapalıysa bunu ayrıca söyle.
+		var hosts [][]any
+		if _, ok := rpc("web.get_hosts", []any{}, &hosts); ok && len(hosts) > 0 && len(hosts[0]) > 0 {
+			var st []any
+			if _, ok := rpc("web.get_host_status", []any{hosts[0][0]}, &st); ok && len(st) > 1 {
+				switch st[1] {
+				case "Offline":
+					return fail("Deluge daemon'u çalışmıyor: web arayüzü ona ulaşamıyor")
+				case "Online":
+					return fail("Deluge web arayüzü daemon'a bağlı değil: daemon çalışıyor, Connection Manager'dan bağlanın ya da default_daemon ayarlayın")
+				}
+			}
+		}
 		return fail("Deluge web arayüzü daemon'a bağlı değil")
 	}
 	var version string
-	if _, ok := rpc("daemon.info", []any{}, &version); !ok {
-		version = ""
+	// Deluge 2: daemon.get_version; 1.3: daemon.info.
+	if _, ok := rpc("daemon.get_version", []any{}, &version); !ok {
+		if _, ok := rpc("daemon.info", []any{}, &version); !ok {
+			version = ""
+		}
 	}
 	var torrents map[string]delugeTorrent
 	if m, ok := rpc("core.get_torrents_status", []any{map[string]any{}, []string{"name", "state", "message"}}, &torrents); !ok {

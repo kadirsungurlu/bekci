@@ -40,9 +40,7 @@ func (sabnzbdChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/api")
-	c.URL = strings.TrimRight(c.URL, "/")
+	c.URL = panoKoku(c.URL, "api", "config", "wizard", "status", "queue", "history", "login", "logout")
 	if c.URL == "" {
 		return nil, invalid("SABnzbd adresi gerekli")
 	}
@@ -123,6 +121,11 @@ func (sabnzbdChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	fail := func(msg string) Result { return Result{Up: false, PingMs: ping, Message: msg} }
 	switch {
+	// SABnzbd 5 yanlış anahtarı 403 + düz metinle bildirir.
+	case code == http.StatusForbidden && strings.Contains(strings.ToLower(string(body)), "api key"):
+		return fail(fmt.Sprintf("SABnzbd API anahtarı reddedildi: %s", truncate(strings.TrimSpace(string(body)), 120)))
+	case code == http.StatusForbidden && strings.Contains(strings.ToLower(string(body)), "hostname verification"):
+		return fail("SABnzbd bu alan adını kabul etmiyor (HTTP 403): adı host_whitelist ayarına ekleyin")
 	case code == http.StatusUnauthorized || code == http.StatusForbidden:
 		return fail(fmt.Sprintf("SABnzbd erişimi reddetti (HTTP %d): adresi ve yerel ağ erişim ayarını denetleyin", code))
 	case code == http.StatusNotFound:

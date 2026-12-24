@@ -41,9 +41,7 @@ func (beszelChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/_")
-	c.URL = strings.TrimSuffix(c.URL, "/api")
+	c.URL = panoKoku(c.URL, "_", "api", "system", "containers", "smart", "settings", "login", "forgot-password", "request-otp")
 	if c.URL == "" {
 		return nil, invalid("Beszel adresi gerekli")
 	}
@@ -154,8 +152,12 @@ func beszelVerdict(c BeszelConfig, code int, body []byte) (bool, string) {
 		}
 		total++
 	}
-	if total == 0 && paused == 0 && len(filter) > 0 {
-		return false, "Beszel: süzgece uyan sistem yok"
+	if total == 0 && paused == 0 {
+		if len(filter) > 0 {
+			return false, "Beszel: süzgece uyan sistem yok"
+		}
+		// Kullanıcıyla paylaşılmamış sistemler listede görünmez.
+		return false, "Beszel: bu kullanıcının gördüğü sistem yok"
 	}
 	if len(bad) > c.MaxDown {
 		list := bad
@@ -205,7 +207,7 @@ func (beszelChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if token == "" {
 		return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: msg}
 	}
-	req, err = http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/api/collections/systems/records?perPage=500&fields=name,host,status", nil)
+	req, err = http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/api/collections/systems/records?perPage=1000&fields=name,host,status", nil)
 	if err != nil {
 		return down(err.Error())
 	}

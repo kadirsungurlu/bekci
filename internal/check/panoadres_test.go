@@ -9,6 +9,18 @@ import (
 func TestPanoAdresi(t *testing.T) {
 	for _, c := range []struct{ tur, in, want string }{
 		{"prom_targets", "http://p:9090/targets", "http://p:9090"},
+		{"beszel", "https://b/system/ab12cd", "https://b"},
+		{"beszel", "https://x/beszel/_/#/collections?collection=x", "https://x/beszel"},
+		{"beszel", "https://b/settings/general?a=1", "https://b"},
+		{"sabnzbd", "http://s:8080/config/general/", "http://s:8080"},
+		{"sabnzbd", "http://s:8080/sabnzbd/#queue", "http://s:8080/sabnzbd"},
+		{"sabnzbd", "http://s:8080/sabnzbd/api?mode=queue", "http://s:8080/sabnzbd"},
+		{"nzbget", "http://n:6789/index.html#history", "http://n:6789/jsonrpc"},
+		{"nzbget", "https://x/nzb/#settings", "https://x/nzb/jsonrpc"},
+		{"deluge", "http://d:8112/#", "http://d:8112/json"},
+		{"deluge", "https://x/deluge/json", "https://x/deluge/json"},
+		{"bazarr", "http://b:6767/system/status", "http://b:6767"},
+		{"bazarr", "https://x/bazarr/settings/general?a=1", "https://x/bazarr"},
 		{"glances", "http://g:61208/#/", "http://g:61208"},
 		{"glances", "https://x/glances/api/5/", "https://x/glances"},
 		{"glances", "http://g:61208/api/4", "http://g:61208"},
@@ -72,8 +84,13 @@ func TestPanoAdresi(t *testing.T) {
 			cfg["email"], cfg["password"] = "a@b.c", "p"
 		}
 		switch c.tur {
-		case "changedetection", "healthchecks":
+		case "changedetection", "healthchecks", "sabnzbd", "bazarr":
 			cfg["api_key"] = "k"
+		case "beszel", "nzbget", "deluge":
+			cfg["password"] = "p"
+			if c.tur != "deluge" {
+				cfg["username"] = "a"
+			}
 		case "emqx":
 			cfg["api_key"], cfg["secret_key"] = "k", "s"
 		}

@@ -44,7 +44,7 @@ func (nzbgetChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "jsonrpc", "xmlrpc", "index.html")
 	if c.URL == "" {
 		return nil, invalid("NZBGet adresi gerekli")
 	}
@@ -105,7 +105,9 @@ func nzbgetStatus(code int) string {
 type nzbStatus struct {
 	DownloadPaused  bool  `json:"DownloadPaused"`
 	FreeDiskSpaceMB int64 `json:"FreeDiskSpaceMB"`
-	RemainingSizeMB int64 `json:"RemainingSizeMB"`
+	// İndirme klasörü yoksa ikisi de 0 döner; eski sürümlerde alan yok (nil).
+	TotalDiskSpaceMB *int64 `json:"TotalDiskSpaceMB"`
+	RemainingSizeMB  int64  `json:"RemainingSizeMB"`
 }
 
 type nzbHistory struct {
@@ -142,6 +144,9 @@ func nzbgetVerdict(c NZBGetConfig, version string, st nzbStatus, hist []nzbHisto
 	}
 	if c.PausedDown && st.DownloadPaused {
 		return false, fmt.Sprintf("NZBGet: indirme duraklatılmış, kuyrukta %d MB%s", st.RemainingSizeMB, ver)
+	}
+	if c.MinFreeMB > 0 && st.TotalDiskSpaceMB != nil && *st.TotalDiskSpaceMB == 0 {
+		return false, fmt.Sprintf("NZBGet boş disk bilgisi vermedi: indirme klasörünü (DestDir) denetleyin%s", ver)
 	}
 	if c.MinFreeMB > 0 && st.FreeDiskSpaceMB < c.MinFreeMB {
 		return false, fmt.Sprintf("NZBGet: boş disk %d MB, sınır %d MB%s", st.FreeDiskSpaceMB, c.MinFreeMB, ver)
