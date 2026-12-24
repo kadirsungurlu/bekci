@@ -52,7 +52,9 @@ func (harborChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Tarayıcıdan kopyalanan portal adresi (/harbor/projects/1/repositories,
+	// /account/sign-in) köke iner; portal her yolda 200 + HTML verir.
+	c.URL = panoKoku(c.URL, "harbor", "account", "api", "devcenter-api-2.0")
 	if c.URL == "" {
 		return nil, invalid("Harbor adresi gerekli")
 	}
@@ -113,19 +115,42 @@ func (harborChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	start := time.Now()
 	resp, err := client.Do(req)
 	if err != nil {
-		return down(describeErr(ctx, err))
+		return down(harborErr(ctx, err))
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	ping := time.Since(start).Milliseconds()
 	if err != nil {
-		return down(describeErr(ctx, err))
+		return down(harborErr(ctx, err))
 	}
 	var h harborHealth
+	if resp.StatusCode >= 500 {
+		// Veritabanına ulaşamayan core, bağlantı denemeleri bitince 500 verir.
+		var e struct {
+			Errors []struct {
+				Message string `json:"message"`
+			} `json:"errors"`
+		}
+		if json.Unmarshal(body, &e) == nil && len(e.Errors) > 0 && e.Errors[0].Message != "" {
+			return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Harbor çekirdeği hata verdi (HTTP %d: %s); veritabanı ya da Redis erişilemiyor olabilir", resp.StatusCode, truncate(e.Errors[0].Message, 160))}
+		}
+	}
 	if resp.StatusCode != http.StatusOK || json.Unmarshal(body, &h) != nil || h.Status == "" || len(h.Components) == 0 {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Yanıt Harbor sağlık ucu gibi görünmüyor (HTTP %d)", resp.StatusCode)}
 	}
 	return harborVerdict(c, h, ping)
+}
+
+// harborErr istek hatasını açıklar: core veritabanına ya da Redis'e ulaşamazken
+// sağlık ucu yanıtı 30 sn'den uzun bekletir.
+func harborErr(ctx context.Context, err error) string {
+	if strings.Contains(err.Error(), "server gave HTTP response to HTTPS client") {
+		return "Sunucu HTTPS değil düz HTTP yanıt verdi; adresi http:// ile girin"
+	}
+	if ctx.Err() != nil {
+		return "Harbor sağlık ucu yanıt vermedi (zaman aşımı); çekirdek veritabanına ya da Redis'e bağlanamıyor olabilir (Harbor bileşen denetimi 30 sn sürebilir)"
+	}
+	return describeErr(ctx, err)
 }
 
 // harborVerdict bileşen durumlarını değerlendirir (saf).

@@ -29,6 +29,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"nifi":            "https://n:8443/nifi/#/process-groups/root",
 		"plausible":       "https://p.ornek.com/ornek.com?period=day",
 		"milvus":          "http://m:9091/webui/collections",
+		"harbor":          "https://h.ornek.com/harbor/projects/1/repositories?page=2",
 		"hdfs":            "http://n:9870/dfshealth.html#tab-overview",
 		"yarn":            "http://r:8088/ui2/#/cluster-overview",
 		"nexus":           "http://n:8081/#browse/browse:maven-releases",

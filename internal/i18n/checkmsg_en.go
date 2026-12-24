@@ -4447,6 +4447,9 @@ var checkEN = map[string]string{
 	"%s (bulunamadı)":                                    "%s (not found)",
 	"Harbor sağlıksız: ":                                 "Harbor unhealthy: ",
 	"Harbor sağlıklı: %d bileşen":                        "Harbor healthy: %d components",
+	"Harbor çekirdeği hata verdi (HTTP %d: %s); veritabanı ya da Redis erişilemiyor olabilir":                                                            "Harbor core returned an error (HTTP %d: %s); the database or Redis may be unreachable",
+	"Sunucu HTTPS değil düz HTTP yanıt verdi; adresi http:// ile girin":                                                                                  "The server answered with plain HTTP, not HTTPS; enter the address with http://",
+	"Harbor sağlık ucu yanıt vermedi (zaman aşımı); çekirdek veritabanına ya da Redis'e bağlanamıyor olabilir (Harbor bileşen denetimi 30 sn sürebilir)": "The Harbor health endpoint did not answer (timeout); core may be unable to reach the database or Redis (the Harbor component check can take 30 s)",
 	// Airflow (yol dizesi tarayıcıda "monitor" kelimesi yüzünden Türkçe sayılır)
 	"/api/v2/monitor/health":                              "/api/v2/monitor/health",
 	"Airflow adresi gerekli":                              "Airflow address is required",

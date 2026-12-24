@@ -88,7 +88,6 @@ var deneysel = map[string]bool{
 	"gitlab":               true,
 	"gitlab_pipeline":      true,
 	"gitlab_runners":       true,
-	"harbor":               true,
 	"harness_pipeline":     true,
 	"heroku_release":       true,
 	"hestia":               true,
