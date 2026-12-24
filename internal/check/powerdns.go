@@ -213,7 +213,7 @@ func pdnsVerdict(c PowerDNSConfig, s pdnsSnap, prev *pdnsCounters, ping int64) R
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("PowerDNS %s: açılıştan beri SERVFAIL %%%.2f (sınır %%%.2f, %.0f/%.0f sorgu)", kind, pct, c.MaxServfailPct, sf, q)}
 	}
 	if c.MaxLatencyMs > 0 && s.HasLat && lat > c.MaxLatencyMs {
-		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("PowerDNS %s: ortalama yanıt %.1f ms (sınır %.0f ms)", kind, lat, c.MaxLatencyMs)}
+		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("PowerDNS %s: ortalama yanıt %.1f ms (sınır %s ms)", kind, lat, strconv.FormatFloat(c.MaxLatencyMs, 'f', -1, 64))}
 	}
 	msg := fmt.Sprintf("PowerDNS %s: %.0f sorgu", kind, q)
 	if window {

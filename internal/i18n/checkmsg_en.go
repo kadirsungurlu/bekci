@@ -864,8 +864,9 @@ var checkEN = map[string]string{
 	"İstek oluşturulamadı: %s":        "Could not create request: %s",
 	"Bağlantı ayarı geçersiz: %s":     "Invalid connection settings: %s",
 	"Bağlanılamadı: %s":               "Could not connect: %s",
-	"Broker girişi reddetti: kullanıcı adı, parola ya da yetki hatalı":          "The broker refused the login: wrong user name, password or permission",
-	"sunucu yanıt vermeden bağlantıyı kapattı (port ve TLS ayarını denetleyin)": "the server closed the connection without replying (check the port and TLS setting)",
+	"Broker girişi reddetti: kullanıcı adı, parola ya da yetki hatalı":                        "The broker refused the login: wrong user name, password or permission",
+	"Sunucu yanıt vermeden bağlantıyı kapattı (port, TLS ve izinli adres ayarını denetleyin)": "The server closed the connection without replying (check the port, TLS and allowed address settings)",
+	"sunucu yanıt vermeden bağlantıyı kapattı (port ve TLS ayarını denetleyin)":               "the server closed the connection without replying (check the port and TLS setting)",
 	"İç hata": "Internal error",
 
 	// ---------------------------------------------------------------------
@@ -1571,7 +1572,7 @@ var checkEN = map[string]string{
 	"Yanıt PowerDNS istatistik ucu gibi görünmüyor (HTTP %d)":                          "Response does not look like the PowerDNS statistics endpoint (HTTP %d)",
 	"PowerDNS %s: son denetimden beri SERVFAIL %%%.2f (sınır %%%.2f, %.0f/%.0f sorgu)": "PowerDNS %s: SERVFAIL %.2f%% since last check (limit %.2f%%, %.0f/%.0f queries)",
 	"PowerDNS %s: açılıştan beri SERVFAIL %%%.2f (sınır %%%.2f, %.0f/%.0f sorgu)":      "PowerDNS %s: SERVFAIL %.2f%% since start (limit %.2f%%, %.0f/%.0f queries)",
-	"PowerDNS %s: ortalama yanıt %.1f ms (sınır %.0f ms)":                              "PowerDNS %s: average answer time %.1f ms (limit %.0f ms)",
+	"PowerDNS %s: ortalama yanıt %.1f ms (sınır %s ms)":                                "PowerDNS %s: average answer time %.1f ms (limit %s ms)",
 	"PowerDNS %s: %.0f sorgu":                                                          "PowerDNS %s: %.0f queries",
 	"PowerDNS %s: son denetimden beri %.0f sorgu":                                      "PowerDNS %s: %.0f queries since last check",
 	"SERVFAIL %%%.2f":        "SERVFAIL %.2f%%",
@@ -2244,6 +2245,7 @@ var checkEN = map[string]string{
 	"dnsdist yönlendirdi (HTTP %d): adresi denetleyin":                               "dnsdist redirected (HTTP %d): check the address",
 	"dnsdist yanıtı HTTP %d":                                                         "dnsdist response HTTP %d",
 	"dnsdist yanıtı okunamadı":                                                       "dnsdist response could not be read",
+	"dnsdist'te tanımlı arka uç sunucu yok":                                          "dnsdist has no backend servers configured",
 	"dnsdist havuzunda sunucu yok: %s":                                               "No servers in dnsdist pool: %s",
 	"dnsdist: %d/%d sunucu çalışmıyor: %s":                                           "dnsdist: %d/%d servers down: %s",
 	"dnsdist çalışıyor: %d sunucu":                                                   "dnsdist is up: %d servers",

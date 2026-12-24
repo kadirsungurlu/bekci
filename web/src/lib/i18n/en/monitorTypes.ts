@@ -530,7 +530,7 @@ export default {
     },
     dnsdist: {
       desc: 'Checks the backend servers of a dnsdist DNS load balancer',
-      about: 'Reads /api/v1/servers/localhost via the web API; if more servers are down than the limit, the monitor counts as down. If a pool is entered, only servers in that pool are counted.',
+      about: 'Reads /api/v1/servers/localhost via the web API; if more servers are down than the limit, the monitor counts as down. If a pool is entered, only servers in that pool are counted; no servers at all counts as down.',
     },
     vespa: {
       desc: 'Checks the health of a Vespa search and ranking engine container node and optionally its config server',

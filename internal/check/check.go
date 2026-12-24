@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/kadirsungurlu/bekci/internal/netguard"
+	"io"
 	"net"
 	"os"
 	"sort"
@@ -158,6 +159,11 @@ func describeErr(ctx context.Context, err error) string {
 	}
 	if errors.Is(err, syscall.ECONNRESET) {
 		return "Bağlantı karşı taraftan kesildi"
+	}
+	// istatistik/yönetim kapıları izinsiz adresi HTTP yanıtı vermeden kapatır
+	// (BIND allow, dnsdist acl)
+	if errors.Is(err, io.EOF) {
+		return "Sunucu yanıt vermeden bağlantıyı kapattı (port, TLS ve izinli adres ayarını denetleyin)"
 	}
 	var certErr *tls.CertificateVerificationError
 	if errors.As(err, &certErr) {

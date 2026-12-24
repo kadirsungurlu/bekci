@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/kadirsungurlu/bekci/internal/netguard"
+	"io"
 	"net"
 	"net/url"
 	"strings"
@@ -193,7 +194,7 @@ func mqttConnErr(ctx context.Context, err error) string {
 	if msg == err.Error() { // kütüphanenin "network Error : " öneki bilgi taşımaz
 		msg = strings.TrimPrefix(msg, packets.ErrorNetworkError.Error()+" : ")
 	}
-	if msg == "EOF" {
+	if errors.Is(err, io.EOF) {
 		msg = "sunucu yanıt vermeden bağlantıyı kapattı (port ve TLS ayarını denetleyin)"
 	}
 	return "Bağlanılamadı: " + msg

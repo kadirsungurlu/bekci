@@ -55,6 +55,21 @@ func TestBINDVerdict(t *testing.T) {
 	}
 }
 
+// İzinsiz adresi BIND HTTP yanıtı vermeden kapatır: ham EOF iletisi görünmez.
+func TestBINDYanitsizKapanis(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		panic(http.ErrAbortHandler)
+	}))
+	defer srv.Close()
+	raw, err := bindChecker{}.Normalize(json.RawMessage(`{"url":"` + srv.URL + `"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := (bindChecker{}).Check(context.Background(), raw); r.Up || !strings.HasPrefix(r.Message, "Sunucu yanıt vermeden bağlantıyı kapattı") {
+		t.Errorf("%+v", r)
+	}
+}
+
 func TestBINDCheck(t *testing.T) {
 	body := `{"json-stats-version":"1.8","boot-time":"2026-12-19T01:00:00.000Z","version":"9.18.28","opcodes":{"QUERY":40},"rcodes":{"NOERROR":30,"SERVFAIL":10},"nsstats":{"Requestv4":40}}`
 	cases := []struct {
@@ -64,7 +79,7 @@ func TestBINDCheck(t *testing.T) {
 		msg        string
 	}{
 		{"aşım", body, 200, false, "açılıştan beri SERVFAIL %25.00 (sınır %10.00, 10/40 sorgu)"},
-		{"nsstats", strings.Replace(body, `"Requestv4":40`, `"Requestv4":30,"Requestv6":10,"QryServFail":2`, 1), 200, true, "40 sorgu; SERVFAIL %5.00"},
+		{"nsstats", strings.Replace(body, `"Requestv4":40`, `"Requestv4":30,"Requestv6":10,"QrySERVFAIL":2`, 1), 200, true, "40 sorgu; SERVFAIL %5.00"},
 		{"json yok", `not found`, 404, false, "json-c"},
 		{"başka", `{"a":1}`, 200, false, "ucu gibi görünmüyor"},
 	}

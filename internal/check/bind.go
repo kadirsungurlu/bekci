@@ -17,7 +17,7 @@ import (
 
 // BIND izleyicisi: istatistik kanalından (statistics-channels, genelde 8053)
 // GET /json/v1/server okunur. Sorgu sayısı nsstats Requestv4 + Requestv6,
-// SERVFAIL nsstats QryServFail (yoksa rcodes SERVFAIL) sayacıdır. Oran iki
+// SERVFAIL nsstats QrySERVFAIL (yoksa rcodes SERVFAIL) sayacıdır. Oran iki
 // denetim arasındaki farktan hesaplanır; ilk denetimde ya da sunucu yeniden
 // başlayınca (boot-time değişir, sayaç geriler) açılıştan beri toplam
 // kullanılır. max_servfail_pct aşılırsa down. Sıfır sayaçlar yanıtta yer
@@ -87,7 +87,7 @@ func bindParse(b []byte) (bindCounters, string, bool) {
 		return bindCounters{}, "", false
 	}
 	c := bindCounters{Boot: s.BootTime, Queries: s.NSStats["Requestv4"] + s.NSStats["Requestv6"]}
-	if v, ok := s.NSStats["QryServFail"]; ok {
+	if v, ok := s.NSStats["QrySERVFAIL"]; ok {
 		c.Servfail = v
 	} else {
 		c.Servfail = s.RCodes["SERVFAIL"]

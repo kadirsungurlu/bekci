@@ -15,6 +15,7 @@ import (
 
 // TestGercekServis gerçek servise karşı elle deneme (SAĞLAM-4, docs/TUR-DENEME.md).
 // BEKCI_TEST_GERCEK dosya yolu: [{"ad":"..","tur":"rabbitmq","ayar":{..},"up":true}, ..].
+// "bekle_ms" satırdan önce bekletir (iki denetim arası farka bakan türler için).
 // Beklenen up değeri tutmayan satır testi düşürür; iletiler yazdırılır.
 func TestGercekServis(t *testing.T) {
 	p := os.Getenv("BEKCI_TEST_GERCEK")
@@ -30,11 +31,13 @@ func TestGercekServis(t *testing.T) {
 		Tur  string          `json:"tur"`
 		Ayar json.RawMessage `json:"ayar"`
 		Up   bool            `json:"up"`
+		Ms   int             `json:"bekle_ms"`
 	}
 	if err := json.Unmarshal(b, &list); err != nil {
 		t.Fatal(err)
 	}
 	for _, d := range list {
+		time.Sleep(time.Duration(d.Ms) * time.Millisecond)
 		c, ok := Get(d.Tur)
 		if !ok {
 			t.Errorf("%s: tür yok: %s", d.Ad, d.Tur)

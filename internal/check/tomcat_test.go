@@ -9,6 +9,20 @@ import (
 	"testing"
 )
 
+func TestTomcatManagerAdresi(t *testing.T) {
+	for _, son := range []string{"", "/", "/manager", "/manager/", "/manager/html", "/manager/status", "/manager/status/all", "/manager/text"} {
+		n, err := (tomcatChecker{}).Normalize(json.RawMessage(`{"url":"http://t.example.com:8080/on` + son + `","username":"mon","password":"p"}`))
+		if err != nil {
+			t.Fatalf("%s: %v", son, err)
+		}
+		var c TomcatConfig
+		json.Unmarshal(n, &c)
+		if c.URL != "http://t.example.com:8080/on" {
+			t.Errorf("%s: %s", son, c.URL)
+		}
+	}
+}
+
 func TestTomcatNormalize(t *testing.T) {
 	n, err := (tomcatChecker{}).Normalize(json.RawMessage(`{"url":"http://t.example.com:8080/manager/status","connectors":" \"http-nio-8080\" ,http-nio-8080,ajp","username":" mon ","password":"p"}`))
 	if err != nil {

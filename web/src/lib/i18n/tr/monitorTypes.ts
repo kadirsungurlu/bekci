@@ -529,7 +529,7 @@ export default {
     },
     dnsdist: {
       desc: 'dnsdist DNS yük dengeleyicisinin arka uç sunucularının durumuna bakar',
-      about: 'Web API ile /api/v1/servers/localhost okunur; durumu down olan sunucu sayısı sınırı aşarsa çalışmıyor sayılır. Havuz girilirse yalnız o havuzdaki sunucular sayılır.',
+      about: 'Web API ile /api/v1/servers/localhost okunur; durumu down olan sunucu sayısı sınırı aşarsa çalışmıyor sayılır. Havuz girilirse yalnız o havuzdaki sunucular sayılır; hiç sunucu yoksa çalışmıyor sayılır.',
     },
     vespa: {
       desc: 'Vespa arama ve sıralama motorunun container düğümünün ve isteğe bağlı config sunucusunun sağlığına bakar',

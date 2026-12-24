@@ -124,6 +124,10 @@ func dnsdistVerdict(c DnsdistConfig, code int, body []byte) (bool, string) {
 	if c.Pool != "" && total == 0 {
 		return false, fmt.Sprintf("dnsdist havuzunda sunucu yok: %s", truncate(c.Pool, 60))
 	}
+	// Arka uç yoksa dnsdist hiçbir sorguyu iletemez: boş ya da yüklenmemiş ayar.
+	if total == 0 {
+		return false, "dnsdist'te tanımlı arka uç sunucu yok"
+	}
 	if len(downNames) > c.MaxDown {
 		list := downNames
 		if len(list) > 5 {

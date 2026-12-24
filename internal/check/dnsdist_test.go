@@ -48,6 +48,7 @@ func TestDnsdistCheck(t *testing.T) {
 		{"sinir icinde", base + `,"max_down":2}`, oneDown, true, "3 sunucu, 2 çalışmıyor"},
 		{"havuz", base + `,"pool":"web","max_down":1}`, oneDown, true, "2 sunucu, 1 çalışmıyor"},
 		{"havuz down", base + `,"pool":"web"}`, oneDown, false, "1/2 sunucu çalışmıyor: 10.0.0.2:53"},
+		{"sunucusuz", base + `,"max_down":3}`, `{"version":"2.1.4","servers":[]}`, false, "tanımlı arka uç sunucu yok"},
 		{"havuz yok", base + `,"pool":"yok"}`, ok, false, "havuzunda sunucu yok: yok"},
 		{"bozuk", base + `}`, `<html>`, false, "okunamadı"},
 		{"anahtar yanlis", `{"url":"` + srv.URL + `","api_key":"zz"}`, ok, false, "HTTP 401"},

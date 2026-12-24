@@ -57,7 +57,8 @@ func (tomcatChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Tomcat adresinde sorgu ya da kimlik olmamalı")
 	}
-	for _, s := range []string{"/manager/status", "/manager"} {
+	// tarayıcıdan kopyalanan Manager adresleri de kabul edilir
+	for _, s := range []string{"/manager/status/all", "/manager/status", "/manager/html", "/manager/text", "/manager"} {
 		if strings.HasSuffix(c.URL, s) {
 			c.URL = strings.TrimSuffix(c.URL, s)
 			break
