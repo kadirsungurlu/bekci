@@ -30,6 +30,28 @@ func TestAirflowNormalize(t *testing.T) {
 	}
 }
 
+func TestAirflowPanoAdresi(t *testing.T) {
+	for in, want := range map[string]string{
+		"http://af:8080/dags/ornek/runs?state=failed": "http://af:8080",
+		"http://af:8080/home":                         "http://af:8080",
+		"https://x.example/airflow/dags":              "https://x.example/airflow",
+		"http://af:8080/api/v2/monitor/health":        "http://af:8080",
+		"http://af:8080/health":                       "http://af:8080",
+		"http://af:8080/#/x":                          "http://af:8080",
+	} {
+		n, err := (airflowChecker{}).Normalize(json.RawMessage(`{"url":"` + in + `"}`))
+		if err != nil {
+			t.Errorf("%s: %v", in, err)
+			continue
+		}
+		var c AirflowConfig
+		json.Unmarshal(n, &c)
+		if c.URL != want {
+			t.Errorf("%s -> %s, beklenen %s", in, c.URL, want)
+		}
+	}
+}
+
 func airflowBody(sched string, hbAgo time.Duration, trig string) string {
 	hb := time.Now().Add(-hbAgo).UTC().Format("2006-01-02T15:04:05.000000+00:00")
 	q := func(s string) string {

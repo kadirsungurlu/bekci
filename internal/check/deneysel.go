@@ -7,7 +7,6 @@ package check
 // işareti gösterir. Bir tür gerçek serviste denenince buradan çıkarılır ve
 // docs/TUR-DENEME.md tablosuna satır eklenir (TestDeneyselListe denetler).
 var deneysel = map[string]bool{
-	"airflow":              true,
 	"amplify_job":          true,
 	"appveyor_build":       true,
 	"argo_workflows":       true,

@@ -43,7 +43,8 @@ func (airflowChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Tarayıcıdan kopyalanan pano adresi (/dags/<id>/runs, /home, /api/v2/...) köke iner.
+	c.URL = panoAdresi(panoKoku(c.URL, "dags", "home", "assets", "browse", "admin", "connections", "variables", "api"), "/health")
 	if c.URL == "" {
 		return nil, invalid("Airflow adresi gerekli")
 	}
