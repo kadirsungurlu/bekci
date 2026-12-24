@@ -31,13 +31,15 @@ func TestOpenFGACheck(t *testing.T) {
 				w.WriteHeader(503)
 			}
 			w.Write([]byte(`{"status":"` + status + `"}`))
-		case strings.HasPrefix(r.URL.Path, "/stores/"):
+		case strings.HasPrefix(r.URL.Path, "/stores"):
 			if r.Header.Get("Authorization") != "Bearer gizli" {
 				w.WriteHeader(401)
 				w.Write([]byte(`{"code":"unauthenticated","message":"unauthenticated"}`))
 				return
 			}
 			switch strings.TrimPrefix(r.URL.Path, "/stores/") {
+			case "/stores":
+				w.Write([]byte(`{"stores":[]}`))
 			case "S1":
 				w.Write([]byte(`{"id":"S1","name":"uretim"}`))
 			case "S2":
@@ -66,6 +68,8 @@ func TestOpenFGACheck(t *testing.T) {
 	}{
 		{`{` + base + `}`, "SERVING", true, "sağlıklı"},
 		{`{` + base + `}`, "NOT_SERVING", false, "NOT_SERVING"},
+		{`{` + base + `,"token":"yanlis"}`, "SERVING", false, "reddedildi"},
+		{`{` + base + `,"token":"gizli"}`, "SERVING", true, "sağlıklı"},
 		{`{` + base + `,"store_id":"S1","token":"gizli"}`, "SERVING", true, "uretim"},
 		{`{` + base + `,"store_id":"S1","token":"yanlis"}`, "SERVING", false, "reddedildi"},
 		{`{` + base + `,"store_id":"S9","token":"gizli"}`, "SERVING", false, "bulunamadı"},

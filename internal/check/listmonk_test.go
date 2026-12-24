@@ -29,14 +29,18 @@ func TestListmonkNormalize(t *testing.T) {
 func TestListmonkCheck(t *testing.T) {
 	health, cfg := `{"data":true}`, `{"data":{"version":"v5.0.1","needs_restart":false}}`
 	hcode := 200
+	lists, lcode := `[]`, 200
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/lm/api/health":
+		case "/lm/health", "/eski/api/health":
 			if r.Header.Get("Authorization") != "" {
 				t.Errorf("sağlık ucuna kimlik gitmemeli")
 			}
 			w.WriteHeader(hcode)
 			w.Write([]byte(health))
+		case "/lm/api/public/lists":
+			w.WriteHeader(lcode)
+			w.Write([]byte(lists))
 		case "/lm/api/config":
 			if r.Header.Get("Authorization") != "token bekci:gizli" {
 				w.WriteHeader(403)
@@ -74,7 +78,22 @@ func TestListmonkCheck(t *testing.T) {
 			t.Errorf("%s: up=%v %q", tc.name, r.Up, r.Message)
 		}
 	}
-	raw := json.RawMessage(`{"url":"` + srv.URL + `/yok"}`)
+	health, hcode = `{"data":true}`, 200
+	// Veritabanı kapalı: sağlık ucu 200 kalır, liste ucu 400 döner.
+	lcode, lists = 400, `{"message":"Error fetching lists. Please retry."}`
+	if r := run(""); r.Up || !strings.Contains(r.Message, "veritabanını okuyamıyor (HTTP 400): Error fetching") {
+		t.Errorf("veritabanı kapalı: %+v", r)
+	}
+	lcode, lists = 502, ``
+	if r := run(`,"api_user":"bekci","token":"gizli"`); r.Up || !strings.Contains(r.Message, "(HTTP 502)") {
+		t.Errorf("liste 502: %+v", r)
+	}
+	// Eski sürüm: /health ve liste ucu yok.
+	raw := json.RawMessage(`{"url":"` + srv.URL + `/eski"}`)
+	if r := (listmonkChecker{}).Check(context.Background(), raw); !r.Up || !strings.Contains(r.Message, "denetlenemedi (HTTP 404)") {
+		t.Errorf("eski: %+v", r)
+	}
+	raw = json.RawMessage(`{"url":"` + srv.URL + `/yok"}`)
 	if r := (listmonkChecker{}).Check(context.Background(), raw); r.Up || !strings.Contains(r.Message, "404") {
 		t.Errorf("404: %q", r.Message)
 	}

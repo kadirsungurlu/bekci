@@ -40,7 +40,7 @@ func (nomadChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "ui", "v1")
 	if c.URL == "" {
 		return nil, invalid("Nomad adresi gerekli")
 	}

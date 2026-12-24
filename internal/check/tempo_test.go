@@ -98,3 +98,18 @@ func TestTempoNormalize(t *testing.T) {
 		t.Fatalf("%+v", c)
 	}
 }
+
+// Tempo 3 servis tablosunu çerçeveli verir.
+func TestTempoServices3(t *testing.T) {
+	body := "+-------------+---------+------------------------+\n" +
+		"| SERVICE NAME| STATUS  | FAILURE CASE           |\n" +
+		"+-------------+---------+------------------------+\n" +
+		"| distributor | Running |                        |\n" +
+		"| live-store  | Failed  | kafka: no | broker     |\n" +
+		"+-------------+---------+------------------------+\n"
+	got := parseTempoServices(body)
+	if len(got) != 2 || got[0] != (tempoService{Name: "distributor", State: "Running"}) ||
+		got[1] != (tempoService{Name: "live-store", State: "Failed", Failure: "kafka: no | broker"}) {
+		t.Fatalf("%+v", got)
+	}
+}

@@ -213,7 +213,7 @@ export default {
     },
     listmonk: {
       desc: 'Listmonk bülten sunucusunun sağlık ucuna bakar',
-      about: '/api/health 200 ve data true değilse çalışmıyor sayılır. API kullanıcısı ve belirteç verilirse /api/config okunur: sürüm ve bekleyen yeniden başlatma iletiye yazılır, kimlik reddedilirse çalışmıyor sayılır.',
+      about: '/health 200 ve data true değilse ya da /api/public/lists veritabanını okuyamıyorsa çalışmıyor sayılır. API kullanıcısı ve belirteç verilirse /api/config okunur: sürüm ve bekleyen yeniden başlatma iletiye yazılır, kimlik reddedilirse çalışmıyor sayılır.',
     },
     supabase: {
       desc: 'Kendi barındırılan Supabase bileşenlerine bakar: Auth, REST (PostgREST), Storage',
@@ -1682,7 +1682,7 @@ export default {
       apiKey: 'API anahtarı',
       apiKeyHelp: 'İsteğe bağlı; API anahtarı kimlik doğrulaması açıksa Authorization: Bearer ile gönderilir.',
       minNodes: 'En az düğüm',
-      minNodesHelp: 'Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetlenmez).',
+      minNodesHelp: 'Kümedeki düğüm sayısı bunun altına düşerse çalışmıyor sayılır (0 = denetlenmez). Kapanan düğüm listeden düştüğü için kümede düğüm sayısını yazın.',
       maxUnhealthy: 'En çok sağlıksız düğüm',
       maxUnhealthyHelp: 'HEALTHY olmayan düğüm sayısı bunu aşarsa çalışmıyor sayılır (INDEXING sayılmaz).',
       checkShards: 'Salt okunur parçaları denetle',
@@ -1718,7 +1718,7 @@ export default {
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
       urlHelp: 'Tempo HTTP adresi (varsayılan 3200), ör. http://10.0.0.5:3200. Mikroservis kipinde her bileşen ayrı izleyiciyle denetlenebilir.',
       services: 'Servisler',
-      servicesHelp: 'İsteğe bağlı, virgülle ayrılmış servis adları (ör. ingester, querier). Boşsa tüm servisler Running olmalı; listedeki servis yoksa çalışmıyor sayılır.',
+      servicesHelp: 'İsteğe bağlı, virgülle ayrılmış servis adları (ör. distributor, querier). Boşsa tüm servisler Running olmalı; listedeki servis yoksa çalışmıyor sayılır.',
       username: 'Kullanıcı adı',
       usernameHelp: 'İsteğe bağlı; Tempo bir vekilin (ör. nginx Basic kimlik) arkasındaysa.',
       password: 'Parola',
@@ -1805,7 +1805,7 @@ export default {
       storeMsg: 'Mağaza kimliği yalnız harf ve rakam içermeli.',
       storeHelp: 'İsteğe bağlı. Verilirse GET /stores/{id} okunur; mağaza yoksa ya da silinmişse çalışmıyor sayılır.',
       token: 'Ön paylaşımlı anahtar',
-      tokenHelp: 'İsteğe bağlı. OpenFGA kimlik yöntemi preshared ise mağaza denetiminde Bearer anahtarı olarak gönderilir.',
+      tokenHelp: 'İsteğe bağlı. OpenFGA kimlik yöntemi preshared ise Bearer anahtarı olarak gönderilir; mağaza kimliği boşsa da sınanır.',
     },
     paperless: {
       url: 'Adres',

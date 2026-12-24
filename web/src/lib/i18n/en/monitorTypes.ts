@@ -214,7 +214,7 @@ export default {
     },
     listmonk: {
       desc: 'Checks the Listmonk newsletter server health endpoint',
-      about: 'Counts as down unless /api/health returns 200 with data true. With an API user and token, /api/config is read: the version and any pending restart are added to the message; rejected credentials count as down.',
+      about: 'Counts as down unless /health returns 200 with data true and /api/public/lists can read the database. With an API user and token, /api/config is read: the version and any pending restart are added to the message; rejected credentials count as down.',
     },
     supabase: {
       desc: 'Checks self-hosted Supabase components: Auth, REST (PostgREST), Storage',
@@ -1679,7 +1679,7 @@ export default {
       apiKey: 'API key',
       apiKeyHelp: 'Optional; sent as Authorization: Bearer when API key authentication is enabled.',
       minNodes: 'Minimum nodes',
-      minNodesHelp: 'Counts as down when the cluster has fewer nodes (0 = not checked).',
+      minNodesHelp: 'Counts as down when the cluster has fewer nodes (0 = not checked). A node that shuts down leaves the list, so enter the node count of the cluster.',
       maxUnhealthy: 'Max unhealthy nodes',
       maxUnhealthyHelp: 'Counts as down when more nodes than this are not HEALTHY (INDEXING is not counted).',
       checkShards: 'Check read-only shards',
@@ -1715,7 +1715,7 @@ export default {
       urlMsg: 'The address must start with http:// or https:// and contain no query.',
       urlHelp: 'Tempo HTTP address (default 3200), e.g. http://10.0.0.5:3200. In microservices mode each component can be checked with its own monitor.',
       services: 'Services',
-      servicesHelp: 'Optional comma-separated service names (e.g. ingester, querier). When empty every service must be Running; a listed service that is missing counts as down.',
+      servicesHelp: 'Optional comma-separated service names (e.g. distributor, querier). When empty every service must be Running; a listed service that is missing counts as down.',
       username: 'Username',
       usernameHelp: 'Optional; when Tempo is behind a proxy (e.g. nginx Basic auth).',
       password: 'Password',
@@ -1802,7 +1802,7 @@ export default {
       storeMsg: 'The store ID must contain only letters and digits.',
       storeHelp: 'Optional. When set, GET /stores/{id} is read; counts as down when the store is missing or deleted.',
       token: 'Pre-shared key',
-      tokenHelp: 'Optional. Sent as a Bearer key for the store check when OpenFGA authn method is preshared.',
+      tokenHelp: 'Optional. Sent as a Bearer key when OpenFGA authn method is preshared; it is tested even without a store ID.',
     },
     paperless: {
       url: 'Address',

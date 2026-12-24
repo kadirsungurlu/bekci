@@ -14,11 +14,12 @@ import (
 	"github.com/kadirsungurlu/bekci/internal/netguard"
 )
 
-// Listmonk (varsayılan 9000). Kimliksiz GET /api/health: 200 {"data":true}
-// çalışıyor. İsteğe bağlı API kullanıcısı + belirteç verilirse
-// GET /api/config "Authorization: token <kullanıcı>:<belirteç>" ile okunur:
-// sürüm iletiye eklenir, needs_restart true ise iletide belirtilir (çalışıyor
-// sayılır); 401/403 kimlik reddi olarak çalışmıyor sayılır. Yönlendirme izlenmez.
+// Listmonk (varsayılan 9000). Kimliksiz GET /health (yoksa /api/health): 200
+// {"data":true} çalışıyor; ardından GET /api/public/lists ile veritabanı sınanır.
+// İsteğe bağlı API kullanıcısı + belirteç verilirse GET /api/config
+// "Authorization: token <kullanıcı>:<belirteç>" ile okunur: sürüm iletiye
+// eklenir, needs_restart true ise iletide belirtilir (çalışıyor sayılır);
+// 401/403 kimlik reddi olarak çalışmıyor sayılır. Yönlendirme izlenmez.
 
 type ListmonkConfig struct {
 	URL       string `json:"url"` // ör. http://10.0.0.5:9000
@@ -36,7 +37,7 @@ func (listmonkChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "admin", "subscription", "api", "health")
 	c.APIUser = strings.TrimSpace(c.APIUser)
 	c.Token = strings.TrimSpace(c.Token)
 	if c.URL == "" {
@@ -97,7 +98,11 @@ func (listmonkChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return resp.StatusCode, body, nil
 	}
 	start := time.Now()
-	code, body, err := get("/api/health", false)
+	// /api/health yeni sürümlerde oturum ister; kimliksiz uç /health'tir.
+	code, body, err := get("/health", false)
+	if err == nil && code == http.StatusNotFound {
+		code, body, err = get("/api/health", false)
+	}
 	ping := time.Since(start).Milliseconds()
 	if err != nil {
 		r := down(describeErr(ctx, err))
@@ -125,7 +130,30 @@ func (listmonkChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	case !*h.Data:
 		return fail("Listmonk sağlıksız bildirdi (data false)")
 	}
+	// Sağlık ve yapılandırma uçları veritabanı kapalıyken de 200 döner; herkese
+	// açık liste ucu veritabanına gerçekten sorar.
+	dc, db, derr := get("/api/public/lists", false)
+	if derr != nil {
+		r := down(describeErr(ctx, derr))
+		r.PingMs = ping
+		return r
+	}
+	if dc == http.StatusBadRequest || dc >= 500 {
+		var e struct {
+			Message string `json:"message"`
+		}
+		json.Unmarshal(db, &e)
+		if m := truncate(strings.TrimSpace(e.Message), 120); m != "" {
+			return fail(fmt.Sprintf("Listmonk veritabanını okuyamıyor (HTTP %d): %s", dc, m))
+		}
+		return fail(fmt.Sprintf("Listmonk veritabanını okuyamıyor (HTTP %d)", dc))
+	}
+	var lists []json.RawMessage
+	dbOK := dc == http.StatusOK && json.Unmarshal(db, &lists) == nil
 	if c.APIUser == "" {
+		if !dbOK {
+			return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Listmonk çalışıyor, veritabanı denetlenemedi (HTTP %d)", dc)}
+		}
 		return Result{Up: true, PingMs: ping, Message: "Listmonk çalışıyor"}
 	}
 	cc, cb, cerr := get("/api/config", true)

@@ -40,7 +40,7 @@ func (tempoChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if strings.TrimSpace(c.URL) == "" {
 		return nil, invalid("Tempo adresi gerekli")
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, "/ready", "/status/services", "/status")
 	u, err := url.Parse(c.URL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Tempo adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
@@ -87,11 +87,15 @@ type tempoService struct {
 }
 
 // parseTempoServices /status/services metin tablosunu ayrıştırır (saf):
-// "ad  durum  hata" satırları; başlık ve çizgi satırları atlanır.
+// "ad  durum  hata" satırları; başlık ve çizgi satırları atlanır. Tempo 3 aynı
+// tabloyu çerçeveli verir: "| ad | durum | hata |".
 func parseTempoServices(body string) []tempoService {
 	var out []tempoService
 	for _, line := range strings.Split(body, "\n") {
 		f := strings.Fields(line)
+		if cells := strings.Split(strings.TrimSpace(line), "|"); len(cells) >= 4 && cells[0] == "" {
+			f = append([]string{strings.TrimSpace(cells[1]), strings.TrimSpace(cells[2])}, strings.Fields(strings.Join(cells[3:len(cells)-1], "|"))...)
+		}
 		if len(f) < 2 || !tempoServiceStates[f[1]] {
 			continue
 		}

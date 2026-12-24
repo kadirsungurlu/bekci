@@ -39,7 +39,7 @@ func (openfgaChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, "/playground", "/healthz", "/stores")
 	if c.URL == "" {
 		return nil, invalid("OpenFGA adresi gerekli")
 	}
@@ -116,7 +116,7 @@ func (openfgaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if state == "" {
 		state = h.Message
 	}
-	state = truncate(strings.TrimSpace(state), 80)
+	state = truncate(strings.TrimSpace(state), 160)
 	switch {
 	case code == http.StatusNotFound:
 		return fail("OpenFGA sağlık ucu bulunamadı (HTTP 404): adresi ve HTTP portunu denetleyin")
@@ -132,6 +132,18 @@ func (openfgaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail(fmt.Sprintf("%s durumu: %s", "OpenFGA", state))
 	}
 	if c.StoreID == "" {
+		// /healthz kimlik istemez; belirteç girildiyse ayrıca sınanır.
+		if c.Token != "" {
+			code, _, err = get("/stores?page_size=1", true)
+			switch {
+			case err != nil:
+				return fail(describeErr(ctx, err))
+			case code == http.StatusUnauthorized:
+				return fail(fmt.Sprintf("OpenFGA anahtarı reddedildi (HTTP %d)", code))
+			case code >= 500:
+				return fail(fmt.Sprintf("OpenFGA mağaza yanıtı HTTP %d", code))
+			}
+		}
 		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("%s sağlıklı", "OpenFGA")}
 	}
 

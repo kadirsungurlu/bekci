@@ -19,7 +19,7 @@ func TestNomadNormalize(t *testing.T) {
 	if c.URL != "http://n.example.com:4646" || c.Datacenters != "dc1,dc2" {
 		t.Errorf("%+v", c)
 	}
-	bad := []string{`{"url":""}`, `{"url":"ftp://x"}`, `{"url":"http://x/v1"}`, `{"url":"http://u:p@x"}`,
+	bad := []string{`{"url":""}`, `{"url":"ftp://x"}`, `{"url":"http://x/yol"}`, `{"url":"http://u:p@x"}`,
 		`{"url":"http://x","max_down":-1}`, `{"url":"http://x","token":"a\nb"}`}
 	for _, s := range bad {
 		if _, err := (nomadChecker{}).Normalize(json.RawMessage(s)); err == nil {
