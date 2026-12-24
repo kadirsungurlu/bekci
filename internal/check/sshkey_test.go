@@ -108,29 +108,31 @@ func TestSSHCokAnahtar(t *testing.T) {
 }
 
 func TestSSHNotSSH(t *testing.T) {
-	greeting := "220 smtp hazir\r\n"
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer ln.Close()
-	go func() {
-		for {
-			c, err := ln.Accept()
-			if err != nil {
-				return
-			}
-			c.Write([]byte(greeting))
-			c.Close()
+	// Her karşılama kendi dinleyicisini alır: ortak değişken sunucu goroutine'iyle yarışıyordu.
+	serve := func(greeting string) int {
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
 		}
-	}()
-	r := runSSH(t, map[string]any{"host": "127.0.0.1", "port": ln.Addr().(*net.TCPAddr).Port})
+		t.Cleanup(func() { ln.Close() })
+		go func() {
+			for {
+				c, err := ln.Accept()
+				if err != nil {
+					return
+				}
+				c.Write([]byte(greeting))
+				c.Close()
+			}
+		}()
+		return ln.Addr().(*net.TCPAddr).Port
+	}
+	r := runSSH(t, map[string]any{"host": "127.0.0.1", "port": serve("220 smtp hazir\r\n")})
 	if r.Up || !strings.Contains(r.Message, "SSH bağlantısı kurulamadı") {
 		t.Fatalf("ssh olmayan: %+v", r)
 	}
 	// OpenSSH 10.3 ceza yanıtı (PerSourcePenalties).
-	greeting = "Not allowed at this time\r\n"
-	r = runSSH(t, map[string]any{"host": "127.0.0.1", "port": ln.Addr().(*net.TCPAddr).Port})
+	r = runSSH(t, map[string]any{"host": "127.0.0.1", "port": serve("Not allowed at this time\r\n")})
 	if r.Up || !strings.Contains(r.Message, "PerSourcePenalties") {
 		t.Fatalf("ceza: %+v", r)
 	}
