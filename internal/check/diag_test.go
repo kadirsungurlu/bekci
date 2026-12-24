@@ -35,17 +35,6 @@ func runT(t *testing.T, typ string, cfg any, timeout time.Duration) (Result, tim
 	return res, time.Since(start)
 }
 
-func closedPort(t *testing.T) int {
-	t.Helper()
-	l, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	port := l.Addr().(*net.TCPAddr).Port
-	l.Close()
-	return port
-}
-
 // diagOf başarısız sonucun tanısı; JSON'a gidip geldiği halini döner (saklanan biçim).
 func diagOf(t *testing.T, res Result, kind string) *Diag {
 	t.Helper()
