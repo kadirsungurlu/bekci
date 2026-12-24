@@ -69,6 +69,24 @@ func TestSparkCheck(t *testing.T) {
 	if r := run(`{` + u + `,"allow_standby":true}`); r.Up || r.Message != "Spark master durumu RECOVERING" {
 		t.Fatalf("kurtarma: %+v", r)
 	}
+	// Gerçek Spark 4.0: işçi yokken uygulama WAITING kalır (SAĞLAM-38).
+	alive, st := "ALIVE", 0
+	m := sparkMaster{Status: &alive, AliveWorkers: &st, ActiveApps: []sparkApp{{ID: "app-1", Name: "Spark Pi", State: "WAITING"}}}
+	if r := sparkVerdict(SparkConfig{}, m, 1); r.Up || !strings.Contains(r.Message, "çalışan işçi yok, 1 uygulama bekliyor") {
+		t.Fatalf("işçi yok: %+v", r)
+	}
+	one := 1
+	m2 := sparkMaster{Status: &alive, AliveWorkers: &one, Workers: []sparkWorker{{ID: "w1", Host: "10.0.0.3", State: "DEAD"}, {ID: "w2", Host: "10.0.0.3", State: "ALIVE"}, {ID: "w3", Host: "10.0.0.4", State: "DEAD"}}}
+	if r := sparkVerdict(SparkConfig{CheckDead: true, MaxDead: 1}, m2, 1); !r.Up {
+		t.Fatalf("yeniden başlayan işçi sayılmamalı: %+v", r)
+	}
+	if r := sparkVerdict(SparkConfig{CheckDead: true}, m2, 1); r.Up || !strings.Contains(r.Message, "1 ölü işçi (sınır 0): 10.0.0.4") {
+		t.Fatalf("ölü işçi: %+v", r)
+	}
+	m.ActiveApps = nil
+	if r := sparkVerdict(SparkConfig{}, m, 1); !r.Up {
+		t.Fatalf("işçi yok, uygulama yok: %+v", r)
+	}
 	for _, bad := range []string{`{}`, `{"url":"ftp://x"}`, `{"url":"http://x?a=1"}`, `{"url":"http://x","min_workers":-1}`, `{"url":"http://x","max_dead":-2}`} {
 		if _, err := (sparkChecker{}).Normalize(json.RawMessage(bad)); err == nil {
 			t.Fatalf("kabul edilmemeli: %s", bad)

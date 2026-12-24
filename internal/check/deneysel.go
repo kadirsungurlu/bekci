@@ -140,7 +140,6 @@ var deneysel = map[string]bool{
 	"semaphore_pipeline":   true,
 	"sentry":               true,
 	"snds":                 true,
-	"spark":                true,
 	"spinnaker_pipeline":   true,
 	"storm":                true,
 	"supabase":             true,

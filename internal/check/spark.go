@@ -177,8 +177,16 @@ func sparkVerdict(c SparkConfig, m sparkMaster, ping int64) Result {
 	}
 	dead := 0
 	var deadHosts []string
+	// Aynı makinede yeniden başlayan işçinin eski DEAD kaydı Spark'ta bir süre
+	// kalır (gerçek Spark 4.0, SAĞLAM-38): o makinede canlı işçi varsa sayılmaz.
+	aliveHost := map[string]bool{}
 	for _, w := range m.Workers {
-		if strings.ToUpper(w.State) == "DEAD" {
+		if strings.ToUpper(w.State) == "ALIVE" {
+			aliveHost[w.Host] = true
+		}
+	}
+	for _, w := range m.Workers {
+		if strings.ToUpper(w.State) == "DEAD" && !aliveHost[w.Host] {
 			dead++
 			if len(deadHosts) < 5 {
 				deadHosts = append(deadHosts, w.Host)
@@ -209,6 +217,10 @@ func sparkVerdict(c SparkConfig, m sparkMaster, ping int64) Result {
 		if st := strings.ToUpper(app.State); st != "RUNNING" {
 			bad = append(bad, fmt.Sprintf("%s (%s)", n, st))
 		}
+	}
+	// Çalışan işçi yokken uygulamalar WAITING kalır (gerçek Spark 4.0, SAĞLAM-38).
+	if alive == 0 && len(m.ActiveApps) > 0 && c.MinWorkers == 0 {
+		bad = append(bad, fmt.Sprintf("çalışan işçi yok, %d uygulama bekliyor", len(m.ActiveApps)))
 	}
 	if len(bad) > 0 {
 		return Result{Up: false, PingMs: ping, Message: "Spark sağlıksız: " + strings.Join(bad, ", ")}
