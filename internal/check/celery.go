@@ -173,12 +173,40 @@ func (celeryChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		if r := get("/api/queues/length", &q); r != nil {
 			return *r
 		}
+		// Flower kuyruk adlarını işçilerden açılışta ve yenilemede öğrenir; sonradan
+		// başlayan işçinin kuyruğu yenilenene dek görünmez (gerçek Flower 2.0 ölçümü).
+		if celeryQueueMissing(c.Queues, q.Active) {
+			var ignore map[string]any
+			if get("/api/workers?refresh=1", &ignore) == nil {
+				q.Active = nil
+				if r := get("/api/queues/length", &q); r != nil {
+					return *r
+				}
+			}
+		}
 		s.Queues = q.Active
 		if s.Queues == nil {
 			s.Queues = []celeryQueue{}
 		}
 	}
 	return celeryVerdict(c, s, time.Since(start).Milliseconds())
+}
+
+// celeryQueueMissing süzgeçteki bir kuyruk listede yoksa doğru döner.
+func celeryQueueMissing(filter string, qs []celeryQueue) bool {
+	for _, want := range caddyList(filter) {
+		found := false
+		for _, q := range qs {
+			if q.Name == want {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return true
+		}
+	}
+	return false
 }
 
 // celeryWorkerMatch işçi adını süzgeç ögesiyle eşler: tam ad ya da @ sonrası.
@@ -241,7 +269,12 @@ func celeryVerdict(c CeleryConfig, s celeryState, ping int64) Result {
 		}
 	}
 	if len(offline) > c.MaxOffline {
-		bad = append(bad, fmt.Sprintf("%d çevrimdışı işçi (sınır %d): %s", len(offline), c.MaxOffline, celeryShort(offline)))
+		if len(caddyList(c.Workers)) > 0 {
+			bad = append(bad, fmt.Sprintf("%d çevrimdışı işçi (sınır %d): %s", len(offline), c.MaxOffline, celeryShort(offline)))
+		} else {
+			// Flower kapanan işçiyi (ör. yeniden kurulan kapsayıcının eski adı) listeden düşürmez.
+			bad = append(bad, fmt.Sprintf("%d çevrimdışı işçi (sınır %d): %s; Flower kapanan işçiyi unutmaz, --purge_offline_workers ya da işçi süzgeci kullanın", len(offline), c.MaxOffline, celeryShort(offline)))
+		}
 	}
 	if c.MinOnline > 0 && online < c.MinOnline {
 		bad = append(bad, fmt.Sprintf("%d çevrimiçi işçi (en az %d)", online, c.MinOnline))

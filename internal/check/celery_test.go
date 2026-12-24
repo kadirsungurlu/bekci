@@ -13,6 +13,7 @@ func TestCeleryCheck(t *testing.T) {
 	workers := `{"celery@web1": true, "celery@web2": true}`
 	queues := `{"active_queues": [{"name": "celery", "messages": 3}, {"name": "mail", "messages": 0}]}`
 	needAuth := false
+	refreshed, afterRefresh := 0, ""
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if needAuth {
 			if u, p, ok := r.BasicAuth(); !ok || u != "admin" || p != "gizli" {
@@ -22,6 +23,14 @@ func TestCeleryCheck(t *testing.T) {
 		}
 		switch r.URL.Path {
 		case "/flower/api/workers":
+			if r.URL.Query().Get("refresh") == "1" {
+				refreshed++
+				if afterRefresh != "" {
+					queues = afterRefresh
+				}
+				w.Write([]byte(`{}`))
+				return
+			}
 			if r.URL.Query().Get("status") != "true" {
 				t.Errorf("status sorgusu yok: %s", r.URL.RawQuery)
 			}
@@ -56,8 +65,19 @@ func TestCeleryCheck(t *testing.T) {
 	if r := run(`{` + u + `,"max_queue":2,"queues":"yok"}`); r.Up || !strings.Contains(r.Message, "kuyruk bulunamadı: yok") {
 		t.Fatalf("eksik kuyruk: %+v", r)
 	}
+	if refreshed != 1 {
+		t.Fatalf("eksik kuyrukta yenileme sayısı %d", refreshed)
+	}
+	// Sonradan başlayan işçinin kuyruğu Flower yenilenince görünür.
+	afterRefresh = `{"active_queues": [{"name": "celery", "messages": 3}, {"name": "gec", "messages": 5}]}`
+	if r := run(`{` + u + `,"max_queue":2,"queues":"gec"}`); r.Up || !strings.Contains(r.Message, "kuyruk gec: 5 bekleyen ileti (sınır 2)") || refreshed != 2 {
+		t.Fatalf("yenilenen kuyruk: %+v %d", r, refreshed)
+	}
+	if r := run(`{` + u + `,"max_queue":10,"queues":"gec"}`); !r.Up || refreshed != 2 {
+		t.Fatalf("bulunan kuyrukta yenileme olmamalı: %+v %d", r, refreshed)
+	}
 	workers = `{"celery@web1": true, "celery@web2": false, "celery@eski": false}`
-	if r := run(`{` + u + `}`); r.Up || !strings.Contains(r.Message, "2 çevrimdışı işçi (sınır 0): celery@eski, celery@web2") {
+	if r := run(`{` + u + `}`); r.Up || !strings.Contains(r.Message, "2 çevrimdışı işçi (sınır 0): celery@eski, celery@web2; Flower kapanan işçiyi unutmaz") {
 		t.Fatalf("çevrimdışı: %+v", r)
 	}
 	if r := run(`{` + u + `,"max_offline":2}`); !r.Up || r.Message != "Celery sağlıklı: 1/3 işçi çevrimiçi" {
