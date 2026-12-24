@@ -43,6 +43,7 @@ func (gitlabPipelineChecker) Normalize(raw json.RawMessage) (json.RawMessage, er
 		return nil, err
 	}
 	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL, c.Project = gitlabProjeYapistir(c.URL, c.Project)
 	if c.URL == "" {
 		c.URL = "https://gitlab.com"
 	}
@@ -67,6 +68,29 @@ func (gitlabPipelineChecker) Normalize(raw json.RawMessage) (json.RawMessage, er
 		return nil, invalid("En fazla yaş 0-8760 saat arasında olmalı")
 	}
 	return encode(c), nil
+}
+
+// gitlabProjeYapistir proje alanına yapıştırılan sayfa adresini
+// (https://gitlab.com/grup/proje/-/pipelines) sunucu ve proje yoluna ayırır.
+func gitlabProjeYapistir(base, project string) (string, string) {
+	project = strings.TrimSpace(project)
+	u, err := url.Parse(project)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
+		return base, project
+	}
+	path, _, _ := strings.Cut(u.Path+"/", "/-/")
+	path = strings.TrimSuffix(strings.Trim(path, "/"), ".git")
+	if base == "" {
+		return u.Scheme + "://" + u.Host, path
+	}
+	// Alt yolda çalışan sunucuda (ör. https://ornek.com/gitlab) ön ek atılır.
+	if b, err := url.Parse(base); err == nil && strings.EqualFold(b.Host, u.Host) {
+		if pre := strings.Trim(strings.TrimSuffix(b.Path, "/api/v4"), "/"); pre != "" {
+			path = strings.TrimPrefix(path, pre+"/")
+		}
+		return base, path
+	}
+	return base, project // başka sunucunun adresi: geçersiz sayılır
 }
 
 func (gitlabPipelineChecker) Target(raw json.RawMessage) string {
@@ -94,6 +118,11 @@ type gitlabPipeline struct {
 // gitlabPipelineVerdict biten boru hatlarını değerlendirir (saf; yeni önce).
 func gitlabPipelineVerdict(ps []gitlabPipeline, c GitLabPipelineConfig, now time.Time) (bool, string) {
 	for _, p := range ps {
+		// Dal seçilmediyse çekme isteği (refs/merge-requests/..) ve GitLab'ın
+		// kendi iş yükü (refs/workloads/..) boru hatları projenin durumu değildir.
+		if c.Ref == "" && strings.HasPrefix(p.Ref, "refs/") {
+			continue
+		}
 		st := strings.ToLower(p.Status)
 		switch st {
 		case "success", "failed":
@@ -124,6 +153,9 @@ func gitlabPipelineVerdict(ps []gitlabPipeline, c GitLabPipelineConfig, now time
 		}
 		return true, fmt.Sprintf("GitLab boru hattı %s sonuç %s, %s önce", label, st, ghAgo(age))
 	}
+	if c.Ref != "" {
+		return false, fmt.Sprintf("GitLab: %s için biten boru hattı yok", c.Ref)
+	}
 	return false, "GitLab: biten boru hattı yok"
 }
 
@@ -146,6 +178,8 @@ func (gitlabPipelineChecker) Check(ctx context.Context, raw json.RawMessage) Res
 	q := url.Values{"scope": {"finished"}, "per_page": {"20"}, "order_by": {"id"}, "sort": {"desc"}}
 	if c.Ref != "" {
 		q.Set("ref", c.Ref)
+	} else {
+		q.Set("per_page", "100") // çekme istekleri pencereyi doldurabilir
 	}
 	u := c.URL + "/api/v4/projects/" + url.PathEscape(c.Project) + "/pipelines?" + q.Encode()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
@@ -164,6 +198,9 @@ func (gitlabPipelineChecker) Check(ctx context.Context, raw json.RawMessage) Res
 	resp.Body.Close()
 	if resp.StatusCode == http.StatusNotFound {
 		return res(false, "GitLab: proje bulunamadı veya belirtecin erişimi yok")
+	}
+	if resp.StatusCode == http.StatusMovedPermanently && strings.Contains(resp.Header.Get("Location"), "/api/v4/projects/") {
+		return res(false, "GitLab: proje taşınmış ya da adı değişmiş, yeni yolunu girin")
 	}
 	if resp.StatusCode != http.StatusOK {
 		return res(false, gitlabRunnersStatus(resp.StatusCode, resp.Header.Get("Location"), b))

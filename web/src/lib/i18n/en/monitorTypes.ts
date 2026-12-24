@@ -1100,7 +1100,7 @@ export default {
     },
     azure_pipeline: {
       desc: "Checks the result of the last finished build of an Azure Pipelines pipeline",
-      about: "Reads the latest finished builds of the pipeline from the Azure DevOps API. If the last result is failed, the monitor is down; running builds are not waited for. You can count partially succeeded and canceled builds as failures, filter by branch and set a maximum age; Azure DevOps Server is supported. Read-only.",
+      about: "Reads the latest finished builds of the pipeline from the Azure DevOps API. If the last result is failed, the monitor is down; running builds are not waited for, and without a branch pull request builds are not counted. You can count partially succeeded and canceled builds as failures, filter by branch and set a maximum age; Azure DevOps Server is supported. Read-only.",
     },
     azure_agents: {
       desc: "Checks that self-hosted agents in an Azure DevOps agent pool are online",
@@ -1128,7 +1128,7 @@ export default {
     },
     gitlab_pipeline: {
       desc: "Checks the result of the latest finished pipeline of a GitLab project",
-      about: "The latest finished pipeline of the project is read from the GitLab API. A failed result counts as down. A branch or tag filter, a maximum age and treating cancellations as failures can be set; self-managed GitLab is supported. Read-only.",
+      about: "The latest finished pipeline of the project is read from the GitLab API. A failed result counts as down; without a branch, merge request pipelines are not counted. A branch or tag filter, a maximum age and treating cancellations as failures can be set; self-managed GitLab is supported. Read-only.",
     },
     gitlab_runners: {
       desc: "Checks that GitLab runners are online",
@@ -4477,8 +4477,9 @@ export default {
       project: "Project",
       projectHelp: "Azure DevOps project name (dev.azure.com/<organization>/<project>).",
       pipeline: "Pipeline",
-      pipelineHelp: "Pipeline name or numeric ID (definitionId in the address). For a pipeline in a folder, use folder\\name.",
-      tokenHelp: "Build (Read) permission is enough.",
+      pipelineHelp: "Pipeline name or numeric ID (definitionId in the address). For a pipeline in a folder, use folder\\name. The address of the pipeline page can be pasted too.",
+      branchHelp: "If empty, the latest build of any branch is checked; pull request builds are not counted.",
+      tokenHelp: "Optional for public projects. For private projects Build (Read) permission is enough.",
       partialDown: "Count partially succeeded as failure",
       partialDownHelp: "When off, a partially succeeded build counts as up; the result is shown in the message.",
       canceledDownHelp: "When off, canceled builds are skipped and the result before them is used.",
@@ -4555,9 +4556,9 @@ export default {
     },
     gitlab_pipeline: {
       project: "Project",
-      projectHelp: "Numeric project ID or full path (group/subgroup/project).",
+      projectHelp: "Numeric project ID or full path (group/subgroup/project). The address of the project page can be pasted too.",
       ref: "Branch or tag",
-      refHelp: "If empty, the latest pipeline of any branch is checked.",
+      refHelp: "If empty, the latest pipeline of any branch is checked; merge request pipelines are not counted.",
       tokenHelp: "Optional for public projects. For private projects a personal, group or project access token with read_api scope (at least the Reporter role).",
       maxAgeHelp: "If the latest pipeline is older than this it counts as down (for example 26 for a nightly scheduled pipeline). 0 disables.",
       canceledDown: "Count canceled pipelines as failures",

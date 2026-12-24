@@ -8,7 +8,6 @@ package check
 // docs/TUR-DENEME.md tablosuna satır eklenir (TestDeneyselListe denetler).
 var deneysel = map[string]bool{
 	"amplify_job":          true,
-	"appveyor_build":       true,
 	"argo_workflows":       true,
 	"artifactory":          true,
 	"aws_acm":              true,
@@ -58,9 +57,7 @@ var deneysel = map[string]bool{
 	"aws_workspaces":       true,
 	"awx":                  true,
 	"azure_agents":         true,
-	"azure_pipeline":       true,
 	"bamboo_build":         true,
-	"bitbucket_pipeline":   true,
 	"bitrise_build":        true,
 	"buddy_pipeline":       true,
 	"buildkite_agents":     true,
@@ -81,7 +78,6 @@ var deneysel = map[string]bool{
 	"gcp_cloudbuild":       true,
 	"gcp_cloudrun":         true,
 	"gitlab":               true,
-	"gitlab_pipeline":      true,
 	"gitlab_runners":       true,
 	"harness_pipeline":     true,
 	"heroku_release":       true,

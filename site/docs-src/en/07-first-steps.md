@@ -77,7 +77,7 @@ Types marked **Experimental** next to their name in the type picker have not bee
 
 New types tested against the real service: `apisix`, `ct`, `dnsfilter`, `garage`, `nextcloud`, `pgbouncer`, `pgpool`, `proxysql`, `pushgateway`, `syncthing`, `trino`, `unbound`.
 
-Experimental types (122): <!-- deneysel-liste -->`amplify_job`, `appveyor_build`, `argo_workflows`, `artifactory`, `aws_acm`, `aws_apprunner`, `aws_autoscaling`, `aws_backup`, `aws_batch`, `aws_beanstalk`, `aws_cloudformation`, `aws_cloudwatch`, `aws_codebuild`, `aws_codedeploy`, `aws_codepipeline`, `aws_config`, `aws_datasync`, `aws_dms`, `aws_dynamodb`, `aws_ec2_status`, `aws_ecs`, `aws_efs`, `aws_eks`, `aws_elasticache`, `aws_elb_targets`, `aws_emr`, `aws_firehose`, `aws_fsx`, `aws_glue`, `aws_kms`, `aws_lambda`, `aws_mq`, `aws_msk`, `aws_mwaa`, `aws_network_firewall`, `aws_rds`, `aws_rds_cluster`, `aws_redshift`, `aws_route53_health`, `aws_sagemaker`, `aws_secrets`, `aws_ses`, `aws_sqs`, `aws_stepfunctions`, `aws_storage_gateway`, `aws_tgw`, `aws_transfer`, `aws_vpn`, `aws_workspaces`, `awx`, `azure_agents`, `azure_pipeline`, `bamboo_build`, `bitbucket_pipeline`, `bitrise_build`, `buddy_pipeline`, `buildkite_agents`, `buildkite_build`, `cfpages_deploy`, `circleci_pipeline`, `codemagic_build`, `coolify`, `coolify_deploy`, `cpanel`, `directadmin`, `doapp_deploy`, `dokploy_deploy`, `doris`, `drone_build`, `flyio_machines`, `fortigate`, `gcp_cloudbuild`, `gcp_cloudrun`, `gitlab`, `gitlab_pipeline`, `gitlab_runners`, `harness_pipeline`, `heroku_release`, `hestia`, `koyeb_deploy`, `mailcow`, `nagiosxi`, `netbird`, `netlify_deploy`, `northflank_build`, `octopus`, `omada`, `openmediavault`, `opnsense`, `ovirt`, `pbs`, `plesk`, `proxmox`, `prtg`, `railway_deploy`, `rancher`, `render_deploy`, `routeros`, `scalingo_deploy`, `semaphore_pipeline`, `sentry`, `snds`, `spinnaker_pipeline`, `supabase`, `synology`, `tailscale`, `teamcity`, `teamcity_build`, `tgi`, `travis_build`, `triton`, `truenas`, `unifi`, `unraid`, `upsun_activity`, `vcenter`, `veeam`, `vercel_deployment`, `vllm`, `woodpecker_pipeline`, `xenorchestra`, `zammad`<!-- /deneysel-liste -->
+Experimental types (118): <!-- deneysel-liste -->`amplify_job`, `argo_workflows`, `artifactory`, `aws_acm`, `aws_apprunner`, `aws_autoscaling`, `aws_backup`, `aws_batch`, `aws_beanstalk`, `aws_cloudformation`, `aws_cloudwatch`, `aws_codebuild`, `aws_codedeploy`, `aws_codepipeline`, `aws_config`, `aws_datasync`, `aws_dms`, `aws_dynamodb`, `aws_ec2_status`, `aws_ecs`, `aws_efs`, `aws_eks`, `aws_elasticache`, `aws_elb_targets`, `aws_emr`, `aws_firehose`, `aws_fsx`, `aws_glue`, `aws_kms`, `aws_lambda`, `aws_mq`, `aws_msk`, `aws_mwaa`, `aws_network_firewall`, `aws_rds`, `aws_rds_cluster`, `aws_redshift`, `aws_route53_health`, `aws_sagemaker`, `aws_secrets`, `aws_ses`, `aws_sqs`, `aws_stepfunctions`, `aws_storage_gateway`, `aws_tgw`, `aws_transfer`, `aws_vpn`, `aws_workspaces`, `awx`, `azure_agents`, `bamboo_build`, `bitrise_build`, `buddy_pipeline`, `buildkite_agents`, `buildkite_build`, `cfpages_deploy`, `circleci_pipeline`, `codemagic_build`, `coolify`, `coolify_deploy`, `cpanel`, `directadmin`, `doapp_deploy`, `dokploy_deploy`, `doris`, `drone_build`, `flyio_machines`, `fortigate`, `gcp_cloudbuild`, `gcp_cloudrun`, `gitlab`, `gitlab_runners`, `harness_pipeline`, `heroku_release`, `hestia`, `koyeb_deploy`, `mailcow`, `nagiosxi`, `netbird`, `netlify_deploy`, `northflank_build`, `octopus`, `omada`, `openmediavault`, `opnsense`, `ovirt`, `pbs`, `plesk`, `proxmox`, `prtg`, `railway_deploy`, `rancher`, `render_deploy`, `routeros`, `scalingo_deploy`, `semaphore_pipeline`, `sentry`, `snds`, `spinnaker_pipeline`, `supabase`, `synology`, `tailscale`, `teamcity`, `teamcity_build`, `tgi`, `travis_build`, `triton`, `truenas`, `unifi`, `unraid`, `upsun_activity`, `vcenter`, `veeam`, `vercel_deployment`, `vllm`, `woodpecker_pipeline`, `xenorchestra`, `zammad`<!-- /deneysel-liste -->
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -901,7 +901,7 @@ The last 25 builds of the repository are read from the Travis CI API v3 (`GET /r
 
 #### AppVeyor build result {#appveyor-build}
 
-The last 20 builds of the project are read from the AppVeyor API (`GET /api/projects/<account>/<project>/history`). If the last finished build is `failed`, the monitor is down; the message gives the project, the build version, how long ago it finished and the first line of the commit message. Running and queued builds are not waited for; pull request builds are not counted.
+The last 100 builds of the project are read from the AppVeyor API (`GET /api/projects/<account>/<project>/history`). If the last finished build is `failed`, the monitor is down; the message gives the project, the build version, how long ago it finished and the first line of the commit message. Running and queued builds are not waited for; pull request builds are not counted.
 
 - **AppVeyor address**: empty = ci.appveyor.com; for AppVeyor Server use your own address. Redirects are not followed.
 - **Project**: `account/project` (e.g. `team/web`); if you paste the project or build address from AppVeyor, the name is extracted.
@@ -1657,11 +1657,11 @@ Reads the agents of a pool from the Azure DevOps API (`GET <organization>/_apis/
 
 Reads the last 20 finished builds from the Azure DevOps API (`GET <organization>/<project>/_apis/build/builds?definitions=<id>&statusFilter=completed`; when a pipeline name is given, the ID is looked up first with `build/definitions?name=`). If the last finished build is `failed`, the monitor is down; the message gives the pipeline, build number, result and how long ago it finished. Running builds are not waited for.
 
-- **Organization address**: `https://dev.azure.com/<organization>` for Azure DevOps Services, `https://<server>/tfs/<collection>` for Azure DevOps Server.
+- **Organization address**: `https://dev.azure.com/<organization>` for Azure DevOps Services, `https://<server>/tfs/<collection>` for Azure DevOps Server. A pasted project or pipeline page address is reduced to the organization.
 - **Project**: the Azure DevOps project name.
-- **Pipeline**: the name or numeric ID (`definitionId` in the address); for a pipeline in a folder, `folder\name`.
-- **Branch**: empty means all branches; `main` or the full `refs/heads/main` both work.
-- **Personal access token (PAT)**: the **Build (Read)** scope is enough.
+- **Pipeline**: the name or numeric ID (`definitionId` in the address); for a pipeline in a folder, `folder\name`. The address of the pipeline page can be pasted too.
+- **Branch**: empty means all branches, pull request builds are not counted; `main` or the full `refs/heads/main` both work.
+- **Personal access token (PAT)**: optional for public projects; for private projects the **Build (Read)** scope is enough.
 - **Maximum age (hours)**: down if the last finished build is older than this (26 for a nightly pipeline). 0 = off.
 - **Count partially succeeded as failure**: when off, `partiallySucceeded` counts as up; the result is shown in the message.
 - **Count cancelled runs as failures**: when off, `canceled` builds are skipped and the result before them is used.
@@ -2317,8 +2317,8 @@ Reads the runner list from the GitLab API (`GET /api/v4/groups/<group>/runners`,
 Reads the latest finished pipeline of a project from the GitLab API (`GET /api/v4/projects/<project>/pipelines?scope=finished`). A `failed` result counts as down; the message gives the pipeline number, branch and how long ago it finished.
 
 - **GitLab address**: empty means `https://gitlab.com`; for a self-managed instance use its root address. Redirects are not followed.
-- **Project**: numeric ID or `group/subgroup/project` path.
-- **Branch or tag**: when empty, the latest pipeline on any branch is checked.
+- **Project**: numeric ID or `group/subgroup/project` path; the project page address can be pasted too. A moved project needs its new path.
+- **Branch or tag**: when empty, the latest pipeline on any branch is checked; merge request pipelines (`refs/merge-requests/...`) are not counted.
 - **Access token**: optional for public projects; for private projects a token with the `read_api` scope and at least the Reporter role.
 - **Maximum age (hours)**: when the latest pipeline is older than this, the monitor is down (26 for a nightly scheduled pipeline). 0 disables.
 - **Count canceled pipelines as failures**: when off, `canceled` and skipped pipelines are passed over and the pipeline before them is used.

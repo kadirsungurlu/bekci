@@ -74,7 +74,7 @@ Tip seçicide adının yanında **Deneysel** etiketi olan tipler gerçek servise
 
 Gerçek serviste denenmiş yeni tipler: `apisix`, `ct`, `dnsfilter`, `garage`, `nextcloud`, `pgbouncer`, `pgpool`, `proxysql`, `pushgateway`, `syncthing`, `trino`, `unbound`.
 
-Deneysel tipler (122): <!-- deneysel-liste -->`amplify_job`, `appveyor_build`, `argo_workflows`, `artifactory`, `aws_acm`, `aws_apprunner`, `aws_autoscaling`, `aws_backup`, `aws_batch`, `aws_beanstalk`, `aws_cloudformation`, `aws_cloudwatch`, `aws_codebuild`, `aws_codedeploy`, `aws_codepipeline`, `aws_config`, `aws_datasync`, `aws_dms`, `aws_dynamodb`, `aws_ec2_status`, `aws_ecs`, `aws_efs`, `aws_eks`, `aws_elasticache`, `aws_elb_targets`, `aws_emr`, `aws_firehose`, `aws_fsx`, `aws_glue`, `aws_kms`, `aws_lambda`, `aws_mq`, `aws_msk`, `aws_mwaa`, `aws_network_firewall`, `aws_rds`, `aws_rds_cluster`, `aws_redshift`, `aws_route53_health`, `aws_sagemaker`, `aws_secrets`, `aws_ses`, `aws_sqs`, `aws_stepfunctions`, `aws_storage_gateway`, `aws_tgw`, `aws_transfer`, `aws_vpn`, `aws_workspaces`, `awx`, `azure_agents`, `azure_pipeline`, `bamboo_build`, `bitbucket_pipeline`, `bitrise_build`, `buddy_pipeline`, `buildkite_agents`, `buildkite_build`, `cfpages_deploy`, `circleci_pipeline`, `codemagic_build`, `coolify`, `coolify_deploy`, `cpanel`, `directadmin`, `doapp_deploy`, `dokploy_deploy`, `doris`, `drone_build`, `flyio_machines`, `fortigate`, `gcp_cloudbuild`, `gcp_cloudrun`, `gitlab`, `gitlab_pipeline`, `gitlab_runners`, `harness_pipeline`, `heroku_release`, `hestia`, `koyeb_deploy`, `mailcow`, `nagiosxi`, `netbird`, `netlify_deploy`, `northflank_build`, `octopus`, `omada`, `openmediavault`, `opnsense`, `ovirt`, `pbs`, `plesk`, `proxmox`, `prtg`, `railway_deploy`, `rancher`, `render_deploy`, `routeros`, `scalingo_deploy`, `semaphore_pipeline`, `sentry`, `snds`, `spinnaker_pipeline`, `supabase`, `synology`, `tailscale`, `teamcity`, `teamcity_build`, `tgi`, `travis_build`, `triton`, `truenas`, `unifi`, `unraid`, `upsun_activity`, `vcenter`, `veeam`, `vercel_deployment`, `vllm`, `woodpecker_pipeline`, `xenorchestra`, `zammad`<!-- /deneysel-liste -->
+Deneysel tipler (118): <!-- deneysel-liste -->`amplify_job`, `argo_workflows`, `artifactory`, `aws_acm`, `aws_apprunner`, `aws_autoscaling`, `aws_backup`, `aws_batch`, `aws_beanstalk`, `aws_cloudformation`, `aws_cloudwatch`, `aws_codebuild`, `aws_codedeploy`, `aws_codepipeline`, `aws_config`, `aws_datasync`, `aws_dms`, `aws_dynamodb`, `aws_ec2_status`, `aws_ecs`, `aws_efs`, `aws_eks`, `aws_elasticache`, `aws_elb_targets`, `aws_emr`, `aws_firehose`, `aws_fsx`, `aws_glue`, `aws_kms`, `aws_lambda`, `aws_mq`, `aws_msk`, `aws_mwaa`, `aws_network_firewall`, `aws_rds`, `aws_rds_cluster`, `aws_redshift`, `aws_route53_health`, `aws_sagemaker`, `aws_secrets`, `aws_ses`, `aws_sqs`, `aws_stepfunctions`, `aws_storage_gateway`, `aws_tgw`, `aws_transfer`, `aws_vpn`, `aws_workspaces`, `awx`, `azure_agents`, `bamboo_build`, `bitrise_build`, `buddy_pipeline`, `buildkite_agents`, `buildkite_build`, `cfpages_deploy`, `circleci_pipeline`, `codemagic_build`, `coolify`, `coolify_deploy`, `cpanel`, `directadmin`, `doapp_deploy`, `dokploy_deploy`, `doris`, `drone_build`, `flyio_machines`, `fortigate`, `gcp_cloudbuild`, `gcp_cloudrun`, `gitlab`, `gitlab_runners`, `harness_pipeline`, `heroku_release`, `hestia`, `koyeb_deploy`, `mailcow`, `nagiosxi`, `netbird`, `netlify_deploy`, `northflank_build`, `octopus`, `omada`, `openmediavault`, `opnsense`, `ovirt`, `pbs`, `plesk`, `proxmox`, `prtg`, `railway_deploy`, `rancher`, `render_deploy`, `routeros`, `scalingo_deploy`, `semaphore_pipeline`, `sentry`, `snds`, `spinnaker_pipeline`, `supabase`, `synology`, `tailscale`, `teamcity`, `teamcity_build`, `tgi`, `travis_build`, `triton`, `truenas`, `unifi`, `unraid`, `upsun_activity`, `vcenter`, `veeam`, `vercel_deployment`, `vllm`, `woodpecker_pipeline`, `xenorchestra`, `zammad`<!-- /deneysel-liste -->
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -898,7 +898,7 @@ Deponun son 25 derlemesi Travis CI API v3'ten okunur (`GET /repo/<sahip%2Fad>/bu
 
 #### AppVeyor derleme sonucu {#appveyor-build}
 
-Projenin son 20 derlemesi AppVeyor API'sinden okunur (`GET /api/projects/<hesap>/<proje>/history`). Biten son derleme `failed` ise çalışmıyor sayılır; ileti projeyi, derleme sürümünü, ne kadar önce bittiğini ve commit iletisinin ilk satırını verir. Süren ve kuyruktaki derlemeler beklenmez; çekme isteği derlemeleri sayılmaz.
+Projenin son 100 derlemesi AppVeyor API'sinden okunur (`GET /api/projects/<hesap>/<proje>/history`). Biten son derleme `failed` ise çalışmıyor sayılır; ileti projeyi, derleme sürümünü, ne kadar önce bittiğini ve commit iletisinin ilk satırını verir. Süren ve kuyruktaki derlemeler beklenmez; çekme isteği derlemeleri sayılmaz.
 
 - **AppVeyor adresi**: boşsa ci.appveyor.com; AppVeyor Server için kendi adresiniz. Yönlendirme izlenmez.
 - **Proje**: `hesap/proje` (ör. `ekip/web`); AppVeyor'daki proje ya da derleme adresi yapıştırılırsa ad ayıklanır.
@@ -1654,11 +1654,11 @@ Azure DevOps API'den (`GET <kuruluş>/_apis/distributedtask/pools/<kimlik>/agent
 
 Azure DevOps API'den (`GET <kuruluş>/<proje>/_apis/build/builds?definitions=<kimlik>&statusFilter=completed`; boru hattı adı verilirse kimlik önce `build/definitions?name=` ile bulunur) biten son 20 derleme okunur. Biten son derlemenin sonucu `failed` ise çalışmıyor sayılır; ileti boru hattını, derleme numarasını, sonucu ve ne kadar önce bittiğini verir. Süren derlemeler beklenmez.
 
-- **Kuruluş adresi**: Azure DevOps Services için `https://dev.azure.com/<kuruluş>`, Azure DevOps Server için `https://<sunucu>/tfs/<koleksiyon>`.
+- **Kuruluş adresi**: Azure DevOps Services için `https://dev.azure.com/<kuruluş>`, Azure DevOps Server için `https://<sunucu>/tfs/<koleksiyon>`. Yapıştırılan proje ya da boru hattı sayfası adresi kuruluşa indirilir.
 - **Proje**: Azure DevOps proje adı.
-- **Boru hattı**: adı ya da sayısal kimliği (adresteki `definitionId`); klasördeki boru hattı için `klasör\ad`.
-- **Dal**: boşsa tüm dallar; `main` ya da tam `refs/heads/main` yazılabilir.
-- **Kişisel erişim belirteci (PAT)**: **Build (Read)** izni yeterli.
+- **Boru hattı**: adı ya da sayısal kimliği (adresteki `definitionId`); klasördeki boru hattı için `klasör\ad`. Boru hattı sayfasının adresi de yapıştırılabilir.
+- **Dal**: boşsa tüm dallar, çekme isteği derlemeleri sayılmaz; `main` ya da tam `refs/heads/main` yazılabilir.
+- **Kişisel erişim belirteci (PAT)**: herkese açık projede isteğe bağlı; özel projede **Build (Read)** izni yeterli.
 - **En fazla yaş (saat)**: biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik iş için 26). 0 kapalı.
 - **Kısmen başarılı hata sayılsın**: kapalıyken `partiallySucceeded` çalışıyor sayılır, sonuç iletide görünür.
 - **İptal edilen çalışma hata sayılsın**: kapalıyken `canceled` derlemeler geçilir, ondan önceki sonuca bakılır.
@@ -2314,8 +2314,8 @@ GitLab API'den (`GET /api/v4/groups/<grup>/runners`, `/projects/<proje>/runners`
 GitLab API'den (`GET /api/v4/projects/<proje>/pipelines?scope=finished`) projenin biten son boru hattı okunur. Sonuç `failed` ise çalışmıyor sayılır; ileti boru hattı numarasını, dalı ve ne kadar önce bittiğini verir.
 
 - **GitLab adresi**: boşsa `https://gitlab.com`; kendi kurulumunuzda kök adres. Yönlendirme izlenmez.
-- **Proje**: sayısal kimlik ya da `grup/alt-grup/proje` yolu.
-- **Dal ya da etiket**: boşsa tüm dalların son boru hattına bakılır.
+- **Proje**: sayısal kimlik ya da `grup/alt-grup/proje` yolu; proje sayfasının adresi de yapıştırılabilir. Taşınmış projede yeni yol gerekir.
+- **Dal ya da etiket**: boşsa tüm dalların son boru hattına bakılır; çekme isteği (`refs/merge-requests/...`) boru hatları sayılmaz.
 - **Erişim belirteci**: açık projede isteğe bağlı; özel proje için `read_api` kapsamlı belirteç, en az Reporter rolü.
 - **En fazla yaş (saat)**: son boru hattı bundan eskiyse çalışmıyor sayılır (gecelik zamanlanmış boru hattı için 26). 0 kapalı.
 - **İptal edilen boru hattı hata sayılsın**: kapalıyken iptal edilen (`canceled`) ve atlanan boru hatları geçilir, ondan önceki sonuca bakılır.

@@ -15,7 +15,7 @@ import (
 )
 
 // AppVeyor derleme sonucu izleyicisi. GET
-// /api/projects/{hesap}/{proje}/history?recordsNumber=20[&branch=] ile
+// /api/projects/{hesap}/{proje}/history?recordsNumber=100[&branch=] ile
 // projenin son derlemeleri okunur (yeni önce). Çekme isteği derlemeleri
 // (pullRequestId dolu) sayılmaz; dal verilirse yalnız o dalın derlemeleri.
 // Biten ilk derleme değerlendirilir: failed çalışmıyor; cancelled_down
@@ -192,7 +192,7 @@ func (appveyorBuildChecker) Check(ctx context.Context, raw json.RawMessage) Resu
 	res := func(up bool, m string) Result {
 		return Result{Up: up, PingMs: time.Since(start).Milliseconds(), Message: m}
 	}
-	q := url.Values{"recordsNumber": {"20"}}
+	q := url.Values{"recordsNumber": {"100"}} // çekme istekleri pencereyi doldurabilir
 	if c.Branch != "" {
 		q.Set("branch", c.Branch)
 	}

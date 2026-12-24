@@ -1099,7 +1099,7 @@ export default {
     },
     azure_pipeline: {
       desc: "Azure Pipelines boru hattının biten son derlemesinin sonucuna bakar",
-      about: "Azure DevOps API'sinden boru hattının biten son derlemeleri okunur. Son sonuç failed ise çalışmıyor sayılır; süren derlemeler beklenmez. Kısmen başarılı ve iptal edilen derlemeleri hata sayma, dal süzgeci ve en fazla yaş seçilebilir; Azure DevOps Server desteklenir. Yalnız okuma yapılır.",
+      about: "Azure DevOps API'sinden boru hattının biten son derlemeleri okunur. Son sonuç failed ise çalışmıyor sayılır; süren derlemeler beklenmez, dal seçilmediyse çekme isteği derlemeleri sayılmaz. Kısmen başarılı ve iptal edilen derlemeleri hata sayma, dal süzgeci ve en fazla yaş seçilebilir; Azure DevOps Server desteklenir. Yalnız okuma yapılır.",
     },
     azure_agents: {
       desc: "Azure DevOps ajan havuzundaki kendi barındırılan ajanların çevrimiçi olup olmadığına bakar",
@@ -1127,7 +1127,7 @@ export default {
     },
     gitlab_pipeline: {
       desc: "GitLab projesinin biten son boru hattının sonucuna bakar",
-      about: "GitLab API'den projenin biten son boru hattı okunur. Sonuç failed ise çalışmıyor sayılır. Dal ya da etiket süzgeci, en fazla yaş ve iptali hata sayma seçilebilir; kendi kurulumunuz da desteklenir. Yalnız okuma yapılır.",
+      about: "GitLab API'den projenin biten son boru hattı okunur. Sonuç failed ise çalışmıyor sayılır; dal seçilmediyse çekme isteği boru hatları sayılmaz. Dal ya da etiket süzgeci, en fazla yaş ve iptali hata sayma seçilebilir; kendi kurulumunuz da desteklenir. Yalnız okuma yapılır.",
     },
     gitlab_runners: {
       desc: "GitLab çalıştırıcılarının çevrimiçi olup olmadığına bakar",
@@ -4480,8 +4480,9 @@ export default {
       project: "Proje",
       projectHelp: "Azure DevOps proje adı (dev.azure.com/<kuruluş>/<proje>).",
       pipeline: "Boru hattı",
-      pipelineHelp: "Boru hattının adı ya da sayısal kimliği (adresteki definitionId). Klasördeyse klasör\\ad biçiminde yazın.",
-      tokenHelp: "Build (Read) izni yeterli.",
+      pipelineHelp: "Boru hattının adı ya da sayısal kimliği (adresteki definitionId). Klasördeyse klasör\\ad biçiminde yazın. Boru hattı sayfasının adresi de yapıştırılabilir.",
+      branchHelp: "Boşsa tüm dalların son derlemesine bakılır, çekme isteği derlemeleri sayılmaz.",
+      tokenHelp: "Herkese açık projede isteğe bağlı. Özel projede Build (Read) izni yeterli.",
       partialDown: "Kısmen başarılı hata sayılsın",
       partialDownHelp: "Kapalıyken kısmen başarılı (partiallySucceeded) derleme çalışıyor sayılır, sonuç iletide görünür.",
       canceledDownHelp: "Kapalıyken iptal edilen derlemeler geçilir, ondan önceki sonuca bakılır.",
@@ -4558,9 +4559,9 @@ export default {
     },
     gitlab_pipeline: {
       project: "Proje",
-      projectHelp: "Sayısal proje kimliği ya da tam yol (grup/alt-grup/proje).",
+      projectHelp: "Sayısal proje kimliği ya da tam yol (grup/alt-grup/proje). Proje sayfasının adresi de yapıştırılabilir.",
       ref: "Dal ya da etiket",
-      refHelp: "Boşsa tüm dalların son boru hattına bakılır.",
+      refHelp: "Boşsa tüm dalların son boru hattına bakılır, çekme isteği boru hatları sayılmaz.",
       tokenHelp: "Açık projede isteğe bağlı. Özel proje için read_api kapsamlı kişisel, grup ya da proje erişim belirteci (en az Reporter rolü).",
       maxAgeHelp: "Son boru hattı bundan eskiyse çalışmıyor sayılır (örneğin gecelik zamanlanmış boru hattı için 26). 0 kapalı.",
       canceledDown: "İptal edilen boru hattı hata sayılsın",

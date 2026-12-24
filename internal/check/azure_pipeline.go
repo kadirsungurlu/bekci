@@ -24,14 +24,15 @@ import (
 // partiallySucceeded partial_down açıksa, canceled canceled_down açıksa hata
 // sayılır, kapalıyken canceled ve none geçilir. max_age_h > 0 ise biten son
 // derleme o kadar saatten eskiyse bayat sayılır. Kimlik: PAT ("Build: Read"),
-// Basic ":"+PAT. Yalnız okunur; yönlendirme izlenmez.
+// Basic ":"+PAT; herkese açık projede boş kalabilir. Dal boşsa çekme isteği
+// derlemeleri (refs/pull/..) sayılmaz. Yalnız okunur; yönlendirme izlenmez.
 
 type AzurePipelineConfig struct {
 	URL          string `json:"url"`
 	Project      string `json:"project"`
 	Pipeline     string `json:"pipeline"` // ad, klasör\ad ya da sayısal kimlik
 	Branch       string `json:"branch,omitempty"`
-	Token        string `json:"token"`
+	Token        string `json:"token,omitempty"`
 	MaxAgeH      int    `json:"max_age_h"`
 	PartialDown  bool   `json:"partial_down"`
 	CanceledDown bool   `json:"canceled_down"`
@@ -51,15 +52,24 @@ func (azurePipelineChecker) Normalize(raw json.RawMessage) (json.RawMessage, err
 	if c.URL == "" {
 		return nil, invalid("Azure DevOps kuruluş adresi gerekli")
 	}
+	c.Project = strings.TrimSpace(c.Project)
+	c.URL = azureKurulus(c.URL, c.Project)
 	u, err := url.Parse(c.URL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Azure DevOps adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
 	}
-	c.Project = strings.TrimSpace(c.Project)
+	if strings.EqualFold(u.Host, "dev.azure.com") && strings.Trim(u.Path, "/") == "" {
+		return nil, invalid("Azure DevOps kuruluş adresi gerekli")
+	}
 	if c.Project == "" || len(c.Project) > 64 || strings.ContainsAny(c.Project, "/\\?#%\r\n\t") || c.Project == "." || c.Project == ".." {
 		return nil, invalid("Azure DevOps proje adı gerekli")
 	}
 	c.Pipeline = strings.Trim(strings.TrimSpace(c.Pipeline), "\\")
+	if pu, err := url.Parse(c.Pipeline); err == nil && pu.Host != "" {
+		if id := pu.Query().Get("definitionId"); id != "" {
+			c.Pipeline = id
+		}
+	}
 	if c.Pipeline == "" || len(c.Pipeline) > 260 || strings.ContainsAny(c.Pipeline, "\r\n\t") {
 		return nil, invalid("Azure Pipelines boru hattı adı ya da kimliği gerekli")
 	}
@@ -68,9 +78,6 @@ func (azurePipelineChecker) Normalize(raw json.RawMessage) (json.RawMessage, err
 		return nil, invalid("Dal adı geçersiz")
 	}
 	c.Token = strings.TrimSpace(c.Token)
-	if c.Token == "" {
-		return nil, invalid("Azure DevOps erişim belirteci gerekli")
-	}
 	if len(c.Token) > 300 || strings.ContainsAny(c.Token, " \t\r\n") {
 		return nil, invalid("Azure DevOps erişim belirteci geçersiz")
 	}
@@ -78,6 +85,35 @@ func (azurePipelineChecker) Normalize(raw json.RawMessage) (json.RawMessage, err
 		return nil, invalid("En fazla yaş 0-8760 saat arasında olmalı")
 	}
 	return encode(c), nil
+}
+
+// azureKurulus yapıştırılan proje ya da boru hattı sayfasının adresini
+// (https://dev.azure.com/kurulus/proje/_build?definitionId=1) kuruluş adresine
+// indirir. dev.azure.com'da ilk parça kuruluştur; kendi sunucusunda koleksiyon
+// yolu korunur, yalnız /_... sonrası ve sondaki proje adı atılır.
+func azureKurulus(s, project string) string {
+	u, err := url.Parse(s)
+	if err != nil || u.Host == "" || u.User != nil {
+		return s
+	}
+	parts := strings.Split(strings.Trim(u.Path, "/"), "/")
+	for i, p := range parts {
+		if strings.HasPrefix(p, "_") {
+			parts = parts[:i]
+			u.RawQuery, u.Fragment = "", ""
+			break
+		}
+	}
+	if strings.EqualFold(u.Host, "dev.azure.com") {
+		if len(parts) > 1 {
+			parts = parts[:1]
+		}
+	} else if n := len(parts); n > 0 && project != "" && strings.EqualFold(parts[n-1], project) &&
+		(n > 1 || strings.HasSuffix(strings.ToLower(u.Host), ".visualstudio.com")) {
+		parts = parts[:n-1]
+	}
+	u.Path, u.RawPath = "/"+strings.Join(parts, "/"), ""
+	return strings.TrimRight(u.String(), "/")
 }
 
 func (azurePipelineChecker) Target(raw json.RawMessage) string {
@@ -112,6 +148,9 @@ func azurePipelineVerdict(bs []azureBuild, c AzurePipelineConfig, now time.Time)
 	for _, b := range bs {
 		if b.Status != "" && !strings.EqualFold(b.Status, "completed") {
 			continue
+		}
+		if c.Branch == "" && strings.HasPrefix(b.SourceBranch, "refs/pull/") {
+			continue // çekme isteği denemesi projenin durumu değildir
 		}
 		res := b.Result
 		bad := false
@@ -169,6 +208,7 @@ func (azurePipelineChecker) Check(ctx context.Context, raw json.RawMessage) Resu
 		return Result{Up: up, PingMs: time.Since(start).Milliseconds(), Message: m}
 	}
 	const notAzure = "Azure DevOps yanıtı okunamadı: adres bir Azure DevOps kuruluşu değil olabilir"
+	const needAuth = "Azure DevOps oturum açma istiyor: proje yok ya da özel, erişim belirteci girin"
 	auth := "Basic " + base64.StdEncoding.EncodeToString([]byte(":"+c.Token))
 	base := c.URL + "/" + url.PathEscape(c.Project) + "/_apis/build"
 	get := func(path string, q url.Values, out any) string {
@@ -177,7 +217,9 @@ func (azurePipelineChecker) Check(ctx context.Context, raw json.RawMessage) Resu
 		if err != nil {
 			return describeErr(ctx, err)
 		}
-		req.Header.Set("Authorization", auth)
+		if c.Token != "" {
+			req.Header.Set("Authorization", auth)
+		}
 		req.Header.Set("Accept", "application/json")
 		resp, err := client.Do(req)
 		if err != nil {
@@ -187,6 +229,10 @@ func (azurePipelineChecker) Check(ctx context.Context, raw json.RawMessage) Resu
 		resp.Body.Close()
 		if resp.StatusCode == http.StatusNotFound {
 			return "Azure DevOps: kuruluş ya da proje bulunamadı"
+		}
+		if c.Token == "" && (resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusNonAuthoritativeInfo ||
+			resp.StatusCode == http.StatusFound && strings.Contains(strings.ToLower(resp.Header.Get("Location")), "signin")) {
+			return needAuth
 		}
 		if resp.StatusCode != http.StatusOK {
 			return azureStatus(resp.StatusCode, resp.Header.Get("Location"), b)
@@ -244,6 +290,10 @@ func (azurePipelineChecker) Check(ctx context.Context, raw json.RawMessage) Resu
 			ref = "refs/heads/" + ref
 		}
 		q.Set("branchName", ref)
+	} else {
+		// Yoğun depoda ilk 20 derlemenin hepsi çekme isteği olabilir. Azure
+		// tanımadığı değerde süzgecin tamamını yok sayar ("triggered" böyle).
+		q.Set("reasonFilter", "manual,individualCI,batchedCI,schedule,buildCompletion,resourceTrigger,userCreated")
 	}
 	var builds list[azureBuild]
 	if m := get("/builds", q, &builds); m != "" {

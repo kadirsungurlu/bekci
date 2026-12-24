@@ -3740,7 +3740,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         placeholder: "https://dev.azure.com/acme",
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s#]*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.azure_agents.urlMsg");
         },
@@ -3784,7 +3784,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         mono: true,
         placeholder: "main",
         get help() {
-          return t("monitorTypes.f.github_workflow.branchHelp");
+          return t("monitorTypes.f.azure_pipeline.branchHelp");
         },
       },
       {
@@ -3793,7 +3793,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
           return t("monitorTypes.f.azure_agents.token");
         },
         kind: "secret",
-        required: true,
+        optional: true,
         get help() {
           return t("monitorTypes.f.azure_pipeline.tokenHelp");
         },
@@ -10697,7 +10697,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         mono: true,
         suggestName: true,
         placeholder: "acme/web",
-        pattern: /^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/,
+        pattern: /^(https?:\/\/[^\s/?#@]+\/\S+|[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*)$/i,
         get patternMsg() {
           return t("monitorTypes.f.gitlab_runners.idMsg");
         },

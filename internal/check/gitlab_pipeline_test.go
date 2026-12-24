@@ -146,3 +146,63 @@ func TestGitLabPipelineNormalize(t *testing.T) {
 		t.Fatalf("hedef: %q", got)
 	}
 }
+
+// Dal boşken çekme isteği ve iş yükü boru hatları projenin durumu sayılmaz.
+func TestGitLabPipelineRefs(t *testing.T) {
+	var q string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q = r.URL.RawQuery
+		if r.URL.Path == "/api/v4/projects/acme/eski/pipelines" {
+			w.Header().Set("Location", "/api/v4/projects/7/pipelines")
+			w.WriteHeader(http.StatusMovedPermanently)
+			return
+		}
+		if r.URL.Query().Get("ref") == "yok" {
+			w.Write([]byte(`[]`))
+			return
+		}
+		at := time.Now().Add(-time.Hour).UTC().Format(time.RFC3339)
+		w.Write([]byte(`[{"id":3,"iid":3,"status":"failed","ref":"refs/merge-requests/9/head","updated_at":"` + at + `"},
+			{"id":2,"iid":2,"status":"failed","ref":"refs/workloads/abc","updated_at":"` + at + `"},
+			{"id":1,"iid":1,"status":"success","ref":"main","updated_at":"` + at + `"}]`))
+	}))
+	defer srv.Close()
+	run := func(cfg string) Result {
+		raw, err := gitlabPipelineChecker{}.Normalize(json.RawMessage(cfg))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return gitlabPipelineChecker{}.Check(context.Background(), raw)
+	}
+	// Yapıştırılan sayfa adresi sunucu ve proje yoluna ayrılır.
+	r := run(`{"project":"` + srv.URL + `/acme/web/-/pipelines?page=2"}`)
+	if !r.Up || !strings.Contains(r.Message, "#1 (main)") || !strings.Contains(q, "per_page=100") {
+		t.Fatalf("refs/ geçilmedi: %+v %s", r, q)
+	}
+	r = run(`{"url":"` + srv.URL + `","project":"acme/web","ref":"yok"}`)
+	if r.Up || r.Message != "GitLab: yok için biten boru hattı yok" {
+		t.Fatalf("olmayan dal: %+v", r)
+	}
+	r = run(`{"url":"` + srv.URL + `","project":"acme/eski"}`)
+	if r.Up || !strings.Contains(r.Message, "taşınmış") {
+		t.Fatalf("taşınmış: %+v", r)
+	}
+	for _, m := range []string{"GitLab: yok için biten boru hattı yok", r.Message} {
+		if en := i18n.Message("en", m); en == m {
+			t.Fatalf("çevirisiz: %q", m)
+		}
+	}
+}
+
+func TestGitLabProjeYapistir(t *testing.T) {
+	for _, c := range [][4]string{
+		{"", "acme/web", "", "acme/web"},
+		{"", "https://gitlab.com/a/b/c.git", "https://gitlab.com", "a/b/c"},
+		{"https://ornek.com/gitlab", "https://ornek.com/gitlab/a/b/-/pipelines", "https://ornek.com/gitlab", "a/b"},
+		{"https://baska.com", "https://gitlab.com/a/b", "https://baska.com", "https://gitlab.com/a/b"},
+	} {
+		if u, p := gitlabProjeYapistir(c[0], c[1]); u != c[2] || p != c[3] {
+			t.Fatalf("%q %q -> %q %q", c[0], c[1], u, p)
+		}
+	}
+}

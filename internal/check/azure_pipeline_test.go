@@ -153,7 +153,7 @@ func TestAzurePipelineNormalize(t *testing.T) {
 	for _, bad := range []string{`{}`,
 		`{"url":"https://h","project":"p","token":"x"}`,
 		`{"url":"https://h","pipeline":"c","token":"x"}`,
-		`{"url":"https://h","project":"p","pipeline":"c"}`,
+		`{"url":"https://dev.azure.com","project":"p","pipeline":"c"}`,
 		`{"url":"https://h","project":"a/b","pipeline":"c","token":"x"}`,
 		`{"url":"ftp://h","project":"p","pipeline":"c","token":"x"}`,
 		`{"url":"https://u:p@h","project":"p","pipeline":"c","token":"x"}`,
@@ -163,5 +163,65 @@ func TestAzurePipelineNormalize(t *testing.T) {
 		if _, err := (azurePipelineChecker{}).Normalize(json.RawMessage(bad)); err == nil {
 			t.Fatalf("kabul edilmemeli: %s", bad)
 		}
+	}
+}
+
+// Herkese açık proje belirteçsiz okunur; dal boşken çekme istekleri sayılmaz.
+func TestAzurePipelineAcikProje(t *testing.T) {
+	signin := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "" {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		if signin {
+			http.Redirect(w, r, "https://spsprodeus.example/_signin?realm=x", http.StatusFound)
+			return
+		}
+		q := r.URL.Query()
+		if (q.Get("branchName") == "") != strings.Contains(q.Get("reasonFilter"), "individualCI") {
+			t.Errorf("süzgeç: %s", r.URL.RawQuery)
+		}
+		at := time.Now().Add(-time.Hour).UTC().Format(time.RFC3339Nano)
+		w.Write([]byte(`{"count":2,"value":[
+			{"id":2,"buildNumber":"2","status":"completed","result":"failed","sourceBranch":"refs/pull/5/merge","finishTime":"` + at + `"},
+			{"id":1,"buildNumber":"1","status":"completed","result":"succeeded","sourceBranch":"refs/heads/main","finishTime":"` + at + `"}]}`))
+	}))
+	defer srv.Close()
+	run := func(extra string) Result {
+		raw, err := azurePipelineChecker{}.Normalize(json.RawMessage(`{"url":"` + srv.URL + `/acme","project":"web","pipeline":"12"` + extra + `}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return azurePipelineChecker{}.Check(context.Background(), raw)
+	}
+	if r := run(""); !r.Up || !strings.Contains(r.Message, "sonuç succeeded") {
+		t.Fatalf("çekme isteği geçilmedi: %+v", r)
+	}
+	run(`,"branch":"main"`)
+	signin = true
+	r := run("")
+	if r.Up || !strings.Contains(r.Message, "oturum açma istiyor") || i18n.Message("en", r.Message) == r.Message {
+		t.Fatalf("oturum açma: %+v", r)
+	}
+}
+
+func TestAzurePipelineYapistir(t *testing.T) {
+	for _, c := range [][3]string{
+		{"https://dev.azure.com/acme/web/_build?definitionId=7&_a=summary", "web", "https://dev.azure.com/acme"},
+		{"https://dev.azure.com/acme/web", "web", "https://dev.azure.com/acme"},
+		{"https://acme.visualstudio.com/web/_build", "web", "https://acme.visualstudio.com"},
+		{"https://tfs.ornek.com/tfs/Koleksiyon/web/_build", "web", "https://tfs.ornek.com/tfs/Koleksiyon"},
+		{"https://tfs.ornek.com/tfs/Koleksiyon", "web", "https://tfs.ornek.com/tfs/Koleksiyon"},
+	} {
+		if got := azureKurulus(c[0], c[1]); got != c[2] {
+			t.Fatalf("%s -> %s", c[0], got)
+		}
+	}
+	raw, err := azurePipelineChecker{}.Normalize(json.RawMessage(`{"url":"https://dev.azure.com/acme/web/_build?definitionId=7","project":"web","pipeline":"https://dev.azure.com/acme/web/_build?definitionId=7"}`))
+	var c AzurePipelineConfig
+	json.Unmarshal(raw, &c)
+	if err != nil || c.URL != "https://dev.azure.com/acme" || c.Pipeline != "7" {
+		t.Fatalf("%+v %v", c, err)
 	}
 }

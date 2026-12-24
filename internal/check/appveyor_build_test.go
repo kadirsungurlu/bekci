@@ -68,7 +68,7 @@ func TestAppVeyorBuildCheck(t *testing.T) {
 	if en := i18n.Message("en", r.Message); en != "AppVeyor: ekip/web 1.0.11 result success, 2 h ago" {
 		t.Fatalf("EN: %q", en)
 	}
-	if !strings.Contains(lastQuery, "recordsNumber=20") || strings.Contains(lastQuery, "branch=") {
+	if !strings.Contains(lastQuery, "recordsNumber=100") || strings.Contains(lastQuery, "branch=") {
 		t.Fatalf("sorgu: %s", lastQuery)
 	}
 
