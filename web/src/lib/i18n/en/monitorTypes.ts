@@ -2253,8 +2253,8 @@ export default {
     },
     plex: {
       url: 'Address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Plex address, e.g. http://media.example.com:32400.',
+      urlMsg: 'The address must start with http:// or https://.',
+      urlHelp: 'Plex address, e.g. http://media.example.com:32400. A pasted page address is reduced to the root.',
       token: 'Token (X-Plex-Token)',
       tokenHelp: 'Optional. The server owner\'s X-Plex-Token; when set, active streams and a pending update are read too. When empty only the identity endpoint is read.',
       maxSessions: 'Maximum streams',
@@ -2507,8 +2507,8 @@ export default {
     },
     openwrt: {
       url: 'Address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'The router\'s LuCI address, e.g. https://192.168.1.1 (/ubus is added automatically).',
+      urlMsg: 'The address must start with http:// or https://.',
+      urlHelp: 'The router\'s LuCI address, e.g. https://192.168.1.1 (/ubus is added automatically). A pasted page address is reduced to the root.',
       username: 'Username',
       usernameMsg: 'The username must not contain spaces.',
       usernameHelp: 'Defaults to root; for monitoring a separate user with a read-only ACL in /etc/config/rpcd is recommended.',

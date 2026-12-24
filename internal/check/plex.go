@@ -15,7 +15,8 @@ import (
 )
 
 // Plex Media Server izleyicisi. Kimliksiz GET /identity (Accept JSON) 200 ve
-// sürümlü MediaContainer değilse down. Belirteç (X-Plex-Token) verilirse
+// sürümlü MediaContainer değilse down; açılıştaki veritabanı güncellemesi (503,
+// state databaseMigration) ilerlemesiyle iletiye yazılır. Belirteç (X-Plex-Token) verilirse
 // GET /status/sessions etkin akış ve dönüştürme sayısını verir; max_sessions
 // > 0 iken akış sayısı bunu aşarsa down. GET /updater/status bekleyen
 // güncellemeyi iletiye yazar (yalnız sunucu sahibi okuyabilir; hata yok
@@ -37,10 +38,7 @@ func (plexChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	for _, s := range []string{"/web/index.html", "/web"} {
-		c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, s), "/")
-	}
+	c.URL = panoKoku(c.URL, "web", "identity")
 	if c.URL == "" {
 		return nil, invalid("Plex adresi gerekli")
 	}
@@ -70,6 +68,23 @@ func (plexChecker) Target(raw json.RawMessage) string {
 	return c.URL
 }
 
+// plexMaintenance 503 gövdesindeki bakım durumunu iletiye çevirir (saf); yoksa boş.
+func plexMaintenance(body []byte) string {
+	var r struct {
+		Response struct {
+			State    string `json:"state"`
+			Progress int    `json:"progress"`
+		} `json:"Response"`
+	}
+	if json.Unmarshal(body, &r) != nil || r.Response.State == "" {
+		return ""
+	}
+	if r.Response.State == "databaseMigration" {
+		return fmt.Sprintf("Plex açılıyor: veritabanı güncelleniyor (%%%d)", r.Response.Progress)
+	}
+	return "Plex bakımda ya da açılıyor (HTTP 503)"
+}
+
 // plexIdentity kimliksiz /identity yanıtından sürümü çıkarır (saf).
 func plexIdentity(code int, body []byte) (string, string) {
 	switch {
@@ -77,6 +92,8 @@ func plexIdentity(code int, body []byte) (string, string) {
 		return "", fmt.Sprintf("Plex yönlendirdi (HTTP %d): adresi denetleyin", code)
 	case code == http.StatusNotFound:
 		return "", "Plex kimlik ucu bulunamadı (HTTP 404): adresi denetleyin"
+	case code == http.StatusServiceUnavailable && plexMaintenance(body) != "":
+		return "", plexMaintenance(body)
 	case code != http.StatusOK:
 		return "", fmt.Sprintf("Plex yanıtı HTTP %d", code)
 	}
@@ -179,8 +196,8 @@ func (plexChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return 0, nil, err
 		}
 		defer resp.Body.Close()
-		body, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-		return resp.StatusCode, body, nil
+		body, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+		return resp.StatusCode, body, err
 	}
 	start := time.Now()
 	code, body, err := get("/identity", false)

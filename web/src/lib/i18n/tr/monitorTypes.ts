@@ -2256,8 +2256,8 @@ export default {
     },
     plex: {
       url: 'Adres',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Plex adresi, ör. http://medya.ornek.com:32400.',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı.',
+      urlHelp: 'Plex adresi, ör. http://medya.ornek.com:32400. Sayfa adresi yapıştırırsanız köke indirilir.',
       token: 'Belirteç (X-Plex-Token)',
       tokenHelp: 'İsteğe bağlı. Sunucu sahibinin X-Plex-Token değeri; verilirse etkin akışlar ve bekleyen güncelleme de okunur. Boşsa yalnız kimlik ucu okunur.',
       maxSessions: 'En çok akış',
@@ -2510,8 +2510,8 @@ export default {
     },
     openwrt: {
       url: 'Adres',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Yönlendiricinin LuCI adresi, ör. https://192.168.1.1 (/ubus kendiliğinden eklenir).',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı.',
+      urlHelp: 'Yönlendiricinin LuCI adresi, ör. https://192.168.1.1 (/ubus kendiliğinden eklenir). Sayfa adresi yapıştırırsanız köke indirilir.',
       username: 'Kullanıcı adı',
       usernameMsg: 'Kullanıcı adı boşluk içermemeli.',
       usernameHelp: 'Varsayılan root; izleme için /etc/config/rpcd içinde salt okunur ACL ile ayrı kullanıcı önerilir.',

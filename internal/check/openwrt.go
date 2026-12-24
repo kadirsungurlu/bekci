@@ -44,10 +44,7 @@ func (openwrtChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	for _, s := range []string{"/ubus", "/cgi-bin/luci"} {
-		c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, s), "/")
-	}
+	c.URL = panoKoku(c.URL, "ubus", "cgi-bin")
 	if c.URL == "" {
 		return nil, invalid("OpenWrt adresi gerekli")
 	}
@@ -157,6 +154,17 @@ func owUptime(sec int64) string {
 		return fmt.Sprintf("yeni başladı, açık kalma %d dk", m)
 	}
 	return fmt.Sprintf("açık kalma %d dk", m)
+}
+
+// owService ubus nesnesini veren cihaz hizmetinin adı (iletide ipucu).
+func owService(obj string) string {
+	switch obj {
+	case "session":
+		return "rpcd"
+	case "network.interface":
+		return "netifd"
+	}
+	return "procd"
 }
 
 // openwrtVerdict board/info/arayüz verisini değerlendirir (saf).
@@ -282,7 +290,15 @@ func (openwrtChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return nil, 0, describeErr(ctx, err)
 		}
 		defer resp.Body.Close()
-		rb, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+		// uhttpd başlığı hemen yollar, gövde ubus yanıtını bekler: hizmet
+		// takılırsa hata istekte değil gövde okunurken çıkar.
+		rb, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+		if err != nil {
+			if ctx.Err() != nil {
+				return nil, 0, fmt.Sprintf("OpenWrt %s %s yanıtı gelmedi (zaman aşımı): cihazda %s takılmış olabilir", obj, method, owService(obj))
+			}
+			return nil, 0, describeErr(ctx, err)
+		}
 		switch code := resp.StatusCode; {
 		case code == http.StatusNotFound:
 			return nil, 0, "OpenWrt ubus ucu bulunamadı (HTTP 404): uhttpd-mod-ubus ve rpcd kurulu olmalı (LuCI ile birlikte gelir)"
@@ -297,6 +313,8 @@ func (openwrtChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return nil, 0, "OpenWrt yanıtı okunamadı: adres OpenWrt ubus ucu değil olabilir"
 		case rpcErr == -32002:
 			return nil, 0, fmt.Sprintf("OpenWrt erişimi reddetti (%s %s): kullanıcının rpcd ACL'ine okuma izni ekleyin (/usr/share/rpcd/acl.d)", obj, method)
+		case rpcErr == -32000:
+			return nil, 0, fmt.Sprintf("OpenWrt %s nesnesini bulamadı: cihazda %s çalışmıyor olabilir", obj, owService(obj))
 		case rpcErr != 0:
 			return nil, 0, fmt.Sprintf("OpenWrt JSON-RPC hatası %d (%s %s)", rpcErr, obj, method)
 		}

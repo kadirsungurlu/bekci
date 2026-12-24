@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kadirsungurlu/bekci/internal/i18n"
 )
@@ -15,7 +16,7 @@ import (
 func TestOpenWrtCheck(t *testing.T) {
 	info := `{"uptime":200000,"load":[32768,16384,8192],"memory":{"total":1000,"free":300,"buffered":50,"cached":100,"available":500}}`
 	ifaces := `{"interface":[{"interface":"wan","up":true},{"interface":"wan6","up":false},{"interface":"lan","up":true}]}`
-	aclDeny := false
+	aclDeny, ifErr := false, ""
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/ubus" || r.Method != http.MethodPost {
 			w.WriteHeader(http.StatusNotFound)
@@ -59,6 +60,15 @@ func TestOpenWrtCheck(t *testing.T) {
 		case "network.interface.dump":
 			if aclDeny {
 				w.Write([]byte(`{"jsonrpc":"2.0","id":1,"error":{"code":-32002,"message":"Access denied"}}`))
+				return
+			}
+			if ifErr == "takili" {
+				w.(http.Flusher).Flush()
+				<-r.Context().Done()
+				return
+			}
+			if ifErr != "" {
+				w.Write([]byte(ifErr))
 				return
 			}
 			reply(`[0,` + ifaces + `]`)
@@ -106,6 +116,28 @@ func TestOpenWrtCheck(t *testing.T) {
 		t.Fatalf("yeni başladı: %+v", r)
 	}
 
+	// gerçek OpenWrt: netifd yokken -32000, takılıyken 200 başlığı gelir gövde gelmez
+	ifErr = `{"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"Object not found"}}`
+	r = run(`{` + base + `,"min_free_mem_pct":0}`)
+	if r.Up || r.Message != "OpenWrt network.interface nesnesini bulamadı: cihazda netifd çalışmıyor olabilir" {
+		t.Fatalf("netifd yok: %+v", r)
+	}
+	if en := i18n.Message("en", r.Message); en != "OpenWrt could not find the network.interface object: netifd may not be running on the device" {
+		t.Fatalf("EN netifd: %q", en)
+	}
+	ifErr = "takili"
+	raw, _ := openwrtChecker{}.Normalize(json.RawMessage(`{` + base + `,"min_free_mem_pct":0}`))
+	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	defer cancel()
+	r = openwrtChecker{}.Check(ctx, raw)
+	if r.Up || r.Message != "OpenWrt network.interface dump yanıtı gelmedi (zaman aşımı): cihazda netifd takılmış olabilir" {
+		t.Fatalf("netifd takılı: %+v", r)
+	}
+	if en := i18n.Message("en", r.Message); en != "No OpenWrt network.interface dump response (timeout): netifd may be stuck on the device" {
+		t.Fatalf("EN takılı: %q", en)
+	}
+	ifErr = ""
+
 	aclDeny = true
 	r = run(`{` + base + `,"min_free_mem_pct":0}`)
 	if r.Up || !strings.Contains(r.Message, "network.interface dump") || !strings.Contains(r.Message, "acl.d") {
@@ -130,6 +162,19 @@ func TestOpenWrtNormalize(t *testing.T) {
 	}
 	if (openwrtChecker{}).Target(raw) != "192.168.1.1" {
 		t.Fatal("target")
+	}
+	for in, want := range map[string]string{
+		"https://192.168.1.1/cgi-bin/luci/admin/status/overview":     "https://192.168.1.1",
+		"http://192.168.1.1/cgi-bin/luci/admin/network?x=1#tab":      "http://192.168.1.1",
+		"http://192.168.1.1/ubus/":                                   "http://192.168.1.1",
+		"https://ag.ornek.com/router/cgi-bin/luci/admin/status/logs": "https://ag.ornek.com/router",
+	} {
+		raw, err := openwrtChecker{}.Normalize(json.RawMessage(`{"url":"` + in + `"}`))
+		var c OpenWrtConfig
+		json.Unmarshal(raw, &c)
+		if err != nil || c.URL != want {
+			t.Errorf("%s -> %q %v", in, c.URL, err)
+		}
 	}
 	for _, bad := range []string{
 		`{"url":"ftp://x"}`,
