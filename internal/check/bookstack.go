@@ -32,7 +32,7 @@ func (bookstackChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "login", "status", "shelves", "books", "settings", "search", "my-account", "register", "api")
 	if c.URL == "" {
 		return nil, invalid("BookStack adresi gerekli")
 	}
@@ -91,12 +91,17 @@ func (bookstackChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	case code >= 300 && code < 400:
 		return fail(fmt.Sprintf("BookStack yönlendirdi (HTTP %d): adresi denetleyin", code))
 	}
+	bozuk := "BookStack durum yanıtı okunamadı: adres BookStack değil olabilir"
+	if code >= 500 {
+		// Veritabanı kapalıyken durum ucu hiç çalışmaz: {"message":"Server Error"}.
+		bozuk = fmt.Sprintf("BookStack sunucu hatası (HTTP %d): veritabanına ulaşamıyor olabilir", code)
+	}
 	var st map[string]json.RawMessage
 	if json.Unmarshal(body, &st) != nil || st == nil {
-		if code != http.StatusOK {
+		if code != http.StatusOK && code < 500 {
 			return fail(fmt.Sprintf("BookStack yanıtı HTTP %d", code))
 		}
-		return fail("BookStack durum yanıtı okunamadı: adres BookStack değil olabilir")
+		return fail(bozuk)
 	}
 	var bad []string
 	seen := 0
@@ -113,7 +118,7 @@ func (bookstackChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	switch {
 	case seen == 0:
-		return fail("BookStack durum yanıtı okunamadı: adres BookStack değil olabilir")
+		return fail(bozuk)
 	case len(bad) > 0:
 		return fail(fmt.Sprintf("BookStack sağlıksız (HTTP %d): %s", code, strings.Join(bad, ", ")))
 	case code != http.StatusOK:

@@ -3,6 +3,7 @@ package check
 import (
 	"context"
 	"crypto/tls"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -20,7 +21,9 @@ import (
 // "readonly" ise down (readonly_ok ile kapatılır). cluster açıkken
 // koordinatörden GET /_admin/cluster/health okunur: Status GOOD olmayan
 // düğüm sayısı max_bad sınırını aşarsa down.
-// Kimlik: isteğe bağlı Basic ya da JWT (Bearer), birlikte değil.
+// Kimlik: isteğe bağlı Basic ya da JWT (Bearer), birlikte değil. availability
+// kimliği denetlemez; kimlik verilmişse ayrıca kullanıcının kendi kaydı
+// (GET /_api/user/<ad>, _system erişimi istemez) okunur, 401 ise down.
 
 type ArangoConfig struct {
 	URL        string `json:"url"` // ör. http://arangodb:8529
@@ -42,7 +45,7 @@ func (arangoChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "_db", "_admin", "_api", "_open")
 	c.Username = strings.TrimSpace(c.Username)
 	c.Token = strings.TrimSpace(c.Token)
 	if c.URL == "" {
@@ -126,6 +129,30 @@ func arangoClusterVerdict(c ArangoConfig, h arangoHealth, ping int64) Result {
 	return Result{Up: true, PingMs: ping, Message: msg}
 }
 
+// arangoAuthPath kimliği doğrulayan ucu verir: kullanıcı adı bilinirse kendi
+// kaydı, adsız (sunucu) JWT'de sürüm ucu. Kimlik yoksa boş.
+func arangoAuthPath(c ArangoConfig) string {
+	name := c.Username
+	if c.Token != "" {
+		if p := strings.Split(c.Token, "."); len(p) == 3 {
+			var claims struct {
+				User string `json:"preferred_username"`
+			}
+			if b, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(p[1], "=")); err == nil {
+				_ = json.Unmarshal(b, &claims)
+			}
+			name = claims.User
+		}
+	}
+	switch {
+	case name != "":
+		return "/_api/user/" + url.PathEscape(name)
+	case c.Token != "":
+		return "/_api/version"
+	}
+	return ""
+}
+
 func (arangoChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	var c ArangoConfig
 	json.Unmarshal(raw, &c)
@@ -139,7 +166,9 @@ func (arangoChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 	start := time.Now()
-	get := func(path string, cluster bool, v any) *Result {
+	// auth: yalnız kimlik sınanır; 401 ve 5xx dışındaki yanıtlar geçer (kimlik
+	// doğrulaması kapalı sunucuda kullanıcı bulunmaz, 404).
+	get := func(path string, cluster, auth bool, v any) *Result {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+path, nil)
 		if err != nil {
 			r := down(err.Error())
@@ -164,6 +193,8 @@ func (arangoChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return &Result{Up: false, PingMs: ping, Message: describeErr(ctx, err)}
 		}
 		switch code := resp.StatusCode; {
+		case auth && code != http.StatusUnauthorized && code < 500:
+			return nil
 		case code == http.StatusServiceUnavailable && !cluster:
 			return &Result{Up: false, PingMs: ping, Message: "ArangoDB hizmet vermiyor (HTTP 503): başlıyor, kapanıyor ya da etkin yedekte izleyen sunucu"}
 		case code == http.StatusNotFound:
@@ -187,7 +218,7 @@ func (arangoChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	var avail struct {
 		Mode *string `json:"mode"`
 	}
-	if r := get("/_admin/server/availability", false, &avail); r != nil {
+	if r := get("/_admin/server/availability", false, false, &avail); r != nil {
 		return *r
 	}
 	if avail.Mode == nil {
@@ -197,6 +228,11 @@ func (arangoChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if mode == "readonly" && !c.ReadonlyOK {
 		return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: "ArangoDB salt okunur kipte"}
 	}
+	if p := arangoAuthPath(c); p != "" {
+		if r := get(p, false, true, nil); r != nil {
+			return *r
+		}
+	}
 	if !c.Cluster {
 		msg := "ArangoDB hizmet veriyor"
 		if mode == "readonly" {
@@ -205,7 +241,7 @@ func (arangoChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return Result{Up: true, PingMs: time.Since(start).Milliseconds(), Message: msg}
 	}
 	var h arangoHealth
-	if r := get("/_admin/cluster/health", true, &h); r != nil {
+	if r := get("/_admin/cluster/health", true, false, &h); r != nil {
 		return *r
 	}
 	return arangoClusterVerdict(c, h, time.Since(start).Milliseconds())

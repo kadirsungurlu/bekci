@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -38,7 +39,7 @@ func (quickwitChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "ui", "api", "health", "metrics")
 	if c.URL == "" {
 		return nil, invalid("Quickwit adresi gerekli")
 	}
@@ -106,6 +107,7 @@ type quickwitCluster struct {
 // quickwitClusterVerdict küme görünümünü değerlendirir (saf).
 func quickwitClusterVerdict(c QuickwitConfig, cl quickwitCluster, ping int64) Result {
 	ready := len(*cl.ReadyNodes)
+	cl.DeadNodes = quickwitGoneNodes(cl)
 	dead := len(cl.DeadNodes)
 	if c.MinReadyNodes > 0 && ready < c.MinReadyNodes {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Quickwit hazır düğüm %d < %d", ready, c.MinReadyNodes) + quickwitDeadSuffix(cl.DeadNodes)}
@@ -114,6 +116,19 @@ func quickwitClusterVerdict(c QuickwitConfig, cl quickwitCluster, ping int64) Re
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Quickwit ölü düğüm %d > %d", dead, c.MaxDeadNodes) + quickwitDeadSuffix(cl.DeadNodes)}
 	}
 	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Quickwit hazır: %d düğüm hazır, %d ölü", ready, dead)}
+}
+
+// quickwitGoneNodes gerçekten yok olan düğümleri verir: yeniden başlayan düğümün
+// eski kuşağı uzun süre dead_nodes'ta kalır, aynı kimlik hazırsa sayılmaz.
+func quickwitGoneNodes(cl quickwitCluster) quickwitNodes {
+	var gone quickwitNodes
+	for _, id := range cl.DeadNodes {
+		if id != "" && (slices.Contains(*cl.ReadyNodes, id) || slices.Contains(gone, id)) {
+			continue
+		}
+		gone = append(gone, id)
+	}
+	return gone
 }
 
 func quickwitDeadSuffix(dead quickwitNodes) string {

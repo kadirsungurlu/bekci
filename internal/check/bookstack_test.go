@@ -64,7 +64,7 @@ func TestBookStackCheck(t *testing.T) {
 	}{
 		{"ok", true, "BookStack sağlıklı"},
 		{"db", false, "BookStack sağlıksız (HTTP 500): database, session"},
-		{"500", false, "BookStack yanıtı HTTP 500"},
+		{"500", false, "BookStack sunucu hatası (HTTP 500)"},
 		{"html", false, "okunamadı"},
 		{"other", false, "okunamadı"},
 		{"redirect", false, "yönlendirdi (HTTP 302)"},

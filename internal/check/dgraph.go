@@ -37,7 +37,7 @@ type dgraphChecker struct{}
 func init() { Register("dgraph", dgraphChecker{}) }
 
 func dgraphURL(s string) (string, bool) {
-	s = strings.TrimRight(strings.TrimSpace(s), "/")
+	s = panoAdresi(s, "/health", "/state", "/graphql", "/admin", "/alter", "/query")
 	u, err := url.Parse(s)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return s, false
