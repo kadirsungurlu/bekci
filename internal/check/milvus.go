@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -41,7 +42,8 @@ func (milvusChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if strings.TrimSpace(c.URL) == "" {
 		return nil, invalid("Milvus adresi gerekli")
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Tarayıcıdan kopyalanan WebUI adresi (:9091/webui/...) köke iner.
+	c.URL = panoKoku(c.URL, "webui")
 	u, err := url.Parse(c.URL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Milvus adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
@@ -90,9 +92,34 @@ func milvusCode(raw json.RawMessage) string {
 	return s
 }
 
+// milvusOldCoords Milvus 2.6'da tek mixcoord bileşenine birleşen koordinatörler.
+var milvusOldCoords = map[string]bool{"rootcoord": true, "datacoord": true, "querycoord": true, "indexcoord": true}
+
+// milvusWant yanıtta yalnız mixcoord varsa (2.6+) eski koordinatör adlarını
+// mixcoord'a çevirir; yoksa 2.5'ten yükselen panelde süzgeçli izleyici hep down olurdu.
+func milvusWant(want []string, h milvusHealth) []string {
+	seen := map[string]bool{}
+	for _, d := range h.Detail {
+		seen[strings.ToLower(d.Name)] = true
+	}
+	if !seen["mixcoord"] {
+		return want
+	}
+	var out []string
+	for _, w := range want {
+		if milvusOldCoords[w] && !seen[w] {
+			w = "mixcoord"
+		}
+		if !slices.Contains(out, w) {
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
 // milvusVerdict /healthz yanıtını değerlendirir (saf).
 func milvusVerdict(c MilvusConfig, h milvusHealth) (bool, string) {
-	want := bsTubes(c.Components)
+	want := milvusWant(bsTubes(c.Components), h)
 	short := func(l []string) string {
 		if len(l) > 5 {
 			l = append(l[:5:5], fmt.Sprintf("+%d", len(l)-5))

@@ -71,3 +71,26 @@ func TestMilvusCheck(t *testing.T) {
 		}
 	}
 }
+
+// Milvus 2.6.8 gerçek /healthz yanıtı: koordinatörler mixcoord'da birleşik.
+func TestMilvus26MixCoord(t *testing.T) {
+	h := milvusHealth{State: "OK"}
+	json.Unmarshal([]byte(`{"state":"OK","detail":[{"name":"mixcoord","code":1},{"name":"querynode","code":1},{"name":"datanode","code":1},{"name":"proxy","code":1},{"name":"streamingnode","code":1}]}`), &h)
+	if ok, msg := milvusVerdict(MilvusConfig{Components: "rootcoord,datacoord,proxy"}, h); !ok || !strings.Contains(msg, "2 bileşen") {
+		t.Fatalf("eski adlar: %v %s", ok, msg)
+	}
+	h.Detail[0].Code = json.RawMessage(`2`)
+	if ok, msg := milvusVerdict(MilvusConfig{Components: "querycoord"}, h); ok || !strings.Contains(msg, "mixcoord Abnormal") {
+		t.Fatalf("mixcoord sağlıksız: %v %s", ok, msg)
+	}
+	// mixcoord yoksa eski ad aranır, bulunamazsa down.
+	h2 := milvusHealth{State: "OK"}
+	json.Unmarshal([]byte(`{"state":"OK","detail":[{"name":"proxy","code":1}]}`), &h2)
+	if ok, msg := milvusVerdict(MilvusConfig{Components: "rootcoord"}, h2); ok || !strings.Contains(msg, "bulunamadı: rootcoord") {
+		t.Fatalf("2.5 eksik: %v %s", ok, msg)
+	}
+	raw, err := milvusChecker{}.Normalize(json.RawMessage(`{"url":"http://m:9091/webui/collections"}`))
+	if err != nil || !strings.Contains(string(raw), `"url":"http://m:9091"`) {
+		t.Fatalf("webui: %s %v", raw, err)
+	}
+}

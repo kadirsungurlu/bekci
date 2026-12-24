@@ -97,7 +97,6 @@ var deneysel = map[string]bool{
 	"koyeb_deploy":         true,
 	"langfuse":             true,
 	"mailcow":              true,
-	"milvus":               true,
 	"nagiosxi":             true,
 	"netbird":              true,
 	"netlify_deploy":       true,

@@ -28,6 +28,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"airflow":         "http://a:8080/dags/ornek/runs?state=failed",
 		"nifi":            "https://n:8443/nifi/#/process-groups/root",
 		"plausible":       "https://p.ornek.com/ornek.com?period=day",
+		"milvus":          "http://m:9091/webui/collections",
 		"hdfs":            "http://n:9870/dfshealth.html#tab-overview",
 		"yarn":            "http://r:8088/ui2/#/cluster-overview",
 		"nexus":           "http://n:8081/#browse/browse:maven-releases",
