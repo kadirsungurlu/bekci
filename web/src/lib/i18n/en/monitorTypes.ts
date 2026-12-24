@@ -4185,7 +4185,7 @@ export default {
     },
     woodpecker_pipeline: {
       repo: 'Repository',
-      repoHelp: 'Full name of the repository activated in Woodpecker: owner/name (e.g. team/web). You can paste the repository address too.',
+      repoHelp: 'Full name of the repository activated in Woodpecker: owner/name (e.g. team/web). You can paste the Gitea, GitHub or GitLab address of the repository too.',
       branch: 'Branch',
       branchHelp: 'Empty = all branches (pull requests excluded). Otherwise only that branch\'s pipelines.',
       tokenHelp: 'Personal access token from the user settings; a user who can view the repository is enough. Can be left empty for a public repository.',

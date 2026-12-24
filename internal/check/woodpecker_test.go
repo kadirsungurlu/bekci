@@ -7,7 +7,27 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/kadirsungurlu/bekci/internal/i18n"
 )
+
+// Tarayıcıdan kopyalanan sayfa adresi köke iner, alt yol korunur.
+func TestWoodpeckerRoot(t *testing.T) {
+	for in, want := range map[string]string{
+		"https://ci.example.com":                       "https://ci.example.com",
+		"https://ci.example.com/repos/1/pipeline/3/12": "https://ci.example.com",
+		"https://ci.example.com/repos":                 "https://ci.example.com",
+		"https://ci.example.com/repos/add":             "https://ci.example.com",
+		"https://ci.example.com/admin/queue":           "https://ci.example.com",
+		"https://example.com/ci/repos/7":               "https://example.com/ci",
+		"https://example.com/ci":                       "https://example.com/ci",
+		"https://example.com/admin":                    "https://example.com/admin",
+	} {
+		if got := woodpeckerRoot(in); got != want {
+			t.Errorf("%s: %s, beklenen %s", in, got, want)
+		}
+	}
+}
 
 func TestWoodpeckerCheck(t *testing.T) {
 	health := http.StatusNoContent
@@ -51,7 +71,7 @@ func TestWoodpeckerCheck(t *testing.T) {
 	if r := run(`{"url":"` + u + `","token":"gizli"}`); r.Up || !strings.Contains(r.Message, "kuyruk duraklatılmış") {
 		t.Fatalf("duraklatılmış: %+v", r)
 	}
-	if r := run(`{"url":"` + u + `","token":"gizli","paused_ok":true}`); !r.Up {
+	if r := run(`{"url":"` + u + `","token":"gizli","paused_ok":true}`); !r.Up || i18n.Message("en", r.Message) != "Woodpecker healthy: workers 2, pending 5, running 1, queue is paused" {
 		t.Fatalf("duraklatma serbest: %+v", r)
 	}
 	body = `<html></html>`

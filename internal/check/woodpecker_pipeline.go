@@ -42,6 +42,11 @@ func init() { Register("woodpecker_pipeline", woodpeckerPipelineChecker{}) }
 
 var wpRepoRe = regexp.MustCompile(`^[A-Za-z0-9_.\-]{1,100}(/[A-Za-z0-9_.\-]{1,100}){1,5}$`)
 
+var (
+	wpUIRepoRe  = regexp.MustCompile(`(?:^|/)repos/\d+(?:/|$)`)
+	forgePageRe = regexp.MustCompile(`^([^/]+/[^/]+)/(?:src/(?:branch|commit|tag)|tree|blob|commits?|pulls?|issues)/`)
+)
+
 func (woodpeckerPipelineChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	var c WoodpeckerPipelineConfig
 	if err := decode(raw, &c); err != nil {
@@ -58,12 +63,23 @@ func (woodpeckerPipelineChecker) Normalize(raw json.RawMessage) (json.RawMessage
 	if u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Woodpecker sunucu adresinde sorgu ya da kimlik olmamalı")
 	}
+	c.URL = woodpeckerRoot(c.URL)
 	r := strings.TrimSpace(c.Repo)
-	// Tarayıcıdan kopyalanan .../repos/<kimlik> adresi kabul edilmez (sayı);
-	// sahip/ad ya da tam depo adresi (https://forge/sahip/ad) beklenir.
+	// sahip/ad ya da tam depo adresi (https://forge/sahip/ad) beklenir; depo
+	// içindeki sayfanın (dal, kayıt, istek) adresi depoya indirilir. Woodpecker
+	// arayüzündeki .../repos/<kimlik> adresinde ad yok: açık hata verilir.
 	if strings.Contains(r, "://") {
 		if ru, err := url.Parse(r); err == nil {
 			r = ru.Path
+		}
+		if wpUIRepoRe.MatchString(r) {
+			return nil, invalid("Woodpecker sayfa adresinde depo adı yok: depoyu sahip/ad olarak yazın")
+		}
+		r = strings.TrimLeft(r, "/")
+		if i := strings.Index(r, "/-/"); i > 0 {
+			r = r[:i]
+		} else if m := forgePageRe.FindStringSubmatch(r); m != nil {
+			r = m[1]
 		}
 	}
 	r = strings.Trim(strings.TrimSuffix(strings.Trim(r, "/"), ".git"), "/")
@@ -105,10 +121,19 @@ type wpPipeline struct {
 	Branch   string `json:"branch"`
 	Finished int64  `json:"finished"` // unix saniye
 	Message  string `json:"message"`
+	Cancel   struct {
+		SupersededBy int64 `json:"superseded_by"` // yeni gönderim gelince sunucu kendisi durdurdu
+	} `json:"cancel_info"`
 }
 
 // woodpeckerPipelineVerdict boru hatlarını değerlendirir (saf; yeni önce).
 func woodpeckerPipelineVerdict(ps []wpPipeline, c WoodpeckerPipelineConfig, now time.Time) (bool, string) {
+	up, msg, _ := woodpeckerPipelineEval(ps, c, now)
+	return up, msg
+}
+
+// woodpeckerPipelineEval ayrıca biten bir kayıt bulunup bulunmadığını döndürür.
+func woodpeckerPipelineEval(ps []wpPipeline, c WoodpeckerPipelineConfig, now time.Time) (up bool, msg string, found bool) {
 	name := c.Repo
 	if c.Branch != "" {
 		name += " (" + c.Branch + ")"
@@ -127,7 +152,7 @@ func woodpeckerPipelineVerdict(ps []wpPipeline, c WoodpeckerPipelineConfig, now 
 		case "failure", "error":
 			bad = true
 		case "killed":
-			if !c.KilledDown {
+			if !c.KilledDown || p.Cancel.SupersededBy > 0 {
 				continue
 			}
 			bad = true
@@ -146,16 +171,16 @@ func woodpeckerPipelineVerdict(ps []wpPipeline, c WoodpeckerPipelineConfig, now 
 				msg = string([]rune(msg)[:100]) + "..."
 			}
 			if msg == "" {
-				return false, fmt.Sprintf("Woodpecker: %s #%d başarısız: %s, %s önce", name, p.Number, st, ghAgo(age))
+				return false, fmt.Sprintf("Woodpecker: %s #%d başarısız: %s, %s önce", name, p.Number, st, ghAgo(age)), true
 			}
-			return false, fmt.Sprintf("Woodpecker: %s #%d başarısız: %s, %s önce: %s", name, p.Number, st, ghAgo(age), msg)
+			return false, fmt.Sprintf("Woodpecker: %s #%d başarısız: %s, %s önce: %s", name, p.Number, st, ghAgo(age), msg), true
 		}
 		if c.MaxAgeH > 0 && age > time.Duration(c.MaxAgeH)*time.Hour {
-			return false, fmt.Sprintf("Woodpecker: %s #%d son boru hattı %s önce, en fazla %d sa olmalı", name, p.Number, ghAgo(age), c.MaxAgeH)
+			return false, fmt.Sprintf("Woodpecker: %s #%d son boru hattı %s önce, en fazla %d sa olmalı", name, p.Number, ghAgo(age), c.MaxAgeH), true
 		}
-		return true, fmt.Sprintf("Woodpecker: %s #%d sonuç %s, %s önce", name, p.Number, st, ghAgo(age))
+		return true, fmt.Sprintf("Woodpecker: %s #%d sonuç %s, %s önce", name, p.Number, st, ghAgo(age)), true
 	}
-	return false, fmt.Sprintf("Woodpecker: %s için biten boru hattı yok", name)
+	return false, fmt.Sprintf("Woodpecker: %s için biten boru hattı yok", name), false
 }
 
 func (woodpeckerPipelineChecker) Check(ctx context.Context, raw json.RawMessage) Result {
@@ -192,7 +217,7 @@ func (woodpeckerPipelineChecker) Check(ctx context.Context, raw json.RawMessage)
 		switch {
 		case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
 			if c.Token == "" {
-				return fmt.Sprintf("Woodpecker yetki reddi (HTTP %d): özel depo için erişim belirteci girin", resp.StatusCode), false
+				return fmt.Sprintf("Woodpecker yetki reddi (HTTP %d): depo özel, adı yanlış ya da Woodpecker'da etkin değil (özelse erişim belirteci girin)", resp.StatusCode), false
 			}
 			return fmt.Sprintf("Woodpecker yetki reddi (HTTP %d): erişim belirtecini ve depo erişimini denetleyin", resp.StatusCode), false
 		case resp.StatusCode == http.StatusNotFound:
@@ -214,14 +239,21 @@ func (woodpeckerPipelineChecker) Check(ctx context.Context, raw json.RawMessage)
 	if repo.ID == nil {
 		return res(false, fmt.Sprintf("Yanıt Woodpecker API'si gibi görünmüyor (HTTP %d)", http.StatusOK))
 	}
-	q := url.Values{"page": {"1"}, "perPage": {"50"}, "per_page": {"50"}}
-	if c.Branch != "" {
-		q.Set("branch", c.Branch)
-	}
+	// İlk sayfa yalnız çekme isteği ya da süren işlerle doluysa eskilere bakılır.
 	var ps []wpPipeline
-	if m, ok := get("/api/repos/"+strconv.FormatInt(*repo.ID, 10)+"/pipelines?"+q.Encode(), &ps); !ok {
-		return res(false, m)
+	for page := 1; ; page++ {
+		q := url.Values{"page": {strconv.Itoa(page)}, "perPage": {strconv.Itoa(ciPageSize)}, "per_page": {strconv.Itoa(ciPageSize)}}
+		if c.Branch != "" {
+			q.Set("branch", c.Branch)
+		}
+		var part []wpPipeline
+		if m, ok := get("/api/repos/"+strconv.FormatInt(*repo.ID, 10)+"/pipelines?"+q.Encode(), &part); !ok {
+			return res(false, m)
+		}
+		ps = append(ps, part...)
+		up, msg, found := woodpeckerPipelineEval(ps, c, time.Now())
+		if found || len(part) < ciPageSize || page == ciMaxPages {
+			return res(up, msg)
+		}
 	}
-	up, msg := woodpeckerPipelineVerdict(ps, c, time.Now())
-	return res(up, msg)
 }

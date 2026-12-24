@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -109,7 +110,7 @@ func TestWoodpeckerPipelineCheck(t *testing.T) {
 	}
 
 	body = list(pl(2, "success", "push", "main", time.Minute, ""))
-	if r = run(`{"url":"` + srv.URL + `","repo":"ozel/x"}`); r.Up || !strings.Contains(r.Message, "özel depo için") {
+	if r = run(`{"url":"` + srv.URL + `","repo":"ozel/x"}`); r.Up || !strings.Contains(r.Message, "depo özel, adı yanlış") {
 		t.Fatalf("belirteçsiz: %+v", r)
 	}
 	if r = run(`{"url":"` + srv.URL + `","repo":"ozel/x","token":"yanlis"}`); r.Up || !strings.Contains(r.Message, "belirtecini") {
@@ -144,10 +145,14 @@ func TestWoodpeckerPipelineCheck(t *testing.T) {
 
 func TestWoodpeckerPipelineNormalize(t *testing.T) {
 	for in, want := range map[string]string{
-		"ekip/web":                         "ekip/web",
-		" /ekip/web.git/ ":                 "ekip/web",
-		"https://gitea.example.com/a/b":    "a/b",
-		"https://gitlab.example.com/g/s/r": "g/s/r",
+		"ekip/web":                                      "ekip/web",
+		" /ekip/web.git/ ":                              "ekip/web",
+		"https://gitea.example.com/a/b":                 "a/b",
+		"https://gitlab.example.com/g/s/r":              "g/s/r",
+		"https://gitlab.example.com/g/s/r/-/tree/main":  "g/s/r",
+		"https://gitea.example.com/a/b/src/branch/main": "a/b",
+		"https://github.com/a/b/pull/12":                "a/b",
+		"https://gitlab.example.com/g/s/src":            "g/s/src",
 	} {
 		raw, err := woodpeckerPipelineChecker{}.Normalize(json.RawMessage(`{"url":"https://ci.example.com/","repo":"` + in + `"}`))
 		if err != nil {
@@ -159,9 +164,51 @@ func TestWoodpeckerPipelineNormalize(t *testing.T) {
 			t.Fatalf("%s: %+v", in, c)
 		}
 	}
-	for _, bad := range []string{`"repo":""`, `"repo":"tek"`, `"repo":"a/../b"`, `"repo":"a b/c"`, `"repo":"a/b","branch":"x y"`, `"repo":"a/b","max_age_h":-1`} {
+	for _, bad := range []string{`"repo":""`, `"repo":"tek"`, `"repo":"https://ci.example.com/repos/1/pipeline/3"`, `"repo":"https://ci.example.com/repos/1"`, `"repo":"a/../b"`, `"repo":"a b/c"`, `"repo":"a/b","branch":"x y"`, `"repo":"a/b","max_age_h":-1`} {
 		if _, err := (woodpeckerPipelineChecker{}).Normalize(json.RawMessage(`{"url":"https://ci.example.com",` + bad + `}`)); err == nil {
 			t.Fatalf("hata bekleniyordu: %s", bad)
+		}
+	}
+}
+
+// Yeni gönderimle sunucunun kendisi durdurduğu kayıt killed_down'da da hata sayılmaz.
+func TestWoodpeckerPipelineSuperseded(t *testing.T) {
+	var ps []wpPipeline
+	json.Unmarshal([]byte(`[{"number":3,"status":"killed","event":"push","cancel_info":{"superseded_by":4}},{"number":2,"status":"success","event":"push","cancel_info":null}]`), &ps)
+	if up, m := woodpeckerPipelineVerdict(ps, WoodpeckerPipelineConfig{Repo: "a/b", KilledDown: true}, time.Now()); !up || !strings.Contains(m, "#2") {
+		t.Fatalf("%v %s", up, m)
+	}
+	ps[0].Cancel.SupersededBy = 0
+	if up, m := woodpeckerPipelineVerdict(ps, WoodpeckerPipelineConfig{Repo: "a/b", KilledDown: true}, time.Now()); up || !strings.Contains(m, "#3") {
+		t.Fatalf("elle durdurma: %v %s", up, m)
+	}
+}
+
+// İlk sayfa çekme istekleriyle doluysa sonraki sayfaya geçilir; en çok ciMaxPages.
+func TestCIPipelinePaging(t *testing.T) {
+	var pages, okPage int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "/lookup/") {
+			w.Write([]byte(`{"id":1}`))
+			return
+		}
+		pages++
+		if r.URL.Query().Get("page") == strconv.Itoa(okPage) {
+			w.Write([]byte(`[{"number":1,"status":"success","event":"push"}]`))
+			return
+		}
+		w.Write([]byte("[" + strings.TrimSuffix(strings.Repeat(`{"number":9,"status":"failure","event":"pull_request"},`, ciPageSize), ",") + "]"))
+	}))
+	defer srv.Close()
+	for _, ch := range []Checker{droneBuildChecker{}, woodpeckerPipelineChecker{}} {
+		cfg := json.RawMessage(`{"url":"` + srv.URL + `","repo":"a/b"}`)
+		pages, okPage = 0, 2
+		if r := ch.Check(context.Background(), cfg); !r.Up || pages != 2 {
+			t.Fatalf("%T: %+v, %d sayfa", ch, r, pages)
+		}
+		pages, okPage = 0, 99
+		if r := ch.Check(context.Background(), cfg); r.Up || pages != ciMaxPages {
+			t.Fatalf("%T sınır: %+v, %d sayfa", ch, r, pages)
 		}
 	}
 }

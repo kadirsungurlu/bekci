@@ -72,7 +72,6 @@ var deneysel = map[string]bool{
 	"doapp_deploy":         true,
 	"dokploy_deploy":       true,
 	"doris":                true,
-	"drone_build":          true,
 	"flyio_machines":       true,
 	"fortigate":            true,
 	"gcp_cloudbuild":       true,
@@ -122,7 +121,6 @@ var deneysel = map[string]bool{
 	"veeam":                true,
 	"vercel_deployment":    true,
 	"vllm":                 true,
-	"woodpecker_pipeline":  true,
 	"xenorchestra":         true,
 	"zammad":               true,
 }

@@ -116,7 +116,7 @@ func TestDroneBuildCheck(t *testing.T) {
 	}
 
 	body = list(bl(2, "success", "push", "main", time.Minute, ""))
-	if r = run(`{"url":"` + srv.URL + `","repo":"ozel/x"}`); r.Up || !strings.Contains(r.Message, "özel depo için") {
+	if r = run(`{"url":"` + srv.URL + `","repo":"ozel/x"}`); r.Up || !strings.Contains(r.Message, "depo özel, adı yanlış") {
 		t.Fatalf("belirteçsiz: %+v", r)
 	}
 	if r = run(`{"url":"` + srv.URL + `","repo":"ozel/x","token":"yanlis"}`); r.Up || !strings.Contains(r.Message, "belirtecini") {
@@ -176,6 +176,27 @@ func TestDroneBuildNormalize(t *testing.T) {
 		}
 		if _, err := (droneBuildChecker{}).Normalize(json.RawMessage(cfg)); err == nil {
 			t.Fatalf("hata bekleniyordu: %s", bad)
+		}
+	}
+}
+
+// Sunucu alanına yapıştırılan depo sayfası köke iner, alt yol korunur.
+func TestDroneBuildURLRoot(t *testing.T) {
+	for in, want := range map[string]string{
+		"https://drone.example.com/a/b/12":  "https://drone.example.com",
+		"https://drone.example.com/a/b":     "https://drone.example.com",
+		"https://example.com/drone/a/b/3/1": "https://example.com/drone",
+		"https://example.com/drone":         "https://example.com/drone",
+		"https://example.com/a/bc":          "https://example.com/a/bc",
+	} {
+		raw, err := droneBuildChecker{}.Normalize(json.RawMessage(`{"url":"` + in + `","repo":"a/b"}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var c DroneBuildConfig
+		json.Unmarshal(raw, &c)
+		if c.URL != want {
+			t.Errorf("%s: %s, beklenen %s", in, c.URL, want)
 		}
 	}
 }

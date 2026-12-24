@@ -3894,7 +3894,6 @@ var checkEN = map[string]string{
 	"Woodpecker: %s #%d son boru hattı %s önce, en fazla %d sa olmalı":                                             "Woodpecker: %s #%d last pipeline %s ago, at most %d h allowed",
 	"Woodpecker: %s #%d sonuç %s, %s önce":                                                                         "Woodpecker: %s #%d result %s, %s ago",
 	"Woodpecker: %s için biten boru hattı yok":                                                                     "Woodpecker: no finished pipelines for %s",
-	"Woodpecker yetki reddi (HTTP %d): özel depo için erişim belirteci girin":                                      "Woodpecker access denied (HTTP %d): enter an access token for a private repository",
 	"Woodpecker yetki reddi (HTTP %d): erişim belirtecini ve depo erişimini denetleyin":                            "Woodpecker access denied (HTTP %d): check the access token and access to the repository",
 	"Woodpecker: depo bulunamadı ya da Woodpecker'da etkin değil":                                                  "Woodpecker: repository not found, or not activated in Woodpecker",
 	"Woodpecker yönlendirme döndürdü (HTTP %d): adresi denetleyin":                                                 "Woodpecker returned a redirect (HTTP %d): check the address",
@@ -3952,7 +3951,6 @@ var checkEN = map[string]string{
 	"Drone: %s #%d son derleme %s önce, en fazla %d sa olmalı":                                                     "Drone: %s #%d last build %s ago, at most %d h allowed",
 	"Drone: %s #%d sonuç %s, %s önce":                                                                              "Drone: %s #%d result %s, %s ago",
 	"Drone: %s için biten derleme yok":                                                                             "Drone: no finished builds for %s",
-	"Drone yetki reddi (HTTP %d): özel depo için erişim belirteci girin":                                           "Drone access denied (HTTP %d): enter an access token for a private repository",
 	"Drone yetki reddi (HTTP %d): erişim belirtecini ve depo erişimini denetleyin":                                 "Drone access denied (HTTP %d): check the access token and access to the repository",
 	"Drone: depo bulunamadı, Drone'da etkin değil ya da özel (erişim belirteci girin)":                             "Drone: repository not found, not activated in Drone, or private (enter an access token)",
 	"Drone: depo bulunamadı ya da Drone'da etkin değil":                                                            "Drone: repository not found, or not activated in Drone",
@@ -4292,7 +4290,6 @@ var checkEN = map[string]string{
 	"İşçi alt sınırı 0-10000 arasında olmalı":                       "Minimum worker count must be between 0 and 10000",
 	"işçi %d, bekleyen %d, çalışan %d":                              "workers %d, pending %d, running %d",
 	"kuyruk duraklatılmış":                                          "queue is paused",
-	", kuyruk duraklatılmış":                                        ", queue is paused",
 	"bekleyen iş %d (en çok %d)":                                    "pending jobs %d (at most %d)",
 	"bağlı işçi %d (en az %d)":                                      "connected workers %d (at least %d)",
 	"Woodpecker":                                                    "Woodpecker",
@@ -4303,6 +4300,12 @@ var checkEN = map[string]string{
 	"Woodpecker belirteci reddedildi (HTTP %d): kuyruk bilgisi yönetici belirteci ister": "Woodpecker token rejected (HTTP %d): queue info requires an admin token",
 	"Woodpecker kuyruk bilgisi alınamadı (HTTP %d)":                                      "Woodpecker queue info could not be fetched (HTTP %d)",
 	"Woodpecker kuyruk yanıtı okunamadı":                                                 "Woodpecker queue response could not be read",
+
+	"işçi %d, bekleyen %d, çalışan %d, kuyruk duraklatılmış":                                                                  "workers %d, pending %d, running %d, queue is paused",
+	"Woodpecker sayfa adresinde depo adı yok: depoyu sahip/ad olarak yazın":                                                   "The Woodpecker page address has no repository name: enter the repository as owner/name",
+	"Woodpecker yetki reddi (HTTP %d): depo özel, adı yanlış ya da Woodpecker'da etkin değil (özelse erişim belirteci girin)": "Woodpecker access denied (HTTP %d): the repository is private, misspelled or not activated in Woodpecker (if private, enter an access token)",
+	"Drone yetki reddi (HTTP %d): depo özel, adı yanlış ya da Drone'da etkin değil (özelse erişim belirteci girin)":           "Drone access denied (HTTP %d): the repository is private, misspelled or not activated in Drone (if private, enter an access token)",
+
 	// n8n
 	"n8n adresi gerekli": "n8n address is required",
 	"n8n adresi http:// ya da https:// ile başlamalı":                                                          "n8n address must start with http:// or https://",

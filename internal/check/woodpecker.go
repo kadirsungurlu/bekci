@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 
@@ -50,6 +51,7 @@ func (woodpeckerChecker) Normalize(raw json.RawMessage) (json.RawMessage, error)
 	if u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Woodpecker sunucu adresinde sorgu ya da kimlik olmamalı")
 	}
+	c.URL = woodpeckerRoot(c.URL)
 	if c.MaxPending < 0 || c.MaxPending > 100000 {
 		return nil, invalid("Bekleyen iş sınırı 0-100000 arasında olmalı")
 	}
@@ -67,6 +69,22 @@ func (woodpeckerChecker) Target(raw json.RawMessage) string {
 	}
 	return c.URL
 }
+
+// woodpeckerRoot tarayıcıdan kopyalanan sayfa adresini (.../repos/1/pipeline/3,
+// .../admin/queue) sunucu köküne indirir; alt yolda sunulan sunucunun yolu kalır.
+func woodpeckerRoot(s string) string {
+	u, err := url.Parse(s)
+	if err != nil {
+		return s
+	}
+	if m := wpPageRe.FindStringIndex(u.Path); m != nil {
+		u.Path, u.RawPath = u.Path[:m[0]], ""
+		return strings.TrimRight(u.String(), "/")
+	}
+	return s
+}
+
+var wpPageRe = regexp.MustCompile(`/(?:repos(?:/(?:\d+(?:/.*)?|add))?|admin/.+|login)$`)
 
 // woodpeckerQueue /api/queue/info yanıtının kullanılan kısmı.
 type woodpeckerQueue struct {
@@ -97,7 +115,7 @@ func woodpeckerVerdict(c WoodpeckerConfig, q woodpeckerQueue, ping int64) Result
 		return Result{Up: false, PingMs: ping, Message: "Woodpecker: " + strings.Join(append(bad, detail), "; ")}
 	}
 	if q.Paused {
-		detail += ", kuyruk duraklatılmış"
+		detail = fmt.Sprintf("işçi %d, bekleyen %d, çalışan %d, kuyruk duraklatılmış", s.Workers, s.Pending, s.Running)
 	}
 	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Woodpecker sağlıklı: %s", detail)}
 }

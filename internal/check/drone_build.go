@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -34,6 +35,12 @@ type DroneBuildConfig struct {
 	KilledDown bool   `json:"killed_down"`
 	IgnoreTLS  bool   `json:"ignore_tls"`
 }
+
+// CI sonuç listelerinde sayfa boyu ve en çok bakılan sayfa.
+const (
+	ciPageSize = 50
+	ciMaxPages = 4
+)
 
 type droneBuildChecker struct{}
 
@@ -78,6 +85,11 @@ func (droneBuildChecker) Normalize(raw json.RawMessage) (json.RawMessage, error)
 		return nil, invalid("Depo adı sahip/ad biçiminde olmalı")
 	}
 	c.Repo = r
+	// Sunucu alanına yapıştırılan depo sayfası (https://drone/sahip/ad/12) köke iner.
+	if i := strings.Index(u.Path+"/", "/"+r+"/"); i >= 0 {
+		u.Path, u.RawPath = u.Path[:i], ""
+		c.URL = strings.TrimRight(u.String(), "/")
+	}
 	c.Branch = strings.TrimSpace(c.Branch)
 	if len(c.Branch) > 255 || strings.ContainsAny(c.Branch, " \r\n\t") {
 		return nil, invalid("Dal adı geçersiz")
@@ -113,6 +125,12 @@ type droneBuild struct {
 
 // droneBuildVerdict derlemeleri değerlendirir (saf; yeni önce).
 func droneBuildVerdict(bs []droneBuild, c DroneBuildConfig, now time.Time) (bool, string) {
+	up, msg, _ := droneBuildEval(bs, c, now)
+	return up, msg
+}
+
+// droneBuildEval ayrıca biten bir kayıt bulunup bulunmadığını döndürür.
+func droneBuildEval(bs []droneBuild, c DroneBuildConfig, now time.Time) (up bool, msg string, found bool) {
 	name := c.Repo
 	if c.Branch != "" {
 		name += " (" + c.Branch + ")"
@@ -150,16 +168,16 @@ func droneBuildVerdict(bs []droneBuild, c DroneBuildConfig, now time.Time) (bool
 				msg = string([]rune(msg)[:100]) + "..."
 			}
 			if msg == "" {
-				return false, fmt.Sprintf("Drone: %s #%d başarısız: %s, %s önce", name, b.Number, st, ghAgo(age))
+				return false, fmt.Sprintf("Drone: %s #%d başarısız: %s, %s önce", name, b.Number, st, ghAgo(age)), true
 			}
-			return false, fmt.Sprintf("Drone: %s #%d başarısız: %s, %s önce: %s", name, b.Number, st, ghAgo(age), msg)
+			return false, fmt.Sprintf("Drone: %s #%d başarısız: %s, %s önce: %s", name, b.Number, st, ghAgo(age), msg), true
 		}
 		if c.MaxAgeH > 0 && age > time.Duration(c.MaxAgeH)*time.Hour {
-			return false, fmt.Sprintf("Drone: %s #%d son derleme %s önce, en fazla %d sa olmalı", name, b.Number, ghAgo(age), c.MaxAgeH)
+			return false, fmt.Sprintf("Drone: %s #%d son derleme %s önce, en fazla %d sa olmalı", name, b.Number, ghAgo(age), c.MaxAgeH), true
 		}
-		return true, fmt.Sprintf("Drone: %s #%d sonuç %s, %s önce", name, b.Number, st, ghAgo(age))
+		return true, fmt.Sprintf("Drone: %s #%d sonuç %s, %s önce", name, b.Number, st, ghAgo(age)), true
 	}
-	return false, fmt.Sprintf("Drone: %s için biten derleme yok", name)
+	return false, fmt.Sprintf("Drone: %s için biten derleme yok", name), false
 }
 
 func (droneBuildChecker) Check(ctx context.Context, raw json.RawMessage) Result {
@@ -178,43 +196,50 @@ func (droneBuildChecker) Check(ctx context.Context, raw json.RawMessage) Result 
 	res := func(up bool, m string) Result {
 		return Result{Up: up, PingMs: time.Since(start).Milliseconds(), Message: m}
 	}
-	q := url.Values{"page": {"1"}, "per_page": {"50"}}
-	if c.Branch != "" {
-		q.Set("branch", c.Branch)
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/api/repos/"+c.Repo+"/builds?"+q.Encode(), nil)
-	if err != nil {
-		return res(false, describeErr(ctx, err))
-	}
-	req.Header.Set("Accept", "application/json")
-	if c.Token != "" {
-		req.Header.Set("Authorization", "Bearer "+c.Token)
-	}
-	resp, err := client.Do(req)
-	if err != nil {
-		return res(false, describeErr(ctx, err))
-	}
-	b, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-	resp.Body.Close()
-	switch {
-	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
-		if c.Token == "" {
-			return res(false, fmt.Sprintf("Drone yetki reddi (HTTP %d): özel depo için erişim belirteci girin", resp.StatusCode))
+	// İlk sayfa yalnız çekme isteği ya da süren işlerle doluysa eskilere bakılır.
+	var all []droneBuild
+	for page := 1; ; page++ {
+		q := url.Values{"page": {strconv.Itoa(page)}, "per_page": {strconv.Itoa(ciPageSize)}}
+		if c.Branch != "" {
+			q.Set("branch", c.Branch)
 		}
-		return res(false, fmt.Sprintf("Drone yetki reddi (HTTP %d): erişim belirtecini ve depo erişimini denetleyin", resp.StatusCode))
-	case resp.StatusCode == http.StatusNotFound:
-		// Drone gizli depoyu yetkisiz isteğe de 404 ile gizler.
-		if c.Token == "" {
-			return res(false, "Drone: depo bulunamadı, Drone'da etkin değil ya da özel (erişim belirteci girin)")
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/api/repos/"+c.Repo+"/builds?"+q.Encode(), nil)
+		if err != nil {
+			return res(false, describeErr(ctx, err))
 		}
-		return res(false, "Drone: depo bulunamadı ya da Drone'da etkin değil")
-	case resp.StatusCode >= 300 && resp.StatusCode < 400:
-		return res(false, fmt.Sprintf("Drone yönlendirme döndürdü (HTTP %d): adresi denetleyin", resp.StatusCode))
+		req.Header.Set("Accept", "application/json")
+		if c.Token != "" {
+			req.Header.Set("Authorization", "Bearer "+c.Token)
+		}
+		resp, err := client.Do(req)
+		if err != nil {
+			return res(false, describeErr(ctx, err))
+		}
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+		resp.Body.Close()
+		switch {
+		case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
+			if c.Token == "" {
+				return res(false, fmt.Sprintf("Drone yetki reddi (HTTP %d): depo özel, adı yanlış ya da Drone'da etkin değil (özelse erişim belirteci girin)", resp.StatusCode))
+			}
+			return res(false, fmt.Sprintf("Drone yetki reddi (HTTP %d): erişim belirtecini ve depo erişimini denetleyin", resp.StatusCode))
+		case resp.StatusCode == http.StatusNotFound:
+			// Drone gizli depoyu yetkisiz isteğe de 404 ile gizler.
+			if c.Token == "" {
+				return res(false, "Drone: depo bulunamadı, Drone'da etkin değil ya da özel (erişim belirteci girin)")
+			}
+			return res(false, "Drone: depo bulunamadı ya da Drone'da etkin değil")
+		case resp.StatusCode >= 300 && resp.StatusCode < 400:
+			return res(false, fmt.Sprintf("Drone yönlendirme döndürdü (HTTP %d): adresi denetleyin", resp.StatusCode))
+		}
+		var bs []droneBuild
+		if resp.StatusCode != http.StatusOK || json.Unmarshal(b, &bs) != nil {
+			return res(false, fmt.Sprintf("Yanıt Drone API'si gibi görünmüyor (HTTP %d)", resp.StatusCode))
+		}
+		all = append(all, bs...)
+		up, msg, found := droneBuildEval(all, c, time.Now())
+		if found || len(bs) < ciPageSize || page == ciMaxPages {
+			return res(up, msg)
+		}
 	}
-	var bs []droneBuild
-	if resp.StatusCode != http.StatusOK || json.Unmarshal(b, &bs) != nil {
-		return res(false, fmt.Sprintf("Yanıt Drone API'si gibi görünmüyor (HTTP %d)", resp.StatusCode))
-	}
-	up, msg := droneBuildVerdict(bs, c, time.Now())
-	return res(up, msg)
 }

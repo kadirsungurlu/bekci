@@ -4188,7 +4188,7 @@ export default {
     },
     woodpecker_pipeline: {
       repo: 'Depo',
-      repoHelp: 'Woodpecker\'da etkin deponun tam adı: sahip/ad (ör. ekip/web). Depo adresi de yapıştırılabilir.',
+      repoHelp: 'Woodpecker\'da etkin deponun tam adı: sahip/ad (ör. ekip/web). Deponun Gitea, GitHub ya da GitLab adresi de yapıştırılabilir.',
       branch: 'Dal',
       branchHelp: 'Boşsa tüm dallar (çekme istekleri hariç). Doluysa yalnız o dalın boru hatları.',
       tokenHelp: 'Kullanıcı ayarlarındaki kişisel erişim belirteci; depoyu görebilen kullanıcı yeterli. Herkese açık depoda boş bırakılabilir.',
