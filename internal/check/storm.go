@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -92,8 +93,8 @@ type stormCluster struct {
 }
 
 type stormNimbus struct {
-	Host   string `json:"host"`
-	Port   int    `json:"port"`
+	Host string `json:"host"`
+	// port kullanılmaz: Storm 2.8 Offline kayıtta dizge ("6627") döndürür.
 	Status string `json:"status"`
 }
 
@@ -171,6 +172,11 @@ func (stormChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		resp, err := client.Do(req)
 		if err != nil {
+			if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+				// Storm UI, Nimbus kapalıyken Thrift bağlantısını beklerken takılır.
+				r := fail("Storm UI zaman aşımına uğradı: UI Nimbus'a ulaşamıyor olabilir")
+				return &r
+			}
 			r := fail(describeErr(ctx, err))
 			return &r
 		}

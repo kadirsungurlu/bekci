@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestStormCheck(t *testing.T) {
@@ -51,6 +52,7 @@ func TestStormCheck(t *testing.T) {
 		{"sağlıklı", base + `,"min_supervisors":1}`, okc, okn, okt, true, "Storm 2.6.4: supervisor 2, yuva 5/8 boş, topoloji 2"},
 		{"az supervisor", base + `,"min_supervisors":3}`, okc, okn, okt, false, "supervisor 2 (en az 3)"},
 		{"az yuva", base + `,"min_free_slots":6}`, okc, okn, okt, false, "boş yuva 5 (en az 6)"},
+		{"offline port dizge", base + `}`, okc, `{"nimbuses":[{"host":"a","port":6627,"status":"Leader"},{"host":"nimbus","port":"6627","nimbusUpTimeSeconds":"Not applicable","status":"Offline"}]}`, okt, true, ""},
 		{"lider yok", base + `}`, okc, `{"nimbuses":[{"host":"n1","status":"Offline"}]}`, okt, false, "lider Nimbus yok"},
 		{"topoloji etkin", base + `,"topologies":"wordcount, rb-3-3"}`, okc, okn, okt, true, "topoloji 2"},
 		{"topoloji pasif", base + `,"topologies":"wordcount,etl"}`, okc, okn, okt, false, "topoloji etl durumu INACTIVE"},
@@ -76,5 +78,21 @@ func TestStormCheck(t *testing.T) {
 		if _, err := (stormChecker{}).Normalize(json.RawMessage(bad)); err == nil {
 			t.Errorf("geçersiz kabul edildi: %s", bad)
 		}
+	}
+}
+
+func TestStormUITakilma(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-r.Context().Done():
+		case <-time.After(2 * time.Second):
+		}
+	}))
+	defer srv.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	r := stormChecker{}.Check(ctx, json.RawMessage(`{"url":"`+srv.URL+`"}`))
+	if r.Up || !strings.Contains(r.Message, "Nimbus'a ulaşamıyor") {
+		t.Fatalf("%v %q", r.Up, r.Message)
 	}
 }

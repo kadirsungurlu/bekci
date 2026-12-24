@@ -137,7 +137,6 @@ var deneysel = map[string]bool{
 	"sentry":               true,
 	"snds":                 true,
 	"spinnaker_pipeline":   true,
-	"storm":                true,
 	"supabase":             true,
 	"synology":             true,
 	"tailscale":            true,

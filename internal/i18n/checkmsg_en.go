@@ -3636,6 +3636,7 @@ var checkEN = map[string]string{
 	"Tempo /status/services yanıtı HTTP %d": "Tempo /status/services response HTTP %d",
 	"Tempo servis listesi okunamadı":        "Tempo service list could not be read",
 	// Storm
+	"Storm UI zaman aşımına uğradı: UI Nimbus'a ulaşamıyor olabilir": "Storm UI timed out: the UI may be unable to reach Nimbus",
 	"Storm UI adresi gerekli":                              "Storm UI address is required",
 	"Storm adresi http:// ya da https:// ile başlamalı":    "Storm address must start with http:// or https://",
 	"Storm adresinde sorgu ya da kimlik olmamalı":          "Storm address must not contain a query or credentials",
