@@ -3499,6 +3499,12 @@ var checkEN = map[string]string{
 	"%s durumu %s: %s":                                       "%s status %s: %s",
 	"Vespa çalışıyor":                                        "Vespa is up",
 	"Vespa ve config sunucusu çalışıyor":                     "Vespa and config server are up",
+	"Vespa arama denemesi: %s":                               "Vespa probe search: %s",
+	"Vespa içerik kümesine ulaşılamıyor":                     "Vespa content cluster unreachable",
+	"Vespa içerik kümesine ulaşılamıyor: %s":                 "Vespa content cluster unreachable: %s",
+	"Vespa içerik kümesine ulaşılamıyor (%s)":                "Vespa content cluster unreachable (%s)",
+	"Vespa içerik kümesine ulaşılamıyor (%s): %s":            "Vespa content cluster unreachable (%s): %s",
+	"Bu adres Vespa config sunucusu (19071): Vespa adresine container düğümünü (8080) girin, config sunucusu ayrı alana": "This address is the Vespa config server (19071): enter the container node (8080) as the Vespa address, the config server goes in its own field",
 	// quickwit
 	"Quickwit adresi gerekli": "Quickwit address is required",
 	"Quickwit adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Quickwit address must start with http:// or https:// and contain no query or credentials",

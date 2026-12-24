@@ -71,6 +71,60 @@ func TestVespaCheck(t *testing.T) {
 	}
 }
 
+// SAĞLAM-42b: Vespa 8 gerçek serviste searchnode durunca sağlık ucu "up"
+// kalıyor, boş arama 503 + errors[code 10] veriyor (yanıt örneği oradan).
+func TestVespaSearchProbe(t *testing.T) {
+	scode, sbody := 200, `{"root":{"id":"toplevel","fields":{"totalCount":0},"coverage":{"coverage":100,"documents":0,"full":true,"nodes":1}}}`
+	tenants := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/state/v1/health":
+			w.Write([]byte(`{"status":{"code":"up"}}`))
+		case "/search/":
+			if r.URL.Query().Get("hits") != "0" || !strings.Contains(r.URL.Query().Get("yql"), "where false") {
+				t.Errorf("arama sorgusu: %s", r.URL.RawQuery)
+			}
+			w.WriteHeader(scode)
+			w.Write([]byte(sbody))
+		case "/application/v2/tenant/":
+			if tenants {
+				w.Write([]byte(`{"tenants":["default"]}`))
+				return
+			}
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	run := func(u string) Result {
+		raw, err := vespaChecker{}.Normalize(json.RawMessage(`{"url":"` + u + `"}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return vespaChecker{}.Check(context.Background(), raw)
+	}
+	if r := run(srv.URL); !r.Up {
+		t.Errorf("sağlıklı: %+v", r)
+	}
+	scode, sbody = 503, `{"root":{"id":"toplevel","fields":{"totalCount":0},"coverage":{"coverage":100,"documents":0,"full":true,"nodes":0},"errors":[{"code":10,"summary":"Backend communication error","source":"music","message":"Connection failure on nodes with distribution-keys: 0"}]}}`
+	if r := run(srv.URL + "/search/?yql=select+*+from+music+where+true#x"); r.Up || !strings.Contains(r.Message, "içerik kümesine ulaşılamıyor (music): Backend communication error: Connection failure") {
+		t.Errorf("içerik düğümü kapalı: %+v", r)
+	}
+	scode, sbody = 400, `{"root":{"errors":[{"code":4,"summary":"Invalid query parameter","message":"x"}]}}`
+	if r := run(srv.URL); !r.Up {
+		t.Errorf("sorgu hatası kesinti sayılmamalı: %+v", r)
+	}
+	scode, sbody = 404, `<html>No binding</html>`
+	if r := run(srv.URL + "/document/v1/music/music/docid/1"); !r.Up {
+		t.Errorf("arama ucu yok: %+v", r)
+	}
+	tenants = true
+	if r := run(srv.URL); r.Up || !strings.Contains(r.Message, "config sunucusu (19071)") {
+		t.Errorf("config sunucusu adresi: %+v", r)
+	}
+}
+
 func TestVespaNormalize(t *testing.T) {
 	bad := []string{
 		`{"url":""}`,

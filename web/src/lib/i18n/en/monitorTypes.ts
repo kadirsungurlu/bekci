@@ -534,7 +534,7 @@ export default {
     },
     vespa: {
       desc: 'Checks the health of a Vespa search and ranking engine container node and optionally its config server',
-      about: 'Reads /state/v1/health; anything other than status.code up (initializing, down) counts as down. If a config server address is entered, the same endpoint is checked there too.',
+      about: 'Reads /state/v1/health; anything other than status.code up (initializing, down) counts as down. Then an empty search is run; if content nodes do not answer the monitor counts as down. If a config server address is entered, the same endpoint is checked there too.',
     },
     quickwit: {
       desc: 'Checks that a Quickwit search engine is ready and optionally its cluster nodes',
@@ -2752,8 +2752,8 @@ export default {
     },
     vespa: {
       url: 'Address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Vespa container node address (default 8080), e.g. http://10.0.0.5:8080.',
+      urlMsg: 'The address must start with http:// or https://.',
+      urlHelp: 'Vespa container node address (default 8080), e.g. http://10.0.0.5:8080. A copied /search/ or /document/v1/ address is reduced to the root.',
       configUrl: 'Config server address',
       configUrlHelp: 'Optional; the config server (default 19071) is checked too, e.g. http://10.0.0.5:19071.',
       token: 'Access token',

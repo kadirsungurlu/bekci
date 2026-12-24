@@ -533,7 +533,7 @@ export default {
     },
     vespa: {
       desc: 'Vespa arama ve sıralama motorunun container düğümünün ve isteğe bağlı config sunucusunun sağlığına bakar',
-      about: '/state/v1/health okunur; status.code up değilse (initializing, down) çalışmıyor sayılır. Config sunucusu adresi girilirse orada da aynı uç denetlenir.',
+      about: '/state/v1/health okunur; status.code up değilse (initializing, down) çalışmıyor sayılır. Ardından boş bir arama yapılır; içerik düğümleri yanıt vermiyorsa çalışmıyor sayılır. Config sunucusu adresi girilirse orada da aynı uç denetlenir.',
     },
     quickwit: {
       desc: 'Quickwit arama motorunun hazır olduğuna ve isteğe bağlı küme düğümlerine bakar',
@@ -2755,8 +2755,8 @@ export default {
     },
     vespa: {
       url: 'Adres',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Vespa container düğümü adresi (varsayılan 8080), ör. http://10.0.0.5:8080.',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı.',
+      urlHelp: 'Vespa container düğümü adresi (varsayılan 8080), ör. http://10.0.0.5:8080. Kopyalanan /search/ ya da /document/v1/ adresi köke iner.',
       configUrl: 'Config sunucusu adresi',
       configUrlHelp: 'İsteğe bağlı; config sunucusu (varsayılan 19071) da denetlenir, ör. http://10.0.0.5:19071.',
       token: 'Erişim belirteci',
