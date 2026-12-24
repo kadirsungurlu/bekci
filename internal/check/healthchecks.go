@@ -40,10 +40,8 @@ func (healthchecksChecker) Normalize(raw json.RawMessage) (json.RawMessage, erro
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/api/v3/checks")
-	c.URL = strings.TrimSuffix(c.URL, "/api/v3")
-	c.URL = strings.TrimSuffix(c.URL, "/api")
+	c.URL = panoAdresi(c.URL, "/api/v3/checks", "/api/v3", "/api")
+	c.URL = panoKoku(c.URL, "projects", "checks", "accounts", "integrations", "docs")
 	if c.URL == "" {
 		return nil, invalid("Healthchecks adresi gerekli")
 	}
@@ -167,6 +165,9 @@ func healthchecksVerdict(c HealthchecksConfig, code int, body []byte) (bool, str
 	}
 	if total == 0 && paused == 0 && (len(filter) > 0 || len(want) > 0) {
 		return false, "Healthchecks: süzgece uyan denetim yok"
+	}
+	if total == 0 && paused == 0 {
+		return false, "Healthchecks: projede denetim yok (anahtar başka projenin olabilir)"
 	}
 	if len(bad) > c.MaxDown {
 		list := bad

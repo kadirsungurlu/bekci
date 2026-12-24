@@ -45,7 +45,7 @@ func (duplicatiChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(panoKoku(c.URL, "ngclient", "ngax"), "/login.html", "/index.html")
 	if c.URL == "" {
 		return nil, invalid("Duplicati adresi gerekli")
 	}
@@ -53,7 +53,7 @@ func (duplicatiChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Duplicati adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
 	}
-	path := strings.TrimSuffix(u.Path, "/index.html")
+	path := u.Path
 	for _, s := range []string{"/backups", "/v1", "/api", "/ngax", "/ngclient"} {
 		path = strings.TrimRight(strings.TrimSuffix(path, s), "/")
 	}

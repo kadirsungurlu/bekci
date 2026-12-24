@@ -39,7 +39,7 @@ func (changedetectionChecker) Normalize(raw json.RawMessage) (json.RawMessage, e
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "edit", "preview", "diff", "settings", "tags", "imports", "login")
 	c.URL = strings.TrimSuffix(c.URL, "/api/v1/watch")
 	c.URL = strings.TrimSuffix(c.URL, "/api/v1")
 	c.URL = strings.TrimRight(c.URL, "/")
@@ -122,6 +122,7 @@ func (changedetectionChecker) Check(ctx context.Context, raw json.RawMessage) Re
 	}
 	var watches map[string]struct {
 		Title     string          `json:"title"`
+		PageTitle string          `json:"page_title"`
 		URL       string          `json:"url"`
 		LastError json.RawMessage `json:"last_error"`
 		Paused    any             `json:"paused"`
@@ -152,6 +153,9 @@ func (changedetectionChecker) Check(ctx context.Context, raw json.RawMessage) Re
 		if e := cdError(w.LastError); e != "" {
 			name := clip(w.Title, 60)
 			if name == "" {
+				name = clip(w.PageTitle, 60)
+			}
+			if name == "" {
 				name = clip(w.URL, 60)
 			}
 			if name == "" {
@@ -171,12 +175,36 @@ func (changedetectionChecker) Check(ctx context.Context, raw json.RawMessage) Re
 		return fail("changedetection.io: etikete uyan etkin izleme yok")
 	case total == 0:
 		return fail("changedetection.io: etkin izleme yok")
+	case cdAllPaused(ctx, client, c):
+		return fail("changedetection.io: tüm izlemeler genel ayardan duraklatılmış")
 	case len(bad) > c.MaxErrors:
 		return fail(fmt.Sprintf("changedetection.io %d/%d izleme hatalı: %s", len(bad), total, list(bad)))
 	case len(bad) > 0:
 		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("changedetection.io %d izleme, %d hatalı (sınır %d): %s", total, len(bad), c.MaxErrors, list(bad))}
 	}
 	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("changedetection.io: %d izleme sorunsuz", total)}
+}
+
+// cdAllPaused genel duraklatmayı (all_paused) okur. İzleme listesinde görünmez:
+// hiçbir sayfa denetlenmezken son sonuçlar temiz kalır. Okunamazsa ya da eski
+// sürümde alan yoksa false.
+func cdAllPaused(ctx context.Context, client *http.Client, c ChangedetectionConfig) bool {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/api/v1/systeminfo", nil)
+	if err != nil {
+		return false
+	}
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("x-api-key", c.APIKey)
+	resp, err := client.Do(req)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	var s struct {
+		AllPaused bool `json:"all_paused"`
+	}
+	return resp.StatusCode == http.StatusOK &&
+		json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&s) == nil && s.AllPaused
 }
 
 // cdError last_error alanını metne çevirir: false/null/boş -> "".

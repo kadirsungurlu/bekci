@@ -9,6 +9,21 @@ import (
 func TestPanoAdresi(t *testing.T) {
 	for _, c := range []struct{ tur, in, want string }{
 		{"prom_targets", "http://p:9090/targets", "http://p:9090"},
+		{"glances", "http://g:61208/#/", "http://g:61208"},
+		{"glances", "https://x/glances/api/5/", "https://x/glances"},
+		{"glances", "http://g:61208/api/4", "http://g:61208"},
+		{"changedetection", "http://c:5000/edit/ab-cd#general", "http://c:5000"},
+		{"changedetection", "https://x/cd/api/v1/watch", "https://x/cd"},
+		{"changedetection", "http://settings", "http://settings"},
+		{"healthchecks", "https://h/projects/ab/checks/?tag=x", "https://h"},
+		{"healthchecks", "https://x/hc/api/v3/checks/", "https://x/hc"},
+		{"healthchecks", "https://x/hc/checks/ab/details/", "https://x/hc"},
+		{"emqx", "http://e:18083/#/dashboard/overview", "http://e:18083"},
+		{"emqx", "http://e:18083/api-docs/index.html", "http://e:18083"},
+		{"emqx", "https://x/emqx/api/v5/nodes", "https://x/emqx"},
+		{"duplicati", "http://d:8200/ngclient/backup/1", "http://d:8200"},
+		{"duplicati", "http://d:8200/ngax/index.html#/home", "http://d:8200"},
+		{"duplicati", "https://x/dup/login.html", "https://x/dup"},
 		{"prom_targets", "http://p:9090/query?g0.expr=up&g0.tab=1", "http://p:9090"},
 		{"prom_targets", "https://x/prometheus/targets?search=", "https://x/prometheus"},
 		{"prom_targets", "http://targets", "http://targets"},
@@ -55,6 +70,12 @@ func TestPanoAdresi(t *testing.T) {
 		}
 		if c.tur == "npm" {
 			cfg["email"], cfg["password"] = "a@b.c", "p"
+		}
+		switch c.tur {
+		case "changedetection", "healthchecks":
+			cfg["api_key"] = "k"
+		case "emqx":
+			cfg["api_key"], cfg["secret_key"] = "k", "s"
 		}
 		raw, _ := json.Marshal(cfg)
 		ch, ok := Get(c.tur)

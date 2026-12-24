@@ -41,8 +41,7 @@ func (emqxChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, "/api/v5"), "/")
+	c.URL = panoAdresi(c.URL, "/api/v5/nodes", "/api/v5", "/api-docs/index.html", "/api-docs")
 	if c.URL == "" {
 		return nil, invalid("EMQX adresi gerekli")
 	}

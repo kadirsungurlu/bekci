@@ -1,0 +1,65 @@
+package check
+
+import (
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+// Sunucu pano adresini köke indirse de web formu kendi deseniyle önce reddederse
+// kullanıcı bundan yararlanamaz: "#" ve "?" taşıyan adresler formdan da geçmeli.
+func TestPanoAdresiFormDeseni(t *testing.T) {
+	b, err := os.ReadFile("../../web/src/lib/monitorTypes.ts")
+	if err != nil {
+		t.Skip("web kaynağı yok")
+	}
+	src := string(b)
+	for tur, adres := range map[string]string{
+		"arr":             "http://s:8989/login?returnUrl=%2Fsystem",
+		"changedetection": "http://c:5000/edit/ab-cd#general",
+		"couchdb":         "http://c:5984/_utils/#/_all_dbs",
+		"duplicati":       "http://d:8200/ngax/index.html#/home",
+		"emqx":            "http://e:18083/#/dashboard/overview",
+		"gatus":           "https://x/gatus/suites/a_b?x=1",
+		"glances":         "http://g:61208/#/",
+		"gotify":          "https://x/g/#/messages/3",
+		"healthchecks":    "https://h/projects/ab/checks/?tag=x",
+		"jellyfin":        "https://m.ornek.com/web/#/home",
+		"kuma_status":     "http://k:3001/dashboard/1#a",
+		"netdata":         "http://n:19999/v3/#metrics",
+		"npm":             "http://m:81/nginx/proxy#a",
+		"portainer":       "https://p:9443/#!/1/docker/dashboard",
+		"prom_targets":    "http://p:9090/query?g0.expr=up&g0.tab=1",
+		"qbittorrent":     "http://q:8080/#/transfers",
+		"qdrant":          "http://q:6333/dashboard#/collections",
+		"solr":            "http://s:8983/solr/#/~cores",
+		"technitium":      "http://d:5380/#dashboard",
+		"traefik":         "http://t:8080/dashboard/#/http/routers",
+		"transmission":    "http://n:9091/transmission/web/#files",
+		"wordpress":       "https://x/blog/wp-admin/options-general.php?page=a",
+	} {
+		i := strings.Index(src, `"monitorTypes.f.`+tur+`.urlMsg"`)
+		if i < 0 {
+			t.Errorf("%s: formda adres alanı yok", tur)
+			continue
+		}
+		j := strings.LastIndex(src[:i], "pattern: /")
+		if j < 0 || i-j > 300 {
+			t.Errorf("%s: adres deseni bulunamadı", tur)
+			continue
+		}
+		p, _, _ := strings.Cut(src[j+len("pattern: /"):], "/i,\n")
+		re, err := regexp.Compile("(?i)" + p)
+		if err != nil {
+			t.Errorf("%s: %v", tur, err)
+			continue
+		}
+		if !re.MatchString(adres) {
+			t.Errorf("%s: form %q adresini reddediyor", tur, adres)
+		}
+		if re.MatchString("http://a:b@x/") {
+			t.Errorf("%s: form adreste parola kabul ediyor", tur)
+		}
+	}
+}

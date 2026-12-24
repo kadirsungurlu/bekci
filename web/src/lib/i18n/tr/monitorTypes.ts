@@ -2462,7 +2462,7 @@ export default {
       username: 'Kullanıcı adı',
       usernameHelp: 'Glances --username ile ayarlandıysa; boşsa glances kullanılır.',
       password: 'Parola',
-      passwordHelp: 'Yalnız Glances --password ile korunuyorsa gerekli.',
+      passwordHelp: 'Yalnız Glances parolayla korunuyorsa gerekli.',
       types: 'Tür süzgeci',
       typesHelp: 'Virgülle uyarı türü (MEM, CPU, LOAD, FS, SENSORS...); sonda * önek eşler. Boşsa tüm uyarılar.',
       warnDown: 'Uyarıyı (WARNING) çalışmıyor say',

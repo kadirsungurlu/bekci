@@ -2459,7 +2459,7 @@ export default {
       username: 'Username',
       usernameHelp: 'If set with Glances --username; glances is used when empty.',
       password: 'Password',
-      passwordHelp: 'Only needed when Glances runs with --password.',
+      passwordHelp: 'Only needed when Glances is password-protected.',
       types: 'Type filter',
       typesHelp: 'Comma-separated alert types (MEM, CPU, LOAD, FS, SENSORS...); a trailing * matches a prefix. Empty means every alert.',
       warnDown: 'Count warnings (WARNING) as down',

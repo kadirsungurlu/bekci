@@ -50,7 +50,7 @@ func TestHealthchecksCheck(t *testing.T) {
 		{"slug", base + `,"names":"rapor"}`, mixed, false, "1/1 denetim çalışmıyor: rapor"},
 		{"etiket", base + `,"tags":"prod db"}`, mixed, false, "1/2 denetim çalışmıyor: Yedek"},
 		{"suzgec bos", base + `,"tags":"yok"}`, ok, false, "süzgece uyan denetim yok"},
-		{"bos liste", base + `}`, `{"checks":[]}`, true, "0 denetim"},
+		{"bos liste", base + `}`, `{"checks":[]}`, false, "projede denetim yok"},
 		{"bozuk", base + `}`, `<html>`, false, "okunamadı"},
 		{"baska json", base + `}`, `{"checks":[{"name":"x"}]}`, false, "okunamadı"},
 		{"anahtar yanlis", `{"url":"` + srv.URL + `/hc","api_key":"zz"}`, ok, false, "HTTP 401"},

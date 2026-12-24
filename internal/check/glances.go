@@ -14,8 +14,10 @@ import (
 	"github.com/kadirsungurlu/bekci/internal/netguard"
 )
 
-// Glances (glances -w, varsayılan 61208). GET /api/4/alert uyarı geçmişini verir:
-// v4 nesne listesi [{"begin":..,"end":-1,"state":"CRITICAL","type":"MEM","max":92.1,..}],
+// Glances (glances -w, varsayılan 61208). v5: GET /api/5/alert/incidents
+// {"is_initializing":..,"incidents":[{"plugin":"mem","field":"percent","level":"critical",
+// "ongoing":true}]} (/api/5/alert ham geçiş günlüğüdür, kullanılmaz). 404'te v4 /api/4/alert:
+// nesne listesi [{"begin":..,"end":-1,"state":"CRITICAL","type":"MEM","max":92.1,..}],
 // v3 (/api/3/alert, 404'te geri dönülür) dizi listesi [begin, end, state, type, max, ...].
 // end -1 (bitmemiş) uyarılar sayılır: CRITICAL çalışmıyor, WARNING iletide, warn_down açıksa
 // çalışmıyor. Tür süzgeci: virgülle (MEM, CPU, LOAD, FS...), sonda * önek. --password ile
@@ -40,11 +42,7 @@ func (glancesChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	for _, s := range []string{"/api/4", "/api/3"} {
-		c.URL = strings.TrimSuffix(c.URL, s)
-	}
-	c.URL = strings.TrimRight(c.URL, "/")
+	c.URL = panoAdresi(c.URL, "/api/5/alert/incidents", "/api/5", "/api/4", "/api/3")
 	if c.URL == "" {
 		return nil, invalid("Glances adresi gerekli")
 	}
@@ -82,10 +80,11 @@ func (glancesChecker) Target(raw json.RawMessage) string {
 }
 
 type glancesAlert struct {
-	End   float64
-	State string
-	Type  string
-	Max   float64
+	End    float64
+	State  string
+	Type   string
+	Max    float64
+	Detail string // v5: anahtar ve alan (ör. "/ percent")
 }
 
 // glancesAlerts v4 nesne ve v3 dizi biçimlerini okur.
@@ -103,7 +102,7 @@ func glancesAlerts(body []byte) ([]glancesAlert, bool) {
 			Max   float64  `json:"max"`
 		}
 		if json.Unmarshal(it, &o) == nil && o.End != nil {
-			out = append(out, glancesAlert{*o.End, o.State, o.Type, o.Max})
+			out = append(out, glancesAlert{End: *o.End, State: o.State, Type: o.Type, Max: o.Max})
 			continue
 		}
 		var a []json.RawMessage
@@ -120,6 +119,34 @@ func glancesAlerts(body []byte) ([]glancesAlert, bool) {
 		out = append(out, g)
 	}
 	return out, true
+}
+
+// glancesIncidents v5 olay zarfını okur; başlangıçta (is_initializing) liste henüz boştur.
+func glancesIncidents(body []byte) (alerts []glancesAlert, initializing, ok bool) {
+	var r struct {
+		Initializing bool `json:"is_initializing"`
+		Incidents    []struct {
+			Plugin  string  `json:"plugin"`
+			Key     *string `json:"key"`
+			Field   string  `json:"field"`
+			Level   string  `json:"level"`
+			Ongoing bool    `json:"ongoing"`
+		} `json:"incidents"`
+	}
+	if json.Unmarshal(body, &r) != nil || r.Incidents == nil {
+		return nil, false, false
+	}
+	for _, i := range r.Incidents {
+		if !i.Ongoing {
+			continue
+		}
+		a := glancesAlert{End: -1, State: i.Level, Type: i.Plugin, Detail: i.Field}
+		if i.Key != nil && *i.Key != "" {
+			a.Detail = strings.TrimSpace(*i.Key + " " + i.Field)
+		}
+		alerts = append(alerts, a)
+	}
+	return alerts, r.Initializing, true
 }
 
 func (glancesChecker) Check(ctx context.Context, raw json.RawMessage) Result {
@@ -152,8 +179,12 @@ func (glancesChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return resp.StatusCode, body, nil
 	}
 	start := time.Now()
-	api := "/api/4"
-	code, body, err := get(api+"/alert", 2<<20)
+	api := "/api/5"
+	code, body, err := get(api+"/alert/incidents", 2<<20)
+	if err == nil && code == http.StatusNotFound {
+		api = "/api/4"
+		code, body, err = get(api+"/alert", 2<<20)
+	}
 	if err == nil && code == http.StatusNotFound {
 		api = "/api/3"
 		code, body, err = get(api+"/alert", 2<<20)
@@ -175,13 +206,20 @@ func (glancesChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	case code != http.StatusOK:
 		return fail(fmt.Sprintf("Glances yanıtı HTTP %d", code))
 	}
-	alerts, ok := glancesAlerts(body)
+	var alerts []glancesAlert
+	var initializing, ok bool
+	if api == "/api/5" {
+		alerts, initializing, ok = glancesIncidents(body)
+	} else {
+		alerts, ok = glancesAlerts(body)
+	}
 	if !ok {
 		return fail("Glances uyarı yanıtı okunamadı: adres Glances değil olabilir")
 	}
 	var filter []string
 	if c.Types != "" {
-		filter = strings.Split(c.Types, ",")
+		// v4 türleri büyük harf (MEM), v5 eklenti adları küçük (mem).
+		filter = strings.Split(strings.ToLower(c.Types), ",")
 	}
 	clip := func(s string, n int) string {
 		s = strings.Join(strings.Fields(s), " ")
@@ -193,7 +231,7 @@ func (glancesChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	var crits, warns []string
 	seen := map[string]bool{}
 	for _, a := range alerts {
-		if a.End != -1 || !netbirdMatch(filter, a.Type) {
+		if a.End != -1 || !netbirdMatch(filter, strings.ToLower(a.Type)) {
 			continue
 		}
 		st := strings.ToUpper(strings.TrimSpace(a.State))
@@ -201,6 +239,9 @@ func (glancesChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			continue
 		}
 		label := clip(a.Type, 40)
+		if d := clip(a.Detail, 60); d != "" {
+			label += " (" + d + ")"
+		}
 		if a.Max != 0 {
 			label += fmt.Sprintf(" (%.1f)", a.Max)
 		}
@@ -227,6 +268,9 @@ func (glancesChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail(fmt.Sprintf("Glances %d uyarı: %s", len(warns), list(warns)))
 	}
 	name := "Glances"
+	if api == "/api/5" && initializing {
+		return Result{Up: true, PingMs: ping, Message: "Glances yeni başladı: uyarılar henüz ölçülüyor"}
+	}
 	if api == "/api/3" {
 		name += " v3"
 	}
