@@ -258,7 +258,7 @@ ON CONFLICT (server_id, name) DO UPDATE SET source = excluded.source, kind = exc
 
 // writeCheckSamples örnekleri ve (sürekli özet yoksa) saatlik özeti yazar.
 func (s *Store) writeCheckSamples(ctx context.Context, serverID int64, name string, t int64, list []CheckSample) error {
-	return s.tx(ctx, func(tx *Tx) error {
+	return s.txRetry(ctx, func(tx *Tx) error {
 		for _, m := range list {
 			res, err := tx.ExecContext(ctx, `INSERT INTO check_samples (server_id, name, metric, time, value) VALUES (?, ?, ?, ?, ?)
 				ON CONFLICT (server_id, name, metric, time) DO NOTHING`, serverID, name, m.Metric, t, m.Value)

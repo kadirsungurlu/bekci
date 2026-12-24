@@ -220,11 +220,13 @@ type ProbeLink struct {
 func ValidLinkState(s string) bool { return s == LinkUp || s == LinkDown || s == LinkUnknown }
 
 // UpsertProbeLinks bağlantı satırlarını yazar (tek işlem).
+// mesh_samples hypertable'ına yazar: Timescale saklama/sıkıştırma işiyle
+// kilitlenirse (CI 51479363011) işlem baştan denenir.
 func (s *Store) UpsertProbeLinks(ctx context.Context, links []ProbeLink) error {
 	if len(links) == 0 {
 		return nil
 	}
-	return s.tx(ctx, func(tx *Tx) error {
+	return s.txRetry(ctx, func(tx *Tx) error {
 		for _, l := range links {
 			if _, err := tx.ExecContext(ctx, `INSERT INTO probe_links (src_id, dst_id, state, rtt_ms, loss_streak, last_ok_at, updated_at)
 				VALUES (?, ?, ?, ?, ?, ?, ?)

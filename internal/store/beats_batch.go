@@ -113,7 +113,7 @@ func (s *Store) drainBeats(batch []beatReq) {
 func (s *Store) flushBeats(batch []beatReq) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	err := s.tx(ctx, func(tx *Tx) error {
+	err := s.txRetry(ctx, func(tx *Tx) error {
 		for _, r := range batch {
 			if err := s.writeBeat(ctx, tx, r.u); err != nil {
 				return err
@@ -128,7 +128,7 @@ func (s *Store) flushBeats(batch []beatReq) {
 		return
 	}
 	for _, r := range batch {
-		r.done <- s.tx(ctx, func(tx *Tx) error { return s.writeBeat(ctx, tx, r.u) })
+		r.done <- s.txRetry(ctx, func(tx *Tx) error { return s.writeBeat(ctx, tx, r.u) })
 	}
 }
 

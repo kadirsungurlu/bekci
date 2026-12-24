@@ -29,7 +29,7 @@ type BeatUpdate struct {
 
 func (s *Store) RecordBeat(ctx context.Context, u BeatUpdate) error {
 	if s.opts.BeatBatch <= 0 {
-		return s.tx(ctx, func(tx *Tx) error { return s.writeBeat(ctx, tx, u) })
+		return s.txRetry(ctx, func(tx *Tx) error { return s.writeBeat(ctx, tx, u) })
 	}
 	return s.queueBeat(ctx, u)
 }
