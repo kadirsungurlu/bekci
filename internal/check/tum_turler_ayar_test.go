@@ -182,7 +182,7 @@ func turOzelAyar(ty, u, host, port string) map[string]any {
 	case "haproxy":
 		return map[string]any{"url": u + "/stats"}
 	case "ldap":
-		return map[string]any{"bind_dn": "cn=admin,dc=ornek,dc=com"}
+		return map[string]any{"bind_dn": "cn=admin,dc=ornek,dc=com", "password": "gizli"}
 	case "snmp":
 		return map[string]any{"oid": "1.3.6.1.2.1.1.3.0"}
 	case "snds":

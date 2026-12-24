@@ -1491,7 +1491,7 @@ export default {
       portHelp: 'Düz ya da StartTLS için 389; LDAPS için 636 (AD genel katalog 3268/3269).',
       secTls: 'LDAPS (baştan TLS)',
       bindDn: 'Bağlanma DN\'si',
-      bindDnHelp: 'Boş bırakılırsa anonim bind yapılır. AD\'de kullanici@ornek.com biçimi de olur.',
+      bindDnHelp: 'Boş bırakılırsa anonim bind yapılır; doluysa parola gerekir. AD\'de kullanici@ornek.com biçimi de olur.',
       baseDn: 'Aranacak temel DN',
       baseDnHelp: 'Verilirse bind sonrası bu kayıt aranır; bulunamazsa çalışmıyor sayılır.',
     },

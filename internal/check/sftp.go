@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -22,6 +23,8 @@ import (
 // SFTP istemcisi kendi en küçük uygulamamız (INIT + STAT), ek bağımlılık yok.
 // host_key (SHA256:...) verilirse sunucu anahtarı ona eşit olmalıdır; boşsa
 // her anahtar kabul edilir ve parmak izi iletide gösterilir (sabitlemek için).
+// Sunucuda birden çok anahtar türü olabilir (OpenSSH: ed25519, rsa, ecdsa);
+// sabitlenen, ilk anlaşılan türden değilse kalan türlerle yeniden bağlanılır.
 type SFTPConfig struct {
 	Host       string `json:"host"`
 	Port       int    `json:"port"`
@@ -103,44 +106,64 @@ func (sftpChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 		}
 		auths = append(auths, ssh.PublicKeys(signer))
 	}
-	if c.Password != "" {
-		auths = append(auths, ssh.Password(c.Password))
-	}
 
 	start := time.Now()
-	conn, err := netguard.DialContext(ctx, "tcp", addr)
-	if err != nil {
-		dg.failDial(ctx, err)
-		return down(describeErr(ctx, err))
-	}
-	defer conn.Close()
-	if dl, ok := ctx.Deadline(); ok {
-		conn.SetDeadline(dl)
-	} else {
-		conn.SetDeadline(time.Now().Add(30 * time.Second))
+	deadline, ok := ctx.Deadline()
+	if !ok {
+		deadline = start.Add(30 * time.Second)
 	}
 
-	var seenKey string
-	var keyMismatch bool
-	cfg := &ssh.ClientConfig{
-		User: c.Username,
-		Auth: auths,
-		HostKeyCallback: func(_ string, _ net.Addr, key ssh.PublicKey) error {
-			seenKey = ssh.FingerprintSHA256(key)
-			if c.HostKey != "" && seenKey != c.HostKey {
-				keyMismatch = true
-				return errors.New("host key mismatch")
+	var seenKey string // kabul edilen ya da ilk görülen sunucu anahtarı
+	var tried []string // sabitlenenle uyuşmayan anahtar türleri
+	var sc ssh.Conn
+	var chans <-chan ssh.NewChannel
+	var reqs <-chan *ssh.Request
+	for {
+		conn, err := netguard.DialContext(ctx, "tcp", addr)
+		if err != nil {
+			dg.failDial(ctx, err)
+			return down(describeErr(ctx, err))
+		}
+		defer conn.Close()
+		conn.SetDeadline(deadline)
+
+		mismatch := ""
+		cfg := &ssh.ClientConfig{
+			User:              c.Username,
+			Auth:              auths,
+			HostKeyAlgorithms: sftpHostKeyAlgos(tried),
+			HostKeyCallback: func(_ string, _ net.Addr, key ssh.PublicKey) error {
+				fp := ssh.FingerprintSHA256(key)
+				if c.HostKey != "" && fp != c.HostKey {
+					mismatch = key.Type()
+					if seenKey == "" {
+						seenKey = fp
+					}
+					return errors.New("host key mismatch")
+				}
+				seenKey = fp
+				return nil
+			},
+		}
+		if c.Password != "" {
+			cfg.Auth = append(slices.Clone(auths), sftpPasswordAuths(c.Password)...)
+		}
+		sc, chans, reqs, err = ssh.NewClientConn(conn, addr, cfg)
+		if err == nil {
+			break
+		}
+		conn.Close()
+		if mismatch != "" && !slices.Contains(tried, mismatch) {
+			tried = append(tried, mismatch)
+			if len(sftpHostKeyAlgos(tried)) > 0 {
+				continue
 			}
-			return nil
-		},
-	}
-	sc, chans, reqs, err := ssh.NewClientConn(conn, addr, cfg)
-	if err != nil {
+		}
 		switch {
-		case keyMismatch:
+		case mismatch != "", len(tried) > 0 && strings.Contains(err.Error(), "no common algorithm for host key"):
 			dg.failClass(PhaseHandshake, ClassMismatch)
 			return down(fmt.Sprintf("Sunucu anahtarı değişmiş: %s (beklenen %s)", seenKey, c.HostKey))
-		case strings.Contains(err.Error(), "unable to authenticate"):
+		case strings.Contains(err.Error(), "unable to authenticate"), errors.Is(err, errSFTPPrompt):
 			dg.failClass(PhaseAuth, ClassAuth)
 			return down("Giriş reddedildi (kullanıcı adı, parola ya da anahtar)")
 		}
@@ -172,6 +195,10 @@ func (sftpChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 	}
 	if err := sftpInit(w, r); err != nil {
 		dg.fail(ctx, PhaseHandshake, err)
+		if errors.Is(err, errSFTPPacket) {
+			dg.failClass(PhaseHandshake, ClassProtocol)
+			return down("Sunucu SFTP yerine başka bir çıktı gönderdi (kabuk açılış iletisi ya da zorunlu komut olabilir)")
+		}
 		return down("SFTP başlatılamadı: " + describeErr(ctx, err))
 	}
 
@@ -208,6 +235,52 @@ func (sftpChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 	return Result{Up: true, PingMs: time.Since(start).Milliseconds(), Message: msg}
 }
 
+// sftpHostKeyAlgos denenmiş anahtar türleri dışında kalan algoritmalar.
+// İlk denemede nil: kütüphanenin olağan sırası.
+func sftpHostKeyAlgos(tried []string) []string {
+	if len(tried) == 0 {
+		return nil
+	}
+	var out []string
+	for _, a := range []string{ssh.KeyAlgoED25519, ssh.KeyAlgoECDSA256, ssh.KeyAlgoECDSA384,
+		ssh.KeyAlgoECDSA521, ssh.KeyAlgoRSASHA512, ssh.KeyAlgoRSASHA256} {
+		typ := a
+		if a == ssh.KeyAlgoRSASHA512 || a == ssh.KeyAlgoRSASHA256 {
+			typ = ssh.KeyAlgoRSA
+		}
+		if !slices.Contains(tried, typ) {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+var errSFTPPrompt = errors.New("sftp: password already used")
+
+// sftpPasswordAuths parolayı "password" yöntemiyle, sunucu yalnız
+// "keyboard-interactive" (PAM) sunuyorsa onunla verir. Parola bir denetimde
+// en çok bir kez gönderilir: yanlış parola iki başarısız giriş sayılmasın ve
+// ikinci adımın (tek kullanımlık kod) sorusuna parola yazılmasın.
+func sftpPasswordAuths(pass string) []ssh.AuthMethod {
+	used := false
+	return []ssh.AuthMethod{
+		ssh.PasswordCallback(func() (string, error) {
+			used = true
+			return pass, nil
+		}),
+		ssh.KeyboardInteractive(func(_, _ string, questions []string, echos []bool) ([]string, error) {
+			if len(questions) == 0 {
+				return nil, nil // yalnız bilgi iletisi
+			}
+			if used || len(questions) != 1 || echos[0] {
+				return nil, errSFTPPrompt
+			}
+			used = true
+			return []string{pass}, nil
+		}),
+	}
+}
+
 // ---- en küçük SFTP istemcisi (draft-ietf-secsh-filexfer-02, sürüm 3) ----
 
 const (
@@ -218,6 +291,8 @@ const (
 	sftpFxpAttrs   = 105
 	sftpMaxPacket  = 256 * 1024
 )
+
+var errSFTPPacket = errors.New("sftp: invalid packet length")
 
 type sftpStatusErr struct {
 	Code uint32
@@ -242,7 +317,7 @@ func sftpRead(r io.Reader) (byte, []byte, error) {
 	}
 	n := binary.BigEndian.Uint32(hdr[:])
 	if n < 1 || n > sftpMaxPacket {
-		return 0, nil, errors.New("sftp: invalid packet length")
+		return 0, nil, errSFTPPacket
 	}
 	b := make([]byte, n)
 	if _, err := io.ReadFull(r, b); err != nil {

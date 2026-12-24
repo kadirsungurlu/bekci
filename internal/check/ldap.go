@@ -42,6 +42,10 @@ const (
 	ldapMaxEntries  = 16      // base aramada fazlası beklenmez
 )
 
+// ldapNoPassword: RFC 4513 5.1.2 parolasız DN bind'i (unauthenticated bind)
+// kimliği sınamaz; bazı sunucular buna "tamam" der, yanlış yeşil olur.
+const ldapNoPassword = "Bağlanma DN'si için parola gerekli"
+
 func (ldapChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	var c LDAPConfig
 	if err := decode(raw, &c); err != nil {
@@ -71,6 +75,9 @@ func (ldapChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	c.BaseDN = strings.TrimSpace(c.BaseDN)
 	if c.BindDN == "" && c.Password != "" {
 		return nil, invalid("Parola için bağlanma DN'si gerekli")
+	}
+	if c.BindDN != "" && c.Password == "" {
+		return nil, invalid(ldapNoPassword)
 	}
 	if len(c.BindDN) > 1024 || len(c.BaseDN) > 1024 || len(c.Password) > 1024 {
 		return nil, invalid("DN ya da parola çok uzun")
@@ -359,6 +366,10 @@ func (ldapChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 	addr := net.JoinHostPort(c.Host, strconv.Itoa(c.Port))
 	dg := newDiag("ldap", raw, addr).network(c.Host, c.Port, true)
 	defer dg.attach(ctx, &res)
+	if c.BindDN != "" && c.Password == "" { // bu kuraldan önce kaydedilmiş ayar
+		dg.failClass(PhaseConfig, ClassConfig)
+		return down(ldapNoPassword)
+	}
 
 	start := time.Now()
 	conn, err := netguard.DialContext(ctx, "tcp", addr)

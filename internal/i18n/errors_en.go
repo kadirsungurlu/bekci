@@ -305,6 +305,7 @@ var errorsEN = map[string]string{
 	"En çok %d IP/aralık girilebilir":                                                                      "At most %d IPs/ranges can be entered",
 	"Desteklenmeyen kayıt tipi: %s":                                                                        "Unsupported record type: %s",
 	"Parola için bağlanma DN'si gerekli":                                                                   "A bind DN is required for the password",
+	"Bağlanma DN'si için parola gerekli":                                                                   "A password is required for the bind DN",
 	"DN ya da parola çok uzun":                                                                             "DN or password is too long",
 	"elle izleyici çalışmıyor (durdurulmuş)":                                                               "manual monitor is not running (paused)",
 	"Geçersiz çözümleyici: %s":                                                                             "Invalid resolver: %s",

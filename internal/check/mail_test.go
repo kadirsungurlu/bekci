@@ -123,6 +123,36 @@ func runMail(t *testing.T, imap bool, cfg map[string]any) Result {
 	return ch.Check(ctx, n)
 }
 
+// Karşılamadan sonra kopan sunucu düşer, yetenek komutunu tanımayan düşmez.
+func TestMailYetenekHatasi(t *testing.T) {
+	for _, imap := range []bool{true, false} {
+		for _, kopan := range []bool{true, false} {
+			port := serve(t, func(tp *textproto.Conn) {
+				if imap {
+					tp.PrintfLine("* OK hazir")
+				} else {
+					tp.PrintfLine("+OK hazir")
+				}
+				l, err := tp.ReadLine()
+				if err != nil || kopan {
+					return
+				}
+				tag, _, _ := strings.Cut(l, " ")
+				if imap {
+					tp.PrintfLine("%s BAD bilinmiyor", tag)
+				} else {
+					tp.PrintfLine("-ERR bilinmiyor")
+				}
+				tp.ReadLine()
+			})
+			r := runMail(t, imap, map[string]any{"host": "127.0.0.1", "port": port, "security": "none"})
+			if r.Up == kopan || kopan && !strings.Contains(r.Message, "Yetenek listesi okunamadı") {
+				t.Errorf("imap=%v kopan=%v: up=%v msg=%q", imap, kopan, r.Up, r.Message)
+			}
+		}
+	}
+}
+
 func TestIMAPPOP3(t *testing.T) {
 	cert := generateTestCert(t)
 	for _, imap := range []bool{true, false} {

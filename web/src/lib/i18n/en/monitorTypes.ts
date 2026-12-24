@@ -1488,7 +1488,7 @@ export default {
       portHelp: '389 for plain or StartTLS; 636 for LDAPS (AD global catalog 3268/3269).',
       secTls: 'LDAPS (TLS from the start)',
       bindDn: 'Bind DN',
-      bindDnHelp: 'Leave empty for an anonymous bind. On AD the user@example.com form also works.',
+      bindDnHelp: 'Leave empty for an anonymous bind; otherwise a password is required. On AD the user@example.com form also works.',
       baseDn: 'Base DN to look up',
       baseDnHelp: 'If set, this entry is looked up after the bind; the monitor is down when it is not found.',
     },

@@ -160,7 +160,7 @@ func TestLDAPCheck(t *testing.T) {
 }
 
 func TestLDAPNormalize(t *testing.T) {
-	bad := []string{`{}`, `{"host":"a","security":"x"}`, `{"host":"a","password":"p"}`, `{"host":"a","port":70000}`}
+	bad := []string{`{}`, `{"host":"a","security":"x"}`, `{"host":"a","password":"p"}`, `{"host":"a","bind_dn":"cn=a"}`, `{"host":"a","port":70000}`}
 	for _, s := range bad {
 		if _, err := (ldapChecker{}).Normalize(json.RawMessage(s)); err == nil {
 			t.Errorf("geçmeli değildi: %s", s)

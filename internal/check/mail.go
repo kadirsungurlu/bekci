@@ -192,7 +192,20 @@ func (m mailChecker) Check(ctx context.Context, raw json.RawMessage) (res Result
 		return down("Karşılama okunamadı: " + describeErr(ctx, err))
 	}
 
-	caps, _ := sess.capabilities()
+	// Yetenek komutunu tanımayan sunucu (açık ret) sorun değil; karşılamadan
+	// sonra kopan ya da susan sunucu çalışmıyor demektir.
+	capsDown := func(err error) (Result, bool) {
+		var rej *mailReject
+		if err == nil || errors.As(err, &rej) {
+			return Result{}, false
+		}
+		dg.fail(ctx, PhaseGreeting, err)
+		return down("Yetenek listesi okunamadı: " + describeErr(ctx, err)), true
+	}
+	caps, err := sess.capabilities()
+	if r, bad := capsDown(err); bad {
+		return r
+	}
 	if c.Security == "starttls" {
 		if err := sess.starttls(); err != nil {
 			dg.fail(ctx, PhaseSTARTTLS, err)
@@ -206,7 +219,10 @@ func (m mailChecker) Check(ctx context.Context, raw json.RawMessage) (res Result
 		cert = certInfoFromState(tc.ConnectionState())
 		mc = newMailConn(tc)
 		sess.reset(mc)
-		caps, _ = sess.capabilities() // TLS sonrası yetenekler değişebilir
+		caps, err = sess.capabilities() // TLS sonrası yetenekler değişebilir
+		if r, bad := capsDown(err); bad {
+			return r
+		}
 	}
 
 	out := m.name() + " sunucusu yanıt veriyor"

@@ -2,14 +2,18 @@ package check
 
 import (
 	"context"
+	"crypto/ecdsa"
 	"crypto/ed25519"
+	"crypto/elliptic"
 	"crypto/rand"
+	"crypto/rsa"
 	"encoding/binary"
 	"encoding/json"
 	"encoding/pem"
 	"io"
 	"net"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -110,6 +114,89 @@ func fakeSFTPLoop(ch ssh.Channel) {
 			}
 		}
 	}
+}
+
+// TestSFTPSunucuFarklari gerçek OpenSSH'te görülen farklar (SAĞLAM-14):
+// birden çok sunucu anahtarı ve yalnız keyboard-interactive kabul eden PAM.
+func TestSFTPSunucuFarklari(t *testing.T) {
+	_, ek, _ := ed25519.GenerateKey(rand.Reader)
+	ec, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	rk, _ := rsa.GenerateKey(rand.Reader, 2048)
+	var logins atomic.Int32
+	kbd := func(prompts ...string) func(ssh.ConnMetadata, ssh.KeyboardInteractiveChallenge) (*ssh.Permissions, error) {
+		return func(_ ssh.ConnMetadata, ask ssh.KeyboardInteractiveChallenge) (*ssh.Permissions, error) {
+			for _, p := range prompts {
+				a, err := ask("", "", []string{p}, []bool{false})
+				if err != nil {
+					return nil, err
+				}
+				logins.Add(1)
+				if len(a) != 1 || a[0] != "gizli" {
+					return nil, io.EOF
+				}
+			}
+			ask("", "Son giriş dün", nil, nil)
+			return nil, nil
+		}
+	}
+	start := func(cfg *ssh.ServerConfig) (int, []string) {
+		var fps []string
+		for _, k := range []any{ek, ec, rk} {
+			s, err := ssh.NewSignerFromKey(k)
+			if err != nil {
+				t.Fatal(err)
+			}
+			cfg.AddHostKey(s)
+			fps = append(fps, ssh.FingerprintSHA256(s.PublicKey()))
+		}
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { ln.Close() })
+		go func() {
+			for {
+				nc, err := ln.Accept()
+				if err != nil {
+					return
+				}
+				go serveFakeSFTP(nc, cfg)
+			}
+		}()
+		return ln.Addr().(*net.TCPAddr).Port, fps
+	}
+	run := func(port int, pass, hostKey string) Result {
+		logins.Store(0)
+		raw, _ := json.Marshal(SFTPConfig{Host: "127.0.0.1", Port: port, Username: "ali", Password: pass, HostKey: hostKey})
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		return sftpChecker{}.Check(ctx, raw)
+	}
+	want := func(name string, r Result, up bool, msg string, n int32) {
+		t.Helper()
+		if r.Up != up || !strings.Contains(r.Message, msg) || logins.Load() != n {
+			t.Errorf("%s: up=%v msg=%q giriş=%d", name, r.Up, r.Message, logins.Load())
+		}
+	}
+
+	one, fps := start(&ssh.ServerConfig{KeyboardInteractiveCallback: kbd("Password: ")})
+	for i, typ := range []string{"ed25519", "ecdsa", "rsa"} {
+		want("sabit "+typ, run(one, "gizli", fps[i]), true, "SFTP girişi tamam", 1)
+	}
+	want("yabancı anahtar", run(one, "gizli", "SHA256:baska"), false, "Sunucu anahtarı değişmiş", 0)
+	want("kbd yanlış parola", run(one, "x", ""), false, "Giriş reddedildi", 1)
+
+	two, _ := start(&ssh.ServerConfig{KeyboardInteractiveCallback: kbd("Password: ", "Code: ")})
+	want("ikinci adım", run(two, "gizli", ""), false, "Giriş reddedildi", 1)
+
+	both, _ := start(&ssh.ServerConfig{
+		PasswordCallback: func(_ ssh.ConnMetadata, _ []byte) (*ssh.Permissions, error) {
+			logins.Add(1)
+			return nil, io.EOF
+		},
+		KeyboardInteractiveCallback: kbd("Password: "),
+	})
+	want("yanlış parola bir kez gider", run(both, "x", ""), false, "Giriş reddedildi", 1)
 }
 
 func TestSFTP(t *testing.T) {

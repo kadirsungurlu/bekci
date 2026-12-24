@@ -47,6 +47,11 @@ ayrı ileti, gerçek hata durumu (alarm, kırmızı küme, ölü düğüm vb.) d
 | `etcd` | etcd 3.6.7, üç üye | 2026-12-24 | geçti: sağlık, metrik ve doluluk, NOSPACE alarmı, 6 lider değişimi, çoğunluk yokken RAFT NO LEADER, istemci sertifikası (mTLS; sertifikasız ve CA'sız düşer), durma. Doluluk sınırı alarm kaldırıldıktan sonra denendi (%95,5 > %50) | SAĞLAM-13 |
 | `memcached` | Memcached 1.6.47 | 2026-12-24 | geçti: bağlantı doluluğu, dakikada çıkarma ve isabet oranı sınırı gerçek yükle, memcached olmayan port, durma. SASL desteklenmez | SAĞLAM-13 |
 | `alertmanager` | Alertmanager 0.35.1, iki eşli küme | 2026-12-24 | geçti: eş sayısı, eşin düşmesi, küme kapalı, yol öneki, basic auth, yanlış parola, durma. "settling" anı yakalanmadı (birim testi var) | SAĞLAM-13 |
+| `ldap` | OpenLDAP 2.6.15 | 2026-12-24 | geçti (düzeltildi: DN girilip parola boş bırakılınca sunucu ayarına göre kimlik sınanmadan "tamam" deniyordu, artık parola zorunlu): anonim, parolalı, StartTLS, LDAPS, arama, olmayan ve ACL ile gizli kayıt, yanlış parola 49, anonim yasak, TLS zorunlu, güvenilmez sertifika, durma. Active Directory'de denenmedi | SAĞLAM-14 |
+| `sftp` | OpenSSH 10.6p2 (PAM) | 2026-12-24 | geçti (düzeltildi: ed25519 ya da rsa anahtarı sabitlenince yanlış "anahtar değişmiş"; yalnız klavye etkileşimli giriş kabul eden sunucuda doğru parola reddediliyordu; zorunlu komut iletisi): parola, anahtar, şifreli anahtar, anahtar + parola, yol var/yok/izinsiz, alt sistem kapalı, yanlış parola, durma | SAĞLAM-14 |
+| `ftp` | vsftpd 3.0.5, ProFTPD 1.3.9g | 2026-12-24 | geçti: düz, explicit ve implicit TLS, TLS zorunlu, anonim, yol var/yok, yanlış parola, bağlantı sınırı 421, durma | SAĞLAM-14 |
+| `imap` | Dovecot 2.4.5 | 2026-12-24 | geçti (düzeltildi: karşılamadan sonra kopan sunucu kullanıcı adı yokken çalışıyor sayılıyordu; birim testiyle): TLS, STARTTLS, düz, tırnak ve ters bölü içeren parola, yanlış parola, düz metin giriş yasağı, güvenilmez sertifika, yanlış kapı, durma | SAĞLAM-14 |
+| `pop3` | Dovecot 2.4.5 | 2026-12-24 | geçti (düzeltildi: `imap` ile aynı): aynı durumlar | SAĞLAM-14 |
 
 `mongodb` (temel tür) da SAĞLAM-4a'da MongoDB 8 üç üyeli küme + kimlikle denendi: rol, durmuş üye,
 yetkisiz kullanıcı doğru; yanlış parola ve reddedilen bağlantı iletileri düzeltildi.
