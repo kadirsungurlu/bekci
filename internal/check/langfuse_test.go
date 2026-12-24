@@ -63,3 +63,25 @@ func TestLangfuseCheck(t *testing.T) {
 		t.Fatalf("404 down olmalı: %+v", r)
 	}
 }
+
+func TestLangfusePanoAdresi(t *testing.T) {
+	for in, want := range map[string]string{
+		"http://a:3000/project/abc/traces?x=1": "http://a:3000",
+		"http://a:3000/auth/sign-in":           "http://a:3000",
+		"https://a/langfuse/api/public/health": "https://a/langfuse",
+	} {
+		raw, err := langfuseChecker{}.Normalize(json.RawMessage(`{"url":"` + in + `"}`))
+		if err != nil || !strings.Contains(string(raw), `"url":"`+want+`"`) {
+			t.Errorf("%s: %s %v", in, raw, err)
+		}
+	}
+}
+
+func TestLangfuseHttps(t *testing.T) {
+	srv := httptest.NewServer(http.NotFoundHandler())
+	defer srv.Close()
+	r := langfuseChecker{}.Check(context.Background(), json.RawMessage(`{"url":"`+strings.Replace(srv.URL, "http:", "https:", 1)+`"}`))
+	if r.Up || !strings.Contains(r.Message, "düz HTTP") {
+		t.Fatalf("%+v", r)
+	}
+}

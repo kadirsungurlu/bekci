@@ -20,8 +20,11 @@ import (
 // her kuyruğun başarısız iş sayısı toplanır; toplam max_failed sınırını
 // aşarsa down, en çok başarısız iş olan ilk 5 kuyruk iletide. Bekleyen ve
 // çalışan işler iletide sayılır. queues (virgülle, sonda * önek) kuyruk adına
-// uyar; uyan kuyruk yoksa down. Sürüm /api/server/version. Yalnız okuma;
-// yönlendirme izlenmez, anahtar iletiye girmez.
+// uyar; uyan kuyruk yoksa down. Sürüm /api/server/version. Ping ucu veritabanına
+// bakmaz (PostgreSQL dursa da pong der); bu yüzden kimliksiz /api/server/config de
+// okunur: 5xx ya da yanıtsızlık down, eski sürümdeki 404 hoş görülür. Anahtarda
+// job.read yoksa (403) aynı sayılar queue.read isteyen /api/queues ucundan okunur.
+// Yalnız okuma; yönlendirme izlenmez, anahtar iletiye girmez.
 
 type ImmichConfig struct {
 	URL       string `json:"url"`
@@ -40,10 +43,9 @@ func (immichChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/api/server/ping")
-	c.URL = strings.TrimSuffix(c.URL, "/api")
-	c.URL = strings.TrimRight(c.URL, "/")
+	c.URL = panoKoku(c.URL, "api", "photos", "admin", "auth", "albums", "user-settings", "search", "explore",
+		"map", "sharing", "shared-links", "trash", "favorites", "archive", "locked", "people", "places",
+		"tags", "folders", "memory", "utilities", "partners")
 	if c.URL == "" {
 		return nil, invalid("Immich adresi gerekli")
 	}
@@ -78,6 +80,14 @@ func (immichChecker) Target(raw json.RawMessage) string {
 	return c.URL
 }
 
+// immichErr istek hatasını açıklar.
+func immichErr(ctx context.Context, err error) string {
+	if strings.Contains(err.Error(), "server gave HTTP response to HTTPS client") {
+		return "Sunucu HTTPS değil düz HTTP yanıt verdi; adresi http:// ile girin"
+	}
+	return describeErr(ctx, err)
+}
+
 // immichPing /api/server/ping yanıtını değerlendirir (saf).
 func immichPing(code int, body []byte) (bool, string) {
 	var p struct {
@@ -109,27 +119,67 @@ func immichVersion(code int, body []byte) string {
 	return fmt.Sprintf("%d.%d.%d", *v.Major, v.Minor, v.Patch)
 }
 
-// immichJobsVerdict /api/jobs yanıtını değerlendirir (saf).
+type immichCounts struct {
+	Active  int `json:"active"`
+	Failed  int `json:"failed"`
+	Waiting int `json:"waiting"`
+	Delayed int `json:"delayed"`
+	Paused  int `json:"paused"`
+}
+
+type immichQueue struct {
+	name   string
+	paused bool
+	n      immichCounts
+}
+
+// immichQueues /api/jobs (ad -> kuyruk nesnesi) ya da /api/queues (dizi) yanıtını okur (saf).
+func immichQueues(body []byte) []immichQueue {
+	var out []immichQueue
+	var list []struct {
+		Name       string        `json:"name"`
+		IsPaused   bool          `json:"isPaused"`
+		Statistics *immichCounts `json:"statistics"`
+	}
+	if json.Unmarshal(body, &list) == nil {
+		for _, q := range list {
+			if q.Statistics != nil && q.Name != "" {
+				out = append(out, immichQueue{q.Name, q.IsPaused, *q.Statistics})
+			}
+		}
+		return out
+	}
+	var jobs map[string]struct {
+		JobCounts   *immichCounts `json:"jobCounts"`
+		QueueStatus struct {
+			IsPaused bool `json:"isPaused"`
+		} `json:"queueStatus"`
+	}
+	if json.Unmarshal(body, &jobs) != nil {
+		return nil
+	}
+	for name, q := range jobs {
+		if q.JobCounts != nil {
+			out = append(out, immichQueue{name, q.QueueStatus.IsPaused, *q.JobCounts})
+		}
+	}
+	return out
+}
+
+// immichJobsVerdict /api/jobs ya da /api/queues yanıtını değerlendirir (saf).
 func immichJobsVerdict(c ImmichConfig, code int, body []byte) (bool, string) {
 	switch {
 	case code == http.StatusUnauthorized:
 		return false, "Immich API anahtarı reddedildi (HTTP 401)"
 	case code == http.StatusForbidden:
-		return false, "Immich API anahtarının yetkisi yok (HTTP 403): yönetici hesabının job.read izinli anahtarı gerekli"
+		return false, "Immich API anahtarının yetkisi yok (HTTP 403): yönetici hesabının job.read ya da queue.read izinli anahtarı gerekli"
 	case code >= 300 && code < 400:
 		return false, fmt.Sprintf("Immich yönlendirdi (HTTP %d): adresi denetleyin", code)
 	case code != http.StatusOK:
 		return false, fmt.Sprintf("Immich iş API'si HTTP %d", code)
 	}
-	var queues map[string]struct {
-		JobCounts *struct {
-			Active  int `json:"active"`
-			Failed  int `json:"failed"`
-			Waiting int `json:"waiting"`
-			Delayed int `json:"delayed"`
-		} `json:"jobCounts"`
-	}
-	if json.Unmarshal(body, &queues) != nil || len(queues) == 0 {
+	queues := immichQueues(body)
+	if len(queues) == 0 {
 		return false, "Immich iş yanıtı okunamadı"
 	}
 	var names []string
@@ -141,27 +191,25 @@ func immichJobsVerdict(c ImmichConfig, code int, body []byte) (bool, string) {
 		failed int
 	}
 	var bad []qf
+	var paused []string
 	total, failed, waiting, active := 0, 0, 0, 0
-	for name, q := range queues {
-		if q.JobCounts == nil {
-			continue
-		}
-		if names != nil && !netbirdMatch(names, name) {
+	for _, q := range queues {
+		if names != nil && !netbirdMatch(names, q.name) {
 			continue
 		}
 		total++
-		failed += q.JobCounts.Failed
-		waiting += q.JobCounts.Waiting + q.JobCounts.Delayed
-		active += q.JobCounts.Active
-		if q.JobCounts.Failed > 0 {
-			bad = append(bad, qf{truncate(name, 60), q.JobCounts.Failed})
+		failed += q.n.Failed
+		waiting += q.n.Waiting + q.n.Delayed + q.n.Paused
+		active += q.n.Active
+		if q.n.Failed > 0 {
+			bad = append(bad, qf{truncate(q.name, 60), q.n.Failed})
+		}
+		if q.paused {
+			paused = append(paused, truncate(q.name, 60))
 		}
 	}
 	if total == 0 {
-		if names != nil {
-			return false, "Immich: süzgece uyan kuyruk yok"
-		}
-		return false, "Immich iş yanıtı okunamadı"
+		return false, "Immich: süzgece uyan kuyruk yok"
 	}
 	if failed > c.MaxFailed {
 		sort.Slice(bad, func(i, j int) bool {
@@ -179,7 +227,12 @@ func immichJobsVerdict(c ImmichConfig, code int, body []byte) (bool, string) {
 		}
 		return false, fmt.Sprintf("Immich: %d başarısız iş: %s", failed, strings.Join(list, ", "))
 	}
-	return true, fmt.Sprintf("Immich çalışıyor: %d kuyruk, %d çalışan, %d bekleyen, %d başarısız iş", total, active, waiting, failed)
+	msg := fmt.Sprintf("Immich çalışıyor: %d kuyruk, %d çalışan, %d bekleyen, %d başarısız iş", total, active, waiting, failed)
+	if n := len(paused); n > 0 {
+		sort.Strings(paused)
+		msg += "; " + fmt.Sprintf("duraklatılmış %d kuyruk: %s", n, strings.Join(paused[:min(n, 5)], ", "))
+	}
+	return true, msg
 }
 
 func (immichChecker) Check(ctx context.Context, raw json.RawMessage) Result {
@@ -215,18 +268,35 @@ func (immichChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	code, body, err := get("/api/server/ping", false)
 	ping := time.Since(start).Milliseconds()
 	if err != nil {
-		r := down(describeErr(ctx, err))
+		r := down(immichErr(ctx, err))
 		r.PingMs = ping
 		return r
 	}
 	if ok, msg := immichPing(code, body); !ok {
 		return Result{Up: false, PingMs: ping, Message: msg}
 	}
+	code, _, err = get("/api/server/config", false)
+	switch {
+	case err != nil && ctx.Err() != nil:
+		return Result{Up: false, PingMs: ping, Message: "Immich ayar ucu yanıt vermedi (zaman aşımı): veritabanı yanıt vermiyor olabilir"}
+	case err != nil:
+		return Result{Up: false, PingMs: ping, Message: immichErr(ctx, err)}
+	case code >= 500:
+		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Immich ayarlarını okuyamıyor (HTTP %d): PostgreSQL bağlantısını denetleyin", code)}
+	}
 	msg := "Immich çalışıyor"
 	if c.APIKey != "" {
 		code, body, err = get("/api/jobs", true)
+		if err == nil && code == http.StatusForbidden {
+			if c2, b2, e2 := get("/api/queues", true); e2 == nil && c2 == http.StatusOK {
+				code, body = c2, b2
+			}
+		}
+		if err != nil && ctx.Err() != nil {
+			return Result{Up: false, PingMs: ping, Message: "Immich iş API'si yanıt vermedi (zaman aşımı): Redis bağlantısını denetleyin"}
+		}
 		if err != nil {
-			return Result{Up: false, PingMs: ping, Message: describeErr(ctx, err)}
+			return Result{Up: false, PingMs: ping, Message: immichErr(ctx, err)}
 		}
 		var ok bool
 		if ok, msg = immichJobsVerdict(c, code, body); !ok {

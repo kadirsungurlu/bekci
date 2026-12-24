@@ -2262,10 +2262,10 @@ export default {
     },
     immich: {
       url: 'Address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Immich address, e.g. https://photos.example.com.',
+      urlMsg: 'The address must start with http:// or https://.',
+      urlHelp: 'Immich address, e.g. https://photos.example.com. A pasted page address is reduced to the root.',
       apiKey: 'API key',
-      apiKeyHelp: 'Optional. An admin API key with the job.read permission; when set, job queues are checked too. When empty only the ping endpoint is read.',
+      apiKeyHelp: 'Optional. An admin API key with the job.read (or queue.read) permission; when set, job queues are checked too. When empty only the server and its database connection are checked.',
       queues: 'Queues',
       queuesHelp: 'Optional, comma separated queue names; a trailing * is a prefix, e.g. thumbnail*. All queues when empty. Needs an API key.',
       maxFailed: 'Maximum failed jobs',
@@ -2641,10 +2641,10 @@ export default {
     },
     langfuse: {
       url: 'Address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Langfuse web address (default 3000), e.g. http://10.0.0.5:3000.',
+      urlMsg: 'The address must start with http:// or https://.',
+      urlHelp: 'Langfuse web address (default 3000), e.g. http://10.0.0.5:3000. A pasted page address is reduced to the root.',
       requireDb: 'Also check the database',
-      requireDbHelp: 'When on, the request uses failIfDatabaseUnavailable; counts as down when Langfuse cannot reach Postgres.',
+      requireDbHelp: 'When on, the request uses failIfDatabaseUnavailable; counts as down when Langfuse cannot reach Postgres. When off, it stays up even if Postgres is down. This endpoint does not cover ClickHouse or Redis.',
     },
     tgi: {
       url: 'Address',

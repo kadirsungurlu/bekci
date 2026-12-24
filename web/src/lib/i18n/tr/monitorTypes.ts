@@ -2265,10 +2265,10 @@ export default {
     },
     immich: {
       url: 'Adres',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Immich adresi, ör. https://foto.ornek.com.',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı.',
+      urlHelp: 'Immich adresi, ör. https://foto.ornek.com. Sayfa adresi yapıştırırsanız köke indirilir.',
       apiKey: 'API anahtarı',
-      apiKeyHelp: 'İsteğe bağlı. Yönetici hesabının job.read izinli API anahtarı; verilirse iş kuyrukları da denetlenir. Boşsa yalnız ping ucu okunur.',
+      apiKeyHelp: 'İsteğe bağlı. Yönetici hesabının job.read (ya da queue.read) izinli API anahtarı; verilirse iş kuyrukları da denetlenir. Boşsa yalnız sunucu ve veritabanı bağlantısı denetlenir.',
       queues: 'Kuyruklar',
       queuesHelp: 'İsteğe bağlı, virgülle kuyruk adları; sonda * önek demektir, ör. thumbnail*. Boşsa tüm kuyruklar. API anahtarı gerekir.',
       maxFailed: 'En çok başarısız iş',
@@ -2644,10 +2644,10 @@ export default {
     },
     langfuse: {
       url: 'Adres',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Langfuse web adresi (varsayılan 3000), ör. http://10.0.0.5:3000.',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı.',
+      urlHelp: 'Langfuse web adresi (varsayılan 3000), ör. http://10.0.0.5:3000. Sayfa adresi yapıştırırsanız köke indirilir.',
       requireDb: 'Veritabanını da denetle',
-      requireDbHelp: "Açıksa istek failIfDatabaseUnavailable ile gider; Langfuse Postgres'e ulaşamıyorsa çalışmıyor sayılır.",
+      requireDbHelp: "Açıksa istek failIfDatabaseUnavailable ile gider; Langfuse Postgres'e ulaşamıyorsa çalışmıyor sayılır. Kapalıysa Postgres dursa da çalışıyor görünür. ClickHouse ve Redis bu uçtan görülmez.",
     },
     tgi: {
       url: 'Adres',

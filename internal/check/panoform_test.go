@@ -25,6 +25,8 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"checkmk":         "http://c/cmk/check_mk/index.py?start_url=%2Fcmk%2Fcheck_mk%2Fdashboard.py",
 		"librenms":        "http://n/devices/state=down#a",
 		"graylog":         "http://g:9000/search?q=x&rangetype=relative#a",
+		"immich":          "http://a:2283/admin/queues?x=1#a",
+		"langfuse":        "http://a:3000/project/abc/traces?x=1",
 		"airflow":         "http://a:8080/dags/ornek/runs?state=failed",
 		"nifi":            "https://n:8443/nifi/#/process-groups/root",
 		"plausible":       "https://p.ornek.com/ornek.com?period=day",

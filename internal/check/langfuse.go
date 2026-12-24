@@ -17,7 +17,8 @@ import (
 // Langfuse izleyicisi (varsayılan 3000). Kimliksiz GET /api/public/health
 // {"status":"OK","version":"..."} döner; 200 değilse ya da status OK değilse
 // down. require_db açıksa istek ?failIfDatabaseUnavailable=true ile gider:
-// Postgres'e ulaşılamıyorsa Langfuse 503 verir. Yönlendirme izlenmez.
+// Postgres'e ulaşılamıyorsa Langfuse 503 verir. Uç ClickHouse ve Redis'e bakmaz.
+// Yönlendirme izlenmez.
 
 type LangfuseConfig struct {
 	URL       string `json:"url"` // ör. http://10.0.0.5:3000
@@ -34,7 +35,7 @@ func (langfuseChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "project", "organization", "auth", "api", "setup", "onboarding", "account")
 	if c.URL == "" {
 		return nil, invalid("Langfuse adresi gerekli")
 	}
@@ -52,6 +53,17 @@ func (langfuseChecker) Target(raw json.RawMessage) string {
 		return u.Host
 	}
 	return c.URL
+}
+
+// langfuseErr istek hatasını açıklar: require_db açıkken uç veritabanını bekler.
+func langfuseErr(ctx context.Context, err error, requireDB bool) string {
+	if strings.Contains(err.Error(), "server gave HTTP response to HTTPS client") {
+		return "Sunucu HTTPS değil düz HTTP yanıt verdi; adresi http:// ile girin"
+	}
+	if requireDB && ctx.Err() != nil {
+		return "Langfuse sağlık ucu yanıt vermedi (zaman aşımı); veritabanı yanıt vermiyor olabilir"
+	}
+	return describeErr(ctx, err)
 }
 
 func (langfuseChecker) Check(ctx context.Context, raw json.RawMessage) Result {
@@ -77,7 +89,7 @@ func (langfuseChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		r := down(describeErr(ctx, err))
+		r := down(langfuseErr(ctx, err, c.RequireDB))
 		r.PingMs = time.Since(start).Milliseconds()
 		return r
 	}
