@@ -41,7 +41,7 @@ func (jitsiChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "about", "colibri", "metrics", "debug")
 	if c.URL == "" {
 		return nil, invalid("Jitsi Videobridge adresi gerekli")
 	}
@@ -80,6 +80,8 @@ type jitsiStats struct {
 	Participants  int      `json:"participants"`
 	MucConnected  *int     `json:"muc_clients_connected"`
 	MucConfigured *int     `json:"muc_clients_configured"`
+	MucsJoined    *int     `json:"mucs_joined"` // girilen oda; eski sürümlerde yok
+	MucsExpected  *int     `json:"mucs_configured"`
 	Drain         bool     `json:"drain"`
 	ShuttingDown  bool     `json:"shutting_down"`
 	Version       string   `json:"version"`
@@ -170,6 +172,9 @@ func jitsiVerdict(c JitsiConfig, st jitsiStats, ping int64) Result {
 	}
 	if st.MucConnected != nil && st.MucConfigured != nil && *st.MucConfigured > 0 && *st.MucConnected < *st.MucConfigured {
 		bad = append(bad, fmt.Sprintf("XMPP bağlantısı %d/%d (Jicofo köprüyü göremez)", *st.MucConnected, *st.MucConfigured))
+	} else if st.MucsJoined != nil && st.MucsExpected != nil && *st.MucsJoined < *st.MucsExpected {
+		// Bağlantı ve parola doğru ama oda adı (JVB_BREWERY_MUC, XMPP_INTERNAL_MUC_DOMAIN) yanlış.
+		bad = append(bad, fmt.Sprintf("XMPP odasına girilemedi %d/%d (Jicofo köprüyü göremez)", *st.MucsJoined, *st.MucsExpected))
 	}
 	if c.DrainDown && (st.Drain || st.ShuttingDown) {
 		bad = append(bad, "boşaltma kipinde")

@@ -465,7 +465,7 @@ export default {
     },
     frigate: {
       desc: 'Frigate NVR istatistiklerine bakar: kamera görüntüsü ve dedektör hızı',
-      about: '/api/stats okunur. camera_fps 0 olan kamera ya da sınırı aşan dedektör çıkarım süresi çalışmıyor sayılır; sürüm iletiye yazılır.',
+      about: '/api/stats okunur. camera_fps 0 olan kamera ya da sınırı aşan dedektör çıkarım süresi çalışmıyor sayılır; Frigate\'te kapatılan kamera sayılmaz. Sürüm iletiye yazılır.',
     },
     kratos: {
       desc: 'Ory Kratos hazır olma ucuna bakar (veritabanı dahil)',
@@ -633,7 +633,7 @@ export default {
     },
     jitsi: {
       desc: "Jitsi Videobridge sağlığına, yük düzeyine ve XMPP bağlantısına bakar",
-      about: "JVB özel HTTP adresinde (port 8080) /about/health ve /colibri/stats okunur; sağlık denetimi geçmezse, yük düzeyi (stress_level) sınırı aşarsa ya da köprünün XMPP (Prosody) bağlantısı koparsa (Jicofo köprüyü göremez, yeni konferans gelmez) çalışmıyor sayılır.",
+      about: "JVB özel HTTP adresinde (port 8080) /about/health ve /colibri/stats okunur; sağlık denetimi geçmezse, yük düzeyi (stress_level) sınırı aşarsa, köprünün XMPP (Prosody) bağlantısı koparsa ya da köprü odaya giremezse (Jicofo köprüyü göremez, yeni konferans gelmez) çalışmıyor sayılır.",
     },
     seaweedfs: {
       desc: "SeaweedFS master'ının liderine, birim sunucularına ve boş birim yuvalarına bakar",
@@ -2593,10 +2593,10 @@ export default {
     },
     frigate: {
       url: 'Adres',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Frigate adresi; kimliksiz iç port 5000, ör. http://10.0.0.5:5000.',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, kullanıcı bilgisi içermemeli.',
+      urlHelp: 'Frigate adresi; kimliksiz iç port 5000, ör. http://10.0.0.5:5000. Kopyalanan sayfa adresi köke iner.',
       cameras: 'Kameralar',
-      camerasHelp: 'Virgülle ayrılmış kamera adları; boşsa tüm kameralar denetlenir.',
+      camerasHelp: 'Virgülle ayrılmış kamera adları; boşsa Frigate\'te açık olan tüm kameralar denetlenir.',
       maxInference: 'En çok çıkarım süresi (ms)',
       maxInferenceHelp: 'Dedektör inference_speed bu değeri aşarsa çalışmıyor sayılır; 0 kapalı.',
     },
@@ -3063,10 +3063,10 @@ export default {
     },
     jitsi: {
       url: "Jitsi Videobridge adresi",
-      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı, kullanıcı bilgisi içermemeli.",
       urlHelp: "JVB özel HTTP adresi (varsayılan 8080). Jitsi Meet web adresi değil; uç dışarıya açık olmamalı.",
       maxStress: "En çok yük düzeyi",
-      maxStressHelp: "stress_level bunu aşarsa çalışmıyor sayılır (1 = köprü dolu; Jicofo 0.8 üstünü aşırı yüklü sayar). 0: kapalı.",
+      maxStressHelp: "stress_level bunu aşarsa çalışmıyor sayılır (1 = köprü dolu; Jicofo 0.8 üstünü aşırı yüklü sayar). Güncel sürümlerde makinenin toplam CPU kullanımından hesaplanır. 0: kapalı.",
       drainDown: "Boşaltma kipinde çalışmıyor say",
       drainDownHelp: "Köprü drain ya da kapanma kipindeyse (yeni konferans almaz) çalışmıyor sayılır. Kapalıyken yalnız iletide görünür.",
       username: "Kullanıcı adı",

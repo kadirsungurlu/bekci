@@ -27,6 +27,8 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"graylog":         "http://g:9000/search?q=x&rangetype=relative#a",
 		"immich":          "http://a:2283/admin/queues?x=1#a",
 		"openwrt":         "http://192.168.1.1/cgi-bin/luci/admin/network?x=1#tab",
+		"frigate":         "http://f:5000/review?severity=alert#onkapi",
+		"jitsi":           "http://j:8080/colibri/stats?x=1",
 		"plex":            "http://m:32400/web/index.html#!/settings/server/abc",
 		"langfuse":        "http://a:3000/project/abc/traces?x=1",
 		"airflow":         "http://a:8080/dags/ornek/runs?state=failed",

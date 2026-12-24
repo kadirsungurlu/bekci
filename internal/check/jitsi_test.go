@@ -49,6 +49,14 @@ func TestJitsiCheck(t *testing.T) {
 	if r := run(`{` + u + `}`); r.Up || !strings.Contains(r.Message, "XMPP bağlantısı 0/1") {
 		t.Fatalf("muc: %+v", r)
 	}
+	stats = `{"stress_level":0.2,"muc_clients_connected":1,"muc_clients_configured":1,"mucs_configured":1,"mucs_joined":0}`
+	if r := run(`{` + u + `}`); r.Up || !strings.Contains(r.Message, "odasına girilemedi 0/1") {
+		t.Fatalf("oda: %+v", r)
+	}
+	stats = strings.Replace(stats, `"mucs_joined":0`, `"mucs_joined":1`, 1)
+	if r := run(`{` + u + `}`); !r.Up {
+		t.Fatalf("odada: %+v", r)
+	}
 	stats = `{"stress_level":0.2,"drain":true}`
 	if r := run(`{` + u + `}`); !r.Up || !strings.HasSuffix(r.Message, ", boşaltma kipinde") {
 		t.Fatalf("drain bilgi: %+v", r)

@@ -12,9 +12,15 @@ import (
 const frigateOK = `{"cameras":{"kapi":{"camera_fps":5.1,"process_fps":5.0},"bahce":{"camera_fps":10.0}},
 "detectors":{"coral":{"inference_speed":9.5,"pid":12}},"service":{"version":"0.14.1-f4f3cfa","uptime":100}}`
 
+var frigateConf string // /api/config yanıtı; boşsa 404
+
 func frigateRun(t *testing.T, status int, body string, cfg map[string]any) Result {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/nvr/api/config" && frigateConf != "" {
+			w.Write([]byte(frigateConf))
+			return
+		}
 		if r.URL.Path != "/nvr/api/stats" {
 			http.NotFound(w, r)
 			return
@@ -50,7 +56,8 @@ func TestFrigate(t *testing.T) {
 		{"kamera yok", 200, `{"cameras":{},"detectors":{}}`, map[string]any{}, false, "kamera bildirmiyor"},
 		{"kimlik", 401, `{}`, map[string]any{}, false, "5000"},
 		{"json degil", 200, `<html></html>`, map[string]any{}, false, "Frigate değil"},
-		{"500", 500, `err`, map[string]any{}, false, "HTTP 500"},
+		{"500", 500, `err`, map[string]any{}, false, "HTTP 500: web sunucusu ayakta"},
+		{"tls portu", 400, `<center>The plain HTTP request was sent to HTTPS port</center>`, map[string]any{}, false, "yalnız HTTPS"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -67,5 +74,27 @@ func TestFrigateNormalize(t *testing.T) {
 		if _, err := (frigateChecker{}).Normalize(json.RawMessage(raw)); err == nil {
 			t.Fatalf("kabul edilmemeliydi: %s", raw)
 		}
+	}
+}
+
+// Frigate'te kapatılan kamera istatistikte 0 kareyle (ya da son değerinde donmuş) kalır.
+func TestFrigateKapaliKamera(t *testing.T) {
+	frigateConf = `{"cameras":{"kapi":{"enabled":true},"bahce":{"enabled":false}}}`
+	t.Cleanup(func() { frigateConf = "" })
+	zero := strings.Replace(frigateOK, "10.0", "0", 1)
+	if r := frigateRun(t, 200, zero, map[string]any{}); !r.Up || !strings.Contains(r.Message, "1 kamera (1 kapalı), 1 dedektör") {
+		t.Fatalf("kapalı kamera sayılmamalı: %+v", r)
+	}
+	for _, body := range []string{zero, frigateOK} {
+		if r := frigateRun(t, 200, body, map[string]any{"cameras": "bahce"}); r.Up || !strings.Contains(r.Message, "kapatılmış kamera: bahce") {
+			t.Fatalf("süzgeçteki kapalı kamera: %+v", r)
+		}
+	}
+	if r := frigateRun(t, 200, strings.Replace(zero, "5.1", "0", 1), map[string]any{}); r.Up || !strings.HasSuffix(r.Message, "vermiyor: kapi") {
+		t.Fatalf("açık kamera düşünce: %+v", r)
+	}
+	frigateConf = `{"cameras":{"kapi":{},"bahce":{}}}`
+	if r := frigateRun(t, 200, zero, map[string]any{}); r.Up {
+		t.Fatalf("enabled yoksa kamera açık sayılır: %+v", r)
 	}
 }

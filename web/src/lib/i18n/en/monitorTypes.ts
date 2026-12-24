@@ -466,7 +466,7 @@ export default {
     },
     frigate: {
       desc: 'Checks Frigate NVR stats: camera frames and detector speed',
-      about: 'Reads /api/stats. A camera with camera_fps 0 or a detector inference time above the limit counts as down; the version is noted in the message.',
+      about: 'Reads /api/stats. A camera with camera_fps 0 or a detector inference time above the limit counts as down; a camera turned off in Frigate is not counted. The version is noted in the message.',
     },
     kratos: {
       desc: 'Checks the Ory Kratos readiness endpoint (database included)',
@@ -634,7 +634,7 @@ export default {
     },
     jitsi: {
       desc: "Checks Jitsi Videobridge health, stress level and XMPP connection",
-      about: "Reads /about/health and /colibri/stats on the JVB private HTTP address (port 8080); the monitor is down when the health check fails, the stress level exceeds the limit or the bridge loses its XMPP (Prosody) connection (Jicofo cannot see the bridge, no new conferences arrive).",
+      about: "Reads /about/health and /colibri/stats on the JVB private HTTP address (port 8080); the monitor is down when the health check fails, the stress level exceeds the limit, or the bridge loses its XMPP (Prosody) connection or cannot join its room (Jicofo cannot see the bridge, no new conferences arrive).",
     },
     seaweedfs: {
       desc: 'Checks the SeaweedFS master leader, volume servers and free volume slots',
@@ -2590,10 +2590,10 @@ export default {
     },
     frigate: {
       url: 'Address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Frigate address; unauthenticated internal port 5000, e.g. http://10.0.0.5:5000.',
+      urlMsg: 'The address must start with http:// or https:// and contain no credentials.',
+      urlHelp: 'Frigate address; unauthenticated internal port 5000, e.g. http://10.0.0.5:5000. A copied page address is reduced to the root.',
       cameras: 'Cameras',
-      camerasHelp: 'Comma-separated camera names; when empty all cameras are checked.',
+      camerasHelp: 'Comma-separated camera names; when empty all cameras turned on in Frigate are checked.',
       maxInference: 'Max inference time (ms)',
       maxInferenceHelp: 'A detector whose inference_speed exceeds this value counts as down; 0 disables it.',
     },
@@ -3060,10 +3060,10 @@ export default {
     },
     jitsi: {
       url: "Jitsi Videobridge address",
-      urlMsg: "The address must start with http:// or https:// and contain no query.",
+      urlMsg: "The address must start with http:// or https:// and contain no credentials.",
       urlHelp: "JVB private HTTP address (default 8080). Not the Jitsi Meet web address; the endpoint should not be public.",
       maxStress: "Maximum stress level",
-      maxStressHelp: "Down when stress_level exceeds this (1 = bridge full; Jicofo treats above 0.8 as overloaded). 0: off.",
+      maxStressHelp: "Down when stress_level exceeds this (1 = bridge full; Jicofo treats above 0.8 as overloaded). Current versions derive it from the total CPU usage of the machine. 0: off.",
       drainDown: "Treat drain mode as down",
       drainDownHelp: "Down when the bridge is in drain or shutdown mode (takes no new conferences). When off it only appears in the message.",
       username: "Username",
