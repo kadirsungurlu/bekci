@@ -3385,6 +3385,7 @@ var checkEN = map[string]string{
 	"Plausible sağlık yanıtı okunamadı: adres Plausible değil olabilir":                    "Could not read the Plausible health response: the address may not be Plausible",
 	"Plausible sağlıksız (HTTP %d): %s":                                                    "Plausible is unhealthy (HTTP %d): %s",
 	"Plausible sağlıklı (PostgreSQL, ClickHouse, site önbelleği)":                          "Plausible is healthy (PostgreSQL, ClickHouse, sites cache)",
+	"Plausible sağlıklı (PostgreSQL, ClickHouse, site önbelleği, oturumlar)":               "Plausible is healthy (PostgreSQL, ClickHouse, sites cache, sessions)",
 	// bookstack
 	"BookStack adresi gerekli": "BookStack address is required",
 	"BookStack adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "BookStack address must start with http:// or https:// and contain no query or credentials",

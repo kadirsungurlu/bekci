@@ -33,7 +33,7 @@ func (plausibleChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = plausiblePano(c.URL)
 	if c.URL == "" {
 		return nil, invalid("Plausible adresi gerekli")
 	}
@@ -53,8 +53,26 @@ func (plausibleChecker) Target(raw json.RawMessage) string {
 	return c.URL
 }
 
-// plausibleParts sabit sırada denetlenen bileşenler.
-var plausibleParts = []string{"postgres", "clickhouse", "sites_cache"}
+// plausiblePano tarayıcıdan kopyalanan pano adresini köke indirir: /sites, /settings,
+// /share/<alan>?auth=..., /<alan>?period=day. Site adı noktalı olduğundan noktalı ilk
+// bölümün önünde kesilir; alt yol (vekil arkasında /plausible) korunur.
+func plausiblePano(raw string) string {
+	s := panoKoku(raw, "sites", "settings", "login", "register", "share", "api", "stats", "billing")
+	if u, err := url.Parse(s); err == nil && u.Host != "" {
+		head, _, _ := strings.Cut(s, "?")
+		base := strings.TrimSuffix(head, u.EscapedPath())
+		parts := strings.Split(u.EscapedPath(), "/")
+		for i, p := range parts {
+			if strings.Contains(p, ".") {
+				return strings.TrimRight(base+strings.Join(parts[:i], "/"), "/")
+			}
+		}
+	}
+	return s
+}
+
+// plausibleParts sabit sırada denetlenen bileşenler (sessions 3.x ile geldi, eskide yok).
+var plausibleParts = []string{"postgres", "clickhouse", "sites_cache", "sessions"}
 
 func (plausibleChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	var c PlausibleConfig
@@ -99,7 +117,7 @@ func (plausibleChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		return fail("Plausible sağlık yanıtı okunamadı: adres Plausible değil olabilir")
 	}
-	var bad []string
+	var bad, nulls []string
 	seen := 0
 	for _, k := range plausibleParts {
 		v, ok := st[k]
@@ -111,12 +129,21 @@ func (plausibleChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		if json.Unmarshal(v, &sv) != nil {
 			sv = strings.TrimSpace(string(v))
 		}
+		if strings.TrimSpace(string(v)) == "null" {
+			// PostgreSQL düşünce sites_cache denetlenemez, null gelir: başka düşen
+			// bileşen varsa iletiyi kalabalıklaştırmaz.
+			nulls = append(nulls, k+": null")
+			continue
+		}
 		if !strings.EqualFold(strings.TrimSpace(sv), "ok") {
 			if len(sv) > 80 {
 				sv = sv[:80] + "..."
 			}
 			bad = append(bad, k+": "+sv)
 		}
+	}
+	if len(bad) == 0 {
+		bad = nulls
 	}
 	switch {
 	case seen == 0:
@@ -125,6 +152,9 @@ func (plausibleChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail(fmt.Sprintf("Plausible sağlıksız (HTTP %d): %s", code, strings.Join(bad, "; ")))
 	case code != http.StatusOK:
 		return fail(fmt.Sprintf("Plausible yanıtı HTTP %d", code))
+	}
+	if _, has := st["sessions"]; has {
+		return Result{Up: true, PingMs: ping, Message: "Plausible sağlıklı (PostgreSQL, ClickHouse, site önbelleği, oturumlar)"}
 	}
 	return Result{Up: true, PingMs: ping, Message: "Plausible sağlıklı (PostgreSQL, ClickHouse, site önbelleği)"}
 }
