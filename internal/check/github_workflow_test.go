@@ -84,6 +84,23 @@ func TestGitHubWorkflowCheck(t *testing.T) {
 		t.Fatalf("iptal başarısız: %+v", r)
 	}
 
+	// Onay bekleyen fork çalışması geçilir; dal verilince fork'un aynı adlı
+	// dalından (ya da silinmiş fork'tan) gelen çalışma sayılmaz.
+	forkRun := func(n int, head string) string {
+		return strings.Replace(runJSON(n, "failure", time.Minute), "{", `{"repository":{"id":1},"head_repository":`+head+`,`, 1)
+	}
+	body = list(runJSON(48, "action_required", time.Minute), forkRun(47, "null"), forkRun(46, `{"id":2}`), runJSON(45, "success", time.Hour))
+	if r = run(`{` + base + `,"branch":"main"}`); !r.Up || !strings.Contains(r.Message, "#45 (main) sonuç success") {
+		t.Fatalf("fork: %+v", r)
+	}
+	if r = run(`{` + base + `}`); r.Up || !strings.Contains(r.Message, "#47") {
+		t.Fatalf("dalsız fork: %+v", r)
+	}
+	body = list(forkRun(47, "null"))
+	if r = run(`{` + base + `,"branch":"main"}`); r.Up || r.Message != "GitHub Actions: main dalında tamamlanmış çalışma yok" {
+		t.Fatalf("yalnız fork: %+v", r)
+	}
+
 	// Bayat.
 	body = list(runJSON(42, "success", 72*time.Hour))
 	r = run(`{` + base + `,"max_age_h":26}`)

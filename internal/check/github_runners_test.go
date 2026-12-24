@@ -132,7 +132,7 @@ func TestGitHubRunnersNormalize(t *testing.T) {
 	if tg := (githubRunnersChecker{}).Target(raw); tg != "acme" {
 		t.Fatalf("hedef: %q", tg)
 	}
-	for _, bad := range []string{`{}`, `{"owner":"acme"}`, `{"owner":"a/b","token":"x"}`, `{"owner":"acme","repo":"..","token":"x"}`, `{"owner":"acme","token":"a b"}`, `{"api_url":"ftp://h","owner":"a","token":"x"}`, `{"api_url":"https://u:p@h","owner":"a","token":"x"}`, `{"owner":"a","token":"x","min_online":-1}`} {
+	for _, bad := range []string{`{}`, `{"owner":"acme"}`, `{"owner":"a b/c","token":"x"}`, `{"owner":"acme","repo":"..","token":"x"}`, `{"owner":"acme","token":"a b"}`, `{"api_url":"ftp://h","owner":"a","token":"x"}`, `{"api_url":"https://u:p@h","owner":"a","token":"x"}`, `{"owner":"a","token":"x","min_online":-1}`} {
 		if _, err := (githubRunnersChecker{}).Normalize(json.RawMessage(bad)); err == nil {
 			t.Fatalf("kabul edilmemeli: %s", bad)
 		}

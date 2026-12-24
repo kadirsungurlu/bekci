@@ -5,7 +5,6 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -17,7 +16,8 @@ import (
 
 // GitHub Actions iş akışı sonucu izleyicisi. GET
 // {api}/repos/{owner}/{repo}/actions/workflows/{workflow}/runs?status=completed
-// ile tamamlanmış son çalışmalar okunur; atlanan (skipped), bayat (stale) ve
+// ile tamamlanmış son çalışmalar okunur; atlanan (skipped), bayat (stale), onay
+// bekleyen (action_required), dal verilmişse fork'tan gelen ve
 // cancelled_down kapalıyken iptal edilen çalışmalar geçilir, ilk anlamlı
 // çalışmanın sonucu değerlendirilir. failure, timed_out, startup_failure (ve
 // cancelled_down açıksa cancelled) çalışmıyor sayılır. max_age_h > 0 ise son
@@ -72,26 +72,18 @@ func (githubWorkflowChecker) Normalize(raw json.RawMessage) (json.RawMessage, er
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.APIURL = strings.TrimRight(strings.TrimSpace(c.APIURL), "/")
-	if c.APIURL == "" {
-		c.APIURL = githubAPIDefault
+	var err error
+	if c.APIURL, err = githubAPIAdresi(c.APIURL); err != nil {
+		return nil, err
 	}
-	u, err := url.Parse(c.APIURL)
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
-		return nil, invalid("GitHub API adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
-	}
-	c.Owner = strings.TrimSpace(c.Owner)
-	c.Repo = strings.TrimSpace(c.Repo)
+	c.Owner, c.Repo = githubAdlar(c.Owner, c.Repo)
 	if !githubNameOK(c.Owner) {
 		return nil, invalid("GitHub kuruluş ya da kullanıcı adı geçersiz")
 	}
 	if !githubNameOK(c.Repo) {
 		return nil, invalid("GitHub depo adı geçersiz")
 	}
-	c.Workflow = strings.TrimSpace(c.Workflow)
-	if i := strings.LastIndex(c.Workflow, "/"); i >= 0 {
-		c.Workflow = c.Workflow[i+1:] // .github/workflows/ci.yml -> ci.yml
-	}
+	c.Workflow = githubIsAkisi(c.Workflow)
 	if !githubWorkflowOK(c.Workflow) {
 		return nil, invalid("GitHub iş akışı dosya adı (ci.yml) ya da sayısal kimlik olmalı")
 	}
@@ -125,6 +117,18 @@ type githubRun struct {
 	HeadBranch string    `json:"head_branch"`
 	Conclusion string    `json:"conclusion"`
 	UpdatedAt  time.Time `json:"updated_at"`
+	// Depo ve kaynak depo: fork'un aynı adlı dalından gelen PR çalışması da
+	// dal süzgecine takılır. Fork silinmişse head_repository null gelir.
+	Repository     *githubRepoID `json:"repository"`
+	HeadRepository *githubRepoID `json:"head_repository"`
+}
+
+type githubRepoID struct {
+	ID int64 `json:"id"`
+}
+
+func (r githubRun) fork() bool {
+	return r.Repository != nil && (r.HeadRepository == nil || r.HeadRepository.ID != r.Repository.ID)
 }
 
 func ghAgo(d time.Duration) string {
@@ -140,9 +144,12 @@ func ghAgo(d time.Duration) string {
 // githubWorkflowVerdict tamamlanmış çalışmaları değerlendirir (saf; yeni önce).
 func githubWorkflowVerdict(runs []githubRun, c GitHubWorkflowConfig, now time.Time) (bool, string) {
 	for _, r := range runs {
+		if c.Branch != "" && r.fork() {
+			continue
+		}
 		conc := strings.ToLower(r.Conclusion)
 		switch conc {
-		case "skipped", "stale", "":
+		case "skipped", "stale", "action_required", "":
 			continue
 		case "cancelled":
 			if !c.CancelledDown {
@@ -170,6 +177,9 @@ func githubWorkflowVerdict(runs []githubRun, c GitHubWorkflowConfig, now time.Ti
 		}
 		return true, fmt.Sprintf("GitHub Actions: %s sonuç %s, %s önce", label, conc, ghAgo(age))
 	}
+	if c.Branch != "" {
+		return false, fmt.Sprintf("GitHub Actions: %s dalında tamamlanmış çalışma yok", c.Branch)
+	}
 	return false, "GitHub Actions: tamamlanmış çalışma yok"
 }
 
@@ -192,32 +202,15 @@ func (githubWorkflowChecker) Check(ctx context.Context, raw json.RawMessage) Res
 	res := func(up bool, m string) Result {
 		return Result{Up: up, PingMs: time.Since(start).Milliseconds(), Message: m}
 	}
-	q := url.Values{"status": {"completed"}, "per_page": {"20"}}
+	q := url.Values{"status": {"completed"}, "per_page": {"50"}}
 	if c.Branch != "" {
 		q.Set("branch", c.Branch)
 	}
 	u := c.APIURL + "/repos/" + url.PathEscape(c.Owner) + "/" + url.PathEscape(c.Repo) +
 		"/actions/workflows/" + url.PathEscape(c.Workflow) + "/runs?" + q.Encode()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
-	if err != nil {
-		return res(false, describeErr(ctx, err))
-	}
-	if c.Token != "" {
-		req.Header.Set("Authorization", "Bearer "+c.Token)
-	}
-	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
-	resp, err := client.Do(req)
-	if err != nil {
-		return res(false, describeErr(ctx, err))
-	}
-	b, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-	resp.Body.Close()
-	if resp.StatusCode == http.StatusNotFound {
-		return res(false, "GitHub: depo ya da iş akışı bulunamadı veya belirtecin Actions okuma izni yok")
-	}
-	if resp.StatusCode != http.StatusOK {
-		return res(false, githubStatus(resp.StatusCode, resp.Header.Get("Location"), b))
+	b, hata := githubOku(ctx, client, u, c.Token, "GitHub: depo ya da iş akışı bulunamadı veya belirtecin Actions okuma izni yok")
+	if hata != "" {
+		return res(false, hata)
 	}
 	var v struct {
 		TotalCount *int        `json:"total_count"`

@@ -74,7 +74,7 @@ Tip seçicide adının yanında **Deneysel** etiketi olan tipler gerçek servise
 
 Gerçek serviste denenmiş yeni tipler: `apisix`, `ct`, `dnsfilter`, `garage`, `nextcloud`, `pgbouncer`, `pgpool`, `proxysql`, `pushgateway`, `syncthing`, `trino`, `unbound`.
 
-Deneysel tipler (125): <!-- deneysel-liste -->`amplify_job`, `appveyor_build`, `argo_workflows`, `artifactory`, `aws_acm`, `aws_apprunner`, `aws_autoscaling`, `aws_backup`, `aws_batch`, `aws_beanstalk`, `aws_cloudformation`, `aws_cloudwatch`, `aws_codebuild`, `aws_codedeploy`, `aws_codepipeline`, `aws_config`, `aws_datasync`, `aws_dms`, `aws_dynamodb`, `aws_ec2_status`, `aws_ecs`, `aws_efs`, `aws_eks`, `aws_elasticache`, `aws_elb_targets`, `aws_emr`, `aws_firehose`, `aws_fsx`, `aws_glue`, `aws_kms`, `aws_lambda`, `aws_mq`, `aws_msk`, `aws_mwaa`, `aws_network_firewall`, `aws_rds`, `aws_rds_cluster`, `aws_redshift`, `aws_route53_health`, `aws_sagemaker`, `aws_secrets`, `aws_ses`, `aws_sqs`, `aws_stepfunctions`, `aws_storage_gateway`, `aws_tgw`, `aws_transfer`, `aws_vpn`, `aws_workspaces`, `awx`, `azure_agents`, `azure_pipeline`, `bamboo_build`, `bitbucket_pipeline`, `bitrise_build`, `buddy_pipeline`, `buildkite_agents`, `buildkite_build`, `cfpages_deploy`, `circleci_pipeline`, `codemagic_build`, `coolify`, `coolify_deploy`, `cpanel`, `directadmin`, `doapp_deploy`, `dokploy_deploy`, `doris`, `drone_build`, `flyio_machines`, `fortigate`, `gcp_cloudbuild`, `gcp_cloudrun`, `github_queue`, `github_runners`, `github_workflow`, `gitlab`, `gitlab_pipeline`, `gitlab_runners`, `harness_pipeline`, `heroku_release`, `hestia`, `koyeb_deploy`, `mailcow`, `nagiosxi`, `netbird`, `netlify_deploy`, `northflank_build`, `octopus`, `omada`, `openmediavault`, `opnsense`, `ovirt`, `pbs`, `plesk`, `proxmox`, `prtg`, `railway_deploy`, `rancher`, `render_deploy`, `routeros`, `scalingo_deploy`, `semaphore_pipeline`, `sentry`, `snds`, `spinnaker_pipeline`, `supabase`, `synology`, `tailscale`, `teamcity`, `teamcity_build`, `tgi`, `travis_build`, `triton`, `truenas`, `unifi`, `unraid`, `upsun_activity`, `vcenter`, `veeam`, `vercel_deployment`, `vllm`, `woodpecker_pipeline`, `xenorchestra`, `zammad`<!-- /deneysel-liste -->
+Deneysel tipler (122): <!-- deneysel-liste -->`amplify_job`, `appveyor_build`, `argo_workflows`, `artifactory`, `aws_acm`, `aws_apprunner`, `aws_autoscaling`, `aws_backup`, `aws_batch`, `aws_beanstalk`, `aws_cloudformation`, `aws_cloudwatch`, `aws_codebuild`, `aws_codedeploy`, `aws_codepipeline`, `aws_config`, `aws_datasync`, `aws_dms`, `aws_dynamodb`, `aws_ec2_status`, `aws_ecs`, `aws_efs`, `aws_eks`, `aws_elasticache`, `aws_elb_targets`, `aws_emr`, `aws_firehose`, `aws_fsx`, `aws_glue`, `aws_kms`, `aws_lambda`, `aws_mq`, `aws_msk`, `aws_mwaa`, `aws_network_firewall`, `aws_rds`, `aws_rds_cluster`, `aws_redshift`, `aws_route53_health`, `aws_sagemaker`, `aws_secrets`, `aws_ses`, `aws_sqs`, `aws_stepfunctions`, `aws_storage_gateway`, `aws_tgw`, `aws_transfer`, `aws_vpn`, `aws_workspaces`, `awx`, `azure_agents`, `azure_pipeline`, `bamboo_build`, `bitbucket_pipeline`, `bitrise_build`, `buddy_pipeline`, `buildkite_agents`, `buildkite_build`, `cfpages_deploy`, `circleci_pipeline`, `codemagic_build`, `coolify`, `coolify_deploy`, `cpanel`, `directadmin`, `doapp_deploy`, `dokploy_deploy`, `doris`, `drone_build`, `flyio_machines`, `fortigate`, `gcp_cloudbuild`, `gcp_cloudrun`, `gitlab`, `gitlab_pipeline`, `gitlab_runners`, `harness_pipeline`, `heroku_release`, `hestia`, `koyeb_deploy`, `mailcow`, `nagiosxi`, `netbird`, `netlify_deploy`, `northflank_build`, `octopus`, `omada`, `openmediavault`, `opnsense`, `ovirt`, `pbs`, `plesk`, `proxmox`, `prtg`, `railway_deploy`, `rancher`, `render_deploy`, `routeros`, `scalingo_deploy`, `semaphore_pipeline`, `sentry`, `snds`, `spinnaker_pipeline`, `supabase`, `synology`, `tailscale`, `teamcity`, `teamcity_build`, `tgi`, `travis_build`, `triton`, `truenas`, `unifi`, `unraid`, `upsun_activity`, `vcenter`, `veeam`, `vercel_deployment`, `vllm`, `woodpecker_pipeline`, `xenorchestra`, `zammad`<!-- /deneysel-liste -->
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -2254,7 +2254,7 @@ Uygulamanın son derlemeleri Codemagic API'den okunur (`GET /builds?appId=<kimli
 
 GitHub API'den (`GET /orgs/<kuruluş>/actions/runners`, depo verilirse `/repos/<kuruluş>/<depo>/actions/runners`) kendi barındırılan çalıştırıcıların listesi okunur. Çevrimdışı çalıştırıcı varsa çalışmıyor sayılır; ilk beşinin adı iletide görünür. Çalışıyorken ileti çevrimiçi ve meşgul sayısını verir.
 
-- **Kuruluş ya da kullanıcı / Depo**: depo boşsa kuruluş düzeyindeki çalıştırıcılara bakılır.
+- **Kuruluş ya da kullanıcı / Depo**: depo boşsa kuruluş düzeyindeki çalıştırıcılara bakılır. Kişisel hesapta kuruluş düzeyi yoktur, depo adı da gerekir. `kuruluş/depo` ya da GitHub sayfa adresi de yapıştırılabilir.
 - **Erişim belirteci**: ince ayarlı belirteç yeterli; kuruluş için **Self-hosted runners: read**, depo için **Administration: read** izni.
 - **Çalıştırıcılar**: virgülle ayrılmış adlar. Verilirse her biri bulunmalı ve çevrimiçi olmalı.
 - **En az çevrimiçi**: 0 ise tüm çalıştırıcılar çevrimiçi olmalı. Otomatik ölçeklenen havuzlarda (çalıştırıcılar kapanıp açılıyorsa) en az kaç çalıştırıcı gerektiğini yazın; o zaman çevrimdışı olanlar tek başına sorun sayılmaz.
@@ -2265,21 +2265,22 @@ GitHub API'den (`GET /orgs/<kuruluş>/actions/runners`, depo verilirse `/repos/<
 
 GitHub API'den (`GET /repos/<kuruluş>/<depo>/actions/workflows/<iş akışı>/runs?status=completed`) iş akışının tamamlanmış son çalışması okunur. Sonuç `failure`, `timed_out` ya da `startup_failure` ise çalışmıyor sayılır; ileti çalışma numarasını, dalı ve ne kadar önce bittiğini verir.
 
-- **İş akışı**: `.github/workflows` altındaki dosya adı (`ci.yml`) ya da sayısal kimlik.
-- **Dal**: boşsa tüm dalların son çalışmasına bakılır.
-- **Erişim belirteci**: açık depoda isteğe bağlı (belirteçsiz saatlik 60 istek); özel depo için ince ayarlı belirteç, **Actions: read** izni.
+- **İş akışı**: `.github/workflows` altındaki dosya adı (`ci.yml`) ya da sayısal kimlik; iş akışının GitHub sayfa adresi de yapıştırılabilir.
+- **Dal**: boşsa tüm dalların son çalışmasına bakılır, çatallardan (fork) gelen istekler de sayılır. Dal yazılırsa çatalların aynı adlı dalından gelen çalışmalar geçilir; ana dalı izlemek için dalı yazın.
+- **Erişim belirteci**: açık depoda isteğe bağlı (belirteçsiz IP başına saatte 60 istek); özel depo için ince ayarlı belirteç, **Actions: read** izni.
 - **En fazla yaş (saat)**: son çalışma bundan eskiyse çalışmıyor sayılır (gecelik iş için 26). 0 kapalı.
-- **İptal edilen çalışma hata sayılsın**: kapalıyken iptal edilen ve atlanan (`skipped`) çalışmalar geçilir, ondan önceki sonuca bakılır.
+- **İptal edilen çalışma hata sayılsın**: kapalıyken iptal edilen ve atlanan (`skipped`) çalışmalar geçilir, ondan önceki sonuca bakılır. Onay bekleyen (`action_required`) çalışmalar her zaman geçilir.
 - **API adresi**: boşsa `https://api.github.com`; GitHub Enterprise Server için `https://<sunucu>/api/v3`. Yönlendirme izlenmez. Yalnız okunur.
 
 #### GitHub Actions kuyruğu {#github-queue}
 
-GitHub API'den (`GET /repos/<kuruluş>/<depo>/actions/runs?status=queued`, iş akışı verilirse `/actions/workflows/<iş akışı>/runs?status=queued`) kuyrukta bekleyen çalışmalar okunur. En eski bekleyen çalışma **en fazla bekleme** süresini aşarsa çalışmıyor sayılır: çevrimdışı ya da meşgul çalıştırıcı, eşleşmeyen `runs-on` etiketi, dolu eşzamanlılık sınırı. İleti çalışmayı, dalı ve bekleme süresini verir.
+GitHub API'den (`GET /repos/<kuruluş>/<depo>/actions/runs?status=queued`, iş akışı verilirse `/actions/workflows/<iş akışı>/runs?status=queued`) kuyrukta bekleyen çalışmalar ve `status=pending` ile eşzamanlılık sırasında bekleyenler okunur. En eski bekleyen çalışma **en fazla bekleme** süresini aşarsa çalışmıyor sayılır: çevrimdışı ya da meşgul çalıştırıcı, eşleşmeyen `runs-on` etiketi, dolu eşzamanlılık sınırı. İleti çalışmayı, dalı ve bekleme süresini verir.
 
 - **İş akışı**: boşsa deponun tüm iş akışları; `ci.yml` ya da sayısal kimlik.
 - **Dal**: boşsa tüm dallar.
-- **Erişim belirteci**: açık depoda isteğe bağlı; özel depo için ince ayarlı belirteç, **Actions: read** izni.
-- **En fazla bekleme (dakika)**: varsayılan 15.
+- **Erişim belirteci**: açık depoda isteğe bağlı, ama her denetim en az 2 istek atar ve belirteçsiz IP başına saatte 60 istek sınırı vardır: 2 dakikadan sık aralıkta belirteç girin. Özel depo için ince ayarlı belirteç, **Actions: read** izni.
+- **En fazla bekleme (dakika)**: varsayılan 15. Bu süreyi aşan çalışmanın işleri de okunur (en çok 10 çalışma): işlerinin hiçbiri beklemiyorsa GitHub "queued" gösterse de sayılmaz.
+- **Artık kayıtlar**: GitHub bazı çalışmaları aylarca kuyrukta gösterir. 24 saatten uzun süredir `queued`, 35 günden uzun süredir `pending` görünen çalışmalar sayılmaz.
 - **En fazla kuyruk**: kuyrukta bundan fazla çalışma varsa çalışmıyor sayılır. 0 kapalı.
 - **API adresi**: boşsa `https://api.github.com`; GitHub Enterprise Server için `https://<sunucu>/api/v3`. Onay bekleyen (`waiting`) çalışmalar sayılmaz. Yönlendirme izlenmez. Yalnız okunur.
 

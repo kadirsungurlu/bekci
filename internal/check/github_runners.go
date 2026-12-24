@@ -5,7 +5,6 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"sort"
@@ -56,16 +55,11 @@ func (githubRunnersChecker) Normalize(raw json.RawMessage) (json.RawMessage, err
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.APIURL = strings.TrimRight(strings.TrimSpace(c.APIURL), "/")
-	if c.APIURL == "" {
-		c.APIURL = githubAPIDefault
+	var err error
+	if c.APIURL, err = githubAPIAdresi(c.APIURL); err != nil {
+		return nil, err
 	}
-	u, err := url.Parse(c.APIURL)
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
-		return nil, invalid("GitHub API adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
-	}
-	c.Owner = strings.TrimSpace(c.Owner)
-	c.Repo = strings.TrimSpace(c.Repo)
+	c.Owner, c.Repo = githubAdlar(c.Owner, c.Repo)
 	if !githubNameOK(c.Owner) {
 		return nil, invalid("GitHub kuruluş ya da kullanıcı adı geçersiz")
 	}
@@ -186,8 +180,8 @@ func githubStatus(code int, loc string, body []byte) string {
 			return fmt.Sprintf("GitHub erişimi reddetti (HTTP %d): %s", code, truncate(e.Message, 150))
 		}
 		return fmt.Sprintf("GitHub erişimi reddetti (HTTP %d)", code)
-	case code == http.StatusNotFound:
-		return "GitHub: kuruluş ya da depo bulunamadı veya belirtecin çalıştırıcıları okuma izni yok"
+	case code >= 300 && code < 400 && strings.Contains(loc, "/repositories/"):
+		return fmt.Sprintf("GitHub: deponun adı değişmiş ya da depo taşınmış (HTTP %d): yeni kuruluş ve depo adını yazın", code)
 	case code >= 300 && code < 400:
 		if loc != "" {
 			return fmt.Sprintf("GitHub API yönlendirdi (HTTP %d -> %s): adresi denetleyin", code, truncate(loc, 100))
@@ -216,27 +210,17 @@ func (githubRunnersChecker) Check(ctx context.Context, raw json.RawMessage) Resu
 	res := func(up bool, m string) Result {
 		return Result{Up: up, PingMs: time.Since(start).Milliseconds(), Message: m}
 	}
+	yok := "GitHub: kuruluş bulunamadı ya da belirtecin çalıştırıcıları okuma izni yok; kişisel hesapta depo adı da gerekir"
 	path := "/orgs/" + url.PathEscape(c.Owner) + "/actions/runners"
 	if c.Repo != "" {
 		path = "/repos/" + url.PathEscape(c.Owner) + "/" + url.PathEscape(c.Repo) + "/actions/runners"
+		yok = "GitHub: depo bulunamadı ya da belirtecin çalıştırıcıları okuma izni yok"
 	}
 	var all []githubRunner
 	for page := 1; page <= 10; page++ {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, fmt.Sprintf("%s%s?per_page=100&page=%d", c.APIURL, path, page), nil)
-		if err != nil {
-			return res(false, describeErr(ctx, err))
-		}
-		req.Header.Set("Authorization", "Bearer "+c.Token)
-		req.Header.Set("Accept", "application/vnd.github+json")
-		req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
-		resp, err := client.Do(req)
-		if err != nil {
-			return res(false, describeErr(ctx, err))
-		}
-		b, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-		resp.Body.Close()
-		if resp.StatusCode != http.StatusOK {
-			return res(false, githubStatus(resp.StatusCode, resp.Header.Get("Location"), b))
+		b, hata := githubOku(ctx, client, fmt.Sprintf("%s%s?per_page=100&page=%d", c.APIURL, path, page), c.Token, yok)
+		if hata != "" {
+			return res(false, hata)
 		}
 		var v struct {
 			TotalCount *int           `json:"total_count"`

@@ -10066,7 +10066,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         mono: true,
         suggestName: true,
         placeholder: "acme",
-        pattern: /^[A-Za-z0-9._-]{1,100}$/,
+        pattern: /^(?:https?:\/\/\S+|[A-Za-z0-9._-]{1,100}(?:\/[A-Za-z0-9._-]{1,100})?\/?)$/,
         get patternMsg() {
           return t("monitorTypes.f.github_runners.nameMsg");
         },
@@ -10082,7 +10082,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         kind: "text",
         optional: true,
         mono: true,
-        pattern: /^[A-Za-z0-9._-]{1,100}$/,
+        pattern: /^(?:https?:\/\/\S+|[A-Za-z0-9._-]{1,100}(?:\/[A-Za-z0-9._-]{1,100})?\/?)$/,
         get patternMsg() {
           return t("monitorTypes.f.github_runners.nameMsg");
         },
@@ -10172,7 +10172,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         mono: true,
         suggestName: true,
         placeholder: "acme",
-        pattern: /^[A-Za-z0-9._-]{1,100}$/,
+        pattern: /^(?:https?:\/\/\S+|[A-Za-z0-9._-]{1,100}(?:\/[A-Za-z0-9._-]{1,100})?\/?)$/,
         get patternMsg() {
           return t("monitorTypes.f.github_runners.nameMsg");
         },
@@ -10186,7 +10186,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         required: true,
         mono: true,
         placeholder: "web",
-        pattern: /^[A-Za-z0-9._-]{1,100}$/,
+        pattern: /^(?:https?:\/\/\S+|[A-Za-z0-9._-]{1,100}(?:\/[A-Za-z0-9._-]{1,100})?\/?)$/,
         get patternMsg() {
           return t("monitorTypes.f.github_runners.nameMsg");
         },
@@ -10200,7 +10200,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         required: true,
         mono: true,
         placeholder: "ci.yml",
-        pattern: /^(?:[^\s]*\/)?(?:[A-Za-z0-9._-]{1,200}\.ya?ml|\d{1,20})$/i,
+        pattern: /^(?:[^\s]*\/)?(?:[A-Za-z0-9._-]{1,200}\.ya?ml|\d{1,20})(?:[?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.github_workflow.workflowMsg");
         },
@@ -10300,7 +10300,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         mono: true,
         suggestName: true,
         placeholder: "acme",
-        pattern: /^[A-Za-z0-9._-]{1,100}$/,
+        pattern: /^(?:https?:\/\/\S+|[A-Za-z0-9._-]{1,100}(?:\/[A-Za-z0-9._-]{1,100})?\/?)$/,
         get patternMsg() {
           return t("monitorTypes.f.github_runners.nameMsg");
         },
@@ -10314,7 +10314,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         required: true,
         mono: true,
         placeholder: "web",
-        pattern: /^[A-Za-z0-9._-]{1,100}$/,
+        pattern: /^(?:https?:\/\/\S+|[A-Za-z0-9._-]{1,100}(?:\/[A-Za-z0-9._-]{1,100})?\/?)$/,
         get patternMsg() {
           return t("monitorTypes.f.github_runners.nameMsg");
         },
@@ -10328,7 +10328,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         optional: true,
         mono: true,
         placeholder: "ci.yml",
-        pattern: /^(?:[^\s]*\/)?(?:[A-Za-z0-9._-]{1,200}\.ya?ml|\d{1,20})$/i,
+        pattern: /^(?:[^\s]*\/)?(?:[A-Za-z0-9._-]{1,200}\.ya?ml|\d{1,20})(?:[?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.github_workflow.workflowMsg");
         },
