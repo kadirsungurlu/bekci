@@ -46,7 +46,7 @@ func (kopiaChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "snapshots", "policies", "tasks", "repo", "preferences")
 	if c.URL == "" {
 		return nil, invalid("Kopia adresi gerekli")
 	}
@@ -207,6 +207,9 @@ func (kopiaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		r := down(msg)
 		r.PingMs = ping
 		return r
+	}
+	if code == http.StatusBadRequest && strings.Contains(string(body), "NOT_CONNECTED") {
+		return Result{Up: false, PingMs: ping, Message: "Kopia sunucusu depoya bağlı değil: kopia repository connect çalıştırın"}
 	}
 	if code != http.StatusOK {
 		return Result{Up: false, PingMs: ping, Message: kopiaStatus(code)}

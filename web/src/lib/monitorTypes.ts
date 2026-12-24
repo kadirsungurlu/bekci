@@ -2874,7 +2874,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.kopia.urlMsg");
         },
@@ -18623,7 +18623,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.redpanda.urlMsg");
         },
@@ -26265,7 +26265,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.kratos.urlMsg");
         },
@@ -26456,7 +26456,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.unleash.urlMsg");
         },

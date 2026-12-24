@@ -117,7 +117,9 @@ func kapacitorVerdict(c KapacitorConfig, tasks []kapacitorTask) (ok bool, total 
 		if names != nil && !netbirdMatch(names, t.ID) {
 			continue
 		}
-		if !strings.EqualFold(t.Status, "enabled") {
+		// Açılışta başlatılamayan görevi Kapacitor "disabled" yapar ve nedenini
+		// error alanında bırakır; bilerek kapatılan görevde error boştur.
+		if !strings.EqualFold(t.Status, "enabled") && strings.TrimSpace(t.Error) == "" {
 			continue
 		}
 		total++

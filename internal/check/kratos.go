@@ -17,7 +17,8 @@ import (
 
 // Ory Kratos (genel 4433, yönetim 4434). Kimliksiz GET /health/ready:
 // 200 {"status":"ok"} hazır (veritabanı dahil). 503 {"errors":{"database":"..."}}
-// hazır değil: hata anahtarları iletiye yazılır, ardından /health/alive ile
+// ya da (v26) {"error":{"message":"..."}} hazır değil: neden iletiye yazılır
+// (genel portta Kratos nedeni gizler, o ileti atlanır), ardından /health/alive ile
 // "süreç ayakta ama hazır değil" ayrımı yapılır. Sağlıklıyken /version okunur,
 // sürüm iletiye eklenir (okunamazsa yok sayılır). Yönlendirme izlenmez.
 
@@ -35,7 +36,7 @@ func (kratosChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "health", "version", "identities", "sessions", "schemas", "self-service")
 	if c.URL == "" {
 		return nil, invalid("Kratos adresi gerekli")
 	}
@@ -94,6 +95,7 @@ func (kratosChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	var h struct {
 		Status string                     `json:"status"`
 		Errors map[string]json.RawMessage `json:"errors"`
+		Error  json.RawMessage            `json:"error"`
 	}
 	jsonOK := json.Unmarshal(body, &h) == nil
 	switch {
@@ -103,6 +105,14 @@ func (kratosChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail(fmt.Sprintf("Kratos yönlendirdi (HTTP %d): adresi denetleyin", code))
 	case code != http.StatusOK:
 		reason := kratosErrors(h.Errors)
+		if reason == "" {
+			var e struct {
+				Message string `json:"message"`
+			}
+			if json.Unmarshal(h.Error, &e) == nil && !strings.Contains(e.Message, "obfuscated") {
+				reason = truncate(strings.Join(strings.Fields(e.Message), " "), 160)
+			}
+		}
 		alive := ""
 		if ac, _, aerr := get("/health/alive"); aerr == nil && ac == http.StatusOK {
 			alive = "ayakta"

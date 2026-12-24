@@ -489,7 +489,7 @@ export default {
     },
     unleash: {
       desc: "Unleash özellik bayrağı sunucusunun ya da Unleash Edge'in sağlık ucuna bakar",
-      about: '/health 200 değilse ya da health GOOD değilse (veritabanı kopunca Unleash 500 BAD verir) çalışmıyor sayılır. Edge seçeneğinde /internal-backstage/ready READY olmalıdır.',
+      about: '/health 200 değilse ya da health GOOD değilse çalışmıyor sayılır. Unleash veritabanı durunca da GOOD dediği için ardından veritabanına dokunan bir uç okunur; yanıt gelmezse çalışmıyor sayılır. Edge seçeneğinde /internal-backstage/ready READY olmalıdır.',
     },
     langfuse: {
       desc: 'Langfuse LLM gözlemleme platformunun sağlık ucuna ve isteğe bağlı veritabanı bağlantısına bakar',
@@ -665,7 +665,7 @@ export default {
     },
     redpanda: {
       desc: "Redpanda kümesinin düğümlerine ve bölüm sağlığına bakar",
-      about: "Yönetim API'sinden (9644) /v1/cluster/health_overview okunur; kapalı ya da kurtarma kipinde düğüm, seçilmemiş denetleyici, sınırı aşan lidersiz ya da eksik kopyalı bölüm varsa çalışmıyor sayılır.",
+      about: "Yönetim API'sinden (9644) /v1/cluster/health_overview okunur; kapalı ya da kurtarma kipinde düğüm, seçilmemiş denetleyici, sınırı aşan lidersiz ya da eksik kopyalı bölüm varsa çalışmıyor sayılır. Diski dolmak üzere olan düğüm yalnız iletide görünür.",
     },
     teamcity: {
       desc: "TeamCity sunucusunun durumuna, derleme ajanlarına ve kuyruğuna bakar",
@@ -1067,7 +1067,7 @@ export default {
     },
     kapacitor: {
       desc: "Kapacitor sunucusunun yanıt verdiğine ve uyarı görevlerinin çalıştığına bakar",
-      about: "/kapacitor/v1/ping ucu okunur, sürüm başlıktan alınır. Ardından görevler okunur: etkin olup çalışmayan ya da hata veren görev sayısı sınırı aşarsa çalışmıyor sayılır, kimlikleri iletiye yazılır. Yalnız okuma yapılır.",
+      about: "/kapacitor/v1/ping ucu okunur, sürüm başlıktan alınır. Ardından görevler okunur: çalışmayan, hata veren ya da başlatılamadığı için devre dışı kalan görev sayısı sınırı aşarsa çalışmıyor sayılır, kimlikleri iletiye yazılır. Yalnız okuma yapılır.",
     },
     kopia: {
       desc: "Kopia yedeklerinin güncel ve hatasız olduğuna bakar",

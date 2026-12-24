@@ -41,7 +41,7 @@ func (redpandaChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "v1")
 	c.Username = strings.TrimSpace(c.Username)
 	if c.URL == "" {
 		return nil, invalid("Redpanda yönetim API adresi gerekli")
@@ -87,6 +87,7 @@ type redpandaHealth struct {
 	ControllerID         *int     `json:"controller_id"`
 	AllNodes             []int    `json:"all_nodes"`
 	NodesDown            []int    `json:"nodes_down"`
+	HighDiskNodes        []int    `json:"high_disk_usage_nodes"`
 	NodesInRecovery      []int    `json:"nodes_in_recovery_mode"`
 	LeaderlessCount      *int     `json:"leaderless_count"`
 	LeaderlessParts      []any    `json:"leaderless_partitions"`
@@ -136,9 +137,16 @@ func redpandaVerdict(c RedpandaConfig, h redpandaHealth, ping int64) Result {
 		bad = append(bad, fmt.Sprintf("küme düğümü %d (en az %d)", len(h.AllNodes), c.MinNodes))
 	}
 	if len(bad) > 0 {
+		if len(h.HighDiskNodes) > 0 {
+			bad = append(bad, fmt.Sprintf("diski dolmak üzere olan düğüm: %s", redpandaNodes(h.HighDiskNodes)))
+		}
 		return Result{Up: false, PingMs: ping, Message: "Redpanda: " + strings.Join(bad, "; ")}
 	}
 	msg := fmt.Sprintf("Redpanda sağlıklı: %d düğüm, kapalı %d, lidersiz bölüm %d, eksik kopyalı bölüm %d", len(h.AllNodes), len(h.NodesDown), leaderless, under)
+	// Disk uyarısı tek başına kesinti değildir (yazma sürer) ama hep görünür.
+	if len(h.HighDiskNodes) > 0 {
+		return Result{Up: true, PingMs: ping, Message: msg + "; " + fmt.Sprintf("diski dolmak üzere olan düğüm: %s", redpandaNodes(h.HighDiskNodes))}
+	}
 	if h.IsHealthy != nil && !*h.IsHealthy && len(h.UnderReplicatedParts)+len(h.LeaderlessParts)+len(h.NodesDown) == 0 && len(h.UnhealthyReasons) > 0 {
 		msg += " (küme bildirimi: " + strings.Join(h.UnhealthyReasons, ", ") + ")"
 	}

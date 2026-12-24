@@ -15,8 +15,11 @@ import (
 )
 
 // Unleash özellik bayrağı sunucusu (varsayılan 4242). Kimliksiz GET /health
-// {"health":"GOOD"} döner; 200 değilse ya da health GOOD değilse down
-// (veritabanı kopunca Unleash 500 {"health":"BAD"} verir). edge açıksa Unleash
+// {"health":"GOOD"} döner; 200 değilse ya da health GOOD değilse down.
+// /health ve /ready veritabanı durunca da GOOD kalır (8.x'te ölçüldü); bu yüzden
+// ardından veritabanına dokunan kimliksiz GET /auth/reset/validate okunur
+// (yanlış belirteç: sağlıklıyken 401, veritabanı yokken yanıtsız). Yalnız zaman
+// aşımı ve 5xx kesintidir. edge açıksa Unleash
 // Edge'in GET /internal-backstage/ready ucu okunur: {"status":"READY"} beklenir,
 // Edge üst Unleash'ten bayrakları çekemediyse 503 NOT_READY döner.
 // Yönlendirme izlenmez.
@@ -36,7 +39,7 @@ func (unleashChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "health", "ready", "internal-backstage", "api", "admin", "login", "projects", "playground", "applications", "insights", "search", "personal", "profile")
 	if c.URL == "" {
 		return nil, invalid("Unleash adresi gerekli")
 	}
@@ -111,5 +114,39 @@ func (unleashChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	case !strings.EqualFold(state, want):
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("%s durumu: %s", name, state)}
 	}
+	if !c.Edge {
+		if msg := unleashDB(ctx, client, c.URL); msg != "" {
+			return Result{Up: false, PingMs: ping, Message: msg}
+		}
+	}
 	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("%s sağlıklı", name)}
+}
+
+// unleashDBWait veritabanı yoklamasının en uzun süresi (testte kısalır).
+var unleashDBWait = 5 * time.Second
+
+// unleashDB veritabanı yanıt vermiyorsa iletiyi, yoksa boş döner. Denetim
+// süresinden kalan pay çok kısaysa sonuç çıkarılmaz.
+func unleashDB(ctx context.Context, client *http.Client, base string) string {
+	if d, ok := ctx.Deadline(); ok && time.Until(d) < unleashDBWait/2 {
+		return ""
+	}
+	dbCtx, cancel := context.WithTimeout(ctx, unleashDBWait)
+	defer cancel()
+	req, err := http.NewRequestWithContext(dbCtx, http.MethodGet, base+"/auth/reset/validate?token=bekci", nil)
+	if err != nil {
+		return ""
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		if dbCtx.Err() == context.DeadlineExceeded {
+			return "Unleash ayakta ama veritabanı yanıt vermiyor"
+		}
+		return ""
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 500 {
+		return fmt.Sprintf("Unleash ayakta ama veritabanı sorgusu başarısız (HTTP %d)", resp.StatusCode)
+	}
+	return ""
 }

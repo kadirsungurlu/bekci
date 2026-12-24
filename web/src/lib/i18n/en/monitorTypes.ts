@@ -490,7 +490,7 @@ export default {
     },
     unleash: {
       desc: 'Checks the health endpoint of an Unleash feature flag server or Unleash Edge',
-      about: 'Counts as down when /health is not 200 or health is not GOOD (Unleash returns 500 BAD when the database is lost). With the Edge option, /internal-backstage/ready must be READY.',
+      about: 'Counts as down when /health is not 200 or health is not GOOD. Unleash keeps saying GOOD when its database stops, so an endpoint that touches the database is read next; no reply counts as down. With the Edge option, /internal-backstage/ready must be READY.',
     },
     langfuse: {
       desc: 'Checks the Langfuse LLM observability platform health endpoint and optionally its database connection',
@@ -666,7 +666,7 @@ export default {
     },
     redpanda: {
       desc: "Checks the nodes and partition health of a Redpanda cluster",
-      about: "Reads /v1/cluster/health_overview from the admin API (9644); down when a node is down or in recovery mode, no controller is elected, or leaderless or under-replicated partitions exceed the limit.",
+      about: "Reads /v1/cluster/health_overview from the admin API (9644); down when a node is down or in recovery mode, no controller is elected, or leaderless or under-replicated partitions exceed the limit. Nodes low on disk space are only shown in the message.",
     },
     teamcity: {
       desc: "Checks a TeamCity server's state, build agents and queue",
@@ -1068,7 +1068,7 @@ export default {
     },
     kapacitor: {
       desc: "Checks that the Kapacitor server responds and its alert tasks are running",
-      about: "The /kapacitor/v1/ping endpoint is read and the version is taken from the header. Then the tasks are read: counts as down when more enabled tasks than the limit are not executing or report an error, their IDs are noted. Read only.",
+      about: "The /kapacitor/v1/ping endpoint is read and the version is taken from the header. Then the tasks are read: counts as down when more tasks than the limit are not executing, report an error or were disabled because they failed to start, their IDs are noted. Read only.",
     },
     kopia: {
       desc: "Checks that Kopia backups are recent and error free",
