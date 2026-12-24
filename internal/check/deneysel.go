@@ -101,7 +101,6 @@ var deneysel = map[string]bool{
 	"netlify_deploy":       true,
 	"northflank_build":     true,
 	"octopus":              true,
-	"ollama":               true,
 	"omada":                true,
 	"openmediavault":       true,
 	"openproject":          true,

@@ -51,6 +51,7 @@ func (ollamaChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Ollama adresinde sorgu ya da kimlik olmamalı")
 	}
+	c.URL = ollamaRoot(c.URL)
 	models := bsTubes(c.Models)
 	if len(models) > ollamaMaxModels {
 		return nil, invalid("En çok 50 model denetlenebilir")
@@ -87,6 +88,37 @@ func ollamaKey(s string) string {
 		s += ":latest"
 	}
 	return s
+}
+
+// ollamaRoot kopyalanan API adresini (OpenAI uyumlu /v1, /api/tags...) köke
+// indirir: denetim yolları köke eklenir, sonek kalırsa her istek 404 olur
+// (SAĞLAM-42, Ollama 0.40.25).
+func ollamaRoot(s string) string {
+	low := strings.ToLower(s)
+	for _, seg := range []string{"/api", "/v1"} {
+		if i := strings.Index(low, seg+"/"); i > strings.Index(low, "://")+2 {
+			return strings.TrimRight(s[:i], "/")
+		}
+		if strings.HasSuffix(low, seg) {
+			return strings.TrimRight(s[:len(s)-len(seg)], "/")
+		}
+	}
+	return s
+}
+
+// ollamaTagOf etiketsiz istenen adın indirilmiş başka etiketini verir
+// (smollm2 istenip yalnız smollm2:135m varsa "smollm2:135m"); yoksa "".
+func ollamaTagOf(want string, have ollamaModels) string {
+	w := strings.ToLower(strings.TrimSpace(want))
+	if i := strings.LastIndex(w, "/"); strings.Contains(w[i+1:], ":") {
+		return ""
+	}
+	for _, m := range have.Models {
+		if n := strings.ToLower(m.Name); strings.HasPrefix(n, w+":") {
+			return m.Name
+		}
+	}
+	return ""
 }
 
 // ollamaMissing istenen modellerden listede olmayanları verir (saf).
@@ -183,6 +215,9 @@ func (ollamaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return *r
 		}
 		if miss := ollamaMissing(want, tags); len(miss) > 0 {
+			if tag := ollamaTagOf(miss[0], tags); tag != "" {
+				return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: fmt.Sprintf("Ollama %s: model indirilmemiş: %s (indirilen etiket: %s)", ver.Version, ollamaFirst(miss), tag)}
+			}
 			return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: fmt.Sprintf("Ollama %s: model indirilmemiş: %s", ver.Version, ollamaFirst(miss))}
 		}
 	}

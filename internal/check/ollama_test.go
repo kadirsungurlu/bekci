@@ -50,6 +50,7 @@ func TestOllamaCheck(t *testing.T) {
 		{"yanlış belirteç", base + `,"token":"x"}`, "", 200, false, "HTTP 401"},
 		{"modeller etiketsiz eşleşir", base + `,"models":"llama3.2, Qwen2.5-coder:7b,hf.co/org/m:Q4"}`, "", 200, true, "3 model indirilmiş"},
 		{"eksik model", base + `,"models":"llama3.2,mistral,qwen2.5-coder"}`, "", 200, false, "model indirilmemiş: mistral, qwen2.5-coder"},
+		{"etiket ipucu", base + `,"models":"qwen2.5-coder"}`, "", 200, false, "(indirilen etiket: "},
 		{"bellekte", base + `,"models":"llama3.2","require_loaded":true}`, "", 200, true, "1 model bellekte"},
 		{"bellekte değil", base + `,"models":"llama3.2,qwen2.5-coder:7b","require_loaded":true}`, "", 200, false, "model bellekte değil: qwen2.5-coder:7b"},
 		{"bellek sayısı", base + `,"require_loaded":true}`, "", 200, true, "bellekte 1 model"},
@@ -73,6 +74,21 @@ func TestOllamaCheck(t *testing.T) {
 	nf := ollamaChecker{}.Check(context.Background(), json.RawMessage(`{"url":"`+srv.URL+`/x"}`))
 	if nf.Up || !strings.Contains(nf.Message, "404") {
 		t.Fatalf("404: %+v", nf)
+	}
+	for in, want := range map[string]string{
+		"http://a:11434/v1":          "http://a:11434",
+		"http://a:11434/api/tags":    "http://a:11434",
+		"https://a/ollama/v1/models": "https://a/ollama",
+		"http://a:11434/API/":        "http://a:11434",
+		"http://a:11434":             "http://a:11434",
+		"http://api:11434":           "http://api:11434",
+	} {
+		raw, err := (ollamaChecker{}).Normalize(json.RawMessage(`{"url":"` + in + `"}`))
+		var c OllamaConfig
+		json.Unmarshal(raw, &c)
+		if err != nil || c.URL != want {
+			t.Errorf("kök %s: %q %v", in, c.URL, err)
+		}
 	}
 	for _, bad := range []string{`{"url":""}`, `{"url":"ftp://a"}`, `{"url":"http://a?x=1"}`, `{"url":"http://a","models":"a b"}`} {
 		if _, err := (ollamaChecker{}).Normalize(json.RawMessage(bad)); err == nil {

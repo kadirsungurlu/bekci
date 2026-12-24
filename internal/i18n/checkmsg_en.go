@@ -3698,6 +3698,7 @@ var checkEN = map[string]string{
 	"Ollama yönlendirdi (HTTP %d): adres yanlış olabilir":                                        "Ollama redirected (HTTP %d): the address may be wrong",
 	"Ollama yanıtı HTTP %d":                                                                      "Ollama response HTTP %d",
 	"Ollama yanıtı okunamadı":                                                                    "Ollama response could not be read",
+	"Ollama %s: model indirilmemiş: %s (indirilen etiket: %s)":                                   "Ollama %s: model not pulled: %s (pulled tag: %s)",
 	"Ollama %s: model indirilmemiş: %s":                                                          "Ollama %s: model not pulled: %s",
 	"Ollama %s: bellekte model yok":                                                              "Ollama %s: no model loaded in memory",
 	"Ollama %s: model bellekte değil: %s":                                                        "Ollama %s: model not loaded in memory: %s",
