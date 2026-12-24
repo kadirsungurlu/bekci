@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -17,6 +18,7 @@ import (
 	"strconv"
 
 	"github.com/kadirsungurlu/bekci/internal/i18n"
+	"github.com/kadirsungurlu/bekci/internal/smtpauth"
 	"strings"
 	"time"
 )
@@ -126,6 +128,9 @@ func SendMailHeaders(ctx context.Context, cfg json.RawMessage, to, subject, text
 	})
 }
 
+// mailRootCAs nil = sistemin güvendiği kökler; testte sahte sunucunun kökü.
+var mailRootCAs *x509.CertPool
+
 // sendMail SMTP bağlantısını kurar ve body'nin ürettiği iletiyi toList
 // (virgülle ayrılmış) alıcılarına gönderir.
 func sendMail(ctx context.Context, c emailConfig, toList string, body func(from, to string) []byte) error {
@@ -148,7 +153,7 @@ func sendMail(ctx context.Context, c emailConfig, toList string, body func(from,
 		return err
 	}
 	conn.SetDeadline(deadline)
-	tlsCfg := &tls.Config{ServerName: c.Host}
+	tlsCfg := &tls.Config{ServerName: c.Host, RootCAs: mailRootCAs}
 	if c.Security == "tls" {
 		conn = tls.Client(conn, tlsCfg)
 	}
@@ -158,6 +163,9 @@ func sendMail(ctx context.Context, c emailConfig, toList string, body func(from,
 		return err
 	}
 	defer client.Close()
+	if err := client.Hello(smtpauth.Helo(from.Address)); err != nil {
+		return err
+	}
 
 	if c.Security == "starttls" {
 		if ok, _ := client.Extension("STARTTLS"); !ok {
@@ -168,7 +176,7 @@ func sendMail(ctx context.Context, c emailConfig, toList string, body func(from,
 		}
 	}
 	if c.Username != "" {
-		if err := client.Auth(smtp.PlainAuth("", c.Username, c.Password, c.Host)); err != nil {
+		if err := client.Auth(smtpauth.New(c.Username, c.Password, c.Host)); err != nil {
 			return fmt.Errorf("kimlik doğrulama: %w", err)
 		}
 	}

@@ -11,7 +11,7 @@ alttaki otomatik bölüm `sh scripts/harita.sh` ile yenilenir (elle düzenleme).
 - `internal/api/` — HTTP katmanı (stdlib net/http). `server.go`: çekirdek rotalar + ara katmanlar (CSRF, güvenlik başlıkları, dil)
 - `internal/store/` — SQL (PostgreSQL + TimescaleDB varsayılan; düz PG uyumlu; SQLite kullanımdan kalkıyor); migration'lar Go içinde; `storetest/` test veritabanı
 - `internal/engine/` — denetim döngüsü, olay (incident) açma/kapama (`incidents.go`), bakım, `hub.go` (SSE yayını)
-- `internal/notify/` — kanal sağlayıcıları (her tür bir dosya), `dispatcher.go` (kuyruk, tekrar, sessize alma, yükseltme), `email.go` (SMTP)
+- `internal/notify/` — kanal sağlayıcıları (her tür bir dosya), `dispatcher.go` (kuyruk, tekrar, sessize alma, yükseltme), `email.go` (SMTP; giriş PLAIN/LOGIN ve EHLO adı ortak `internal/smtpauth`, check/mailrt.go de kullanır)
 - `internal/check/` — izleyici türleri (http, tcp, dns, ping, sql, ...); `internal/i18n/` — sunucu tarafı TR/EN metinler
 - `internal/servers/` sunucu ajanı metrikleri · `internal/backup/` dışa/içe aktarma (Kuma, UptimeRobot) · `internal/webpush/`
 - `internal/apidocs/openapi.yaml` — API belgesi (yeni genel uç eklenirse güncelle)

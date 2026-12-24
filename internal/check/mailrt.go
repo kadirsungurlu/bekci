@@ -12,12 +12,12 @@ import (
 	"net"
 	"net/mail"
 	"net/smtp"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/kadirsungurlu/bekci/internal/netguard"
+	"github.com/kadirsungurlu/bekci/internal/smtpauth"
 )
 
 // MailRTConfig e-posta gidiş-dönüş denetimi (ÜRÜN-50): SMTP ile bir deneme
@@ -285,55 +285,6 @@ func mailRTCleanup(sess *imapSession, prefix string) {
 	}
 }
 
-// mailRTHelo EHLO adı: bazı sunucular tam alan adı olmayan EHLO'yu reddeder,
-// bu yüzden gönderenin alan adı kullanılır.
-func mailRTHelo(from string) string {
-	if d := from[strings.LastIndexByte(from, '@')+1:]; strings.Contains(d, ".") {
-		return d
-	}
-	return "bekci"
-}
-
-// mailRTAuth PLAIN, sunucu onu sunmayıp LOGIN sunuyorsa (Exchange, Microsoft
-// 365) LOGIN ile girer. Parola yalnız TLS üstünden gider.
-type mailRTAuth struct {
-	user, pass, host string
-	step             int
-	plain            smtp.Auth
-}
-
-func (a *mailRTAuth) Start(s *smtp.ServerInfo) (string, []byte, error) {
-	has := func(m string) bool {
-		return slices.ContainsFunc(s.Auth, func(x string) bool { return strings.EqualFold(x, m) })
-	}
-	if has("PLAIN") || !has("LOGIN") {
-		a.plain = smtp.PlainAuth("", a.user, a.pass, a.host)
-		return a.plain.Start(s)
-	}
-	if !s.TLS {
-		return "", nil, errors.New("unencrypted connection")
-	}
-	return "LOGIN", nil, nil
-}
-
-// Next LOGIN: sunucu önce kullanıcı adını, sonra parolayı sorar.
-func (a *mailRTAuth) Next(fromServer []byte, more bool) ([]byte, error) {
-	if a.plain != nil {
-		return a.plain.Next(fromServer, more)
-	}
-	if !more {
-		return nil, nil
-	}
-	a.step++
-	switch a.step {
-	case 1:
-		return []byte(a.user), nil
-	case 2:
-		return []byte(a.pass), nil
-	}
-	return nil, errors.New("unexpected server challenge")
-}
-
 // mailRTSend deneme iletisini SMTP ile gönderir.
 func mailRTSend(ctx context.Context, c MailRTConfig, subject string) error {
 	addr := net.JoinHostPort(c.SMTPHost, strconv.Itoa(c.SMTPPort))
@@ -358,7 +309,7 @@ func mailRTSend(ctx context.Context, c MailRTConfig, subject string) error {
 		return errors.New("SMTP karşılama okunamadı: " + describeErr(ctx, err))
 	}
 	defer cl.Close()
-	if err := cl.Hello(mailRTHelo(c.From)); err != nil {
+	if err := cl.Hello(smtpauth.Helo(c.From)); err != nil {
 		return errors.New("SMTP EHLO başarısız: " + truncate(err.Error(), 120))
 	}
 	if c.SMTPSecurity == "starttls" {
@@ -367,7 +318,7 @@ func mailRTSend(ctx context.Context, c MailRTConfig, subject string) error {
 		}
 	}
 	if c.SMTPUser != "" {
-		if err := cl.Auth(&mailRTAuth{user: c.SMTPUser, pass: c.SMTPPassword, host: c.SMTPHost}); err != nil {
+		if err := cl.Auth(smtpauth.New(c.SMTPUser, c.SMTPPassword, c.SMTPHost)); err != nil {
 			return errors.New("SMTP girişi reddedildi: " + truncate(err.Error(), 120))
 		}
 	}
