@@ -4,10 +4,12 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 
@@ -40,7 +42,8 @@ func (graylogChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Tarayıcıdan kopyalanan pano adresi (/search, /streams, /system/overview, ...) köke iner.
+	c.URL = panoKoku(c.URL, "search", "streams", "system", "alerts", "dashboards", "welcome", "sources", "security", "event-definitions", "inputs")
 	c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, "/api"), "/")
 	c.Token = strings.TrimSpace(c.Token)
 	c.Username = strings.TrimSpace(c.Username)
@@ -89,7 +92,12 @@ func (graylogChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		if err != nil {
 			return 0, nil, err
 		}
-		req.Header.Set("Accept", "application/json")
+		// lbstatus düz metin döner; Accept: application/json ile Graylog 406 verir.
+		if auth {
+			req.Header.Set("Accept", "application/json")
+		} else {
+			req.Header.Set("Accept", "text/plain, */*")
+		}
 		if auth {
 			if c.Token != "" {
 				req.SetBasicAuth(c.Token, "token")
@@ -126,6 +134,8 @@ func (graylogChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail("Graylog durum ucu bulunamadı (HTTP 404): adresi denetleyin")
 	case code >= 300 && code < 400:
 		return fail(fmt.Sprintf("Graylog yönlendirdi (HTTP %d): adresi denetleyin", code))
+	case code == http.StatusNotAcceptable:
+		return fail("Graylog durum ucu HTTP 406 verdi: adres Graylog API'si değil olabilir")
 	}
 	lb := strings.ToUpper(strings.TrimSpace(string(body)))
 	lb = strings.Trim(lb, `"`)
@@ -145,6 +155,11 @@ func (graylogChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 
 	code, body, err = get("/api/system/indexer/cluster/health", true)
 	if err != nil {
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) || os.IsTimeout(err) {
+			// Graylog 7, MongoDB kapalıyken kimlikli isteği yanıtlamadan bekletir;
+			// kimliksiz durum ucu ALIVE kalır (SAĞLAM-40e).
+			return fail("Graylog kimlikli isteğe yanıt vermedi (durum ucu ALIVE): MongoDB erişilemiyor olabilir")
+		}
 		return fail(describeErr(ctx, err))
 	}
 	switch {
@@ -164,6 +179,13 @@ func (graylogChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	if json.Unmarshal(body, &h) != nil || h.Status == nil {
 		if code != http.StatusOK {
+			// OpenSearch kapalıyken 500 {"message":"Couldn't read Elasticsearch cluster health"}
+			var e struct {
+				Message string `json:"message"`
+			}
+			if json.Unmarshal(body, &e) == nil && e.Message != "" {
+				return fail(fmt.Sprintf("Graylog dizin kümesine (OpenSearch) ulaşamıyor (HTTP %d): %s", code, clip(e.Message, 160)))
+			}
 			return fail(fmt.Sprintf("Graylog dizin kümesi yanıtı HTTP %d", code))
 		}
 		return fail("Graylog dizin kümesi sağlık yanıtı okunamadı")

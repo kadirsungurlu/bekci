@@ -2482,7 +2482,7 @@ export default {
     graylog: {
       url: 'Adres',
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Graylog adresi (/api olmadan); alt yol varsa onu da yazın, ör. https://graylog.ornek.com.',
+      urlHelp: 'Graylog adresi (/api olmadan); alt yol varsa onu da yazın, ör. https://graylog.ornek.com. Tarayıcıdan kopyalanan arama ya da sistem sayfası adresi köke indirilir.',
       token: 'API belirteci',
       tokenHelp: 'Önerilen: salt okunur kullanıcı için oluşturulan belirteç. Boşsa kullanıcı adı ve parola kullanılır.',
       username: 'Kullanıcı adı',

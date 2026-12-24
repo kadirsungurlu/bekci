@@ -2479,7 +2479,7 @@ export default {
     graylog: {
       url: 'Address',
       urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Graylog address (without /api); include the sub-path if any, e.g. https://graylog.example.com.',
+      urlHelp: 'Graylog address (without /api); include the sub-path if any, e.g. https://graylog.example.com. A search or system page address copied from the browser is reduced to the root.',
       token: 'API token',
       tokenHelp: 'Recommended: a token created for a read-only user. When empty, the username and password are used.',
       username: 'Username',

@@ -89,7 +89,6 @@ var deneysel = map[string]bool{
 	"gitlab":               true,
 	"gitlab_pipeline":      true,
 	"gitlab_runners":       true,
-	"graylog":              true,
 	"harbor":               true,
 	"harness_pipeline":     true,
 	"hdfs":                 true,

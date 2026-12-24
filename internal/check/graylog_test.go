@@ -25,14 +25,31 @@ func TestGraylogNormalize(t *testing.T) {
 	if got.URL != "https://g.ornek.com" || got.Username != "" || got.Password != "" {
 		t.Fatalf("normalize: %+v", got)
 	}
+	// tarayıcıdan kopyalanan pano adresi köke iner
+	for in, want := range map[string]string{
+		"https://g.ornek.com/search?q=x&rangetype=relative#a": "https://g.ornek.com",
+		"https://g.ornek.com/system/overview":                 "https://g.ornek.com",
+		"https://o.com/graylog/streams/abc/search":            "https://o.com/graylog",
+	} {
+		raw, err := c.Normalize(json.RawMessage(`{"url":"` + in + `","token":"t"}`))
+		json.Unmarshal(raw, &got)
+		if err != nil || got.URL != want {
+			t.Errorf("%s -> %q %v", in, got.URL, err)
+		}
+	}
 }
 
 func TestGraylogCheck(t *testing.T) {
-	lb, lbCode := "ALIVE", 200
+	lb, lbCode, healthCode := "ALIVE", 200, 200
 	health, sys := `{"status":"green","shards":{"active":12,"initializing":0,"relocating":0,"unassigned":0}}`, `{"version":"6.1.4+abc","is_processing":true}`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/g/api/system/lbstatus":
+			// gerçek Graylog 7.0: düz metin uç Accept: application/json'a 406 verir
+			if r.Header.Get("Accept") == "application/json" {
+				w.WriteHeader(http.StatusNotAcceptable)
+				return
+			}
 			w.WriteHeader(lbCode)
 			w.Write([]byte(lb))
 			return
@@ -44,6 +61,7 @@ func TestGraylogCheck(t *testing.T) {
 		}
 		switch r.URL.Path {
 		case "/g/api/system/indexer/cluster/health":
+			w.WriteHeader(healthCode)
 			w.Write([]byte(health))
 		case "/g/api/system":
 			w.Write([]byte(sys))
@@ -83,6 +101,10 @@ func TestGraylogCheck(t *testing.T) {
 			lb, lbCode = "THROTTLED", 429
 		}, true, "THROTTLED; mesaj işleme duraklatılmış"},
 		{"dead", tok + `}`, func() { lb, lbCode = "DEAD", 503 }, false, "DEAD"},
+		{"opensearch kapalı", tok + `}`, func() {
+			lb, lbCode, healthCode = "ALIVE", 200, 500
+			health = `{"type":"ApiError","message":"Couldn't read Elasticsearch cluster health"}`
+		}, false, "dizin kümesine (OpenSearch) ulaşamıyor (HTTP 500): Couldn't read"},
 		{"graylog değil", tok + `}`, func() { lb, lbCode = "<html>", 200 }, false, "okunamadı"},
 	}
 	for _, tc := range cases {
