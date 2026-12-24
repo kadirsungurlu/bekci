@@ -20,9 +20,11 @@ import (
 // erişimde gerekir, yoksa 403). Yanıt alınamazsa ya da Rspamd /stat gibi
 // görünmezse çalışmıyor sayılır. max_reject_pct: iki denetim arasında taranan
 // iletilerin reject eylemi yüzdesi bu sınırı aşarsa çalışmıyor (yanlış pozitif
-// dalgası, bozuk kural); ilk denetimde ve Rspamd yeniden başlayınca
-// (scanned/uptime geriler) açılıştan beri toplam kullanılır. min_scanned'dan
-// az ileti taranmışsa oran değerlendirilmez.
+// dalgası, bozuk kural). Sayaçlar Rspamd yeniden başlayınca da korunur
+// (kapanışta diske yazılır), yani toplam bütün geçmişi taşır: ilk denetimde
+// yalnız gösterilir, sınırla karşılaştırılmaz. Sayaçlar gerilerse (stat_reset,
+// silinen veri klasörü) sıfırdan başlanmış sayılır. min_scanned'dan az ileti
+// taranmışsa oran değerlendirilmez.
 
 type RspamdConfig struct {
 	URL          string  `json:"url"` // ör. http://mail.example.com:11334
@@ -76,13 +78,12 @@ func (rspamdChecker) Target(raw json.RawMessage) string {
 type rspamdStat struct {
 	Scanned  *float64           `json:"scanned"`
 	Actions  map[string]float64 `json:"actions"`
-	Uptime   float64            `json:"uptime"`
 	Version  string             `json:"version"`
 	ReadOnly bool               `json:"read_only"`
 }
 
 type rspamdCounters struct {
-	Uptime, Scanned, Reject float64
+	Scanned, Reject float64
 }
 
 var rspamdSeen sync.Map
@@ -93,7 +94,7 @@ func rspamdParse(b []byte) (rspamdCounters, string, bool) {
 	if json.Unmarshal(b, &s) != nil || s.Scanned == nil || s.Actions == nil {
 		return rspamdCounters{}, "", false
 	}
-	return rspamdCounters{Uptime: s.Uptime, Scanned: *s.Scanned, Reject: s.Actions["reject"]}, s.Version, true
+	return rspamdCounters{Scanned: *s.Scanned, Reject: s.Actions["reject"]}, s.Version, true
 }
 
 func (rspamdChecker) Check(ctx context.Context, raw json.RawMessage) Result {
@@ -146,28 +147,29 @@ func (rspamdChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 }
 
 // rspamdVerdict sayaçları sınırla karşılaştırır (saf). prev önceki denetimdir;
-// yoksa ya da Rspamd yeniden başladıysa açılıştan beri toplam kullanılır.
+// yoksa sınır değerlendirilmez, sayaçlar gerilediyse sıfırlanmış sayılıp yeni
+// değerlerin kendisi kullanılır.
 func rspamdVerdict(c RspamdConfig, s rspamdCounters, prev *rspamdCounters, ver string, ping int64) Result {
 	if ver == "" {
 		ver = "?"
 	}
 	n, rj := s.Scanned, s.Reject
-	window := false
-	if prev != nil && s.Uptime >= prev.Uptime && n >= prev.Scanned && rj >= prev.Reject {
+	reset := prev != nil && (n < prev.Scanned || rj < prev.Reject)
+	window := prev != nil && !reset
+	if window {
 		n, rj = n-prev.Scanned, rj-prev.Reject
-		window = true
 	}
 	pct := -1.0
 	if n > 0 {
 		pct = rj / n * 100
 	}
-	if c.MaxRejectPct > 0 && pct > c.MaxRejectPct && n >= float64(c.MinScanned) {
+	if prev != nil && c.MaxRejectPct > 0 && pct > c.MaxRejectPct && n >= float64(c.MinScanned) {
 		if window {
 			return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Rspamd %s: son denetimden beri reddedilen %%%.1f (sınır %%%.1f, %.0f/%.0f ileti)", ver, pct, c.MaxRejectPct, rj, n)}
 		}
-		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Rspamd %s: açılıştan beri reddedilen %%%.1f (sınır %%%.1f, %.0f/%.0f ileti)", ver, pct, c.MaxRejectPct, rj, n)}
+		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Rspamd %s: sayaçlar sıfırlandığından beri reddedilen %%%.1f (sınır %%%.1f, %.0f/%.0f ileti)", ver, pct, c.MaxRejectPct, rj, n)}
 	}
-	msg := fmt.Sprintf("Rspamd %s: %.0f ileti tarandı", ver, n)
+	msg := fmt.Sprintf("Rspamd %s: toplam %.0f ileti tarandı", ver, n)
 	if window {
 		msg = fmt.Sprintf("Rspamd %s: son denetimden beri %.0f ileti tarandı", ver, n)
 	}

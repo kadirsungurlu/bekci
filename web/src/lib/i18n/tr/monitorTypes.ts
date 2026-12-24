@@ -1266,7 +1266,7 @@ export default {
     },
     rspamd: {
       desc: 'Rspamd denetleyicisinin yanıtını ve reddedilen ileti oranını denetler',
-      about: 'Rspamd denetleyicisinden (controller, genelde 11334) /stat okunur; parola verilirse Password başlığıyla gönderilir. Yanıt alınamazsa çalışmıyor sayılır. İki denetim arasında taranan iletilerin reject yüzdesi sınırı aşarsa (yanlış pozitif dalgası, bozuk kural) çalışmıyor sayılır; ilk denetimde ve Rspamd yeniden başlayınca açılıştan beri toplam kullanılır.',
+      about: 'Rspamd denetleyicisinden (controller, genelde 11334) /stat okunur; parola verilirse Password başlığıyla gönderilir. Yanıt alınamazsa çalışmıyor sayılır. İki denetim arasında taranan iletilerin reject yüzdesi sınırı aşarsa (yanlış pozitif dalgası, bozuk kural) çalışmıyor sayılır; ilk denetimde oran yalnız gösterilir.',
     },
     unbound: {
       desc: 'Unbound çözümleyicisinin SERVFAIL oranına ve düşürülen sorgulara bakar',
@@ -1282,7 +1282,7 @@ export default {
     },
     beanstalkd: {
       desc: 'Beanstalkd iş kuyruğunda bekleyen ve gömülü işleri sayar',
-      about: 'Sunucuya bağlanıp stats komutunu gönderir; yanıt gelmezse çalışmıyor sayılır. Tüp adları verilirse her tüp için stats-tube okunur ve bulunamayan tüp çalışmıyor sayılır. Hazır bekleyen iş (current-jobs-ready) ya da gömülü iş (current-jobs-buried) sayısı sınıra ulaşırsa çalışmıyor sayılır. Beanstalkd kimlik doğrulaması desteklemez; portu yalnız iç ağa açın.',
+      about: 'Sunucuya bağlanıp stats komutunu gönderir; yanıt gelmezse ya da sunucu boşaltma (draining) kipindeyse çalışmıyor sayılır. Tüp adları verilirse her tüp için stats-tube okunur ve bulunamayan tüp çalışmıyor sayılır. Hazır bekleyen iş (current-jobs-ready) ya da gömülü iş (current-jobs-buried) sayısı sınıra ulaşırsa çalışmıyor sayılır. Beanstalkd kimlik doğrulaması desteklemez; portu yalnız iç ağa açın.',
     },
     zookeeper: {
       desc: 'ZooKeeper sunucusunun rolüne ve bekleyen isteklerine bakar',

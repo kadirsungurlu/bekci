@@ -61,6 +61,11 @@ yetkisiz kullanıcı doğru; yanlış parola ve reddedilen bağlantı iletileri 
 | `couchdb` | CouchDB 3.5.4 (iki düğüm) | 2026-12-24 | geçti (düzeltildi: `/_utils/` pano adresi reddediliyordu): üyelik, düğüm düşmesi ve sınır, bakım kipi, zorunlu kimlik, yanlış parola, durma | SAĞLAM-15 |
 | `zookeeper` | ZooKeeper 3.10.0 (üç üyeli küme ve tek) | 2026-12-24 | geçti: lider, takipçi, takipçi sayısı, rol, yalnız `srvr`, çoğunluk kaybı ve dönüş, durma | SAĞLAM-15 |
 | `ssh` | OpenSSH 10.3p1, Dropbear 2026.95 | 2026-12-24 | geçti (düzeltildi: ecdsa ya da rsa parmak izi sabitlenince yanlış "anahtar değişmiş"; `PerSourcePenalties` reddinin iletisi): OpenSSH ile sabitsiz, ed25519/ecdsa/rsa/ecdsa-521 sabit, liste, yabancı anahtar, sürüm satırı, geçici ret, kapalı kapı, durma; 5 sn aralıkta ceza oluşmadı; Dropbear ile yalnız sabitsiz | SAĞLAM-16 |
+| `beanstalkd` | Beanstalkd 1.13 | 2026-12-24 | geçti (düzeltildi: boşaltma kipinde (SIGUSR1) sunucu işi reddederken yeşil kalıyordu): genel, tüp, olmayan tüp, hazır ve gömülü sınırları, boşaltma, yanlış kapı, durma. Kimlik doğrulaması yok | SAĞLAM-17 |
+| `gearman` | gearmand 1.1.21 | 2026-12-24 | geçti: genel, işçisiz ve olmayan işlev, işçinin ölmesi, işlev ve toplam kuyruk sınırı, yanlış kapı, durma. Kimlik doğrulaması yok | SAĞLAM-17 |
+| `mosquitto` | Mosquitto 2.1.4 | 2026-12-24 | geçti (düzeltildi: yanlış parola ve ağ hatası ham İngilizce geliyordu; `mqtt` de aynı): anonim, parola, yanlış parola, $SYS izni yok, `sys_interval 0`, TLS (güvenilmez, yoksay, düz ve TLS karışık), ws, gerçek abonelerle en az ve en çok istemci, durma | SAĞLAM-17 |
+| `clamav` | ClamAV 1.5.5 | 2026-12-24 | geçti (düzeltildi: `EnableVersionCommand no` iken "protokole uymuyor"): sürüm, EICAR, eski imza (258 saat) down, freshclam sonrası up, VERSION kapalı, yanlış kapı, durma. Kimlik doğrulaması yok | SAĞLAM-17 |
+| `rspamd` | Rspamd 4.3.4 | 2026-12-24 | geçti (düzeltildi: sayaçlar yeniden başlatmada korunduğundan bütün geçmişin oranı ilk denetimde yanlış düşürüyordu): salt okunur ve yönetim parolası, yanlış parola, parolasız, `secure_ip`, GTUBE ile iki denetim arası %100 red, yeniden başlatma, normal işçi kapısı, durma | SAĞLAM-17 |
 
 Yeniden deneme: `BEKCI_TEST_GERCEK=<liste.json> go test ./internal/check -run TestGercekServis -v`
 (liste biçimi `internal/check/gercek_test.go` başında).

@@ -132,6 +132,16 @@ func TestBeanstalkdCheck(t *testing.T) {
 	}
 }
 
+func TestBeanstalkdDraining(t *testing.T) {
+	st, ok := parseBsStats("---\ncurrent-jobs-ready: 1\ndraining: true\n", "")
+	if !ok || !st.drain {
+		t.Fatalf("%+v ok=%v", st, ok)
+	}
+	if st, _ := parseBsStats("---\ncurrent-jobs-ready: 1\ndraining: false\n", ""); st.drain {
+		t.Fatalf("%+v", st)
+	}
+}
+
 func TestBeanstalkdBadProtocol(t *testing.T) {
 	port := sahteBs(t, [2]int{}, nil, true)
 	r := bsRun(t, map[string]any{"host": "127.0.0.1", "port": port})

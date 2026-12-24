@@ -157,6 +157,19 @@ func (clamavChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return down(describeErr(ctx, err))
 	}
 	ping := msSince(start)
+	if resp == "COMMAND UNAVAILABLE" { // clamd 1.5+: EnableVersionCommand no
+		if c.MaxSigAgeH > 0 {
+			return Result{Up: false, PingMs: ping, Message: "ClamAV VERSION komutu kapalı, imza yaşı okunamıyor: clamd.conf'ta EnableVersionCommand yes yapın ya da imza yaşı sınırını 0 bırakın"}
+		}
+		pong, err := clamCmd(ctx, addr, "PING", nil)
+		if err != nil {
+			return down(describeErr(ctx, err))
+		}
+		if pong != "PONG" {
+			return Result{Up: false, PingMs: ping, Message: "Yanıt ClamAV (clamd) protokolüne uymuyor"}
+		}
+		return clamVerdict(ctx, c, addr, clamVersion{engine: "?"}, ping, time.Now())
+	}
 	v, ok := parseClamVersion(resp)
 	if !ok {
 		return Result{Up: false, PingMs: ping, Message: "Yanıt ClamAV (clamd) protokolüne uymuyor"}

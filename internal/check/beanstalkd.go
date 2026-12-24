@@ -97,6 +97,7 @@ type bsStat struct {
 	ready   int64
 	buried  int64
 	res     int64
+	drain   bool // boşaltma kipi (SIGUSR1): put reddedilir
 }
 
 var errBsNotFound = fmt.Errorf("NOT_FOUND")
@@ -149,6 +150,8 @@ func parseBsStats(s, tube string) (bsStat, bool) {
 			st.buried = n
 		case "current-jobs-reserved":
 			st.res = n
+		case "draining":
+			st.drain = v == "true"
 		}
 	}
 	return st, ok
@@ -184,6 +187,9 @@ func (beanstalkdChecker) Check(ctx context.Context, raw json.RawMessage) Result 
 	glob, ok := parseBsStats(body, "")
 	if !ok {
 		return Result{Up: false, PingMs: ping, Message: "Yanıt Beanstalkd protokolüne uymuyor"}
+	}
+	if glob.drain {
+		return Result{Up: false, PingMs: ping, Message: "Beanstalkd boşaltma (draining) kipinde: yeni iş kabul etmiyor"}
 	}
 	stats := []bsStat{glob}
 	if tubes := bsTubes(c.Tubes); len(tubes) > 0 {

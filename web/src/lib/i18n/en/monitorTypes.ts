@@ -1266,7 +1266,7 @@ export default {
     },
     rspamd: {
       desc: 'Checks the Rspamd controller and the rejected message rate',
-      about: 'Reads /stat from the Rspamd controller (usually 11334); when a password is set it is sent in the Password header. Down when there is no response. Down when the reject percentage of messages scanned between two checks exceeds the limit (false positive wave, broken rule); on the first check and after an Rspamd restart the totals since start are used.',
+      about: 'Reads /stat from the Rspamd controller (usually 11334); when a password is set it is sent in the Password header. Down when there is no response. Down when the reject percentage of messages scanned between two checks exceeds the limit (false positive wave, broken rule); on the first check the percentage is only shown.',
     },
     unbound: {
       desc: 'Checks the Unbound resolver SERVFAIL rate and dropped queries',
@@ -1282,7 +1282,7 @@ export default {
     },
     beanstalkd: {
       desc: 'Counts ready and buried jobs in a Beanstalkd work queue',
-      about: 'Connects to the server and sends the stats command; no answer marks the monitor down. When tube names are given, stats-tube is read for each tube and a missing tube marks the monitor down. Down when ready jobs (current-jobs-ready) or buried jobs (current-jobs-buried) reach the limit. Beanstalkd has no authentication; expose the port only on an internal network.',
+      about: 'Connects to the server and sends the stats command; no answer or a server in draining mode marks the monitor down. When tube names are given, stats-tube is read for each tube and a missing tube marks the monitor down. Down when ready jobs (current-jobs-ready) or buried jobs (current-jobs-buried) reach the limit. Beanstalkd has no authentication; expose the port only on an internal network.',
     },
     zookeeper: {
       desc: 'Checks the role and outstanding requests of a ZooKeeper server',

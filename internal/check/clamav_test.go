@@ -56,6 +56,8 @@ func sahteClam(t *testing.T, version string, algila bool) int {
 					} else {
 						c.Write([]byte("stream: OK\x00"))
 					}
+				case "zPING":
+					c.Write([]byte("PONG\x00"))
 				default:
 					c.Write([]byte("UNKNOWN COMMAND\x00"))
 				}
@@ -87,6 +89,17 @@ func TestClamAVNormalize(t *testing.T) {
 		if _, err := (clamavChecker{}).Normalize(json.RawMessage(bad)); err == nil {
 			t.Errorf("geçmeliydi değil: %s", bad)
 		}
+	}
+}
+
+// clamd 1.5: EnableVersionCommand no
+func TestClamAVVersionKapali(t *testing.T) {
+	port := sahteClam(t, "COMMAND UNAVAILABLE", true)
+	if r := clamRun(t, port, `,"max_sig_age_h":48`); r.Up || !strings.Contains(r.Message, "EnableVersionCommand") {
+		t.Errorf("%+v", r)
+	}
+	if r := clamRun(t, port, `,"max_sig_age_h":0,"scan_test":true`); !r.Up || r.Message != "ClamAV ?, EICAR algılandı" {
+		t.Errorf("%+v", r)
 	}
 }
 

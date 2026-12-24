@@ -13,6 +13,7 @@ import (
 	"time"
 
 	mqtt "github.com/eclipse/paho.mqtt.golang"
+	"github.com/eclipse/paho.mqtt.golang/packets"
 )
 
 // MQTTConfig bir MQTT broker'ına bağlanır; bir konu (topic) verilmişse o
@@ -128,7 +129,7 @@ func (mqttChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 		return down("Zaman aşımı")
 	} else if err != nil {
 		dg.failConn(ctx, err)
-		return down("Bağlanılamadı: " + err.Error())
+		return down(mqttConnErr(ctx, err))
 	}
 	defer client.Disconnect(250)
 	ping := msSince(start)
@@ -180,6 +181,22 @@ func (mqttChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) 
 		dg.failClass(PhaseResponse, ClassNoMessage)
 		return down(fmt.Sprintf("%q konusunda mesaj gelmedi (zaman aşımı)", c.Topic))
 	}
+}
+
+// mqttConnErr bağlanma hatasını açık iletiye çevirir. Mosquitto 2 yanlış
+// parolada da "not authorized" döner; ikisi ayırt edilemediğinden tek iletidir.
+func mqttConnErr(ctx context.Context, err error) string {
+	if errors.Is(err, packets.ErrorRefusedBadUsernameOrPassword) || errors.Is(err, packets.ErrorRefusedNotAuthorised) {
+		return "Broker girişi reddetti: kullanıcı adı, parola ya da yetki hatalı"
+	}
+	msg := describeErr(ctx, err)
+	if msg == err.Error() { // kütüphanenin "network Error : " öneki bilgi taşımaz
+		msg = strings.TrimPrefix(msg, packets.ErrorNetworkError.Error()+" : ")
+	}
+	if msg == "EOF" {
+		msg = "sunucu yanıt vermeden bağlantıyı kapattı (port ve TLS ayarını denetleyin)"
+	}
+	return "Bağlanılamadı: " + msg
 }
 
 // mqttConnect bağlantıyı en fazla ctx süresince bekler. ctx önce biterse

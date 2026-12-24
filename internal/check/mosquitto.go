@@ -144,7 +144,7 @@ func (mosquittoChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if timedOut, err := mqttConnect(ctx, client); timedOut {
 		return down("Zaman aşımı")
 	} else if err != nil {
-		return down("Bağlanılamadı: " + err.Error())
+		return down(mqttConnErr(ctx, err))
 	}
 	defer client.Disconnect(250)
 	ping := msSince(start)
