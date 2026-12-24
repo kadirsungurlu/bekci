@@ -222,7 +222,7 @@ export default {
     },
     openproject: {
       desc: 'Checks OpenProject health checks: database, job queue, mail',
-      about: 'Reads /health_checks/all.json. A check with success false counts as down, its name and message are noted; worker_backed_up (job queue backlog) is a warning.',
+      about: 'Reads /health_checks/all.json. A check with success false counts as down, its name and message are noted; worker_backed_up (job queue backlog) and puma (request backlog) are warnings.',
     },
     awx: {
       desc: 'Checks AWX / Ansible Automation Platform instances and failed jobs via the REST API',
@@ -454,7 +454,7 @@ export default {
     },
     chatwoot: {
       desc: 'Checks the Chatwoot status endpoint: queue (Redis) and data (PostgreSQL) services',
-      about: 'Reads the unauthenticated /api. Counts as down when queue_services or data_services is not ok or the response is not 200; the version is noted in the message.',
+      about: 'Reads the unauthenticated /api. Counts as down when queue_services or data_services is not ok or the response is not 200; the version is noted in the message. This endpoint does not show whether the Sidekiq worker is running.',
     },
     arr: {
       desc: 'Checks the health of Sonarr, Radarr, Lidarr, Readarr or Prowlarr',
@@ -1837,10 +1837,11 @@ export default {
       urlHelp: 'OpenProject address; include the sub-path if any, e.g. https://openproject.example.com.',
       username: 'Username',
       usernameMsg: 'The username must not contain spaces or colons.',
-      usernameHelp: 'Optional. Set it as Basic credentials when OPENPROJECT_HEALTH__CHECKS__AUTHENTICATION__PASSWORD is configured.',
+      usernameHelp: 'Can be left empty: OpenProject accepts only the name health_checks on this endpoint.',
       password: 'Password',
-      warnDown: 'Count job queue backlog as an outage',
-      warnDownHelp: 'When off, the worker_backed_up warning is only noted in the message.',
+      passwordHelp: 'The OPENPROJECT_HEALTH__CHECKS__AUTHENTICATION__PASSWORD value if it is set; otherwise leave empty.',
+      warnDown: 'Count queue backlog as an outage',
+      warnDownHelp: 'When off, worker_backed_up and puma warnings are only noted in the message.',
     },
     awx: {
       url: 'Address',

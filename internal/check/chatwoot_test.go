@@ -20,6 +20,16 @@ func TestChatwootNormalize(t *testing.T) {
 	if err != nil || !strings.Contains(string(out), `"url":"https://x/destek"`) {
 		t.Fatalf("%s %v", out, err)
 	}
+	for in, want := range map[string]string{
+		"https://x/app/accounts/1/conversations/5?messageId=3": `"url":"https://x"`,
+		"https://x/super_admin/sign_in":                        `"url":"https://x"`,
+		"https://x/destek/app/login":                           `"url":"https://x/destek"`,
+		"https://x/api":                                        `"url":"https://x"`,
+	} {
+		if o, err := c.Normalize(json.RawMessage(`{"url":"` + in + `"}`)); err != nil || !strings.Contains(string(o), want) {
+			t.Errorf("%s -> %s %v", in, o, err)
+		}
+	}
 	if got := c.Target(out); got != "x" {
 		t.Fatalf("target %q", got)
 	}
@@ -28,6 +38,15 @@ func TestChatwootNormalize(t *testing.T) {
 func TestChatwootCheck(t *testing.T) {
 	mode := "ok"
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/destek/public/api/v1/inboxes/bekci-denetim" {
+			if mode == "bayat" {
+				w.WriteHeader(404)
+				w.Write([]byte(`{"status":404,"error":"Not Found"}`))
+			} else {
+				w.WriteHeader(500)
+			}
+			return
+		}
 		if r.URL.Path != "/destek/api" {
 			http.NotFound(w, r)
 			return
@@ -37,6 +56,8 @@ func TestChatwootCheck(t *testing.T) {
 			w.Write([]byte(`{"version":"4.1.0","timestamp":"2026-12-20 12:00:00","queue_services":"ok","data_services":"ok"}`))
 		case "db":
 			w.Write([]byte(`{"version":"4.1.0","queue_services":"failing","data_services":"ok"}`))
+		case "bayat", "pg":
+			w.Write([]byte(`{"version":"4.21.0","queue_services":"ok","data_services":"failing"}`))
 		case "500":
 			w.WriteHeader(500)
 			w.Write([]byte(`<html>err</html>`))
@@ -63,6 +84,8 @@ func TestChatwootCheck(t *testing.T) {
 	}{
 		{"ok", true, "Chatwoot 4.1.0 sağlıklı"},
 		{"db", false, "Chatwoot sağlıksız (HTTP 200): queue_services (Redis)"},
+		{"bayat", true, "Chatwoot 4.21.0 sağlıklı (Redis, PostgreSQL)"},
+		{"pg", false, "Chatwoot sağlıksız (HTTP 200): data_services (PostgreSQL)"},
 		{"500", false, "Chatwoot yanıtı HTTP 500"},
 		{"html", false, "okunamadı"},
 		{"other", false, "okunamadı"},

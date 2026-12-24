@@ -221,7 +221,7 @@ export default {
     },
     openproject: {
       desc: 'OpenProject sağlık denetimlerine bakar: veritabanı, iş kuyruğu, e-posta',
-      about: '/health_checks/all.json okunur. success false olan denetim çalışmıyor sayılır, ad ve ileti iletiye yazılır; worker_backed_up (iş kuyruğu birikmesi) uyarıdır.',
+      about: '/health_checks/all.json okunur. success false olan denetim çalışmıyor sayılır, ad ve ileti iletiye yazılır; worker_backed_up (iş kuyruğu birikmesi) ve puma (istek birikmesi) uyarıdır.',
     },
     awx: {
       desc: 'AWX / Ansible Automation Platform örneklerine ve başarısız işlere REST API ile bakar',
@@ -453,7 +453,7 @@ export default {
     },
     chatwoot: {
       desc: 'Chatwoot durum ucuna bakar: kuyruk (Redis) ve veri (PostgreSQL) servisleri',
-      about: 'Kimliksiz /api okunur. queue_services ya da data_services ok değilse veya yanıt 200 değilse çalışmıyor sayılır; sürüm iletiye yazılır.',
+      about: 'Kimliksiz /api okunur. queue_services ya da data_services ok değilse veya yanıt 200 değilse çalışmıyor sayılır; sürüm iletiye yazılır. Sidekiq işçisinin çalıştığı bu uçtan görülmez.',
     },
     arr: {
       desc: 'Sonarr, Radarr, Lidarr, Readarr ya da Prowlarr sağlık denetimine bakar',
@@ -1840,10 +1840,11 @@ export default {
       urlHelp: 'OpenProject adresi; alt yol varsa onu da yazın, ör. https://openproject.ornek.com.',
       username: 'Kullanıcı adı',
       usernameMsg: 'Kullanıcı adı boşluk ve iki nokta içermemeli.',
-      usernameHelp: 'İsteğe bağlı. OPENPROJECT_HEALTH__CHECKS__AUTHENTICATION__PASSWORD ayarlıysa Basic kimlik olarak verin.',
+      usernameHelp: 'Boş bırakılabilir: OpenProject bu uçta yalnız health_checks adını kabul eder.',
       password: 'Parola',
-      warnDown: 'İş kuyruğu birikmesini kesinti say',
-      warnDownHelp: 'Kapalıyken worker_backed_up uyarısı yalnız iletiye yazılır.',
+      passwordHelp: 'OPENPROJECT_HEALTH__CHECKS__AUTHENTICATION__PASSWORD ayarlıysa o parola; değilse boş bırakın.',
+      warnDown: 'Kuyruk birikmesini kesinti say',
+      warnDownHelp: 'Kapalıyken worker_backed_up ve puma uyarıları yalnız iletiye yazılır.',
     },
     awx: {
       url: 'Adres',

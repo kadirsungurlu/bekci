@@ -16,6 +16,9 @@ import (
 
 // Chatwoot (müşteri destek). Kimliksiz GET /api: {"version":"..","queue_services":"ok","data_services":"ok"};
 // queue_services Redis, data_services PostgreSQL; "ok" değilse down, sürüm iletiye yazılır.
+// /api yalnız Redis'e PING atar: Sidekiq işçisinin çalıştığını göstermez.
+// data_services kopan bağlantıyı yenilemez: PostgreSQL geri gelse de veritabanı kullanan
+// bir istek gelene kadar "failing" kalır. Bu yüzden önce veritabanı okuyan genel bir uçla doğrulanır.
 // Alt yolda yayınlanıyorsa yol adrese yazılır. Yönlendirme izlenmez.
 
 type ChatwootConfig struct {
@@ -27,12 +30,40 @@ type chatwootChecker struct{}
 
 func init() { Register("chatwoot", chatwootChecker{}) }
 
+// chatwootErr istek hatasını açıklar.
+func chatwootErr(ctx context.Context, err error) string {
+	if strings.Contains(err.Error(), "server gave HTTP response to HTTPS client") {
+		return "Sunucu HTTPS değil düz HTTP yanıt verdi; adresi http:// ile girin"
+	}
+	return describeErr(ctx, err)
+}
+
+// chatwootDBOK olmayan bir gelen kutusunu sorar: Chatwoot kaydı veritabanında arar,
+// veritabanı çalışıyorsa JSON 404, çalışmıyorsa 500 döner. Hiçbir şey yazmaz.
+func chatwootDBOK(ctx context.Context, client *http.Client, base string) bool {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/public/api/v1/inboxes/bekci-denetim", nil)
+	if err != nil {
+		return false
+	}
+	req.Header.Set("Accept", "application/json")
+	resp, err := client.Do(req)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	var e struct {
+		Status int `json:"status"`
+	}
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 4*1024))
+	return resp.StatusCode == http.StatusNotFound && json.Unmarshal(body, &e) == nil && e.Status == http.StatusNotFound
+}
+
 func (chatwootChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	var c ChatwootConfig
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "app", "super_admin", "api")
 	if c.URL == "" {
 		return nil, invalid("Chatwoot adresi gerekli")
 	}
@@ -73,7 +104,7 @@ func (chatwootChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	resp, err := client.Do(req)
 	ping := time.Since(start).Milliseconds()
 	if err != nil {
-		r := down(describeErr(ctx, err))
+		r := down(chatwootErr(ctx, err))
 		r.PingMs = ping
 		return r
 	}
@@ -94,6 +125,9 @@ func (chatwootChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		Data    *string `json:"data_services"`
 	}
 	if json.Unmarshal(body, &st) != nil || (st.Queue == nil && st.Data == nil) {
+		if code == http.StatusInternalServerError {
+			return fail("Chatwoot yanıtı HTTP 500: Redis ya da PostgreSQL yanıt vermiyor olabilir")
+		}
 		if code != http.StatusOK {
 			return fail(fmt.Sprintf("Chatwoot yanıtı HTTP %d", code))
 		}
@@ -104,7 +138,7 @@ func (chatwootChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if st.Queue == nil || *st.Queue != "ok" {
 		bad = append(bad, "queue_services (Redis)")
 	}
-	if st.Data == nil || *st.Data != "ok" {
+	if (st.Data == nil || *st.Data != "ok") && (len(bad) > 0 || !chatwootDBOK(ctx, client, c.URL)) {
 		bad = append(bad, "data_services (PostgreSQL)")
 	}
 	ver := strings.TrimSpace(st.Version)
@@ -117,7 +151,7 @@ func (chatwootChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	case code != http.StatusOK:
 		return fail(fmt.Sprintf("Chatwoot yanıtı HTTP %d", code))
 	case ver != "":
-		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Chatwoot %s sağlıklı (kuyruk, veri)", ver)}
+		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Chatwoot %s sağlıklı (Redis, PostgreSQL)", ver)}
 	}
-	return Result{Up: true, PingMs: ping, Message: "Chatwoot sağlıklı (kuyruk, veri)"}
+	return Result{Up: true, PingMs: ping, Message: "Chatwoot sağlıklı (Redis, PostgreSQL)"}
 }

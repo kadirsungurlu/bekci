@@ -18,9 +18,11 @@ import (
 // OpenProject (proje yönetimi). GET /health_checks/all.json (okcomputer):
 // {"default":{"message":"...","success":true},"database":{...},"worker":{...},
 // "worker_backed_up":{...},"mail":{...},"puma":{...}}; bir denetim düşerse HTTP 500.
-// success false denetim çalışmıyor sayılır (ad + ileti iletide); worker_backed_up
-// (iş kuyruğu birikmesi) uyarıdır: çalışıyor sayılır, warn_down açıksa çalışmıyor.
-// OPENPROJECT_HEALTH__CHECKS__AUTHENTICATION__PASSWORD ayarlıysa Basic kimlik verilir.
+// success false denetim çalışmıyor sayılır (ad + ileti iletide). OpenProject'in isteğe
+// bağlı saydığı worker_backed_up (iş kuyruğu birikmesi) ve puma (istek birikmesi)
+// uyarıdır: çalışıyor sayılır, warn_down açıksa çalışmıyor.
+// OPENPROJECT_HEALTH__CHECKS__AUTHENTICATION__PASSWORD ayarlıysa Basic kimlik verilir;
+// kullanıcı adı OpenProject'te sabittir (health_checks), boşsa o kullanılır.
 // Yönlendirme izlenmez.
 
 type OpenProjectConfig struct {
@@ -33,6 +35,30 @@ type OpenProjectConfig struct {
 
 type openprojectChecker struct{}
 
+const openprojectUser = "health_checks"
+
+// openprojectKok kopyalanan sayfa adresini köke indirir. Yalnız "/projects" ile biten
+// adres kesilmez: alt yolun kendisi olabilir.
+func openprojectKok(raw string) string {
+	s := panoKoku(raw, "work_packages", "health_checks", "health_check", "login", "my", "admin", "api",
+		"notifications", "news", "activity", "users", "meetings", "boards", "calendars", "team_planners")
+	if strings.HasSuffix(s, "/projects") {
+		return s
+	}
+	return panoKoku(s, "projects")
+}
+
+// openprojectErr istek hatasını açıklar: veritabanı yanıt vermezken sağlık ucu bekler.
+func openprojectErr(ctx context.Context, err error) string {
+	if strings.Contains(err.Error(), "server gave HTTP response to HTTPS client") {
+		return "Sunucu HTTPS değil düz HTTP yanıt verdi; adresi http:// ile girin"
+	}
+	if ctx.Err() != nil {
+		return "OpenProject sağlık ucu yanıt vermedi (zaman aşımı); veritabanı yanıt vermiyor olabilir"
+	}
+	return describeErr(ctx, err)
+}
+
 func init() { Register("openproject", openprojectChecker{}) }
 
 func (openprojectChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
@@ -40,7 +66,7 @@ func (openprojectChecker) Normalize(raw json.RawMessage) (json.RawMessage, error
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = openprojectKok(c.URL)
 	c.Username = strings.TrimSpace(c.Username)
 	if c.URL == "" {
 		return nil, invalid("OpenProject adresi gerekli")
@@ -52,8 +78,8 @@ func (openprojectChecker) Normalize(raw json.RawMessage) (json.RawMessage, error
 	if strings.ContainsAny(c.Username, ": \t") || len(c.Username) > 256 {
 		return nil, invalid("OpenProject kullanıcı adı boşluk ve iki nokta içermemeli")
 	}
-	if c.Username == "" {
-		c.Password = ""
+	if c.Username == "" && c.Password != "" {
+		c.Username = openprojectUser
 	}
 	return encode(c), nil
 }
@@ -96,7 +122,7 @@ func (openprojectChecker) Check(ctx context.Context, raw json.RawMessage) Result
 	resp, err := client.Do(req)
 	ping := time.Since(start).Milliseconds()
 	if err != nil {
-		r := down(describeErr(ctx, err))
+		r := down(openprojectErr(ctx, err))
 		r.PingMs = ping
 		return r
 	}
@@ -115,6 +141,9 @@ func (openprojectChecker) Check(ctx context.Context, raw json.RawMessage) Result
 	}
 	var all map[string]json.RawMessage
 	if json.Unmarshal(body, &all) != nil || all == nil {
+		if code == http.StatusInternalServerError {
+			return fail("OpenProject yanıtı HTTP 500: veritabanına ulaşamıyor olabilir")
+		}
 		if code != http.StatusOK {
 			return fail(fmt.Sprintf("OpenProject yanıtı HTTP %d", code))
 		}
@@ -136,15 +165,12 @@ func (openprojectChecker) Check(ctx context.Context, raw json.RawMessage) Result
 		if *ch.Success {
 			continue
 		}
-		msg := strings.TrimSpace(ch.Message)
-		if len(msg) > 100 {
-			msg = msg[:100] + "..."
-		}
+		msg := truncate(strings.TrimSpace(ch.Message), 160)
 		item := k
 		if msg != "" {
 			item += ": " + msg
 		}
-		if k == "worker_backed_up" {
+		if k == "worker_backed_up" || k == "puma" {
 			warns = append(warns, item)
 		} else {
 			bad = append(bad, item)

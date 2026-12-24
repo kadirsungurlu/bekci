@@ -17,11 +17,29 @@ func TestOpenProjectNormalize(t *testing.T) {
 		}
 	}
 	out, err := c.Normalize(json.RawMessage(`{"url":" https://x/op/ ","password":"p"}`))
-	if err != nil || !strings.Contains(string(out), `"url":"https://x/op"`) || strings.Contains(string(out), "password") {
+	if err != nil || !strings.Contains(string(out), `"url":"https://x/op"`) || !strings.Contains(string(out), `"username":"health_checks"`) {
 		t.Fatalf("%s %v", out, err)
 	}
 	if got := c.Target(out); got != "x" {
 		t.Fatalf("target %q", got)
+	}
+}
+
+func TestOpenProjectPanoAdresi(t *testing.T) {
+	for in, want := range map[string]string{
+		"https://x/projects/demo/work_packages?query_id=3": "https://x",
+		"https://x/op/projects/demo":                       "https://x/op",
+		"https://x/op/login?back_url=%2F":                  "https://x/op",
+		"https://x/health_checks/all.json":                 "https://x",
+		"https://x/work_packages/details/3/overview":       "https://x",
+		"https://x/my/page#a":                              "https://x",
+		"https://x/projects":                               "https://x/projects",
+		"https://x/projects/":                              "https://x/projects",
+		"https://x/op/":                                    "https://x/op",
+	} {
+		if got := openprojectKok(in); got != want {
+			t.Errorf("%s -> %s, beklenen %s", in, got, want)
+		}
 	}
 }
 
@@ -41,6 +59,11 @@ func TestOpenProjectCheck(t *testing.T) {
 		case "backed":
 			w.WriteHeader(500)
 			w.Write([]byte(`{"default":{"success":true,"message":"x"},"worker_backed_up":{"message":"42 jobs backed up","success":false}}`))
+		case "puma":
+			w.Write([]byte(`{"default":{"success":true,"message":"x"},"puma":{"message":"Backlog congested","success":false}}`))
+		case "500":
+			w.WriteHeader(500)
+			w.Write([]byte("500 Internal Server Error"))
 		case "auth":
 			if u, p, ok := r.BasicAuth(); !ok || u != "health_checks" || p != "gizli" {
 				w.WriteHeader(401)
@@ -73,7 +96,12 @@ func TestOpenProjectCheck(t *testing.T) {
 		{"db", base + `}`, false, "database: Failed: could not connect"},
 		{"backed", base + `}`, true, "uyarı: worker_backed_up: 42 jobs"},
 		{"backed", base + `,"warn_down":true}`, false, "worker_backed_up"},
+		{"puma", base + `}`, true, "uyarı: puma: Backlog congested"},
+		{"puma", base + `,"warn_down":true}`, false, "puma"},
+		{"500", base + `}`, false, "veritabanına ulaşamıyor olabilir"},
 		{"auth", base + `}`, false, "HTTP 401"},
+		{"auth", base + `,"password":"gizli"}`, true, "1 denetim"},
+		{"auth", base + `,"password":"yanlis"}`, false, "HTTP 401"},
 		{"auth", base + `,"username":"health_checks","password":"gizli"}`, true, "1 denetim"},
 		{"html", base + `}`, false, "okunamadı"},
 		{"other", base + `}`, false, "okunamadı"},

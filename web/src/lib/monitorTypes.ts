@@ -21462,7 +21462,9 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         },
         kind: "secret",
         optional: true,
-        showIf: (v) => String(v.username ?? "").trim() !== "",
+        get help() {
+          return t("monitorTypes.f.openproject.passwordHelp");
+        },
       },
       {
         key: "warn_down",
@@ -26035,7 +26037,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.chatwoot.urlMsg");
         },
