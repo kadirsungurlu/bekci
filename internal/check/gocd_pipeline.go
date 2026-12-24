@@ -46,7 +46,8 @@ func (gocdPipelineChecker) Normalize(raw json.RawMessage) (json.RawMessage, erro
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Pano adresi (/go/pipelines#!/..., /go/tab/...?a=1) /go bölümünün önünde kesilir (SAĞLAM-40).
+	c.URL = strings.TrimRight(panoKoku(c.URL, "go"), "/")
 	if c.URL == "" {
 		return nil, invalid("GoCD adresi gerekli")
 	}
@@ -210,6 +211,11 @@ func (gocdPipelineChecker) Check(ctx context.Context, raw json.RawMessage) Resul
 		}
 		return res(false, fmt.Sprintf("GoCD yetki reddi (HTTP %d): kimlik bilgisini ve boru hattını görme iznini denetleyin", resp.StatusCode))
 	case resp.StatusCode == http.StatusNotFound:
+		// GoCD 404 yanıtı application/vnd.go.cd türündedir; başka tür (HTML, düz JSON)
+		// adresin GoCD olmadığını gösterir (SAĞLAM-40).
+		if !strings.Contains(strings.ToLower(resp.Header.Get("Content-Type")), "vnd.go.cd") {
+			return res(false, "Yanıt GoCD gibi görünmüyor (HTTP 404): GoCD kök adresini girin (varsayılan 8153)")
+		}
 		return res(false, fmt.Sprintf("GoCD: %s boru hattı bulunamadı", c.Pipeline))
 	case resp.StatusCode >= 300 && resp.StatusCode < 400:
 		return res(false, fmt.Sprintf("GoCD yönlendirme döndürdü (HTTP %d): adresi ve kimlik bilgisini denetleyin", resp.StatusCode))

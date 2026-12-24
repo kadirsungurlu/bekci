@@ -47,7 +47,8 @@ func (checkmkChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Tarayıcıdan kopyalanan /<site>/check_mk/index.py?start_url=... köke iner (SAĞLAM-40).
+	c.URL = strings.TrimRight(panoKoku(c.URL, "check_mk"), "/")
 	for _, suf := range []string{"/api/1.0", "/check_mk"} {
 		c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, suf), "/")
 	}

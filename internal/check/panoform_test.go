@@ -22,6 +22,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"centrifugo":      "http://c:8000/#/status",
 		"changedetection": "http://c:5000/edit/ab-cd#general",
 		"couchbase":       "http://c:8091/ui/index.html#/overview/stats",
+		"checkmk":         "http://c/cmk/check_mk/index.py?start_url=%2Fcmk%2Fcheck_mk%2Fdashboard.py",
 		"patroni":         "http://p:8008/cluster",
 		"couchdb":         "http://c:5984/_utils/#/_all_dbs",
 		"deluge":          "http://d:8112/#",

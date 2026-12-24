@@ -2055,6 +2055,7 @@ var checkEN = map[string]string{
 	"Rundeck API sürümü %d desteklenmiyor (HTTP %d)":                                                 "Rundeck API version %d is not supported (HTTP %d)",
 	"Rundeck yanıtı HTTP %d":                                                                         "Rundeck response HTTP %d",
 	"Rundeck yanıtı okunamadı":                                                                       "Rundeck response could not be read",
+	"Yanıt GoCD gibi görünmüyor (HTTP 404): GoCD kök adresini girin (varsayılan 8153)":               "Response does not look like GoCD (HTTP 404): enter the GoCD root address (default 8153)",
 	"Yanıt Rundeck gibi görünmüyor (HTTP 404): adres Rundeck'in kök adresi olmalı (varsayılan 4440)": "Response does not look like Rundeck (HTTP 404): the address must be the Rundeck root address (default 4440)",
 	// Fluentd
 	"Fluentd monitor_agent adresi gerekli":                        "Fluentd monitor_agent address is required",

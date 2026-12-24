@@ -32,7 +32,10 @@ func TestGoCDPipelineCheck(t *testing.T) {
 			w.Write([]byte(`<html></html>`))
 		case "/go/api/pipelines/yonlen/history":
 			http.Redirect(w, r, "/go/auth/login", http.StatusFound)
-		default:
+		case "/go/api/pipelines/html404/history": // GoCD olmayan servis
+			http.NotFound(w, r)
+		default: // gerçek GoCD 25.4: {"message":"Pipeline with name 'x' was not found!"}
+			w.Header().Set("Content-Type", "application/vnd.go.cd.v1+json;charset=utf-8")
 			w.WriteHeader(http.StatusNotFound)
 		}
 	}
@@ -116,6 +119,9 @@ func TestGoCDPipelineCheck(t *testing.T) {
 	if r = run(srvURL + `"yok"}`); r.Up || !strings.Contains(i18n.Message("en", r.Message), "pipeline yok not found") {
 		t.Fatalf("404: %+v", r)
 	}
+	if r = run(srvURL + `"html404"}`); r.Up || !strings.Contains(r.Message, "GoCD gibi görünmüyor (HTTP 404)") {
+		t.Fatalf("GoCD olmayan 404: %+v", r)
+	}
 	if r = run(srvURL + `"html"}`); r.Up || !strings.Contains(i18n.Message("en", r.Message), "does not look like") {
 		t.Fatalf("html: %+v", r)
 	}
@@ -140,6 +146,8 @@ func TestGoCDPipelineNormalize(t *testing.T) {
 		"https://ci.ornek.com/go/tab/pipeline/history/web":  "https://ci.ornek.com",
 		"https://ornek.com/araclar/gocd/go/pipelines/web/1": "https://ornek.com/araclar/gocd",
 		"https://ornek.com/gopher":                          "https://ornek.com/gopher",
+		"http://g:8153/go/pipelines#!/dene":                 "http://g:8153",
+		"http://g:8153/go/tab/pipeline/history/web?a=1":     "http://g:8153",
 	} {
 		c, err := norm(`{"url":"` + in + `","pipeline":"web"}`)
 		if err != nil || c.URL != want {

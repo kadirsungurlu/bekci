@@ -118,6 +118,9 @@ func TestCheckmkNormalize(t *testing.T) {
 	if c, err := n(`{"url":"https://cmk.ornek.com/site1/check_mk/","username":"a","password":"b"}`); err != nil || c.URL != "https://cmk.ornek.com/site1" {
 		t.Fatalf("yol: %+v %v", c, err)
 	}
+	if c, err := n(`{"url":"http://c/cmk/check_mk/index.py?start_url=%2Fcmk%2Fcheck_mk%2Fdashboard.py#a","username":"a","password":"b"}`); err != nil || c.URL != "http://c/cmk" {
+		t.Fatalf("pano adresi: %+v %v", c, err)
+	}
 	for _, bad := range []string{
 		`{"url":"","username":"a","password":"b"}`,
 		`{"url":"https://cmk.ornek.com","username":"a","password":"b"}`,
