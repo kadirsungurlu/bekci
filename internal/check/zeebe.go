@@ -41,7 +41,7 @@ func (zeebeChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, "/v2/topology", "/v1/topology", "/v2", "/v1")
 	c.Token = strings.TrimSpace(c.Token)
 	c.Username = strings.TrimSpace(c.Username)
 	if c.URL == "" {

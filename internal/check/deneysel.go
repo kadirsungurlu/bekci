@@ -87,7 +87,6 @@ var deneysel = map[string]bool{
 	"frigate":              true,
 	"gcp_cloudbuild":       true,
 	"gcp_cloudrun":         true,
-	"gitea_actions":        true,
 	"github_queue":         true,
 	"github_runners":       true,
 	"github_workflow":      true,
@@ -101,7 +100,6 @@ var deneysel = map[string]bool{
 	"hdfs":                 true,
 	"heroku_release":       true,
 	"hestia":               true,
-	"icinga2":              true,
 	"immich":               true,
 	"jitsi":                true,
 	"kafka_connect":        true,
@@ -111,7 +109,6 @@ var deneysel = map[string]bool{
 	"librenms":             true,
 	"logstash":             true,
 	"mailcow":              true,
-	"mattermost":           true,
 	"milvus":               true,
 	"nagiosxi":             true,
 	"netbird":              true,
@@ -160,7 +157,6 @@ var deneysel = map[string]bool{
 	"unifi":                true,
 	"unraid":               true,
 	"upsun_activity":       true,
-	"urbackup":             true,
 	"vcenter":              true,
 	"veeam":                true,
 	"vercel_deployment":    true,
@@ -173,7 +169,6 @@ var deneysel = map[string]bool{
 	"yugabyte":             true,
 	"zabbix":               true,
 	"zammad":               true,
-	"zeebe":                true,
 }
 
 // Experimental tür gerçek serviste henüz denenmediyse true döner.

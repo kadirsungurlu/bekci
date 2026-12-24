@@ -62,6 +62,9 @@ func (giteaActionsChecker) Normalize(raw json.RawMessage) (json.RawMessage, erro
 	}
 	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
 	c.URL = strings.TrimSuffix(c.URL, "/api/v1")
+	c.Owner = strings.TrimSpace(c.Owner)
+	c.Repo = strings.TrimSuffix(strings.TrimSpace(c.Repo), ".git")
+	c.URL = giteaPano(c.URL, c.Owner, c.Repo)
 	if c.URL == "" {
 		return nil, invalid("Gitea / Forgejo adresi gerekli")
 	}
@@ -307,6 +310,9 @@ func (giteaActionsChecker) Check(ctx context.Context, raw json.RawMessage) Resul
 	b, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
+		if resp.StatusCode == http.StatusUnauthorized && c.Token == "" {
+			return res(false, "Gitea Actions çalışma API'si belirteç istiyor (açık depoda da, HTTP 401): read:repository izinli erişim belirteci girin")
+		}
 		return res(false, giteaStatus(resp.StatusCode, resp.Header.Get("Location"), b))
 	}
 	var v struct {
@@ -318,4 +324,26 @@ func (giteaActionsChecker) Check(ctx context.Context, raw json.RawMessage) Resul
 	}
 	up, msg := giteaActionsVerdict(v.Runs, c, time.Now())
 	return res(up, msg)
+}
+
+// giteaPano depodan kopyalanan adresi (https://git.ornek.com/ali/uygulama/actions?workflow=ci.yml)
+// sunucu köküne indirir: yolda "/<sahip>/<depo>" bölümü geçiyorsa oradan kesilir.
+func giteaPano(raw, owner, repo string) string {
+	if owner == "" || repo == "" {
+		return raw
+	}
+	s, _, _ := strings.Cut(raw, "#")
+	u, err := url.Parse(s)
+	if err != nil || u.Host == "" {
+		return raw
+	}
+	parts := strings.Split(u.EscapedPath(), "/")
+	for i := 1; i+1 < len(parts); i++ {
+		if strings.EqualFold(parts[i], owner) && strings.EqualFold(strings.TrimSuffix(parts[i+1], ".git"), repo) {
+			head, _, _ := strings.Cut(s, "?")
+			base := strings.TrimSuffix(head, u.EscapedPath())
+			return strings.TrimRight(base+strings.Join(parts[:i], "/"), "/")
+		}
+	}
+	return raw
 }

@@ -37,7 +37,7 @@ func (mattermostChecker) Normalize(raw json.RawMessage) (json.RawMessage, error)
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = mattermostPano(c.URL)
 	c.Token = strings.TrimSpace(c.Token)
 	if c.URL == "" {
 		return nil, invalid("Mattermost adresi gerekli")
@@ -147,5 +147,69 @@ func (mattermostChecker) Check(ctx context.Context, raw json.RawMessage) Result 
 		}
 		return Result{Up: false, PingMs: ping, Message: "Mattermost yanıtı okunamadı"}
 	}
-	return mattermostVerdict(c, p, ping)
+	r := mattermostVerdict(c, p, ping)
+	if r.Up && c.Token != "" {
+		// ping ucu belirteci denetlemez: yanlış belirteç sessizce yeşil kalmasın.
+		if msg := mattermostTokenCheck(ctx, client, c); msg != "" {
+			return Result{Up: false, PingMs: ping, Message: msg}
+		}
+	}
+	return r
+}
+
+// mattermostTokenCheck belirteci GET /api/v4/users/me ile doğrular; sorun yoksa "".
+func mattermostTokenCheck(ctx context.Context, client *http.Client, c MattermostConfig) string {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/api/v4/users/me", nil)
+	if err != nil {
+		return err.Error()
+	}
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("Authorization", "Bearer "+c.Token)
+	resp, err := client.Do(req)
+	if err != nil {
+		return describeErr(ctx, err)
+	}
+	io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<16))
+	resp.Body.Close()
+	switch resp.StatusCode {
+	case http.StatusOK:
+		return ""
+	case http.StatusUnauthorized:
+		return "Mattermost belirteci reddedildi (HTTP 401): kişisel erişim belirtecini denetleyin"
+	case http.StatusForbidden:
+		return "Mattermost belirteci kullanılamıyor (HTTP 403): kişisel erişim belirteçleri kapalı olabilir"
+	}
+	return fmt.Sprintf("Mattermost belirteci doğrulanamadı (HTTP %d)", resp.StatusCode)
+}
+
+// mattermostPano tarayıcıdan kopyalanan adresi köke indirir: takım sayfaları
+// (/<takım>/channels/..., /<takım>/messages/...) takım adıyla, genel sayfalar
+// (/admin_console, /login, /select_team ...) kendisiyle birlikte düşer.
+func mattermostPano(raw string) string {
+	s, _, _ := strings.Cut(strings.TrimSpace(raw), "#")
+	u, err := url.Parse(s)
+	if err != nil || u.Host == "" {
+		return strings.TrimRight(s, "/")
+	}
+	parts := strings.Split(u.EscapedPath(), "/")
+	cut := -1
+	for i, p := range parts {
+		switch strings.ToLower(p) {
+		case "channels", "messages", "threads", "pl", "drafts", "integrations", "emoji", "recaps":
+			if i >= 2 {
+				cut = i - 1
+			}
+		case "admin_console", "login", "select_team", "landing", "signup_user_complete", "reset_password", "create_team", "playbooks", "boards", "api":
+			cut = i
+		}
+		if cut >= 0 {
+			break
+		}
+	}
+	if cut < 0 {
+		return strings.TrimRight(s, "/")
+	}
+	head, _, _ := strings.Cut(s, "?")
+	base := strings.TrimSuffix(head, u.EscapedPath())
+	return strings.TrimRight(base+strings.Join(parts[:cut], "/"), "/")
 }

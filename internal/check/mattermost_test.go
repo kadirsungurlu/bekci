@@ -16,6 +16,10 @@ func TestMattermostCheck(t *testing.T) {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
+		if r.URL.Path == "/api/v4/users/me" {
+			w.Write([]byte(`{"id":"u1"}`))
+			return
+		}
 		if r.URL.Path != "/api/v4/system/ping" {
 			w.WriteHeader(http.StatusNotFound)
 			return
