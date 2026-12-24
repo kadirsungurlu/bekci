@@ -39,7 +39,7 @@ func (portainerChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, "/api")
 	c.APIKey = strings.TrimSpace(c.APIKey)
 	if c.URL == "" {
 		return nil, invalid("Portainer adresi gerekli")
@@ -187,6 +187,8 @@ func (portainerChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return &Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Portainer API anahtarı reddedildi (HTTP %d)", code)}, code
 		case code >= 300 && code < 400:
 			return &Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Portainer yönlendirdi (HTTP %d): adres https:// ya da doğru kök adres olmalı", code)}, code
+		case code == http.StatusBadRequest && strings.Contains(string(body), "HTTP request to an HTTPS server"):
+			return &Result{Up: false, PingMs: ping, Message: "Portainer bu kapıda HTTPS bekliyor: adres https:// ile başlamalı"}, code
 		case code != http.StatusOK:
 			return &Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Portainer yanıtı HTTP %d", code)}, code
 		}

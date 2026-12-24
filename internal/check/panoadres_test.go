@@ -19,12 +19,24 @@ func TestPanoAdresi(t *testing.T) {
 		{"gotify", "https://x/g/#/messages/3", "https://x/g"},
 		{"transmission", "http://n:9091/transmission/web/#files", "http://n:9091/transmission/rpc"},
 		{"transmission", "http://n:9091/transmission/web/index.html", "http://n:9091/transmission/rpc"},
+		{"portainer", "https://p:9443/#!/1/docker/dashboard", "https://p:9443"},
+		{"portainer", "https://x/portainer/#!/home", "https://x/portainer"},
+		{"netdata", "http://n:19999/v3/#metrics", "http://n:19999"},
+		{"netdata", "http://n:19999/api/v3", "http://n:19999"},
+		{"netdata", "https://x/host/a/api/v1/", "https://x/host/a"},
+		{"qbittorrent", "http://q:8080/#/transfers", "http://q:8080"},
+		{"npm", "http://m:81/nginx/proxy", "http://m:81"},
+		{"npm", "http://m:81/nginx/certificates", "http://m:81"},
+		{"npm", "http://m:81/api/", "http://m:81"},
 		{"technitium", "http://d:5380/#dashboard", "http://d:5380"},
 		{"technitium", "http://d:5380/index.html", "http://d:5380"},
 	} {
 		cfg := map[string]any{"url": c.in}
 		if c.tur == "technitium" {
 			cfg["token"] = "a"
+		}
+		if c.tur == "npm" {
+			cfg["email"], cfg["password"] = "a@b.c", "p"
 		}
 		raw, _ := json.Marshal(cfg)
 		ch, ok := Get(c.tur)

@@ -40,8 +40,7 @@ func (netdataChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/api/v1")
+	c.URL = panoAdresi(c.URL, "/api/v1", "/api/v2", "/api/v3", "/v1", "/v2", "/v3", "/index.html")
 	if c.URL == "" {
 		return nil, invalid("Netdata adresi gerekli")
 	}

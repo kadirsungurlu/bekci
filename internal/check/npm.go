@@ -50,9 +50,7 @@ func (npmChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/api")
-	c.URL = strings.TrimRight(c.URL, "/")
+	c.URL = panoAdresi(c.URL, "/api", "/login", "/nginx/proxy", "/nginx/redirection", "/nginx/stream", "/nginx/404", "/nginx/access", "/access", "/nginx/certificates", "/certificates", "/users", "/audit-log", "/settings")
 	if c.URL == "" {
 		return nil, invalid("Nginx Proxy Manager adresi gerekli")
 	}
@@ -110,6 +108,26 @@ func npmHTTPErr(code int) string {
 func npmTruthy(v json.RawMessage) bool {
 	s := strings.Trim(string(bytes.TrimSpace(v)), `"`)
 	return s == "true" || s == "1"
+}
+
+// npmOwnOnly kullanıcının yönetici olmadığını ve yalnız kendi kayıtlarını
+// gördüğünü bildirir (/api/users/me?expand=permissions yanıtı).
+func npmOwnOnly(body []byte) bool {
+	var me struct {
+		Roles       []string `json:"roles"`
+		Permissions struct {
+			Visibility string `json:"visibility"`
+		} `json:"permissions"`
+	}
+	if json.Unmarshal(body, &me) != nil {
+		return false
+	}
+	for _, r := range me.Roles {
+		if r == "admin" {
+			return false
+		}
+	}
+	return me.Permissions.Visibility == "user"
 }
 
 type npmHost struct {
@@ -332,9 +350,17 @@ func (npmChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if code != http.StatusOK {
 		return fail(npmHTTPErr(code))
 	}
-	up, msg, _, used := npmHostsVerdict(c, body)
+	up, msg, total, used := npmHostsVerdict(c, body)
 	if !up {
 		return Result{Up: false, PingMs: ping, Message: msg}
+	}
+	if total == 0 {
+		// "Yalnız kendi kayıtları" görünürlüğündeki kullanıcı başkalarının
+		// vekillerini hiç görmez; boş liste sağlıklı sayılmamalı.
+		code, body, err := do(http.MethodGet, "/api/users/me?expand=permissions", tok, nil)
+		if err == nil && code == http.StatusOK && npmOwnOnly(body) {
+			return Result{Up: false, PingMs: ping, Message: "Nginx Proxy Manager kullanıcısı hiç vekil görmüyor: görünürlüğü yalnız kendi kayıtları; izinlerinden tüm kayıtları görmesine izin verin"}
+		}
 	}
 	if len(used) > 0 {
 		code, body, err = do(http.MethodGet, "/api/nginx/certificates", tok, nil)

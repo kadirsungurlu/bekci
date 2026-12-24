@@ -17,7 +17,8 @@ import (
 )
 
 // qBittorrent izleyicisi (WebUI API v2). Kullanıcı ve parola verilirse
-// POST /api/v2/auth/login ile oturum çerezi alınır (yerel ağ için kimlik
+// POST /api/v2/auth/login ile oturum çerezi alınır (eski sürüm 200 "Ok."/"Fails.",
+// yeni sürüm boş 204/401; 403 = çok hatalı girişten geçici IP engeli) (yerel ağ için kimlik
 // doğrulaması kapalıysa boş bırakılır). GET /api/v2/app/version sürüm,
 // GET /api/v2/torrents/info torrent durumları: error ya da missingFiles
 // sayısı max_errored değerini aşarsa down; max_stalled > 0 iken stalledDL
@@ -43,7 +44,7 @@ func (qbittorrentChecker) Normalize(raw json.RawMessage) (json.RawMessage, error
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, "/index.html")
 	if c.URL == "" {
 		return nil, invalid("qBittorrent adresi gerekli")
 	}
@@ -153,6 +154,7 @@ func (qbittorrentChecker) Check(ctx context.Context, raw json.RawMessage) Result
 	}
 	// do isteği gönderir; ok=false ise msg iletidir. Referer, qBittorrent'in
 	// CSRF denetimi için kendi adresi verilir.
+	code := 0
 	do := func(method, path string, form url.Values) ([]byte, string, bool) {
 		var body io.Reader
 		if form != nil {
@@ -172,17 +174,21 @@ func (qbittorrentChecker) Check(ctx context.Context, raw json.RawMessage) Result
 		}
 		defer resp.Body.Close()
 		b, _ := io.ReadAll(io.LimitReader(resp.Body, 32<<20))
-		if resp.StatusCode != http.StatusOK {
-			return nil, qbittorrentStatus(resp.StatusCode), false
+		code = resp.StatusCode
+		if code != http.StatusOK && (form == nil || code != http.StatusNoContent) {
+			return nil, qbittorrentStatus(code), false
 		}
 		return b, "", true
 	}
 	if c.Username != "" {
 		b, m, ok := do(http.MethodPost, "/api/v2/auth/login", url.Values{"username": {c.Username}, "password": {c.Password}})
+		if !ok && code == http.StatusForbidden {
+			return fail("qBittorrent girişi engelledi (HTTP 403): çok fazla hatalı giriş yüzünden adres geçici olarak yasaklanmış olabilir; parolayı düzeltip yasağın bitmesini bekleyin")
+		}
 		if !ok {
 			return fail(m)
 		}
-		if strings.TrimSpace(string(b)) != "Ok." {
+		if code != http.StatusNoContent && strings.TrimSpace(string(b)) != "Ok." {
 			return fail("qBittorrent girişi başarısız: kullanıcı adı ya da parola yanlış")
 		}
 	}
@@ -205,6 +211,19 @@ func (qbittorrentChecker) Check(ctx context.Context, raw json.RawMessage) Result
 	var ts []qbTorrent
 	if json.Unmarshal(tb, &ts) != nil {
 		return fail("qBittorrent yanıtı okunamadı: adres qBittorrent WebUI değil olabilir")
+	}
+	if c.Category != "" && len(ts) == 0 {
+		// Yanlış yazılan kategori de boş liste döner; sağlıklı sayılmamalı.
+		cb, m, ok := do(http.MethodGet, "/api/v2/torrents/categories", nil)
+		if !ok {
+			return fail(m)
+		}
+		var cats map[string]json.RawMessage
+		if json.Unmarshal(cb, &cats) == nil {
+			if _, found := cats[c.Category]; !found {
+				return fail(fmt.Sprintf("qBittorrent kategorisi bulunamadı: %s", c.Category))
+			}
+		}
 	}
 	up, msg := qbittorrentVerdict(c, version, ts)
 	r := fail(msg)

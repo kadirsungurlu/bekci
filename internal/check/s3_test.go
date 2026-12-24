@@ -98,7 +98,7 @@ func TestS3CheckFake(t *testing.T) {
 	if r := (s3Checker{}).Check(context.Background(), cfg("yok", "AK")); r.Up || !strings.Contains(r.Message, "Kova bulunamadı") {
 		t.Fatal(r)
 	}
-	if r := (s3Checker{}).Check(context.Background(), cfg("yedek", "")); r.Up || !strings.Contains(r.Message, "Erişim reddedildi") {
+	if r := (s3Checker{}).Check(context.Background(), cfg("yedek", "")); r.Up || !strings.Contains(r.Message, "Kova herkese açık değil") {
 		t.Fatal(r)
 	}
 }
@@ -112,8 +112,9 @@ func TestS3MessagesTranslated(t *testing.T) {
 		}
 	}
 	assertEnglish(t, s3Verdict(S3Config{MaxAgeH: 1}, nil, 0, false, now, 1).Message)
-	for _, b := range []string{`<Error><Code>NoSuchBucket</Code></Error>`, `<Error><Code>SignatureDoesNotMatch</Code></Error>`, `<Error><Code>AccessDenied</Code></Error>`, `<Error><Code>SlowDown</Code></Error>`, ``} {
-		assertEnglish(t, s3ErrMessage(503, []byte(b)))
+	for _, b := range []string{`<Error><Code>NoSuchBucket</Code></Error>`, `<Error><Code>SignatureDoesNotMatch</Code></Error>`, `<Error><Code>AccessDenied</Code></Error>`, `<Error><Code>SlowDown</Code></Error>`, `<Error><Code>RequestTimeTooSkewed</Code></Error>`, ``} {
+		assertEnglish(t, s3ErrMessage(503, []byte(b), true))
+		assertEnglish(t, s3ErrMessage(403, []byte(b), false))
 	}
-	assertEnglish(t, s3ErrMessage(301, nil))
+	assertEnglish(t, s3ErrMessage(301, nil, true))
 }

@@ -108,6 +108,7 @@ func (s3Checker) Target(raw json.RawMessage) string {
 }
 
 type s3List struct {
+	XMLName  xml.Name `xml:"ListBucketResult"`
 	Contents []struct {
 		Key          string    `xml:"Key"`
 		LastModified time.Time `xml:"LastModified"`
@@ -165,7 +166,7 @@ func (s3Checker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		ping := time.Since(start).Milliseconds()
 		if resp.StatusCode != http.StatusOK {
-			return Result{Up: false, PingMs: ping, Message: s3ErrMessage(resp.StatusCode, body)}
+			return Result{Up: false, PingMs: ping, Message: s3ErrMessage(resp.StatusCode, body, c.AccessKey != "")}
 		}
 		var l s3List
 		if err := xml.Unmarshal(body, &l); err != nil {
@@ -228,7 +229,7 @@ func s3Size(n int64) string {
 	return fmt.Sprintf("%d B", n)
 }
 
-func s3ErrMessage(status int, body []byte) string {
+func s3ErrMessage(status int, body []byte, signed bool) string {
 	var e s3Error
 	xml.Unmarshal(body, &e)
 	switch {
@@ -236,6 +237,10 @@ func s3ErrMessage(status int, body []byte) string {
 		return "Kova bulunamadı (adı, bölgeyi ya da adresleme biçimini denetleyin)"
 	case e.Code == "SignatureDoesNotMatch" || e.Code == "InvalidAccessKeyId" || e.Code == "AuthorizationHeaderMalformed":
 		return fmt.Sprintf("Kimlik doğrulama başarısız: %s (anahtarlar ya da bölge)", e.Code)
+	case e.Code == "RequestTimeTooSkewed":
+		return "S3 isteği reddetti: bu sunucunun saati depo saatinden çok farklı (RequestTimeTooSkewed), saat eşitlemesini denetleyin"
+	case !signed && (e.Code == "AccessDenied" || status == http.StatusForbidden):
+		return "Kova herkese açık değil: erişim anahtarı girin"
 	case e.Code == "AccessDenied" || status == http.StatusForbidden:
 		return "Erişim reddedildi: anahtarın kovayı listeleme (s3:ListBucket) izni yok"
 	case status >= 300 && status < 400:
