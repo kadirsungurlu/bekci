@@ -22,16 +22,16 @@ func arrRun(t *testing.T, status int, body string, cfg map[string]any) Result {
 			w.WriteHeader(401)
 			return
 		}
-		ver := "v3"
+		ver, name := "v3", "Sonarr"
 		if cfg["app"] == "prowlarr" {
-			ver = "v1"
+			ver, name = "v1", "Prowlarr"
 		}
 		switch r.URL.Path {
 		case "/a/api/" + ver + "/health":
 			w.WriteHeader(status)
 			w.Write([]byte(body))
 		case "/a/api/" + ver + "/system/status":
-			w.Write([]byte(`{"appName":"X","version":"4.0.11.2680"}`))
+			w.Write([]byte(`{"appName":"` + name + `","version":"4.0.11.2680"}`))
 		default:
 			http.NotFound(w, r)
 		}

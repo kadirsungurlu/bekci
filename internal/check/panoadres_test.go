@@ -30,10 +30,28 @@ func TestPanoAdresi(t *testing.T) {
 		{"npm", "http://m:81/api/", "http://m:81"},
 		{"technitium", "http://d:5380/#dashboard", "http://d:5380"},
 		{"technitium", "http://d:5380/index.html", "http://d:5380"},
+		{"gatus", "http://g:8080/endpoints/web_iyi", "http://g:8080"},
+		{"gatus", "https://x/gatus/suites/a_b?x=1", "https://x/gatus"},
+		{"gatus", "http://endpoints/", "http://endpoints"},
+		{"wordpress", "https://x/blog/wp-admin/options-general.php?page=a", "https://x/blog"},
+		{"wordpress", "https://x/wp-login.php", "https://x"},
+		{"wordpress", "https://x/blog/wp-json/", "https://x/blog"},
+		{"wordpress", "https://x/my-wp-admin", "https://x/my-wp-admin"},
+		{"arr", "http://s:8989/system/status", "http://s:8989"},
+		{"arr", "https://x/sonarr/settings/general", "https://x/sonarr"},
+		{"arr", "http://s:8989/login?returnUrl=%2Fsystem", "http://s:8989"},
+		{"kuma_status", "http://k:3001/dashboard/1", "http://k:3001"},
+		{"kuma_status", "http://k:3001/manage-status-page", "http://k:3001"},
 	} {
 		cfg := map[string]any{"url": c.in}
 		if c.tur == "technitium" {
 			cfg["token"] = "a"
+		}
+		if c.tur == "arr" {
+			cfg["app"], cfg["api_key"] = "sonarr", "k"
+		}
+		if c.tur == "kuma_status" {
+			cfg["slug"] = "a"
 		}
 		if c.tur == "npm" {
 			cfg["email"], cfg["password"] = "a@b.c", "p"

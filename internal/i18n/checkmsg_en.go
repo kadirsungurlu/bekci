@@ -2617,6 +2617,7 @@ var checkEN = map[string]string{
 	"Uptime Kuma yanıtı HTTP %d":                                                             "Uptime Kuma responded with HTTP %d",
 	"Uptime Kuma kalp atışı yanıtı okunamadı: adres Uptime Kuma değil olabilir":              "Could not read the heartbeat response: the address may not be Uptime Kuma",
 	"Uptime Kuma izleyici adları okunamadı: ad süzgeci uygulanamıyor":                        "Could not read Uptime Kuma monitor names: the name filter cannot be applied",
+	"Uptime Kuma durum sayfasında sonucu olan izleyici yok":                                  "No monitor on the Uptime Kuma status page has a result",
 	"Uptime Kuma durum sayfasında süzgece uyan izleyici yok":                                 "No monitor on the Uptime Kuma status page matches the filter",
 	"%d/%d izleyici çalışmıyor: %s":                                                          "%d/%d monitors down: %s",
 	"%d izleyici bekliyor: %s":                                                               "%d monitors pending: %s",

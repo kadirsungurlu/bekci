@@ -3,10 +3,13 @@ package check
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Gerçek serviste (SAĞLAM-21) görülen yanıtlar.
@@ -104,4 +107,54 @@ func TestS3BaskaXML(t *testing.T) {
 	}))
 	defer srv.Close()
 	gercekDene(t, "s3", map[string]any{"endpoint": srv.URL, "bucket": "yedek", "path_style": true, "max_age_h": 24}, false, "S3 nesne listesi gibi görünmüyor")
+}
+
+// Uptime Kuma 2.5 (SAĞLAM-22): olmayan sayfanın kalp atışı ucu 200 + boş liste verir.
+func TestKumaStatusBosVeOlmayan(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/status-page/heartbeat/yok", "/api/status-page/heartbeat/bos":
+			w.Write([]byte(`{"heartbeatList":{},"uptimeList":{}}`))
+		case "/api/status-page/bos":
+			w.Write([]byte(`{"config":{"title":"Boş"},"publicGroupList":[]}`))
+		default:
+			w.WriteHeader(http.StatusNotFound)
+			w.Write([]byte(`{"ok":false,"msg":"Status Page Not Found"}`))
+		}
+	}))
+	defer srv.Close()
+	gercekDene(t, "kuma_status", map[string]any{"url": srv.URL, "slug": "yok"}, false, "bulunamadı (HTTP 404)")
+	gercekDene(t, "kuma_status", map[string]any{"url": srv.URL + "/status/bos/?x=1#a"}, false, "sonucu olan izleyici yok")
+}
+
+// Radarr seçiliyken yanıt veren Sonarr ise iletide gerçek ad yazar.
+func TestArrGercekAd(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/system/status") {
+			w.Write([]byte(`{"appName":"Sonarr","version":"4.0.20.3014"}`))
+			return
+		}
+		w.Write([]byte("[]"))
+	}))
+	defer srv.Close()
+	gercekDene(t, "arr", map[string]any{"url": srv.URL, "app": "radarr", "api_key": "k"}, true, "Sonarr 4.0.20.3014")
+}
+
+// Yanıt gelmeyince (bağlam süresi de dolmuşken) genel "Zaman aşımı" yerine açık ileti.
+func TestUDPSessizIleti(t *testing.T) {
+	pc, err := net.ListenPacket("udp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pc.Close()
+	ch, _ := Get("udp")
+	n, err := ch.Normalize([]byte(fmt.Sprintf(`{"host":"127.0.0.1","port":%d,"send":"x"}`, pc.LocalAddr().(*net.UDPAddr).Port)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, iptal := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer iptal()
+	if r := ch.Check(ctx, n); r.Up || r.Message != "UDP yanıtı gelmedi (zaman aşımı)" {
+		t.Errorf("%v %q", r.Up, r.Message)
+	}
 }

@@ -41,7 +41,7 @@ func (wordPressChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "wp-json", "wp-admin", "wp-login.php", "index.php")
 	if c.URL == "" {
 		return nil, invalid("WordPress site adresi gerekli")
 	}
@@ -49,10 +49,6 @@ func (wordPressChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("WordPress site adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
 	}
-	p := strings.TrimRight(u.Path, "/")
-	p = strings.TrimSuffix(p, "/wp-json")
-	u.Path, u.RawPath = p, ""
-	c.URL = u.String()
 	c.User = strings.TrimSpace(c.User)
 	if len(c.User) > 200 || len(c.Password) > 200 {
 		return nil, invalid("WordPress kullanıcı adı ve uygulama parolası en çok 200 karakter olmalı")

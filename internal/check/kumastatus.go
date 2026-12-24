@@ -45,7 +45,12 @@ func (kumaStatusChecker) Normalize(raw json.RawMessage) (json.RawMessage, error)
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Durum sayfası adresi yapıştırıldıysa sorgu ve "#..." parçası düşer.
+	c.URL = strings.TrimSpace(c.URL)
+	if strings.Contains(c.URL, "/status/") {
+		c.URL, _, _ = strings.Cut(c.URL, "?")
+	}
+	c.URL = panoKoku(c.URL, "dashboard", "add", "edit", "list", "settings", "maintenance", "manage-status-page", "add-status-page")
 	c.Slug = strings.ToLower(strings.Trim(strings.TrimSpace(c.Slug), "/"))
 	// Durum sayfası adresi yapıştırıldıysa (…/status/<slug>) kısa adı oradan al.
 	if i := strings.LastIndex(c.URL, "/status/"); i >= 0 {
@@ -152,7 +157,12 @@ func (kumaStatusChecker) Check(ctx context.Context, raw json.RawMessage) Result 
 	// Adlar ayrı uçtan; okunamazsa kimlikle devam edilir (süzgeç varsa çalışmıyor).
 	names := map[string]string{}
 	title := ""
-	if mc, mb, err := get("/api/status-page/" + slug); err == nil && mc == http.StatusOK {
+	mc, mb, err := get("/api/status-page/" + slug)
+	if err == nil && mc == http.StatusNotFound && len(hb.List) == 0 {
+		// Kuma 2 olmayan sayfanın kalp atışı ucuna 200 + boş liste verir.
+		return fail("Uptime Kuma durum sayfası bulunamadı (HTTP 404): kısa adı denetleyin")
+	}
+	if err == nil && mc == http.StatusOK {
 		var pg struct {
 			Config struct {
 				Title string `json:"title"`
@@ -235,6 +245,9 @@ func (kumaStatusChecker) Check(ctx context.Context, raw json.RawMessage) Result 
 	}
 	if len(filter) > 0 && total == 0 {
 		return fail("Uptime Kuma durum sayfasında süzgece uyan izleyici yok")
+	}
+	if total == 0 {
+		return fail("Uptime Kuma durum sayfasında sonucu olan izleyici yok")
 	}
 	list := func(xs []string) string {
 		if len(xs) > 5 {

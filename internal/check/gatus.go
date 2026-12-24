@@ -39,7 +39,7 @@ func (gatusChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "endpoints", "suites")
 	if c.URL == "" {
 		return nil, invalid("Gatus adresi gerekli")
 	}
@@ -150,9 +150,9 @@ func gatusEval(c GatusConfig, eps []gatusEndpoint) (bool, string) {
 			}
 		}
 		if why != "" {
-			name += ": " + gatusClip(why, 80)
+			name += ": " + vmalertErrTail(why)
 		}
-		failed = append(failed, gatusClip(name, 160))
+		failed = append(failed, gatusClip(name, 200))
 	}
 	var missing []string
 	for g, seen := range want {

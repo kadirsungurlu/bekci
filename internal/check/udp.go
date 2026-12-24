@@ -19,7 +19,8 @@ import (
 // "açık" ancak bir yanıtla kanıtlanır; varsayılan olarak yanıt beklenir
 // (expect doluysa yanıtta bu metin aranır). expect_reply=false iken (syslog
 // gibi yanıt vermeyen hizmetler) yalnızca ICMP "port erişilemez" dönerse
-// kapalı sayılır; sessizlik açık ya da süzülmüş demektir.
+// kapalı, "hedefe ulaşılamıyor" dönerse (aynı ağda kapalı makine, Linux) erişilemez
+// sayılır; sessizlik açık ya da süzülmüş demektir.
 
 const udpMaxPayload = 1024
 
@@ -79,7 +80,8 @@ func (udpChecker) Target(raw json.RawMessage) string {
 }
 
 // udpSilentWait yanıt beklenmeyen kipte ICMP hatası için beklenen en uzun süre.
-const udpSilentWait = 2 * time.Second
+// Çekirdek aynı ağdaki yanıtsız makineyi ARP denemeleri bitince, ~3 sn sonra bildirir.
+const udpSilentWait = 4 * time.Second
 
 func (udpChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 	var c UDPConfig
@@ -99,6 +101,7 @@ func (udpChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 		return down(describeErr(ctx, err))
 	}
 	defer conn.Close()
+	udpRecvErr(conn)
 	want := c.wantReply()
 	dl, ok := ctx.Deadline()
 	if !ok {
@@ -123,7 +126,7 @@ func (udpChecker) Check(ctx context.Context, raw json.RawMessage) (res Result) {
 				return down("UDP port kapalı (ICMP port erişilemez)")
 			}
 			var ne net.Error
-			if errors.As(err, &ne) && ne.Timeout() && (!want || ctx.Err() == nil) {
+			if errors.As(err, &ne) && ne.Timeout() && !errors.Is(ctx.Err(), context.Canceled) {
 				if !want {
 					return Result{Up: true, PingMs: -1, Message: "Yanıt yok, port kapalı bildirimi de yok (açık ya da süzülmüş)"}
 				}

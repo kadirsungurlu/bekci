@@ -45,7 +45,7 @@ func (arrChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "system", "settings", "activity", "calendar", "wanted", "login", "add", "history", "search")
 	if c.URL == "" {
 		return nil, invalid("Uygulama adresi gerekli")
 	}
@@ -193,15 +193,20 @@ func (arrChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if json.Unmarshal(body, &issues) != nil {
 		return fail(fmt.Sprintf("%s sağlık yanıtı okunamadı: adres %s değil olabilir", app.name, app.name))
 	}
-	version := ""
+	// Yanıt veren uygulama seçilenden farklıysa (API'ler birbirine uyar) iletide gerçek ad yazar.
+	name, version := app.name, ""
 	if sc, sb, err := get("/system/status"); err == nil && sc == http.StatusOK {
 		var st struct {
+			AppName string `json:"appName"`
 			Version string `json:"version"`
 		}
 		if json.Unmarshal(sb, &st) == nil {
 			version = gatusClip(st.Version, 40)
+			if n := gatusClip(st.AppName, 40); n != "" {
+				name = n
+			}
 		}
 	}
-	up, msg := arrEval(c, app.name, version, issues)
+	up, msg := arrEval(c, name, version, issues)
 	return Result{Up: up, PingMs: ping, Message: msg}
 }
