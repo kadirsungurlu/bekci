@@ -115,6 +115,21 @@ func TestUniFiCheck(t *testing.T) {
 	}
 }
 
+// Network 10.6.111 https portuna http:// ile gidilince Tomcat 400 döner.
+func TestUniFiHTTPSPortu(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusBadRequest)
+	}))
+	defer srv.Close()
+	r := unifiChecker{}.Check(context.Background(), json.RawMessage(`{"url":"`+srv.URL+`","api_key":"a"}`))
+	if r.Up || !strings.Contains(r.Message, "https://") {
+		t.Fatalf("%+v", r)
+	}
+	if en := i18n.Message("en", r.Message); !strings.HasPrefix(en, "UniFi rejected the request (HTTP 400)") {
+		t.Fatalf("çeviri: %q", en)
+	}
+}
+
 func TestUniFiNormalize(t *testing.T) {
 	for _, u := range []string{"https://u:8443/manage/default/dashboard?a=1#b", "https://u:8443/network/default/devices", "https://u:8443/proxy/network"} {
 		raw, err := unifiChecker{}.Normalize(json.RawMessage(`{"url":"` + u + `","api_key":"a"}`))

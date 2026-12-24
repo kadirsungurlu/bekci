@@ -226,6 +226,8 @@ func (unifiChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return "UniFi erişimi reddetti (HTTP 403): anahtar geçersiz ya da Network uygulamasında (Settings > Control Plane > Integrations) açılmamış"
 		case code == http.StatusNotFound:
 			return "UniFi API ucu bulunamadı (HTTP 404): adresi denetleyin; Network 9.0 ya da sonrası gerekir"
+		case code == http.StatusBadRequest && strings.HasPrefix(c.URL, "http://"):
+			return "UniFi isteği reddetti (HTTP 400): bu port TLS bekliyor olabilir, adresi https:// ile yazın"
 		case code >= 300 && code < 400:
 			return fmt.Sprintf("UniFi yönlendirdi (HTTP %d): adresi https:// ile yazın", code)
 		case code != http.StatusOK:

@@ -175,6 +175,16 @@ yetkisiz kullanıcı doğru; yanlış parola ve reddedilen bağlantı iletileri 
 | `yugabyte` | YugabyteDB 2026.1.3.3 (1 yb-master + 3 yb-tserver, RF 3, YCQL tablosu) | 2026-12-24 | düzeltildi: 3 tserver'dan 2'si durunca çoğunluk kaybolup yazma duruyor ama bu sürümün `health-check` yanıtı lidersiz tabletleri vermiyor, eşik gevşekse (max_dead 5, max_under_replicated 100) izleyici "sağlıklı" diyordu (artık `/api/v1/tablet-replication` da okunur, yoksa atlanır: "lidersiz tablet 31" down); kapalı düğüm iletisi UUID yerine düğüm adını verir (`/api/v1/tablet-servers`); yb-tserver web adresi (9000, `failed_tablets`) girilince "okunamadı" yerine "yb-master web adresi gerekli". Geçti: sağlıklı up, bir tserver durunca 75 sn içinde kapalı düğüm 1 + eksik kopyalı tablet 27 down, sınır içinde up, düğümler dönünce up, master durunca bağlantı reddedildi, yanlış yol 404 iletisi. Kimlik doğrulaması yok (web arayüzü kimliksiz). |
 | `graylog` | Graylog 7.0.16 + MongoDB 8.0 + OpenSearch 2.19.4 (tek düğüm) | 2026-12-24 | düzeltildi: kimliksiz `/api/system/lbstatus` düz metin döner ve `Accept: application/json` isteğine HTTP 406 verir, izleyici her Graylog 7 kurulumunda "yanıtı HTTP 406" ile hep down idi (artık `text/plain`); OpenSearch kapalıyken 500 iletisi Graylog'un açıklamasıyla, MongoDB kapalıyken kimlikli istek takıldığı için "MongoDB erişilemiyor olabilir"; tarayıcıdan kopyalanan `/search?..#`, `/system/overview` adresleri köke iner. Geçti: belirteç (`<belirteç>:token`) ve parola, yanlış parola 401, Reader rolü, DEAD down, THROTTLED ve işleme duraklatılmış up + uyarı, yellow (yellow_down ile down), red down, Graylog durunca bağlantı reddedildi | SAĞLAM-40e |
 
+Denenmedi (deneysel kalır): `unifi`, 2026-12-25. Tek başına UniFi Network 10.6.111
+(`linuxserver/unifi-network-application`, mongo:7) kuruldu ama geçerli API anahtarı elde edilemedi:
+`/integration/v1` anahtarsız, uydurma anahtarla ve yönetici oturumuyla hep 403 `api.forbidden`; denenen anahtar
+üretme uçları 404. Uygulamanın sınıf dizgelerine göre anahtarı büyük olasılıkla UniFi OS çekirdeği doğruluyor
+(dizge incelemesi, kesin kanıt değil). UniFi OS Server denenmedi: kurucusu podman, topluluk imajı ana makinenin
+cgroup ağacına yazma yetkisi istiyor, ortak sunucuda çalıştırılmadı; ev Proxmox'una o an erişilemedi.
+Bu kopyada yalnız hata yolları geçti: geçersiz anahtar 403, sertifika hatası, donmuş ve durmuş uygulama, inform portu;
+https portuna `http://` ile gidilince ileti artık https'i söyler. Site ve cihaz listesi yalnız taklit sunucuyla
+doğrulandı. Deneme için gerçek konsol ya da ayrı VM'de UniFi OS Server ve oradan açılmış anahtar gerekir.
+
 Pano adresleri web formundan da geçer (`TestPanoAdresiFormDeseni`); yeni türe pano adresi eklenince formdaki `pattern` de gevşetilir.
 
 Yeniden deneme: `BEKCI_TEST_GERCEK=<liste.json> go test ./internal/check -run TestGercekServis -v`

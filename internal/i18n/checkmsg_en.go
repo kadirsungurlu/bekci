@@ -2799,6 +2799,7 @@ var checkEN = map[string]string{
 	"UniFi erişimi reddetti (HTTP 403): anahtar geçersiz ya da Network uygulamasında (Settings > Control Plane > Integrations) açılmamış": "UniFi denied access (HTTP 403): the key is invalid or was not created in the Network application (Settings > Control Plane > Integrations)",
 	"UniFi API ucu bulunamadı (HTTP 404): adresi denetleyin; Network 9.0 ya da sonrası gerekir":                                           "UniFi API endpoint not found (HTTP 404): check the address; Network 9.0 or later is required",
 	"UniFi yönlendirdi (HTTP %d): adresi https:// ile yazın":                                                                              "UniFi redirected (HTTP %d): write the address with https://",
+	"UniFi isteği reddetti (HTTP 400): bu port TLS bekliyor olabilir, adresi https:// ile yazın":                                          "UniFi rejected the request (HTTP 400): this port may expect TLS, write the address with https://",
 	"UniFi yanıtı HTTP %d": "UniFi responded with HTTP %d",
 	"UniFi yanıtı okunamadı: adres UniFi Network API'si değil olabilir": "Could not read the UniFi response: the address may not be the UniFi Network API",
 	// opnsense
