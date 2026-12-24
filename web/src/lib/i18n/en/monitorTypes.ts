@@ -1044,7 +1044,7 @@ export default {
     },
     caddy: {
       desc: 'Checks Caddy reverse_proxy upstreams for failures',
-      about: 'Reads /reverse_proxy/upstreams from the Caddy admin API (default 2019). An upstream with a failure count (fails) above zero is failing; when more upstreams than the limit are failing the monitor is down. fails is filled by passive health checks (fail_duration). With an address filter only those upstreams are counted, and a filter address missing from the list is down too.',
+      about: 'Reads /reverse_proxy/upstreams from the Caddy admin API (default 2019). An upstream with a failure count (fails) above zero is failing; when more upstreams than the limit are failing the monitor is down. fails is filled by passive health checks (fail_duration); upstreams taken down by active checks (health_uri) are read from /metrics. With an address filter only those upstreams are counted, and a filter address missing from the list is down too.',
     },
     traefik: {
       desc: 'Checks Traefik routers, services and middlewares for errors',

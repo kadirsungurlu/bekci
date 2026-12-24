@@ -128,6 +128,10 @@ func lokiRing(c LokiConfig, code int, ctype string, body []byte) (ok bool, msg, 
 	case code != http.StatusOK:
 		return false, fmt.Sprintf("Loki halka yanıtı HTTP %d", code), ""
 	}
+	if strings.Contains(strings.ToLower(ctype), "html") {
+		// Loki 3.6: ruler sharding kapalıyken /ruler/ring 200 + HTML verir.
+		return false, fmt.Sprintf("Loki %s halkası bu kurulumda açık değil (yanıt JSON değil, HTML)", c.Ring), ""
+	}
 	var resp struct {
 		Shards *[]struct {
 			ID    string `json:"id"`

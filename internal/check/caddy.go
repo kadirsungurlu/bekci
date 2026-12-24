@@ -20,7 +20,11 @@ import (
 // denetiminin fail_duration penceresindeki hata sayısı) > 0 ise upstream
 // hatalı sayılır; hatalı upstream sayısı max_failing sınırını aşarsa
 // çalışmıyor sayılır. Adres süzgeci verilirse yalnız o upstream'ler sayılır
-// ve listede olmayan süzgeç adresi de çalışmıyor sayılır. Yönetim API'si
+// ve listede olmayan süzgeç adresi de çalışmıyor sayılır. fails yalnız pasif
+// denetimle dolar: etkin sağlık denetiminde (health_uri) düşen upstream orada
+// fails 0 görünür, bu yüzden aynı API'nin /metrics ucundaki
+// caddy_reverse_proxy_upstreams_healthy ölçüsü de okunur (Caddy 10 sn'de bir
+// günceller; uç yoksa atlanır). Yönetim API'si
 // kimlik istemez; joker olmayan adreste dinliyorsa Host başlığını denetler.
 
 type CaddyConfig struct {
@@ -93,6 +97,27 @@ type caddyUpstream struct {
 	Address     string `json:"address"`
 	NumRequests int    `json:"num_requests"`
 	Fails       int    `json:"fails"`
+	unhealthy   bool   // /metrics: caddy_reverse_proxy_upstreams_healthy 0
+}
+
+// caddyUnhealthy metrik metninden sağlıksız (0) upstream adreslerini çıkarır (saf).
+func caddyUnhealthy(text string) map[string]bool {
+	out := map[string]bool{}
+	for _, line := range strings.Split(text, "\n") {
+		if !strings.HasPrefix(line, "caddy_reverse_proxy_upstreams_healthy{") {
+			continue
+		}
+		_, labels, v, ok := promSample(strings.TrimSpace(line))
+		if !ok || v != 0 {
+			continue
+		}
+		for _, l := range labels {
+			if l.name == "upstream" {
+				out[l.value] = true
+			}
+		}
+	}
+	return out
 }
 
 func (caddyChecker) Check(ctx context.Context, raw json.RawMessage) Result {
@@ -107,28 +132,38 @@ func (caddyChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/reverse_proxy/upstreams", nil)
-	if err != nil {
-		return down(describeErr(ctx, err))
+	get := func(path, accept string) (int, []byte, error) {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+path, nil)
+		if err != nil {
+			return 0, nil, err
+		}
+		req.Header.Set("Accept", accept)
+		resp, err := client.Do(req)
+		if err != nil {
+			return 0, nil, err
+		}
+		defer resp.Body.Close()
+		body, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+		return resp.StatusCode, body, err
 	}
-	req.Header.Set("Accept", "application/json")
 	start := time.Now()
-	resp, err := client.Do(req)
+	code, body, err := get("/reverse_proxy/upstreams", "application/json")
 	ping := time.Since(start).Milliseconds()
 	if err != nil {
 		return down(describeErr(ctx, err))
 	}
-	defer resp.Body.Close()
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-	if err != nil {
-		return down(describeErr(ctx, err))
-	}
-	if resp.StatusCode == http.StatusForbidden {
+	if code == http.StatusForbidden {
 		return Result{Up: false, PingMs: ping, Message: "Caddy yönetim API'si isteği reddetti (HTTP 403): admin listen joker adreste değilse origins ayarına bu adresi ekleyin"}
 	}
 	var ups []caddyUpstream
-	if resp.StatusCode != http.StatusOK || json.Unmarshal(body, &ups) != nil || ups == nil {
-		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Yanıt Caddy /reverse_proxy/upstreams ucu gibi görünmüyor (HTTP %d)", resp.StatusCode)}
+	if code != http.StatusOK || json.Unmarshal(body, &ups) != nil || ups == nil {
+		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Yanıt Caddy /reverse_proxy/upstreams ucu gibi görünmüyor (HTTP %d)", code)}
+	}
+	if code, body, err := get("/metrics", "text/plain"); err == nil && code == http.StatusOK {
+		bad := caddyUnhealthy(string(body))
+		for i := range ups {
+			ups[i].unhealthy = bad[ups[i].Address]
+		}
 	}
 	return caddyVerdict(c, ups, ping)
 }
@@ -154,6 +189,8 @@ func caddyVerdict(c CaddyConfig, ups []caddyUpstream, ping int64) Result {
 		total++
 		if u.Fails > 0 {
 			failing = append(failing, fmt.Sprintf("%s (%d)", u.Address, u.Fails))
+		} else if u.unhealthy {
+			failing = append(failing, u.Address)
 		}
 	}
 	var missing []string

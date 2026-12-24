@@ -1043,7 +1043,7 @@ export default {
     },
     caddy: {
       desc: 'Caddy reverse_proxy upstream\'larındaki hatalara bakar',
-      about: 'Caddy yönetim API\'sinden (varsayılan 2019) /reverse_proxy/upstreams okunur. Hata sayısı (fails) sıfırdan büyük upstream hatalı sayılır; hatalı upstream sayısı sınırı aşarsa çalışmıyor sayılır. fails pasif sağlık denetimiyle (fail_duration) dolar. Adres süzgeci verilirse yalnız o upstream\'ler sayılır, listede olmayan süzgeç adresi de çalışmıyor sayılır.',
+      about: 'Caddy yönetim API\'sinden (varsayılan 2019) /reverse_proxy/upstreams okunur. Hata sayısı (fails) sıfırdan büyük upstream hatalı sayılır; hatalı upstream sayısı sınırı aşarsa çalışmıyor sayılır. fails pasif sağlık denetimiyle (fail_duration) dolar; etkin denetimin (health_uri) düşürdüğü upstream /metrics ucundan okunur. Adres süzgeci verilirse yalnız o upstream\'ler sayılır, listede olmayan süzgeç adresi de çalışmıyor sayılır.',
     },
     traefik: {
       desc: 'Traefik yönlendirici, servis ve ara katman hatalarına bakar',

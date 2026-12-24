@@ -67,3 +67,34 @@ func TestCaddyCheck(t *testing.T) {
 		}
 	}
 }
+
+// Gerçek Caddy 2.11.9: etkin denetimde düşen upstream /reverse_proxy/upstreams
+// yanıtında fails 0, yalnız /metrics'te sağlıksız (SAĞLAM-15).
+func TestCaddyEtkinDenetim(t *testing.T) {
+	metrics := "# TYPE caddy_reverse_proxy_upstreams_healthy gauge\n" +
+		"caddy_reverse_proxy_upstreams_healthy{upstream=\"a:80\"} 1\n" +
+		"caddy_reverse_proxy_upstreams_healthy{upstream=\"b:80\"} 0\n"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/metrics" {
+			w.Write([]byte(metrics))
+			return
+		}
+		w.Write([]byte(`[{"address":"a:80","num_requests":0,"fails":0},{"address":"b:80","num_requests":0,"fails":0}]`))
+	}))
+	defer srv.Close()
+	for _, d := range []struct {
+		ups  string
+		max  int
+		want bool
+		msg  string
+	}{
+		{"", 0, false, "1/2 upstream hatalı (sınır 0): b:80"},
+		{"", 1, true, "sınır içinde: b:80"},
+		{"a:80", 0, true, "1 upstream, hatalı yok"},
+	} {
+		raw, _ := json.Marshal(CaddyConfig{URL: srv.URL, Upstreams: d.ups, MaxFailing: d.max})
+		if r := (caddyChecker{}).Check(context.Background(), raw); r.Up != d.want || !strings.Contains(r.Message, d.msg) {
+			t.Errorf("%+v: %+v", d, r)
+		}
+	}
+}

@@ -19,7 +19,18 @@ func TestCouchDBNormalize(t *testing.T) {
 	if c.URL != "http://c.example.com:5984" || c.Password != "" || c.MaxMissing != 0 {
 		t.Errorf("%+v", c)
 	}
-	bad := []string{`{"url":""}`, `{"url":"ftp://x"}`, `{"url":"http://x/db"}`, `{"url":"http://u:p@x"}`,
+	for _, a := range []string{"http://x:5984/_utils/", "http://x:5984/_utils", "http://x:5984/_utils/#/_all_dbs"} {
+		b, _ := json.Marshal(CouchDBConfig{URL: a})
+		n, err := (couchdbChecker{}).Normalize(b)
+		if err != nil {
+			t.Fatalf("%s: %v", a, err)
+		}
+		json.Unmarshal(n, &c)
+		if c.URL != "http://x:5984" {
+			t.Errorf("%s -> %s", a, c.URL)
+		}
+	}
+	bad := []string{`{"url":""}`, `{"url":"#"}`, `{"url":"ftp://x"}`, `{"url":"http://x/db"}`, `{"url":"http://u:p@x"}`,
 		`{"url":"http://x","max_missing":-1}`, `{"url":"http://x","username":"a:b"}`}
 	for _, s := range bad {
 		if _, err := (couchdbChecker{}).Normalize(json.RawMessage(s)); err == nil {

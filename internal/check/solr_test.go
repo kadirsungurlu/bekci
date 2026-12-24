@@ -24,7 +24,18 @@ func TestSolrNormalize(t *testing.T) {
 	if c.URL != "https://x/arama/solr" {
 		t.Errorf("%+v", c)
 	}
-	bad := []string{`{"url":""}`, `{"url":"ftp://x"}`, `{"url":"http://x?a=1"}`, `{"url":"http://u:p@x"}`,
+	for _, a := range []string{"http://x:8983/solr/#/", "http://x:8983/solr/#/a/query?q=*:*", "http://x:8983/#"} {
+		b, _ := json.Marshal(SolrConfig{URL: a})
+		n, err := (solrChecker{}).Normalize(b)
+		if err != nil {
+			t.Fatalf("%s: %v", a, err)
+		}
+		json.Unmarshal(n, &c)
+		if c.URL != "http://x:8983/solr" {
+			t.Errorf("%s -> %s", a, c.URL)
+		}
+	}
+	bad := []string{`{"url":""}`, `{"url":"#"}`, `{"url":"ftp://x"}`, `{"url":"http://x?a=1"}`, `{"url":"http://u:p@x"}`,
 		`{"url":"http://x","cores":"a/b"}`, `{"url":"http://x","username":"a:b"}`}
 	for _, s := range bad {
 		if _, err := (solrChecker{}).Normalize(json.RawMessage(s)); err == nil {

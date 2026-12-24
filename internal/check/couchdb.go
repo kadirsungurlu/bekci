@@ -40,7 +40,9 @@ func (couchdbChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Tarayıcıdan kopyalanan Fauxton adresi (/_utils/#/_all_dbs) kabul edilir.
+	c.URL, _, _ = strings.Cut(strings.TrimSpace(c.URL), "#")
+	c.URL = strings.TrimRight(strings.TrimSuffix(strings.TrimRight(c.URL, "/"), "/_utils"), "/")
 	if c.URL == "" {
 		return nil, invalid("CouchDB adresi gerekli")
 	}
@@ -48,7 +50,7 @@ func (couchdbChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return nil, invalid("CouchDB adresi http:// ya da https:// ile başlamalı")
 	}
-	if u.RawQuery != "" || u.Fragment != "" || u.User != nil || (u.Path != "" && u.Path != "/") {
+	if u.RawQuery != "" || u.User != nil || (u.Path != "" && u.Path != "/") {
 		return nil, invalid("CouchDB adresi yalnız şema, ad ve bağlantı noktası olmalı")
 	}
 	c.URL = u.Scheme + "://" + u.Host

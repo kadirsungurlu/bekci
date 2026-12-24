@@ -41,7 +41,9 @@ func (solrChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Tarayıcıdan kopyalanan pano adresi (/solr/#/, /solr/#/cek1/query) kabul edilir.
+	c.URL, _, _ = strings.Cut(strings.TrimSpace(c.URL), "#")
+	c.URL = strings.TrimRight(c.URL, "/")
 	if c.URL == "" {
 		return nil, invalid("Solr adresi gerekli")
 	}
@@ -49,7 +51,7 @@ func (solrChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return nil, invalid("Solr adresi http:// ya da https:// ile başlamalı")
 	}
-	if u.RawQuery != "" || u.Fragment != "" || u.User != nil {
+	if u.RawQuery != "" || u.User != nil {
 		return nil, invalid("Solr adresinde sorgu ya da kimlik olmamalı")
 	}
 	if u.Path == "" {
@@ -124,7 +126,10 @@ func (solrChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if err != nil {
 		return down(describeErr(ctx, err))
 	}
-	if code == http.StatusUnauthorized || code == http.StatusForbidden {
+	if code == http.StatusForbidden {
+		return Result{Up: false, PingMs: ping, Message: "Solr kullanıcısının çekirdek durumunu okuma yetkisi yok (HTTP 403): core-admin-read izni gerekli"}
+	}
+	if code == http.StatusUnauthorized {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Solr kimliği reddetti (HTTP %d): kullanıcı adı ve parolayı denetleyin", code)}
 	}
 	var st solrStatus

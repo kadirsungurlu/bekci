@@ -74,7 +74,6 @@ var deneysel = map[string]bool{
 	"buddy_pipeline":       true,
 	"buildkite_agents":     true,
 	"buildkite_build":      true,
-	"caddy":                true,
 	"celery":               true,
 	"centrifugo":           true,
 	"cfpages_deploy":       true,
@@ -91,7 +90,6 @@ var deneysel = map[string]bool{
 	"coolify":              true,
 	"coolify_deploy":       true,
 	"couchbase":            true,
-	"couchdb":              true,
 	"cpanel":               true,
 	"deluge":               true,
 	"dgraph":               true,
@@ -155,7 +153,6 @@ var deneysel = map[string]bool{
 	"listmonk":             true,
 	"litellm":              true,
 	"logstash":             true,
-	"loki":                 true,
 	"mailauth":             true,
 	"mailcow":              true,
 	"mailrt":               true,
@@ -223,7 +220,6 @@ var deneysel = map[string]bool{
 	"sentry":               true,
 	"sip":                  true,
 	"snds":                 true,
-	"solr":                 true,
 	"spark":                true,
 	"speedtest":            true,
 	"spinnaker_pipeline":   true,
@@ -269,7 +265,6 @@ var deneysel = map[string]bool{
 	"zabbix":               true,
 	"zammad":               true,
 	"zeebe":                true,
-	"zookeeper":            true,
 }
 
 // Experimental tür gerçek serviste henüz denenmediyse true döner.

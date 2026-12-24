@@ -55,6 +55,11 @@ ayrı ileti, gerçek hata durumu (alarm, kırmızı küme, ölü düğüm vb.) d
 
 `mongodb` (temel tür) da SAĞLAM-4a'da MongoDB 8 üç üyeli küme + kimlikle denendi: rol, durmuş üye,
 yetkisiz kullanıcı doğru; yanlış parola ve reddedilen bağlantı iletileri düzeltildi.
+| `caddy` | Caddy 2.11.9 | 2026-12-24 | geçti (düzeltildi: etkin sağlık denetiminin düşürdüğü upstream çalışıyor görünüyordu, artık /metrics ölçüsünden okunuyor): pasif ve etkin hata, sınır, süzgeç, vekilsiz, `origins` 403, yanlış kapı, durma | SAĞLAM-15 |
+| `loki` | Loki 3.6.24 (tek ve iki üyeli küme) | 2026-12-24 | geçti (düzeltildi: kapalı halkanın iletisi): ingester, distributor, compactor, scheduler halkaları, açılışta 503, üye düşmesi ve sınır, vekilde doğru ve yanlış parola, durma | SAĞLAM-15 |
+| `solr` | Solr 10.1.0 (BasicAuth ve SolrCloud), 9.11.0 | 2026-12-24 | geçti (düzeltildi: tarayıcıdan kopyalanan `/solr/#/` adresi, yetkisiz kullanıcının iletisi): ping ve ping hatası, bozuk ve olmayan çekirdek, süzgeç, yanlış parola, durma | SAĞLAM-15 |
+| `couchdb` | CouchDB 3.5.4 (iki düğüm) | 2026-12-24 | geçti (düzeltildi: `/_utils/` pano adresi reddediliyordu): üyelik, düğüm düşmesi ve sınır, bakım kipi, zorunlu kimlik, yanlış parola, durma | SAĞLAM-15 |
+| `zookeeper` | ZooKeeper 3.10.0 (üç üyeli küme ve tek) | 2026-12-24 | geçti: lider, takipçi, takipçi sayısı, rol, yalnız `srvr`, çoğunluk kaybı ve dönüş, durma | SAĞLAM-15 |
 
 Yeniden deneme: `BEKCI_TEST_GERCEK=<liste.json> go test ./internal/check -run TestGercekServis -v`
 (liste biçimi `internal/check/gercek_test.go` başında).
