@@ -4352,6 +4352,8 @@ export default {
       urlHelp: 'Bir üyenin Patroni REST API adresi, genelde 8008 (ör. http://pg1.example.com:8008). PostgreSQL portu 5432 değildir.',
       maxUnhealthy: 'Sağlıksız üye sınırı',
       maxUnhealthyHelp: 'running ya da streaming olmayan üye sayısı bunu aşarsa çalışmıyor sayılır. 0: tek bir sağlıksız üye yeter.',
+      minMembers: 'En az sağlıklı üye',
+      minMembersHelp: 'Durdurulan ya da çöken üye Patroni TTL süresi dolunca listeden tamamen düşer ve sağlıksız sayılmaz; kümedeki üye sayısını yazın ki eksik üye yakalansın. 0: denetlenmez.',
       maxLag: 'Gecikme sınırı (MB)',
       maxLagHelp: 'En geri replikanın gecikmesi bunu aşarsa çalışmıyor sayılır. 0: denetlenmez.',
       username: 'Kullanıcı adı',

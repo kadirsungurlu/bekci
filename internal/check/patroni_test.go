@@ -19,9 +19,9 @@ func TestPatroniNormalize(t *testing.T) {
 	if c.URL != "http://pg1.example.com:8008" || c.Username != "u" {
 		t.Errorf("%+v", c)
 	}
-	bad := []string{`{"url":""}`, `{"url":"ftp://x"}`, `{"url":"http://x/cluster"}`, `{"url":"http://u:p@x"}`,
+	bad := []string{`{"url":""}`, `{"url":"ftp://x"}`, `{"url":"http://u:p@x"}`,
 		`{"url":"http://x","max_unhealthy":-1}`, `{"url":"http://x","max_unhealthy":101}`,
-		`{"url":"http://x","max_lag_mb":-1}`, `{"url":"http://x","username":"a:b"}`}
+		`{"url":"http://x","max_lag_mb":-1}`, `{"url":"http://x","min_members":101}`, `{"url":"http://x","min_members":-1}`, `{"url":"http://x","username":"a:b"}`}
 	for _, s := range bad {
 		if _, err := (patroniChecker{}).Normalize(json.RawMessage(s)); err == nil {
 			t.Errorf("%s: hata bekleniyordu", s)
@@ -35,6 +35,15 @@ func patroniParse(t *testing.T, s string) patroniCluster {
 		t.Fatal(err)
 	}
 	return cl
+}
+
+func TestPatroniPanoAdresi(t *testing.T) {
+	for _, in := range []string{"http://pg1:8008/cluster", "http://pg1:8008/patroni/", "http://pg1:8008/health?x=1"} {
+		n, err := (patroniChecker{}).Normalize(json.RawMessage(`{"url":"` + in + `"}`))
+		if err != nil || !strings.Contains(string(n), `"url":"http://pg1:8008"`) {
+			t.Errorf("%s: %v %s", in, err, n)
+		}
+	}
 }
 
 func TestPatroniVerdict(t *testing.T) {
@@ -63,6 +72,9 @@ func TestPatroniVerdict(t *testing.T) {
 		{"lider yok", PatroniConfig{}, noLeader, false, "demo kümesinde çalışan lider yok; bakım kipi açık"},
 		{"bilinmeyen gecikme", PatroniConfig{MaxLagMB: 10}, unknownLag, false, "pg2 replikasının gecikmesi bilinmiyor"},
 		{"bilinmeyen gecikme kapalı", PatroniConfig{}, unknownLag, true, "lider pg1"},
+		{"en az üye eksik", PatroniConfig{MinMembers: 4}, healthy, false, "demo: 3 sağlıklı üye, en az 4 bekleniyor"},
+		{"en az üye tamam", PatroniConfig{MinMembers: 3}, healthy, true, "lider pg1"},
+		{"en az üye sağlıksızı saymaz", PatroniConfig{MaxUnhealthy: 1, MinMembers: 3}, oneDown, false, "2 sağlıklı üye, en az 3"},
 		{"bekleme kümesi", PatroniConfig{}, standby, true, "Patroni lider s1"},
 	}
 	for _, tc := range cases {
@@ -98,5 +110,13 @@ func TestPatroniCheckHTTP(t *testing.T) {
 	}
 	if r := (patroniChecker{}).Check(context.Background(), cfg("yanlis")); r.Up || !strings.Contains(r.Message, "HTTP 401") {
 		t.Errorf("%+v", r)
+	}
+	dcs := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	defer dcs.Close()
+	n, _ := (patroniChecker{}).Normalize(json.RawMessage(`{"url":"` + dcs.URL + `"}`))
+	if r := (patroniChecker{}).Check(context.Background(), n); r.Up || !strings.Contains(r.Message, "DCS") {
+		t.Errorf("503: %+v", r)
 	}
 }

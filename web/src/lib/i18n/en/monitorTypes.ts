@@ -4349,6 +4349,8 @@ export default {
       urlHelp: 'Patroni REST API address of a member, usually port 8008 (e.g. http://pg1.example.com:8008). Not the PostgreSQL port 5432.',
       maxUnhealthy: 'Unhealthy member limit',
       maxUnhealthyHelp: 'Down when the number of members not running or streaming exceeds this. 0: a single unhealthy member is enough.',
+      minMembers: 'Minimum healthy members',
+      minMembersHelp: 'A stopped or crashed member drops out of the list entirely once its Patroni TTL expires and is not counted as unhealthy; enter the cluster size so a missing member is caught. 0: not checked.',
       maxLag: 'Lag limit (MB)',
       maxLagHelp: 'Down when the most lagging replica is further behind than this. 0: not checked.',
       username: 'Username',

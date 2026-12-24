@@ -19473,7 +19473,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+(\/\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.patroni.urlMsg");
         },
@@ -19492,6 +19492,19 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         max: 100,
         get help() {
           return t("monitorTypes.f.patroni.maxUnhealthyHelp");
+        },
+      },
+      {
+        key: "min_members",
+        get label() {
+          return t("monitorTypes.f.patroni.minMembers");
+        },
+        kind: "number",
+        def: 0,
+        min: 0,
+        max: 100,
+        get help() {
+          return t("monitorTypes.f.patroni.minMembersHelp");
         },
       },
       {

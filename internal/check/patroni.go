@@ -27,7 +27,10 @@ type PatroniConfig struct {
 	Password     string `json:"password,omitempty"`
 	MaxUnhealthy int    `json:"max_unhealthy"`
 	MaxLagMB     int    `json:"max_lag_mb"` // 0 = kapalı
-	IgnoreTLS    bool   `json:"ignore_tls"`
+	// MinMembers: durdurulan üye TTL dolunca /cluster listesinden tamamen düşer,
+	// sağlıksız sayılmaz; beklenen üye sayısı ancak bununla denetlenir (0 = kapalı).
+	MinMembers int  `json:"min_members,omitempty"`
+	IgnoreTLS  bool `json:"ignore_tls"`
 }
 
 type patroniChecker struct{}
@@ -39,7 +42,8 @@ func (patroniChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Tarayıcıdan kopyalanan uç adresi (/cluster, /patroni, /health ...) köke iner.
+	c.URL = panoKoku(c.URL, "cluster", "patroni", "health", "liveness", "readiness", "leader", "primary", "replica", "history", "config", "metrics")
 	if c.URL == "" {
 		return nil, invalid("Patroni adresi gerekli")
 	}
@@ -57,6 +61,9 @@ func (patroniChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	}
 	if c.MaxUnhealthy < 0 || c.MaxUnhealthy > 100 {
 		return nil, invalid("Sağlıksız üye sınırı 0-100 arasında olmalı")
+	}
+	if c.MinMembers < 0 || c.MinMembers > 100 {
+		return nil, invalid("En az üye sayısı 0-100 arasında olmalı")
 	}
 	if c.MaxLagMB < 0 || c.MaxLagMB > 1000000 {
 		return nil, invalid("Gecikme sınırı 0-1000000 MB arasında olmalı")
@@ -119,6 +126,10 @@ func (patroniChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Patroni kimliği reddetti (HTTP %d): kullanıcı adı ya da parola yanlış", resp.StatusCode)}
+	}
+	if resp.StatusCode == http.StatusServiceUnavailable {
+		// Patroni DCS'ye (etcd, Consul, ZooKeeper) ulaşamayınca /cluster 503 döner.
+		return Result{Up: false, PingMs: ping, Message: "Patroni küme durumunu okuyamıyor (HTTP 503): DCS (etcd, Consul, ZooKeeper) erişilemiyor olabilir"}
 	}
 	var cl patroniCluster
 	if resp.StatusCode != http.StatusOK || json.Unmarshal(body, &cl) != nil || cl.Members == nil {
@@ -191,6 +202,9 @@ func patroniVerdict(c PatroniConfig, cl patroniCluster, ping int64) Result {
 	}
 	if len(bad) > c.MaxUnhealthy {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("%s: %d sağlıksız üye (sınır %d): %s", scope, len(bad), c.MaxUnhealthy, patroniList(bad))}
+	}
+	if healthy := len(cl.Members) - len(bad); c.MinMembers > 0 && healthy < c.MinMembers {
+		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("%s: %d sağlıklı üye, en az %d bekleniyor (durdurulan üye listeden düşer)", scope, healthy, c.MinMembers) + paused}
 	}
 	if c.MaxLagMB > 0 {
 		if unknownLag != "" {

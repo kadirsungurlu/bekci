@@ -121,7 +121,6 @@ var deneysel = map[string]bool{
 	"openwrt":              true,
 	"opnsense":             true,
 	"ovirt":                true,
-	"patroni":              true,
 	"pbs":                  true,
 	"pinot":                true,
 	"plausible":            true,
