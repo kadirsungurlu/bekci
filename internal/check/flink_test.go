@@ -59,6 +59,13 @@ func TestFlinkCheck(t *testing.T) {
 	if r := run(`{` + u + `,"max_failed":5,"username":"u","password":"p"}`); !r.Up || !strings.HasPrefix(auth, "Basic ") {
 		t.Fatalf("kimlik: %+v %q", r, auth)
 	}
+	// Gerçek Flink 2.1: görev yöneticisi yokken işler RUNNING görünür (SAĞLAM-38).
+	if r := (flinkVerdict(FlinkConfig{}, flinkOverview{TaskManagers: new(int)}, []flinkJob{{ID: "a", Name: "is", State: "RUNNING"}}, 1)); r.Up || !strings.Contains(r.Message, "görev yöneticisi yok, 1 iş kaynak bekliyor") {
+		t.Fatalf("tm yok: %+v", r)
+	}
+	if r := (flinkVerdict(FlinkConfig{}, flinkOverview{TaskManagers: new(int)}, nil, 1)); !r.Up {
+		t.Fatalf("iş yok, tm yok: %+v", r)
+	}
 	for _, bad := range []string{`{}`, `{"url":"ftp://x"}`, `{"url":"http://x?a=1"}`, `{"url":"http://x","max_failed":-1}`, `{"url":"http://x","min_taskmanagers":-2}`} {
 		if _, err := (flinkChecker{}).Normalize(json.RawMessage(bad)); err == nil {
 			t.Fatalf("kabul edilmemeli: %s", bad)

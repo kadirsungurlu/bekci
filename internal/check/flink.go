@@ -255,6 +255,11 @@ func flinkVerdict(c FlinkConfig, ov flinkOverview, jobs []flinkJob, ping int64) 
 			bad = append(bad, fmt.Sprintf("%d başarısız iş (sınır %d): %s", failed, c.MaxFailed, strings.Join(failedNames, ", ")))
 		}
 	}
+	// Görev yöneticisi yokken Flink işleri RUNNING gösterir ama görevler kaynak
+	// bekler (gerçek Flink 2.1, SAĞLAM-38): iş çalışmıyor demektir.
+	if tm == 0 && running > 0 && c.MinTaskManagers == 0 {
+		bad = append(bad, fmt.Sprintf("görev yöneticisi yok, %d iş kaynak bekliyor", running))
+	}
 	if len(bad) > 0 {
 		return Result{Up: false, PingMs: ping, Message: "Flink sağlıksız: " + strings.Join(bad, ", ")}
 	}

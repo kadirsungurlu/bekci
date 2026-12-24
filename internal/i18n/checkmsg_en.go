@@ -1914,6 +1914,7 @@ var checkEN = map[string]string{
 	"Flink yetki reddi (HTTP %d): kullanıcı adı ve parolayı denetleyin":  "Flink denied access (HTTP %d): check the username and password",
 	"Yanıt Flink REST API'si gibi görünmüyor (HTTP %d)":                  "Response does not look like the Flink REST API (HTTP %d)",
 	"Yanıt Flink REST API'si gibi görünmüyor (HTTP 200)":                 "Response does not look like the Flink REST API (HTTP 200)",
+	"görev yöneticisi yok, %d iş kaynak bekliyor":                        "no TaskManagers, %d jobs waiting for resources",
 	"%d görev yöneticisi (en az %d)":                                     "%d TaskManagers (at least %d)",
 	"%d başarısız iş (sınır %d): %s":                                     "%d failed jobs (limit %d): %s",
 	"Flink sağlıksız: ":                                                  "Flink unhealthy: ",
