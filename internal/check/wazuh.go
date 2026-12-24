@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -47,9 +48,7 @@ func (wazuhChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/security/user/authenticate")
-	c.URL = strings.TrimRight(c.URL, "/")
+	c.URL = panoKoku(c.URL, "app", "security", "manager", "agents")
 	if c.URL == "" {
 		return nil, invalid("Wazuh API adresi gerekli")
 	}
@@ -89,13 +88,29 @@ func (wazuhChecker) Target(raw json.RawMessage) string {
 // bağlı olarak durmuş olabilir, sayılmaz. 3.x adları ossec- önekiyle gelir.
 var wazuhCore = []string{"analysisd", "remoted", "db", "modulesd", "execd", "monitord", "logcollector", "syscheckd"}
 
-// wazuhHTTPErr giriş dışındaki uçların HTTP hata iletisini verir.
-func wazuhHTTPErr(code int) string {
+var wazuhDaemonRe = regexp.MustCompile(`(wazuh-[a-z]+)->([a-z_]+)`)
+
+// wazuhHTTPErr giriş dışındaki uçların HTTP hata iletisini verir. Bir çekirdek
+// süreç durunca API giriş dahil 500 ve 1017 koduyla süreci adıyla bildirir.
+func wazuhHTTPErr(code int, body []byte) string {
+	if code >= 500 {
+		var e struct {
+			Detail string `json:"detail"`
+		}
+		json.Unmarshal(body, &e)
+		var bad []string
+		for _, m := range wazuhDaemonRe.FindAllStringSubmatch(e.Detail, 10) {
+			bad = append(bad, truncate(m[1], 40)+" ("+truncate(m[2], 20)+")")
+		}
+		if len(bad) > 0 {
+			return fmt.Sprintf("Wazuh yönetici süreci çalışmıyor: %s", strings.Join(bad, ", "))
+		}
+	}
 	switch {
 	case code == http.StatusUnauthorized || code == http.StatusForbidden:
-		return fmt.Sprintf("Wazuh kullanıcısının yetkisi yok (HTTP %d): agents:read ve manager:read izni verin", code)
+		return fmt.Sprintf("Wazuh kullanıcısının yetkisi yok (HTTP %d): agent:read ve manager:read izni verin", code)
 	case code == http.StatusNotFound:
-		return "Wazuh API ucu bulunamadı (HTTP 404): adresi denetleyin"
+		return "Wazuh API ucu bulunamadı (HTTP 404): adresi denetleyin (sunucu API'si varsayılan 55000 portunda)"
 	case code >= 300 && code < 400:
 		return fmt.Sprintf("Wazuh yönlendirdi (HTTP %d): adresi denetleyin", code)
 	}
@@ -146,6 +161,11 @@ func wazuhAgentsVerdict(c WazuhConfig, body []byte) (bool, string) {
 	}
 	if json.Unmarshal(body, &resp) != nil || resp.Data == nil || resp.Data.Items == nil {
 		return false, "Wazuh yanıtı okunamadı: adres Wazuh API'si değil olabilir"
+	}
+	// Yönetici (000) hep listededir; agent:read izni olmayan kullanıcıya API hata
+	// değil 200 ile boş liste döner.
+	if len(*resp.Data.Items) == 0 {
+		return false, "Wazuh hiç ajan göstermedi: kullanıcıya agent:read izni verin"
 	}
 	var names []string
 	if c.Names != "" {
@@ -237,7 +257,7 @@ func (wazuhChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	case code == http.StatusUnauthorized || code == http.StatusForbidden:
 		return fail(fmt.Sprintf("Wazuh kullanıcı adı ya da parolası reddedildi (HTTP %d)", code))
 	case code != http.StatusOK:
-		return fail(wazuhHTTPErr(code))
+		return fail(wazuhHTTPErr(code, body))
 	}
 	var auth struct {
 		Data struct {
@@ -254,7 +274,7 @@ func (wazuhChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail(describeErr(ctx, err))
 	}
 	if code != http.StatusOK {
-		return fail(wazuhHTTPErr(code))
+		return fail(wazuhHTTPErr(code, body))
 	}
 	if ok, msg := wazuhManagerVerdict(body); !ok {
 		return fail(msg)
@@ -265,7 +285,7 @@ func (wazuhChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail(describeErr(ctx, err))
 	}
 	if code != http.StatusOK {
-		return fail(wazuhHTTPErr(code))
+		return fail(wazuhHTTPErr(code, body))
 	}
 	up, msg := wazuhAgentsVerdict(c, body)
 	if up {

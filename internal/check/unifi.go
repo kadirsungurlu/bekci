@@ -55,10 +55,7 @@ func (unifiChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	for _, s := range []string{"/integration/v1", "/proxy/network", "/network"} {
-		c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, s), "/")
-	}
+	c.URL = panoKoku(c.URL, "proxy", "network", "integration", "manage")
 	if c.URL == "" {
 		return nil, invalid("UniFi adresi gerekli")
 	}
@@ -226,7 +223,7 @@ func (unifiChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		case code == http.StatusUnauthorized:
 			return "UniFi kimliği reddetti (HTTP 401): API anahtarını denetleyin"
 		case code == http.StatusForbidden:
-			return "UniFi erişimi reddetti (HTTP 403): anahtarı Network uygulamasında (Settings > Control Plane > Integrations) açın"
+			return "UniFi erişimi reddetti (HTTP 403): anahtar geçersiz ya da Network uygulamasında (Settings > Control Plane > Integrations) açılmamış"
 		case code == http.StatusNotFound:
 			return "UniFi API ucu bulunamadı (HTTP 404): adresi denetleyin; Network 9.0 ya da sonrası gerekir"
 		case code >= 300 && code < 400:

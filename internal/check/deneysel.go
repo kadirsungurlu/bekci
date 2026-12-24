@@ -129,7 +129,6 @@ var deneysel = map[string]bool{
 	"veeam":                true,
 	"vercel_deployment":    true,
 	"vllm":                 true,
-	"wazuh":                true,
 	"woodpecker_pipeline":  true,
 	"xenorchestra":         true,
 	"zammad":               true,

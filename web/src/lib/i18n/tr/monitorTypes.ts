@@ -2108,7 +2108,7 @@ export default {
     },
     unifi: {
       url: 'Adres',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, kullanıcı adı ya da parola içermemeli.',
       urlHelp: 'UniFi OS konsolu (ör. https://192.168.1.1) ya da kendi barındırılan Network uygulaması (ör. https://unifi.ornek.com:8443) adresi.',
       apiKey: 'API anahtarı',
       apiKeyHelp: 'Network uygulamasında Settings > Control Plane > Integrations bölümünde açılan anahtar (Network 9.0 ve sonrası).',
@@ -2202,10 +2202,10 @@ export default {
     },
     wazuh: {
       url: 'API adresi',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Wazuh sunucu API adresi (varsayılan port 55000), ör. https://wazuh.ornek.com:55000.',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, kullanıcı adı ya da parola içermemeli.',
+      urlHelp: 'Wazuh sunucu API adresi (varsayılan port 55000), ör. https://wazuh.ornek.com:55000. Web panosunun (443) adresi değildir.',
       username: 'Kullanıcı adı',
-      usernameHelp: 'Wazuh API kullanıcısı; readonly rolü (agents:read, manager:read) yeterlidir.',
+      usernameHelp: 'Wazuh API kullanıcısı; readonly rolü (agent:read, manager:read) yeterlidir.',
       password: 'Parola',
       passwordHelp: 'Her denetimde /security/user/authenticate ile kısa ömürlü belirteç alınır.',
       names: 'Ajanlar',

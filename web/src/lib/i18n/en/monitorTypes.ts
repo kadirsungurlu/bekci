@@ -2105,7 +2105,7 @@ export default {
     },
     unifi: {
       url: 'Address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
+      urlMsg: 'The address must start with http:// or https:// and contain no username or password.',
       urlHelp: 'UniFi OS console (e.g. https://192.168.1.1) or self-hosted Network application (e.g. https://unifi.example.com:8443) address.',
       apiKey: 'API key',
       apiKeyHelp: 'The key created in the Network application under Settings > Control Plane > Integrations (Network 9.0 and later).',
@@ -2199,10 +2199,10 @@ export default {
     },
     wazuh: {
       url: 'API address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Wazuh server API address (default port 55000), e.g. https://wazuh.example.com:55000.',
+      urlMsg: 'The address must start with http:// or https:// and contain no username or password.',
+      urlHelp: 'Wazuh server API address (default port 55000), e.g. https://wazuh.example.com:55000. Not the web dashboard (443) address.',
       username: 'Username',
-      usernameHelp: 'A Wazuh API user; the readonly role (agents:read, manager:read) is enough.',
+      usernameHelp: 'A Wazuh API user; the readonly role (agent:read, manager:read) is enough.',
       password: 'Password',
       passwordHelp: 'Each check obtains a short-lived token from /security/user/authenticate.',
       names: 'Agents',

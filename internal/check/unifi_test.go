@@ -116,6 +116,12 @@ func TestUniFiCheck(t *testing.T) {
 }
 
 func TestUniFiNormalize(t *testing.T) {
+	for _, u := range []string{"https://u:8443/manage/default/dashboard?a=1#b", "https://u:8443/network/default/devices", "https://u:8443/proxy/network"} {
+		raw, err := unifiChecker{}.Normalize(json.RawMessage(`{"url":"` + u + `","api_key":"a"}`))
+		if err != nil || !strings.Contains(string(raw), `"https://u:8443"`) {
+			t.Fatalf("%s: %s %v", u, raw, err)
+		}
+	}
 	for _, bad := range []string{`{}`, `{"url":"ftp://x","api_key":"a"}`, `{"url":"https://x"}`, `{"url":"https://x","api_key":"a b"}`, `{"url":"https://u:p@x","api_key":"a"}`, `{"url":"https://x","api_key":"a","max_offline":-1}`, `{"url":"https://x","api_key":"a","sites":"a*b"}`, `{"url":"https://x","api_key":"a","devices":"*x*"}`} {
 		if _, err := (unifiChecker{}).Normalize(json.RawMessage(bad)); err == nil {
 			t.Fatalf("kabul edilmemeliydi: %s", bad)

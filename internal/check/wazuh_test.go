@@ -118,6 +118,14 @@ func TestWazuhCheck(t *testing.T) {
 	if r := run(`{"url":"` + srv.URL + `/alt","username":"izle","password":"gizli:1"}`); r.Up || !strings.Contains(r.Message, "HTTP 404") {
 		t.Fatalf("404: %+v", r)
 	}
+	// Gerçek 4.14.1: agent:read izni yoksa /agents 200 ve boş liste döner.
+	mgr, agents = okMgr, list()
+	if r := run(base + `}`); r.Up || r.Message != "Wazuh hiç ajan göstermedi: kullanıcıya agent:read izni verin" {
+		t.Fatalf("izinsiz: %+v", r)
+	}
+	if en := i18n.Message("en", r0(run(base+`}`))); en != "Wazuh returned no agents: grant the user agent:read" {
+		t.Fatalf("çeviri: %q", en)
+	}
 	mgr = `<html></html>`
 	if r := run(base + `}`); r.Up || !strings.Contains(r.Message, "okunamadı") {
 		t.Fatalf("html: %+v", r)
@@ -126,7 +134,24 @@ func TestWazuhCheck(t *testing.T) {
 
 func r0(r Result) string { return r.Message }
 
+// Gerçek 4.14.1 yanıtı: analysisd durunca giriş ucu 500 döner.
+func TestWazuhDaemonDown(t *testing.T) {
+	body := []byte(`{"title":"Wazuh Internal Error","detail":"Some Wazuh daemons are not ready yet in node \"node01\" (wazuh-analysisd->stopped)","error":1017}`)
+	if m := wazuhHTTPErr(500, body); m != "Wazuh yönetici süreci çalışmıyor: wazuh-analysisd (stopped)" {
+		t.Fatal(m)
+	}
+	if m := wazuhHTTPErr(502, []byte("<html>")); m != "Wazuh yanıtı HTTP 502" {
+		t.Fatal(m)
+	}
+}
+
 func TestWazuhNormalize(t *testing.T) {
+	for _, u := range []string{"https://w:55000/app/login?nextUrl=%2Fapp#a", "https://w:55000/security/user/authenticate?raw=true", "https://w:55000/agents"} {
+		raw, err := wazuhChecker{}.Normalize(json.RawMessage(`{"url":"` + u + `","username":"a","password":"b"}`))
+		if err != nil || !strings.Contains(string(raw), `"https://w:55000"`) {
+			t.Fatalf("%s: %s %v", u, raw, err)
+		}
+	}
 	for _, bad := range []string{`{}`, `{"url":"ftp://x","username":"a","password":"b"}`, `{"url":"https://x","username":"a"}`, `{"url":"https://x","password":"b"}`, `{"url":"https://u:p@x","username":"a","password":"b"}`, `{"url":"https://x","username":"a:b","password":"b"}`, `{"url":"https://x","username":"a","password":"b","max_disconnected":-1}`} {
 		if _, err := (wazuhChecker{}).Normalize(json.RawMessage(bad)); err == nil {
 			t.Fatalf("kabul edilmemeliydi: %s", bad)
