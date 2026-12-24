@@ -184,17 +184,18 @@ func TestIOSPushRelay(t *testing.T) {
 	if resolved.Aps.Category != iosCategoryResolved {
 		t.Fatalf("düzelme kategorisi: %+v", resolved)
 	}
-	var devs []store.MobileDevice
-	admin.mustDo("GET", "/api/mobile/devices", nil, &devs, 200)
-	pushOn := 0
-	for _, d := range devs {
-		if d.Push {
-			pushOn++
+	// Röle isteği görünce panel 410 yanıtını henüz işlememiş olabilir: silinmesi beklenir.
+	waitFor(t, "geçersiz belirtecin silinmesi (tek cihaz push açık)", func() bool {
+		var devs []store.MobileDevice
+		admin.mustDo("GET", "/api/mobile/devices", nil, &devs, 200)
+		pushOn := 0
+		for _, d := range devs {
+			if d.Push {
+				pushOn++
+			}
 		}
-	}
-	if pushOn != 1 {
-		t.Fatalf("geçersiz belirteç silinmedi: %d cihaz push açık", pushOn)
-	}
+		return pushOn == 1
+	})
 	if st, _ := admin.mobile("POST", "/api/mobile/push/test", tok2, nil); st != http.StatusConflict {
 		t.Fatalf("silinen belirteçle test: %d", st)
 	}
