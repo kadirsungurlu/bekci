@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -132,6 +133,12 @@ type travisBuilds struct {
 
 // travisBuildVerdict derlemeleri değerlendirir (saf; yeni önce).
 func travisBuildVerdict(bs []travisBuild, c TravisBuildConfig, now time.Time) (bool, string) {
+	up, msg, _ := travisBuildEval(bs, c, now)
+	return up, msg
+}
+
+// travisBuildEval ayrıca biten bir kayıt bulunup bulunmadığını döndürür.
+func travisBuildEval(bs []travisBuild, c TravisBuildConfig, now time.Time) (up bool, msg string, found bool) {
 	name := c.Repo
 	if c.Branch != "" {
 		name += " (" + c.Branch + ")"
@@ -169,16 +176,16 @@ func travisBuildVerdict(bs []travisBuild, c TravisBuildConfig, now time.Time) (b
 				msg = string([]rune(msg)[:100]) + "..."
 			}
 			if msg == "" {
-				return false, fmt.Sprintf("Travis CI: %s #%s başarısız: %s, %s önce", name, b.Number, st, ghAgo(age))
+				return false, fmt.Sprintf("Travis CI: %s #%s başarısız: %s, %s önce", name, b.Number, st, ghAgo(age)), true
 			}
-			return false, fmt.Sprintf("Travis CI: %s #%s başarısız: %s, %s önce: %s", name, b.Number, st, ghAgo(age), msg)
+			return false, fmt.Sprintf("Travis CI: %s #%s başarısız: %s, %s önce: %s", name, b.Number, st, ghAgo(age), msg), true
 		}
 		if c.MaxAgeH > 0 && age > time.Duration(c.MaxAgeH)*time.Hour {
-			return false, fmt.Sprintf("Travis CI: %s #%s son derleme %s önce, en fazla %d sa olmalı", name, b.Number, ghAgo(age), c.MaxAgeH)
+			return false, fmt.Sprintf("Travis CI: %s #%s son derleme %s önce, en fazla %d sa olmalı", name, b.Number, ghAgo(age), c.MaxAgeH), true
 		}
-		return true, fmt.Sprintf("Travis CI: %s #%s sonuç %s, %s önce", name, b.Number, st, ghAgo(age))
+		return true, fmt.Sprintf("Travis CI: %s #%s sonuç %s, %s önce", name, b.Number, st, ghAgo(age)), true
 	}
-	return false, fmt.Sprintf("Travis CI: %s için biten derleme yok", name)
+	return false, fmt.Sprintf("Travis CI: %s için biten derleme yok", name), false
 }
 
 func (travisBuildChecker) Check(ctx context.Context, raw json.RawMessage) Result {
@@ -197,44 +204,50 @@ func (travisBuildChecker) Check(ctx context.Context, raw json.RawMessage) Result
 	res := func(up bool, m string) Result {
 		return Result{Up: up, PingMs: time.Since(start).Milliseconds(), Message: m}
 	}
-	q := url.Values{"limit": {"25"}, "event_type": {"push,api,cron"}, "include": {"build.commit"}}
+	q := url.Values{"limit": {strconv.Itoa(ciPageSize)}, "event_type": {"push,api,cron"}, "include": {"build.commit"}}
 	if c.Branch != "" {
 		q.Set("branch.name", c.Branch)
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/repo/"+url.PathEscape(c.Repo)+"/builds?"+q.Encode(), nil)
-	if err != nil {
-		return res(false, describeErr(ctx, err))
-	}
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("Travis-API-Version", "3")
-	if c.Token != "" {
-		req.Header.Set("Authorization", "token "+c.Token)
-	}
-	resp, err := client.Do(req)
-	if err != nil {
-		return res(false, describeErr(ctx, err))
-	}
-	b, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-	resp.Body.Close()
-	switch {
-	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
-		if c.Token == "" {
-			return res(false, fmt.Sprintf("Travis CI yetki reddi (HTTP %d): API belirteci girin", resp.StatusCode))
+	// İlk sayfa yalnız süren ya da iptal edilen derlemelerle doluysa eskilere bakılır.
+	for page := 1; ; page++ {
+		q.Set("offset", strconv.Itoa((page-1)*ciPageSize))
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/repo/"+url.PathEscape(c.Repo)+"/builds?"+q.Encode(), nil)
+		if err != nil {
+			return res(false, describeErr(ctx, err))
 		}
-		return res(false, fmt.Sprintf("Travis CI yetki reddi (HTTP %d): API belirtecini ve depo erişimini denetleyin", resp.StatusCode))
-	case resp.StatusCode == http.StatusNotFound:
-		// Travis özel depoyu yetkisiz isteğe 404 ile gizler.
-		if c.Token == "" {
-			return res(false, "Travis CI: depo bulunamadı ya da özel (API belirteci girin)")
+		req.Header.Set("Accept", "application/json")
+		req.Header.Set("Travis-API-Version", "3")
+		if c.Token != "" {
+			req.Header.Set("Authorization", "token "+c.Token)
 		}
-		return res(false, "Travis CI: depo bulunamadı ya da belirtecin erişimi yok")
-	case resp.StatusCode >= 300 && resp.StatusCode < 400:
-		return res(false, fmt.Sprintf("Travis CI yönlendirme döndürdü (HTTP %d): API adresini denetleyin", resp.StatusCode))
+		resp, err := client.Do(req)
+		if err != nil {
+			return res(false, describeErr(ctx, err))
+		}
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+		resp.Body.Close()
+		switch {
+		case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
+			if c.Token == "" {
+				return res(false, fmt.Sprintf("Travis CI yetki reddi (HTTP %d): API belirteci girin", resp.StatusCode))
+			}
+			return res(false, fmt.Sprintf("Travis CI yetki reddi (HTTP %d): API belirtecini ve depo erişimini denetleyin", resp.StatusCode))
+		case resp.StatusCode == http.StatusNotFound:
+			// Travis özel depoyu yetkisiz isteğe 404 ile gizler.
+			if c.Token == "" {
+				return res(false, "Travis CI: depo bulunamadı ya da özel (API belirteci girin)")
+			}
+			return res(false, "Travis CI: depo bulunamadı ya da belirtecin erişimi yok")
+		case resp.StatusCode >= 300 && resp.StatusCode < 400:
+			return res(false, fmt.Sprintf("Travis CI yönlendirme döndürdü (HTTP %d): API adresini denetleyin", resp.StatusCode))
+		}
+		var bs travisBuilds
+		if resp.StatusCode != http.StatusOK || json.Unmarshal(b, &bs) != nil || bs.Type != "builds" {
+			return res(false, fmt.Sprintf("Yanıt Travis CI API'si gibi görünmüyor (HTTP %d)", resp.StatusCode))
+		}
+		up, msg, found := travisBuildEval(bs.Builds, c, time.Now())
+		if found || len(bs.Builds) < ciPageSize || page == ciMaxPages {
+			return res(up, msg)
+		}
 	}
-	var bs travisBuilds
-	if resp.StatusCode != http.StatusOK || json.Unmarshal(b, &bs) != nil || bs.Type != "builds" {
-		return res(false, fmt.Sprintf("Yanıt Travis CI API'si gibi görünmüyor (HTTP %d)", resp.StatusCode))
-	}
-	up, msg := travisBuildVerdict(bs.Builds, c, time.Now())
-	return res(up, msg)
 }

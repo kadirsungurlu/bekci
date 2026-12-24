@@ -24,7 +24,9 @@ import (
 // veren boru hattı (state errored) çalışmıyor. Süren boru hattı beklenmez.
 // İş akışı adı verilirse yalnız o iş akışı sayılır. max_age_h > 0 ise son
 // boru hattı o kadar saatten eskiyse bayat. Yalnız okunur; yönlendirme
-// izlenmez; en çok circleMaxPipelines boru hattına bakılır.
+// izlenmez. Dal boşken çatal çekme istekleri (pull/N) sayılmaz; en çok
+// circleMaxPipelines boru hattının iş akışları okunur, liste ciMaxPages sayfaya
+// kadar izlenir. Yeniden çalıştırılan iş akışında yalnız son çalıştırma geçerli.
 
 type CircleCIPipelineConfig struct {
 	URL          string `json:"url"`
@@ -41,7 +43,7 @@ type circleCIPipelineChecker struct{}
 
 func init() { Register("circleci_pipeline", circleCIPipelineChecker{}) }
 
-const circleMaxPipelines = 5
+const circleMaxPipelines = 20
 
 var circleSlugRe = regexp.MustCompile(`^(gh|github|bb|bitbucket|circleci|gl|gitlab)/[A-Za-z0-9_.\-]{1,100}/[A-Za-z0-9_.\-]{1,100}$`)
 
@@ -116,11 +118,31 @@ type circlePipeline struct {
 		Message string `json:"message"`
 	} `json:"errors"`
 	CreatedAt time.Time `json:"created_at"`
+	VCS       struct {
+		Branch string `json:"branch"`
+	} `json:"vcs"`
+}
+
+// circleLatest her addan yalnız en son çalıştırmayı bırakır: CircleCI "rerun"
+// aynı boru hattında aynı adla yeni iş akışı açar, eskisi failed kalır.
+func circleLatest(ws []circleWorkflow) []circleWorkflow {
+	at := map[string]int{}
+	out := make([]circleWorkflow, 0, len(ws))
+	for _, w := range ws {
+		if i, ok := at[w.Name]; !ok {
+			at[w.Name] = len(out)
+			out = append(out, w)
+		} else if w.CreatedAt.After(out[i].CreatedAt) {
+			out[i] = w
+		}
+	}
+	return out
 }
 
 type circleWorkflow struct {
 	Name      string     `json:"name"`
 	Status    string     `json:"status"` // success, running, not_run, failed, error, failing, on_hold, canceled, unauthorized
+	CreatedAt time.Time  `json:"created_at"`
 	StoppedAt *time.Time `json:"stopped_at"`
 }
 
@@ -154,7 +176,7 @@ func circlePipelineVerdict(p circlePipeline, ws []circleWorkflow, c CircleCIPipe
 	var bad, canceled []string
 	seen, running := 0, false
 	var last time.Time
-	for _, w := range ws {
+	for _, w := range circleLatest(ws) {
 		if c.Workflow != "" && w.Name != c.Workflow {
 			continue
 		}
@@ -202,13 +224,15 @@ func circlePipelineVerdict(p circlePipeline, ws []circleWorkflow, c CircleCIPipe
 func (circleCIPipelineChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	var c CircleCIPipelineConfig
 	json.Unmarshal(raw, &c)
+	// Bir denetim birkaç istek yapar: bağlantı denetim boyunca açık kalır.
+	tr := &http.Transport{
+		Proxy:           http.ProxyFromEnvironment,
+		DialContext:     netguard.DialContext,
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: c.IgnoreTLS},
+	}
+	defer tr.CloseIdleConnections()
 	client := &http.Client{
-		Transport: &http.Transport{
-			Proxy:             http.ProxyFromEnvironment,
-			DialContext:       netguard.DialContext,
-			DisableKeepAlives: true,
-			TLSClientConfig:   &tls.Config{InsecureSkipVerify: c.IgnoreTLS},
-		},
+		Transport:     tr,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 	start := time.Now()
@@ -238,6 +262,8 @@ func (circleCIPipelineChecker) Check(ctx context.Context, raw json.RawMessage) R
 			return fmt.Sprintf("CircleCI yetki reddi (HTTP %d): API belirtecini ve projeye erişimi denetleyin", resp.StatusCode), false
 		case resp.StatusCode == http.StatusNotFound:
 			return "CircleCI: proje bulunamadı ya da belirteç projeyi göremiyor", false
+		case resp.StatusCode == http.StatusTooManyRequests:
+			return "CircleCI istek sınırı aşıldı (HTTP 429): denetim aralığını uzatın ya da API belirteci girin", false
 		case resp.StatusCode >= 300 && resp.StatusCode < 400:
 			return fmt.Sprintf("CircleCI yönlendirme döndürdü (HTTP %d): adresi denetleyin", resp.StatusCode), false
 		}
@@ -251,36 +277,53 @@ func (circleCIPipelineChecker) Check(ctx context.Context, raw json.RawMessage) R
 		slug[i] = url.PathEscape(slug[i])
 	}
 	path := "/api/v2/project/" + strings.Join(slug, "/") + "/pipeline"
+	q := url.Values{}
 	if c.Branch != "" {
-		path += "?" + url.Values{"branch": {c.Branch}}.Encode()
-	}
-	var pl struct {
-		Items *[]circlePipeline `json:"items"`
-	}
-	if m, ok := get(path, &pl); !ok {
-		return res(false, m)
-	}
-	if pl.Items == nil {
-		return res(false, fmt.Sprintf("Yanıt CircleCI API'si gibi görünmüyor (HTTP %d)", http.StatusOK))
+		q.Set("branch", c.Branch)
 	}
 	now := time.Now()
-	for i, p := range *pl.Items {
-		if i >= circleMaxPipelines {
+	seen := 0
+	for page := 1; page <= ciMaxPages && seen < circleMaxPipelines; page++ {
+		var pl struct {
+			Items *[]circlePipeline `json:"items"`
+			Next  string            `json:"next_page_token"`
+		}
+		p := path
+		if len(q) > 0 {
+			p += "?" + q.Encode()
+		}
+		if m, ok := get(p, &pl); !ok {
+			return res(false, m)
+		}
+		if pl.Items == nil {
+			return res(false, fmt.Sprintf("Yanıt CircleCI API'si gibi görünmüyor (HTTP %d)", http.StatusOK))
+		}
+		for _, p := range *pl.Items {
+			// Çatal çekme isteği (pull/12, pull/12/head) projenin sonucu değildir.
+			if c.Branch == "" && strings.HasPrefix(p.VCS.Branch, "pull/") {
+				continue
+			}
+			if seen++; seen > circleMaxPipelines {
+				break
+			}
+			var ws []circleWorkflow
+			if p.State != "errored" {
+				var wl struct {
+					Items []circleWorkflow `json:"items"`
+				}
+				if m, ok := get("/api/v2/pipeline/"+url.PathEscape(p.ID)+"/workflow", &wl); !ok {
+					return res(false, m)
+				}
+				ws = wl.Items
+			}
+			if done, up, msg := circlePipelineVerdict(p, ws, c, now); done {
+				return res(up, msg)
+			}
+		}
+		if pl.Next == "" {
 			break
 		}
-		var ws []circleWorkflow
-		if p.State != "errored" {
-			var wl struct {
-				Items []circleWorkflow `json:"items"`
-			}
-			if m, ok := get("/api/v2/pipeline/"+url.PathEscape(p.ID)+"/workflow", &wl); !ok {
-				return res(false, m)
-			}
-			ws = wl.Items
-		}
-		if done, up, msg := circlePipelineVerdict(p, ws, c, now); done {
-			return res(up, msg)
-		}
+		q.Set("page-token", pl.Next)
 	}
 	name := c.Project
 	if c.Branch != "" {

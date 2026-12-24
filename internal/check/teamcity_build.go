@@ -45,7 +45,7 @@ func (teamcityBuildChecker) Normalize(raw json.RawMessage) (json.RawMessage, err
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = teamcityRoot(c.URL)
 	if c.URL == "" {
 		return nil, invalid("TeamCity sunucu adresi gerekli")
 	}
@@ -171,7 +171,9 @@ func (teamcityBuildChecker) Check(ctx context.Context, raw json.RawMessage) Resu
 	res := func(up bool, m string) Result {
 		return Result{Up: up, PingMs: time.Since(start).Milliseconds(), Message: m}
 	}
-	loc := "buildType:(id:" + c.BuildType + "),state:finished,count:20"
+	// TeamCity başlayamayan derlemeleri (ör. depo okunamadı) istenmedikçe
+	// listelemez; o zaman eski bir başarı son sonuç sanılırdı.
+	loc := "buildType:(id:" + c.BuildType + "),state:finished,failedToStart:any,count:20"
 	if c.Branch != "" {
 		loc += ",branch:(name:" + c.Branch + ")"
 	}

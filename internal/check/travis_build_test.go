@@ -190,3 +190,18 @@ func TestTravisBuildNormalize(t *testing.T) {
 		}
 	}
 }
+
+func TestTravisBuildSayfalama(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("offset") == "0" {
+			w.Write([]byte(`{"@type":"builds","builds":[` + strings.TrimSuffix(strings.Repeat(`{"number":"9","state":"canceled"},`, ciPageSize), ",") + `]}`))
+			return
+		}
+		w.Write([]byte(`{"@type":"builds","builds":[{"number":"3","state":"failed"}]}`))
+	}))
+	defer srv.Close()
+	r := travisBuildChecker{}.Check(context.Background(), json.RawMessage(`{"url":"`+srv.URL+`","repo":"a/b"}`))
+	if r.Up || !strings.Contains(r.Message, "#3 başarısız") {
+		t.Fatalf("ikinci sayfa okunmalı: %+v", r)
+	}
+}

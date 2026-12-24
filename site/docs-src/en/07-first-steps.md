@@ -77,7 +77,7 @@ Types marked **Experimental** next to their name in the type picker have not bee
 
 New types tested against the real service: `apisix`, `ct`, `dnsfilter`, `garage`, `nextcloud`, `pgbouncer`, `pgpool`, `proxysql`, `pushgateway`, `syncthing`, `trino`, `unbound`.
 
-Experimental types (116): <!-- deneysel-liste -->`amplify_job`, `argo_workflows`, `artifactory`, `aws_acm`, `aws_apprunner`, `aws_autoscaling`, `aws_backup`, `aws_batch`, `aws_beanstalk`, `aws_cloudformation`, `aws_cloudwatch`, `aws_codebuild`, `aws_codedeploy`, `aws_codepipeline`, `aws_config`, `aws_datasync`, `aws_dms`, `aws_dynamodb`, `aws_ec2_status`, `aws_ecs`, `aws_efs`, `aws_eks`, `aws_elasticache`, `aws_elb_targets`, `aws_emr`, `aws_firehose`, `aws_fsx`, `aws_glue`, `aws_kms`, `aws_lambda`, `aws_mq`, `aws_msk`, `aws_mwaa`, `aws_network_firewall`, `aws_rds`, `aws_rds_cluster`, `aws_redshift`, `aws_route53_health`, `aws_sagemaker`, `aws_secrets`, `aws_ses`, `aws_sqs`, `aws_stepfunctions`, `aws_storage_gateway`, `aws_tgw`, `aws_transfer`, `aws_vpn`, `aws_workspaces`, `awx`, `azure_agents`, `bamboo_build`, `bitrise_build`, `buddy_pipeline`, `buildkite_agents`, `buildkite_build`, `cfpages_deploy`, `circleci_pipeline`, `codemagic_build`, `coolify`, `coolify_deploy`, `cpanel`, `directadmin`, `doapp_deploy`, `dokploy_deploy`, `doris`, `flyio_machines`, `fortigate`, `gcp_cloudbuild`, `gcp_cloudrun`, `gitlab`, `gitlab_runners`, `harness_pipeline`, `heroku_release`, `hestia`, `koyeb_deploy`, `mailcow`, `nagiosxi`, `netbird`, `netlify_deploy`, `northflank_build`, `octopus`, `omada`, `openmediavault`, `opnsense`, `ovirt`, `pbs`, `plesk`, `proxmox`, `prtg`, `railway_deploy`, `rancher`, `render_deploy`, `routeros`, `scalingo_deploy`, `semaphore_pipeline`, `sentry`, `snds`, `spinnaker_pipeline`, `supabase`, `synology`, `tailscale`, `teamcity`, `teamcity_build`, `tgi`, `travis_build`, `triton`, `truenas`, `unifi`, `unraid`, `upsun_activity`, `vcenter`, `veeam`, `vercel_deployment`, `vllm`, `xenorchestra`, `zammad`<!-- /deneysel-liste -->
+Experimental types (112): <!-- deneysel-liste -->`amplify_job`, `argo_workflows`, `artifactory`, `aws_acm`, `aws_apprunner`, `aws_autoscaling`, `aws_backup`, `aws_batch`, `aws_beanstalk`, `aws_cloudformation`, `aws_cloudwatch`, `aws_codebuild`, `aws_codedeploy`, `aws_codepipeline`, `aws_config`, `aws_datasync`, `aws_dms`, `aws_dynamodb`, `aws_ec2_status`, `aws_ecs`, `aws_efs`, `aws_eks`, `aws_elasticache`, `aws_elb_targets`, `aws_emr`, `aws_firehose`, `aws_fsx`, `aws_glue`, `aws_kms`, `aws_lambda`, `aws_mq`, `aws_msk`, `aws_mwaa`, `aws_network_firewall`, `aws_rds`, `aws_rds_cluster`, `aws_redshift`, `aws_route53_health`, `aws_sagemaker`, `aws_secrets`, `aws_ses`, `aws_sqs`, `aws_stepfunctions`, `aws_storage_gateway`, `aws_tgw`, `aws_transfer`, `aws_vpn`, `aws_workspaces`, `awx`, `azure_agents`, `bamboo_build`, `bitrise_build`, `buddy_pipeline`, `buildkite_agents`, `buildkite_build`, `cfpages_deploy`, `codemagic_build`, `coolify`, `coolify_deploy`, `cpanel`, `directadmin`, `doapp_deploy`, `dokploy_deploy`, `doris`, `flyio_machines`, `fortigate`, `gcp_cloudbuild`, `gcp_cloudrun`, `gitlab`, `gitlab_runners`, `harness_pipeline`, `heroku_release`, `hestia`, `koyeb_deploy`, `mailcow`, `nagiosxi`, `netbird`, `netlify_deploy`, `northflank_build`, `octopus`, `omada`, `openmediavault`, `opnsense`, `ovirt`, `pbs`, `plesk`, `proxmox`, `prtg`, `railway_deploy`, `rancher`, `render_deploy`, `routeros`, `scalingo_deploy`, `semaphore_pipeline`, `sentry`, `snds`, `spinnaker_pipeline`, `supabase`, `synology`, `tailscale`, `tgi`, `triton`, `truenas`, `unifi`, `unraid`, `upsun_activity`, `vcenter`, `veeam`, `vercel_deployment`, `vllm`, `xenorchestra`, `zammad`<!-- /deneysel-liste -->
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -643,13 +643,13 @@ Reads the `GET /v1/healthcheck` endpoint of the control API. The **APISIX contro
 
 #### TeamCity {#teamcity}
 
-`GET /app/rest/server` is read on every check with an access token (Profile > Access Tokens, `Authorization: Bearer`); the monitor is down while the server is starting or in maintenance (HTTP 503). The **TeamCity server address** is the server root address (default port 8111). The token is required.
+`GET /app/rest/server` is read on every check: with `Authorization: Bearer` if an access token is entered (Profile > Access Tokens), otherwise with guest access (`/guestAuth`); the monitor is down while the server is starting or in maintenance (HTTP 503). The **TeamCity server address** is the server root address (default port 8111); a pasted page address is reduced to the root. If guest access is disabled, the message asks for a token.
 
 - **Check agents**: counts authorized, enabled agents that are not connected (`/app/rest/agents`, `authorized:true,enabled:true,connected:false`); disabled agents are ignored. The first 5 agent names are in the message.
 - **Maximum disconnected agents**: down when more agents than this are disconnected. 0: all must be connected.
 - **Minimum connected agents**: down when connected agents drop below this. 0: off.
 - **Maximum queued builds**: down when queued builds (`/app/rest/buildQueue`) exceed this. 0: off.
-- The token owner must be able to view agents and the queue; otherwise the monitor is down with HTTP 403.
+- The token owner (or the guest user) must be able to view agents and the queue; otherwise the monitor is down with HTTP 403.
 
 #### Bitbucket Pipelines result {#bitbucket-pipeline}
 
@@ -889,7 +889,7 @@ The latest builds of the repository are read from the Drone API (`GET /api/repos
 
 #### Travis CI build result {#travis-build}
 
-The last 25 builds of the repository are read from the Travis CI API v3 (`GET /repo/<owner%2Fname>/builds`, `Travis-API-Version: 3`). If the last finished build is `failed` or `errored`, the monitor is down; the message gives the repository, the build number, how long ago it finished and the first line of the commit message. Running builds are not waited for; pull request builds are not counted (only push, API and cron).
+The latest builds of the repository (50 per page, up to 4 pages) are read from the Travis CI API v3 (`GET /repo/<owner%2Fname>/builds`, `Travis-API-Version: 3`). If the last finished build is `failed` or `errored`, the monitor is down; the message gives the repository, the build number, how long ago it finished and the first line of the commit message. Running builds are not waited for; pull request builds are not counted (only push, API and cron).
 
 - **Travis CI API address**: empty = travis-ci.com (`https://api.travis-ci.com`); if you enter the web address (app.travis-ci.com) it is changed to the API address. For Travis CI Enterprise use `https://travis.example.com/api`. Redirects are not followed.
 - **Repository**: `owner/name` (e.g. `team/web`); if you paste the repository or build address from Travis CI, the name is extracted.
@@ -937,24 +937,24 @@ The repository name is resolved to an ID through the Woodpecker API (`GET /api/r
 
 #### CircleCI pipeline result {#circleci-pipeline}
 
-The latest pipelines of the project are read from the CircleCI API v2 (`GET /api/v2/project/<slug>/pipeline`), and the workflows of each (`GET /api/v2/pipeline/<id>/workflow`). The last finished pipeline is evaluated: if one of its workflows is `failed`, `error`, `failing` or `unauthorized`, or the pipeline itself has a configuration error (`errored`), the monitor is down; the message gives the project, the pipeline number, the failing workflows and how long ago. Running and on-hold pipelines are not waited for; at most the last 5 pipelines are checked.
+The latest pipelines of the project are read from the CircleCI API v2 (`GET /api/v2/project/<slug>/pipeline`), and the workflows of each (`GET /api/v2/pipeline/<id>/workflow`). The last finished pipeline is evaluated: if one of its workflows is `failed`, `error`, `failing` or `unauthorized`, or the pipeline itself has a configuration error (`errored`), the monitor is down; the message gives the project, the pipeline number, the failing workflows and how long ago. Running and on-hold pipelines are not waited for. When a workflow is rerun, only its latest run counts. With an empty branch, pull request pipelines (`pull/12`) are skipped; at most the last 20 pipelines are checked.
 
 - **CircleCI address**: `https://circleci.com` for the cloud (an `app.circleci.com` address is corrected automatically); the address of your installation for CircleCI Server. Redirects are not followed.
 - **Project slug**: `vcs/org/repo`, e.g. `gh/team/web` or `bb/team/web`; GitLab and GitHub App projects use `circleci/<org ID>/<project ID>` (Project Settings > Overview). A pasted `app.circleci.com/pipelines/...` address is accepted.
-- **Branch**: empty = all branches; otherwise only that branch's pipelines.
+- **Branch**: empty = all branches except pull requests; otherwise only that branch's pipelines.
 - **Workflow**: empty = all workflows of the pipeline; otherwise only the workflow with that name.
-- **Personal API token**: created under User Settings > Personal API Tokens and sent in the `Circle-Token` header; project API tokens do not work with API v2.
+- **Personal API token**: created under User Settings > Personal API Tokens and sent in the `Circle-Token` header; project API tokens do not work with API v2. Can be left empty for a public project; if the rate limit is exceeded (HTTP 429), the message says so.
 - **Maximum age (hours)**: down if the last finished pipeline is older than this (26 for a nightly schedule). 0 = off.
 - **Count canceled workflows as failure**: when off, canceled pipelines are skipped and the result before them is used.
 - Read-only; the token is never written to the message.
 
 #### TeamCity build result {#teamcity-build}
 
-The last 20 finished builds of the build configuration are read from the TeamCity REST API (`GET /app/rest/builds?locator=buildType:(id:<id>),state:finished,count:20`). If the last build is `FAILURE` or `ERROR`, the monitor is down; the message gives the configuration, the build number, how long ago it finished and TeamCity's status text (e.g. the number of failed tests). Running builds are not waited for.
+The last 20 finished builds of the build configuration are read from the TeamCity REST API (`GET /app/rest/builds?locator=buildType:(id:<id>),state:finished,failedToStart:any,count:20`). Builds that failed to start (e.g. the repository could not be read) count too. If the last build is `FAILURE` or `ERROR`, the monitor is down; the message gives the configuration, the build number, how long ago it finished and TeamCity's status text (e.g. the number of failed tests). Running builds are not waited for.
 
-- **TeamCity server address**: the root address; include the path if it runs under a sub-path. Redirects are not followed.
+- **TeamCity server address**: the root address; include the path if it runs under a sub-path. A pasted page address is reduced to the root. Redirects are not followed.
 - **Build configuration ID**: e.g. `Web_Build` ("Build configuration ID" in the configuration settings). If you paste the browser address (`.../buildConfiguration/Web_Build`), the ID is extracted.
-- **Branch**: empty = default branch; otherwise that branch's builds (`main` or `refs/heads/main`, as shown in TeamCity).
+- **Branch**: empty = default branch; otherwise that branch's builds (the name shown in TeamCity, e.g. `main`; `refs/heads/main` usually does not match).
 - **Access token**: Profile > Access Tokens; a user who can view the project is enough. Empty = guest access (`/guestAuth`) is tried; if it is disabled, the message asks for a token.
 - **Maximum age (hours)**: down if the last finished build is older than this (26 for a nightly build). 0 = off.
 - **Count canceled builds as failure**: when off, canceled builds are not listed and the result before them is used.

@@ -14,8 +14,11 @@ func TestTeamCityCheck(t *testing.T) {
 	on := `{"count":2}`
 	off := `{"count":1,"agent":[{"id":3,"name":"ajan-3"}]}`
 	queue := `{"count":7}`
+	guest := false
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("Authorization") != "Bearer gizli" {
+		if p, ok := strings.CutPrefix(r.URL.Path, "/guestAuth"); ok && guest {
+			r.URL.Path = p
+		} else if r.Header.Get("Authorization") != "Bearer gizli" {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
@@ -46,9 +49,14 @@ func TestTeamCityCheck(t *testing.T) {
 		return teamcityChecker{}.Check(context.Background(), raw)
 	}
 	u := srv.URL
-	if _, err := (teamcityChecker{}).Normalize(json.RawMessage(`{"url":"` + u + `"}`)); err == nil {
-		t.Fatal("belirteçsiz kabul edildi")
+	if r := run(`{"url":"` + u + `"}`); r.Up || !strings.Contains(r.Message, "misafir erişimi kapalı") {
+		t.Fatalf("misafir kapalı: %+v", r)
 	}
+	guest = true
+	if r := run(`{"url":"` + u + `/agents?x=1","check_agents":true,"max_disconnected":1}`); !r.Up || !strings.Contains(r.Message, "bağlı ajan 2") {
+		t.Fatalf("misafir: %+v", r)
+	}
+	guest = false
 	if r := run(`{"url":"` + u + `/","token":"gizli"}`); !r.Up || r.Message != "TeamCity sağlıklı (2025.03 (build 186049))" {
 		t.Fatalf("sunucu: %+v", r)
 	}
@@ -71,5 +79,20 @@ func TestTeamCityCheck(t *testing.T) {
 	status = http.StatusOK
 	if r := run(`{"url":"` + u + `/alt","token":"gizli"}`); r.Up || !strings.Contains(r.Message, "HTTP 404") {
 		t.Fatalf("404: %+v", r)
+	}
+}
+
+func TestTeamCityRoot(t *testing.T) {
+	for in, want := range map[string]string{
+		"https://tc.example.com/":                                         "https://tc.example.com",
+		"https://tc.example.com/teamcity":                                 "https://tc.example.com/teamcity",
+		"https://tc.example.com/teamcity/buildConfiguration/A_B/12?m=1#x": "https://tc.example.com/teamcity",
+		"https://tc.example.com/viewType.html?buildTypeId=A_B":            "https://tc.example.com",
+		"https://tc.example.com/guestAuth/app/rest/server":                "https://tc.example.com",
+		"https://tc.example.com/?a=1":                                     "https://tc.example.com/?a=1",
+	} {
+		if got := teamcityRoot(in); got != want {
+			t.Fatalf("%s: %s, beklenen %s", in, got, want)
+		}
 	}
 }

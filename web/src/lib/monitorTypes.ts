@@ -14741,7 +14741,6 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
           return t("monitorTypes.f.teamcity.token");
         },
         kind: "secret",
-        required: true,
         get help() {
           return t("monitorTypes.f.teamcity.tokenHelp");
         },

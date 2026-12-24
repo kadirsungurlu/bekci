@@ -126,7 +126,7 @@ func TestCircleCIPipelineCheck(t *testing.T) {
 
 	// Boş ve hepsi süren.
 	pipes = "[]"
-	if r = run(base + `}`); r.Up || i18n.Message("en", r.Message) != "CircleCI: gh/ekip/web: no finished workflows in the last 5 pipelines" {
+	if r = run(base + `}`); r.Up || i18n.Message("en", r.Message) != "CircleCI: gh/ekip/web: no finished workflows in the last 20 pipelines" {
 		t.Fatalf("boş: %+v", r)
 	}
 
@@ -191,5 +191,53 @@ func TestCircleCIPipelineNormalize(t *testing.T) {
 		if _, err := (circleCIPipelineChecker{}).Normalize(json.RawMessage(`{` + bad + `}`)); err == nil {
 			t.Fatalf("hata bekleniyordu: %s", bad)
 		}
+	}
+}
+
+func TestCircleCIPipelineRerunVePR(t *testing.T) {
+	now := time.Now()
+	st := now.Add(-time.Minute)
+	old := circleWorkflow{Name: "ci", Status: "failed", CreatedAt: now.Add(-time.Hour), StoppedAt: &st}
+	yeni := circleWorkflow{Name: "ci", Status: "success", CreatedAt: now.Add(-10 * time.Minute), StoppedAt: &st}
+	c := CircleCIPipelineConfig{Project: "gh/a/b"}
+	for _, ws := range [][]circleWorkflow{{old, yeni}, {yeni, old}} {
+		if done, up, msg := circlePipelineVerdict(circlePipeline{Number: 1}, ws, c, now); !done || !up {
+			t.Fatalf("yeniden çalıştırma başarılı sayılmalı: %s", msg)
+		}
+	}
+	yeni.Status = "running"
+	if done, _, msg := circlePipelineVerdict(circlePipeline{Number: 1}, []circleWorkflow{yeni, old}, c, now); done {
+		t.Fatalf("süren yeniden çalıştırma beklenmeli: %s", msg)
+	}
+
+	// İlk sayfa çatal çekme istekleriyle dolu: ikinci sayfadaki dal sonucu.
+	limited := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case limited:
+			w.WriteHeader(http.StatusTooManyRequests)
+		case r.URL.Path == "/api/v2/pipeline/ana/workflow":
+			w.Write([]byte(`{"items":[{"name":"ci","status":"success"}]}`))
+		case strings.HasSuffix(r.URL.Path, "/workflow"):
+			w.Write([]byte(`{"items":[{"name":"ci","status":"failed"}]}`))
+		case r.URL.Query().Get("page-token") == "t2":
+			w.Write([]byte(`{"items":[{"id":"ana","number":7,"state":"created","vcs":{"branch":"main"}}],"next_page_token":null}`))
+		default:
+			w.Write([]byte(`{"items":[{"id":"pr","number":9,"state":"created","vcs":{"branch":"pull/12"}},{"id":"pr2","number":8,"state":"created","vcs":{"branch":"pull/12/head"}}],"next_page_token":"t2"}`))
+		}
+	}))
+	defer srv.Close()
+	run := func(ek string) Result {
+		return circleCIPipelineChecker{}.Check(context.Background(), json.RawMessage(`{"url":"`+srv.URL+`","project":"gh/a/b"`+ek+`}`))
+	}
+	if r := run(""); !r.Up || !strings.Contains(r.Message, "#7") {
+		t.Fatalf("çekme isteği atlanmalı: %+v", r)
+	}
+	if r := run(`,"branch":"pull/12"`); r.Up || !strings.Contains(r.Message, "#9") {
+		t.Fatalf("dal olarak verilen çekme isteği: %+v", r)
+	}
+	limited = true
+	if r := run(""); r.Up || !strings.Contains(i18n.Message("en", r.Message), "rate limit exceeded (HTTP 429)") {
+		t.Fatalf("429: %+v", r)
 	}
 }

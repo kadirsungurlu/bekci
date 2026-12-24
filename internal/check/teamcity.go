@@ -21,13 +21,36 @@ import (
 // sınırı; max_queue kuyrukta bekleyen derleme üst sınırı.
 
 type TeamCityConfig struct {
-	URL             string `json:"url"` // ör. https://teamcity.example.com
-	Token           string `json:"token"`
+	URL             string `json:"url"`             // ör. https://teamcity.example.com
+	Token           string `json:"token,omitempty"` // boşsa misafir erişimi (/guestAuth)
 	CheckAgents     bool   `json:"check_agents,omitempty"`
 	MaxDisconnected int    `json:"max_disconnected,omitempty"`
 	MinConnected    int    `json:"min_connected,omitempty"`
 	MaxQueue        int    `json:"max_queue,omitempty"`
 	IgnoreTLS       bool   `json:"ignore_tls"`
+}
+
+// teamcityPages sunucu kökünden sonra gelen bilinen TeamCity sayfaları.
+var teamcityPages = map[string]bool{"project": true, "buildConfiguration": true, "build": true, "agents": true,
+	"agent": true, "queue": true, "favorite": true, "admin": true, "guestAuth": true, "httpAuth": true, "app": true}
+
+// teamcityRoot sunucu alanına yapıştırılan sayfa adresini (ör.
+// .../buildConfiguration/Web_Derle?mode=builds) sunucunun köküne indirir;
+// tanınmayan yol ve sorgu olduğu gibi kalır.
+func teamcityRoot(s string) string {
+	s = strings.TrimRight(strings.TrimSpace(s), "/")
+	u, err := url.Parse(s)
+	if err != nil || u.Host == "" {
+		return s
+	}
+	parts := strings.Split(u.Path, "/")
+	for i, p := range parts {
+		if i > 0 && (teamcityPages[p] || i == len(parts)-1 && strings.HasSuffix(p, ".html")) {
+			u.Path, u.RawPath, u.RawQuery, u.Fragment = strings.Join(parts[:i], "/"), "", "", ""
+			return strings.TrimRight(u.String(), "/")
+		}
+	}
+	return s
 }
 
 type teamcityChecker struct{}
@@ -39,7 +62,7 @@ func (teamcityChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = teamcityRoot(c.URL)
 	c.Token = strings.TrimSpace(c.Token)
 	if c.URL == "" {
 		return nil, invalid("TeamCity sunucu adresi gerekli")
@@ -51,8 +74,8 @@ func (teamcityChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("TeamCity sunucu adresinde sorgu ya da kimlik olmamalı")
 	}
-	if c.Token == "" {
-		return nil, invalid("TeamCity erişim belirteci gerekli")
+	if len(c.Token) > 500 || strings.ContainsAny(c.Token, " \t\r\n") {
+		return nil, invalid("TeamCity erişim belirteci geçersiz")
 	}
 	if c.MaxDisconnected < 0 || c.MaxDisconnected > 10000 {
 		return nil, invalid("Bağlı olmayan ajan sınırı 0-10000 arasında olmalı")
@@ -145,13 +168,19 @@ func (teamcityChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 	start := time.Now()
+	prefix := ""
+	if c.Token == "" {
+		prefix = "/guestAuth"
+	}
 	get := func(path string, v any) *Result {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+path, nil)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+prefix+path, nil)
 		if err != nil {
 			r := down(err.Error())
 			return &r
 		}
-		req.Header.Set("Authorization", "Bearer "+c.Token)
+		if c.Token != "" {
+			req.Header.Set("Authorization", "Bearer "+c.Token)
+		}
 		req.Header.Set("Accept", "application/json")
 		resp, err := client.Do(req)
 		if err != nil {
@@ -166,6 +195,10 @@ func (teamcityChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return &Result{Up: false, PingMs: ping, Message: describeErr(ctx, err)}
 		}
 		switch code := resp.StatusCode; {
+		case code == http.StatusUnauthorized && c.Token == "":
+			return &Result{Up: false, PingMs: ping, Message: "TeamCity misafir erişimi kapalı (HTTP 401): erişim belirteci girin"}
+		case code == http.StatusForbidden && c.Token == "":
+			return &Result{Up: false, PingMs: ping, Message: "TeamCity misafir kullanıcısının izni yok (HTTP 403): erişim belirteci girin"}
 		case code == http.StatusUnauthorized:
 			return &Result{Up: false, PingMs: ping, Message: "TeamCity belirteci reddedildi (HTTP 401)"}
 		case code == http.StatusForbidden:

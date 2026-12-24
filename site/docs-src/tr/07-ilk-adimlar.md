@@ -74,7 +74,7 @@ Tip seçicide adının yanında **Deneysel** etiketi olan tipler gerçek servise
 
 Gerçek serviste denenmiş yeni tipler: `apisix`, `ct`, `dnsfilter`, `garage`, `nextcloud`, `pgbouncer`, `pgpool`, `proxysql`, `pushgateway`, `syncthing`, `trino`, `unbound`.
 
-Deneysel tipler (116): <!-- deneysel-liste -->`amplify_job`, `argo_workflows`, `artifactory`, `aws_acm`, `aws_apprunner`, `aws_autoscaling`, `aws_backup`, `aws_batch`, `aws_beanstalk`, `aws_cloudformation`, `aws_cloudwatch`, `aws_codebuild`, `aws_codedeploy`, `aws_codepipeline`, `aws_config`, `aws_datasync`, `aws_dms`, `aws_dynamodb`, `aws_ec2_status`, `aws_ecs`, `aws_efs`, `aws_eks`, `aws_elasticache`, `aws_elb_targets`, `aws_emr`, `aws_firehose`, `aws_fsx`, `aws_glue`, `aws_kms`, `aws_lambda`, `aws_mq`, `aws_msk`, `aws_mwaa`, `aws_network_firewall`, `aws_rds`, `aws_rds_cluster`, `aws_redshift`, `aws_route53_health`, `aws_sagemaker`, `aws_secrets`, `aws_ses`, `aws_sqs`, `aws_stepfunctions`, `aws_storage_gateway`, `aws_tgw`, `aws_transfer`, `aws_vpn`, `aws_workspaces`, `awx`, `azure_agents`, `bamboo_build`, `bitrise_build`, `buddy_pipeline`, `buildkite_agents`, `buildkite_build`, `cfpages_deploy`, `circleci_pipeline`, `codemagic_build`, `coolify`, `coolify_deploy`, `cpanel`, `directadmin`, `doapp_deploy`, `dokploy_deploy`, `doris`, `flyio_machines`, `fortigate`, `gcp_cloudbuild`, `gcp_cloudrun`, `gitlab`, `gitlab_runners`, `harness_pipeline`, `heroku_release`, `hestia`, `koyeb_deploy`, `mailcow`, `nagiosxi`, `netbird`, `netlify_deploy`, `northflank_build`, `octopus`, `omada`, `openmediavault`, `opnsense`, `ovirt`, `pbs`, `plesk`, `proxmox`, `prtg`, `railway_deploy`, `rancher`, `render_deploy`, `routeros`, `scalingo_deploy`, `semaphore_pipeline`, `sentry`, `snds`, `spinnaker_pipeline`, `supabase`, `synology`, `tailscale`, `teamcity`, `teamcity_build`, `tgi`, `travis_build`, `triton`, `truenas`, `unifi`, `unraid`, `upsun_activity`, `vcenter`, `veeam`, `vercel_deployment`, `vllm`, `xenorchestra`, `zammad`<!-- /deneysel-liste -->
+Deneysel tipler (112): <!-- deneysel-liste -->`amplify_job`, `argo_workflows`, `artifactory`, `aws_acm`, `aws_apprunner`, `aws_autoscaling`, `aws_backup`, `aws_batch`, `aws_beanstalk`, `aws_cloudformation`, `aws_cloudwatch`, `aws_codebuild`, `aws_codedeploy`, `aws_codepipeline`, `aws_config`, `aws_datasync`, `aws_dms`, `aws_dynamodb`, `aws_ec2_status`, `aws_ecs`, `aws_efs`, `aws_eks`, `aws_elasticache`, `aws_elb_targets`, `aws_emr`, `aws_firehose`, `aws_fsx`, `aws_glue`, `aws_kms`, `aws_lambda`, `aws_mq`, `aws_msk`, `aws_mwaa`, `aws_network_firewall`, `aws_rds`, `aws_rds_cluster`, `aws_redshift`, `aws_route53_health`, `aws_sagemaker`, `aws_secrets`, `aws_ses`, `aws_sqs`, `aws_stepfunctions`, `aws_storage_gateway`, `aws_tgw`, `aws_transfer`, `aws_vpn`, `aws_workspaces`, `awx`, `azure_agents`, `bamboo_build`, `bitrise_build`, `buddy_pipeline`, `buildkite_agents`, `buildkite_build`, `cfpages_deploy`, `codemagic_build`, `coolify`, `coolify_deploy`, `cpanel`, `directadmin`, `doapp_deploy`, `dokploy_deploy`, `doris`, `flyio_machines`, `fortigate`, `gcp_cloudbuild`, `gcp_cloudrun`, `gitlab`, `gitlab_runners`, `harness_pipeline`, `heroku_release`, `hestia`, `koyeb_deploy`, `mailcow`, `nagiosxi`, `netbird`, `netlify_deploy`, `northflank_build`, `octopus`, `omada`, `openmediavault`, `opnsense`, `ovirt`, `pbs`, `plesk`, `proxmox`, `prtg`, `railway_deploy`, `rancher`, `render_deploy`, `routeros`, `scalingo_deploy`, `semaphore_pipeline`, `sentry`, `snds`, `spinnaker_pipeline`, `supabase`, `synology`, `tailscale`, `tgi`, `triton`, `truenas`, `unifi`, `unraid`, `upsun_activity`, `vcenter`, `veeam`, `vercel_deployment`, `vllm`, `xenorchestra`, `zammad`<!-- /deneysel-liste -->
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -640,13 +640,13 @@ Control API'nin `GET /v1/healthcheck` ucu okunur. **APISIX control API adresi** 
 
 #### TeamCity {#teamcity}
 
-Erişim belirteciyle (Profil > Access Tokens, `Authorization: Bearer`) her denetimde `GET /app/rest/server` okunur; sunucu başlatılıyor ya da bakımdaysa (HTTP 503) çalışmıyor sayılır. **TeamCity sunucu adresi** sunucunun kök adresidir (varsayılan port 8111). Belirteç zorunludur.
+Her denetimde `GET /app/rest/server` okunur: belirteç girilirse (Profil > Access Tokens) `Authorization: Bearer` ile, boşsa misafir erişimiyle (`/guestAuth`); sunucu başlatılıyor ya da bakımdaysa (HTTP 503) çalışmıyor sayılır. **TeamCity sunucu adresi** sunucunun kök adresidir (varsayılan port 8111); yapıştırılan sayfa adresi köke indirilir. Misafir erişimi kapalıysa ileti belirteç ister.
 
 - **Ajanları denetle**: yetkili ve etkin olup bağlı olmayan ajanlar (`/app/rest/agents`, `authorized:true,enabled:true,connected:false`) sayılır; devre dışı ajanlar sayılmaz. İlk 5 ajan adı iletide.
 - **En çok bağlı olmayan ajan**: bu sayıdan fazla ajan bağlı değilse çalışmıyor sayılır. 0: hepsi bağlı olmalı.
 - **En az bağlı ajan**: bağlı ajan sayısı bunun altına düşerse çalışmıyor sayılır. 0: kapalı.
 - **En çok bekleyen derleme**: kuyruktaki derleme sayısı (`/app/rest/buildQueue`) bunu aşarsa çalışmıyor sayılır. 0: kapalı.
-- Belirtecin sahibi ajanları ve kuyruğu görebilmeli; aksi halde HTTP 403 ile çalışmıyor sayılır.
+- Belirtecin sahibi (ya da misafir kullanıcı) ajanları ve kuyruğu görebilmeli; aksi halde HTTP 403 ile çalışmıyor sayılır.
 
 #### Bitbucket Pipelines sonucu {#bitbucket-pipeline}
 
@@ -886,7 +886,7 @@ Deponun son derlemeleri Drone API'sinden okunur (`GET /api/repos/<sahip>/<ad>/bu
 
 #### Travis CI derleme sonucu {#travis-build}
 
-Deponun son 25 derlemesi Travis CI API v3'ten okunur (`GET /repo/<sahip%2Fad>/builds`, `Travis-API-Version: 3`). Biten son derleme `failed` ya da `errored` ise çalışmıyor sayılır; ileti depoyu, derleme numarasını, ne kadar önce bittiğini ve commit iletisinin ilk satırını verir. Süren derlemeler beklenmez; çekme isteği derlemeleri sayılmaz (yalnız push, API ve cron).
+Deponun son derlemeleri (50'şer kayıt, en çok 4 sayfa) Travis CI API v3'ten okunur (`GET /repo/<sahip%2Fad>/builds`, `Travis-API-Version: 3`). Biten son derleme `failed` ya da `errored` ise çalışmıyor sayılır; ileti depoyu, derleme numarasını, ne kadar önce bittiğini ve commit iletisinin ilk satırını verir. Süren derlemeler beklenmez; çekme isteği derlemeleri sayılmaz (yalnız push, API ve cron).
 
 - **Travis CI API adresi**: boşsa travis-ci.com (`https://api.travis-ci.com`); arayüz adresi (app.travis-ci.com) girilirse API adresine çevrilir. Travis CI Enterprise için `https://travis.example.com/api`. Yönlendirme izlenmez.
 - **Depo**: `sahip/ad` (ör. `ekip/web`); Travis CI'daki depo ya da derleme adresi yapıştırılırsa ad ayıklanır.
@@ -934,24 +934,24 @@ Depo adı Woodpecker API'sinde (`GET /api/repos/lookup/<sahip>/<ad>`) kimliğe �
 
 #### CircleCI boru hattı sonucu {#circleci-pipeline}
 
-Projenin son boru hatları CircleCI API v2'den (`GET /api/v2/project/<kısa ad>/pipeline`), her birinin iş akışları da `GET /api/v2/pipeline/<kimlik>/workflow` ile okunur. Biten son boru hattı değerlendirilir: iş akışlarından biri `failed`, `error`, `failing` ya da `unauthorized` ise ya da boru hattı yapılandırma hatası verdiyse (`errored`) çalışmıyor sayılır; ileti projeyi, boru hattı numarasını, hatalı iş akışlarını ve ne kadar önce olduğunu verir. Süren ve onay bekleyen boru hatları beklenmez; en çok son 5 boru hattına bakılır.
+Projenin son boru hatları CircleCI API v2'den (`GET /api/v2/project/<kısa ad>/pipeline`), her birinin iş akışları da `GET /api/v2/pipeline/<kimlik>/workflow` ile okunur. Biten son boru hattı değerlendirilir: iş akışlarından biri `failed`, `error`, `failing` ya da `unauthorized` ise ya da boru hattı yapılandırma hatası verdiyse (`errored`) çalışmıyor sayılır; ileti projeyi, boru hattı numarasını, hatalı iş akışlarını ve ne kadar önce olduğunu verir. Süren ve onay bekleyen boru hatları beklenmez. Yeniden çalıştırılan iş akışında yalnız son çalıştırma sayılır. Dal boşken çekme isteği boru hatları (`pull/12`) atlanır; en çok son 20 boru hattına bakılır.
 
 - **CircleCI adresi**: bulut için `https://circleci.com` (`app.circleci.com` girilirse kendiliğinden düzeltilir); CircleCI Server için kurulumunuzun adresi. Yönlendirme izlenmez.
 - **Proje kısa adı**: `vcs/kuruluş/depo`, ör. `gh/ekip/web` ya da `bb/ekip/web`; GitLab ve GitHub App projelerinde `circleci/<kuruluş kimliği>/<proje kimliği>` (Project Settings > Overview). Yapıştırılan `app.circleci.com/pipelines/...` adresi kabul edilir.
-- **Dal**: boşsa tüm dallar; doluysa yalnız o dalın boru hatları.
+- **Dal**: boşsa çekme istekleri dışında tüm dallar; doluysa yalnız o dalın boru hatları.
 - **İş akışı**: boşsa boru hattının tüm iş akışları; doluysa yalnız bu addaki iş akışı.
-- **Kişisel API belirteci**: User Settings > Personal API Tokens altında oluşturulur, `Circle-Token` başlığıyla gönderilir; proje API belirteçleri API v2 ile çalışmaz.
+- **Kişisel API belirteci**: User Settings > Personal API Tokens altında oluşturulur, `Circle-Token` başlığıyla gönderilir; proje API belirteçleri API v2 ile çalışmaz. Herkese açık projede boş bırakılabilir; istek sınırı aşılırsa (HTTP 429) ileti bunu söyler.
 - **En fazla yaş (saat)**: biten son boru hattı bundan eskiyse çalışmıyor sayılır (gecelik zamanlama için 26). 0 kapalı.
 - **İptal edilen iş akışı hata sayılsın**: kapalıyken iptal edilen boru hatları geçilir, ondan önceki sonuca bakılır.
 - Yalnız okunur; belirteç iletiye yazılmaz.
 
 #### TeamCity derleme sonucu {#teamcity-build}
 
-TeamCity REST API'sinden (`GET /app/rest/builds?locator=buildType:(id:<kimlik>),state:finished,count:20`) derleme yapılandırmasının biten son 20 derlemesi okunur. Son derlemenin sonucu `FAILURE` ya da `ERROR` ise çalışmıyor sayılır; ileti yapılandırmayı, derleme numarasını, ne kadar önce bittiğini ve TeamCity'nin durum metnini (ör. kırılan test sayısı) verir. Süren derlemeler beklenmez.
+TeamCity REST API'sinden (`GET /app/rest/builds?locator=buildType:(id:<kimlik>),state:finished,failedToStart:any,count:20`) derleme yapılandırmasının biten son 20 derlemesi okunur. Başlayamayan derlemeler (ör. depo okunamadı) de sayılır. Son derlemenin sonucu `FAILURE` ya da `ERROR` ise çalışmıyor sayılır; ileti yapılandırmayı, derleme numarasını, ne kadar önce bittiğini ve TeamCity'nin durum metnini (ör. kırılan test sayısı) verir. Süren derlemeler beklenmez.
 
-- **TeamCity sunucu adresi**: kök adres; alt yolda çalışıyorsa yol dahil. Yönlendirme izlenmez.
+- **TeamCity sunucu adresi**: kök adres; alt yolda çalışıyorsa yol dahil. Yapıştırılan sayfa adresi köke indirilir. Yönlendirme izlenmez.
 - **Derleme yapılandırması kimliği**: ör. `Web_Derle` (yapılandırma ayarlarında "Build configuration ID"). Tarayıcı adresi (`.../buildConfiguration/Web_Derle`) yapıştırılırsa kimlik ayıklanır.
-- **Dal**: boşsa varsayılan dal; doluysa o dalın derlemeleri (`main` ya da `refs/heads/main`, TeamCity'de görünen biçim).
+- **Dal**: boşsa varsayılan dal; doluysa o dalın derlemeleri (TeamCity'de görünen ad, ör. `main`; `refs/heads/main` genellikle eşleşmez).
 - **Erişim belirteci**: Profil > Access Tokens; projeyi görebilen kullanıcı yeterli. Boşsa misafir erişimi (`/guestAuth`) denenir, kapalıysa ileti belirteç ister.
 - **En fazla yaş (saat)**: biten son derleme bundan eskiyse çalışmıyor sayılır (gecelik derleme için 26). 0 kapalı.
 - **İptal edilen derleme hata sayılsın**: kapalıyken iptal edilen derlemeler listeye alınmaz, ondan önceki sonuca bakılır.

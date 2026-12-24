@@ -65,7 +65,7 @@ func TestTeamCityBuildCheck(t *testing.T) {
 	if !r.Up || r.Message != "TeamCity: Web_Derle #42 sonuç SUCCESS, 2 sa önce" {
 		t.Fatalf("başarılı: %+v", r)
 	}
-	if lastPath != "/app/rest/builds" || lastLoc != "buildType:(id:Web_Derle),state:finished,count:20" {
+	if lastPath != "/app/rest/builds" || lastLoc != "buildType:(id:Web_Derle),state:finished,failedToStart:any,count:20" {
 		t.Fatalf("istek: %s %s", lastPath, lastLoc)
 	}
 	if en := i18n.Message("en", r.Message); en != "TeamCity: Web_Derle #42 result SUCCESS, 2 h ago" {
