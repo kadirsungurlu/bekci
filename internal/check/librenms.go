@@ -41,7 +41,9 @@ func (librenmsChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Tarayıcıdan kopyalanan pano adresi (/devices/state=down, /device/device=1/...)
+	// köke iner; sorgu ve "#..." düşer.
+	c.URL = panoKoku(c.URL, "devices", "device", "alerts", "alert-log", "overview", "dashboard", "settings", "eventlog", "ports", "health", "apps", "inventory", "graphs")
 	c.URL = strings.TrimSuffix(c.URL, "/api/v0")
 	c.URL = strings.TrimSuffix(c.URL, "/api")
 	c.URL = strings.TrimRight(c.URL, "/")

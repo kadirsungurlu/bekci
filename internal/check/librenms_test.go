@@ -104,6 +104,16 @@ func TestLibreNMSNormalize(t *testing.T) {
 	if c.URL != "https://nms.ornek.com" || c.Token != "abc" || c.Names != "a,b*" {
 		t.Fatalf("%+v", c)
 	}
+	for _, pano := range []string{"https://nms.ornek.com/devices/state=down#a", "https://nms.ornek.com/device/device=3/tab=alerts/?x=1", "https://nms.ornek.com/overview"} {
+		r2, err := (librenmsChecker{}).Normalize(json.RawMessage(`{"url":"` + pano + `","token":"a"}`))
+		var c2 LibreNMSConfig
+		if err == nil {
+			json.Unmarshal(r2, &c2)
+		}
+		if err != nil || c2.URL != "https://nms.ornek.com" {
+			t.Fatalf("%s: %v %q", pano, err, c2.URL)
+		}
+	}
 	if got := (librenmsChecker{}).Target(raw); got != "nms.ornek.com" {
 		t.Fatal(got)
 	}
