@@ -17,8 +17,11 @@ import (
 // YugabyteDB izleyicisi. yb-master web arayüzünün (varsayılan 7000)
 // GET /api/v1/health-check ucu okunur: dead_nodes sayısı max_dead'i,
 // under_replicated_tablets sayısı max_under_replicated'ı aşarsa down;
-// leaderless_tablets (yeni sürümler) doluysa down. Lider olmayan master
-// lidere yönlendirir; en çok 3 yönlendirme izlenir.
+// leaderless_tablets doluysa down. 2026.1 health-check lidersiz tabletleri
+// vermiyor (çoğunluk kaybında yazma durur, yanıt yine "eksik kopya" der):
+// bu yüzden /api/v1/tablet-replication da okunur (yoksa atlanır). Kapalı
+// düğümler /api/v1/tablet-servers ile UUID yerine adla gösterilir. Lider
+// olmayan master lidere yönlendirir; en çok 3 yönlendirme izlenir.
 
 type YugabyteConfig struct {
 	URL                string `json:"url"` // ör. http://10.0.0.5:7000
@@ -63,11 +66,12 @@ func (yugabyteChecker) Target(raw json.RawMessage) string {
 }
 
 type yugabyteHealth struct {
-	DeadNodes              []string `json:"dead_nodes"`
-	UnderReplicatedTablets []string `json:"under_replicated_tablets"`
-	LeaderlessTablets      []string `json:"leaderless_tablets"`
-	MostRecentUptime       *int64   `json:"most_recent_uptime"`
-	Error                  string   `json:"error"`
+	DeadNodes              []string          `json:"dead_nodes"`
+	UnderReplicatedTablets []string          `json:"under_replicated_tablets"`
+	LeaderlessTablets      []json.RawMessage `json:"leaderless_tablets"` // eski sürümde dizge, tablet-replication'da nesne
+	MostRecentUptime       *int64            `json:"most_recent_uptime"`
+	Error                  string            `json:"error"`
+	FailedTablets          json.RawMessage   `json:"failed_tablets"` // yalnız yb-tserver yanıtında
 }
 
 // yugabyteVerdict sağlık yanıtını değerlendirir (saf).
@@ -77,7 +81,7 @@ func yugabyteVerdict(c YugabyteConfig, h yugabyteHealth) (bool, string) {
 		bad = append(bad, fmt.Sprintf("kapalı düğüm %d (en çok %d): %s", n, c.MaxDead, ollamaFirst(h.DeadNodes)))
 	}
 	if n := len(h.LeaderlessTablets); n > 0 {
-		bad = append(bad, fmt.Sprintf("lidersiz tablet %d", n))
+		bad = append(bad, fmt.Sprintf("lidersiz tablet %d: veri yazılamıyor ya da okunamıyor olabilir", n))
 	}
 	if n := len(h.UnderReplicatedTablets); n > c.MaxUnderReplicated {
 		bad = append(bad, fmt.Sprintf("eksik kopyalı tablet %d (en çok %d)", n, c.MaxUnderReplicated))
@@ -140,9 +144,71 @@ func (yugabyteChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if resp.StatusCode != http.StatusOK {
 		return fail(fmt.Sprintf("YugabyteDB yanıtı HTTP %d", resp.StatusCode))
 	}
+	if jerr == nil && h.FailedTablets != nil && h.MostRecentUptime == nil && h.DeadNodes == nil {
+		return fail("Bu adres yb-tserver web adresi (varsayılan 9000): izleyici yb-master web adresini ister (varsayılan 7000)")
+	}
 	if jerr != nil || (h.MostRecentUptime == nil && h.DeadNodes == nil && h.UnderReplicatedTablets == nil) {
 		return fail("YugabyteDB yanıtı okunamadı")
 	}
+	get := func(path string, v any) bool {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+path, nil)
+		if err != nil {
+			return false
+		}
+		req.Header.Set("Accept", "application/json")
+		resp, err := client.Do(req)
+		if err != nil {
+			return false
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			return false
+		}
+		return json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(v) == nil
+	}
+	var rep struct {
+		Leaderless []json.RawMessage `json:"leaderless_tablets"`
+	}
+	if get("/api/v1/tablet-replication", &rep) && len(rep.Leaderless) > len(h.LeaderlessTablets) {
+		h.LeaderlessTablets = rep.Leaderless
+	}
+	if len(h.DeadNodes) > 0 {
+		var ts map[string]map[string]struct {
+			UUID string `json:"permanent_uuid"`
+		}
+		if get("/api/v1/tablet-servers", &ts) {
+			h.DeadNodes = yugabyteNames(h.DeadNodes, ts)
+		}
+	}
 	up, msg := yugabyteVerdict(c, h)
 	return Result{Up: up, PingMs: ping, Message: msg}
+}
+
+// yugabyteNames kapalı düğüm UUID'lerini tablet-servers yanıtındaki
+// adla (ybt3, bölge varsa bölge/ybt3) değiştirir; bulunamayan UUID kalır.
+func yugabyteNames(dead []string, ts map[string]map[string]struct {
+	UUID string `json:"permanent_uuid"`
+}) []string {
+	names := map[string]string{}
+	for zone, hosts := range ts {
+		for hp, s := range hosts {
+			n := hp
+			if h, _, ok := strings.Cut(hp, ":"); ok && h != "" {
+				n = h
+			}
+			if zone != "" {
+				n = zone + "/" + n
+			}
+			names[s.UUID] = n
+		}
+	}
+	out := make([]string, len(dead))
+	for i, u := range dead {
+		if n, ok := names[u]; ok && u != "" {
+			out[i] = n
+		} else {
+			out[i] = u
+		}
+	}
+	return out
 }

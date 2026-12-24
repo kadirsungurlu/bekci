@@ -152,7 +152,6 @@ var deneysel = map[string]bool{
 	"woodpecker_pipeline":  true,
 	"xenorchestra":         true,
 	"yarn":                 true,
-	"yugabyte":             true,
 	"zammad":               true,
 }
 
