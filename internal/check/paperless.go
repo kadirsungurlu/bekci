@@ -18,7 +18,7 @@ import (
 // belirteci ister ("Authorization: Token <belirteç>"). Yanıtta veritabanı
 // (database.status, migration_status.unapplied_migrations) ile tasks altında
 // redis_status, celery_status, index_status, classifier_status,
-// sanity_check_status bulunur; değerler OK, WARNING ya da ERROR. Herhangi bir
+// sanity_check_status (yeni sürümlerde llmindex_status) bulunur; değerler OK, WARNING ya da ERROR. Herhangi bir
 // ERROR çalışmıyor sayılır; WARNING (ör. sınıflandırıcı henüz eğitilmedi) ve
 // uygulanmamış migration çalışıyor sayılır, iletide belirtilir; warn_down açıksa
 // çalışmıyor sayılır. Yönlendirme izlenmez.
@@ -32,6 +32,11 @@ type PaperlessConfig struct {
 
 type paperlessChecker struct{}
 
+// paperlessPages arayüz ve API yollarının ilk bölümleri (panoKoku).
+var paperlessPages = []string{"dashboard", "documents", "view", "savedviews", "tags", "correspondents", "documenttypes",
+	"storagepaths", "customfields", "attributes", "templates", "workflows", "mail", "trash", "tasks", "logs", "settings",
+	"config", "usersgroups", "accounts", "admin", "api"}
+
 func init() { Register("paperless", paperlessChecker{}) }
 
 func (paperlessChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
@@ -39,7 +44,7 @@ func (paperlessChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, paperlessPages...)
 	if c.URL == "" {
 		return nil, invalid("Paperless adresi gerekli")
 	}
@@ -80,6 +85,7 @@ type paperlessStatus struct {
 		Index      string `json:"index_status"`
 		Classifier string `json:"classifier_status"`
 		Sanity     string `json:"sanity_check_status"`
+		LLMIndex   string `json:"llmindex_status"` // 3.x; kapalıysa DISABLED
 	} `json:"tasks"`
 }
 
@@ -93,6 +99,7 @@ func (s paperlessStatus) parts() [][2]string {
 			[2]string{"index", strings.ToUpper(t.Index)},
 			[2]string{"classifier", strings.ToUpper(t.Classifier)},
 			[2]string{"sanity_check", strings.ToUpper(t.Sanity)},
+			[2]string{"llmindex", strings.ToUpper(t.LLMIndex)},
 		)
 	}
 	return p

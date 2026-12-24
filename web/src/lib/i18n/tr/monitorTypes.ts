@@ -1522,7 +1522,7 @@ export default {
       minPlayers: 'En az oyuncu',
       minPlayersMsg: '0-100000 arasında bir sayı girin.',
       minPlayersHelp: '0 ise denetlenmez. Daha az oyuncu varsa çalışmıyor sayılır.',
-      portHelp: 'Boşsa Minecraft 25565, Steam 27015. Steam için oyun portu değil sorgu portu (çoğu oyunda aynı, Rust ve ARK gibi oyunlarda ayrı).',
+      portHelp: 'Boşsa Minecraft 25565 (varsa SRV kaydı kullanılır), Steam 27015. Steam için oyun portu değil sorgu portu (çoğu oyunda aynı, Rust ve ARK gibi oyunlarda ayrı).',
     },
     sip: {
       host: 'SIP sunucusu',

@@ -21,6 +21,7 @@ import (
 // Ping" (TCP, durum JSON'u) ya da Steam/Source A2S_INFO (UDP, meydan okuma
 // destekli). Sunucu yanıt verirse çalışıyor sayılır; ad, harita/sürüm ve
 // oyuncu sayısı iletide görünür. min_players > 0 ise daha az oyuncu DOWN.
+// Minecraft'ta port 25565 ise istemci gibi önce _minecraft._tcp SRV kaydına bakılır.
 
 type GameServerConfig struct {
 	Protocol   string `json:"protocol"` // minecraft | a2s
@@ -63,6 +64,15 @@ func (gameServerChecker) Normalize(raw json.RawMessage) (json.RawMessage, error)
 	if c.Host == "" {
 		return nil, invalid("Sunucu adresi gerekli")
 	}
+	// Oyuncuların paylaştığı "adres:port" biçimi: adresteki port geçerlidir.
+	if h, p, err := net.SplitHostPort(c.Host); err == nil && h != "" {
+		if n, err := strconv.Atoi(p); err == nil {
+			if n < 1 || n > 65535 {
+				return nil, invalid("Port 1-65535 arasında olmalı")
+			}
+			c.Host, c.Port = h, n
+		}
+	}
 	if c.Port == 0 {
 		c.Port = gsDefaultPort(c.Protocol)
 	}
@@ -98,10 +108,14 @@ func (gameServerChecker) Check(ctx context.Context, raw json.RawMessage) (res Re
 	if c.Port == 0 {
 		c.Port = gsDefaultPort(c.Protocol)
 	}
-	addr := net.JoinHostPort(c.Host, strconv.Itoa(c.Port))
-	dg := newDiag("gameserver", raw, addr).network(c.Host, c.Port, c.Protocol != "a2s")
-	defer dg.attach(ctx, &res)
 	start := time.Now()
+	host, port := c.Host, c.Port
+	if c.Protocol != "a2s" {
+		host, port = mcResolve(ctx, host, port)
+	}
+	addr := net.JoinHostPort(host, strconv.Itoa(port))
+	dg := newDiag("gameserver", raw, addr).network(host, port, c.Protocol != "a2s")
+	defer dg.attach(ctx, &res)
 	var info gsInfo
 	var err error
 	if c.Protocol == "a2s" {
@@ -301,6 +315,29 @@ func mcParse(r *bufio.Reader) (gsInfo, error) {
 	info.Map = st.Version.Name
 	info.Players, info.Max = st.Players.Online, st.Players.Max
 	return info, nil
+}
+
+// gsLookupSRV testte değiştirilir.
+var gsLookupSRV = net.DefaultResolver.LookupSRV
+
+// mcResolve Java istemcisinin adres çözümü: port varsayılan ve adres bir alan
+// adıysa _minecraft._tcp.<ad> SRV kaydı bağlanılacak yeri verir; kayıt yoksa ya
+// da okunamazsa adres olduğu gibi kullanılır.
+func mcResolve(ctx context.Context, host string, port int) (string, int) {
+	if port != gsDefaultMCPort || net.ParseIP(host) != nil || !strings.Contains(host, ".") {
+		return host, port
+	}
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	_, recs, err := gsLookupSRV(ctx, "minecraft", "tcp", host)
+	if err != nil || len(recs) == 0 {
+		return host, port
+	}
+	t := strings.TrimSuffix(recs[0].Target, ".")
+	if t == "" || recs[0].Port == 0 {
+		return host, port
+	}
+	return t, int(recs[0].Port)
 }
 
 func mcQuery(ctx context.Context, host string, port int, addr string) (gsInfo, error) {

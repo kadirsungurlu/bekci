@@ -136,6 +136,11 @@ yetkisiz kullanıcı doğru; yanlış parola ve reddedilen bağlantı iletileri 
 | `dgraph` | Dgraph 25.5.2 (3 alpha, 1 zero) | 2026-12-24 | geçti (düzeltildi: pano adresi): küme, alpha ve zero ölümü, sınırlar, zero adresi alpha yerine, durdurma. Sağlık ucu belirteci denetlemez | SAĞLAM-31 |
 | `quickwit` | Quickwit 0.9.3 (2 düğüm) | 2026-12-24 | geçti (düzeltildi: yeniden başlayan düğümün eski kaydı ölü sayılıp yanlış alarm veriyordu; pano adresi): hazır, küme, düğüm ölümü ve dönüşü, en az hazır düğüm, yanlış servis, durdurma | SAĞLAM-31 |
 | `tyk` | Tyk Gateway 5.8.6 ve 3.0.4 + Redis 7 | 2026-12-24 | geçti (düzeltildi: `/hello` ekli adres 404 alıyordu): sağlıklı, Redis kapalı ve geri, yanlış servis, durdurma | SAĞLAM-31 |
+| `gameserver` | Minecraft Java 26.4.1, Half-Life Dedicated Server (A2S), hypixel.net (SRV) | 2026-12-24 | geçti (düzeltildi: SRV kaydıyla yayınlanan Minecraft sunucusu bulunamıyordu; `adres:port` kabul edilmiyordu): iki protokol, en az oyuncu, SRV'li ve SRV'siz ad, HTTP servisi, durdurma | SAĞLAM-32 |
+| `gotenberg` | Gotenberg 8.40.0 (kimliksiz; Basic kimlik + kök yol) | 2026-12-24 | geçti (düzeltildi: yanlış parolada yeşil kalıyordu; pano adresi): kimlik, kök yol, yanlış servis, kapalı port | SAĞLAM-32 |
+| `mailrt` | Postfix 3.11.8 + Dovecot 2.4.5 | 2026-12-24 | geçti (düzeltildi: yalnız AUTH LOGIN sunan sunucuya girilemiyordu; tam ad isteyen sunucu EHLO'yu reddediyordu; ulaşma süresi 3 sn'nin altını göstermiyordu): 587, 465, 25, IMAP 993 ve 143, yanlış parolalar, olmayan alıcı ve klasör, yanlış kutu, sertifika, kapalı port | SAĞLAM-32 |
+| `paperless` | Paperless-ngx 3.6.3 + Redis 7 | 2026-12-24 | geçti (düzeltildi: 3.x yapay zeka dizini hatası görülmüyordu, bu durum yalnız taklit sunucuyla denendi; pano adresi): uyarı, Redis kapalı, 401, yönetici olmayan belirteç, yanlış servis | SAĞLAM-32 |
+| `speedtest` | Speedtest Tracker 1.15.3 | 2026-12-24 | geçti (düzeltildi: kuyruk işçisi durunca bekleyen kayıt yüzünden yeşil kalıyordu; pano adresi): sınırlar, 401, dar yetkili belirteç, bekleyen ve başarısız ölçüm (kayıt veritabanına elle yazıldı), yanlış servis, kapalı port | SAĞLAM-32 |
 
 Pano adresleri web formundan da geçer (`TestPanoAdresiFormDeseni`); yeni türe pano adresi eklenince formdaki `pattern` de gevşetilir.
 

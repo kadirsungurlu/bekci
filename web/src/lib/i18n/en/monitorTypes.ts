@@ -1519,7 +1519,7 @@ export default {
       minPlayers: 'Minimum players',
       minPlayersMsg: 'Enter a number between 0 and 100000.',
       minPlayersHelp: 'Not checked when 0. Fewer players means down.',
-      portHelp: 'Empty means 25565 for Minecraft, 27015 for Steam. For Steam use the query port, not the game port (the same in most games, separate in games like Rust and ARK).',
+      portHelp: 'Empty means 25565 for Minecraft (the SRV record is used if there is one), 27015 for Steam. For Steam use the query port, not the game port (the same in most games, separate in games like Rust and ARK).',
     },
     sip: {
       host: 'SIP server',

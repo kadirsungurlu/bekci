@@ -18,7 +18,9 @@ import (
 // API belirteciyle okunur. Son ölçüm hiç yoksa, durumu failed ise ya da
 // created_at max_age_h saatten eskiyse down; indirme/yükleme Mbps
 // (download_bits, yoksa download x 8) min_download_mbps/min_upload_mbps
-// altında ya da ping max_ping_ms üstündeyse down (0 = kapalı). Yalnız okuma;
+// altında ya da ping max_ping_ms üstündeyse down (0 = kapalı). Son kayıt henüz
+// bitmemişse (waiting, running, skipped ...) son bitmiş kayıt değerlendirilir:
+// kuyruk işçisi durunca kayıtlar hep "waiting" kalır. Yalnız okuma;
 // yönlendirme izlenmez, belirteç iletiye girmez.
 
 type SpeedtestConfig struct {
@@ -43,7 +45,7 @@ func (speedtestChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "admin", "api")
 	if c.URL == "" {
 		return nil, invalid("Speedtest Tracker adresi gerekli")
 	}
@@ -51,12 +53,6 @@ func (speedtestChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Speedtest Tracker adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
 	}
-	path := u.Path
-	for _, s := range []string{"/latest", "/results", "/v1", "/api", "/admin"} {
-		path = strings.TrimRight(strings.TrimSuffix(path, s), "/")
-	}
-	u.Path, u.RawPath = path, ""
-	c.URL = u.String()
 	c.Token = strings.TrimSpace(c.Token)
 	if c.Token == "" {
 		return nil, invalid("Speedtest Tracker API belirteci gerekli")
@@ -110,6 +106,31 @@ type speedtestResult struct {
 	UploadBits   *float64 `json:"upload_bits"`
 	Status       string   `json:"status"`
 	CreatedAt    string   `json:"created_at"`
+	// Ölçüm aracının ham çıktısı; biçimi servise göre değişir, boşken [] olabilir.
+	Raw json.RawMessage `json:"data"`
+}
+
+// at ölçüm anı: created_at APP_TIMEZONE saatiyle ve dilimsiz yazılır, bu yüzden
+// ham çıktıdaki dilimli timestamp varsa o kullanılır.
+func (r speedtestResult) at() time.Time {
+	var d struct {
+		Timestamp string `json:"timestamp"`
+	}
+	if json.Unmarshal(r.Raw, &d) == nil {
+		if t, err := time.Parse(time.RFC3339Nano, d.Timestamp); err == nil {
+			return t
+		}
+	}
+	return speedtestTime(r.CreatedAt)
+}
+
+// pending ölçüm bitmedi (started, waiting, running, skipped ...) ve değeri yok.
+func (r speedtestResult) pending() bool {
+	switch strings.ToLower(strings.TrimSpace(r.Status)) {
+	case "", "completed", "failed":
+		return false
+	}
+	return r.DownloadBits == nil && r.Download == nil
 }
 
 func speedtestTime(s string) time.Time {
@@ -139,18 +160,15 @@ func speedtestVerdict(c SpeedtestConfig, now time.Time, r speedtestResult) (bool
 	if st == "failed" {
 		return false, "Speedtest Tracker: son ölçüm başarısız"
 	}
-	at := speedtestTime(r.CreatedAt)
+	at := r.at()
 	if at.IsZero() {
 		return false, speedtestUnreadable
 	}
 	if age := now.Sub(at); age > time.Duration(c.MaxAgeH)*time.Hour {
 		return false, fmt.Sprintf("Speedtest Tracker: son ölçüm %d saat önce", int(age.Hours()))
 	}
-	if st != "" && st != "completed" {
-		// Süren ölçüm (started, running, benchmarking ...): değerler boş olabilir.
-		if r.DownloadBits == nil && r.Download == nil {
-			return true, fmt.Sprintf("Speedtest Tracker: ölçüm sürüyor (%s)", truncate(st, 20))
-		}
+	if r.pending() {
+		return true, fmt.Sprintf("Speedtest Tracker: ölçüm sürüyor (%s)", truncate(st, 20))
 	}
 	down := speedtestMbps(r.DownloadBits, r.Download)
 	up := speedtestMbps(r.UploadBits, r.Upload)
@@ -196,18 +214,25 @@ func (speedtestChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	fail := func(m string) Result {
 		return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: m}
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/api/v1/results/latest", nil)
+	get := func(path string) (*http.Response, []byte, error) {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+path, nil)
+		if err != nil {
+			return nil, nil, err
+		}
+		req.Header.Set("Accept", "application/json")
+		req.Header.Set("Authorization", "Bearer "+c.Token)
+		resp, err := client.Do(req)
+		if err != nil {
+			return nil, nil, err
+		}
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+		return resp, body, nil
+	}
+	resp, body, err := get("/api/v1/results/latest")
 	if err != nil {
 		return fail(describeErr(ctx, err))
 	}
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("Authorization", "Bearer "+c.Token)
-	resp, err := client.Do(req)
-	if err != nil {
-		return fail(describeErr(ctx, err))
-	}
-	defer resp.Body.Close()
-	body, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	if resp.StatusCode != http.StatusOK {
 		return fail(speedtestStatus(resp.StatusCode))
 	}
@@ -217,7 +242,20 @@ func (speedtestChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if !strings.Contains(strings.ToLower(resp.Header.Get("Content-Type")), "json") || json.Unmarshal(body, &env) != nil || env.Data == nil {
 		return fail(speedtestUnreadable)
 	}
-	ok, m := speedtestVerdict(c, speedtestNow(), *env.Data)
+	last := *env.Data
+	if last.pending() {
+		// Liste okunamazsa ya da bitmiş ölçüm yoksa süren kayıt değerlendirilir.
+		q := url.Values{"filter[status]": {"completed,failed"}, "sort": {"-created_at"}, "page[size]": {"1"}}
+		if resp, body, err := get("/api/v1/results?" + q.Encode()); err == nil && resp.StatusCode == http.StatusOK {
+			var list struct {
+				Data []speedtestResult `json:"data"`
+			}
+			if json.Unmarshal(body, &list) == nil && len(list.Data) > 0 && !list.Data[0].pending() {
+				last = list.Data[0]
+			}
+		}
+	}
+	ok, m := speedtestVerdict(c, speedtestNow(), last)
 	r := fail(m)
 	r.Up = ok
 	return r

@@ -21,7 +21,8 @@ import (
 // status "down" ve bileşende "status":"down" (+ "error") döner. status up değilse,
 // bir bileşen up değilse ya da yanıt 200 değilse çalışmıyor sayılır; düşen bileşenler
 // iletiye yazılır. Sağlıklıyken GET /version (düz metin) sürümü iletiye eklenir.
-// API_ENABLE_BASIC_AUTH açıksa isteğe bağlı Basic kimlik iki isteğe de gönderilir.
+// API_ENABLE_BASIC_AUTH açıksa isteğe bağlı Basic kimlik iki isteğe de gönderilir;
+// /health o zaman da kimliksizdir, yanlış parola yalnız /version 401 yanıtından anlaşılır.
 // Alt yolda (API_ROOT_PATH) yayınlanıyorsa yol adrese yazılır. Yönlendirme izlenmez.
 
 type GotenbergConfig struct {
@@ -40,7 +41,7 @@ func (gotenbergChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) 
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, "/health", "/version")
 	c.Username = strings.TrimSpace(c.Username)
 	if c.URL == "" {
 		return nil, invalid("Gotenberg adresi gerekli")
@@ -105,9 +106,10 @@ func (gotenbergChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return r
 	}
 	fail := func(msg string) Result { return Result{Up: false, PingMs: ping, Message: msg} }
+	const rejected = "Gotenberg kimliği reddetti (HTTP 401): API_ENABLE_BASIC_AUTH açıksa kullanıcı adı ve parola girin"
 	switch {
 	case code == http.StatusUnauthorized:
-		return fail("Gotenberg kimliği reddetti (HTTP 401): API_ENABLE_BASIC_AUTH açıksa kullanıcı adı ve parola girin")
+		return fail(rejected)
 	case code == http.StatusNotFound:
 		return fail("Gotenberg sağlık ucu bulunamadı (HTTP 404): adresi ve API_ROOT_PATH yolunu denetleyin")
 	case code >= 300 && code < 400:
@@ -166,7 +168,11 @@ func (gotenbergChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		comp = strings.Join(names, ", ")
 	}
 	ver := ""
-	if vc, vb, err := get("/version", "text/plain"); err == nil && vc == http.StatusOK {
+	vc, vb, err := get("/version", "text/plain")
+	if err == nil && vc == http.StatusUnauthorized && c.Username != "" {
+		return fail(rejected)
+	}
+	if err == nil && vc == http.StatusOK {
 		v := clip(string(vb))
 		if v != "" && !strings.ContainsAny(v, "<{") && len(v) <= 40 {
 			ver = v
