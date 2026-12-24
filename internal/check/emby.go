@@ -21,7 +21,7 @@ import (
 // yeniden başlatma (restart_down ile down), GET /emby/ScheduledTasks son
 // çalışması Failed/Aborted olan görev sayısı max_failed sınırını aşarsa
 // down, ilk 5 ad iletide. tasks (virgülle, sonda * önek) görev adına ya da
-// anahtarına uyar; uyan görev yoksa down. Yalnız okuma; yönlendirme
+// anahtarına uyar (gizli görevler dahil); uyan görev yoksa down. Yalnız okuma; yönlendirme
 // izlenmez, anahtar iletiye girmez.
 
 type EmbyConfig struct {
@@ -42,10 +42,7 @@ func (embyChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	for _, s := range []string{"/web/index.html", "/web", "/emby"} {
-		c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, s), "/")
-	}
+	c.URL = panoAdresi(panoAdresi(c.URL, "/web/index.html", "/web"), "/emby")
 	if c.URL == "" {
 		return nil, invalid("Emby adresi gerekli")
 	}
@@ -220,7 +217,12 @@ func (embyChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if info.HasPendingRestart && c.RestartDown {
 		return fail("Emby yeniden başlatma bekliyor")
 	}
-	code, body, err = get("/emby/ScheduledTasks?IsHidden=false", true)
+	// Gizli görevler (sunucu yedeği, eklenti güncelleme) yalnız adıyla istenince sayılır.
+	tasksPath := "/emby/ScheduledTasks?IsHidden=false"
+	if c.Tasks != "" {
+		tasksPath = "/emby/ScheduledTasks"
+	}
+	code, body, err = get(tasksPath, true)
 	if err != nil {
 		return fail(describeErr(ctx, err))
 	}

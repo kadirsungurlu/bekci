@@ -1156,7 +1156,7 @@ export default {
     },
     flaresolverr: {
       desc: "Checks that FlareSolverr is ready and counts open browser sessions",
-      about: "The FlareSolverr status message and version are read, then the open browser sessions are listed. Counts as down when it is not ready or, optionally, when the session count exceeds the limit. No solve request is sent.",
+      about: "The FlareSolverr status message and version are read, then the open browser sessions are listed. Counts as down when it is not ready or, optionally, when the session count exceeds the limit. If enabled, each check also opens and closes a browser. No solve request is sent.",
     },
     aria2: {
       desc: "Checks aria2 for failed downloads",
@@ -1783,7 +1783,7 @@ export default {
       maxUnhealthy: 'Unhealthy model limit',
       maxUnhealthyHelp: 'Counts as down when more models than this are unhealthy; 0 = any unhealthy model.',
       token: 'Master key',
-      tokenHelp: 'LiteLLM master key (sk-...); sent as a Bearer token only for model health.',
+      tokenHelp: 'LiteLLM master key (sk-...) or a virtual key; sent as a Bearer token. When set, the key itself is checked too. Required for model health.',
     },
     tyk: {
       url: 'Address',
@@ -2244,7 +2244,7 @@ export default {
       apiKey: 'API key',
       apiKeyHelp: 'Optional. A key created under Settings > Advanced > API Keys; when set, scheduled tasks and a pending restart are checked too. When empty only the public info endpoint is read.',
       tasks: 'Tasks',
-      tasksHelp: 'Optional, comma separated task names or keys; a trailing * is a prefix, e.g. RefreshLibrary. All tasks when empty. Needs an API key.',
+      tasksHelp: 'Optional, comma separated task names or keys; a trailing * is a prefix, e.g. RefreshLibrary. When empty, all tasks that are not hidden; hidden tasks (e.g. server backup) count when named. Needs an API key.',
       maxFailed: 'Maximum failed tasks',
       maxFailedHelp: 'Counts as down when the number of tasks whose last run failed exceeds this (0: a single one is enough).',
       restartDown: 'Count a pending restart as down',
@@ -2722,7 +2722,7 @@ export default {
       token: 'Session token',
       tokenHelp: 'Token of a user with the Owner role (coder tokens create); the health report is only available to Owners. Sent with the Coder-Session-Token header.',
       ignore: 'Ignored sections',
-      ignoreHelp: 'Optional, comma separated: access_url, database, derp, websocket, workspace_proxy, provisioner_daemons. Sections dismissed in the dashboard are not counted anyway.',
+      ignoreHelp: 'Optional, comma separated: access_url, database, pubsub, derp, websocket, workspace_proxy, provisioner_daemons. Sections dismissed in the dashboard are not counted anyway.',
       warnDown: 'Count warnings as down',
       warnDownHelp: 'When on, warning level sections (e.g. no provisioners, slow DERP region) also count as down.',
     },
@@ -4634,6 +4634,8 @@ export default {
       urlHelp: "FlareSolverr address, e.g. http://10.0.0.5:8191.",
       maxSessions: "Maximum open sessions",
       maxSessionsHelp: "Counts as down when the number of open browser sessions exceeds this; 0 turns the limit off.",
+      browserTest: "Also test the browser",
+      browserTestHelp: "Each check opens and closes a session named bekci-test. FlareSolverr reports ready even when Chrome cannot start; only this test sees it. Starting takes a few seconds: keep the interval and timeout long.",
     },
     aria2: {
       url: "Address",

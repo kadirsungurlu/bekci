@@ -14,6 +14,7 @@ import (
 func TestEmbyCheck(t *testing.T) {
 	pub, pubCode := `{"Version":"4.8.10.0","ServerName":"ev"}`, 200
 	tasks, restart := "", false
+	hidden := ""
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		tok := r.Header.Get("X-Emby-Token")
 		if r.URL.Path == "/emby/System/Info/Public" {
@@ -33,9 +34,7 @@ func TestEmbyCheck(t *testing.T) {
 			b, _ := json.Marshal(map[string]any{"Version": "4.8.10.0", "HasPendingRestart": restart})
 			w.Write(b)
 		case "/emby/ScheduledTasks":
-			if r.URL.Query().Get("IsHidden") != "false" {
-				t.Errorf("IsHidden=false beklenirdi")
-			}
+			hidden = r.URL.Query().Get("IsHidden")
 			w.Write([]byte(tasks))
 		default:
 			w.WriteHeader(http.StatusNotFound)
@@ -75,7 +74,7 @@ func TestEmbyCheck(t *testing.T) {
 	}
 	tasks = "[" + task("Scan media library", "RefreshLibrary", "Running", "Completed") + "," + task("Cache file cleanup", "DeleteCacheFiles", "Idle", "") + "," + task("Thumbnail image extraction", "RefreshChapterImages", "Idle", "Cancelled") + "]"
 	key := base + `,"api_key":"k1"`
-	if r := run(key + `}`); !r.Up || r.Message != "Emby çalışıyor: 3 görev, 1 çalışan, 0 başarısız; Emby sürümü 4.8.10.0" {
+	if r := run(key + `}`); !r.Up || hidden != "false" || r.Message != "Emby çalışıyor: 3 görev, 1 çalışan, 0 başarısız; Emby sürümü 4.8.10.0" {
 		t.Fatalf("temiz: %+v", r)
 	}
 	restart = true
@@ -99,7 +98,8 @@ func TestEmbyCheck(t *testing.T) {
 	if r := run(key + `,"max_failed":2}`); !r.Up {
 		t.Fatalf("sınır: %+v", r)
 	}
-	if r := run(key + `,"tasks":"RefreshLib*"}`); r.Up || r.Message != "Emby: 1 görev başarısız: Scan media library" {
+	// Süzgeç verilince gizli görevler de istenir.
+	if r := run(key + `,"tasks":"RefreshLib*"}`); r.Up || hidden != "" || r.Message != "Emby: 1 görev başarısız: Scan media library" {
 		t.Fatalf("süzgeç anahtar: %+v", r)
 	}
 	if r := run(key + `,"tasks":"Check for plugin updates"}`); !r.Up {

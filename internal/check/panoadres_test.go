@@ -50,6 +50,15 @@ func TestPanoAdresi(t *testing.T) {
 		{"quickwit", "http://q:7280/ui/search?index_id=a", "http://q:7280"},
 		{"quickwit", "https://x/qw/api/v1/cluster", "https://x/qw"},
 		{"tyk", "http://t:8080/hello", "http://t:8080"},
+		{"coder", "https://c/workspaces?filter=owner:me#a", "https://c"},
+		{"coder", "https://x/kod/api/v2/debug/health", "https://x/kod"},
+		{"emby", "http://e:8096/web/index.html#!/home", "http://e:8096"},
+		{"emby", "https://x/medya/emby/web/index.html?a=1", "https://x/medya"},
+		{"flaresolverr", "http://f:8191/v1?a=1#b", "http://f:8191"},
+		{"litellm", "http://l:4000/ui/?page=models#a", "http://l:4000"},
+		{"litellm", "https://x/ai/health/readiness", "https://x/ai"},
+		{"rundeck", "http://r:4440/project/a/jobs?x=1", "http://r:4440"},
+		{"rundeck", "https://x/rd/menu/home", "https://x/rd"},
 		{"paperless", "http://p:8000/documents/12/details?a=1#b", "http://p:8000"},
 		{"paperless", "https://x/belge/api/status/", "https://x/belge"},
 		{"gotenberg", "https://x/pdf/version?a=1#b", "https://x/pdf"},
@@ -140,7 +149,7 @@ func TestPanoAdresi(t *testing.T) {
 		if c.tur == "npm" {
 			cfg["email"], cfg["password"] = "a@b.c", "p"
 		}
-		if c.tur == "watchtower" || c.tur == "traccar" || c.tur == "paperless" || c.tur == "speedtest" {
+		if c.tur == "watchtower" || c.tur == "traccar" || c.tur == "paperless" || c.tur == "speedtest" || c.tur == "coder" || c.tur == "rundeck" {
 			cfg["token"] = "a"
 		}
 		switch c.tur {

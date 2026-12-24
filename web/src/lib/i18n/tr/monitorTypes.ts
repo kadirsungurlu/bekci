@@ -1155,7 +1155,7 @@ export default {
     },
     flaresolverr: {
       desc: "FlareSolverr'ın hazır olduğuna ve açık tarayıcı oturumlarına bakar",
-      about: "FlareSolverr durum iletisi ve sürümü okunur, açık tarayıcı oturumları listelenir. Hazır değilse ya da isteğe bağlı olarak oturum sayısı sınırı aşarsa çalışmıyor sayılır. Çözüm isteği gönderilmez.",
+      about: "FlareSolverr durum iletisi ve sürümü okunur, açık tarayıcı oturumları listelenir. Hazır değilse ya da isteğe bağlı olarak oturum sayısı sınırı aşarsa çalışmıyor sayılır. İstenirse her denetimde tarayıcı da açılıp kapatılır. Çözüm isteği gönderilmez.",
     },
     aria2: {
       desc: "aria2'de hatayla biten indirme olup olmadığına bakar",
@@ -1786,7 +1786,7 @@ export default {
       maxUnhealthy: 'Sağlıksız model sınırı',
       maxUnhealthyHelp: 'Sağlıksız model sayısı bunu aşarsa çalışmıyor sayılır; 0 = biri bile sağlıksızsa.',
       token: 'Yönetici anahtarı',
-      tokenHelp: 'LiteLLM master key (sk-...); yalnız model sağlığı için Bearer olarak gönderilir.',
+      tokenHelp: 'LiteLLM master key (sk-...) ya da sanal anahtar; Bearer olarak gönderilir. Verilirse anahtarın geçerli olduğu da denetlenir. Model sağlığı için gerekir.',
     },
     tyk: {
       url: 'Adres',
@@ -2247,7 +2247,7 @@ export default {
       apiKey: 'API anahtarı',
       apiKeyHelp: 'İsteğe bağlı. Ayarlar > Gelişmiş > API anahtarları altında açılan anahtar; verilirse zamanlanmış görevler ve bekleyen yeniden başlatma da denetlenir. Boşsa yalnız genel bilgi ucu okunur.',
       tasks: 'Görevler',
-      tasksHelp: 'İsteğe bağlı, virgülle görev adları ya da anahtarları; sonda * önek demektir, ör. RefreshLibrary. Boşsa tüm görevler. API anahtarı gerekir.',
+      tasksHelp: 'İsteğe bağlı, virgülle görev adları ya da anahtarları; sonda * önek demektir, ör. RefreshLibrary. Boşsa gizli olmayan tüm görevler; gizli görevler (ör. sunucu yedeği) adıyla yazılınca sayılır. API anahtarı gerekir.',
       maxFailed: 'En çok başarısız görev',
       maxFailedHelp: 'Son çalışması başarısız olan görev sayısı bunu aşarsa çalışmıyor sayılır (0: tek görev bile yeter).',
       restartDown: 'Yeniden başlatma bekliyorsa kesinti say',
@@ -2725,7 +2725,7 @@ export default {
       token: 'Oturum belirteci',
       tokenHelp: 'Owner rolündeki bir kullanıcının belirteci (coder tokens create); sağlık raporu yalnız Owner\'a açıktır. Coder-Session-Token başlığıyla gönderilir.',
       ignore: 'Yok sayılan bölümler',
-      ignoreHelp: 'İsteğe bağlı, virgülle: access_url, database, derp, websocket, workspace_proxy, provisioner_daemons. Panelde susturulan bölümler zaten sayılmaz.',
+      ignoreHelp: 'İsteğe bağlı, virgülle: access_url, database, pubsub, derp, websocket, workspace_proxy, provisioner_daemons. Panelde susturulan bölümler zaten sayılmaz.',
       warnDown: 'Uyarıda çalışmıyor say',
       warnDownHelp: 'Açıksa uyarı düzeyindeki bölümler de (ör. sağlayıcı yok, yavaş DERP bölgesi) çalışmıyor sayılır.',
     },
@@ -4637,6 +4637,8 @@ export default {
       urlHelp: "FlareSolverr adresi, ör. http://10.0.0.5:8191.",
       maxSessions: "En çok açık oturum",
       maxSessionsHelp: "Açık tarayıcı oturumu sayısı bunu aşarsa çalışmıyor sayılır; 0 sınırı kapatır.",
+      browserTest: "Tarayıcıyı da dene",
+      browserTestHelp: "Her denetimde bekci-test adlı bir oturum açılıp kapatılır. FlareSolverr, Chrome açılamasa da hazır der; bunu yalnız bu deneme görür. Açılış birkaç saniye sürer: aralığı ve zaman aşımını uzun tutun.",
     },
     aria2: {
       url: "Adres",

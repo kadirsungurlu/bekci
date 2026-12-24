@@ -20,7 +20,8 @@ import (
 // require_db: db alanı "connected" değilse down (veritabanı hiç yapılandırılmamışsa
 // LiteLLM "Not connected" yazar). check_models: GET /health (yönetici anahtarı
 // ister, her modele gerçek bir istek gönderir) unhealthy_count > max_unhealthy
-// ise down. Kimlik: isteğe bağlı Bearer (master key).
+// ise down. Anahtar verilip check_models kapalıysa GET /v1/models ile anahtar
+// denenir (401/403 down): /health/readiness anahtarı hiç okumaz. Kimlik: isteğe bağlı Bearer (master key).
 
 type LiteLLMConfig struct {
 	URL          string `json:"url"` // ör. http://10.0.0.5:4000
@@ -40,7 +41,7 @@ func (litellmChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "ui", "health")
 	if c.URL == "" {
 		return nil, invalid("LiteLLM adresi gerekli")
 	}
@@ -169,6 +170,15 @@ func (litellmChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("LiteLLM sağlıksız model: %d (sınır %d, sağlıklı %d) %s", *h.Unhealthy, c.MaxUnhealthy, *h.Healthy, first)}
 		}
 		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("LiteLLM hazır: %d model sağlıklı, %d sağlıksız", *h.Healthy, *h.Unhealthy)}
+	}
+	if c.Token != "" {
+		code, _, err := get("/v1/models", true)
+		if err != nil {
+			return fail(err)
+		}
+		if code == http.StatusUnauthorized || code == http.StatusForbidden {
+			return Result{Up: false, PingMs: ping, Message: httpMsg(code)}
+		}
 	}
 	if ver != "" {
 		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("LiteLLM hazır (sürüm %s)", ver)}

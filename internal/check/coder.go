@@ -8,6 +8,8 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
+	"sort"
 	"strings"
 	"time"
 
@@ -16,11 +18,13 @@ import (
 
 // Coder (uzak geliştirme ortamları) izleyicisi. GET /api/v2/debug/health
 // "Coder-Session-Token" başlığıyla okunur (Owner rolü gerekir). Bölümlerden
-// (access_url, database, derp, websocket, workspace_proxy, provisioner_daemons)
+// (access_url, database, pubsub, derp, websocket, workspace_proxy,
+// provisioner_daemons ve sonradan eklenenler: severity/healthy taşıyan her nesne)
 // severity error olan ya da healthy false olan down; warning bölümleri iletide,
 // warn_down ile down. ignore_sections virgülle bölüm adlarını yok sayar;
 // dismissed (panelde susturulmuş) bölümler sayılmaz. Bölüm yoksa üst düzey
-// healthy/severity kullanılır. Yönlendirme izlenmez.
+// healthy/severity kullanılır. Coder raporu 10 dakika önbellekte tuttuğundan
+// ?force=true ile taze rapor istenir. Yönlendirme izlenmez.
 
 type CoderConfig struct {
 	URL            string `json:"url"`
@@ -34,14 +38,14 @@ type coderChecker struct{}
 
 func init() { Register("coder", coderChecker{}) }
 
-var coderSections = []string{"access_url", "database", "derp", "websocket", "workspace_proxy", "provisioner_daemons"}
+var coderSections = []string{"access_url", "database", "pubsub", "derp", "websocket", "workspace_proxy", "provisioner_daemons"}
 
 func (coderChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	var c CoderConfig
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "workspaces", "templates", "deployment", "health", "settings", "login", "api")
 	if c.URL == "" {
 		return nil, invalid("Coder adresi gerekli")
 	}
@@ -119,6 +123,24 @@ func coderNote(s coderSection) string {
 	return ""
 }
 
+// coderSectionNames yanıttaki anahtarları döner: önce bilinen bölümler sırasıyla,
+// sonra bilinmeyenler ada göre (yeni Coder sürümünün eklediği bölüm atlanmasın).
+func coderSectionNames(all map[string]json.RawMessage) []string {
+	var names, extra []string
+	for _, n := range coderSections {
+		if _, ok := all[n]; ok {
+			names = append(names, n)
+		}
+	}
+	for n := range all {
+		if !slices.Contains(coderSections, n) {
+			extra = append(extra, n)
+		}
+	}
+	sort.Strings(extra)
+	return append(names, extra...)
+}
+
 // coderVerdict yanıtı değerlendirir (saf).
 func coderVerdict(c CoderConfig, code int, body []byte) (bool, string) {
 	switch {
@@ -131,6 +153,13 @@ func coderVerdict(c CoderConfig, code int, body []byte) (bool, string) {
 	case code >= 300 && code < 400:
 		return false, fmt.Sprintf("Coder yönlendirdi (HTTP %d): adresi denetleyin", code)
 	case code != http.StatusOK:
+		// Veritabanı kopunca 500 + {"message":...,"detail":...} gelir.
+		var e struct {
+			Detail string `json:"detail"`
+		}
+		if json.Unmarshal(body, &e) == nil && strings.TrimSpace(e.Detail) != "" {
+			return false, fmt.Sprintf("Coder yanıtı HTTP %d: %s", code, truncate(strings.TrimSpace(e.Detail), 120))
+		}
 		return false, fmt.Sprintf("Coder yanıtı HTTP %d", code)
 	}
 	var all map[string]json.RawMessage
@@ -154,11 +183,8 @@ func coderVerdict(c CoderConfig, code int, body []byte) (bool, string) {
 	}
 	var errs, warns []string
 	seen := 0
-	for _, n := range coderSections {
-		raw, ok := all[n]
-		if !ok {
-			continue
-		}
+	for _, n := range coderSectionNames(all) {
+		raw := all[n]
 		var s coderSection
 		if json.Unmarshal(raw, &s) != nil || (s.Healthy == nil && s.Severity == "") {
 			continue
@@ -218,7 +244,7 @@ func (coderChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 	start := time.Now()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/api/v2/debug/health", nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/api/v2/debug/health?force=true", nil)
 	if err != nil {
 		return down(err.Error())
 	}

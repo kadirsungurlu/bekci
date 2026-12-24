@@ -44,7 +44,7 @@ func (rundeckChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "menu", "project", "user", "api")
 	c.Token = strings.TrimSpace(c.Token)
 	if c.URL == "" {
 		return nil, invalid("Rundeck adresi gerekli")
@@ -103,9 +103,11 @@ type rundeckInfo struct {
 			Version string `json:"version"`
 			Node    string `json:"node"`
 		} `json:"rundeck"`
-		Executions struct {
-			Active        bool   `json:"active"`
-			ExecutionMode string `json:"executionMode"`
+		// Gerçek sunucuda active dizedir ("true"); belirtecin sistem bilgisini okuma
+		// yetkisi yoksa executions null gelir (HTTP 200 ile).
+		Executions *struct {
+			Active        omvBool `json:"active"`
+			ExecutionMode string  `json:"executionMode"`
 		} `json:"executions"`
 	} `json:"system"`
 }
@@ -131,8 +133,11 @@ type rundeckFailed struct {
 // rundeckVerdict sonucu üretir (saf). failed nil ise yürütmeler sayılmadı.
 func rundeckVerdict(c RundeckConfig, info rundeckInfo, failed []rundeckFailed, missing []string, ping int64) Result {
 	ver := info.System.Rundeck.Version
-	mode := strings.ToLower(info.System.Executions.ExecutionMode)
-	if mode == "" {
+	mode := ""
+	if ex := info.System.Executions; ex != nil {
+		mode = strings.ToLower(ex.ExecutionMode)
+	}
+	if mode == "" && info.System.Executions != nil {
 		if info.System.Executions.Active {
 			mode = "active"
 		} else {
@@ -140,7 +145,12 @@ func rundeckVerdict(c RundeckConfig, info rundeckInfo, failed []rundeckFailed, m
 		}
 	}
 	var bad []string
-	if mode != "active" && !c.PassiveOK {
+	if mode == "" {
+		if !c.PassiveOK {
+			bad = append(bad, "yürütme kipi okunamadı: belirtecin rolüne sistem okuma yetkisi verin")
+		}
+		mode = "bilinmiyor"
+	} else if mode != "active" && !c.PassiveOK {
 		bad = append(bad, fmt.Sprintf("yürütme kipi %s (işler çalışmıyor)", mode))
 	}
 	if len(missing) > 0 {
@@ -251,6 +261,9 @@ func (rundeckChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 				break
 			}
 			projects = append(projects, p.Name)
+		}
+		if len(projects) == 0 {
+			return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: "Rundeck: belirteç hiçbir projeyi göremiyor, başarısız yürütmeler sayılamadı"}
 		}
 	}
 	failed := []rundeckFailed{}

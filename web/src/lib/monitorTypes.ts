@@ -10925,7 +10925,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.flaresolverr.urlMsg");
         },
@@ -10944,6 +10944,16 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         max: 1000,
         get help() {
           return t("monitorTypes.f.flaresolverr.maxSessionsHelp");
+        },
+      },
+      {
+        key: "browser_test",
+        get label() {
+          return t("monitorTypes.f.flaresolverr.browserTest");
+        },
+        kind: "bool",
+        get help() {
+          return t("monitorTypes.f.flaresolverr.browserTestHelp");
         },
       },
       ignoreTls({ showIf: (v) => /^https:/i.test(String(v.url ?? "")) }),
@@ -18334,7 +18344,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.rundeck.urlMsg");
         },
@@ -20942,7 +20952,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.litellm.urlMsg");
         },
@@ -24252,7 +24262,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.emby.urlMsg");
         },
@@ -27403,7 +27413,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.coder.urlMsg");
         },

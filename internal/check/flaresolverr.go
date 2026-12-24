@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -18,12 +19,15 @@ import (
 // FlareSolverr izleyicisi. GET <adres>/ JSON {msg, version}: msg "ready"
 // içermezse down. POST <adres>/v1 {"cmd":"sessions.list"}: açık tarayıcı
 // oturumu sayısı max_sessions (0 = kapalı) değerini aşarsa down (unutulan
-// oturumlar bellek tüketir). Kimlik yok; yönlendirme izlenmez; çözüm isteği
-// (request.get) gönderilmez.
+// oturumlar bellek tüketir). browser_test açıksa sessions.create +
+// sessions.destroy ile tarayıcı gerçekten başlatılır: Chrome bozulunca GET /
+// ve sessions.list "hazır" demeyi sürdürür. Kimlik yok; yönlendirme izlenmez;
+// çözüm isteği (request.get) gönderilmez.
 
 type FlareSolverrConfig struct {
 	URL         string `json:"url"`
 	MaxSessions int    `json:"max_sessions"`
+	BrowserTest bool   `json:"browser_test,omitempty"`
 	IgnoreTLS   bool   `json:"ignore_tls"`
 }
 
@@ -36,7 +40,7 @@ func (flareSolverrChecker) Normalize(raw json.RawMessage) (json.RawMessage, erro
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoAdresi(c.URL, "/v1", "/health")
 	if c.URL == "" {
 		return nil, invalid("FlareSolverr adresi gerekli")
 	}
@@ -44,10 +48,6 @@ func (flareSolverrChecker) Normalize(raw json.RawMessage) (json.RawMessage, erro
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("FlareSolverr adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
 	}
-	p := strings.TrimRight(u.Path, "/")
-	p = strings.TrimSuffix(p, "/v1")
-	u.Path, u.RawPath = p, ""
-	c.URL = u.String()
 	if c.MaxSessions < 0 || c.MaxSessions > 1000 {
 		return nil, invalid("FlareSolverr oturum sınırı 0-1000 olmalı")
 	}
@@ -74,6 +74,23 @@ func flareSolverrStatus(code int) string {
 	}
 	return fmt.Sprintf("FlareSolverr yanıtı HTTP %d", code)
 }
+
+// flareSolverrNote çok satırlı hata iletisini tek satıra indirir: "Error:" öneki ve
+// çizgi satırları düşer.
+func flareSolverrNote(m string) string {
+	var parts []string
+	for _, l := range strings.Split(m, "\n") {
+		l = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(l), "Error:"))
+		if strings.Trim(l, "-") != "" {
+			parts = append(parts, l)
+		}
+	}
+	return truncate(strings.Join(parts, " "), 120)
+}
+
+// flareSolverrTestSession tarayıcı denemesinin oturum adı: sabit, çünkü silinemeyen
+// oturum bir sonraki denemede yeniden kullanılıp silinir, birikmez.
+const flareSolverrTestSession = "bekci-test"
 
 // flareSolverrVerdict oturum sayısını değerlendirir (saf).
 func flareSolverrVerdict(c FlareSolverrConfig, version string, sessions []string) (bool, string) {
@@ -130,7 +147,7 @@ func (flareSolverrChecker) Check(ctx context.Context, raw json.RawMessage) Resul
 				Message string `json:"message"`
 			}
 			if json.Unmarshal(b, &e) == nil && e.Status == "error" && e.Message != "" {
-				return fmt.Sprintf("FlareSolverr hatası: %s", truncate(e.Message, 120)), false
+				return fmt.Sprintf("FlareSolverr hatası: %s", flareSolverrNote(e.Message)), false
 			}
 			return flareSolverrStatus(resp.StatusCode), false
 		}
@@ -164,15 +181,30 @@ func (flareSolverrChecker) Check(ctx context.Context, raw json.RawMessage) Resul
 	}
 	if sl.Status != "ok" {
 		if sl.Message != "" {
-			return fail(fmt.Sprintf("FlareSolverr hatası: %s", truncate(sl.Message, 120)))
+			return fail(fmt.Sprintf("FlareSolverr hatası: %s", flareSolverrNote(sl.Message)))
 		}
 		return fail(unreadable)
 	}
 	if version == "" {
 		version = strings.TrimSpace(sl.Version)
 	}
-	up, msg := flareSolverrVerdict(c, version, sl.Sessions)
-	r := fail(msg)
-	r.Up = up
-	return r
+	ping := time.Since(start).Milliseconds()
+	sessions := slices.DeleteFunc(sl.Sessions, func(s string) bool { return s == flareSolverrTestSession })
+	up, msg := flareSolverrVerdict(c, version, sessions)
+	if up && c.BrowserTest {
+		var st struct {
+			Status string `json:"status"`
+		}
+		for _, cmd := range []string{"sessions.create", "sessions.destroy"} {
+			b, _ := json.Marshal(map[string]string{"cmd": cmd, "session": flareSolverrTestSession})
+			if m, ok := do(http.MethodPost, "/v1", b, &st); !ok {
+				return fail(fmt.Sprintf("FlareSolverr tarayıcı denemesi başarısız: %s", m))
+			}
+			if st.Status != "ok" {
+				return fail(unreadable)
+			}
+		}
+	}
+	// Tarayıcının açılması saniyeler sürer; gecikmeye katılmaz.
+	return Result{Up: up, PingMs: ping, Message: msg}
 }
