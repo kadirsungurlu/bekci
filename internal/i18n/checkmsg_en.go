@@ -2101,6 +2101,8 @@ var checkEN = map[string]string{
 	"NiFi isteği kabul etmedi (HTTP 409): düğüm kümeye bağlanıyor ya da bağlantısı kesilmiş olabilir":                       "NiFi rejected the request (HTTP 409): the node may be connecting to or disconnected from the cluster",
 	"NiFi yönlendirdi (HTTP %d): adresi https:// ile ve doğru portla girin":                                                 "NiFi redirected (HTTP %d): enter the address with https:// and the correct port",
 	"NiFi yanıtı HTTP %d": "NiFi response HTTP %d",
+	"NiFi kullanıcı adı ya da parolası yanlış (HTTP 400)":                               "NiFi username or password is wrong (HTTP 400)",
+	"Yanıt HTTP değil: NiFi 2.x yalnız TLS ile dinler, adresi https:// ile girin":       "Response is not HTTP: NiFi 2.x listens only on TLS, enter the address with https://",
 	"NiFi: bağlı düğüm %d/%d, çalışan %d, durmuş %d, geçersiz %d, kuyrukta %d FlowFile": "NiFi: connected nodes %d/%d, running %d, stopped %d, invalid %d, %d FlowFiles queued",
 	"NiFi: çalışan %d, durmuş %d, geçersiz %d, kuyrukta %d FlowFile":                    "NiFi: running %d, stopped %d, invalid %d, %d FlowFiles queued",
 	"NiFi yanıtı okunamadı":          "NiFi response could not be read",

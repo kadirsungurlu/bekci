@@ -90,3 +90,34 @@ func TestNiFiCheck(t *testing.T) {
 		}
 	}
 }
+
+// Gerçek NiFi 2.7.2 (SAĞLAM-41b): pano adresi köke iner, yanlış parola 400 verir.
+func TestNiFiPanoAdresiVeParola(t *testing.T) {
+	for in, want := range map[string]string{
+		"https://n:8443/nifi/#/process-groups/root":       "https://n:8443",
+		"https://n:8443/nifi/?processGroupId=root":        "https://n:8443",
+		"https://n:8443/nifi-api/flow/status":             "https://n:8443",
+		"https://x.example/araclar/nifi/#/process-groups": "https://x.example/araclar",
+		"https://n:8443/":                                 "https://n:8443",
+	} {
+		n, err := (nifiChecker{}).Normalize(json.RawMessage(`{"url":"` + in + `"}`))
+		if err != nil {
+			t.Errorf("%s: %v", in, err)
+			continue
+		}
+		var c NiFiConfig
+		json.Unmarshal(n, &c)
+		if c.URL != want {
+			t.Errorf("%s -> %s, beklenen %s", in, c.URL, want)
+		}
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusBadRequest)
+		w.Write([]byte("The supplied username and password are not valid."))
+	}))
+	defer srv.Close()
+	raw, _ := (nifiChecker{}).Normalize(json.RawMessage(`{"url":"` + srv.URL + `","username":"admin","password":"x"}`))
+	if r := (nifiChecker{}).Check(context.Background(), raw); r.Up || !strings.Contains(r.Message, "parolası yanlış") {
+		t.Fatalf("yanlış parola: %+v", r)
+	}
+}

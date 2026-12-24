@@ -26,6 +26,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"librenms":        "http://n/devices/state=down#a",
 		"graylog":         "http://g:9000/search?q=x&rangetype=relative#a",
 		"airflow":         "http://a:8080/dags/ornek/runs?state=failed",
+		"nifi":            "https://n:8443/nifi/#/process-groups/root",
 		"hdfs":            "http://n:9870/dfshealth.html#tab-overview",
 		"yarn":            "http://r:8088/ui2/#/cluster-overview",
 		"nexus":           "http://n:8081/#browse/browse:maven-releases",

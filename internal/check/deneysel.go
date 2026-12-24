@@ -101,7 +101,6 @@ var deneysel = map[string]bool{
 	"nagiosxi":             true,
 	"netbird":              true,
 	"netlify_deploy":       true,
-	"nifi":                 true,
 	"northflank_build":     true,
 	"octopus":              true,
 	"ollama":               true,

@@ -43,7 +43,8 @@ func (nifiChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Tarayıcıdan kopyalanan pano adresi (/nifi/#/process-groups/..., /nifi-api/...) köke iner.
+	c.URL = panoKoku(c.URL, "nifi", "nifi-api", "nifi-docs")
 	c.URL = strings.TrimSuffix(c.URL, "/nifi")
 	c.URL = strings.TrimSuffix(c.URL, "/nifi-api")
 	if c.URL == "" {
@@ -156,7 +157,11 @@ func (nifiChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	do := func(req *http.Request) ([]byte, *Result) {
 		resp, err := client.Do(req)
 		if err != nil {
-			r := fail(describeErr(ctx, err))
+			msg := describeErr(ctx, err)
+			if strings.Contains(err.Error(), "malformed HTTP response") {
+				msg = "Yanıt HTTP değil: NiFi 2.x yalnız TLS ile dinler, adresi https:// ile girin"
+			}
+			r := fail(msg)
 			return nil, &r
 		}
 		defer resp.Body.Close()
@@ -166,6 +171,9 @@ func (nifiChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return nil, &r
 		}
 		switch code := resp.StatusCode; {
+		case code == http.StatusBadRequest && strings.HasSuffix(req.URL.Path, "/access/token"):
+			r := fail("NiFi kullanıcı adı ya da parolası yanlış (HTTP 400)")
+			return nil, &r
 		case code == http.StatusNotFound:
 			r := fail("Yanıt NiFi gibi görünmüyor (HTTP 404): adres NiFi kök adresi olmalı (ör. https://sunucu:8443)")
 			return nil, &r
