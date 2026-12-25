@@ -45,10 +45,11 @@ func TestSupabaseCheck(t *testing.T) {
 		switch r.URL.Path {
 		case "/auth/v1/health":
 			w.Write([]byte(`{"version":"v2.170.0","name":"GoTrue"}`))
-		case "/rest/v1/":
-			w.Write([]byte(`{"swagger":"2.0"}`))
-		case "/storage/v1/status":
-			w.Write([]byte(`OK`))
+		case "/rest/v1/bekci_denetim_yok":
+			w.WriteHeader(404)
+			w.Write([]byte(`{"code":"PGRST205"}`))
+		case "/storage/v1/bucket":
+			w.Write([]byte(`[]`))
 		default:
 			http.NotFound(w, r)
 		}
@@ -67,8 +68,8 @@ func TestSupabaseCheck(t *testing.T) {
 	if r := run("yanlis", ""); r.Up || !strings.Contains(r.Message, "anahtarı reddedildi") {
 		t.Fatalf("anahtar: %+v", r)
 	}
-	codes["/rest/v1/"] = 503
-	codes["/storage/v1/status"] = 502
+	codes["/rest/v1/bekci_denetim_yok"] = 503
+	codes["/storage/v1/bucket"] = 502
 	if r := run("anon", ""); r.Up || !strings.Contains(r.Message, "rest (HTTP 503), storage (HTTP 502)") || strings.Contains(r.Message, "auth (") {
 		t.Fatalf("düşen bileşen: %+v", r)
 	}

@@ -21260,7 +21260,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
     },
     icon: "server",
     category: "system",
-    keywords: "supabase postgrest gotrue storage kong baas 8000",
+    keywords: "supabase postgrest gotrue storage kong envoy baas 8000",
     fields: [
       {
         key: "url",
@@ -21273,7 +21273,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.supabase.urlMsg");
         },

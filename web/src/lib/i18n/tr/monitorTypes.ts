@@ -217,7 +217,7 @@ export default {
     },
     supabase: {
       desc: 'Kendi barındırılan Supabase bileşenlerine bakar: Auth, REST (PostgREST), Storage',
-      about: "Kong ağ geçidi üzerinden anon anahtarla /auth/v1/health, /rest/v1/ ve /storage/v1/status okunur. Bileşenlerden biri 200 dönmezse çalışmıyor sayılır ve düşen bileşen iletide adıyla yazılır; REST 503 genellikle veritabanına ulaşılamadığını gösterir. Auth sürümü iletiye eklenir.",
+      about: "Ağ geçidi (Envoy ya da Kong) üzerinden anahtarla Auth sağlığı, REST servisinin kendi yanıtı ve Storage kova listesi okunur. Yanıt vermeyen bileşen çalışmıyor sayılır ve iletide adıyla yazılır. Veritabanı kesintisini yalnız Storage gösterir (HTTP 500); Auth ve REST önbellekten yanıt vermeyi sürdürür. Auth sürümü iletiye eklenir.",
     },
     openproject: {
       desc: 'OpenProject sağlık denetimlerine bakar: veritabanı, iş kuyruğu, e-posta',
@@ -1828,11 +1828,11 @@ export default {
     supabase: {
       url: 'Adres',
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Supabase ağ geçidi (Kong, varsayılan 8000) adresi, ör. http://10.0.0.5:8000.',
-      anonKey: 'Anon anahtarı',
-      anonKeyHelp: '.env dosyasındaki ANON_KEY. Her istekte apikey ve Authorization başlığıyla gönderilir.',
+      urlHelp: 'Supabase ağ geçidi (varsayılan 8000) adresi, ör. http://10.0.0.5:8000.',
+      anonKey: 'Anon ya da yayınlanabilir anahtar',
+      anonKeyHelp: '.env dosyasındaki ANON_KEY ya da SUPABASE_PUBLISHABLE_KEY; service_role anahtarı gerekmez. Her istekte apikey ve Authorization başlığıyla gönderilir.',
       components: 'Bileşenler',
-      componentsHelp: 'İsteğe bağlı, virgülle: auth, rest, storage. Boşsa üçü de denetlenir.',
+      componentsHelp: 'İsteğe bağlı, virgülle: auth, rest, storage. Boşsa üçü de denetlenir. Storage çıkarılırsa veritabanı kesintisi görülmez.',
     },
     openproject: {
       url: 'Adres',

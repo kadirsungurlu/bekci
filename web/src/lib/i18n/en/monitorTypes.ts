@@ -218,7 +218,7 @@ export default {
     },
     supabase: {
       desc: 'Checks self-hosted Supabase components: Auth, REST (PostgREST), Storage',
-      about: 'Reads /auth/v1/health, /rest/v1/ and /storage/v1/status through the Kong gateway with the anon key. Counts as down when any component does not return 200, and the failing component is named in the message; REST 503 usually means the database is unreachable. The Auth version is added to the message.',
+      about: 'Reads Auth health, the response of the REST service itself and the Storage bucket list with the key through the gateway (Envoy or Kong). A component that does not answer counts as down and is named in the message. Only Storage shows a database outage (HTTP 500); Auth and REST keep answering from their cache. The Auth version is added to the message.',
     },
     openproject: {
       desc: 'Checks OpenProject health checks: database, job queue, mail',
@@ -1825,11 +1825,11 @@ export default {
     supabase: {
       url: 'Address',
       urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Supabase gateway (Kong, default 8000) address, e.g. http://10.0.0.5:8000.',
-      anonKey: 'Anon key',
-      anonKeyHelp: 'ANON_KEY from the .env file. Sent with every request in the apikey and Authorization headers.',
+      urlHelp: 'Supabase gateway (default 8000) address, e.g. http://10.0.0.5:8000.',
+      anonKey: 'Anon or publishable key',
+      anonKeyHelp: 'ANON_KEY or SUPABASE_PUBLISHABLE_KEY from the .env file; the service_role key is not needed. Sent with every request in the apikey and Authorization headers.',
       components: 'Components',
-      componentsHelp: 'Optional, comma separated: auth, rest, storage. When empty all three are checked.',
+      componentsHelp: 'Optional, comma separated: auth, rest, storage. When empty all three are checked. Without storage a database outage is not noticed.',
     },
     openproject: {
       url: 'Address',

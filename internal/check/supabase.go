@@ -1,6 +1,7 @@
 package check
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
 	"encoding/json"
@@ -14,30 +15,67 @@ import (
 	"github.com/kadirsungurlu/bekci/internal/netguard"
 )
 
-// Kendi barındırılan Supabase (Kong ağ geçidi, varsayılan 8000). Her bileşen
-// anon anahtarla (apikey + Authorization: Bearer) ayrı okunur:
+// Kendi barındırılan Supabase (ağ geçidi Envoy ya da Kong, varsayılan 8000).
+// Her bileşen anahtarla (apikey + Authorization: Bearer) ayrı okunur:
 //   auth    GET /auth/v1/health     (GoTrue; 200 + JSON, sürüm iletiye)
-//   rest    GET /rest/v1/           (PostgREST; 200, 503 = veritabanına ulaşamıyor)
-//   storage GET /storage/v1/status  (Storage API; 200)
-// 401/403 anahtar reddi, 404 bileşen yönlendirilmemiş sayılır. Düşen
-// bileşenler (en çok üç) iletide adıyla yazılır. Yönlendirme izlenmez.
+//   rest    GET /rest/v1/<olmayan>  (PostgREST; 404 + kendi hata kodu = ayakta.
+//           Kök /rest/v1/ güncel geçitlerde yalnız service_role'e açık, anon 403 alır)
+//   storage GET /storage/v1/bucket  (Storage; 200 + dizi. /status geçitte anahtarsız
+//           açıktır ve veritabanı dururken de 200 döner; bu uç veritabanına gider)
+// 401/403 (Storage'da 400 + statusCode 401/403) anahtar reddi sayılır. Düşen
+// bileşenler iletide adıyla yazılır. Yönlendirme izlenmez.
 
 var supabaseComponents = []string{"auth", "rest", "storage"}
 
 var supabasePaths = map[string]string{
 	"auth":    "/auth/v1/health",
-	"rest":    "/rest/v1/",
-	"storage": "/storage/v1/status",
+	"rest":    "/rest/v1/bekci_denetim_yok",
+	"storage": "/storage/v1/bucket",
 }
 
 type SupabaseConfig struct {
 	URL        string `json:"url"`                  // ör. http://10.0.0.5:8000
-	AnonKey    string `json:"anon_key"`             // ANON_KEY (ya da service_role)
+	AnonKey    string `json:"anon_key"`             // ANON_KEY ya da SUPABASE_PUBLISHABLE_KEY
 	Components string `json:"components,omitempty"` // auth,rest,storage alt kümesi; boş = hepsi
 	IgnoreTLS  bool   `json:"ignore_tls"`
 }
 
 type supabaseChecker struct{}
+
+// supabaseVerdict bir bileşenin yanıtını yorumlar: boş neden = çalışıyor.
+func supabaseVerdict(comp string, code int, body []byte) (reason string, denied bool) {
+	reason = fmt.Sprintf("HTTP %d", code)
+	if code == http.StatusUnauthorized || code == http.StatusForbidden {
+		return reason, true
+	}
+	b := bytes.TrimSpace(body)
+	switch comp {
+	case "rest":
+		// Tablo yok: PGRST205 (eski sürümlerde PGRST200 ya da Postgres 42P01).
+		var e struct {
+			Code string `json:"code"`
+		}
+		json.Unmarshal(b, &e)
+		if code == http.StatusNotFound && (strings.HasPrefix(e.Code, "PGRST") || e.Code == "42P01") {
+			return "", false
+		}
+	case "storage":
+		var e struct {
+			Status string `json:"statusCode"`
+		}
+		json.Unmarshal(b, &e)
+		if code == http.StatusBadRequest && (e.Status == "401" || e.Status == "403") {
+			return reason, true
+		}
+	}
+	if code != http.StatusOK {
+		return reason, false
+	}
+	if comp != "auth" && !bytes.HasPrefix(b, []byte("[")) {
+		return "beklenmeyen yanıt", false
+	}
+	return "", false
+}
 
 func init() { Register("supabase", supabaseChecker{}) }
 
@@ -65,7 +103,8 @@ func (supabaseChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Studio aynı adresten açılır (/project/default); belgelerdeki uç adresleri de köke iner.
+	c.URL = panoKoku(c.URL, "project", "organizations", "sign-in", "auth", "rest", "storage", "graphql", "functions", "realtime")
 	if c.URL == "" {
 		return nil, invalid("Supabase adresi gerekli")
 	}
@@ -119,7 +158,8 @@ func (supabaseChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	start := time.Now()
 	var failed []string
 	var version string
-	denied := 0
+	var connErr string
+	denied, unreachable := 0, 0
 	list := supabaseList(c.Components)
 	for _, comp := range list {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+supabasePaths[comp], nil)
@@ -136,18 +176,29 @@ func (supabaseChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 				r.PingMs = time.Since(start).Milliseconds()
 				return r
 			}
-			failed = append(failed, comp+" ("+truncate(describeErr(ctx, err), 60)+")")
+			connErr = describeErr(ctx, err)
+			if strings.Contains(err.Error(), "server gave HTTP response to HTTPS client") {
+				connErr = "Supabase bu portta TLS kullanmıyor: adresi http:// ile yazın"
+			}
+			unreachable++
+			failed = append(failed, comp+" ("+truncate(connErr, 60)+")")
 			continue
 		}
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 64*1024))
 		resp.Body.Close()
 		code := resp.StatusCode
-		switch {
-		case code == http.StatusUnauthorized || code == http.StatusForbidden:
+		if strings.HasPrefix(c.URL, "http://") &&
+			(code >= 300 && code < 400 && strings.HasPrefix(resp.Header.Get("Location"), "https://") ||
+				code == http.StatusBadRequest && bytes.Contains(body, []byte("HTTP request was sent to HTTPS port"))) {
+			return Result{Up: false, PingMs: time.Since(start).Milliseconds(), Message: "Supabase TLS bekliyor: adresi https:// ile yazın"}
+		}
+		reason, refused := supabaseVerdict(comp, code, body)
+		if refused {
 			denied++
-			failed = append(failed, fmt.Sprintf("%s (HTTP %d)", comp, code))
-		case code != http.StatusOK:
-			failed = append(failed, fmt.Sprintf("%s (HTTP %d)", comp, code))
+		}
+		switch {
+		case reason != "":
+			failed = append(failed, comp+" ("+reason+")")
 		case comp == "auth":
 			var h struct {
 				Version string `json:"version"`
@@ -166,8 +217,11 @@ func (supabaseChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	ping := time.Since(start).Milliseconds()
 	if len(failed) > 0 {
+		if unreachable == len(list) {
+			return Result{Up: false, PingMs: ping, Message: connErr}
+		}
 		if denied == len(list) {
-			return Result{Up: false, PingMs: ping, Message: "Supabase anahtarı reddedildi (HTTP 401/403): anon anahtarı denetleyin"}
+			return Result{Up: false, PingMs: ping, Message: "Supabase anahtarı reddedildi (HTTP 401/403): ANON_KEY ya da yayınlanabilir anahtarı denetleyin"}
 		}
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Supabase bileşeni çalışmıyor: %s", strings.Join(failed, ", "))}
 	}
