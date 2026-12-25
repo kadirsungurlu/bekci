@@ -24,6 +24,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"vllm":            "http://a:8000/v1/models?x=1",
 		"plesk":           "https://a:8443/admin/server/services?x=1",
 		"doris":           "http://d:8030/System?path=/frontends#a",
+		"truenas":         "https://a/ui/storage?x=1#t",
 		"opnsense":        "https://a/ui/core/dashboard?x=1#t",
 		"mailcow":         "https://a/admin/dashboard?x=1#t",
 		"awx":             "https://a/#/jobs/playbook/12/output?job_event__type=x",

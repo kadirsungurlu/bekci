@@ -2504,11 +2504,11 @@ Each check sends a GraphQL query with `POST /graphql` to the built-in API of Unr
 
 #### TrueNAS {#truenas}
 
-Each check reads `GET /api/v2.0/pool` and `GET /api/v2.0/alert/list` on TrueNAS SCALE or CORE, sending the API key as `Authorization: Bearer`. Create the key under Credentials > API Keys for a user with the **Read-Only Admin** role. Always use an `https://` address: TrueNAS 25.04 and later revokes a key that is used over plain HTTP.
+Each check first asks `GET /api/versions` without credentials. TrueNAS 25.04 and later returns a version list; on those versions `pool.query` and `alert.list` are read with the API key over WebSocket (JSON-RPC, `/api/current`). TrueNAS removed the REST API, so this is the only way on new versions; a reverse proxy in between must pass WebSocket. On older SCALE and CORE versions `GET /api/v2.0/pool` and `GET /api/v2.0/alert/list` are read and the key is sent as `Authorization: Bearer`. Create the key under Credentials > API Keys for a user with the **Read-Only Admin** role. Always use an `https://` address: TrueNAS 25.04 and later revokes a key that is used over plain HTTP. On those versions the monitor does not send the key to an `http://` address; it counts as down and says why.
 
 - A pool whose `status` is not `ONLINE` (e.g. `DEGRADED`, `FAULTED`) or whose `healthy` is `false` counts as unhealthy. When the number of unhealthy pools exceeds **Max unhealthy pools** (default 0) the monitor counts as down and the first 5 pool names with their state are noted in the message.
 - Alerts that are not dismissed with level `CRITICAL`, `ERROR`, `ALERT` or `EMERGENCY` are counted; when the count exceeds **Max critical alerts** (default 0) the monitor counts as down and the first 5 alert classes are noted. `WARNING` alerts are only counted in the message.
-- While healthy the version from `GET /api/v2.0/system/version` is added to the message. Redirects are not followed.
+- While healthy the version (`system.version`) is added to the message. Redirects are not followed.
 
 #### oVirt / OLVM {#ovirt}
 

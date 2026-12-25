@@ -309,7 +309,7 @@ export default {
     },
     truenas: {
       desc: 'TrueNAS depolama havuzlarının ve uyarılarının durumuna API ile bakar',
-      about: 'API anahtarıyla /api/v2.0/pool ve /api/v2.0/alert/list okunur. ONLINE olmayan ya da sağlıksız havuz sayısı ya da kapatılmamış kritik uyarı sayısı sınırı aşarsa çalışmıyor sayılır; WARNING uyarılar iletide sayılır. Sürüm iletiye eklenir.',
+      about: 'API anahtarıyla havuzlar ve uyarılar okunur: 25.04 ve sonrasında WebSocket (JSON-RPC), eskilerde REST API. ONLINE olmayan ya da sağlıksız havuz sayısı ya da kapatılmamış kritik uyarı sayısı sınırı aşarsa çalışmıyor sayılır; WARNING uyarılar iletide sayılır. Sürüm iletiye eklenir.',
     },
     rancher: {
       desc: 'Rancher ile yönetilen Kubernetes kümelerinin durumuna API ile bakar',
@@ -2122,7 +2122,7 @@ export default {
     truenas: {
       url: 'Adres',
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'TrueNAS adresi, ör. https://nas.ornek.com. https kullanın: TrueNAS düz HTTP ile kullanılan anahtarı iptal eder.',
+      urlHelp: 'TrueNAS adresi, ör. https://nas.ornek.com. https kullanın: TrueNAS düz HTTP ile kullanılan anahtarı iptal eder. Arada ters vekil varsa WebSocket geçirmeli.',
       token: 'API anahtarı',
       tokenHelp: 'Credentials > API Keys bölümünde Read-Only Admin rolündeki kullanıcı için açılan anahtar.',
       maxDown: 'En çok sorunlu havuz',

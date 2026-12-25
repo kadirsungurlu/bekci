@@ -2501,11 +2501,11 @@ Her denetimde Unraid 7.2 ve sonrasındaki yerleşik API'ye `POST /graphql` ile G
 
 #### TrueNAS {#truenas}
 
-Her denetimde TrueNAS SCALE ya da CORE'da `GET /api/v2.0/pool` ve `GET /api/v2.0/alert/list` okunur; API anahtarı `Authorization: Bearer` başlığında gönderilir. Anahtarı Credentials > API Keys bölümünde **Read-Only Admin** rolündeki bir kullanıcı için açın. Adresi her zaman `https://` ile yazın: TrueNAS 25.04 ve sonrası düz HTTP üzerinden kullanılan anahtarı iptal eder.
+Her denetimde önce kimliksiz `GET /api/versions` sorulur. TrueNAS 25.04 ve sonrası sürüm listesini döndürür; bu sürümlerde API anahtarıyla WebSocket üzerinden (JSON-RPC, `/api/current`) `pool.query` ve `alert.list` okunur. TrueNAS REST API'yi kaldırdığı için yeni sürümlerde tek yol budur; arada ters vekil varsa WebSocket geçirmelidir. Eski SCALE ve CORE sürümlerinde `GET /api/v2.0/pool` ve `GET /api/v2.0/alert/list` okunur, anahtar `Authorization: Bearer` başlığında gönderilir. Anahtarı Credentials > API Keys bölümünde **Read-Only Admin** rolündeki bir kullanıcı için açın. Adresi her zaman `https://` ile yazın: TrueNAS 25.04 ve sonrası düz HTTP üzerinden kullanılan anahtarı iptal eder. İzleyici bu sürümlerde `http://` adrese anahtarı göndermez, çalışmıyor sayar ve nedenini yazar.
 
 - `status` değeri `ONLINE` olmayan (ör. `DEGRADED`, `FAULTED`) ya da `healthy` değeri `false` olan havuz sorunlu sayılır. Sorunlu sayısı **En çok sorunlu havuz** sınırını (varsayılan 0) aşarsa izleyici çalışmıyor sayılır, ilk 5 havuzun adı durumuyla iletiye yazılır.
 - Kapatılmamış (dismissed olmayan) `CRITICAL`, `ERROR`, `ALERT` ya da `EMERGENCY` düzeyli uyarılar sayılır; sayı **En çok kritik uyarı** sınırını (varsayılan 0) aşarsa çalışmıyor sayılır, ilk 5 uyarı sınıfı iletiye yazılır. `WARNING` uyarılar yalnız iletide sayılır.
-- Sağlıklıyken `GET /api/v2.0/system/version` ile sürüm iletiye eklenir. Yönlendirmeler izlenmez.
+- Sağlıklıyken sürüm (`system.version`) iletiye eklenir. Yönlendirmeler izlenmez.
 
 #### oVirt / OLVM {#ovirt}
 

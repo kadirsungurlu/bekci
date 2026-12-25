@@ -11,17 +11,23 @@ import (
 	"strings"
 	"time"
 
+	"github.com/coder/websocket"
+
 	"github.com/kadirsungurlu/bekci/internal/netguard"
 )
 
-// TrueNAS izleyicisi (SCALE / CORE REST API v2.0). Bearer API anahtarıyla
-// GET /api/v2.0/pool okunur: status ONLINE olmayan ya da healthy false olan
-// havuz sorunlu sayılır; sayı max_down sınırını aşarsa down, ilk 5 ad
-// durumuyla iletide. GET /api/v2.0/alert/list ile kapatılmamış (dismissed
-// false) CRITICAL/ERROR/ALERT/EMERGENCY uyarı sayısı max_alerts sınırını
-// aşarsa down (ilk 5 uyarı sınıfı iletide); WARNING uyarılar yalnız iletide.
-// Sağlıklıyken GET /api/v2.0/system/version sürümü iletiye eklenir.
-// Yönlendirme izlenmez (TrueNAS 25.04+ HTTP'ye düşen anahtarı iptal eder).
+// TrueNAS izleyicisi (SCALE / CORE). Önce kimliksiz GET /api/versions sorulur:
+//   - Sürüm listesi dönerse (25.04 ve sonrası; REST 26'dan beri yok) WebSocket
+//     üstünden JSON-RPC 2.0 kullanılır (/api/current): auth.login_with_api_key,
+//     pool.query, alert.list, system.version.
+//   - Dönmezse eski REST API v2.0: Bearer anahtarıyla GET /api/v2.0/pool,
+//     /alert/list ve /system/version.
+// status ONLINE olmayan ya da healthy false olan havuz sorunlu sayılır; sayı
+// max_down sınırını aşarsa down, ilk 5 ad durumuyla iletide. Kapatılmamış
+// (dismissed false) CRITICAL/ERROR/ALERT/EMERGENCY uyarı sayısı max_alerts
+// sınırını aşarsa down (ilk 5 uyarı sınıfı iletide); WARNING uyarılar yalnız
+// iletide. TrueNAS 25.04+ düz HTTP ile kullanılan anahtarı iptal eder: sürüm
+// sorgusu adresin HTTP olduğunu gösterirse anahtar hiç gönderilmez.
 
 type TrueNASConfig struct {
 	URL       string `json:"url"` // ör. https://nas.ornek.com
@@ -40,10 +46,7 @@ func (truenasChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	for _, s := range []string{"/api/v2.0", "/api", "/ui"} {
-		c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, s), "/")
-	}
+	c.URL = panoKoku(c.URL, "ui", "api")
 	if c.URL == "" {
 		return nil, invalid("TrueNAS adresi gerekli")
 	}
@@ -182,13 +185,15 @@ func (truenasChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
-	get := func(path string, limit int64) (int, string, []byte, error) {
+	get := func(path string, limit int64, auth bool) (int, string, []byte, error) {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+path, nil)
 		if err != nil {
 			return 0, "", nil, err
 		}
 		req.Header.Set("Accept", "application/json")
-		req.Header.Set("Authorization", "Bearer "+c.Token)
+		if auth {
+			req.Header.Set("Authorization", "Bearer "+c.Token)
+		}
 		resp, err := client.Do(req)
 		if err != nil {
 			return 0, "", nil, err
@@ -200,11 +205,8 @@ func (truenasChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	start := time.Now()
 	var ping int64
 	fail := func(msg string) Result { return Result{Up: false, PingMs: ping, Message: msg} }
-	read := func(path string, out any, first bool) *Result {
-		code, ctype, body, err := get(path, 16<<20)
-		if first {
-			ping = time.Since(start).Milliseconds()
-		}
+	read := func(path string, out any) *Result {
+		code, ctype, body, err := get(path, 16<<20, true)
 		if err != nil {
 			r := down(describeErr(ctx, err))
 			r.PingMs = ping
@@ -217,7 +219,7 @@ func (truenasChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		case code == http.StatusForbidden:
 			r = fail("TrueNAS erişimi reddetti (HTTP 403): anahtarın kullanıcısına salt okunur yönetici (Read-Only Admin) rolü verin")
 		case code == http.StatusNotFound:
-			r = fail("TrueNAS API ucu bulunamadı (HTTP 404): adresi denetleyin; bu sürümde REST API kapalı olabilir")
+			r = fail("TrueNAS API ucu bulunamadı (HTTP 404): adresi denetleyin (TrueNAS web arayüzünün adresi)")
 		case code >= 300 && code < 400:
 			r = fail(fmt.Sprintf("TrueNAS yönlendirdi (HTTP %d): adresi https:// ile yazın", code))
 		case code != http.StatusOK:
@@ -229,22 +231,141 @@ func (truenasChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		return &r
 	}
+	code, _, body, err := get("/api/versions", 1<<20, false)
+	ping = time.Since(start).Milliseconds()
+	if err != nil {
+		r := down(describeErr(ctx, err))
+		r.PingMs = ping
+		return r
+	}
+	if code >= 300 && code < 400 {
+		return fail(fmt.Sprintf("TrueNAS yönlendirdi (HTTP %d): adresi https:// ile yazın", code))
+	}
+	var versions []string
+	if code == http.StatusOK && json.Unmarshal(body, &versions) == nil && len(versions) > 0 {
+		if !strings.HasPrefix(strings.ToLower(c.URL), "https:") {
+			return fail("TrueNAS düz HTTP ile kullanılan API anahtarını iptal eder; anahtar gönderilmedi, adresi https:// ile yazın")
+		}
+		up, msg := truenasRPC(ctx, client, c)
+		return Result{Up: up, PingMs: ping, Message: msg}
+	}
 	var pools []truenasPool
-	if r := read("/api/v2.0/pool", &pools, true); r != nil {
+	if r := read("/api/v2.0/pool", &pools); r != nil {
 		return *r
 	}
 	var alerts []truenasAlert
-	if r := read("/api/v2.0/alert/list", &alerts, false); r != nil {
+	if r := read("/api/v2.0/alert/list", &alerts); r != nil {
 		return *r
 	}
 	up, msg := truenasVerdict(c, pools, alerts)
 	if !up {
 		return fail(msg)
 	}
-	if vc, _, vb, err := get("/api/v2.0/system/version", 64<<10); err == nil && vc == http.StatusOK {
+	if vc, _, vb, err := get("/api/v2.0/system/version", 64<<10, true); err == nil && vc == http.StatusOK {
 		if v := truenasVersion(vb); v != "" {
 			msg += "; " + fmt.Sprintf("TrueNAS sürümü %s", v)
 		}
 	}
 	return Result{Up: true, PingMs: ping, Message: msg}
+}
+
+// truenasRPCError JSON-RPC hata nesnesi; TrueNAS ayrıntıyı data altında verir.
+type truenasRPCError struct {
+	Code    int    `json:"code"`
+	Message string `json:"message"`
+	Data    struct {
+		Errname string `json:"errname"`
+		Reason  string `json:"reason"`
+	} `json:"data"`
+}
+
+// truenasRPCFail yöntem hatasını iletiye çevirir (saf).
+func truenasRPCFail(method string, e truenasRPCError) string {
+	if e.Data.Errname == "EACCES" || e.Data.Errname == "EPERM" || e.Data.Errname == "ENOTAUTHENTICATED" {
+		return fmt.Sprintf("TrueNAS erişimi reddetti (%s): anahtarın kullanıcısına salt okunur yönetici (Read-Only Admin) rolü verin", method)
+	}
+	why := strings.Join(strings.Fields(e.Data.Reason), " ")
+	if why == "" {
+		why = strings.Join(strings.Fields(e.Message), " ")
+	}
+	return fmt.Sprintf("TrueNAS hata döndürdü (%s): %s", method, truncate(why, 200))
+}
+
+// truenasRPC 25.04 ve sonrasının WebSocket JSON-RPC API'siyle denetler.
+func truenasRPC(ctx context.Context, client *http.Client, c TrueNASConfig) (bool, string) {
+	conn, resp, err := websocket.Dial(ctx, c.URL+"/api/current", &websocket.DialOptions{HTTPClient: client})
+	if err != nil {
+		if resp != nil && resp.StatusCode != http.StatusSwitchingProtocols {
+			return false, fmt.Sprintf("TrueNAS WebSocket bağlantısı kurulamadı (HTTP %d): aradaki ters vekil WebSocket geçirmeli", resp.StatusCode)
+		}
+		return false, describeErr(ctx, err)
+	}
+	defer conn.CloseNow()
+	conn.SetReadLimit(16 << 20)
+	id := 0
+	// call yanıtı out'a yazar; boş olmayan dönüş hata iletisidir.
+	call := func(method string, out any, params ...any) string {
+		id++
+		if params == nil {
+			params = []any{}
+		}
+		req, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": id, "method": method, "params": params})
+		if err := conn.Write(ctx, websocket.MessageText, req); err != nil {
+			return describeErr(ctx, err)
+		}
+		for {
+			_, data, err := conn.Read(ctx)
+			if err != nil {
+				if websocket.CloseStatus(err) == websocket.StatusPolicyViolation {
+					return "TrueNAS bağlantıyı kapattı: bu adresin web arayüzüne erişim izni yok (izinli IP listesi)"
+				}
+				return describeErr(ctx, err)
+			}
+			var m struct {
+				ID     *int             `json:"id"`
+				Result json.RawMessage  `json:"result"`
+				Error  *truenasRPCError `json:"error"`
+			}
+			if json.Unmarshal(data, &m) != nil {
+				return "TrueNAS yanıtı okunamadı: adres TrueNAS API'si değil olabilir"
+			}
+			if m.Error != nil && (m.ID == nil || *m.ID == id) {
+				return truenasRPCFail(method, *m.Error)
+			}
+			if m.ID == nil || *m.ID != id {
+				continue // bildirim
+			}
+			if json.Unmarshal(m.Result, out) != nil {
+				return "TrueNAS yanıtı okunamadı: adres TrueNAS API'si değil olabilir"
+			}
+			return ""
+		}
+	}
+	var ok bool
+	if msg := call("auth.login_with_api_key", &ok, c.Token); msg != "" {
+		return false, msg
+	}
+	if !ok {
+		return false, "TrueNAS API anahtarını reddetti: anahtar yanlış, süresi dolmuş ya da iptal edilmiş (düz HTTP ile kullanılan anahtarı TrueNAS iptal eder)"
+	}
+	var pools []truenasPool
+	if msg := call("pool.query", &pools); msg != "" {
+		return false, msg
+	}
+	var alerts []truenasAlert
+	if msg := call("alert.list", &alerts); msg != "" {
+		return false, msg
+	}
+	up, msg := truenasVerdict(c, pools, alerts)
+	if !up {
+		return false, msg
+	}
+	var ver json.RawMessage
+	if call("system.version", &ver) == "" {
+		if v := truenasVersion(ver); v != "" {
+			msg += "; " + fmt.Sprintf("TrueNAS sürümü %s", v)
+		}
+	}
+	conn.Close(websocket.StatusNormalClosure, "")
+	return true, msg
 }

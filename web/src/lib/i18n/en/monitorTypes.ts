@@ -310,7 +310,7 @@ export default {
     },
     truenas: {
       desc: 'Checks the state of TrueNAS storage pools and alerts via the API',
-      about: 'Reads /api/v2.0/pool and /api/v2.0/alert/list with an API key. When the number of pools that are not ONLINE or unhealthy, or the number of critical alerts that are not dismissed, exceeds the limit, the monitor counts as down; WARNING alerts are counted in the message. The version is added to the message.',
+      about: 'Reads pools and alerts with an API key: over WebSocket (JSON-RPC) on 25.04 and later, over the REST API on older versions. When the number of pools that are not ONLINE or unhealthy, or the number of critical alerts that are not dismissed, exceeds the limit, the monitor counts as down; WARNING alerts are counted in the message. The version is added to the message.',
     },
     rancher: {
       desc: 'Checks the state of Kubernetes clusters managed by Rancher via the API',
@@ -2119,7 +2119,7 @@ export default {
     truenas: {
       url: 'Address',
       urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'TrueNAS address, e.g. https://nas.example.com. Use https: TrueNAS revokes a key used over plain HTTP.',
+      urlHelp: 'TrueNAS address, e.g. https://nas.example.com. Use https: TrueNAS revokes a key used over plain HTTP. A reverse proxy in between must pass WebSocket.',
       token: 'API key',
       tokenHelp: 'A key created under Credentials > API Keys for a user with the Read-Only Admin role.',
       maxDown: 'Max unhealthy pools',
