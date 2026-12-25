@@ -2129,14 +2129,14 @@ export default {
     },
     rancher: {
       url: 'Address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Rancher server address, e.g. https://rancher.example.com (do not add /v3).',
+      urlMsg: 'The address must start with http:// or https://.',
+      urlHelp: 'Rancher server address, e.g. https://rancher.example.com (do not add /v3). A dashboard address copied from the browser works too.',
       token: 'API key',
-      tokenHelp: 'A token-xxxxx:secret key created under Account & API Keys with No scope; a user that can view the clusters is enough.',
+      tokenHelp: 'A token-xxxxx:secret key created under Account & API Keys with No scope. Its owner must be a member of the clusters to watch (read-only is enough). Rancher caps key lifetime at 90 days by default; renew it before it expires.',
       maxDown: 'Max unhealthy clusters',
       maxDownHelp: 'When the number of clusters that are not active or not Ready exceeds this, the monitor counts as down (0: a single cluster is enough).',
       clusters: 'Clusters to watch',
-      clustersHelp: 'Optional, comma separated; a trailing * means prefix. Empty counts all clusters; if none match, the monitor counts as down.',
+      clustersHelp: 'Optional, comma separated; a trailing * means prefix. Empty counts all clusters; if none match or no cluster is visible, the monitor counts as down.',
     },
     veeam: {
       url: 'Address',

@@ -53,7 +53,7 @@ func TestRancherCheck(t *testing.T) {
 	}
 	list := func(xs ...string) string { return strings.Join(xs, ",") }
 	base := `{"url":"` + srv.URL + `/v3/","token":"token-abc:gizli"`
-	if r := run(base + `}`); !r.Up || r.Message != "Rancher çalışıyor: 0 küme; Rancher sürümü v2.9.3" {
+	if r := run(base + `}`); r.Up || !strings.HasPrefix(r.Message, "Rancher hiç küme döndürmedi") {
 		t.Fatalf("boş: %+v", r)
 	}
 	clusters = list(cl("local", "active", "True"), cl("prod", "updating", "True"))

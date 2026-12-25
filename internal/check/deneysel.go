@@ -88,7 +88,6 @@ var deneysel = map[string]bool{
 	"plesk":                true,
 	"prtg":                 true,
 	"railway_deploy":       true,
-	"rancher":              true,
 	"render_deploy":        true,
 	"scalingo_deploy":      true,
 	"semaphore_pipeline":   true,

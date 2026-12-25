@@ -1,6 +1,7 @@
 package check
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
 	"encoding/json"
@@ -19,8 +20,10 @@ import (
 // "False" olan küme sorunlu sayılır; "updating" iken Ready True olan küme
 // yalnız iletide (güncelleniyor) sayılır. Sorunlu sayısı max_down sınırını
 // aşarsa down; ilk 5 ad durumuyla iletide. clusters (virgülle, sonda * önek)
-// süzgeci küme adına uygulanır; uyan yoksa down. Sayfalama pagination.next
-// ile aynı adresten izlenir (en çok 20 sayfa). Sağlıklıyken
+// süzgeci küme adına uygulanır; uyan yoksa down. Süzgeçsiz hiç küme dönmezse de
+// down: Rancher, küme görme yetkisi olmayan anahtara 403 değil 200 ve boş liste
+// verir (2.16'da ölçüldü). Sayfalama pagination.next sorgusuyla, hep ayardaki
+// adresten izlenir (en çok 20 sayfa). Sağlıklıyken
 // GET /v3/settings/server-version sürümü iletiye eklenir. Yönlendirme
 // izlenmez (giriş sayfasına düşmesin).
 
@@ -41,10 +44,8 @@ func (rancherChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	for _, s := range []string{"/v3", "/dashboard"} {
-		c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, s), "/")
-	}
+	// Yapıştırılan pano ya da API adresi (/dashboard/c/local/explorer) köke iner.
+	c.URL = panoKoku(c.URL, "dashboard", "v3", "v1")
 	if c.URL == "" {
 		return nil, invalid("Rancher adresi gerekli")
 	}
@@ -132,6 +133,9 @@ func rancherVerdict(c RancherConfig, clusters []rancherCluster) (bool, string) {
 	if names != nil && total == 0 {
 		return false, "Rancher: süzgece uyan küme yok"
 	}
+	if total == 0 {
+		return false, "Rancher hiç küme döndürmedi: anahtarın sahibine kümeleri görme yetkisi verin"
+	}
 	if len(bad) > c.MaxDown {
 		if len(bad) > 5 {
 			return false, fmt.Sprintf("Rancher: %d/%d küme sorunlu: %s ve %d küme daha", len(bad), total, strings.Join(bad[:5], ", "), len(bad)-5)
@@ -146,6 +150,17 @@ func rancherVerdict(c RancherConfig, clusters []rancherCluster) (bool, string) {
 		msg += "; " + fmt.Sprintf("güncelleniyor %d", updating)
 	}
 	return true, msg
+}
+
+// rancherNext sonraki sayfanın adresini verir. Rancher bağlantıyı isteğin Host ve
+// X-Forwarded-Proto başlıklarından kurar; vekil arkasında şema ya da ad ayardakinden
+// farklı olabilir, bu yüzden yalnız sorgusu alınır (anahtar başka adrese gitmez).
+func rancherNext(base, next string) string {
+	u, err := url.Parse(next)
+	if next == "" || err != nil || u.RawQuery == "" {
+		return ""
+	}
+	return base + "/v3/clusters?" + u.RawQuery
 }
 
 // rancherVersion GET /v3/settings/server-version yanıtından sürümü okur.
@@ -207,13 +222,15 @@ func (rancherChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		switch {
 		case code == http.StatusUnauthorized:
-			return fail("Rancher kimliği reddetti (HTTP 401): API anahtarını token-xxxxx:gizli biçiminde, kapsamsız (no scope) açın")
+			return fail("Rancher kimliği reddetti (HTTP 401): API anahtarını token-xxxxx:gizli biçiminde, kapsamsız (no scope) açın; süresi dolmuş da olabilir")
 		case code == http.StatusForbidden:
 			return fail("Rancher erişimi reddetti (HTTP 403): anahtarın sahibine kümeleri görme izni verin")
 		case code == http.StatusNotFound:
 			return fail("Rancher API ucu bulunamadı (HTTP 404): adresi denetleyin")
 		case code >= 300 && code < 400:
-			return fail(fmt.Sprintf("Rancher yönlendirdi (HTTP %d): adresi denetleyin", code))
+			return fail(fmt.Sprintf("Rancher yönlendirdi (HTTP %d): adresi https:// ile yazın", code))
+		case code == http.StatusBadRequest && bytes.Contains(body, []byte("HTTP request to an HTTPS server")):
+			return fail("Rancher bu portta TLS bekliyor: adresi https:// ile girin")
 		case code != http.StatusOK:
 			return fail(fmt.Sprintf("Rancher yanıtı HTTP %d", code))
 		}
@@ -228,10 +245,7 @@ func (rancherChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return fail("Rancher yanıtı okunamadı: adres Rancher API'si değil olabilir")
 		}
 		all = append(all, resp.Data...)
-		next = ""
-		if n := resp.Pagination.Next; n != "" && strings.HasPrefix(n, c.URL+"/v3/clusters?") {
-			next = n
-		}
+		next = rancherNext(c.URL, resp.Pagination.Next)
 	}
 	up, msg := rancherVerdict(c, all)
 	if !up {

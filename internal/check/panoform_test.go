@@ -57,6 +57,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"coolify":         "https://coolify.ornek.com/project/a/environment/b/application/c?x=1#d",
 		"coolify_deploy":  "https://coolify.ornek.com/settings/advanced?x=1#d",
 		"omada":           "https://o:8043/a00a71b5f53e4b44a4629d533dfeadfa/login?a=1#b",
+		"rancher":         "https://r.ornek.com/dashboard/c/local/explorer?a=1#b",
 		"supabase":        "http://10.0.0.5:8000/project/default/editor?schema=public",
 		"zammad":          "https://destek.ornek.com/api/v1/monitoring/health_check?token=a#b",
 		"dokploy_deploy":  "https://dp.ornek.com/project/a?environmentId=b&service=c#d",

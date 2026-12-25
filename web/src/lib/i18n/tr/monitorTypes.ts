@@ -2132,14 +2132,14 @@ export default {
     },
     rancher: {
       url: 'Adres',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Rancher sunucusunun adresi, ör. https://rancher.ornek.com (/v3 eklenmez).',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı.',
+      urlHelp: 'Rancher sunucusunun adresi, ör. https://rancher.ornek.com (/v3 eklenmez). Tarayıcıdan kopyalanan pano adresi de olur.',
       token: 'API anahtarı',
-      tokenHelp: 'Account & API Keys bölümünde kapsamsız (No scope) açılan token-xxxxx:gizli biçimindeki anahtar; kümeleri görebilen kullanıcı yeter.',
+      tokenHelp: 'Account & API Keys bölümünde kapsamsız (No scope) açılan token-xxxxx:gizli biçimindeki anahtar. Sahibi izlenecek kümelerin üyesi olmalı (salt okunur yeter). Rancher anahtar süresini varsayılan 90 günle sınırlar; dolmadan yenileyin.',
       maxDown: 'En çok sorunlu küme',
       maxDownHelp: 'Durumu active olmayan ya da Ready olmayan küme sayısı bunu aşarsa çalışmıyor sayılır (0: tek küme bile yeter).',
       clusters: 'İzlenecek kümeler',
-      clustersHelp: 'İsteğe bağlı, virgülle; sonda * önek demektir. Boşsa tüm kümeler sayılır, hiçbiri uymazsa çalışmıyor sayılır.',
+      clustersHelp: 'İsteğe bağlı, virgülle; sonda * önek demektir. Boşsa tüm kümeler sayılır, hiçbiri uymazsa ya da hiç küme görünmezse çalışmıyor sayılır.',
     },
     veeam: {
       url: 'Adres',
