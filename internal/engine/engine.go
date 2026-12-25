@@ -447,7 +447,7 @@ func (e *Engine) start(m store.Monitor) error {
 	}
 	if locs != nil {
 		e.adoptLocations(m, locs)
-		e.adoptEarly(m.ID, locs)
+		e.adoptEarly(m, locs)
 	} else {
 		delete(e.early, m.ID)
 	}

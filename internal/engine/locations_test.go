@@ -354,6 +354,50 @@ func TestProbeResultBeforeReload(t *testing.T) {
 	}
 }
 
+// SAĞLAM-DT3: konum eklenirken denetim ayarı da değiştiyse, Reload'dan önce
+// gelen (eski ayarla alınmış olabilecek) sonuç yeni runner'a aktarılmaz.
+func TestProbeResultBeforeReloadConfigChanged(t *testing.T) {
+	f := newFixture(t)
+	f.e.now = time.Now
+	ctx, cancel := context.WithCancel(context.Background())
+	defer func() { cancel(); f.e.Wait() }()
+	p, q := f.probe(t, "P", true), f.probe(t, "Q", true)
+	m := f.monitor(t, func(m *store.Monitor) { m.Interval = 3_600_000 })
+	f.st.SetMonitorLocations(ctx, m.ID, store.LocationSetup{ProbeIDs: []int64{p.ID}, DownWhen: "any"})
+	if err := f.e.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	f.st.SetMonitorLocations(ctx, m.ID, store.LocationSetup{ProbeIDs: []int64{p.ID, q.ID}, DownWhen: "any"})
+	f.e.ProbeResults(q.ID, []ProbeResult{{MonitorID: m.ID, Time: time.Now(), Result: down("HTTP 503")}})
+	m.Config = json.RawMessage(`{"yeni":true}`)
+	if err := f.st.UpdateMonitor(ctx, &m, nil, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.e.Reload(ctx, m.ID); err != nil {
+		t.Fatal(err)
+	}
+	f.e.mu.Lock()
+	left := len(f.e.early)
+	r := f.e.runners[m.ID]
+	f.e.mu.Unlock()
+	if left != 0 || r == nil || r.locs == nil {
+		t.Fatalf("bekletilen %d, runner %v", left, r)
+	}
+	r.locs.mu.Lock()
+	inbox := len(r.locs.inbox)
+	r.locs.mu.Unlock()
+	time.Sleep(100 * time.Millisecond)
+	st, _ := f.e.LocationStatuses(m.ID)
+	for _, l := range st {
+		if l.Name == "Q" && l.Status == locDown {
+			t.Fatalf("eski ayarlı sonuç aktarıldı: %+v", l)
+		}
+	}
+	if inbox != 0 {
+		t.Fatalf("kuyrukta %d sonuç", inbox)
+	}
+}
+
 func TestProbeWatcher(t *testing.T) {
 	f := newFixture(t)
 	ctx := context.Background()

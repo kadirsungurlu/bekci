@@ -230,8 +230,7 @@ func (e *Engine) adoptLocations(m store.Monitor, ls *locationSet) {
 	old, ok := e.retired[m.ID]
 	delete(e.retired, m.ID)
 	now := e.now()
-	if !ok || now.Sub(old.at) > retireKeep || old.m.Type != m.Type ||
-		old.m.UpsideDown != m.UpsideDown || !bytes.Equal(old.m.Config, m.Config) {
+	if !ok || now.Sub(old.at) > retireKeep || !sameCheck(old.m, m) {
 		return
 	}
 	prev := make(map[int64]*location, len(old.locs.locs))
@@ -260,16 +259,32 @@ func (e *Engine) adoptLocations(m store.Monitor, ls *locationSet) {
 	ls.publish(now, e.locRulesFor(m))
 }
 
+// sameCheck iki monitör kaydı aynı denetimi mi yapıyor (tür, ayar, ters mod).
+func sameCheck(a, b store.Monitor) bool {
+	return a.Type == b.Type && a.UpsideDown == b.UpsideDown && bytes.Equal(a.Config, b.Config)
+}
+
 // earlyItem runner'ı konumu henüz tanımayan monitöre gelmiş uzak sonuç.
+// m, sonuç geldiğinde motorun bildiği denetim ayarıdır (çalışan ya da yeni
+// durdurulan runner); bilinmiyorsa nil.
 type earlyItem struct {
 	inboxItem
 	at time.Time
+	m  *store.Monitor
 }
 
 // parkEarly sonucu retireKeep süresince saklar (monitör başına en çok
-// maxInbox). Çağıran e.mu'yu tutar.
-func (e *Engine) parkEarly(probeID int64, res ProbeResult) {
+// maxInbox). r o anki runner (nil olabilir). Çağıran e.mu'yu tutar.
+func (e *Engine) parkEarly(probeID int64, res ProbeResult, r *runner) {
 	now := e.now()
+	var known *store.Monitor
+	if r != nil {
+		c := store.Monitor{Type: r.m.Type, UpsideDown: r.m.UpsideDown, Config: r.m.Config}
+		known = &c
+	} else if old, ok := e.retired[res.MonitorID]; ok {
+		c := old.m
+		known = &c
+	}
 	if len(e.early) > 64 { // silinen/durdurulan monitörlerin artığı birikmesin
 		for id, items := range e.early {
 			if len(items) == 0 || now.Sub(items[len(items)-1].at) > retireKeep {
@@ -281,19 +296,23 @@ func (e *Engine) parkEarly(probeID int64, res ProbeResult) {
 	if len(items) >= maxInbox {
 		items = items[1:]
 	}
-	e.early[res.MonitorID] = append(items, earlyItem{inboxItem{probeID: probeID, res: res}, now})
+	e.early[res.MonitorID] = append(items, earlyItem{inboxItem{probeID: probeID, res: res}, now, known})
 }
 
-// adoptEarly bekletilen sonuçlardan yeni runner'ın konumlarına ait ve
-// retireKeep'ten taze olanları kuyruğuna ekler. Çağıran e.mu'yu tutar.
-func (e *Engine) adoptEarly(monitorID int64, ls *locationSet) {
+// adoptEarly bekletilen sonuçlardan yeni runner'ın konumlarına ait,
+// retireKeep'ten taze ve denetim ayarı değişmemiş olanları kuyruğuna ekler:
+// ayar düzenlendiyse eski ayarla alınmış sonuç yeni hedefe ait olmayabilir
+// (SAĞLAM-DT3). Çağıran e.mu'yu tutar.
+func (e *Engine) adoptEarly(m store.Monitor, ls *locationSet) {
+	monitorID := m.ID
 	items := e.early[monitorID]
 	delete(e.early, monitorID)
 	now := e.now()
 	added := false
 	ls.mu.Lock()
 	for _, it := range items {
-		if ls.byProbe[it.probeID] == nil || now.Sub(it.at) > retireKeep {
+		if ls.byProbe[it.probeID] == nil || now.Sub(it.at) > retireKeep ||
+			(it.m != nil && !sameCheck(*it.m, m)) {
 			continue
 		}
 		if len(ls.inbox) >= maxInbox {
@@ -325,7 +344,7 @@ func (e *Engine) ProbeResults(probeID int64, results []ProbeResult) int {
 			// Atama veritabanında (API doğruladı) ama runner henüz yeniden
 			// yüklenmedi: konum kaydı ile Reload arasında ya da Reload'ın
 			// durdur-başlat aralığında gelen sonuç düşmesin, yeni runner alır.
-			e.parkEarly(probeID, res) // sayılmaz: atanmamış ajanın sonucu da buraya düşer
+			e.parkEarly(probeID, res, r) // sayılmaz: atanmamış ajanın sonucu da buraya düşer
 			e.mu.Unlock()
 			continue
 		}
