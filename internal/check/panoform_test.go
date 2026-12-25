@@ -22,6 +22,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"unifi":           "https://u:8443/manage/default/dashboard?a=1#b",
 		"wazuh":           "https://w/app/login?nextUrl=%2Fapp%2Fwz-home#a",
 		"vllm":            "http://a:8000/v1/models?x=1",
+		"tgi":             "http://a:8080/docs/#/x",
 		"plesk":           "https://a:8443/admin/server/services?x=1",
 		"doris":           "http://d:8030/System?path=/frontends#a",
 		"truenas":         "https://a/ui/storage?x=1#t",

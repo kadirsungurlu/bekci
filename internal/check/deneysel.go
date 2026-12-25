@@ -87,7 +87,6 @@ var deneysel = map[string]bool{
 	"spinnaker_pipeline":   true,
 	"synology":             true,
 	"tailscale":            true,
-	"tgi":                  true,
 	"triton":               true,
 	"unifi":                true,
 	"unraid":               true,

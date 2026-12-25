@@ -18,7 +18,10 @@ import (
 // ya da 3000). GET /health 200 değilse down (model yüklenirken ya da sağlıksız
 // iken TGI 503 verir). Model ve sürüm GET /info ile okunur; model girilirse
 // /info model_id eşleşmezse down (yanlış model yüklenmiş). Kimlik: isteğe
-// bağlı Bearer (TGI --api-key ya da önündeki vekil).
+// bağlı Bearer (TGI --api-key ya da önündeki vekil). TGI --api-key yalnız
+// üretim uçlarını korur (/health, /info açık); belirteç girilmişse POST
+// /tokenize boş gövdeyle sınanır: 401/403 down, 422 (gövde eksik) geçer, üretim
+// yapılmaz. Gerçek serviste denendi: TGI 3.3.6 (docs/TUR-DENEME.md).
 
 type TGIConfig struct {
 	URL       string `json:"url"` // ör. http://10.0.0.5:8080
@@ -36,7 +39,8 @@ func (tgiChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// kopyalanan uç ya da belge adresi (/v1, /docs, /health ...) köke iner
+	c.URL = panoKoku(c.URL, "v1", "docs", "api-doc", "health", "info", "metrics", "generate", "generate_stream", "tokenize", "invocations", "ping")
 	if c.URL == "" {
 		return nil, invalid("TGI adresi gerekli")
 	}
@@ -77,10 +81,13 @@ func (tgiChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 	start := time.Now()
-	get := func(path string) (int, []byte, error) {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+path, nil)
+	do := func(method, path string, body io.Reader) (int, []byte, error) {
+		req, err := http.NewRequestWithContext(ctx, method, c.URL+path, body)
 		if err != nil {
 			return 0, nil, err
+		}
+		if body != nil {
+			req.Header.Set("Content-Type", "application/json")
 		}
 		if c.Token != "" {
 			req.Header.Set("Authorization", "Bearer "+c.Token)
@@ -93,6 +100,7 @@ func (tgiChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		b, err := io.ReadAll(io.LimitReader(resp.Body, 256*1024))
 		return resp.StatusCode, b, err
 	}
+	get := func(path string) (int, []byte, error) { return do(http.MethodGet, path, nil) }
 	httpMsg := func(code int) string {
 		switch {
 		case code == http.StatusUnauthorized || code == http.StatusForbidden:
@@ -136,6 +144,16 @@ func (tgiChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return Result{Up: false, PingMs: ping, Message: "TGI /info yanıtı okunamadı"}
 		case !strings.EqualFold(strings.TrimSpace(info.ModelID), c.Model):
 			return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("TGI beklenen modeli sunmuyor: %s (yüklü: %s)", truncate(c.Model, 100), truncate(info.ModelID, 100))}
+		}
+	}
+	if c.Token != "" {
+		// 404/405: eski sürüm ya da vekil ucu kapatmış, belirteç sınanamaz
+		tcode, _, terr := do(http.MethodPost, "/tokenize", strings.NewReader("{}"))
+		switch {
+		case terr != nil:
+			return Result{Up: false, PingMs: ping, Message: describeErr(ctx, terr)}
+		case tcode == http.StatusUnauthorized || tcode == http.StatusForbidden:
+			return Result{Up: false, PingMs: ping, Message: httpMsg(tcode)}
 		}
 	}
 	model := truncate(strings.TrimSpace(info.ModelID), 100)
