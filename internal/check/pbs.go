@@ -24,7 +24,12 @@ import (
 //   - failed_hours > 0 ise GET /api2/json/nodes/localhost/tasks?errors=1&since=<unix>:
 //     durumu OK olmayan, bitmiş görevler (yedek, doğrulama, çöp toplama, budama, eşitleme).
 //     "WARNINGS: n" uyarıdır, iletiye yazılır; diğerleri başarısız sayılır ve down.
-//     Görevin datastore'u worker_id'nin ':' öncesidir; süzgeç görevlere de uygulanır.
+//     Görevin datastore'u worker_id'nin ':' öncesidir, "syncjob"da üçüncü parçadır
+//     (uzak:uzak-depo:yerel-depo:ad-alanı:iş); süzgeç görevlere de uygulanır.
+//     API since'i başlangıca göre süzer: uzun süren görev kaçmasın diye 48 saat
+//     geriden istenir, pencere bitiş zamanına göre uygulanır.
+//     Sys.Audit yoksa liste sessizce eksik gelir; bu yüzden önce
+//     GET /api2/json/access/permissions?path=/system/tasks denetlenir, yoksa down.
 
 type PBSConfig struct {
 	URL         string `json:"url"`      // ör. https://pbs.example.com:8007
@@ -47,7 +52,8 @@ func (pbsChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL, _, _ = strings.Cut(strings.TrimSpace(c.URL), "#") // yapıştırılan sayfa adresi (/#DataStore-x)
+	c.URL = strings.TrimRight(c.URL, "/")
 	c.URL = strings.TrimSuffix(c.URL, "/api2/json")
 	if c.URL == "" {
 		return nil, invalid("Proxmox Backup Server adresi gerekli")
@@ -150,6 +156,12 @@ func (pbsChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		return fail(fmt.Sprintf("Proxmox Backup Server yanıtı HTTP %d", code))
 	}
+	if code == http.StatusBadRequest {
+		// tek bir datastore'un dizini yoksa uç bütünüyle 400 döner, neden gövdede
+		if e := pbsClip(string(body), 100); e != "" {
+			return fail(fmt.Sprintf("Proxmox Backup Server datastore durumunu veremedi (HTTP 400): %s", e))
+		}
+	}
 	if code != http.StatusOK {
 		return httpFail(code)
 	}
@@ -180,10 +192,7 @@ func (pbsChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		found[d.Store] = true
 		count++
-		if e := strings.TrimSpace(d.Error); e != "" {
-			if len(e) > 100 {
-				e = e[:100]
-			}
+		if e := pbsClip(d.Error, 100); e != "" {
 			problems = append(problems, fmt.Sprintf("Datastore %s hatası: %s", d.Store, e))
 			continue
 		}
@@ -211,8 +220,20 @@ func (pbsChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		notes = append(notes, fmt.Sprintf("en dolu %s %%%.0f", worstStore, worst))
 	}
 	if c.FailedHours > 0 {
+		code, body, err := get("/access/permissions?path=/system/tasks")
+		if err != nil {
+			return fail(describeErr(ctx, err))
+		}
+		var perm struct {
+			Data map[string]map[string]any `json:"data"`
+		}
+		if code == http.StatusOK && json.Unmarshal(body, &perm) == nil && perm.Data != nil {
+			if _, ok := perm.Data["/system/tasks"]["Sys.Audit"]; !ok {
+				return fail("Proxmox Backup Server görevleri görünmüyor: belirtece /system/tasks üzerinde Audit rolü verin ya da görev penceresini 0 yapın")
+			}
+		}
 		since := time.Now().Add(-time.Duration(c.FailedHours) * time.Hour).Unix()
-		code, body, err := get("/nodes/localhost/tasks?errors=1&limit=500&since=" + strconv.FormatInt(since, 10))
+		code, body, err = get("/nodes/localhost/tasks?errors=1&limit=500&since=" + strconv.FormatInt(since-48*3600, 10))
 		if err != nil {
 			return fail(describeErr(ctx, err))
 		}
@@ -235,14 +256,15 @@ func (pbsChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		var first []string
 		for _, t := range tl.Data {
 			st := strings.TrimSpace(t.Status)
-			if t.Start < since || st == "" || st == "OK" {
+			end := t.Start
+			if t.EndTime != nil {
+				end = *t.EndTime
+			}
+			if end < since || st == "" || st == "OK" {
 				continue
 			}
-			if len(want) > 0 {
-				store, _, _ := strings.Cut(t.ID, ":")
-				if !want[store] {
-					continue
-				}
+			if len(want) > 0 && !want[pbsTaskStore(t.Type, t.ID)] {
+				continue
 			}
 			if strings.HasPrefix(st, "WARNINGS") {
 				warned++
@@ -250,10 +272,7 @@ func (pbsChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			}
 			failed++
 			if len(first) < 5 {
-				if len(st) > 80 {
-					st = st[:80]
-				}
-				first = append(first, fmt.Sprintf("%s %s: %s", t.Type, t.ID, st))
+				first = append(first, fmt.Sprintf("%s %s: %s", t.Type, t.ID, pbsClip(st, 80)))
 			}
 		}
 		if failed > 0 {
@@ -268,4 +287,22 @@ func (pbsChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail(fmt.Sprintf("Proxmox Backup Server sorunlu: %s; %s", strings.Join(problems, "; "), info))
 	}
 	return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Proxmox Backup Server çalışıyor: %s", info)}
+}
+
+// pbsTaskStore görevin yerel datastore'u.
+func pbsTaskStore(typ, id string) string {
+	parts := strings.Split(id, ":")
+	if typ == "syncjob" && len(parts) >= 3 {
+		return parts[2]
+	}
+	return parts[0]
+}
+
+// pbsClip boşlukları tek satıra indirir, sondaki ':' ayracını atar, n karakterde keser.
+func pbsClip(s string, n int) string {
+	s = strings.TrimRight(strings.Join(strings.Fields(s), " "), ": ")
+	if r := []rune(s); len(r) > n {
+		return string(r[:n])
+	}
+	return s
 }

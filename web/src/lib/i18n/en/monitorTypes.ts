@@ -2418,7 +2418,7 @@ export default {
       maxUsed: 'Maximum usage (%)',
       maxUsedHelp: 'Counts as down when a datastore goes above this; 0 disables the check.',
       failedHours: 'Failed task window (hours)',
-      failedHoursHelp: 'Counts as down when a task failed in this many recent hours; 0 skips tasks.',
+      failedHoursHelp: 'Counts as down when a task that ended in this many recent hours failed; needs the Audit role on /system/tasks. 0 skips tasks.',
     },
     sabnzbd: {
       url: 'Address',
@@ -2533,7 +2533,7 @@ export default {
       minFreeMem: 'Min free memory (%)',
       minFreeMemHelp: 'Counts as down when free memory drops below this percentage; 0 turns it off.',
       interfaces: 'Interfaces to watch',
-      interfacesHelp: 'Optional, comma separated; a trailing * means prefix. Disabled interfaces are skipped, a name that is not found counts as down.',
+      interfacesHelp: 'Optional, comma separated; a trailing * means prefix, names may contain spaces. Disabled interfaces are skipped, a name that is not found counts as down.',
     },
     gotenberg: {
       url: 'Address',

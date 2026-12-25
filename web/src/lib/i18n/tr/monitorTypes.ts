@@ -2421,7 +2421,7 @@ export default {
       maxUsed: 'En çok doluluk (%)',
       maxUsedHelp: 'Bir datastore bunun üstüne çıkınca çalışmıyor sayılır; 0 ise denetlenmez.',
       failedHours: 'Başarısız görev penceresi (saat)',
-      failedHoursHelp: 'Son bu kadar saatte başarısız görev varsa çalışmıyor sayılır; 0 ise görevlere bakılmaz.',
+      failedHoursHelp: 'Son bu kadar saatte biten başarısız görev varsa çalışmıyor sayılır; /system/tasks üzerinde Audit rolü gerekir. 0 ise görevlere bakılmaz.',
     },
     sabnzbd: {
       url: 'Adres',
@@ -2536,7 +2536,7 @@ export default {
       minFreeMem: 'En az boş bellek (%)',
       minFreeMemHelp: 'Boş bellek bu yüzdenin altına inerse çalışmıyor sayılır; 0 kapatır.',
       interfaces: 'İzlenecek arayüzler',
-      interfacesHelp: 'İsteğe bağlı, virgülle; sonda * önek demektir. Devre dışı arayüz sayılmaz, bulunamayan ad çalışmıyor sayılır.',
+      interfacesHelp: 'İsteğe bağlı, virgülle; sonda * önek demektir, ad boşluk içerebilir. Devre dışı arayüz sayılmaz, bulunamayan ad çalışmıyor sayılır.',
     },
     gotenberg: {
       url: 'Adres',

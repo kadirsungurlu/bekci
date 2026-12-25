@@ -42,7 +42,9 @@ func (routerosChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL, _, _ = strings.Cut(strings.TrimSpace(c.URL), "#")
+	c.URL = strings.TrimRight(c.URL, "/")
+	c.URL = strings.TrimSuffix(c.URL, "/webfig") // yapıştırılan yönetim sayfası (/webfig/#Interfaces)
 	c.URL = strings.TrimSuffix(c.URL, "/rest")
 	c.Username = strings.TrimSpace(c.Username)
 	if c.URL == "" {
@@ -70,7 +72,7 @@ func (routerosChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 		if p == "" {
 			continue
 		}
-		if len(p) > 64 || strings.ContainsAny(p, " \t") || strings.Contains(strings.TrimSuffix(p, "*"), "*") {
+		if len(p) > 64 || strings.ContainsAny(p, "\t\r\n") || strings.Contains(strings.TrimSuffix(p, "*"), "*") {
 			return nil, invalid("RouterOS arayüz adı geçersiz: %s", p)
 		}
 		names = append(names, p)
@@ -142,8 +144,8 @@ func (routerosChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	clip := func(s string) string {
 		s = strings.Join(strings.Fields(s), " ")
-		if len(s) > 60 {
-			s = s[:60] + "..."
+		if r := []rune(s); len(r) > 60 {
+			s = string(r[:60]) + "..."
 		}
 		return s
 	}
@@ -151,20 +153,27 @@ func (routerosChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	code, body, err := get("/rest/system/resource")
 	ping := time.Since(start).Milliseconds()
 	if err != nil {
-		r := down(describeErr(ctx, err))
+		msg := describeErr(ctx, err)
+		if strings.Contains(err.Error(), "server gave HTTP response to HTTPS client") {
+			msg = "RouterOS bu bağlantı noktasında HTTPS konuşmuyor: adresi http:// yapın ya da www-ssl bağlantı noktasını girin"
+		}
+		r := down(msg)
 		r.PingMs = ping
 		return r
 	}
 	fail := func(msg string) Result { return Result{Up: false, PingMs: ping, Message: msg} }
 	switch {
 	case code == http.StatusUnauthorized:
-		return fail("RouterOS kimliği reddetti (HTTP 401): kullanıcı adı ve parolayı denetleyin")
+		return fail("RouterOS kimliği reddetti (HTTP 401): kullanıcı adını, parolayı ve grubun rest-api iznini denetleyin")
 	case code == http.StatusForbidden:
 		return fail("RouterOS erişimi reddetti (HTTP 403): kullanıcının grubunda read ve rest-api izni olmalı")
 	case code == http.StatusNotFound:
 		return fail("RouterOS REST ucu bulunamadı (HTTP 404): RouterOS v7 ve www/www-ssl hizmeti gerekli")
 	case code >= 300 && code < 400:
 		return fail(fmt.Sprintf("RouterOS yönlendirdi (HTTP %d): adresi denetleyin (REST için www-ssl önerilir)", code))
+	case code == http.StatusInternalServerError && strings.Contains(string(body), "not allowed"):
+		// read izni olmayan grup: 500 "std failure: not allowed (9)"
+		return fail("RouterOS okumaya izin vermedi (HTTP 500, not allowed): kullanıcının grubunda read izni olmalı")
 	case code != http.StatusOK:
 		return fail(fmt.Sprintf("RouterOS yanıtı HTTP %d", code))
 	}
@@ -209,7 +218,7 @@ func (routerosChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return fail("RouterOS arayüz listesi okunamadı")
 		}
 		var downIf []string
-		checked := 0
+		checked, disabled := 0, 0
 		for _, pat := range strings.Split(c.Interfaces, ",") {
 			prefix := strings.HasSuffix(pat, "*")
 			p := strings.TrimSuffix(pat, "*")
@@ -220,6 +229,7 @@ func (routerosChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 				}
 				found = true
 				if it.Disabled {
+					disabled++
 					continue
 				}
 				checked++
@@ -240,6 +250,9 @@ func (routerosChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			problems = append(problems, fmt.Sprintf("çalışmayan arayüz: %s%s", strings.Join(downIf, ", "), extra))
 		} else {
 			ifNote = fmt.Sprintf(", %d arayüz çalışıyor", checked)
+			if disabled > 0 {
+				ifNote += fmt.Sprintf(", %d arayüz devre dışı", disabled)
+			}
 		}
 	}
 	name := "RouterOS"
