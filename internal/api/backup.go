@@ -261,6 +261,11 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 		}
 		doc.StatusPages = append(doc.StatusPages, bp)
 	}
+	maint, err := s.store.ListMaintenance(ctx)
+	if err != nil {
+		return nil, err
+	}
+	doc.Maintenance = exportMaintenance(maint, tagName, serverName)
 	if opt.Users {
 		users, err := s.store.UsersForBackup(ctx, opt.TwoFactor)
 		if err != nil {
@@ -377,6 +382,7 @@ type importCounts struct {
 	Tags          int `json:"tags"`
 	StatusPages   int `json:"status_pages"`
 	Users         int `json:"users,omitempty"`
+	Maintenance   int `json:"maintenance,omitempty"`
 }
 
 func (c *importCounts) add(kind string) {
@@ -391,6 +397,8 @@ func (c *importCounts) add(kind string) {
 		c.StatusPages++
 	case "user":
 		c.Users++
+	case "maintenance":
+		c.Maintenance++
 	}
 }
 
@@ -845,6 +853,10 @@ func (s *Server) planImport(ctx context.Context, conv *backup.Result, replace bo
 			pl.data.Pages = append(pl.data.Pages, ip)
 		}
 		pl.sum.item(it)
+	}
+
+	if err := s.planMaintenance(ctx, pl, doc.Maintenance, known, tagRef); err != nil {
+		return nil, err
 	}
 
 	// Kullanıcılar: var olan ad atlanır, yenisi şifre özetiyle eklenir

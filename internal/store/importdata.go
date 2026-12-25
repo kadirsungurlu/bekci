@@ -64,6 +64,13 @@ type ImportPage struct {
 	Subscribers []PageSubscriber
 }
 
+// ImportMaintenance bakım penceresi: Maint.MonitorIDs dosya kimlikleridir
+// (IDMap ile çevrilir), ServerIDs bu kurulumun sunucularıdır.
+type ImportMaintenance struct {
+	Maint Maintenance
+	Tags  []ImportRef
+}
+
 type ImportData struct {
 	Replace       bool         // önce mevcut monitör, bildirim, etiket ve durum sayfalarını sil
 	Settings      *AppSettings // nil değilse kaydedilir
@@ -86,6 +93,9 @@ type ImportData struct {
 	// settings.system_mail_channel_id başka kurulumun kimliğidir; ad ile
 	// yeniden çözülür). Boşsa ve Settings geliyorsa kanal 0 olur.
 	SystemMailChannel string
+	// Maintenance eklenecek bakım pencereleri (kopyalar planlamada ayıklanır;
+	// Replace bakım pencerelerini SİLMEZ).
+	Maintenance []ImportMaintenance
 }
 
 type ImportResult struct {
@@ -338,6 +348,37 @@ func (s *Store) Import(ctx context.Context, d *ImportData) (ImportResult, error)
 				}
 			}
 		}
+		for _, im := range d.Maintenance {
+			m := im.Maint
+			mons := make([]int64, 0, len(m.MonitorIDs))
+			for _, fid := range m.MonitorIDs {
+				if id, ok := res.IDMap[fid]; ok {
+					mons = append(mons, id)
+				}
+			}
+			tags := make([]int64, 0, len(im.Tags))
+			for _, r := range im.Tags {
+				tags = append(tags, resolve(r, tagIDs))
+			}
+			id, err := insertID(ctx, tx, `
+				INSERT INTO maintenance (title, description, active, strategy, timezone, start_local, end_local,
+					weekdays, start_time, end_time, date_from, date_to, cron, duration_min, all_monitors, all_servers,
+					created_at, updated_at)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				append(maintArgs(&m), now, now)...)
+			if err != nil {
+				return err
+			}
+			if err := setMaintenanceMonitors(ctx, tx, id, uniqueIDs(mons)); err != nil {
+				return err
+			}
+			if err := setMaintenanceServers(ctx, tx, id, m.ServerIDs); err != nil {
+				return err
+			}
+			if err := setMaintenanceTags(ctx, tx, id, uniqueIDs(tags)); err != nil {
+				return err
+			}
+		}
 		if len(d.Users) > 0 {
 			ids, err := importUsersTx(ctx, tx, d.Users, res.IDMap, tagIDs, now)
 			if err != nil {
@@ -353,4 +394,17 @@ func (s *Store) Import(ctx context.Context, d *ImportData) (ImportResult, error)
 		return nil
 	})
 	return res, err
+}
+
+// uniqueIDs sırayı koruyarak tekrarları atar (birleşik anahtarlı bağ tabloları).
+func uniqueIDs(in []int64) []int64 {
+	seen := make(map[int64]bool, len(in))
+	out := in[:0:0]
+	for _, id := range in {
+		if !seen[id] {
+			seen[id] = true
+			out = append(out, id)
+		}
+	}
+	return out
 }

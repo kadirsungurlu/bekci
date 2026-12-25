@@ -14,9 +14,10 @@
     { k: 'tags', kind: 'tag' },
     { k: 'status_pages', kind: 'status_page' },
     { k: 'users', kind: 'user' },
+    { k: 'maintenance', kind: 'maintenance' },
   ];
 
-  const KIND_KEYS: ImportKind[] = ['monitor', 'notification', 'tag', 'status_page', 'settings', 'user'];
+  const KIND_KEYS: ImportKind[] = ['monitor', 'notification', 'tag', 'status_page', 'settings', 'user', 'maintenance'];
   const kindLabel = (k: ImportKind) => (KIND_KEYS.includes(k) ? t(`backup.result.kind.${k}`) : k);
 
   const dry = $derived(result.dry_run);

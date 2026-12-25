@@ -100,6 +100,7 @@ export default {
       tags: 'Tags',
       status_pages: 'Status pages',
       users: 'Users',
+      maintenance: 'Maintenance windows',
     },
     kind: {
       monitor: 'Monitor',
@@ -108,6 +109,7 @@ export default {
       status_page: 'Status page',
       settings: 'Settings',
       user: 'User',
+      maintenance: 'Maintenance window',
     },
     willCreate: 'To add',
     created: 'Added',

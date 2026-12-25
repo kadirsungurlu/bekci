@@ -50,6 +50,34 @@ type Doc struct {
 	// SystemMailChannel sistem e-postası (şifre sıfırlama) kanalının adı;
 	// settings.system_mail_channel_id bu kurulumun kimliğidir, taşınmaz.
 	SystemMailChannel string `json:"system_mail_channel,omitempty"`
+	// Maintenance bakım pencereleri (SAĞLAM-DEP6); eski yedeklerde yok.
+	// Monitörlere dosya içi kimlikle, etiket ve sunuculara adla bağlanır.
+	Maintenance []Maintenance `json:"maintenance,omitempty"`
+}
+
+// Maintenance bakım penceresi. Takvim alanları store.Maintenance ile aynı
+// anlamdadır (pencerenin kendi saat diliminde yerel değerler). "Şimdi bitir"
+// anı (ended_at) taşınmaz.
+type Maintenance struct {
+	Title           string   `json:"title"`
+	Description     string   `json:"description,omitempty"`
+	Active          bool     `json:"active"`
+	Strategy        string   `json:"strategy"`
+	Timezone        string   `json:"timezone"`
+	Start           string   `json:"start,omitempty"`
+	End             string   `json:"end,omitempty"`
+	Weekdays        []int    `json:"weekdays,omitempty"`
+	StartTime       string   `json:"start_time,omitempty"`
+	EndTime         string   `json:"end_time,omitempty"`
+	DateFrom        string   `json:"date_from,omitempty"`
+	DateTo          string   `json:"date_to,omitempty"`
+	Cron            string   `json:"cron,omitempty"`
+	DurationMinutes int      `json:"duration_minutes,omitempty"`
+	AllMonitors     bool     `json:"all_monitors,omitempty"`
+	MonitorIDs      []int64  `json:"monitor_ids,omitempty"` // Monitor.ID
+	Tags            []string `json:"tags,omitempty"`        // etiket adları
+	AllServers      bool     `json:"all_servers,omitempty"`
+	Servers         []string `json:"servers,omitempty"` // sunucu adları
 }
 
 // MonitorLocations monitörün konum ayarı (bkz. store.LocationSetup).

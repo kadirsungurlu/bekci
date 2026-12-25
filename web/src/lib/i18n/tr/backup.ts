@@ -98,6 +98,7 @@ export default {
       tags: 'Etiketler',
       status_pages: 'Durum sayfaları',
       users: 'Kullanıcılar',
+      maintenance: 'Bakım pencereleri',
     },
     kind: {
       monitor: 'Monitör',
@@ -106,6 +107,7 @@ export default {
       status_page: 'Durum sayfası',
       settings: 'Ayarlar',
       user: 'Kullanıcı',
+      maintenance: 'Bakım penceresi',
     },
     willCreate: 'Eklenecek',
     created: 'Eklendi',

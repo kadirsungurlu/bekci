@@ -888,10 +888,12 @@ export interface ImportCounts {
   status_pages: number;
   /** Kullanıcılı yedeklerde (eski sunucuda gelmez). */
   users?: number;
+  /** Bakım pencereleri (eski sunucuda gelmez). */
+  maintenance?: number;
 }
 
 export type ImportKind =
-  "monitor" | "notification" | "tag" | "status_page" | "settings" | "user";
+  "monitor" | "notification" | "tag" | "status_page" | "settings" | "user" | "maintenance";
 export type ImportResultKind = "created" | "existing" | "skipped";
 
 export interface ImportItem {
