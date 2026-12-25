@@ -15,9 +15,20 @@ func TestTrueNASCheck(t *testing.T) {
 	pools := `[]`
 	alerts := `[]`
 	ctype := "application/json"
+	forbid := ""
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "Bearer 1-gizli" {
 			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		if forbid != "" {
+			if forbid != "bos" {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusForbidden)
+				w.Write([]byte(forbid))
+				return
+			}
+			w.WriteHeader(http.StatusForbidden)
 			return
 		}
 		w.Header().Set("Content-Type", ctype)
@@ -78,6 +89,15 @@ func TestTrueNASCheck(t *testing.T) {
 	if r := run(`{"url":"` + srv.URL + `","token":"1-yanlis"}`); r.Up || !strings.Contains(r.Message, "HTTP 401") {
 		t.Fatalf("kimlik: %+v", r)
 	}
+	forbid = "bos"
+	if r := run(base + `}`); r.Up || !strings.Contains(r.Message, "/api/versions") || strings.Contains(i18n.Message("en", r.Message), "erişimi") {
+		t.Fatalf("403 boş: %+v", r)
+	}
+	forbid = `{"message":"Not authorized"}`
+	if r := run(base + `}`); r.Up || !strings.Contains(r.Message, "Read-Only Admin") {
+		t.Fatalf("403 gövdeli: %+v", r)
+	}
+	forbid = ""
 	ctype = "text/html"
 	if r := run(base + `}`); r.Up || !strings.Contains(r.Message, "okunamadı") {
 		t.Fatalf("html: %+v", r)

@@ -216,6 +216,10 @@ func (truenasChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		switch {
 		case code == http.StatusUnauthorized:
 			r = fail("TrueNAS kimliği reddetti (HTTP 401): API anahtarını denetleyin; HTTP üzerinden kullanılan anahtarı TrueNAS iptal eder, https kullanın")
+		case code == http.StatusForbidden && len(strings.TrimSpace(string(body))) == 0:
+			// 25.04+ REST, /api/versions'a ulaşılamayınca buraya düşülür: salt okunur
+			// yönetici anahtarına her uçta boş gövdeli 403 verir (25.10.1'de ölçüldü).
+			r = fail("TrueNAS erişimi reddetti (HTTP 403): TrueNAS 25.04 ve sonrasında REST API salt okunur anahtarı kabul etmez; aradaki vekilde /api/versions ve /api/current (WebSocket) erişimini açın ya da tam yönetici anahtarı kullanın")
 		case code == http.StatusForbidden:
 			r = fail("TrueNAS erişimi reddetti (HTTP 403): anahtarın kullanıcısına salt okunur yönetici (Read-Only Admin) rolü verin")
 		case code == http.StatusNotFound:
