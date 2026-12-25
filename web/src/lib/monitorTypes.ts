@@ -16855,7 +16855,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         required: true,
         wide: true,
         mono: true,
-        placeholder: "https://dokploy.ornek.com/dashboard/project/.../services/application/...",
+        placeholder: "https://dokploy.ornek.com/project/...?environmentId=...&service=...",
         pattern: /^(https?:\/\/[^\s]+|[A-Za-z0-9_-]{1,64})$/,
         get patternMsg() {
           return t("monitorTypes.f.dokploy_deploy.serviceMsg");
@@ -16874,7 +16874,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.dokploy_deploy.urlMsg");
         },

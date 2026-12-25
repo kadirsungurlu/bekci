@@ -22,11 +22,19 @@ import (
 // sıralanır. Önizleme dağıtımları sayılmaz; süren (running) beklenmez;
 // cancelled canceled_down kapalıyken geçilir. Biten ilk dağıtım: done
 // başarılı, error çalışmıyor (iletide Dokploy'un hata iletisi, yoksa dağıtım
-// başlığının ilk satırı). max_age_h > 0 ise en yeni biten dağıtım o kadar
+// başlığının ilk satırı; "Manual deployment" gibi hazır başlıklar yazılmaz).
+// max_age_h > 0 ise en yeni biten dağıtım o kadar
 // saatten eskiyse bayat. Servis: kimlik ya da panelde servis açıkken
-// tarayıcı adresi (.../services/application/<id> ya da .../compose/<id>);
-// adres verilirse panel adresi ve tür oradan alınır. Yalnız GET yapılır,
-// anahtar sır olarak saklanır, iletiye yazılmaz. Yönlendirme izlenmez.
+// tarayıcı adresi (0.32: /project/<p>?environmentId=<e>&service=<id>, eski:
+// .../services/application/<id> ya da .../compose/<id>); panel adresi, varsa tür
+// oradan alınır. Yalnız GET yapılır, anahtar sır olarak saklanır, iletiye
+// yazılmaz. Yönlendirme izlenmez.
+//
+// Gerçek serviste ölçüldü (0.32.0): yanlış türün ucu hata değil boş liste döner,
+// yeni panel adresi de türü söylemez; bu yüzden liste boşsa öbür tür de okunur.
+// Yanlış anahtar, erişilemeyen servis ve Dokploy'un veritabanı kesintisi aynı
+// 401 yanıtını verir. Olmayan imajda errorMessage boş kalır. Dokploy yeniden
+// başlarsa süren dağıtım cancelled olur.
 
 type DokployDeployConfig struct {
 	URL          string `json:"url"`
@@ -43,7 +51,11 @@ func init() { Register("dokploy_deploy", dokployDeployChecker{}) }
 
 var dokployIDRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 
-const dokployServiceMsg = "Dokploy servisi kimlik ya da panelde servis açıkken tarayıcı adresi (.../services/application/<kimlik>) olmalı"
+const dokployServiceMsg = "Dokploy servisi kimlik ya da panelde servis açıkken tarayıcı adresi (.../project/...?service=<kimlik>) olmalı"
+
+// dokployPages panelin sayfa yollarının ilk bölümü (tarayıcıdan kopyalanan adres köke iner).
+var dokployPages = []string{"api", "dashboard", "project", "projects", "home", "deployments", "monitoring", "schedules",
+	"traefik", "docker", "swarm", "requests", "settings", "register", "invitation", "swagger", "services"}
 
 func (dokployDeployChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	var c DokployDeployConfig
@@ -57,7 +69,7 @@ func (dokployDeployChecker) Normalize(raw json.RawMessage) (json.RawMessage, err
 			return nil, invalid(dokployServiceMsg)
 		}
 		parts := strings.Split(strings.Trim(u.Path, "/"), "/")
-		s = ""
+		s = u.Query().Get("service")
 		for i := 0; i+1 < len(parts); i++ {
 			if parts[i] == "application" || parts[i] == "compose" {
 				s, c.Kind = parts[i+1], parts[i]
@@ -67,7 +79,7 @@ func (dokployDeployChecker) Normalize(raw json.RawMessage) (json.RawMessage, err
 			return nil, invalid(dokployServiceMsg)
 		}
 		if strings.TrimSpace(c.URL) == "" {
-			c.URL = u.Scheme + "://" + u.Host
+			c.URL = panoKoku(c.Service, dokployPages...)
 		}
 	}
 	if s == "" {
@@ -84,9 +96,7 @@ func (dokployDeployChecker) Normalize(raw json.RawMessage) (json.RawMessage, err
 	if c.Kind != "application" && c.Kind != "compose" {
 		return nil, invalid("Dokploy servis türü application ya da compose olmalı")
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/api")
-	c.URL = strings.TrimRight(c.URL, "/")
+	c.URL = panoKoku(c.URL, dokployPages...)
 	if c.URL == "" {
 		return nil, invalid("Dokploy adresi gerekli")
 	}
@@ -126,12 +136,18 @@ type dokployDeploy struct {
 	Preview      bool   `json:"isPreviewDeployment"`
 }
 
-// note Dokploy hata iletisi, yoksa dağıtım başlığı (ilk satır).
+// note Dokploy hata iletisi, yoksa dağıtım başlığı (ilk satır). Panelin elle
+// dağıtımda yazdığı hazır başlıklar nedeni anlatmaz, yazılmaz.
 func (d dokployDeploy) note() string {
 	if m := netlifyFirstLine(d.ErrorMessage, 120); m != "" {
 		return m
 	}
-	return netlifyFirstLine(d.Title, 100)
+	switch t := netlifyFirstLine(d.Title, 100); t {
+	case "Manual deployment", "Rebuild deployment":
+		return ""
+	default:
+		return t
+	}
 }
 
 // dokployVerdict dağıtımları değerlendirir (saf; yeni önce).
@@ -195,37 +211,58 @@ func (dokployDeployChecker) Check(ctx context.Context, raw json.RawMessage) Resu
 	res := func(up bool, m string) Result {
 		return Result{Up: up, PingMs: time.Since(start).Milliseconds(), Message: m}
 	}
+	ds, fail := c.list(ctx, client, c.Kind)
+	if fail != "" {
+		return res(false, fail)
+	}
+	if len(ds) == 0 { // tür yanlış olabilir; öbür uç okunamazsa sonuç yine "dağıtım yok"
+		other := "compose"
+		if c.Kind == other {
+			other = "application"
+		}
+		ds, _ = c.list(ctx, client, other)
+	}
+	sort.SliceStable(ds, func(i, j int) bool { return ds[i].CreatedAt > ds[j].CreatedAt })
+	up, msg := dokployVerdict(ds, c, time.Now())
+	return res(up, msg)
+}
+
+// list servisin dağıtımlarını okur; fail boş değilse denetim iletisidir.
+func (c DokployDeployConfig) list(ctx context.Context, client *http.Client, kind string) (ds []dokployDeploy, fail string) {
 	u := c.URL + "/api/deployment.all?applicationId=" + url.QueryEscape(c.Service)
-	if c.Kind == "compose" {
+	if kind == "compose" {
 		u = c.URL + "/api/deployment.allByCompose?composeId=" + url.QueryEscape(c.Service)
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
-		return res(false, describeErr(ctx, err))
+		return nil, describeErr(ctx, err)
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("x-api-key", c.Token)
 	resp, err := client.Do(req)
 	if err != nil {
-		return res(false, describeErr(ctx, err))
+		return nil, describeErr(ctx, err)
 	}
-	b, _ := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
-	resp.Body.Close()
+	defer resp.Body.Close()
+	b, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
+	if err != nil {
+		return nil, describeErr(ctx, err)
+	}
+	code := resp.StatusCode
 	switch {
-	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
-		return res(false, fmt.Sprintf("Dokploy yetki reddi (HTTP %d): API anahtarını denetleyin", resp.StatusCode))
-	case resp.StatusCode == http.StatusNotFound:
-		return res(false, "Dokploy: servis ya da API bulunamadı (kimliği, türü ve panel adresini denetleyin)")
-	case resp.StatusCode == http.StatusTooManyRequests:
-		return res(false, "Dokploy istek sınırı aşıldı (HTTP 429): denetim aralığını artırın")
-	case resp.StatusCode >= 300 && resp.StatusCode < 400:
-		return res(false, fmt.Sprintf("Dokploy yönlendirme döndürdü (HTTP %d)", resp.StatusCode))
+	case code == http.StatusUnauthorized || code == http.StatusForbidden:
+		return nil, fmt.Sprintf("Dokploy yetki reddi (HTTP %d): API anahtarını ve kullanıcının bu servise erişimini denetleyin; Dokploy veritabanına ulaşamadığında da bu yanıtı verir", code)
+	case code == http.StatusNotFound:
+		return nil, "Dokploy: servis ya da API bulunamadı (kimliği ve panel adresini denetleyin)"
+	case code == http.StatusTooManyRequests:
+		return nil, "Dokploy istek sınırı aşıldı (HTTP 429): anahtarın istek sınırını ya da denetim aralığını artırın"
+	case code >= 300 && code < 400 && strings.HasPrefix(c.URL, "http://") && strings.HasPrefix(strings.ToLower(resp.Header.Get("Location")), "https://"):
+		return nil, "Dokploy TLS bekliyor: adresi https:// ile yazın"
+	case code >= 300 && code < 400:
+		return nil, fmt.Sprintf("Dokploy yönlendirme döndürdü (HTTP %d)", code)
 	}
-	var ds []dokployDeploy
-	if resp.StatusCode != http.StatusOK || json.Unmarshal(b, &ds) != nil || ds == nil {
-		return res(false, fmt.Sprintf("Yanıt Dokploy API'si gibi görünmüyor (HTTP %d)", resp.StatusCode))
+	if code != http.StatusOK || json.Unmarshal(b, &ds) != nil || ds == nil {
+		return nil, fmt.Sprintf("Yanıt Dokploy API'si gibi görünmüyor (HTTP %d)", code)
 	}
-	sort.SliceStable(ds, func(i, j int) bool { return ds[i].CreatedAt > ds[j].CreatedAt })
-	up, msg := dokployVerdict(ds, c, time.Now())
-	return res(up, msg)
+	return ds, ""
 }

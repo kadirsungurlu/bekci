@@ -4093,7 +4093,7 @@ export default {
     },
     dokploy_deploy: {
       service: 'Service',
-      serviceHelp: 'The browser address with the application or compose service open in the panel; the panel address and the type are taken from it. A bare ID also works.',
+      serviceHelp: 'The browser address with the application or compose service open in the panel; the panel address is taken from it. A bare ID also works.',
       serviceMsg: 'Service ID or the browser address with the service open in the panel.',
       url: 'Dokploy address',
       urlHelp: 'Root address of the panel. Can be left empty if a browser address was pasted into the service field.',
@@ -4101,7 +4101,7 @@ export default {
       kind: 'Service type',
       kindApp: 'Application',
       kindCompose: 'Compose',
-      kindHelp: 'If a browser address was pasted, the type in the address is used.',
+      kindHelp: 'A wrong choice does no harm: if this type has no deployments, the other type is checked as well.',
       token: 'API key',
       tokenHelp: 'Created in the API/CLI section of the profile settings (x-api-key). Dokploy has no read-only keys; Bekci only reads and stores the key as a secret.',
       canceledDown: 'Treat canceled deployments as failures',

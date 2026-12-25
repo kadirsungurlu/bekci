@@ -96,7 +96,7 @@ var checkEN = map[string]string{
 	"Yanıt Scalingo API'si gibi görünmüyor (HTTP %d)":                             "Response does not look like the API of Scalingo (HTTP %d)",
 
 	// dokploy_deploy
-	"Dokploy servisi kimlik ya da panelde servis açıkken tarayıcı adresi (.../services/application/<kimlik>) olmalı": "Dokploy service must be an ID or the browser address with the service open in the panel (.../services/application/<id>)",
+	"Dokploy servisi kimlik ya da panelde servis açıkken tarayıcı adresi (.../project/...?service=<kimlik>) olmalı": "Dokploy service must be an ID or the browser address with the service open in the panel (.../project/...?service=<id>)",
 	"Dokploy servis kimliği gerekli":                                                     "Dokploy service ID is required",
 	"Dokploy servis türü application ya da compose olmalı":                               "Dokploy service type must be application or compose",
 	"Dokploy adresi gerekli":                                                             "Dokploy address is required",
@@ -110,11 +110,12 @@ var checkEN = map[string]string{
 	"Dokploy: %s son dağıtım %s önce, en fazla %d sa olmalı":                             "Dokploy: %s last deployment %s ago, at most %d h allowed",
 	"Dokploy: %s dağıtımı başarılı, %s önce":                                             "Dokploy: %s deployment succeeded, %s ago",
 	"Dokploy: %s için biten dağıtım yok":                                                 "Dokploy: no finished deployment for %s",
-	"Dokploy yetki reddi (HTTP %d): API anahtarını denetleyin":                           "Dokploy access denied (HTTP %d): check the API key",
-	"Dokploy: servis ya da API bulunamadı (kimliği, türü ve panel adresini denetleyin)":  "Dokploy: service or API not found (check the ID, the type and the panel address)",
-	"Dokploy istek sınırı aşıldı (HTTP 429): denetim aralığını artırın":                  "Dokploy rate limit exceeded (HTTP 429): increase the check interval",
-	"Dokploy yönlendirme döndürdü (HTTP %d)":                                             "Dokploy returned a redirect (HTTP %d)",
-	"Yanıt Dokploy API'si gibi görünmüyor (HTTP %d)":                                     "Response does not look like the API of Dokploy (HTTP %d)",
+	"Dokploy yetki reddi (HTTP %d): API anahtarını ve kullanıcının bu servise erişimini denetleyin; Dokploy veritabanına ulaşamadığında da bu yanıtı verir": "Dokploy access denied (HTTP %d): check the API key and that its user can access this service; Dokploy also answers this way when it cannot reach its database",
+	"Dokploy TLS bekliyor: adresi https:// ile yazın":                                                  "Dokploy expects TLS: use https:// in the address",
+	"Dokploy: servis ya da API bulunamadı (kimliği ve panel adresini denetleyin)":                      "Dokploy: service or API not found (check the ID and the panel address)",
+	"Dokploy istek sınırı aşıldı (HTTP 429): anahtarın istek sınırını ya da denetim aralığını artırın": "Dokploy rate limit exceeded (HTTP 429): raise the rate limit of the key or the check interval",
+	"Dokploy yönlendirme döndürdü (HTTP %d)":                                                           "Dokploy returned a redirect (HTTP %d)",
+	"Yanıt Dokploy API'si gibi görünmüyor (HTTP %d)":                                                   "Response does not look like the API of Dokploy (HTTP %d)",
 
 	"Hizmet hesabı anahtarı JSON biçiminde olmalı":                                                                    "Service account key must be JSON",
 	"Hizmet hesabı anahtarı geçersiz: type service_account ve client_email olmalı":                                    "Service account key is invalid: it needs type service_account and client_email",

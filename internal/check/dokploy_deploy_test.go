@@ -71,7 +71,12 @@ func TestDokployDeployCheck(t *testing.T) {
 	if r = run(base + `}`); r.Up || !strings.Contains(r.Message, ": Rebuild") {
 		t.Fatalf("başlık: %+v", r)
 	}
-	list = dep("error", "", "", time.Minute, false)
+	for _, hazir := range []string{"", "Manual deployment", "Rebuild deployment"} {
+		list = dep("error", hazir, "", time.Minute, false)
+		if r = run(base + `}`); !strings.HasSuffix(r.Message, "önce") {
+			t.Fatalf("hazır başlık %q: %+v", hazir, r)
+		}
+	}
 	if r = run(base + `}`); r.Up || strings.HasSuffix(r.Message, ": ") || !strings.Contains(en(r), "deployment failed") {
 		t.Fatalf("iletisiz: %+v %s", r, en(r))
 	}
@@ -134,6 +139,9 @@ func TestDokployDeployNormalize(t *testing.T) {
 	for _, tc := range []struct{ in, url, svc, kind string }{
 		{`{"url":" https://dp.ornek.com/api/ ","service":" abc_12 ","token":" k "}`, "https://dp.ornek.com", "abc_12", "application"},
 		{`{"service":"https://dp.ornek.com/dashboard/project/p1/environment/e1/services/application/Ap-1?tab=deployments","token":"k"}`, "https://dp.ornek.com", "Ap-1", "application"},
+		{`{"service":"http://10.0.0.5:3000/project/p1?environmentId=e1&service=Sv_3&tab=deployments","token":"k"}`, "http://10.0.0.5:3000", "Sv_3", "application"},
+		{`{"service":"https://x.ornek.com/dp/project/p1?environmentId=e1&service=Sv_3","kind":"compose","token":"k"}`, "https://x.ornek.com/dp", "Sv_3", "compose"},
+		{`{"url":"https://dp.ornek.com/settings/profile?a=1#b","service":"a1","token":"k"}`, "https://dp.ornek.com", "a1", "application"},
 		{`{"service":"http://10.0.0.5:3000/dashboard/project/p1/services/compose/Cm_9","token":"k"}`, "http://10.0.0.5:3000", "Cm_9", "compose"},
 		{`{"url":"https://baska.ornek.com","service":"https://dp.ornek.com/dashboard/project/p/services/compose/c1","token":"k"}`, "https://baska.ornek.com", "c1", "compose"},
 	} {
@@ -155,6 +163,8 @@ func TestDokployDeployNormalize(t *testing.T) {
 		`{"url":"https://dp.ornek.com","service":"a/b","token":"k"}`,
 		`{"service":"a1","token":"k"}`,
 		`{"service":"https://dp.ornek.com/dashboard/projects","token":"k"}`,
+		`{"service":"https://dp.ornek.com/project/p1?environmentId=e1","token":"k"}`,
+		`{"service":"https://dp.ornek.com/project/p1?service=a%2Fb","token":"k"}`,
 		`{"url":"ftp://dp.ornek.com","service":"a1","token":"k"}`,
 		`{"url":"https://u:p@dp.ornek.com","service":"a1","token":"k"}`,
 		`{"url":"https://dp.ornek.com","service":"a1","token":"k","kind":"docker"}`,

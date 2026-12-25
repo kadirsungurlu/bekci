@@ -4096,7 +4096,7 @@ export default {
     },
     dokploy_deploy: {
       service: 'Servis',
-      serviceHelp: 'Panelde uygulama ya da compose servisi açıkken tarayıcı adresi; panel adresi ve tür buradan alınır. Yalnız kimlik de girilebilir.',
+      serviceHelp: 'Panelde uygulama ya da compose servisi açıkken tarayıcı adresi; panel adresi buradan alınır. Yalnız kimlik de girilebilir.',
       serviceMsg: 'Servis kimliği ya da panelde servis açıkken tarayıcı adresi.',
       url: 'Dokploy adresi',
       urlHelp: 'Panelin kök adresi. Servis alanına tarayıcı adresi yapıştırıldıysa boş bırakılabilir.',
@@ -4104,7 +4104,7 @@ export default {
       kind: 'Servis türü',
       kindApp: 'Uygulama',
       kindCompose: 'Compose',
-      kindHelp: 'Tarayıcı adresi yapıştırıldıysa adresteki tür kullanılır.',
+      kindHelp: 'Yanlış seçilse de sorun olmaz: bu türde dağıtım yoksa öbür türe de bakılır.',
       token: 'API anahtarı',
       tokenHelp: 'Profil ayarlarındaki API/CLI bölümünden oluşturulur (x-api-key). Dokploy salt okunur anahtar sunmuyor; Bekci yalnız okuma yapar ve anahtarı gizli saklar.',
       canceledDown: 'İptal edilen dağıtım hata sayılsın',
