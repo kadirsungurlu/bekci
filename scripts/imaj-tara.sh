@@ -67,10 +67,15 @@ bicim=""
 [ -z "${TRIVY_JSON:-}" ] || bicim="--format json"
 
 mkdir -p "${TRIVY_CACHE:-$HOME/.cache/trivy}"
-# shellcheck disable=SC2086
-docker run --rm \
+# Not: "> /dev/stdout" çıktı bir dosyaysa onu baştan kırpar (önceki satırlar
+# gider); JSON yoksa yönlendirme yapılmaz.
+tara() {
+  # shellcheck disable=SC2086
+  docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "${TRIVY_CACHE:-$HOME/.cache/trivy}:/root/.cache/trivy" $giris \
   -v "$PWD:/w:ro" -w /w \
   "$TRIVY" image $kaynak --scanners vuln --pkg-types os,library \
-  --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 --no-progress --skip-version-check $ek $bicim "$IMAJ" > "${TRIVY_JSON:-/dev/stdout}"
+  --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 --no-progress --skip-version-check $ek $bicim "$IMAJ"
+}
+if [ -n "${TRIVY_JSON:-}" ]; then tara >"$TRIVY_JSON"; else tara; fi
