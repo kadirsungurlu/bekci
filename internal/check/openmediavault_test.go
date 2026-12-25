@@ -16,7 +16,7 @@ import (
 func TestOpenMediaVaultCheck(t *testing.T) {
 	fs := `[{"devicefile":"/dev/sda1","label":"data","mountpoint":"/srv/dev-disk-by-uuid-1","mounted":true,"_used":true,"status":1,"percentage":45},
 		{"devicefile":"/dev/sdb1","label":"","mountpoint":"/srv/yedek","mounted":true,"_used":true,"status":1,"percentage":"72"},
-		{"devicefile":"/dev/sdc1","label":"bos","mounted":false,"_used":false,"status":1,"percentage":0}]`
+		{"devicefile":"/dev/sdc1","label":"bos","mounted":true,"_used":false,"status":1,"percentage":0}]`
 	smart := `[{"devicefile":"/dev/sda","model":"WD","overallstatus":"GOOD"},{"devicefile":"/dev/sdb","overallstatus":"GOOD"}]`
 	raid := `[{"devicefile":"/dev/md0","name":"nas:0","level":"raid1","state":"clean"}]`
 	raidMissing := false
@@ -62,14 +62,14 @@ func TestOpenMediaVaultCheck(t *testing.T) {
 			data(smart)
 		case "RaidMgmt.getList":
 			if raidMissing {
-				rpcErr(5000, "The service 'RaidMgmt' does not exist.")
+				rpcErr(5000, "RPC service 'RaidMgmt' not found.")
 				return
 			}
 			data(raid)
 		case "System.getInformation":
 			w.Write([]byte(`{"response":{"hostname":"nas","version":"7.4.17-1 (Sandworm)"},"error":null}`))
 		default:
-			rpcErr(1, "bilinmeyen")
+			rpcErr(1, "RPC service '"+req.Service+"' not found.")
 		}
 	}))
 	defer srv.Close()
@@ -102,7 +102,7 @@ func TestOpenMediaVaultCheck(t *testing.T) {
 		t.Fatalf("en %q", en)
 	}
 
-	fs = `[{"devicefile":"/dev/sda1","label":"data","mounted":false,"_used":true,"status":1},{"devicefile":"/dev/sdd1","label":"arsiv","status":2}]`
+	fs = `[{"devicefile":"/dev/sda1","label":"data","mounted":false,"_used":true,"status":1},{"devicefile":"/dev/sdd1","label":"arsiv","status":3}]`
 	smart = `[{"devicefile":"/dev/sda","overallstatus":"BAD_SECTOR"},{"devicefile":"/dev/sdb","overallstatus":"BAD_ATTRIBUTE_IN_THE_PAST"}]`
 	raid = `[{"devicefile":"/dev/md0","state":"clean, degraded"},{"devicefile":"/dev/md1","state":"active, resyncing"}]`
 	r = run("")

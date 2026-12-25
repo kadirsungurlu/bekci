@@ -1999,8 +1999,8 @@ export default {
     },
     openmediavault: {
       url: 'OpenMediaVault address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'The web interface address, e.g. https://nas.local (the RPC path /rpc.php is added).',
+      urlMsg: 'The address must start with http:// or https://.',
+      urlHelp: 'The web interface address, e.g. https://nas.local (the RPC path /rpc.php is added). A page address copied from the browser also works.',
       username: 'Username',
       usernameMsg: 'The username must not contain spaces.',
       usernameHelp: 'A user in the openmediavault-admin group; OMV has no read-only administrator role, so create a separate user for monitoring.',

@@ -2002,8 +2002,8 @@ export default {
     },
     openmediavault: {
       url: 'OpenMediaVault adresi',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Web arayüzünün adresi, ör. https://nas.local (RPC yolu /rpc.php eklenir).',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı.',
+      urlHelp: 'Web arayüzünün adresi, ör. https://nas.local (RPC yolu /rpc.php eklenir). Tarayıcıdan kopyalanan sayfa adresi de olur.',
       username: 'Kullanıcı adı',
       usernameMsg: 'Kullanıcı adı boşluk içermemeli.',
       usernameHelp: 'openmediavault-admin grubundaki bir kullanıcı; OMV salt okunur yönetici rolü sunmaz, izleme için ayrı bir kullanıcı açın.',

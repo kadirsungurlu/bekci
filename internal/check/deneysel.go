@@ -84,7 +84,6 @@ var deneysel = map[string]bool{
 	"northflank_build":     true,
 	"octopus":              true,
 	"omada":                true,
-	"openmediavault":       true,
 	"opnsense":             true,
 	"ovirt":                true,
 	"plesk":                true,

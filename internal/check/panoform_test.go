@@ -53,6 +53,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"headscale":       "https://h/web/devices.html?a=1#b",
 		"jellyfin":        "https://m.ornek.com/web/#/home",
 		"kuma_status":     "http://k:3001/dashboard/1#a",
+		"openmediavault":  "http://nas.local/#/dashboard",
 		"coolify":         "https://coolify.ornek.com/project/a/environment/b/application/c?x=1#d",
 		"coolify_deploy":  "https://coolify.ornek.com/settings/advanced?x=1#d",
 		"netbird":         "https://nb.ornek.com/peers?tab=a#b",

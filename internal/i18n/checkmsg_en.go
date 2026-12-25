@@ -3057,6 +3057,12 @@ var checkEN = map[string]string{
 	"OpenMediaVault yanıtı okunamadı: adres OpenMediaVault değil olabilir": "Could not read the OpenMediaVault response: the address may not be OpenMediaVault",
 	"OpenMediaVault kullanıcı adını ya da parolayı reddetti: yönetici grubundaki (openmediavault-admin) bir kullanıcı gerekir": "OpenMediaVault rejected the username or password: a user in the administrators group (openmediavault-admin) is required",
 	"OpenMediaVault dosya sistemleri okunamadı (yönetici yetkisi gerekir): %s":                                                 "Could not read OpenMediaVault filesystems (administrator rights required): %s",
+	"OpenMediaVault TLS bekliyor: adresi https:// ile yazın":                                                                   "OpenMediaVault expects TLS: write the address with https://",
+	"OpenMediaVault oturum açamadı: %s":                                                                                        "OpenMediaVault could not sign in: %s",
+	"OpenMediaVault iki adımlı doğrulama istiyor: izleme için iki adımlı doğrulaması kapalı ayrı bir kullanıcı açın":           "OpenMediaVault asks for two-factor authentication: create a separate monitoring user without two-factor authentication",
+	"RAID okunamadı: %s":          "could not read RAID: %s",
+	"SMART okunamadı: %s":         "could not read SMART: %s",
+	"hazırlanan dosya sistemi %d": "filesystems being prepared %d",
 	// unraid
 	"Unraid adresi gerekli": "Unraid address is required",
 	"Unraid adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "Unraid address must start with http:// or https:// and contain no query or credentials",
