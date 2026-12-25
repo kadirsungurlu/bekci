@@ -376,6 +376,29 @@ func (s *Store) hourlyTable() string {
 	return "stats_hourly"
 }
 
+// tsRefresh sürekli özeti [başlangıç, end) aralığında elle yeniler (işlem
+// dışında çağrılmalı). Arka plan yenileme politikası aynı özeti o anda
+// işliyorsa TimescaleDB 55P03 ("concurrent refresh") döner: kısa aralıkla
+// yeniden denenir (SAĞLAM-DT4).
+func (s *Store) tsRefresh(ctx context.Context, cagg string, end int64) error {
+	q := "CALL " + s.tsExt + ".refresh_continuous_aggregate('" + cagg + "', NULL, CAST(? AS BIGINT))"
+	var err error
+	for try := range 6 {
+		if _, err = s.db.ExecContext(ctx, q, end); err == nil {
+			return nil
+		}
+		if !strings.Contains(err.Error(), "55P03") && !strings.Contains(err.Error(), "40P01") {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(time.Duration(try+1) * 500 * time.Millisecond):
+		}
+	}
+	return err
+}
+
 // tsDropChunks hypertable/sürekli özetin t'den tamamen eski parçalarını
 // atar; atılan parça sayısını döner.
 // Arka plan işleri (sıkıştırma, sürekli özet yenileme) aynı parçaları

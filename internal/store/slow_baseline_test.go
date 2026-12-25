@@ -34,7 +34,7 @@ func TestSlowBaseline(t *testing.T) {
 		beat(cur+i, 9000)            // süren saat
 	}
 	if s.tsFull() {
-		if _, err := s.db.ExecContext(ctx, "CALL "+s.tsExt+".refresh_continuous_aggregate('stats_hourly_ts', NULL, CAST(? AS BIGINT))", cur+3600); err != nil {
+		if err := s.tsRefresh(ctx, "stats_hourly_ts", cur+3600); err != nil {
 			t.Fatal(err)
 		}
 	}

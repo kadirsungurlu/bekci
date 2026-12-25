@@ -190,7 +190,7 @@ func TestTimescaleReadParity(t *testing.T) {
 			refresh := func(s *Store) {
 				t.Helper()
 				for _, c := range []string{"stats_hourly_ts", "stats_daily_utc"} {
-					if _, err := s.db.ExecContext(ctx, "CALL "+s.tsExt+".refresh_continuous_aggregate('"+c+"', NULL, CAST(? AS BIGINT))", hour-2*86400); err != nil {
+					if err := s.tsRefresh(ctx, c, hour-2*86400); err != nil {
 						t.Fatal(err)
 					}
 				}

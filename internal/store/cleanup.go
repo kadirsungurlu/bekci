@@ -72,14 +72,8 @@ func (s *Store) DeleteBeatsBefore(ctx context.Context, t int64) (int64, error) {
 		if s.tsFull() {
 			// Atılacak aralık saatlik sürekli özete işlenmiş olsun (normalde
 			// yenileme politikası çoktan işlemiştir; işlem dışında çalışmalı).
-			// Arka plan yenileme işiyle çakışırsa kısa aralıkla yeniden dene.
-			var err error
-			for try := range 3 {
-				if _, err = s.db.ExecContext(ctx, "CALL "+s.tsExt+".refresh_continuous_aggregate('stats_hourly_ts', NULL, CAST(? AS BIGINT))", t-t%3600); err == nil {
-					break
-				}
-				time.Sleep(time.Duration(try+1) * time.Second)
-			}
+			// Arka plan yenileme işiyle çakışırsa tsRefresh kısa aralıkla yeniden dener.
+			err := s.tsRefresh(ctx, "stats_hourly_ts", t-t%3600)
 			if err != nil {
 				return 0, fmt.Errorf("saatlik özet yenilenemedi (ham kayıt silinmedi): %w", err)
 			}
