@@ -303,7 +303,7 @@ func (gitlabRunnersChecker) Check(ctx context.Context, raw json.RawMessage) Resu
 			m := gitlabRunnersStatus(resp.StatusCode, resp.Header.Get("Location"), b)
 			// Rol eksikliğinde GitLab yalnız "403 Forbidden" der (boru hattı türünde
 			// Maintainer gerekmediği için ileti ortak işlevde değil burada).
-			if m == "GitLab erişimi reddetti (HTTP 403): 403 Forbidden" {
+			if resp.StatusCode == http.StatusForbidden && strings.HasSuffix(m, "): 403 Forbidden") {
 				m = "GitLab belirtecinin rolü yetersiz (HTTP 403): grup ve projede en az Maintainer, tüm sunucu için yönetici olmalı"
 			}
 			return res(false, m)
