@@ -119,6 +119,12 @@ func TestStepFunctionsCheck(t *testing.T) {
 	if r = run(`,"aborted_ok":true`); !r.Up {
 		t.Fatalf("aborted_ok: %+v", r)
 	}
+	// Yalnız izinli iptal: "biten yok" değil, iptal yazılır.
+	execs = []map[string]any{ex("x", "ABORTED", 1)}
+	if r = run(`,"aborted_ok":true`); !r.Up || !strings.Contains(r.Message, "x iptal edildi (izinli)") {
+		t.Fatalf("yalnız izinli iptal: %+v", r)
+	}
+	en(r.Message)
 
 	// max_age_h: bayat, hiç başarılı yok; iş yok; yalnız süren.
 	execs = []map[string]any{ex("b", "SUCCEEDED", 30)}

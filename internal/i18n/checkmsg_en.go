@@ -358,6 +358,7 @@ var checkEN = map[string]string{
 	"Step Functions: %s için son yürütmeler arasında başarılı yok (en fazla %d sa olmalı)":               "Step Functions: no successful execution among the recent ones for %s (should be at most %d h)",
 	"Step Functions: %s son başarılı yürütme %s önce, en fazla %d sa olmalı":                             "Step Functions: last successful execution of %s was %s ago, should be at most %d h",
 	"Step Functions: %s için %d yürütme sürüyor, biten yok":                                              "Step Functions: %s has %d execution(s) running, none finished",
+	"Step Functions: %s son yürütme %s iptal edildi (izinli), %s önce":                                   "Step Functions: %s last execution %s was aborted (allowed), %s ago",
 	"Step Functions: %s için biten yürütme yok":                                                          "Step Functions: no finished executions for %s",
 	"Step Functions: %s son yürütme başarılı, %s önce":                                                   "Step Functions: latest execution of %s succeeded %s ago",
 	"Step Functions yönlendirme döndürdü (HTTP %d): uç noktayı denetleyin":                               "Step Functions returned a redirect (HTTP %d): check the endpoint",

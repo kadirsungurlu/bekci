@@ -194,7 +194,7 @@ func sfnVerdict(execs []sfnExecution, c StepFunctionsConfig, now time.Time, why 
 	name := sfnName(c.StateMachine)
 	sort.SliceStable(execs, func(a, b int) bool { return execs[a].when().After(execs[b].when()) })
 	var lastOK time.Time
-	var bad *sfnExecution
+	var bad, aborted *sfnExecution
 	fails, running := 0, 0
 	for i := range execs {
 		e := &execs[i]
@@ -211,6 +211,9 @@ func sfnVerdict(execs []sfnExecution, c StepFunctionsConfig, now time.Time, why 
 				fails++
 			}
 		case "ABORTED":
+			if lastOK.IsZero() && c.AbortedOK && aborted == nil {
+				aborted = e
+			}
 			if lastOK.IsZero() && !c.AbortedOK {
 				if bad == nil {
 					bad = e
@@ -243,6 +246,10 @@ func sfnVerdict(execs []sfnExecution, c StepFunctionsConfig, now time.Time, why 
 		if age := now.Sub(lastOK); age > time.Duration(c.MaxAgeH)*time.Hour {
 			return false, fmt.Sprintf("Step Functions: %s son başarılı yürütme %s önce, en fazla %d sa olmalı", name, ghAgo(age), c.MaxAgeH)
 		}
+	}
+	if lastOK.IsZero() && aborted != nil {
+		// Yalnız izinli iptaller: "biten yok" yanıltıcı (moto denemesi, SAĞLAM-79).
+		return true, fmt.Sprintf("Step Functions: %s son yürütme %s iptal edildi (izinli), %s önce", name, aborted.Name, ghAgo(now.Sub(aborted.when())))
 	}
 	if lastOK.IsZero() {
 		if running > 0 {
