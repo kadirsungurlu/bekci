@@ -2170,8 +2170,8 @@ export default {
     },
     octopus: {
       url: 'Address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Octopus Server address, e.g. https://octopus.example.com or https://example.octopus.app.',
+      urlMsg: 'The address must start with http:// or https://.',
+      urlHelp: 'Octopus Server address, e.g. https://octopus.example.com or https://example.octopus.app. A page address copied from the portal works too.',
       token: 'API key',
       tokenHelp: 'A key starting with API- created under Profile > My API Keys; the MachineView permission is enough (a read-only service account is recommended). Sent in the X-Octopus-ApiKey header.',
       space: 'Space',

@@ -2173,8 +2173,8 @@ export default {
     },
     octopus: {
       url: 'Adres',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Octopus Server adresi, ör. https://octopus.ornek.com ya da https://ornek.octopus.app.',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı.',
+      urlHelp: 'Octopus Server adresi, ör. https://octopus.ornek.com ya da https://ornek.octopus.app. Panelden kopyalanan sayfa adresi de olur.',
       token: 'API anahtarı',
       tokenHelp: 'Profil > My API Keys bölümünde açılan API- ile başlayan anahtar; MachineView izni yeter (salt okunur bir hizmet hesabı önerilir). X-Octopus-ApiKey başlığıyla gönderilir.',
       space: 'Alan (space)',

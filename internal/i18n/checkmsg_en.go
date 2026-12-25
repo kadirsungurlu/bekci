@@ -2766,8 +2766,10 @@ var checkEN = map[string]string{
 	"Octopus çalışıyor: %d dağıtım hedefi%s":                                                              "Octopus is running: %d deployment targets%s",
 	", sorunlu %d (sınır %d)":                                                                             ", %d unhealthy (limit %d)",
 	", sorunlu %d (sınır %d), %d uyarılı":                                                                 ", %d unhealthy (limit %d), %d with warnings",
-	", %d uyarılı":      ", %d with warnings",
-	"Octopus sürümü %s": "Octopus version %s",
+	", %d uyarılı": ", %d with warnings",
+	"bu alanda anahtarın gördüğü etkin hedef yok": "the key sees no enabled targets in this space",
+	"%d hedefin sağlığı henüz bilinmiyor":         "health of %d targets is not known yet",
+	"Octopus sürümü %s":                           "Octopus version %s",
 	// awx
 	"AWX adresi gerekli": "AWX address is required",
 	"AWX adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli":                                     "AWX address must start with http:// or https:// and contain no query or credentials",

@@ -2510,9 +2510,11 @@ Her denetimde oVirt Engine ya da Oracle Linux Virtualization Manager'da `GET /ov
 
 #### Octopus Deploy {#octopus}
 
-Her denetimde Octopus Server'da dağıtım hedefleri `GET /api/{alan}/machines` ile sayfa sayfa okunur (alan boşsa varsayılan alan `GET /api/machines`); istek API anahtarıyla `X-Octopus-ApiKey` başlığında gönderilir. Anahtarı Profil > My API Keys bölümünde açın; `MachineView` izni olan salt okunur bir hizmet hesabı yeterlidir. Octopus Cloud adresleri (`https://ornek.octopus.app`) de çalışır.
+Her denetimde Octopus Server'da dağıtım hedefleri `GET /api/{alan}/machines` ile sayfa sayfa okunur (alan boşsa varsayılan alan `GET /api/machines`); istek API anahtarıyla `X-Octopus-ApiKey` başlığında gönderilir. Anahtarı Profil > My API Keys bölümünde açın; `MachineView` izni olan salt okunur bir hizmet hesabı yeterlidir. Octopus Cloud adresleri (`https://ornek.octopus.app`) de çalışır; panelden kopyalanan sayfa adresi (`/app#/...`) köke indirilir.
 
 - `HealthStatus` değeri `Unhealthy` ya da `Unavailable` olan hedefler sorunlu sayılır; devre dışı (`IsDisabled`) hedefler sayılmaz. Sorunlu hedef sayısı **En çok sorunlu hedef** sınırını (varsayılan 0) aşarsa izleyici çalışmıyor sayılır, ilk 5 hedefin adı durumuyla iletiye yazılır.
+- Durum, Octopus'un kendi yaptığı son sağlık denetiminden gelir; bir hedefin düşmesi izleyicide ancak o denetimden sonra görünür. Sıklığı Octopus'ta makine politikasından (Machine Policy) ayarlayın. Hiç denetlenmemiş (`Unknown`) hedef arıza sayılmaz, sayısı iletiye yazılır.
+- Alanda hedef yoksa ya da anahtar hiçbir hedefi görmüyorsa izleyici çalışıyor kalır, ileti bunu söyler. Belirli hedeflerin görünmesini şart koşmak için aşağıdaki süzgeci doldurun.
 - `HasWarnings` yalnız iletiye yazılır; **Uyarılı hedefi sorunlu say** açıksa sorunlu sayılır.
 - **Dağıtım hedefleri** süzgeci (virgülle, sonda `*` önek) yalnız uyan hedefleri sayar; hiçbiri uymazsa çalışmıyor sayılır.
 - Sağlıklıyken `GET /api` ile sürüm iletiye eklenir. Yönlendirmeler izlenmez.

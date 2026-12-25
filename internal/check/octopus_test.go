@@ -85,6 +85,22 @@ func TestOctopusCheck(t *testing.T) {
 	if r := run(base + `,"space":"Spaces-2"}`); !r.Up {
 		t.Fatalf("alan: %+v", r)
 	}
+	machines = []string{m("x", "Healthy", false), m("yeni", "Unknown", false), m("kapali", "Unknown", true)}
+	want = "Octopus çalışıyor: 2 dağıtım hedefi; 1 hedefin sağlığı henüz bilinmiyor; Octopus sürümü 2025.3.1234"
+	if r := run(base + `}`); !r.Up || r.Message != want {
+		t.Fatalf("bilinmeyen: %+v", r)
+	}
+	if en := i18n.Message("en", want); en != "Octopus is running: 2 deployment targets; health of 1 targets is not known yet; Octopus version 2025.3.1234" {
+		t.Fatalf("çeviri bilinmeyen: %q", en)
+	}
+	machines = nil
+	want = "Octopus çalışıyor: 0 dağıtım hedefi; bu alanda anahtarın gördüğü etkin hedef yok; Octopus sürümü 2025.3.1234"
+	if r := run(base + `}`); !r.Up || r.Message != want {
+		t.Fatalf("hedef yok: %+v", r)
+	}
+	if en := i18n.Message("en", want); en != "Octopus is running: 0 deployment targets; the key sees no enabled targets in this space; Octopus version 2025.3.1234" {
+		t.Fatalf("çeviri hedef yok: %q", en)
+	}
 	if r := run(base + `,"space":"Spaces-9"}`); r.Up || !strings.Contains(r.Message, "HTTP 404") {
 		t.Fatalf("alan 404: %+v", r)
 	}
@@ -111,6 +127,20 @@ func TestOctopusNormalize(t *testing.T) {
 	json.Unmarshal(raw, &c)
 	if c.URL != "https://octo.ornek.com" || c.Token != "API-1" || c.Space != "Spaces-3" || c.Names != "a,b*" {
 		t.Fatalf("%+v", c)
+	}
+	for in, want := range map[string]string{
+		"https://o.ornek.com/app#/Spaces-1/infrastructure/machines?a=1": "https://o.ornek.com",
+		"https://o.ornek.com/api/Spaces-1/machines?skip=0":              "https://o.ornek.com",
+		"https://o.ornek.com/octopus/app#/Spaces-1":                     "https://o.ornek.com/octopus",
+		"https://o.ornek.com/octopus/":                                  "https://o.ornek.com/octopus",
+	} {
+		b, _ := json.Marshal(map[string]string{"url": in, "token": "a"})
+		out, err := octopusChecker{}.Normalize(b)
+		var n OctopusConfig
+		json.Unmarshal(out, &n)
+		if err != nil || n.URL != want {
+			t.Fatalf("%s -> %q (%v)", in, n.URL, err)
+		}
 	}
 	if got := (octopusChecker{}).Target(raw); got != "octo.ornek.com" {
 		t.Fatal(got)

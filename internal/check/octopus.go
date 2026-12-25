@@ -21,7 +21,8 @@ import (
 // olmayan hedef sayısı max_unhealthy sınırını aşarsa down; ilk 5 ad iletide.
 // HasWarnings yalnız iletiye yazılır (warn_down açıksa sorunlu sayılır).
 // names (virgülle, sonda * önek) süzgeci hedef adına uygulanır; uyan yoksa
-// down. Sağlıklıyken GET /api sürümü iletiye eklenir. Yönlendirme izlenmez.
+// down. Unknown (hiç sağlık denetimi görmemiş) hedef arıza sayılmaz ama sayısı
+// iletiye yazılır. Sağlıklıyken GET /api sürümü iletiye eklenir. Yönlendirme izlenmez.
 
 type OctopusConfig struct {
 	URL          string `json:"url"`             // ör. https://octopus.ornek.com
@@ -44,9 +45,8 @@ func (octopusChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/api")
-	c.URL = strings.TrimRight(c.URL, "/")
+	// Panelden kopyalanan /app#/Spaces-1/... ve /api adresleri köke iner; sanal dizin korunur.
+	c.URL = panoKoku(c.URL, "app", "api")
 	if c.URL == "" {
 		return nil, invalid("Octopus adresi gerekli")
 	}
@@ -123,7 +123,7 @@ func octopusVerdict(c OctopusConfig, machines []octopusMachine) (bool, string) {
 		names = strings.Split(c.Names, ",")
 	}
 	var bad []string
-	total, warn := 0, 0
+	total, warn, unknown := 0, 0, 0
 	for _, m := range machines {
 		if m.IsDisabled {
 			continue
@@ -138,6 +138,8 @@ func octopusVerdict(c OctopusConfig, machines []octopusMachine) (bool, string) {
 			bad = append(bad, truncate(m.Name, 60)+" ("+truncate(st, 20)+")")
 		case st == "HasWarnings":
 			warn++
+		case st != "Healthy":
+			unknown++
 		}
 	}
 	if names != nil && total == 0 {
@@ -162,7 +164,14 @@ func octopusVerdict(c OctopusConfig, machines []octopusMachine) (bool, string) {
 	case warn > 0:
 		suffix = fmt.Sprintf(", %d uyarılı", warn)
 	}
-	return true, fmt.Sprintf("Octopus çalışıyor: %d dağıtım hedefi%s", total, suffix)
+	msg := fmt.Sprintf("Octopus çalışıyor: %d dağıtım hedefi%s", total, suffix)
+	switch {
+	case total == 0:
+		msg += "; " + "bu alanda anahtarın gördüğü etkin hedef yok"
+	case unknown > 0:
+		msg += "; " + fmt.Sprintf("%d hedefin sağlığı henüz bilinmiyor", unknown)
+	}
+	return true, msg
 }
 
 // octopusVersion GET /api yanıtından sürümü okur.

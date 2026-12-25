@@ -2513,9 +2513,11 @@ Each check reads `GET /ovirt-engine/api/hosts` on oVirt Engine or Oracle Linux V
 
 #### Octopus Deploy {#octopus}
 
-Each check reads the deployment targets on the Octopus Server page by page with `GET /api/{space}/machines` (with an empty space the default space is read via `GET /api/machines`), sending the API key in the `X-Octopus-ApiKey` header. Create the key under Profile > My API Keys; a read-only service account with the `MachineView` permission is enough. Octopus Cloud addresses (`https://example.octopus.app`) work too.
+Each check reads the deployment targets on the Octopus Server page by page with `GET /api/{space}/machines` (with an empty space the default space is read via `GET /api/machines`), sending the API key in the `X-Octopus-ApiKey` header. Create the key under Profile > My API Keys; a read-only service account with the `MachineView` permission is enough. Octopus Cloud addresses (`https://example.octopus.app`) work too; a page address copied from the portal (`/app#/...`) is reduced to the root.
 
 - Targets whose `HealthStatus` is `Unhealthy` or `Unavailable` count as unhealthy; disabled (`IsDisabled`) targets are not counted. When the number of unhealthy targets exceeds **Max unhealthy targets** (default 0) the monitor counts as down and the first 5 target names with their status are noted in the message.
+- The status comes from the last health check Octopus itself ran, so a failing target shows up here only after that check. Set how often it runs in the Octopus machine policy. Targets never checked (`Unknown`) do not count as unhealthy; their number is noted in the message.
+- If the space has no targets, or the key sees none, the monitor stays up and the message says so. To require that certain targets are visible, fill in the filter below.
 - `HasWarnings` is only noted in the message; with **Count targets with warnings as unhealthy** on it counts as unhealthy.
 - The **Deployment targets** filter (comma separated, a trailing `*` means prefix) counts only matching targets; if none match, the monitor counts as down.
 - While healthy the version from `GET /api` is added to the message. Redirects are not followed.

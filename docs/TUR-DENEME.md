@@ -192,6 +192,14 @@ yanlış kimlik (-44106) ve TLS portuna `http://` açık ileti. Geçti: giriş, 
 yanlış omadacId, yanlış şema, durmuş denetleyici. Denenmedi: gerçek cihaz satırı (donanım yok, sahte cihaz ekleme uçları -7119);
 cihaz durumları yalnız belgeye ve taklit sunucuya dayanır.
 
+Kısmen denendi (deneysel kalır): `octopus`, 2026-12-25, Octopus Deploy 2027.0.13664 + SQL Server 2022 Express (kapsayıcı, SAĞLAM-69).
+Düzeltildi: panelden kopyalanan sayfa adresi (`/app#/...`) ve `/api/...` adresi köke iner; hiç denetlenmemiş (`Unknown`) hedef
+sessizce sağlıklı görünüyordu, artık sayısı iletide; anahtarın gördüğü etkin hedef yoksa ileti bunu söyler (sonuç up kalır).
+Geçti: boş hedef listesi, olmayan alan (404), yanlış anahtar (401), yetkisiz hesap ve başka alan (403), http portuna `https://`,
+durmuş SQL Server (zaman aşımı), durmuş Octopus. Denenmedi: gerçek dağıtım hedefi satırı; lisanssız kurulumda hedef sınırı 0,
+lisans kayıt istiyor. Durum adları aynı `HealthStatus` listesini kullanan gerçek SSH worker'larda ölçüldü (Unknown, Unhealthy,
+Unavailable, Healthy); izleyici bunlardan Unavailable ve Healthy olanları, uç adını çeviren yerel bir vekilden okudu. HasWarnings yalnız taklit sunucuda.
+
 Pano adresleri web formundan da geçer (`TestPanoAdresiFormDeseni`); yeni türe pano adresi eklenince formdaki `pattern` de gevşetilir.
 
 Yeniden deneme: `BEKCI_TEST_GERCEK=<liste.json> go test ./internal/check -run TestGercekServis -v`
