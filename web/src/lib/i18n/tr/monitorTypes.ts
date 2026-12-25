@@ -1231,7 +1231,7 @@ export default {
     },
     proxmox: {
       desc: 'Proxmox VE düğümlerine, VM/CT durumuna ve depolama doluluğuna bakar',
-      about: 'Proxmox VE API\'sinden (cluster/resources) tek istekle düğüm, VM/CT ve depolama bilgisini okur. Seçili (boşsa tüm) düğümlerden biri çevrimiçi değilse, listelenen VM/CT bulunamazsa ya da çalışmıyorsa, depolama doluluğu sınırı aşarsa çalışmıyor sayılır. Salt okunur bir API belirteci (PVEAuditor rolü) yeterlidir.',
+      about: 'Proxmox VE API\'sinden (cluster/resources) tek istekle düğüm, VM/CT ve depolama bilgisini okur. Seçili (boşsa tüm) düğümlerden biri çevrimiçi değilse, listelenen VM/CT bulunamazsa ya da çalışmıyorsa, sınır verilmişse depolama doluluğu onu aşarsa ya da bir depolamaya erişilemezse çalışmıyor sayılır. Salt okunur bir API belirteci (PVEAuditor rolü) yeterlidir.',
     },
     haproxy: {
       desc: 'HAProxy arka uçlarında çalışmayan sunuculara bakar',
@@ -4868,14 +4868,14 @@ export default {
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, yol içermemeli (ör. https://pve:8006).',
       tokenId: 'API belirteci kimliği',
       tokenIdMsg: 'Biçim: kullanici@realm!belirtec',
-      tokenIdHelp: 'Datacenter > Permissions > API Tokens; belirtece PVEAuditor rolü verin.',
+      tokenIdHelp: 'Datacenter > Permissions > API Tokens; PVEAuditor rolünü verin, ayrıcalık ayrımı açıksa hem kullanıcıya hem belirtece.',
       tokenSecret: 'API belirteci sırrı',
       nodes: 'Düğümler',
       nodesHelp: 'Virgülle ayrılmış düğüm adları; boşsa kümedeki tüm düğümler çevrimiçi olmalı.',
       vmids: 'Çalışması gereken VM/CT',
       vmidsHelp: 'Virgülle ayrılmış VM/CT numaraları; biri çalışmıyorsa ya da bulunamazsa sorun sayılır. Boşsa bakılmaz.',
       maxStorage: 'Depolama doluluk sınırı (%)',
-      maxStorageHelp: 'Seçili düğümlerdeki etkin depolamalardan biri bu oranı aşarsa çalışmıyor; 0 = denetlenmez.',
+      maxStorageHelp: 'Seçili düğümlerdeki etkin depolamalardan biri bu oranı aşarsa ya da erişilemezse çalışmıyor; 0 = denetlenmez.',
     },
     haproxy: {
       url: 'İstatistik sayfası adresi',

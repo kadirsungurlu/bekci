@@ -70,6 +70,49 @@ func TestProxmox(t *testing.T) {
 	}
 }
 
+// Proxmox VE 9.3 yanıtlarından: yetkisiz belirteç yalnız düğümleri görür, erişilemeyen depolama
+// "unknown" ve disk alanları olmadan gelir, pvestatd çalışmıyorsa düğüm de "unknown" olur.
+func TestProxmoxVerdict(t *testing.T) {
+	node := pveRes{Type: "node", Node: "pve1", Status: "online"}
+	node2 := pveRes{Type: "node", Node: "pve2", Status: "online"}
+	vm := pveRes{Type: "qemu", VMID: 100, Name: "web", Node: "pve1", Status: "running"}
+	paused := pveRes{Type: "qemu", VMID: 100, Name: "web", Node: "pve1", Status: "paused"}
+	local := pveRes{Type: "storage", Storage: "local", Node: "pve1", Status: "available", Disk: 50, MaxDisk: 100}
+	usb := pveRes{Type: "storage", Storage: "usb", Node: "pve2", Status: "unknown"}
+	cases := []struct {
+		name string
+		c    ProxmoxConfig
+		res  []pveRes
+		up   bool
+		want string
+	}{
+		{"yetkisiz, yalnız düğüm", ProxmoxConfig{}, []pveRes{node}, true, "1 düğüm çevrimiçi"},
+		{"yetkisiz, depolama", ProxmoxConfig{MaxStoragePct: 90}, []pveRes{node}, false, "Belirteç hiçbir depolama görmüyor"},
+		{"yetkisiz, VM", ProxmoxConfig{VMIDs: "100"}, []pveRes{node}, false, "Belirteç hiçbir VM/CT görmüyor (aranan: 100)"},
+		{"VM yok", ProxmoxConfig{VMIDs: "999"}, []pveRes{node, vm}, false, "VM/CT bulunamadı: 999"},
+		{"duraklatılmış", ProxmoxConfig{VMIDs: "100"}, []pveRes{node, paused}, false, "Çalışmayan VM/CT: 100 web (paused)"},
+		{"erişilemeyen depolama", ProxmoxConfig{MaxStoragePct: 90}, []pveRes{node, node2, local, usb}, false, "Depolamaya erişilemiyor: usb@pve2"},
+		{"süzgeç dışı depolama", ProxmoxConfig{Nodes: "pve1", MaxStoragePct: 90}, []pveRes{node, node2, local, usb}, true, "en dolu depolama local@pve1 %50"},
+		{"sınır yok", ProxmoxConfig{}, []pveRes{node, node2, local, usb}, true, "2 düğüm çevrimiçi"},
+		{"pvestatd durmuş", ProxmoxConfig{}, []pveRes{{Type: "node", Node: "pve1", Status: "unknown"}}, false, "Düğümün durumu bilinmiyor: pve1"},
+	}
+	for _, c := range cases {
+		r := pveVerdict(c.c, c.res, 1)
+		if r.Up != c.up || !strings.Contains(r.Message, c.want) {
+			t.Errorf("%s: up=%v msg=%q, want up=%v %q", c.name, r.Up, r.Message, c.up, c.want)
+		}
+	}
+}
+
+func TestProxmoxRedirect(t *testing.T) {
+	srv := httptest.NewServer(http.RedirectHandler("https://pve:8006/", http.StatusMovedPermanently))
+	defer srv.Close()
+	b, _ := json.Marshal(ProxmoxConfig{URL: srv.URL, TokenID: "a@pve!b", TokenSecret: "x"})
+	if r := (proxmoxChecker{}).Check(context.Background(), b); r.Up || !strings.Contains(r.Message, "adresi https:// ile yazın") {
+		t.Fatalf("%+v", r)
+	}
+}
+
 func TestProxmoxNormalize(t *testing.T) {
 	bad := []map[string]any{
 		{"url": "", "token_id": "a@pve!b", "token_secret": "x"},
@@ -87,7 +130,7 @@ func TestProxmoxNormalize(t *testing.T) {
 			t.Errorf("%v: hata bekleniyordu", c)
 		}
 	}
-	b, _ := json.Marshal(map[string]any{"url": " https://pve:8006/ ", "token_id": "root@pam!bekci", "token_secret": "u-u-i-d", "vmids": "100,100, 105", "nodes": "pve1,,pve1"})
+	b, _ := json.Marshal(map[string]any{"url": " https://pve:8006/#v1:0:=node%2Fpve1:4:::::: ", "token_id": "root@pam!bekci", "token_secret": "u-u-i-d", "vmids": "100,100, 105", "nodes": "pve1,,pve1"})
 	n, err := proxmoxChecker{}.Normalize(b)
 	if err != nil {
 		t.Fatal(err)

@@ -92,7 +92,6 @@ var deneysel = map[string]bool{
 	"opnsense":             true,
 	"ovirt":                true,
 	"plesk":                true,
-	"proxmox":              true,
 	"prtg":                 true,
 	"railway_deploy":       true,
 	"rancher":              true,

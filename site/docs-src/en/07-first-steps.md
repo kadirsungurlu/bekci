@@ -77,7 +77,7 @@ Types marked **Experimental** next to their name in the type picker have not bee
 
 New types tested against the real service: `apisix`, `ct`, `dnsfilter`, `garage`, `nextcloud`, `pgbouncer`, `pgpool`, `proxysql`, `pushgateway`, `syncthing`, `trino`, `unbound`.
 
-Experimental types (110): <!-- deneysel-liste -->`amplify_job`, `argo_workflows`, `artifactory`, `aws_acm`, `aws_apprunner`, `aws_autoscaling`, `aws_backup`, `aws_batch`, `aws_beanstalk`, `aws_cloudformation`, `aws_cloudwatch`, `aws_codebuild`, `aws_codedeploy`, `aws_codepipeline`, `aws_config`, `aws_datasync`, `aws_dms`, `aws_dynamodb`, `aws_ec2_status`, `aws_ecs`, `aws_efs`, `aws_eks`, `aws_elasticache`, `aws_elb_targets`, `aws_emr`, `aws_firehose`, `aws_fsx`, `aws_glue`, `aws_kms`, `aws_lambda`, `aws_mq`, `aws_msk`, `aws_mwaa`, `aws_network_firewall`, `aws_rds`, `aws_rds_cluster`, `aws_redshift`, `aws_route53_health`, `aws_sagemaker`, `aws_secrets`, `aws_ses`, `aws_sqs`, `aws_stepfunctions`, `aws_storage_gateway`, `aws_tgw`, `aws_transfer`, `aws_vpn`, `aws_workspaces`, `awx`, `azure_agents`, `bamboo_build`, `bitrise_build`, `buddy_pipeline`, `buildkite_agents`, `buildkite_build`, `cfpages_deploy`, `codemagic_build`, `coolify`, `coolify_deploy`, `cpanel`, `directadmin`, `doapp_deploy`, `dokploy_deploy`, `doris`, `flyio_machines`, `fortigate`, `gcp_cloudbuild`, `gcp_cloudrun`, `gitlab`, `gitlab_runners`, `harness_pipeline`, `heroku_release`, `hestia`, `koyeb_deploy`, `mailcow`, `nagiosxi`, `netbird`, `netlify_deploy`, `northflank_build`, `octopus`, `omada`, `openmediavault`, `opnsense`, `ovirt`, `plesk`, `proxmox`, `prtg`, `railway_deploy`, `rancher`, `render_deploy`, `scalingo_deploy`, `semaphore_pipeline`, `sentry`, `snds`, `spinnaker_pipeline`, `supabase`, `synology`, `tailscale`, `tgi`, `triton`, `truenas`, `unifi`, `unraid`, `upsun_activity`, `vcenter`, `veeam`, `vercel_deployment`, `vllm`, `xenorchestra`, `zammad`<!-- /deneysel-liste -->
+Experimental types (109): <!-- deneysel-liste -->`amplify_job`, `argo_workflows`, `artifactory`, `aws_acm`, `aws_apprunner`, `aws_autoscaling`, `aws_backup`, `aws_batch`, `aws_beanstalk`, `aws_cloudformation`, `aws_cloudwatch`, `aws_codebuild`, `aws_codedeploy`, `aws_codepipeline`, `aws_config`, `aws_datasync`, `aws_dms`, `aws_dynamodb`, `aws_ec2_status`, `aws_ecs`, `aws_efs`, `aws_eks`, `aws_elasticache`, `aws_elb_targets`, `aws_emr`, `aws_firehose`, `aws_fsx`, `aws_glue`, `aws_kms`, `aws_lambda`, `aws_mq`, `aws_msk`, `aws_mwaa`, `aws_network_firewall`, `aws_rds`, `aws_rds_cluster`, `aws_redshift`, `aws_route53_health`, `aws_sagemaker`, `aws_secrets`, `aws_ses`, `aws_sqs`, `aws_stepfunctions`, `aws_storage_gateway`, `aws_tgw`, `aws_transfer`, `aws_vpn`, `aws_workspaces`, `awx`, `azure_agents`, `bamboo_build`, `bitrise_build`, `buddy_pipeline`, `buildkite_agents`, `buildkite_build`, `cfpages_deploy`, `codemagic_build`, `coolify`, `coolify_deploy`, `cpanel`, `directadmin`, `doapp_deploy`, `dokploy_deploy`, `doris`, `flyio_machines`, `fortigate`, `gcp_cloudbuild`, `gcp_cloudrun`, `gitlab`, `gitlab_runners`, `harness_pipeline`, `heroku_release`, `hestia`, `koyeb_deploy`, `mailcow`, `nagiosxi`, `netbird`, `netlify_deploy`, `northflank_build`, `octopus`, `omada`, `openmediavault`, `opnsense`, `ovirt`, `plesk`, `prtg`, `railway_deploy`, `rancher`, `render_deploy`, `scalingo_deploy`, `semaphore_pipeline`, `sentry`, `snds`, `spinnaker_pipeline`, `supabase`, `synology`, `tailscale`, `tgi`, `triton`, `truenas`, `unifi`, `unraid`, `upsun_activity`, `vcenter`, `veeam`, `vercel_deployment`, `vllm`, `xenorchestra`, `zammad`<!-- /deneysel-liste -->
 
 **Windows integrated authentication (NTLM):** in the HTTP(S) monitor's advanced settings set **Authentication** to **NTLM (Windows)** and enter the username as `DOMAIN\user` or `user@domain`. Bekci performs an NTLMv2 handshake for addresses such as IIS, Exchange (OWA/EWS) and SharePoint where basic auth is disabled; in this mode the request uses HTTP/1.1 over a single connection. Use a separate read-only account for monitoring. Kerberos (Negotiate) is not supported.
 
@@ -2909,11 +2909,12 @@ A fully down backend (BACKEND row DOWN) always marks the monitor down. Otherwise
 
 Reads nodes, VMs/CTs and storage from the Proxmox VE API in a single request (`/api2/json/cluster/resources`). The **Proxmox address** is only scheme, host and port (e.g. `https://pve.example.com:8006`); the address of any node in the cluster is enough. Turn on **Ignore TLS errors** for a self-signed certificate.
 
-Create a read-only API token (Datacenter > Permissions > API Tokens) and grant the token the **PVEAuditor** role on `/`; with privilege separation on, the role must be granted to the token itself, not the user. From the command line:
+Create a read-only API token (Datacenter > Permissions > API Tokens) and grant the **PVEAuditor** role on `/`. With privilege separation on, the token only has the permissions it shares with the user: grant the role to both the user and the token. From the command line:
 
 ```
 pveum user add bekci@pve
 pveum user token add bekci@pve izle --privsep 1
+pveum acl modify / --users bekci@pve --roles PVEAuditor
 pveum acl modify / --tokens 'bekci@pve!izle' --roles PVEAuditor
 ```
 
@@ -2921,9 +2922,9 @@ The **API token ID** is `bekci@pve!izle`, the **API token secret** is the value 
 
 - With **Nodes** empty every node in the cluster must be online, otherwise only the listed ones; a listed node that does not exist marks the monitor down.
 - Every ID in **VMs/CTs that must run** must exist and be `running`; the message shows the ID, name and state of those that are not.
-- With **Storage usage limit** above 0, no active storage on the selected nodes may exceed it. Shared storage (NFS, Ceph) is counted once.
+- With **Storage usage limit** above 0, no enabled storage on the selected nodes may exceed it and all of them must be reachable (a disk that is not mounted or an NFS server that does not answer marks the monitor down). Disabled storage is not checked; disable storage you do not use in Proxmox. The usage of shared storage (NFS, Ceph) is counted once.
 
-A wrong token and missing permissions are reported with separate messages.
+A wrong token and missing permissions are reported with separate messages. Proxmox does not return an error to a token without permissions, it only shows the nodes: if a VM/CT or storage check is set and none are visible, the monitor is down. States come from the `pvestatd` service on the node; if that service stops, Proxmox keeps reporting the old state for about 5 minutes, then the monitor goes down.
 
 #### Kafka {#kafka}
 

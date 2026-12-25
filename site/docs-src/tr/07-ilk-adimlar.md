@@ -74,7 +74,7 @@ Tip seçicide adının yanında **Deneysel** etiketi olan tipler gerçek servise
 
 Gerçek serviste denenmiş yeni tipler: `apisix`, `ct`, `dnsfilter`, `garage`, `nextcloud`, `pgbouncer`, `pgpool`, `proxysql`, `pushgateway`, `syncthing`, `trino`, `unbound`.
 
-Deneysel tipler (110): <!-- deneysel-liste -->`amplify_job`, `argo_workflows`, `artifactory`, `aws_acm`, `aws_apprunner`, `aws_autoscaling`, `aws_backup`, `aws_batch`, `aws_beanstalk`, `aws_cloudformation`, `aws_cloudwatch`, `aws_codebuild`, `aws_codedeploy`, `aws_codepipeline`, `aws_config`, `aws_datasync`, `aws_dms`, `aws_dynamodb`, `aws_ec2_status`, `aws_ecs`, `aws_efs`, `aws_eks`, `aws_elasticache`, `aws_elb_targets`, `aws_emr`, `aws_firehose`, `aws_fsx`, `aws_glue`, `aws_kms`, `aws_lambda`, `aws_mq`, `aws_msk`, `aws_mwaa`, `aws_network_firewall`, `aws_rds`, `aws_rds_cluster`, `aws_redshift`, `aws_route53_health`, `aws_sagemaker`, `aws_secrets`, `aws_ses`, `aws_sqs`, `aws_stepfunctions`, `aws_storage_gateway`, `aws_tgw`, `aws_transfer`, `aws_vpn`, `aws_workspaces`, `awx`, `azure_agents`, `bamboo_build`, `bitrise_build`, `buddy_pipeline`, `buildkite_agents`, `buildkite_build`, `cfpages_deploy`, `codemagic_build`, `coolify`, `coolify_deploy`, `cpanel`, `directadmin`, `doapp_deploy`, `dokploy_deploy`, `doris`, `flyio_machines`, `fortigate`, `gcp_cloudbuild`, `gcp_cloudrun`, `gitlab`, `gitlab_runners`, `harness_pipeline`, `heroku_release`, `hestia`, `koyeb_deploy`, `mailcow`, `nagiosxi`, `netbird`, `netlify_deploy`, `northflank_build`, `octopus`, `omada`, `openmediavault`, `opnsense`, `ovirt`, `plesk`, `proxmox`, `prtg`, `railway_deploy`, `rancher`, `render_deploy`, `scalingo_deploy`, `semaphore_pipeline`, `sentry`, `snds`, `spinnaker_pipeline`, `supabase`, `synology`, `tailscale`, `tgi`, `triton`, `truenas`, `unifi`, `unraid`, `upsun_activity`, `vcenter`, `veeam`, `vercel_deployment`, `vllm`, `xenorchestra`, `zammad`<!-- /deneysel-liste -->
+Deneysel tipler (109): <!-- deneysel-liste -->`amplify_job`, `argo_workflows`, `artifactory`, `aws_acm`, `aws_apprunner`, `aws_autoscaling`, `aws_backup`, `aws_batch`, `aws_beanstalk`, `aws_cloudformation`, `aws_cloudwatch`, `aws_codebuild`, `aws_codedeploy`, `aws_codepipeline`, `aws_config`, `aws_datasync`, `aws_dms`, `aws_dynamodb`, `aws_ec2_status`, `aws_ecs`, `aws_efs`, `aws_eks`, `aws_elasticache`, `aws_elb_targets`, `aws_emr`, `aws_firehose`, `aws_fsx`, `aws_glue`, `aws_kms`, `aws_lambda`, `aws_mq`, `aws_msk`, `aws_mwaa`, `aws_network_firewall`, `aws_rds`, `aws_rds_cluster`, `aws_redshift`, `aws_route53_health`, `aws_sagemaker`, `aws_secrets`, `aws_ses`, `aws_sqs`, `aws_stepfunctions`, `aws_storage_gateway`, `aws_tgw`, `aws_transfer`, `aws_vpn`, `aws_workspaces`, `awx`, `azure_agents`, `bamboo_build`, `bitrise_build`, `buddy_pipeline`, `buildkite_agents`, `buildkite_build`, `cfpages_deploy`, `codemagic_build`, `coolify`, `coolify_deploy`, `cpanel`, `directadmin`, `doapp_deploy`, `dokploy_deploy`, `doris`, `flyio_machines`, `fortigate`, `gcp_cloudbuild`, `gcp_cloudrun`, `gitlab`, `gitlab_runners`, `harness_pipeline`, `heroku_release`, `hestia`, `koyeb_deploy`, `mailcow`, `nagiosxi`, `netbird`, `netlify_deploy`, `northflank_build`, `octopus`, `omada`, `openmediavault`, `opnsense`, `ovirt`, `plesk`, `prtg`, `railway_deploy`, `rancher`, `render_deploy`, `scalingo_deploy`, `semaphore_pipeline`, `sentry`, `snds`, `spinnaker_pipeline`, `supabase`, `synology`, `tailscale`, `tgi`, `triton`, `truenas`, `unifi`, `unraid`, `upsun_activity`, `vcenter`, `veeam`, `vercel_deployment`, `vllm`, `xenorchestra`, `zammad`<!-- /deneysel-liste -->
 
 **Windows tümleşik kimlik (NTLM):** HTTP(S) monitörünün gelişmiş ayarlarında **Kimlik doğrulama** alanını **NTLM (Windows)** yapın; kullanıcı adını `ALAN\kullanıcı` ya da `kullanıcı@alan` biçiminde yazın. IIS, Exchange (OWA/EWS) ve SharePoint gibi basic kimliği kapalı adresler için NTLMv2 el sıkışması yapılır; bu kipte istek HTTP/1.1 ile ve tek bağlantı üzerinden gider. İzleme için yalnız okuma yetkili ayrı bir hesap kullanın. Kerberos (Negotiate) desteklenmez.
 
@@ -2906,11 +2906,12 @@ Bir arka ucun tamamı çalışmıyorsa (BACKEND satırı DOWN) monitör her zama
 
 Proxmox VE API'sinden tek istekle (`/api2/json/cluster/resources`) düğüm, VM/CT ve depolama bilgisini okur. **Proxmox adresi** yalnız şema, ad ve bağlantı noktasıdır (ör. `https://pve.example.com:8006`); kümede herhangi bir düğümün adresi yeterlidir. Kendi imzalı sertifikada **TLS hatalarını yok say** seçeneğini açın.
 
-Salt okunur bir API belirteci oluşturun (Datacenter > Permissions > API Tokens) ve belirtece `/` yolunda **PVEAuditor** rolü verin; ayrıcalık ayrımı (Privilege Separation) açıksa rol kullanıcıya değil belirtecin kendisine verilmelidir. Komut satırından:
+Salt okunur bir API belirteci oluşturun (Datacenter > Permissions > API Tokens) ve `/` yolunda **PVEAuditor** rolü verin. Ayrıcalık ayrımı (Privilege Separation) açıksa belirtecin yetkisi kullanıcınınkiyle kesişimdir: rol hem kullanıcıya hem belirtece verilmelidir. Komut satırından:
 
 ```
 pveum user add bekci@pve
 pveum user token add bekci@pve izle --privsep 1
+pveum acl modify / --users bekci@pve --roles PVEAuditor
 pveum acl modify / --tokens 'bekci@pve!izle' --roles PVEAuditor
 ```
 
@@ -2918,9 +2919,9 @@ pveum acl modify / --tokens 'bekci@pve!izle' --roles PVEAuditor
 
 - **Düğümler** boşsa kümedeki tüm düğümler, doluysa yalnız yazılanlar çevrimiçi olmalı; yazılan düğüm yoksa monitör çalışmıyor olur.
 - **Çalışması gereken VM/CT** alanındaki her numara bulunmalı ve `running` durumunda olmalı; ileti çalışmayanların numarasını, adını ve durumunu gösterir.
-- **Depolama doluluk sınırı** 0'dan büyükse seçili düğümlerdeki etkin depolamaların doluluğu bu oranı aşmamalı. Paylaşılan depolama (NFS, Ceph) bir kez sayılır.
+- **Depolama doluluk sınırı** 0'dan büyükse seçili düğümlerdeki etkin depolamaların doluluğu bu oranı aşmamalı ve hepsi erişilebilir olmalı (bağlı olmayan disk ya da yanıt vermeyen NFS sunucusu çalışmıyor sayılır). Devre dışı depolamaya bakılmaz; kullanmadığınız depolamayı Proxmox'ta devre dışı bırakın. Paylaşılan depolamanın (NFS, Ceph) doluluğu bir kez sayılır.
 
-Yanlış belirteç ve yetki eksikliği ayrı iletiyle bildirilir.
+Yanlış belirteç ve yetki eksikliği ayrı iletiyle bildirilir. Proxmox yetkisiz belirtece hata vermez, yalnız düğümleri gösterir: VM/CT ya da depolama denetimi istenmişken hiçbiri görünmüyorsa monitör çalışmıyor olur. Durumlar düğümdeki `pvestatd` hizmetinden gelir; bu hizmet durursa Proxmox yaklaşık 5 dakika eski durumu bildirir, sonra monitör çalışmıyor olur.
 
 #### Kafka {#kafka}
 

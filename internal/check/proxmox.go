@@ -20,8 +20,12 @@ import (
 // Proxmox VE izleyicisi: tek istekle GET /api2/json/cluster/resources (API belirteci, PVEAuditor yeter).
 //   - süzgeçteki (boşsa tüm) düğümler online olmalı,
 //   - vmids listesindeki her VM/CT bulunmalı ve running olmalı,
-//   - max_storage_pct > 0 ise etkin depolamaların doluluğu (disk/maxdisk) sınırı aşmamalı.
-// Paylaşılan depolama her düğümde ayrı satırdır; bir kez sayılır.
+//   - max_storage_pct > 0 ise depolamaların doluluğu (disk/maxdisk) sınırı aşmamalı ve
+//     hepsi erişilebilir olmalı. Devre dışı depolama listede hiç yoktur; status "unknown"
+//     yalnız pvestatd'nin ölçemediği (bağlı değil, sunucusu yanıtsız) depolamada görülür.
+// Paylaşılan depolama her düğümde ayrı satırdır; doluluğu bir kez sayılır.
+// Yetkisi olmayan belirteç 403 değil 200 alır, yanıtta yalnız düğümler bulunur: VM ya da
+// depolama bekleniyorken hiç yoksa bu yetki eksikliği olarak bildirilir.
 
 type ProxmoxConfig struct {
 	URL           string `json:"url"`      // ör. https://pve.example.com:8006
@@ -47,7 +51,8 @@ func (proxmoxChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL, _, _ = strings.Cut(strings.TrimSpace(c.URL), "#") // yapıştırılan sayfa adresi (/#v1:0:=node%2Fpve...)
+	c.URL = strings.TrimRight(c.URL, "/")
 	c.URL = strings.TrimSuffix(c.URL, "/api2/json")
 	if c.URL == "" {
 		return nil, invalid("Proxmox adresi gerekli")
@@ -166,8 +171,11 @@ func (proxmoxChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	case http.StatusUnauthorized:
 		return Result{Up: false, PingMs: ping, Message: "Kimlik doğrulama başarısız (API belirteci kimliği ya da sırrı)"}
 	case http.StatusForbidden:
-		return Result{Up: false, PingMs: ping, Message: "Yetki yok: belirtece PVEAuditor rolü verin (ayrıcalık ayrımı açıksa belirtecin kendisine)"}
+		return Result{Up: false, PingMs: ping, Message: "Yetki yok: belirtece PVEAuditor rolü verin (ayrıcalık ayrımı açıksa hem kullanıcıya hem belirtece)"}
 	default:
+		if resp.StatusCode >= 300 && resp.StatusCode < 400 {
+			return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Proxmox yönlendirdi (HTTP %d): adresi https:// ile yazın (ör. https://pve:8006)", resp.StatusCode)}
+		}
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Beklenmeyen HTTP yanıtı: %d", resp.StatusCode)}
 	}
 	var out struct {
@@ -211,7 +219,7 @@ func pveVerdict(c ProxmoxConfig, res []pveRes, ping int64) Result {
 	if len(nodeStatus) == 0 {
 		return fail("Yanıtta düğüm yok")
 	}
-	var missing, offline []string
+	var missing, offline, unknown []string
 	checked := 0
 	for n := range want {
 		if _, ok := nodeStatus[n]; !ok {
@@ -227,13 +235,21 @@ func pveVerdict(c ProxmoxConfig, res []pveRes, ping int64) Result {
 			continue
 		}
 		checked++
-		if st != "online" {
+		switch st {
+		case "online":
+		case "unknown":
+			unknown = append(unknown, n)
+		default:
 			offline = append(offline, n)
 		}
 	}
 	if len(offline) > 0 {
 		sort.Strings(offline)
 		return fail("Düğüm çevrimiçi değil: %s", hapNames(offline))
+	}
+	if len(unknown) > 0 {
+		sort.Strings(unknown)
+		return fail("Düğümün durumu bilinmiyor: %s (düğümde pvestatd çalışmıyor olabilir)", hapNames(unknown))
 	}
 	var notFound, stopped []string
 	ids := pveList(c.VMIDs)
@@ -256,6 +272,9 @@ func pveVerdict(c ProxmoxConfig, res []pveRes, ping int64) Result {
 			stopped = append(stopped, label+" ("+st+")")
 		}
 	}
+	if len(notFound) > 0 && len(vms) == 0 {
+		return fail("Belirteç hiçbir VM/CT görmüyor (aranan: %s): PVEAuditor rolü verin (ayrıcalık ayrımı açıksa hem kullanıcıya hem belirtece)", hapNames(notFound))
+	}
 	if len(notFound) > 0 {
 		return fail("VM/CT bulunamadı: %s", hapNames(notFound))
 	}
@@ -265,15 +284,21 @@ func pveVerdict(c ProxmoxConfig, res []pveRes, ping int64) Result {
 	worst, worstPct := "", -1.0
 	if c.MaxStoragePct > 0 {
 		seenShared := map[string]bool{}
-		var over []string
+		var over, lost []string
+		storages := 0
 		for _, r := range res {
-			if r.Type != "storage" || r.Status != "available" || r.MaxDisk <= 0 {
+			if r.Type != "storage" || (len(want) > 0 && !want[r.Node]) {
 				continue
 			}
-			if len(want) > 0 && !want[r.Node] {
-				continue
-			}
+			storages++
 			name := r.Storage + "@" + r.Node
+			if r.Status != "available" {
+				lost = append(lost, name)
+				continue
+			}
+			if r.MaxDisk <= 0 {
+				continue
+			}
 			if r.Shared == 1 {
 				if seenShared[r.Storage] {
 					continue
@@ -288,6 +313,13 @@ func pveVerdict(c ProxmoxConfig, res []pveRes, ping int64) Result {
 			if pct > float64(c.MaxStoragePct) {
 				over = append(over, fmt.Sprintf("%s %%%.0f", name, pct))
 			}
+		}
+		if storages == 0 {
+			return fail("Belirteç hiçbir depolama görmüyor: PVEAuditor rolü verin (ayrıcalık ayrımı açıksa hem kullanıcıya hem belirtece)")
+		}
+		if len(lost) > 0 {
+			sort.Strings(lost)
+			return fail("Depolamaya erişilemiyor: %s", hapNames(lost))
 		}
 		if len(over) > 0 {
 			sort.Strings(over)

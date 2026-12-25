@@ -1232,7 +1232,7 @@ export default {
     },
     proxmox: {
       desc: 'Checks Proxmox VE nodes, VM/CT state and storage usage',
-      about: 'Reads nodes, VMs/CTs and storage from the Proxmox VE API (cluster/resources) in a single request. The monitor is down when a selected (or, if empty, any) node is not online, a listed VM/CT is missing or not running, or storage usage exceeds the limit. A read-only API token (PVEAuditor role) is enough.',
+      about: 'Reads nodes, VMs/CTs and storage from the Proxmox VE API (cluster/resources) in a single request. The monitor is down when a selected (or, if empty, any) node is not online, a listed VM/CT is missing or not running, or, when a limit is set, storage usage exceeds it or a storage is not reachable. A read-only API token (PVEAuditor role) is enough.',
     },
     haproxy: {
       desc: 'Checks HAProxy backends for down servers',
@@ -4865,14 +4865,14 @@ export default {
       urlMsg: 'Address must start with http:// or https:// and contain no path (e.g. https://pve:8006).',
       tokenId: 'API token ID',
       tokenIdMsg: 'Format: user@realm!tokenid',
-      tokenIdHelp: 'Datacenter > Permissions > API Tokens; grant the PVEAuditor role to the token.',
+      tokenIdHelp: 'Datacenter > Permissions > API Tokens; grant the PVEAuditor role, to both the user and the token if privilege separation is on.',
       tokenSecret: 'API token secret',
       nodes: 'Nodes',
       nodesHelp: 'Comma-separated node names; empty means every node in the cluster must be online.',
       vmids: 'VMs/CTs that must run',
       vmidsHelp: 'Comma-separated VM/CT IDs; one that is not running or missing is a problem. Empty means not checked.',
       maxStorage: 'Storage usage limit (%)',
-      maxStorageHelp: 'The monitor is down when an active storage on the selected nodes exceeds this; 0 = not checked.',
+      maxStorageHelp: 'The monitor is down when an enabled storage on the selected nodes exceeds this or is not reachable; 0 = not checked.',
     },
     haproxy: {
       url: 'Stats page address',
