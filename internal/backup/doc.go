@@ -256,6 +256,9 @@ type Page struct {
 	// (kapalı, abonesiz). Aboneler adreslerini kendi isteğiyle verdi; taşınır.
 	Subscriptions bool         `json:"subscriptions,omitempty"`
 	Subscribers   []Subscriber `json:"subscribers,omitempty"`
+	// Webhooks webhook / Slack aboneleri (SAĞLAM-DEP6b); eski yedeklerde yok.
+	// İmza sırrı açık metindir: dosyayı şifreleyin.
+	Webhooks []PageWebhook `json:"webhooks,omitempty"`
 	// Görünüm ve dil ayarları (ÜRÜN-49b); eski yedeklerde yok (kapalı/boş).
 	// İçe aktarmada düzenleyicideki denetimlerden geçer; geçmeyen alan atılır.
 	CustomCSS    string                    `json:"custom_css,omitempty"`
@@ -287,6 +290,14 @@ type Subscriber struct {
 	UnsubKey       string `json:"unsub_key"`
 	// Sections abonenin seçtiği grup adları (ÜRÜN-53); boş = tüm sayfa.
 	Sections []string `json:"sections,omitempty"`
+}
+
+// PageWebhook durum sayfası webhook / Slack abonesi. Son gönderim sonucu taşınmaz.
+type PageWebhook struct {
+	Kind      string `json:"kind"` // webhook | slack
+	URL       string `json:"url"`
+	Secret    string `json:"secret,omitempty"`
+	CreatedAt int64  `json:"created_at,omitempty"`
 }
 
 // Skipped dönüştürülemeyen bir kayıt.

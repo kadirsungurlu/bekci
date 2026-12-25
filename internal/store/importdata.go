@@ -62,6 +62,9 @@ type ImportPage struct {
 	// Subscribers e-posta aboneleri; ID alanı yedekteki (eski) kimliktir ve
 	// orig_id olarak saklanır (eski çıkış bağlantıları çalışsın).
 	Subscribers []PageSubscriber
+	// Webhooks webhook / Slack aboneleri; değiştir modunda korunan
+	// aboneler geri yazıldıktan sonra eklenir, aynı adres atlanır.
+	Webhooks []PageWebhook
 }
 
 // ImportMaintenance bakım penceresi: Maint.MonitorIDs dosya kimlikleridir
@@ -389,6 +392,42 @@ func (s *Store) Import(ctx context.Context, d *ImportData) (ImportResult, error)
 		if snap != nil {
 			if err := snap.restore(ctx, tx, monByName, tagByName, notifByName, pageBySlug); err != nil {
 				return err
+			}
+		}
+		for _, ip := range d.Pages {
+			id, ok := pageBySlug[ip.Page.Slug]
+			if !ok {
+				continue
+			}
+			if len(ip.Webhooks) == 0 {
+				continue
+			}
+			have := map[string]bool{}
+			rows, err := tx.QueryContext(ctx, "SELECT url FROM page_webhooks WHERE page_id = ?", id)
+			if err != nil {
+				return err
+			}
+			for rows.Next() {
+				var u string
+				if err := rows.Scan(&u); err != nil {
+					rows.Close()
+					return err
+				}
+				have[u] = true
+			}
+			rows.Close()
+			if err := rows.Err(); err != nil {
+				return err
+			}
+			for _, h := range ip.Webhooks {
+				if have[h.URL] || len(have) >= MaxPageWebhooks {
+					continue
+				}
+				have[h.URL] = true
+				if _, err := tx.ExecContext(ctx, `INSERT INTO page_webhooks (page_id, kind, url, secret, created_at)
+					VALUES (?, ?, ?, ?, ?)`, id, h.Kind, h.URL, h.Secret, h.CreatedAt); err != nil {
+					return err
+				}
 			}
 		}
 		return nil

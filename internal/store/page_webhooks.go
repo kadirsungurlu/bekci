@@ -8,7 +8,7 @@ import (
 // ayrı: ziyaretçi değil sayfayı düzenleyen ekler (adres sunucunun kendisinden
 // çağrılır; GUV-O4a gereği editör iç ağ adresi giremez). kind webhook ise
 // gövde JSON, X-Bekci-Signature başlığı secret ile HMAC-SHA256; slack ise
-// Slack gelen webhook {"text": ...}. Sayfa silinince gider; yedeğe girmez.
+// Slack gelen webhook {"text": ...}. Sayfa silinince gider; yedeğe sayfayla girer (SAĞLAM-DEP6b).
 func init() {
 	RegisterMigration(73, `
 CREATE TABLE page_webhooks (

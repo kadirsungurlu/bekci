@@ -259,6 +259,13 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 				ConfirmSentAt: sb.ConfirmSentAt, UnsubKey: sb.UnsubKey, Sections: sb.Sections,
 			})
 		}
+		hooks, err := s.store.ListPageWebhooks(ctx, p.ID)
+		if err != nil {
+			return nil, err
+		}
+		for _, h := range hooks {
+			bp.Webhooks = append(bp.Webhooks, backup.PageWebhook{Kind: h.Kind, URL: h.URL, Secret: h.Secret, CreatedAt: h.CreatedAt})
+		}
 		doc.StatusPages = append(doc.StatusPages, bp)
 	}
 	maint, err := s.store.ListMaintenance(ctx)
@@ -1139,6 +1146,7 @@ func planPage(bp backup.Page, known map[int64]bool, slugs, domains, selfHosts ma
 		ip.Announcements = append(ip.Announcements, na)
 	}
 	ip.Subscribers = planSubscribers(bp.Subscribers, &it)
+	ip.Webhooks = planPageWebhooks(bp.Webhooks, &it)
 	slugs[p.Slug] = true
 	it.Result = "created"
 	return ip, it
@@ -1185,6 +1193,44 @@ func planSubscribers(in []backup.Subscriber, it *importItem) []store.PageSubscri
 	}
 	if bad > 0 {
 		it.Messages = append(it.Messages, fmt.Sprintf("%d geçersiz abone atlandı", bad))
+	}
+	return out
+}
+
+// planPageWebhooks yedekteki webhook / Slack abonelerini doğrular (SAĞLAM-DEP6b):
+// geçersiz tür ya da adres, aynı adresin ikincisi ve sınırı aşan atlanır. İçe
+// aktarma yöneticiye açık olduğundan iç ağ adresi reddedilmez (yönetici
+// düzenleyicide de ekleyebilir). Sırrı olmayan webhook imzasız kalır.
+func planPageWebhooks(in []backup.PageWebhook, it *importItem) []store.PageWebhook {
+	var out []store.PageWebhook
+	seen := map[string]bool{}
+	bad := 0
+	for _, b := range in {
+		if b.Kind != "webhook" && b.Kind != "slack" {
+			bad++
+			continue
+		}
+		u, err := validWebhookURL(b.Kind, b.URL)
+		if err != nil || len(out) >= store.MaxPageWebhooks || len(b.Secret) > 200 {
+			bad++
+			continue
+		}
+		raw := u.String()
+		if seen[raw] {
+			continue
+		}
+		seen[raw] = true
+		h := store.PageWebhook{Kind: b.Kind, URL: raw, CreatedAt: b.CreatedAt}
+		if h.CreatedAt <= 0 {
+			h.CreatedAt = time.Now().Unix()
+		}
+		if b.Kind == "webhook" {
+			h.Secret = b.Secret
+		}
+		out = append(out, h)
+	}
+	if bad > 0 {
+		it.Messages = append(it.Messages, fmt.Sprintf("%d geçersiz webhook abonesi atlandı", bad))
 	}
 	return out
 }

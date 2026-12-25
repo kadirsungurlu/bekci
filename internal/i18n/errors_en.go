@@ -768,6 +768,7 @@ var errorsEN = map[string]string{
 	"Yedekte 2FA sırrı yok; iki adımlı doğrulama kapalı aktarıldı":                       "The backup has no 2FA secret; imported with two-factor authentication off",
 	"Grup adının diğer dil karşılıkları geçersiz; kaldırıldı":                            "The group name's translations are invalid; removed",
 	"Bir duyurunun diğer dil metni geçersiz; kaldırıldı":                                 "An announcement's translation is invalid; removed",
+	"%d geçersiz webhook abonesi atlandı":                                                "%d invalid webhook subscribers skipped",
 	"%d geçersiz abone atlandı":                                                          "%d invalid subscribers skipped",
 	"Kontrol geçmişi, olaylar, durum sayfaları ve bakım pencereleri aktarılmaz; yalnızca monitörler, bildirim kanalları ve etiketler aktarılır.": "Check history, incidents, status pages and maintenance windows aren't imported; only monitors, notification channels and tags are imported.",
 	"Aynı adda başka bir kanal olduğu için “%s” olarak adlandırıldı":                                                                             "Renamed to “%s” because another channel has the same name",
