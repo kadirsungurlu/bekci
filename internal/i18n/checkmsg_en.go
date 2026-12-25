@@ -467,6 +467,8 @@ var checkEN = map[string]string{
 	"RDS: örnek %s bölgesinde bulunamadı: %s":                                                                        "RDS: instance not found in region %s: %s",
 	"RDS: %d/%d örnek sorunlu: %s":                                                                                   "RDS: %d/%d instances have problems: %s",
 	"RDS: %d örnek available, %d örnek durdurulmuş (izinli): %s":                                                     "RDS: %d instances available, %d instances stopped (allowed): %s",
+	"RDS: %d küme available, %d küme durdurulmuş (izinli): %s":                                                       "RDS: %d clusters available, %d clusters stopped (allowed): %s",
+	"EC2: %d örnek sağlıklı, %d örnek durdurulmuş (izinli): %s":                                                      "EC2: %d instances healthy, %d instances stopped (allowed): %s",
 	"RDS: %d örnek available, %d örnek işlemde: %s":                                                                  "RDS: %d instances available, %d instances in progress: %s",
 	"RDS: %s available (%s)":                                                                                         "RDS: %s available (%s)",
 	"RDS: %d örneğin tümü available":                                                                                 "RDS: all %d instances available",

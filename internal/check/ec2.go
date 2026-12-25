@@ -275,12 +275,16 @@ func ec2Verdict(insts []ec2Status, c EC2Config) (bool, string) {
 		}
 	}
 	var bad, wait []string
+	stopped := 0
 	for _, x := range insts {
 		switch k, why := ec2Problem(x, c.StoppedOK); k {
 		case "down":
 			bad = append(bad, x.ID+" ("+why+")")
 		case "wait":
 			wait = append(wait, x.ID+" ("+why+")")
+			if why == "stopped" || why == "stopping" {
+				stopped++
+			}
 		}
 	}
 	ev := ec2Join(ec2Scheduled(insts))
@@ -293,6 +297,8 @@ func ec2Verdict(insts []ec2Status, c EC2Config) (bool, string) {
 		return false, fmt.Sprintf("EC2: örnek %s bölgesinde bulunamadı: %s", c.Region, strings.Join(missing, ", "))
 	case len(wait) > 0 && ev != "":
 		return true, fmt.Sprintf("EC2: %d örnek sağlıklı, %d örnek bekleniyor: %s; zamanlanmış olay: %s", len(insts)-len(wait), len(wait), ec2Join(wait), ev)
+	case len(wait) > 0 && len(wait) == stopped:
+		return true, fmt.Sprintf("EC2: %d örnek sağlıklı, %d örnek durdurulmuş (izinli): %s", len(insts)-len(wait), len(wait), ec2Join(wait))
 	case len(wait) > 0:
 		return true, fmt.Sprintf("EC2: %d örnek sağlıklı, %d örnek bekleniyor: %s", len(insts)-len(wait), len(wait), ec2Join(wait))
 	case ev != "":

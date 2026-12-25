@@ -91,6 +91,16 @@ func TestEC2Check(t *testing.T) {
 		t.Fatalf("wait EN: %s", en(r))
 	}
 
+	// Yalnız durdurulmuş (izinli) örnek ayrı iletiyle.
+	items = inst(a, "running", "ok", "ok", "") + inst(b, "stopped", "not-applicable", "not-applicable", "")
+	r = run(`,"instances":"` + a + `,` + b + `","stopped_ok":true`)
+	if !r.Up || !strings.Contains(r.Message, "1 örnek sağlıklı, 1 örnek durdurulmuş (izinli): "+b+" (stopped)") {
+		t.Fatalf("stopped_ok: %+v", r)
+	}
+	if !strings.HasPrefix(en(r), "EC2: 1 instances healthy, 1 instances stopped (allowed)") {
+		t.Fatalf("stopped_ok EN: %s", en(r))
+	}
+
 	// Sağlıklı ama zamanlanmış olay var.
 	items = inst(a, "running", "ok", "ok", `<item><code>instance-retirement</code><description>retire</description></item>`)
 	r = run(`,"instances":"` + a + `"`)

@@ -218,6 +218,7 @@ func rdsClusterVerdict(cs []rdsCluster, c RDSClusterConfig) (bool, string) {
 	}
 	noWriter := map[string]bool{}
 	var bad, wait []rdsCluster
+	stopped := 0
 	for _, x := range cs {
 		switch rdsClusterClass(x.Status) {
 		case "ok":
@@ -230,6 +231,7 @@ func rdsClusterVerdict(cs []rdsCluster, c RDSClusterConfig) (bool, string) {
 		case "stopped":
 			if c.StoppedOK {
 				wait = append(wait, x)
+				stopped++
 			} else {
 				bad = append(bad, x)
 			}
@@ -248,6 +250,8 @@ func rdsClusterVerdict(cs []rdsCluster, c RDSClusterConfig) (bool, string) {
 		return false, fmt.Sprintf("RDS: %d/%d küme sorunlu: %s", len(bad), len(cs), rdsClusterList(bad, st))
 	case len(missing) > 0:
 		return false, fmt.Sprintf("RDS: küme %s bölgesinde bulunamadı: %s", c.Region, strings.Join(missing, ", "))
+	case len(wait) > 0 && len(wait) == stopped:
+		return true, fmt.Sprintf("RDS: %d küme available, %d küme durdurulmuş (izinli): %s", len(cs)-len(wait), len(wait), rdsClusterList(wait, st))
 	case len(wait) > 0:
 		return true, fmt.Sprintf("RDS: %d küme available, %d küme işlemde: %s", len(cs)-len(wait), len(wait), rdsClusterList(wait, st))
 	}

@@ -283,5 +283,13 @@ Moto gerçek AWS değildir: buradaki türlerin deneysel işareti kalkmaz, sayıl
 | `aws_beanstalk` | 2026-12-25 | düzeltildi: moto `EnvironmentNames` süzgecini yok sayıp başka ortamı döndürüyor; izleyici dönen ortamın adını/kimliğini artık karşılaştırır, eşleşmeyen ortam sayılmaz (olmayan ortam down). Geçti: Ready/Grey up. Denenmedi: Red/Yellow (moto üretmiyor). |
 | `aws_ses` | 2026-12-25 | denenmedi: moto desteklemiyor (SES v2 `GET /v2/email/account` 404). |
 | `aws_rds` | 2026-12-25 | düzeltildi (ileti): durmuş örnek "durdurulmuş sayılsın" açıkken "işlemde" yazılıyordu, artık "durdurulmuş (izinli)". Geçti: available up, stopped down, stopped izinli up, olmayan örnek down. |
+| `aws_rds_cluster` | 2026-12-25 | düzeltildi (ileti): durdurulmuş küme "durdurulmuş sayılsın" açıkken "işlemde" yazılıyordu, artık "durdurulmuş (izinli)". Geçti: yazıcı örnekli küme up, örneksiz küme down (no-writer), stopped down, stopped izinli up, olmayan küme down. |
+| `aws_redshift` | 2026-12-25 | kod değişmedi. Geçti: available up, paused down, paused izinli up, olmayan küme down. |
+| `aws_elasticache` | 2026-12-25 | kod değişmedi. Geçti: available grup up (tek ve tümü), olmayan grup down. Denenmedi: başarısız düğüm (moto üretmiyor). |
+| `aws_ec2_status` | 2026-12-25 | düzeltildi (ileti): yalnız durdurulmuş örnekler "bekleniyor" yerine "durdurulmuş (izinli)". Geçti: running + ok up, stopped down, stopped izinli up, olmayan örnek down. Denenmedi: impaired durum denetimi (moto hep ok). |
+| `aws_tgw` | 2026-12-25 | kod değişmedi. Geçti: available ağ geçidi + 1 VPC eki up (tek ve tümü), olmayan ağ geçidi down. |
+| `aws_vpn` | 2026-12-25 | kod değişmedi. Moto tünel telemetrisi (VgwTelemetry) üretmiyor: available bağlantı "0/0 up" ile down (gerçekte iki tünel döner). Geçti: olmayan bağlantı down. Denenmedi: tünel UP/DOWN. |
+| `aws_route53_health` | 2026-12-25 | kod değişmedi. Geçti: başarılı denetleyici up, olmayan sağlık denetimi down. Denenmedi: başarısız denetleyici (moto hep Success). |
+| `aws_acm` | 2026-12-25 | kod değişmedi. Geçti: verilmiş sertifika up (moto PENDING_VALIDATION'ı birkaç saniyede ISSUED yapar), bitişe 365 gün eşiği down, olmayan sertifika down. Yanlış anahtarda moto JSON servisi için de XML zarf döndürüyor, "ACM API'si gibi görünmüyor (HTTP 403)" ile down (koda uydurulmadı). |
 
 Ortak not: kimlik denetimli moto yanlış anahtarda EC2 biçimli hata zarfı (`<Errors><Error><Code>InvalidClientTokenId`) döndürür, gerçek AWS query servisleri `<ErrorResponse><Error>` kullanır; bu yüzden moto'da yanlış anahtar "erişim reddi" iletisiyle down görünür (kod moto'ya uydurulmadı, gerçek zarf birim testlerinde).

@@ -91,8 +91,11 @@ func TestRDSClusterCheck(t *testing.T) {
 	if r = run(`,"clusters":"a"`); r.Up {
 		t.Fatalf("stopped: %+v", r)
 	}
-	if r = run(`,"clusters":"a","stopped_ok":true`); !r.Up {
+	if r = run(`,"clusters":"a","stopped_ok":true`); !r.Up || !strings.Contains(r.Message, "0 küme available, 1 küme durdurulmuş (izinli): a (stopped)") {
 		t.Fatalf("stopped_ok: %+v", r)
+	}
+	if en(r) != "RDS: 0 clusters available, 1 clusters stopped (allowed): a (stopped)" {
+		t.Fatalf("stopped_ok EN: %s", en(r))
 	}
 
 	// Bulunamayan.
