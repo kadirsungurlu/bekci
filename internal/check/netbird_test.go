@@ -49,8 +49,9 @@ func TestNetbirdCheck(t *testing.T) {
 		{"tam ad", base + `,"peers":"db-1, laptop"}`, mixed, false, "1/2 eş çevrim dışı: laptop"},
 		{"grup", base + `,"group":"db","max_offline":1}`, mixed, true, "2 eş, 1 çevrim dışı"},
 		{"suzgec bos", base + `,"peers":"yok"}`, ok, false, "süzgece uyan eş yok"},
-		{"bos liste", base + `}`, `[]`, true, "0 eş bağlı"},
-		{"bozuk", base + `}`, `<html>`, false, "okunamadı"},
+		{"bos liste", base + `}`, `[]`, false, "hiç eş döndürmedi"},
+		{"bozuk", base + `}`, `{`, false, "okunamadı"},
+		{"html", base + `}`, "\n<!DOCTYPE html>", false, "web sayfası döndü"},
 		{"baska json", base + `}`, `[{"name":"x"}]`, false, "okunamadı"},
 		{"belirtec yanlis", `{"url":"` + srv.URL + `","token":"zz"}`, ok, false, "HTTP 401"},
 		{"kapali", `{"url":"http://127.0.0.1:1","token":"nbp_1"}`, ok, false, ""},
@@ -66,5 +67,31 @@ func TestNetbirdCheck(t *testing.T) {
 		if _, err := (netbirdChecker{}).Normalize(json.RawMessage(bad)); err == nil {
 			t.Errorf("geçersiz kabul edildi: %s", bad)
 		}
+	}
+}
+
+func TestNetbirdAdres(t *testing.T) {
+	for in, want := range map[string]string{
+		"https://nb.ornek.com/":                   "https://nb.ornek.com",
+		"https://nb.ornek.com/api/peers":          "https://nb.ornek.com",
+		"https://nb.ornek.com/peers?tab=servers":  "https://nb.ornek.com",
+		"https://nb.ornek.com/peer?id=abc#x":      "https://nb.ornek.com",
+		"https://ornek.com/nb/control-center":     "https://ornek.com/nb",
+		"https://app.netbird.io/peers":            "https://api.netbird.io",
+		"https://api.netbird.io":                  "https://api.netbird.io",
+		"http://10.0.0.5:33073/settings?tab=auth": "http://10.0.0.5:33073",
+	} {
+		raw, err := netbirdChecker{}.Normalize(json.RawMessage(`{"url":"` + in + `","token":"k"}`))
+		if err != nil {
+			t.Fatalf("%s: %v", in, err)
+		}
+		var c NetbirdConfig
+		json.Unmarshal(raw, &c)
+		if c.URL != want {
+			t.Errorf("%s -> %s, beklenen %s", in, c.URL, want)
+		}
+	}
+	if up, msg := netbirdVerdict(NetbirdConfig{}, 400, []byte("Client sent an HTTP request to an HTTPS server.\n")); up || !strings.Contains(msg, "https://") {
+		t.Errorf("tls: %v %q", up, msg)
 	}
 }

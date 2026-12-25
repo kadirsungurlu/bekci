@@ -2732,10 +2732,10 @@ export default {
     },
     netbird: {
       url: 'Adres',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'NetBird yönetim adresi: bulutta https://api.netbird.io, kendi barındırılanda yönetim sunucusu adresi, ör. https://netbird.ornek.com.',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, kullanıcı adı ya da parola içermemeli.',
+      urlHelp: 'NetBird yönetim adresi: bulutta https://api.netbird.io, kendi barındırılanda yönetim sunucusu adresi, ör. https://netbird.ornek.com. Panodan kopyalanan sayfa adresi de olur.',
       token: 'Erişim belirteci',
-      tokenHelp: 'Kişisel erişim belirteci (PAT); hizmet kullanıcısına salt okunur rol verin. Authorization: Token başlığıyla gönderilir.',
+      tokenHelp: 'Kişisel erişim belirteci (PAT); hizmet kullanıcısı açıp onun belirtecini girin (User rolü yeter). Olağan kullanıcının belirteci yalnız kendi eşlerini ya da hiçbirini görür. Authorization: Token başlığıyla gönderilir.',
       peers: 'Eşler',
       peersHelp: 'İsteğe bağlı, virgülle eş adları; sonda * önek demektir, ör. sunucu-*. Boşsa tüm eşler.',
       group: 'Grup',

@@ -19,7 +19,13 @@ import (
 // barındırılan: yönetim adresi). connected false eşlerin sayısı max_offline
 // sınırını aşarsa down; ilk 5 çevrim dışı eşin adı iletide. peers süzgeci
 // (virgülle, sonda * önek) ve group (grup adı) yalnız o eşleri sayar.
-// Yönlendirme izlenmez.
+// Yönlendirme izlenmez. API, eş görme yetkisi olmayan kullanıcıya hata yerine boş
+// liste döndürür (0.86.0 ile ölçüldü); bu yüzden hiç eş görünmemesi de down'dır.
+
+// netbirdUISegs pano sayfalarının ilk yol bölümleri: kopyalanan adres köke iner.
+var netbirdUISegs = []string{"api", "peers", "peer", "control-center", "setup-keys", "access-control", "posture-checks",
+	"group", "groups", "network", "networks", "network-routes", "exit-nodes", "reverse-proxy", "agent-network", "dns", "team", "events",
+	"activity", "settings", "integrations", "install", "setup"}
 
 type NetbirdConfig struct {
 	URL        string `json:"url"`             // ör. https://api.netbird.io
@@ -39,8 +45,10 @@ func (netbirdChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/api")
+	c.URL = panoKoku(c.URL, netbirdUISegs...)
+	if strings.EqualFold(c.URL, "https://app.netbird.io") {
+		c.URL = "https://api.netbird.io" // bulutta pano ile API ayrı adreste
+	}
 	if c.URL == "" {
 		return nil, invalid("NetBird adresi gerekli")
 	}
@@ -122,8 +130,12 @@ func netbirdVerdict(c NetbirdConfig, code int, body []byte) (bool, string) {
 		return false, "NetBird API ucu bulunamadı (HTTP 404): yönetim adresini denetleyin"
 	case code >= 300 && code < 400:
 		return false, fmt.Sprintf("NetBird yönlendirdi (HTTP %d): adresi denetleyin", code)
+	case code == http.StatusBadRequest && strings.Contains(string(body), "HTTP request to an HTTPS server"):
+		return false, "NetBird TLS bekliyor: adresi https:// ile yazın"
 	case code != http.StatusOK:
 		return false, fmt.Sprintf("NetBird yanıtı HTTP %d", code)
+	case strings.HasPrefix(strings.TrimSpace(string(body)), "<"):
+		return false, "NetBird API'si yerine web sayfası döndü: yönetim adresini denetleyin"
 	}
 	var peers []netbirdPeer
 	if err := json.Unmarshal(body, &peers); err != nil || peers == nil {
@@ -165,6 +177,9 @@ func netbirdVerdict(c NetbirdConfig, code int, body []byte) (bool, string) {
 		if !*p.Connected {
 			off = append(off, truncate(name, 60))
 		}
+	}
+	if len(peers) == 0 {
+		return false, "NetBird hiç eş döndürmedi: ağda eş yok ya da belirtecin kullanıcısı eşleri göremiyor"
 	}
 	if total == 0 && (len(filter) > 0 || c.Group != "") {
 		return false, "NetBird: süzgece uyan eş yok"

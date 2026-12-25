@@ -53,6 +53,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"headscale":       "https://h/web/devices.html?a=1#b",
 		"jellyfin":        "https://m.ornek.com/web/#/home",
 		"kuma_status":     "http://k:3001/dashboard/1#a",
+		"netbird":         "https://nb.ornek.com/peers?tab=a#b",
 		"netdata":         "http://n:19999/v3/#metrics",
 		"npm":             "http://m:81/nginx/proxy#a",
 		"nzbget":          "http://n:6789/index.html#history",

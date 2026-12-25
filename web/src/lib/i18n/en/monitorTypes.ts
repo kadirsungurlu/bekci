@@ -2729,10 +2729,10 @@ export default {
     },
     netbird: {
       url: 'Address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'NetBird management address: https://api.netbird.io for the cloud, the management server address when self-hosted, e.g. https://netbird.example.com.',
+      urlMsg: 'The address must start with http:// or https:// and contain no username or password.',
+      urlHelp: 'NetBird management address: https://api.netbird.io for the cloud, the management server address when self-hosted, e.g. https://netbird.example.com. A page address copied from the dashboard also works.',
       token: 'Access token',
-      tokenHelp: 'Personal access token (PAT); give the service user a read-only role. Sent with the Authorization: Token header.',
+      tokenHelp: 'Personal access token (PAT); create a service user and enter its token (the User role is enough). The token of a regular user sees only their own peers or none at all. Sent with the Authorization: Token header.',
       peers: 'Peers',
       peersHelp: 'Optional, comma separated peer names; a trailing * means prefix, e.g. server-*. When empty all peers.',
       group: 'Group',

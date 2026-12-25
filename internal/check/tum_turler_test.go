@@ -215,7 +215,6 @@ var tumTurIstisna = map[string]string{
 	"apisix":       "control API boş listeyi {} ya da [] döner (Lua cjson); gerçek yanıt",
 	"arr":          "/api/v3/health [] = sorun yok; gerçek yanıt",
 	"glances":      "/api/4/alert [] = süren uyarı yok; gerçek yanıt",
-	"netbird":      "eş listesi []; 0 eş gerçek durum",
 	"truenas":      "havuz listesi []; 0 havuz gerçek durum",
 	"xenorchestra": "ana makine listesi []; gerçek durum",
 	"coolify":      "uygulama listesi []; 0 uygulama gerçek durum",
