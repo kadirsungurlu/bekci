@@ -346,7 +346,7 @@ func truenasRPC(ctx context.Context, client *http.Client, c TrueNASConfig) (bool
 		return false, msg
 	}
 	if !ok {
-		return false, "TrueNAS API anahtarını reddetti: anahtar yanlış, süresi dolmuş ya da iptal edilmiş (düz HTTP ile kullanılan anahtarı TrueNAS iptal eder)"
+		return false, "TrueNAS API anahtarını reddetti: anahtar yanlış, süresi dolmuş ya da iptal edilmiş (düz HTTP ile kullanılan anahtarı TrueNAS iptal eder) ya da kullanıcısının TrueNAS yetkisi yok"
 	}
 	var pools []truenasPool
 	if msg := call("pool.query", &pools); msg != "" {

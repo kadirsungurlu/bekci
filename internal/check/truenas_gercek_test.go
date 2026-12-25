@@ -13,7 +13,7 @@ import (
 	"github.com/kadirsungurlu/bekci/internal/i18n"
 )
 
-// truenasSahte 25.04+ JSON-RPC sunucusu: yöntem -> "result" ya da "error" parçası.
+// truenasSahte 25.04+ JSON-RPC sunucusu (gövdeler gerçek TrueNAS 27.0.1'den): yöntem -> "result" ya da "error" parçası.
 func truenasSahte(t *testing.T, yanit map[string]string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "" {
@@ -21,8 +21,8 @@ func truenasSahte(t *testing.T, yanit map[string]string) http.Handler {
 		}
 		switch r.URL.Path {
 		case "/api/versions":
-			w.Header().Set("Content-Type", "application/json; charset=utf-8")
-			w.Write([]byte(`["v25.04.0", "v25.10.0", "v26.0.0", "v27.0.0"]`))
+			w.Header().Set("Content-Type", "application/json")
+			w.Write([]byte(`["v25.04.0", "v25.04.1", "v25.04.2", "v25.10.0", "v25.10.1", "v25.10.2", "v25.10.3", "v25.10.4", "v25.10.5", "v27.0.0"]`))
 		case "/api/current":
 			c, err := websocket.Accept(w, r, nil)
 			if err != nil {
@@ -88,8 +88,9 @@ func TestTrueNASGercek(t *testing.T) {
 	}{
 		{"sağlıklı", saglam, "1-gizli", true, "TrueNAS çalışıyor: 1 havuz; TrueNAS sürümü TrueNAS-27.0.1"},
 		{"büyük yanıt", ile("alert.list", buyuk), "1-gizli", true, "TrueNAS çalışıyor: 1 havuz; TrueNAS sürümü TrueNAS-27.0.1"},
-		{"bozuk havuz", ile("pool.query", `"result": [{"name": "tank", "status": "DEGRADED", "healthy": false}]`, "alert.list", `"result": [{"level": "CRITICAL", "klass": "VolumeStatus", "dismissed": false}]`), "1-gizli", false, "TrueNAS: 1/1 havuz sorunlu: tank (DEGRADED); TrueNAS: 1 kritik uyarı: VolumeStatus"},
-		{"yanlış anahtar", saglam, "1-yanlis", false, "TrueNAS API anahtarını reddetti: anahtar yanlış, süresi dolmuş ya da iptal edilmiş (düz HTTP ile kullanılan anahtarı TrueNAS iptal eder)"},
+		{"bozuk havuz", ile("pool.query", `"result": [{"id": 1, "name": "tank", "status": "DEGRADED", "healthy": false, "warning": false, "status_code": "OFFLINE_DEV"}]`, "alert.list", `"result": [{"level": "CRITICAL", "klass": "VolumeStatus", "dismissed": false}, {"level": "WARNING", "klass": "SyslogNg", "dismissed": false}]`), "1-gizli", false, "TrueNAS: 1/1 havuz sorunlu: tank (DEGRADED); TrueNAS: 1 kritik uyarı: VolumeStatus"},
+		{"yanlış anahtar", saglam, "1-yanlis", false, "TrueNAS API anahtarını reddetti: anahtar yanlış, süresi dolmuş ya da iptal edilmiş (düz HTTP ile kullanılan anahtarı TrueNAS iptal eder) ya da kullanıcısının TrueNAS yetkisi yok"},
+		{"yetki yok", ile("pool.query", `"error": {"code": -32001, "message": "Method call error", "data": {"error": 207, "errname": "ENOTAUTHENTICATED", "reason": "[ENOTAUTHENTICATED] Not authenticated"}}`), "1-gizli", false, "TrueNAS erişimi reddetti (pool.query): anahtarın kullanıcısına salt okunur yönetici (Read-Only Admin) rolü verin"},
 		{"izin listesi", ile("kapat", "1"), "1-gizli", false, "TrueNAS bağlantıyı kapattı: bu adresin web arayüzüne erişim izni yok (izinli IP listesi)"},
 	} {
 		srv := httptest.NewTLSServer(truenasSahte(t, tc.yanit))

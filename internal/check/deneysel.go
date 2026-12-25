@@ -89,7 +89,6 @@ var deneysel = map[string]bool{
 	"tailscale":            true,
 	"tgi":                  true,
 	"triton":               true,
-	"truenas":              true,
 	"unifi":                true,
 	"unraid":               true,
 	"upsun_activity":       true,

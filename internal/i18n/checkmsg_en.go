@@ -3335,7 +3335,7 @@ var checkEN = map[string]string{
 	"TrueNAS hata döndürdü (%s): %s": "TrueNAS returned an error (%s): %s",
 	"TrueNAS WebSocket bağlantısı kurulamadı (HTTP %d): aradaki ters vekil WebSocket geçirmeli":                                                "Could not open the TrueNAS WebSocket connection (HTTP %d): the reverse proxy in between must pass WebSocket",
 	"TrueNAS bağlantıyı kapattı: bu adresin web arayüzüne erişim izni yok (izinli IP listesi)":                                                 "TrueNAS closed the connection: this address is not allowed to access the web interface (allowed IP list)",
-	"TrueNAS API anahtarını reddetti: anahtar yanlış, süresi dolmuş ya da iptal edilmiş (düz HTTP ile kullanılan anahtarı TrueNAS iptal eder)": "TrueNAS rejected the API key: it is wrong, expired or revoked (TrueNAS revokes a key used over plain HTTP)",
+	"TrueNAS API anahtarını reddetti: anahtar yanlış, süresi dolmuş ya da iptal edilmiş (düz HTTP ile kullanılan anahtarı TrueNAS iptal eder) ya da kullanıcısının TrueNAS yetkisi yok": "TrueNAS rejected the API key: it is wrong, expired or revoked (TrueNAS revokes a key used over plain HTTP), or its user has no TrueNAS privilege",
 	"TrueNAS yönlendirdi (HTTP %d): adresi https:// ile yazın":                                                                                 "TrueNAS redirected (HTTP %d): write the address with https://",
 	"TrueNAS yanıtı HTTP %d": "TrueNAS responded with HTTP %d",
 	"TrueNAS yanıtı okunamadı: adres TrueNAS API'si değil olabilir": "Could not read the TrueNAS response: the address may not be the TrueNAS API",
