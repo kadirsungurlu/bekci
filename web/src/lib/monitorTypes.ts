@@ -24989,7 +24989,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.mailcow.urlMsg");
         },
@@ -25029,7 +25029,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         kind: "number",
         def: 100,
         min: 0,
-        max: 1000000,
+        max: 9999,
         get help() {
           return t("monitorTypes.f.mailcow.maxQueueHelp");
         },

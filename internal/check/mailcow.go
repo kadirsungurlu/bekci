@@ -32,6 +32,10 @@ type MailcowConfig struct {
 	IgnoreTLS  bool   `json:"ignore_tls"`
 }
 
+// mailcowMailqTavan mailcow'un kuyruk listesinde verdiği en çok ileti sayısı
+// (functions.mailq.inc.php); üstündeki sınır hiç aşılamaz.
+const mailcowMailqTavan = 10000
+
 type mailcowChecker struct{}
 
 func init() { Register("mailcow", mailcowChecker{}) }
@@ -41,8 +45,9 @@ func (mailcowChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, "/api/v1"), "/")
+	// Tarayıcıdan kopyalanan arayüz adresi (/admin/dashboard, /mailbox, /SOGo/so) köke iner.
+	c.URL = panoKoku(c.URL, "api", "admin", "domainadmin", "user", "mailbox", "queue", "debug", "quarantine",
+		"edit", "sogo", "reset-password", "index.php")
 	if c.URL == "" {
 		return nil, invalid("mailcow adresi gerekli")
 	}
@@ -63,8 +68,8 @@ func (mailcowChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if c.MaxQueue == -1 {
 		c.MaxQueue = 100
 	}
-	if c.MaxQueue < 0 || c.MaxQueue > 1_000_000 {
-		return nil, invalid("mailcow kuyruk sınırı 0-1000000 olmalı")
+	if c.MaxQueue < 0 || c.MaxQueue >= mailcowMailqTavan {
+		return nil, invalid("mailcow kuyruk sınırı 0-9999 olmalı: mailcow en çok 10000 ileti listeler")
 	}
 	var ign []string
 	for _, p := range strings.Split(c.Ignore, ",") {
@@ -88,41 +93,52 @@ func (mailcowChecker) Target(raw json.RawMessage) string {
 	return c.URL
 }
 
-// mailcowHTTP ortak HTTP durum iletisi; boş dönerse 200.
-func mailcowHTTP(code int) string {
-	switch {
-	case code == http.StatusOK:
-		return ""
-	case code == http.StatusUnauthorized || code == http.StatusForbidden:
-		return fmt.Sprintf("mailcow API anahtarını reddetti (HTTP %d): anahtarı ve API'ye izinli IP listesini denetleyin", code)
-	case code == http.StatusNotFound:
-		return "mailcow API ucu bulunamadı (HTTP 404): adres mailcow arayüzü olmalı"
-	case code >= 300 && code < 400:
-		return fmt.Sprintf("mailcow yönlendirdi (HTTP %d): adresi denetleyin", code)
-	}
-	return fmt.Sprintf("mailcow yanıtı HTTP %d", code)
-}
-
-// mailcowAuthErr gövdedeki {"type":"error","msg":"authentication failed"} biçimini yakalar.
-func mailcowAuthErr(body []byte) bool {
+// mailcowErr HTTP kodu ve gövdeden hata iletisini çıkarır; boş dönerse yanıt
+// değerlendirilebilir. mailcow kendi bağımlılıkları durunca HTTP 500 ile
+// "Connection to ... failed" sayfası verir; gövdedeki ayrıntı iletiye girmez.
+func mailcowErr(code int, body []byte) string {
 	var e struct {
 		Type string `json:"type"`
 		Msg  string `json:"msg"`
 	}
-	if json.Unmarshal(body, &e) != nil {
-		return false
+	msg := ""
+	if json.Unmarshal(body, &e) == nil && e.Type == "error" {
+		msg = strings.ToLower(e.Msg)
 	}
-	return e.Type == "error" && strings.Contains(strings.ToLower(e.Msg), "auth")
+	text := string(body)
+	switch {
+	case strings.HasPrefix(msg, "api access denied for ip "):
+		return fmt.Sprintf("mailcow bu IP adresine API izni vermiyor: %s adresini API'nin izinli IP listesine ekleyin",
+			truncate(strings.TrimPrefix(msg, "api access denied for ip "), 45))
+	case strings.Contains(msg, "auth"):
+		return "mailcow API anahtarını reddetti: anahtar yanlış ya da API kapalı"
+	case code == http.StatusOK:
+		return ""
+	case code == http.StatusUnauthorized || code == http.StatusForbidden:
+		return fmt.Sprintf("mailcow API anahtarını reddetti (HTTP %d): anahtarı ve API'ye izinli IP listesini denetleyin", code)
+	case code == http.StatusBadRequest && strings.Contains(text, "plain HTTP request was sent to HTTPS port"):
+		return "Bu port HTTPS bekliyor: adresi https:// ile girin"
+	case code == http.StatusNotFound:
+		return "mailcow API ucu bulunamadı (HTTP 404): adres mailcow arayüzü olmalı"
+	case code >= 300 && code < 400:
+		return fmt.Sprintf("mailcow yönlendirdi (HTTP %d): adresi https:// ile ve MAILCOW_HOSTNAME adıyla girin", code)
+	case code == http.StatusInternalServerError && strings.Contains(text, "Connection to Redis failed"):
+		return "mailcow arayüzü Redis'e ulaşamıyor (redis-mailcow durmuş olabilir)"
+	case code == http.StatusInternalServerError && strings.Contains(text, "Connection to database failed"):
+		return "mailcow arayüzü veritabanına ulaşamıyor (mysql-mailcow durmuş olabilir)"
+	case code == http.StatusInternalServerError && strings.Contains(text, "Connection to dockerapi container failed"):
+		return "mailcow arayüzü dockerapi'ye ulaşamıyor (dockerapi-mailcow durmuş olabilir)"
+	case code == http.StatusBadGateway || code == http.StatusGatewayTimeout:
+		return fmt.Sprintf("mailcow arayüzü yanıt vermiyor (HTTP %d): php-fpm-mailcow durmuş ya da açılıyor olabilir", code)
+	}
+	return fmt.Sprintf("mailcow yanıtı HTTP %d", code)
 }
 
 // mailcowContainers kapsayıcı durum yanıtını değerlendirir (saf). ok=false ise
 // ileti down nedenidir; ok=true ise özet iletidir.
 func mailcowContainers(c MailcowConfig, code int, body []byte) (bool, string) {
-	if m := mailcowHTTP(code); m != "" {
+	if m := mailcowErr(code, body); m != "" {
 		return false, m
-	}
-	if mailcowAuthErr(body) {
-		return false, "mailcow API anahtarını reddetti: anahtarı ve API'ye izinli IP listesini denetleyin"
 	}
 	var raw map[string]json.RawMessage
 	if json.Unmarshal(body, &raw) != nil {
@@ -132,11 +148,15 @@ func mailcowContainers(c MailcowConfig, code int, body []byte) (bool, string) {
 	if c.Ignore != "" {
 		ign = strings.Split(strings.ToLower(c.Ignore), ",")
 	}
+	if len(raw) == 0 {
+		return false, "mailcow kapsayıcı listesi boş: dockerapi-mailcow yanıt vermiyor olabilir"
+	}
 	names := make([]string, 0, len(raw))
 	for k := range raw {
 		names = append(names, k)
 	}
 	sort.Strings(names)
+	ignored := mailcowIgnored(names, ign)
 	total := 0
 	var stopped []string
 	for _, k := range names {
@@ -151,23 +171,20 @@ func mailcowContainers(c MailcowConfig, code int, body []byte) (bool, string) {
 		if name == "" {
 			name = k
 		}
-		skip := false
-		for _, p := range ign {
-			if strings.Contains(strings.ToLower(name), p) {
-				skip = true
-				break
-			}
-		}
-		if skip {
+		if ignored[k] {
 			continue
 		}
 		total++
-		if !strings.EqualFold(strings.TrimSpace(ct.State), "running") {
-			stopped = append(stopped, truncate(name, 60))
+		if st := strings.ToLower(strings.TrimSpace(ct.State)); st != "running" {
+			label := truncate(name, 60)
+			if st != "" && st != "exited" {
+				label += " (" + truncate(st, 20) + ")"
+			}
+			stopped = append(stopped, label)
 		}
 	}
 	if total == 0 {
-		return false, "mailcow kapsayıcı listesi boş"
+		return false, "mailcow kapsayıcılarının hepsi yok sayılıyor: yok sayma listesini daraltın"
 	}
 	if len(stopped) > c.MaxStopped {
 		list := strings.Join(stopped, ", ")
@@ -183,18 +200,52 @@ func mailcowContainers(c MailcowConfig, code int, body []byte) (bool, string) {
 	return true, msg
 }
 
+// mailcowIgnored yok sayılan kapsayıcıları bulur. Tam ad ("postfix" ya da
+// "postfix-mailcow") varsa yalnız o atlanır; yoksa ad parçası aranır. Böylece
+// "postfix" yazmak postfix-tlspol-mailcow'u gizlemez.
+func mailcowIgnored(names, ign []string) map[string]bool {
+	out := map[string]bool{}
+	for _, p := range ign {
+		exact := false
+		for _, n := range names {
+			if l := strings.ToLower(n); l == p || l == p+"-mailcow" {
+				out[n], exact = true, true
+			}
+		}
+		if exact {
+			continue
+		}
+		for _, n := range names {
+			if strings.Contains(strings.ToLower(n), p) {
+				out[n] = true
+			}
+		}
+	}
+	return out
+}
+
+// mailcowPostfixDown postfix kapsayıcısının listede olup çalışmadığını söyler:
+// o durumda mailcow kuyruğu hata yerine boş liste olarak verir.
+func mailcowPostfixDown(body []byte) bool {
+	var raw map[string]struct {
+		State string `json:"state"`
+	}
+	if json.Unmarshal(body, &raw) != nil {
+		return false
+	}
+	ct, ok := raw["postfix-mailcow"]
+	return ok && !strings.EqualFold(strings.TrimSpace(ct.State), "running")
+}
+
 // mailcowQueue posta kuyruğu yanıtını değerlendirir (saf).
 func mailcowQueue(c MailcowConfig, code int, body []byte) (bool, string) {
-	if m := mailcowHTTP(code); m != "" {
+	if m := mailcowErr(code, body); m != "" {
 		return false, m
 	}
 	var items []struct {
 		Queue string `json:"queue_name"`
 	}
 	if json.Unmarshal(body, &items) != nil {
-		if mailcowAuthErr(body) {
-			return false, "mailcow API anahtarını reddetti: anahtarı ve API'ye izinli IP listesini denetleyin"
-		}
 		return false, "mailcow posta kuyruğu okunamadı"
 	}
 	deferred := 0
@@ -249,7 +300,9 @@ func (mailcowChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return Result{Up: false, PingMs: ping, Message: msg}
 	}
 	parts := []string{msg}
-	if c.MaxQueue > 0 {
+	if c.MaxQueue > 0 && mailcowPostfixDown(body) {
+		parts = append(parts, "Posta kuyruğu okunamadı: postfix-mailcow çalışmıyor")
+	} else if c.MaxQueue > 0 {
 		code, body, err := get("/api/v1/get/mailq/all")
 		if err != nil {
 			return Result{Up: false, PingMs: ping, Message: describeErr(ctx, err)}

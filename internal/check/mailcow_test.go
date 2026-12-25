@@ -71,10 +71,10 @@ func TestMailcowCheck(t *testing.T) {
 		t.Fatalf("yok say + sınır: %+v", r)
 	}
 	r := run(`{"url":"` + srv.URL + `","api_key":"yanlis"}`)
-	if r.Up || !strings.Contains(r.Message, "HTTP 401") || strings.Contains(r.Message, "yanlis") {
+	if r.Up || !strings.Contains(r.Message, "anahtar yanlış ya da API kapalı") || strings.Contains(r.Message, "yanlis") {
 		t.Fatalf("anahtar: %+v", r)
 	}
-	if en := i18n.Message("en", r.Message); !strings.HasPrefix(en, "mailcow rejected the API key (HTTP 401)") {
+	if en := i18n.Message("en", r.Message); !strings.HasPrefix(en, "mailcow rejected the API key: ") {
 		t.Fatalf("çeviri: %q", en)
 	}
 	containers = `<html>`

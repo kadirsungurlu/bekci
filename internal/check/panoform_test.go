@@ -23,6 +23,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"wazuh":           "https://w/app/login?nextUrl=%2Fapp%2Fwz-home#a",
 		"vllm":            "http://a:8000/v1/models?x=1",
 		"plesk":           "https://a:8443/admin/server/services?x=1",
+		"mailcow":         "https://a/admin/dashboard?x=1#t",
 		"awx":             "https://a/#/jobs/playbook/12/output?job_event__type=x",
 		"arr":             "http://s:8989/login?returnUrl=%2Fsystem",
 		"bazarr":          "http://b:6767/settings/general#a",
