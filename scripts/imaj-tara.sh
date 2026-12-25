@@ -44,4 +44,4 @@ docker run --rm \
   -v "${TRIVY_CACHE:-$HOME/.cache/trivy}:/root/.cache/trivy" \
   -v "$PWD:/w:ro" -w /w \
   "$TRIVY" image --image-src docker --scanners vuln --pkg-types os,library \
-  --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 --no-progress $ek "$IMAJ"
+  --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 --no-progress --skip-version-check $ek "$IMAJ"
