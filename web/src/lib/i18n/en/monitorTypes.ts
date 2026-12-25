@@ -1862,8 +1862,8 @@ export default {
     },
     opnsense: {
       url: 'Address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'OPNsense web interface address, e.g. https://fw.example.com.',
+      urlMsg: 'The address must start with http:// or https:// and contain no credentials (user@).',
+      urlHelp: 'OPNsense web interface address, e.g. https://fw.example.com. A page address copied from the browser also works.',
       key: 'API key',
       keyHelp: 'The key created for a user under System > Access > Users.',
       secret: 'API secret',
@@ -1871,9 +1871,9 @@ export default {
       maxDown: 'Max unhealthy gateways',
       maxDownHelp: 'When the number of gateways that are not Online exceeds this, the monitor counts as down (0: a single gateway is enough).',
       gateways: 'Gateways to watch',
-      gatewaysHelp: 'Optional, comma separated gateway names; a trailing * means prefix. Empty counts all gateways.',
+      gatewaysHelp: 'Optional, comma separated gateway names; a trailing * means prefix. Empty counts all gateways. OPNsense always shows a gateway as Online while its monitoring is off: turn it on under System > Gateways > Configuration.',
       upgradeDown: 'Count a pending update as down',
-      upgradeDownHelp: 'When on, the monitor counts as down while a firmware update is pending; the user needs the System: Firmware privilege.',
+      upgradeDownHelp: 'When on, the monitor counts as down while a firmware update is pending; the user needs the System: Firmware privilege. The message says so when OPNsense has not checked for updates.',
     },
     fortigate: {
       url: 'FortiGate address',

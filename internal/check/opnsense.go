@@ -17,7 +17,8 @@ import (
 // OPNsense izleyicisi (REST API). Basic kimlik (API anahtarı:gizli) ile
 // GET /api/routes/gateway/status okunur: status değeri "none" (Online)
 // olmayan ağ geçidi sorunlu sayılır; sayı max_down sınırını aşarsa down, ilk
-// 5 ad durumuyla iletide. gateways (virgülle, sonda * önek) süzgeci ada
+// 5 ad durumuyla iletide. Boş liste down (configd durunca HTTP 200 ile boş
+// gelir); izlemesi kapalı ağ geçitleri (monitor "~") iletide sayılır. gateways (virgülle, sonda * önek) süzgeci ada
 // uygulanır, hiçbiri uymazsa down. GET /api/core/firmware/status en iyi
 // çabayla okunur: bekleyen güncelleme iletiye yazılır, upgrade_down açıksa
 // down yapar; sürüm iletiye eklenir. Yönlendirme izlenmez.
@@ -41,10 +42,7 @@ func (opnsenseChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	for _, s := range []string{"/api", "/ui"} {
-		c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, s), "/")
-	}
+	c.URL = panoKoku(c.URL, "api", "ui", "index.php")
 	if c.URL == "" {
 		return nil, invalid("OPNsense adresi gerekli")
 	}
@@ -89,6 +87,7 @@ type opnsenseGateway struct {
 	Name             string `json:"name"`
 	Status           string `json:"status"`
 	StatusTranslated string `json:"status_translated"`
+	Monitor          string `json:"monitor"` // izleme adresi; dpinger izlemiyorsa "~"
 }
 
 type opnsenseGatewayList struct {
@@ -99,8 +98,22 @@ type opnsenseFirmware struct {
 	Status         string `json:"status"`
 	ProductVersion string `json:"product_version"`
 	Product        struct {
-		ProductVersion string `json:"product_version"`
+		ProductVersion string          `json:"product_version"`
+		ProductCheck   json.RawMessage `json:"product_check"`
 	} `json:"product"`
+}
+
+// opnsenseUpdateUnknown güncelleme durumunun neden bilinmediğini söyler (saf);
+// biliniyorsa boş döner. Açılıştan sonra denetim yapılana dek product_check
+// null, status yine "none" gelir.
+func opnsenseUpdateUnknown(f opnsenseFirmware) string {
+	switch {
+	case strings.EqualFold(strings.TrimSpace(f.Status), "error"):
+		return "OPNsense güncelleme sunucusunu denetleyemedi"
+	case string(f.Product.ProductCheck) == "null":
+		return "OPNsense güncelleme denetimi yapmamış"
+	}
+	return ""
 }
 
 // opnsenseVerdict ağ geçidi listesini değerlendirir (saf).
@@ -109,8 +122,12 @@ func opnsenseVerdict(c OPNsenseConfig, gws []opnsenseGateway) (bool, string) {
 	if c.Gateways != "" {
 		names = strings.Split(c.Gateways, ",")
 	}
+	if len(gws) == 0 {
+		// configd yanıt vermezse OPNsense HTTP 200 ile boş liste döner
+		return false, "OPNsense ağ geçidi listesi boş: configd durmuş ya da hiç ağ geçidi tanımlı değil"
+	}
 	var bad []string
-	total := 0
+	total, unwatched := 0, 0
 	for _, g := range gws {
 		if names != nil && !netbirdMatch(names, g.Name) {
 			continue
@@ -118,6 +135,10 @@ func opnsenseVerdict(c OPNsenseConfig, gws []opnsenseGateway) (bool, string) {
 		total++
 		st := strings.ToLower(strings.TrimSpace(g.Status))
 		if st == "none" {
+			// dpinger'ın izlemediği ağ geçidi hep Online görünür
+			if g.Monitor == "~" {
+				unwatched++
+			}
 			continue
 		}
 		label := strings.TrimSpace(g.StatusTranslated)
@@ -141,6 +162,9 @@ func opnsenseVerdict(c OPNsenseConfig, gws []opnsenseGateway) (bool, string) {
 	msg := fmt.Sprintf("OPNsense çalışıyor: %d ağ geçidi", total)
 	if len(bad) > 0 {
 		msg += "; " + fmt.Sprintf("sorunlu %d (sınır %d)", len(bad), c.MaxDown)
+	}
+	if unwatched > 0 {
+		msg += "; " + fmt.Sprintf("%d ağ geçidini OPNsense izlemiyor, durumu bilinmiyor", unwatched)
 	}
 	return true, msg
 }
@@ -202,9 +226,11 @@ func (opnsenseChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	case code == http.StatusUnauthorized:
 		return fail("OPNsense kimliği reddetti (HTTP 401): API anahtarını ve gizli değerini denetleyin")
 	case code == http.StatusForbidden:
-		return fail("OPNsense erişimi reddetti (HTTP 403): kullanıcıya Status: Gateways yetkisini verin")
+		return fail("OPNsense erişimi reddetti (HTTP 403): kullanıcıya System: Gateways yetkisini verin")
 	case code == http.StatusNotFound:
 		return fail("OPNsense API ucu bulunamadı (HTTP 404): adresi denetleyin")
+	case code >= 300 && code < 400 && strings.HasPrefix(c.URL, "https:"):
+		return fail(fmt.Sprintf("OPNsense yönlendirdi (HTTP %d): yalnız kök adresi girin", code))
 	case code >= 300 && code < 400:
 		return fail(fmt.Sprintf("OPNsense yönlendirdi (HTTP %d): adresi https:// ile yazın", code))
 	case code != http.StatusOK:
@@ -225,6 +251,8 @@ func (opnsenseChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		if pending {
 			msg += "; " + "güncelleme var"
+		} else if why := opnsenseUpdateUnknown(fw); why != "" && c.UpgradeDown {
+			msg += "; " + why
 		}
 		if ver != "" {
 			msg += "; " + fmt.Sprintf("OPNsense sürümü %s", ver)

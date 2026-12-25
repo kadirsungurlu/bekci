@@ -1865,8 +1865,8 @@ export default {
     },
     opnsense: {
       url: 'Adres',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'OPNsense arayüz adresi, ör. https://fw.ornek.com.',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, kimlik (kullanıcı@) içermemeli.',
+      urlHelp: 'OPNsense arayüz adresi, ör. https://fw.ornek.com. Tarayıcıdaki sayfa adresi de olur.',
       key: 'API anahtarı',
       keyHelp: 'System > Access > Users bölümünde kullanıcı için açılan anahtar (key).',
       secret: 'API gizli değeri',
@@ -1874,9 +1874,9 @@ export default {
       maxDown: 'En çok sorunlu ağ geçidi',
       maxDownHelp: 'Online olmayan ağ geçidi sayısı bunu aşarsa çalışmıyor sayılır (0: tek ağ geçidi bile yeter).',
       gateways: 'İzlenecek ağ geçitleri',
-      gatewaysHelp: 'İsteğe bağlı, virgülle ağ geçidi adları; sonda * önek demektir. Boşsa tümü sayılır.',
+      gatewaysHelp: 'İsteğe bağlı, virgülle ağ geçidi adları; sonda * önek demektir. Boşsa tümü sayılır. OPNsense izlemesi kapalı ağ geçidini hep Online gösterir: System > Gateways > Configuration bölümünde izlemeyi açın.',
       upgradeDown: 'Bekleyen güncellemede çalışmıyor say',
-      upgradeDownHelp: 'Açıksa yazılım güncellemesi beklerken izleyici çalışmıyor sayılır; kullanıcıya System: Firmware yetkisi gerekir.',
+      upgradeDownHelp: 'Açıksa yazılım güncellemesi beklerken izleyici çalışmıyor sayılır; kullanıcıya System: Firmware yetkisi gerekir. OPNsense güncellemeleri denetlememişse iletide yazar.',
     },
     fortigate: {
       url: 'FortiGate adresi',

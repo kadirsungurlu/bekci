@@ -77,7 +77,6 @@ var deneysel = map[string]bool{
 	"northflank_build":     true,
 	"octopus":              true,
 	"omada":                true,
-	"opnsense":             true,
 	"ovirt":                true,
 	"prtg":                 true,
 	"railway_deploy":       true,

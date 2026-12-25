@@ -41,7 +41,7 @@ func TestOPNsenseCheck(t *testing.T) {
 		return opnsenseChecker{}.Check(context.Background(), raw)
 	}
 	base := `{"url":"` + srv.URL + `/api/","key":"anahtar","secret":"gizli"`
-	if r := run(base + `}`); !r.Up || r.Message != "OPNsense çalışıyor: 0 ağ geçidi; OPNsense sürümü 25.1.3" {
+	if r := run(base + `}`); r.Up || !strings.Contains(r.Message, "listesi boş") {
 		t.Fatalf("boş: %+v", r)
 	}
 	gws = `{"items":[{"name":"WAN_DHCP","status":"none","status_translated":"Online"},{"name":"WAN2_PPPOE","status":"none","status_translated":"Online"}]}`
