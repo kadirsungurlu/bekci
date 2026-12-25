@@ -28,6 +28,8 @@ import (
 // saatten eskiyse bayat. Kimlik: Bearer belirteç (argo auth token ya da
 // hizmet hesabı belirteci); sunucu kipi açıksa boş. Yalnız okunur;
 // yönlendirme izlenmez.
+// Sunucuda iş akışı arşivi açıksa aynı uç arşivdekileri de döndürür: TTL ile
+// kümeden silinen çalışma da sayılır (v4.1.8 ile ölçüldü).
 
 type ArgoWorkflowsConfig struct {
 	URL          string `json:"url"`
@@ -48,7 +50,8 @@ var (
 	argoNameRe  = regexp.MustCompile(`^[a-z0-9]([a-z0-9.\-]{0,251}[a-z0-9])?$`)
 	argoLabelRe = regexp.MustCompile(`^[A-Za-z0-9_.\-/=!, ()]{1,500}$`)
 	// Arayüz sayfa yolları: tarayıcıdan yapıştırılan adres köke indirilir.
-	argoUISegs = []string{"/workflows", "/workflow-templates", "/cron-workflows", "/archived-workflows", "/cluster-workflow-templates", "/event-sources", "/sensors", "/userinfo", "/api/v1"}
+	argoUISegs = []string{"/workflows", "/workflow-templates", "/cron-workflows", "/archived-workflows", "/cluster-workflow-templates", "/event-sources", "/sensors", "/userinfo", "/api/v1",
+		"/login", "/reports", "/event-flow", "/workflow-event-bindings", "/timeline", "/widgets", "/plugins", "/apidocs", "/help"}
 )
 
 func (argoWorkflowsChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
@@ -187,10 +190,7 @@ func argoWorkflowsVerdict(wfs []argoWorkflow, c ArgoWorkflowsConfig, now time.Ti
 	}
 	name := w.Metadata.Name
 	if w.Status.Phase != "Succeeded" {
-		msg := strings.TrimSpace(w.Status.Message)
-		if len(msg) > 200 {
-			msg = msg[:200] + "..."
-		}
+		msg := truncate(strings.TrimSpace(w.Status.Message), 200)
 		if w.Status.Phase == "Error" {
 			if msg == "" {
 				return false, fmt.Sprintf("Argo Workflows: %s hatayla bitti (Error), %s önce", name, ghAgo(age))
@@ -252,9 +252,26 @@ func (argoWorkflowsChecker) Check(ctx context.Context, raw json.RawMessage) Resu
 	case resp.StatusCode == http.StatusForbidden:
 		return res(false, fmt.Sprintf("Argo Workflows yetki reddi (HTTP %d): %s ad alanında iş akışlarını listeleme izni yok", resp.StatusCode, c.Namespace))
 	case resp.StatusCode == http.StatusNotFound:
-		return res(false, "Argo Workflows API'si bulunamadı (HTTP 404): adresi ve --basehref yolunu denetleyin")
+		return res(false, "Argo Workflows API'si bulunamadı (HTTP 404): adresi ve --base-href yolunu denetleyin")
 	case resp.StatusCode >= 300 && resp.StatusCode < 400:
 		return res(false, fmt.Sprintf("Argo Workflows yönlendirme döndürdü (HTTP %d): adresi ve belirteci denetleyin", resp.StatusCode))
+	}
+	if resp.StatusCode != http.StatusOK {
+		// Go'nun TLS dinleyicisi düz HTTP isteğine bu metinle 400 döner.
+		if strings.Contains(string(b), "HTTP request to an HTTPS server") {
+			return res(false, "Argo Workflows TLS bekliyor: adresi https:// ile yazın")
+		}
+		// Argo hataları {"code":3,"message":"..."} biçimindedir (ör. bozuk etiket seçici).
+		var e struct {
+			Code    int    `json:"code"`
+			Message string `json:"message"`
+		}
+		if json.Unmarshal(b, &e) == nil && e.Code != 0 && strings.TrimSpace(e.Message) != "" {
+			return res(false, fmt.Sprintf("Argo Workflows hatası (HTTP %d): %s", resp.StatusCode, truncate(strings.TrimSpace(e.Message), 200)))
+		}
+	} else if strings.HasPrefix(strings.TrimSpace(string(b)), "<") {
+		// Bilinmeyen her yol arayüzün HTML sayfasını 200 ile döndürür.
+		return res(false, "Argo Workflows API'si yerine web sayfası döndü: adresi ve alt yolu denetleyin")
 	}
 	var page struct {
 		Items *[]argoWorkflow `json:"items"`

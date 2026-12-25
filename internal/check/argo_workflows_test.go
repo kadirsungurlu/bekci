@@ -34,6 +34,12 @@ func TestArgoWorkflowsCheck(t *testing.T) {
 			w.Write([]byte(`<html></html>`))
 		case "/api/v1/workflows/bos":
 			w.Write([]byte(`{}`))
+		case "/api/v1/workflows/secici":
+			w.WriteHeader(http.StatusBadRequest)
+			w.Write([]byte(`{"code":3,"message":"unable to parse requirement: found '=', expected: identifier"}`))
+		case "/api/v1/workflows/tls":
+			w.WriteHeader(http.StatusBadRequest)
+			w.Write([]byte("Client sent an HTTP request to an HTTPS server.\n"))
 		case "/api/v1/workflows/yonlen":
 			http.Redirect(w, r, "/oauth2/redirect", http.StatusFound)
 		default:
@@ -88,6 +94,11 @@ func TestArgoWorkflowsCheck(t *testing.T) {
 	if en := i18n.Message("en", r.Message); !strings.Contains(en, "a3 ended with an error") {
 		t.Fatalf("EN: %q", en)
 	}
+	// Uzun ileti harf ortasından kesilmez.
+	body = list(wf("a4", "Failed", time.Hour, strings.Repeat("ş", 300)))
+	if r = run(base + `}`); !strings.Contains(r.Message, strings.Repeat("ş", 200)+"…") || strings.Contains(r.Message, "\ufffd") {
+		t.Fatalf("kesme: %+v", r)
+	}
 	// Bayat.
 	body = list(wf("b1", "Succeeded", 30*time.Hour, ""))
 	if r = run(base + `,"max_age_h":26}`); r.Up || !strings.Contains(r.Message, "en fazla 26 sa") {
@@ -123,8 +134,11 @@ func TestArgoWorkflowsCheck(t *testing.T) {
 	if r = run(ns("yok") + `}`); r.Up || !strings.Contains(i18n.Message("en", r.Message), "not found (HTTP 404)") {
 		t.Fatalf("404: %+v", r)
 	}
-	for _, n := range []string{"html", "bos"} {
-		if r = run(ns(n) + `}`); r.Up || !strings.Contains(i18n.Message("en", r.Message), "does not look like") {
+	for n, want := range map[string]string{
+		"bos": "does not look like", "html": "web page was returned", "tls": "with https://",
+		"secici": "error (HTTP 400): unable to parse requirement",
+	} {
+		if r = run(ns(n) + `}`); r.Up || !strings.Contains(i18n.Message("en", r.Message), want) {
 			t.Fatalf("%s: %+v", n, r)
 		}
 	}
@@ -148,6 +162,9 @@ func TestArgoWorkflowsNormalize(t *testing.T) {
 		"https://argo.ornek.com/workflows/argo?phase=Failed":    "https://argo.ornek.com",
 		"https://ornek.com/argo/cron-workflows/argo/gece":       "https://ornek.com/argo",
 		"https://ornek.com/argo/workflow-templates/argo/yedek/": "https://ornek.com/argo",
+		"https://argo.ornek.com/login?redirect=x":               "https://argo.ornek.com",
+		"https://ornek.com/argo/reports/isler":                  "https://ornek.com/argo",
+		"https://ornek.com/argo/event-flow/isler":               "https://ornek.com/argo",
 		"https://ornek.com/workflowsx":                          "https://ornek.com/workflowsx",
 	} {
 		c, err := norm(`{"url":"` + in + `","namespace":"argo"}`)

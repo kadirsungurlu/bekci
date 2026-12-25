@@ -3907,7 +3907,7 @@ export default {
     },
     argo_workflows: {
       url: 'Argo Workflows address',
-      urlHelp: 'Root address of the Argo Server (e.g. https://argo.example.com; include the sub-path if served under --basehref). A page path pasted from the browser is dropped.',
+      urlHelp: 'Root address of the Argo Server (e.g. https://argo.example.com; include the sub-path if served under --base-href behind a reverse proxy). A page path pasted from the browser is dropped.',
       namespace: 'Namespace',
       namespaceMsg: 'Lowercase letters, digits and hyphens only.',
       namespaceHelp: 'Kubernetes namespace the workflows run in.',
@@ -3920,7 +3920,7 @@ export default {
       labelsHelp: 'Extra Kubernetes label selector (e.g. team=data,env!=test). All filters must match together.',
       token: 'Access token',
       tokenHelp: 'Output of argo auth token or a service account token with list permission on workflows. Can be left empty when the server runs with --auth-mode=server.',
-      maxAgeHelp: 'The monitor counts as down when the last finished workflow is older than this (26 for a nightly CronWorkflow). 0 disables it. Workflows deleted by Argo TTL are not counted.',
+      maxAgeHelp: 'The monitor counts as down when the last finished workflow is older than this (26 for a nightly CronWorkflow). 0 disables it. Workflows deleted by the Argo TTL count only when the workflow archive is enabled.',
     },
     spinnaker_pipeline: {
       url: 'Gate address',

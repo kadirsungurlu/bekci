@@ -3910,7 +3910,7 @@ export default {
     },
     argo_workflows: {
       url: 'Argo Workflows adresi',
-      urlHelp: 'Argo Server\'ın kök adresi (ör. https://argo.example.com; --basehref ile alt yoldaysa o yol dahil). Tarayıcıdan yapıştırılan sayfa yolu atılır.',
+      urlHelp: 'Argo Server\'ın kök adresi (ör. https://argo.example.com; ters vekil arkasında --base-href ile alt yoldaysa o yol dahil). Tarayıcıdan yapıştırılan sayfa yolu atılır.',
       namespace: 'Ad alanı',
       namespaceMsg: 'Yalnız küçük harf, rakam ve tire.',
       namespaceHelp: 'İş akışlarının çalıştığı Kubernetes ad alanı.',
@@ -3923,7 +3923,7 @@ export default {
       labelsHelp: 'Ek Kubernetes etiket seçici (ör. ekip=veri,ortam!=test). Tüm süzgeçler birlikte uyar.',
       token: 'Erişim belirteci',
       tokenHelp: 'argo auth token çıktısı ya da workflows list izni olan hizmet hesabı belirteci. Sunucu --auth-mode=server ile çalışıyorsa boş bırakılabilir.',
-      maxAgeHelp: 'Biten son iş akışı bundan eskiyse çalışmıyor sayılır (gecelik CronWorkflow için 26). 0 kapalı. Argo TTL ile sildiği iş akışlarını saymaz.',
+      maxAgeHelp: 'Biten son iş akışı bundan eskiyse çalışmıyor sayılır (gecelik CronWorkflow için 26). 0 kapalı. Argo\'nun TTL ile sildiği iş akışları yalnız iş akışı arşivi açıksa sayılır.',
     },
     spinnaker_pipeline: {
       url: 'Gate adresi',
