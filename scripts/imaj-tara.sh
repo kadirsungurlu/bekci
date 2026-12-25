@@ -8,6 +8,8 @@
 #   (imaj@sha256:...) her mimari için ayrı çağrılır. Yerelde aynı adla imaj
 #   varsa yine yerel imaj taranır (yalnız o mimaride derlenmiş olmalı).
 #   Kayıt defteri girişi ~/.docker/config.json'dan okunur (varsa).
+# TRIVY_JSON=<dosya>: tablo yerine trivy JSON çıktısı bu dosyaya yazılır
+#   (zamanlanmış taramanın rapor üretimi için); çıkış kodu aynıdır.
 # İstisnalar .trivyignore.yaml'da; her kayıt gerekçe (statement) ve bitiş
 # tarihi (expired_at) ister, yoksa tarama hiç başlamaz.
 # Trivy, sürümü ve özeti sabit imajdan çalışır (eylem/etiket kaydırmasına kapalı).
@@ -60,7 +62,9 @@ if [ -n "$PLATFORM" ]; then
   fi
   kaynak="$kaynak --platform $PLATFORM"
 fi
-echo "imaj-tara: $IMAJ ${PLATFORM:-yerel} ($kaynak)"
+echo "imaj-tara: $IMAJ ${PLATFORM:-yerel} ($kaynak)" >&2
+bicim=""
+[ -z "${TRIVY_JSON:-}" ] || bicim="--format json"
 
 mkdir -p "${TRIVY_CACHE:-$HOME/.cache/trivy}"
 # shellcheck disable=SC2086
@@ -69,4 +73,4 @@ docker run --rm \
   -v "${TRIVY_CACHE:-$HOME/.cache/trivy}:/root/.cache/trivy" $giris \
   -v "$PWD:/w:ro" -w /w \
   "$TRIVY" image $kaynak --scanners vuln --pkg-types os,library \
-  --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 --no-progress --skip-version-check $ek "$IMAJ"
+  --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 --no-progress --skip-version-check $ek $bicim "$IMAJ" > "${TRIVY_JSON:-/dev/stdout}"
