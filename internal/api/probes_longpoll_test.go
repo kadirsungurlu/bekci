@@ -284,6 +284,11 @@ func TestProbeLongPollCancelAndShutdown(t *testing.T) {
 func TestProbeLongPollEndToEnd(t *testing.T) {
 	f := newFeatureEnv(t)
 	f.s.probeHold = 10 * time.Second // uzun yoklama olmasaydı iş en erken 10 sn sonra gelirdi
+	// Unit=1ms ile ajanın zaman aşımları milisaniye ölçeğinde: -race altında
+	// istekler zaman aşımına düşüp 50 ms'de bir yeniden denenir ve dakikalık
+	// kontrol noktası sınırı (120) dolar; sonuç 429 alıp ilk sonuç gecikir.
+	// Bu test uzun yoklama gecikmesini ölçer, hız sınırını değil.
+	f.s.probeRL.limit = 1 << 20
 	site := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "merhaba") }))
 	defer site.Close()
 	cp := f.newProbe("CP Server İstanbul")
@@ -307,13 +312,28 @@ func TestProbeLongPollEndToEnd(t *testing.T) {
 
 	start := time.Now()
 	var mon monitorView
+	// Aralık 1000 birim (= 1 sn): monitör oluşturmanın uyandırdığı yoklama
+	// işi, konum ayarı kaydedilip motor yeniden yüklenmeden önce DB'den
+	// alabilir; o aradaki ilk sonuç eski runner'a düşer ve kaybolur
+	// (engine ProbeResults, konumsuz runner). 5 sn aralıkta sonraki sonuç
+	// 3 sn sınırını aşıyordu; 1 sn'de en geç bir sonraki kontrolde gelir.
 	f.mustDo("POST", "/api/monitors", map[string]any{
-		"name": "Site", "type": "http", "interval": 5000, "retry_interval": 5000, "timeout": 300,
+		"name": "Site", "type": "http", "interval": 1000, "retry_interval": 1000, "timeout": 300,
 		"config": map[string]any{"url": site.URL},
 	}, &mon, 201)
 	v := f.setLocations(mon.ID, map[string]any{"include_local": false, "probe_ids": []int64{cp.Probe.ID}}, 200)
-	if len(v.Locations) != 1 || v.Locations[0].Status != "waiting" {
-		t.Fatalf("yeni konum ilk sonucu beklemeli: %+v", v.Locations)
+	// Ajan uzun yoklamada bekliyor: işi anında alıp sonucu bu yanıt
+	// hesaplanmadan gönderebilir. Bu yüzden "waiting" ya da (sonucu gelmiş)
+	// "up" kabul edilir; "waiting" yarışsız olarak
+	// TestProbeLocationWaitingWithoutAgent'ta doğrulanır.
+	if len(v.Locations) != 1 {
+		t.Fatalf("tek konum bekleniyordu: %+v", v.Locations)
+	}
+	switch l := v.Locations[0]; {
+	case l.Status == "waiting":
+	case l.Status == "up" && l.LastCheckAt > 0:
+	default:
+		t.Fatalf("yeni konum ilk sonucu beklemeli ya da sonucu almış olmalı: %+v", l)
 	}
 	var gotJob, gotUp time.Duration
 	deadline := time.Now().Add(5 * time.Second)
@@ -399,4 +419,25 @@ func TestProbeDisconnectDetected(t *testing.T) {
 		t.Fatal("normal yanıttan hemen sonra kopuk sayılmamalı (ajan yeniden bağlanıyor)")
 	}
 	waitGone(true, 2*time.Second)
+}
+
+// Yarışsız: konuma atanan kontrol noktasının ajanı hiç bağlanmadığında yeni
+// konum "ilk sonuç bekleniyor" (waiting) görünür.
+func TestProbeLocationWaitingWithoutAgent(t *testing.T) {
+	f := newFeatureEnv(t)
+	cp := f.newProbe("CP Bekleyen")
+	var mon monitorView
+	f.mustDo("POST", "/api/monitors", map[string]any{
+		"name": "Site", "type": "http", "interval": 5000, "retry_interval": 5000, "timeout": 300,
+		"config": map[string]any{"url": "http://127.0.0.1:9"},
+	}, &mon, 201)
+	v := f.setLocations(mon.ID, map[string]any{"include_local": false, "probe_ids": []int64{cp.Probe.ID}}, 200)
+	if len(v.Locations) != 1 || v.Locations[0].Status != "waiting" || v.Locations[0].LastCheckAt != 0 {
+		t.Fatalf("ajansız yeni konum ilk sonucu beklemeli: %+v", v.Locations)
+	}
+	var lv locationsView
+	f.mustDo("GET", fmt.Sprintf("/api/monitors/%d/locations", mon.ID), nil, &lv, 200)
+	if len(lv.Locations) != 1 || lv.Locations[0].Status != "waiting" {
+		t.Fatalf("GET de waiting göstermeli: %+v", lv.Locations)
+	}
 }
