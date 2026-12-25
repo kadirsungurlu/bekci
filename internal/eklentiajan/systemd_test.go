@@ -84,6 +84,27 @@ func TestSystemdKafes(t *testing.T) {
 	}
 }
 
+// Soket yolu (SELinux Enforcing iken seçilir) her sistemde aynı sonucu verir:
+// ayrı stdout/stderr, çıkış kodu, kesilen büyük çıktı, arkada kalan çocuk.
+// VM KABUL: AlmaLinux 10 Enforcing'de PLUGIN_SANDBOX=systemd ile de koşulur.
+func TestSystemdSocketStdio(t *testing.T) {
+	e := needSystemd(t)
+	e.forceSocket = true
+	o := e.Run(context.Background(), Spec{Unit: NewUnit("soket"), RunAs: "nobody",
+		Body: []byte("echo 'WARNING - soket | x=1'\necho hata >&2\nsleep 60 &\nexit 1\n"), Timeout: 10 * time.Second})
+	if o.Err != nil || o.ExitCode != 1 || o.TimedOut || string(o.Stdout) != "WARNING - soket | x=1\n" || string(o.Stderr) != "hata\n" {
+		t.Fatalf("%+v", o)
+	}
+	if o.Elapsed > 20*time.Second {
+		t.Fatalf("arka plan çocuğu beklendi: %s", o.Elapsed)
+	}
+	o = e.Run(context.Background(), Spec{Unit: NewUnit("soket"), RunAs: "nobody",
+		Body: []byte("head -c 200000 /dev/zero | tr '\\0' a"), Timeout: 10 * time.Second})
+	if !o.Truncated || len(o.Stdout) != eklenti.MaxOutput+1 {
+		t.Fatalf("büyük çıktı: kesik %v uzunluk %d", o.Truncated, len(o.Stdout))
+	}
+}
+
 func TestSystemdNagiosZamanAsimiCikti(t *testing.T) {
 	e := needSystemd(t)
 	o := e.Run(context.Background(), Spec{Unit: NewUnit("nagios"), RunAs: "nobody",

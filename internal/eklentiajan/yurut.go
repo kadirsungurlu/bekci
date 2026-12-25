@@ -36,8 +36,9 @@ const (
 	tasksMax    = "32"
 	stopSec     = 5
 	maxStderr   = 1 << 10
-	minSystemd  = 254 // D5
-	pidsSystemd = 257 // PrivatePIDs
+	drainWait   = 5 * time.Second // süreç bittikten sonra çıktının kalanı
+	minSystemd  = 254             // D5
+	pidsSystemd = 257             // PrivatePIDs
 )
 
 // Gizlenen yollar: ajan belirteci, yerel güven kökü, kayıt, betik durumu.
@@ -71,6 +72,8 @@ type Executor interface {
 // Systemd gerçek yürütücü: eklenti ajanın alt süreci değildir, PID 1 başlatır.
 type Systemd struct {
 	PrivatePIDs bool
+
+	forceSocket bool // test: SELinux olmadan da soket yolu
 }
 
 // NewUnit benzersiz birim adı.
@@ -123,20 +126,32 @@ func (e *Systemd) Run(ctx context.Context, s Spec) Outcome {
 	}
 	cmd := exec.Command(path, e.Args(s)...)
 	cmd.Env = []string{"PATH=/usr/sbin:/usr/bin:/sbin:/bin"}
-	return runWait(ctx, cmd, s, func() { exec.Command("systemctl", "stop", s.Unit).Run() })
+	return runWait(ctx, cmd, s, e.forceSocket || selinuxEnforcing(), func() { exec.Command("systemctl", "stop", s.Unit).Run() })
 }
 
 // runWait süreci başlatır, çıktıyı sınırlı toplar, bitene dek bekler. Süre
 // kafesin içinde kesilir; istemci takılırsa güvenlik sayacı önce extra'yı
-// (birimi durdur) sonra süreci öldürür.
-func runWait(ctx context.Context, cmd *exec.Cmd, s Spec, extra func()) Outcome {
+// (birimi durdur) sonra süreci öldürür. sock: girdi/çıktı boru yerine soket
+// çifti (systemd-run --pipe, SELinux Enforcing; bkz. socketStdio).
+func runWait(ctx context.Context, cmd *exec.Cmd, s Spec, sock bool, extra func()) Outcome {
 	out := &headBuf{limit: eklenti.MaxOutput + 1} // fazlası: ayrıştırıcı kesildiğini görür
 	errb := &headBuf{limit: maxStderr}
-	cmd.Stdin = bytes.NewReader(s.Body)
-	cmd.Stdout, cmd.Stderr = out, errb
-	cmd.WaitDelay = 5 * time.Second
+	started, drain := func() {}, func(time.Duration) {}
+	if sock {
+		var err error
+		if started, drain, err = socketStdio(cmd, s.Body, out, errb); err != nil {
+			return Outcome{ExitCode: -1, Err: err}
+		}
+	} else {
+		cmd.Stdin = bytes.NewReader(s.Body)
+		cmd.Stdout, cmd.Stderr = out, errb
+		cmd.WaitDelay = drainWait
+	}
 	start := time.Now()
-	if err := cmd.Start(); err != nil {
+	err := cmd.Start()
+	started()
+	if err != nil {
+		drain(drainWait)
 		return Outcome{ExitCode: -1, Err: err}
 	}
 	stop := func() {
@@ -156,7 +171,8 @@ func runWait(ctx context.Context, cmd *exec.Cmd, s Spec, extra func()) Outcome {
 		case <-done:
 		}
 	}()
-	err := cmd.Wait()
+	err = cmd.Wait()
+	drain(drainWait)
 	o := Outcome{Stdout: out.b, Truncated: out.over, Stderr: errb.b, Elapsed: time.Since(start)}
 	var xe *exec.ExitError
 	switch {

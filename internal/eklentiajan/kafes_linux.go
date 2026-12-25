@@ -102,7 +102,7 @@ func (k *Kafes) Run(ctx context.Context, s Spec) Outcome {
 		defer kapat()
 		cmd.SysProcAttr.UseCgroupFD, cmd.SysProcAttr.CgroupFD = true, fd
 	}
-	return runWait(ctx, cmd, s, nil)
+	return runWait(ctx, cmd, s, false, nil)
 }
 
 // KafesGiris yardımcı tarafı: argümanlar runAs, süre (sn), ağ (0/1). Kafesi
