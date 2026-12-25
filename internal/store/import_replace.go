@@ -21,6 +21,7 @@ type replaceSnapshot struct {
 	maintMons    map[int64][]string    // bakım → monitör adları
 	incidentPage map[int64]string      // elle açılan olay → durum sayfası adresi (slug)
 	systemMail   string                // sistem e-posta kanalının adı
+	links        *linkSnapshot         // satırı olduğu gibi geri yazılanlar (import_links.go)
 }
 
 type namedRule struct {
@@ -146,6 +147,10 @@ func snapshotForReplace(ctx context.Context, tx *Tx) (*replaceSnapshot, error) {
 		}); err != nil {
 		return nil, err
 	}
+	var err error
+	if rs.links, err = snapshotLinks(ctx, tx); err != nil {
+		return nil, err
+	}
 	var raw string
 	if err := tx.QueryRowContext(ctx, "SELECT value FROM settings WHERE key = ?", appSettingsKey).Scan(&raw); err == nil {
 		var a AppSettings
@@ -219,7 +224,7 @@ func (rs *replaceSnapshot) restore(ctx context.Context, tx *Tx, monIDs, tagIDs, 
 			}
 		}
 	}
-	return nil
+	return rs.links.restore(ctx, tx)
 }
 
 // setSystemMailTx ayarlardaki sistem e-posta kanalını yazar (0: yok).

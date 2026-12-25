@@ -143,6 +143,10 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 	if err != nil {
 		return nil, err
 	}
+	slas, err := s.store.AllMonitorSLAs(ctx)
+	if err != nil {
+		return nil, err
+	}
 	probeName := map[int64]string{}
 	if probes, err := s.store.ListProbesOfKind(ctx, store.ProbeKindLocation); err == nil {
 		for _, p := range probes {
@@ -177,6 +181,9 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 		}
 		for _, t := range mtags[m.ID] {
 			bm.Tags = append(bm.Tags, backup.MonitorTag{Name: t.Name, Value: t.Value})
+		}
+		if v, ok := slas[m.ID]; ok {
+			bm.SLA = &backup.MonitorSLA{Target: v.Target, WindowDays: v.WindowDays}
 		}
 		if l, ok := locations[m.ID]; ok && l.Configured() {
 			ml := &backup.MonitorLocations{IncludeLocal: l.IncludeLocal, Probes: []string{}, DownWhen: l.DownWhen, NotifyPartial: l.NotifyPartial}
@@ -704,6 +711,13 @@ func (s *Server) planImport(ctx context.Context, conv *backup.Result, replace bo
 			m.PushToken = tok
 		}
 		im := store.ImportMonitor{FileID: fileID, Monitor: m, ServerName: bm.Server, DependsOn: bm.DependsOn}
+		if v := bm.SLA; v != nil {
+			if v.Target >= store.SLAMinTarget && v.Target <= store.SLAMaxTarget && store.SLAWindowOK(v.WindowDays) {
+				im.SLA = &store.MonitorSLA{Target: v.Target, WindowDays: v.WindowDays}
+			} else {
+				it.Messages = append(it.Messages, "Geçersiz SLA hedefi atıldı")
+			}
+		}
 		seenRef := map[store.ImportRef]bool{}
 		for _, name := range bm.Notifications {
 			ref, ok := notifRefs[name]

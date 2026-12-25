@@ -36,6 +36,8 @@ type ImportMonitor struct {
 	// çevrilmiş); nil ise yalnızca ana sunucu (değiştir modunda eski ayar
 	// ada göre korunur, bkz. import_replace.go).
 	Locations *LocationSetup
+	// SLA dosyadan gelen hedef; yoksa değiştir modunda mevcut hedef korunur.
+	SLA *MonitorSLA
 	// ServerName çalıştığı sunucunun adı; bu kurulumda o adda sunucu yoksa bağ kurulmaz.
 	ServerName string
 	// DependsOn üst monitörün dosya kimliği (0 = yok); bütün monitörler
@@ -231,6 +233,12 @@ func (s *Store) Import(ctx context.Context, d *ImportData) (ImportResult, error)
 			first(monByName, m.Name, id)
 			if im.FileID != 0 {
 				res.IDMap[im.FileID] = id
+			}
+			if im.SLA != nil {
+				if _, err := tx.ExecContext(ctx, "INSERT INTO monitor_sla (monitor_id, target, window_days, updated_at) VALUES (?, ?, ?, ?)",
+					id, im.SLA.Target, im.SLA.WindowDays, now); err != nil {
+					return err
+				}
 			}
 			if im.Locations != nil {
 				if err := setMonitorLocationsTx(ctx, tx, id, *im.Locations); err != nil {

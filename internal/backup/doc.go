@@ -119,6 +119,12 @@ type MonitorTag struct {
 	Value string `json:"value,omitempty"`
 }
 
+// MonitorSLA izleyicinin SLA hedefi (yüzde) ve penceresi (gün).
+type MonitorSLA struct {
+	Target     float64 `json:"target"`
+	WindowDays int     `json:"window_days"`
+}
+
 type Monitor struct {
 	ID              int64           `json:"id"` // dosya içi kimlik
 	Name            string          `json:"name"`
@@ -147,6 +153,7 @@ type Monitor struct {
 	// Locations çok konumlu kontrol ayarı; kontrol noktaları adlarıyla (geri
 	// yüklemede aynı adlı kontrol noktası aranır). Yoksa yalnızca ana sunucu.
 	Locations *MonitorLocations `json:"locations,omitempty"`
+	SLA       *MonitorSLA       `json:"sla,omitempty"` // SLA hedefi (ÜRÜN-48)
 	// Server çalıştığı sunucunun adı (geri yüklemede aynı adlı sunucu aranır).
 	Server string `json:"server,omitempty"`
 	// DependsOn üst monitörün dosya içi kimliği (0 = yok).

@@ -675,6 +675,7 @@ var errorsEN = map[string]string{
 	"Üst monitör dosyada bulunamadı; bağımlılık atıldı":                                            "The parent monitor was not found in the file; the dependency was dropped",
 	"Üst monitör bağı döngü oluşturuyor; bağımlılık atıldı":                                        "The parent monitor link creates a loop; the dependency was dropped",
 	"Geçersiz runbook adresi atıldı":                                                               "Invalid runbook URL was dropped",
+	"Geçersiz SLA hedefi atıldı":                                                                   "Invalid SLA target was dropped",
 	"Monitör tipi “%s” bu sürümde yok":                                                             "Monitor type “%s” isn't available in this version",
 	"Dosyada aynı kimlikte başka bir monitör var; durum sayfaları buna bağlanamaz":                 "The file has another monitor with the same ID; status pages can't be linked to it",
 	"Aynı ad ve hedefle bir monitör zaten var; eklenmedi":                                          "A monitor with the same name and target already exists; not added",

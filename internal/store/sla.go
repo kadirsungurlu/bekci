@@ -51,6 +51,25 @@ func (s *Store) MonitorSLA(ctx context.Context, monitorID int64) (*MonitorSLA, e
 	return &v, nil
 }
 
+// AllMonitorSLAs kayıtlı bütün hedefler (monitör kimliğine göre).
+func (s *Store) AllMonitorSLAs(ctx context.Context) (map[int64]MonitorSLA, error) {
+	rows, err := s.db.QueryContext(ctx, "SELECT monitor_id, target, window_days FROM monitor_sla")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[int64]MonitorSLA{}
+	for rows.Next() {
+		var id int64
+		var v MonitorSLA
+		if err := rows.Scan(&id, &v.Target, &v.WindowDays); err != nil {
+			return nil, err
+		}
+		out[id] = v
+	}
+	return out, rows.Err()
+}
+
 // SetMonitorSLA hedefi yazar; target 0 ise siler.
 func (s *Store) SetMonitorSLA(ctx context.Context, monitorID int64, target float64, windowDays int, now int64) error {
 	if target == 0 {
