@@ -67,7 +67,11 @@ RUN --mount=type=cache,target=/root/.cache/go-build --mount=type=secret,id=agent
 FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 # postgresql18-client: gece yedeği (pg_dump) dış veritabanında da çalışsın.
 # Ana sürüm compose'daki veritabanıyla aynı (18).
-RUN apk upgrade --no-cache \
+# APK_TAZE (CI: günün tarihi) değişince bu katman yeniden kurulur; yoksa
+# önbellekten gelen eski katman Alpine güvenlik yamalarını almaz.
+ARG APK_TAZE=yerel
+RUN echo "apk tazeleme: ${APK_TAZE}" \
+    && apk upgrade --no-cache \
     && apk add --no-cache ca-certificates postgresql18-client su-exec \
     && adduser -D -H -u 1000 uptime \
     && mkdir -p /data \

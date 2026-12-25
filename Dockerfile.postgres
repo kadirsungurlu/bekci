@@ -76,7 +76,11 @@ RUN --mount=type=cache,target=/root/.cache/go-build --mount=type=secret,id=agent
 # alpine:3.24
 FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 ENV PG_MAJOR=18
-RUN apk upgrade --no-cache \
+# APK_TAZE (CI: günün tarihi) değişince bu katman yeniden kurulur; yoksa
+# önbellekten gelen eski katman Alpine güvenlik yamalarını almaz.
+ARG APK_TAZE=yerel
+RUN echo "apk tazeleme: ${APK_TAZE}" \
+    && apk upgrade --no-cache \
     && apk add --no-cache "postgresql${PG_MAJOR}" "postgresql${PG_MAJOR}-client" \
       su-exec tini ca-certificates \
     && postgres --version | grep -q " ${PG_MAJOR}\."

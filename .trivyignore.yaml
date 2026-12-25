@@ -1,0 +1,8 @@
+# scripts/imaj-tara.sh istisnaları. Yalnız yanlış alarm ya da imajda
+# kullanılmayan bileşen için; her kayıt gerekçe ve bitiş tarihi ister:
+#
+# vulnerabilities:
+#   - id: CVE-AAAA-NNNN
+#     statement: neden bu imajı etkilemiyor (kanıtıyla)
+#     expired_at: 2027-01-31
+vulnerabilities: []

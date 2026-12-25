@@ -63,6 +63,11 @@ jobs:
     outputs:
       kod: ${{ steps.d.outputs.kod }}
       postgres: ${{ steps.d.outputs.postgres }}
+      # Dockerfile'lardaki apk katmanının önbellek anahtarı: gün değişince
+      # katman yeniden kurulur (Alpine güvenlik yamaları), öbür katmanlar
+      # önbellekte kalır. Bütün derleme adımları aynı değeri kullanır; yayın
+      # derlemesi taranan imajla aynı katmanı alır.
+      apk_taze: ${{ steps.d.outputs.apk_taze }}
     steps:
       - id: d
         env:
@@ -74,6 +79,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           set -uo pipefail
+          echo "apk_taze=$(date -u +%F)" >> "$GITHUB_OUTPUT"
           tum() { echo "kod=true" >> "$GITHUB_OUTPUT"; echo "postgres=true" >> "$GITHUB_OUTPUT"; echo "hepsi: $1"; exit 0; }
           case "$OLAY:$REF" in
             push:refs/heads/main|push:refs/tags/v*|workflow_dispatch:*) tum "$OLAY $REF" ;;
@@ -298,10 +304,16 @@ jobs:
           file: Dockerfile
           load: true
           push: false
-          build-args: SOURCE_COMMIT=${{ github.sha }}
+          build-args: |
+            SOURCE_COMMIT=${{ github.sha }}
+            APK_TAZE=${{ needs.degisiklik.outputs.apk_taze }}
           tags: uptime-duman:latest
           cache-from: type=gha,scope=latest
           cache-to: type=gha,mode=max,scope=latest
+      # Yayın öncesi bekçi: düzeltmesi çıkmış YÜKSEK/KRİTİK açık varsa kırmızı
+      # (istisna: .trivyignore.yaml, gerekçe + bitiş tarihi zorunlu).
+      - name: Zafiyet taraması
+        run: sh scripts/imaj-tara.sh uptime-duman:latest
       - name: İmajı yapıt olarak kaydet
         run: docker save uptime-duman:latest | gzip -1 > "$RUNNER_TEMP/imaj.tar.gz" && ls -l "$RUNNER_TEMP/imaj.tar.gz"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -326,6 +338,7 @@ jobs:
           build-args: |
             SOURCE_COMMIT=${{ github.sha }}
             VERSION=0.0.0-ci
+            APK_TAZE=${{ needs.degisiklik.outputs.apk_taze }}
             AGENT_SIGNING_PUBKEY=${{ env.PUB }}
           secret-files: |
             agent_signing_key=${{ runner.temp }}/gecici.pem
@@ -397,10 +410,16 @@ jobs:
           file: Dockerfile.postgres
           load: true
           push: false
-          build-args: SOURCE_COMMIT=${{ github.sha }}
+          build-args: |
+            SOURCE_COMMIT=${{ github.sha }}
+            APK_TAZE=${{ needs.degisiklik.outputs.apk_taze }}
           tags: ${{ env.IMAJ }}
           cache-from: type=gha,scope=postgres
           cache-to: type=gha,mode=max,scope=postgres
+      # Yayın öncesi bekçi: düzeltmesi çıkmış YÜKSEK/KRİTİK açık varsa kırmızı
+      # (istisna: .trivyignore.yaml, gerekçe + bitiş tarihi zorunlu).
+      - name: Zafiyet taraması
+        run: sh scripts/imaj-tara.sh ${{ env.IMAJ }}
       - name: Duman testi
         env:
           TUR: postgres
@@ -420,6 +439,7 @@ jobs:
           build-args: |
             SOURCE_COMMIT=${{ github.sha }}
             VERSION=0.0.0-ci
+            APK_TAZE=${{ needs.degisiklik.outputs.apk_taze }}
             AGENT_SIGNING_PUBKEY=${{ env.PUB }}
           secret-files: |
             agent_signing_key=${{ runner.temp }}/gecici.pem
@@ -473,7 +493,7 @@ jobs:
           docker push docker.io/kadirsungurlu/bekci:gelistirme
 
   yayinla:
-    needs: [denetim, test, test-pg, test-timescale, arayuz, arayuz-e2e, imaj, duman, duman-postgres]
+    needs: [degisiklik, denetim, test, test-pg, test-timescale, arayuz, arayuz-e2e, imaj, duman, duman-postgres]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     permissions:
@@ -584,6 +604,7 @@ jobs:
           build-args: |
             SOURCE_COMMIT=${{ github.sha }}
             VERSION=${{ steps.etiket.outputs.surum }}
+            APK_TAZE=${{ needs.degisiklik.outputs.apk_taze }}
           # Ajan programlarını imzalayan anahtar (otomatik güncelleme; Dockerfile
           # yalnızca sürüm derlemesinde kullanır, katmana girmez).
           secret-files: |
@@ -644,6 +665,7 @@ jobs:
   # tutmazsa derleme düşer); hiçbir yere yüklenmez. Etiket/main'e geçmeden
   # önce sırrın, gömülü açık anahtarın ve imza hattının uyumunu gösterir.
   imza-denetimi:
+    needs: [degisiklik]
     if: github.event_name == 'workflow_dispatch' && inputs.imza_denetimi
     runs-on: ubuntu-latest
     strategy:
@@ -684,6 +706,7 @@ jobs:
           build-args: |
             SOURCE_COMMIT=${{ github.sha }}
             VERSION=0.0.0-imza-denetimi
+            APK_TAZE=${{ needs.degisiklik.outputs.apk_taze }}
           secret-files: |
             agent_signing_key=${{ runner.temp }}/agent_signing_key.pem
           tags: uptime-imza:${{ matrix.etiket }}
