@@ -63,8 +63,6 @@ var deneysel = map[string]bool{
 	"buildkite_build":      true,
 	"cfpages_deploy":       true,
 	"codemagic_build":      true,
-	"coolify":              true,
-	"coolify_deploy":       true,
 	"cpanel":               true,
 	"directadmin":          true,
 	"doapp_deploy":         true,

@@ -373,7 +373,7 @@ export default {
     },
     coolify: {
       desc: 'Coolify uygulamalarının çalışma ve sağlık durumuna bakar',
-      about: 'API belirteciyle /api/v1/applications okunur; durdurulmuş (exited), bozulmuş (degraded) ya da sağlıksız (unhealthy) uygulama sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Ad süzgeciyle yalnız seçilenler sayılır; sürüm iletiye eklenir.',
+      about: 'API belirteciyle /api/v1/applications okunur; durdurulmuş (exited), bozulmuş (degraded), sağlıksız (unhealthy), çöküp duran ya da sunucusuna ulaşılamayan uygulama sayısı sınırı aşarsa çalışmıyor sayılır, adları iletiye yazılır. Ad süzgeciyle yalnız seçilenler sayılır; sürüm iletiye eklenir.',
     },
     argocd: {
       desc: 'Argo CD uygulamalarının sağlık ve eşitlenme durumuna bakar',
@@ -962,7 +962,7 @@ export default {
     },
     coolify_deploy: {
       desc: 'Coolify uygulamasının son dağıtımının sonucuna bakar',
-      about: 'Kendi Coolify kurulumunun API\'sinden uygulamanın son 20 dağıtımı okunur. En yeni biten dağıtım başarısız olduysa çalışmıyor sayılır, commit iletisi yazılır. Kuyruktaki ve süren dağıtım beklenmez, çekme isteği dağıtımları sayılmaz. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
+      about: 'Kendi Coolify kurulumunun API\'sinden uygulamanın son dağıtımları okunur. En yeni biten dağıtım başarısız olduysa çalışmıyor sayılır, commit iletisi yazılır. Kuyruktaki ve süren dağıtım beklenmez, çekme isteği dağıtımları sayılmaz. En fazla yaş seçilebilir. Yalnız okuma yapılır.',
     },
     northflank_build: {
       desc: 'Northflank servisinin son derlemesinin sonucuna bakar',
@@ -2340,14 +2340,14 @@ export default {
     },
     coolify: {
       url: 'Adres',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Coolify panel adresi, ör. https://coolify.ornek.com.',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı.',
+      urlHelp: 'Coolify panel adresi, ör. https://coolify.ornek.com. Panelden kopyalanan sayfa adresi de olur.',
       token: 'API belirteci',
       tokenHelp: 'Keys & Tokens > API tokens bölümünde açılan belirteç; read yetkisi yeter. Ayarlar > Advanced > API Access açık olmalı. Bearer başlığıyla gönderilir.',
       names: 'Uygulamalar',
       namesHelp: 'İsteğe bağlı, virgülle uygulama adları; sonda * önek demektir, ör. prod-*. Boşsa belirtecin gördüğü tüm uygulamalar.',
       maxUnhealthy: 'En çok sağlıksız uygulama',
-      maxUnhealthyHelp: 'Durdurulmuş, bozulmuş ya da sağlıksız uygulama sayısı bunu aşarsa çalışmıyor sayılır (0: tek uygulama bile yeter).',
+      maxUnhealthyHelp: 'Durdurulmuş, bozulmuş, sağlıksız, çöküp duran ya da sunucusuna ulaşılamayan uygulama sayısı bunu aşarsa çalışmıyor sayılır (0: tek uygulama bile yeter).',
       ignoreExited: 'Durdurulmuşları sayma',
       ignoreExitedHelp: 'Açıksa bilerek durdurulmuş (exited) uygulamalar sağlıksız sayılmaz, yalnız iletiye yazılır.',
     },
@@ -4043,7 +4043,7 @@ export default {
       appHelp: 'Panelde uygulama açıkken tarayıcı adresi; panel adresi buradan alınır. Yalnız UUID de girilebilir.',
       appMsg: 'Uygulama UUID\'si ya da panelde uygulama açıkken tarayıcı adresi.',
       url: 'Coolify adresi',
-      urlHelp: 'Panelin kök adresi. Uygulama alanına tarayıcı adresi yapıştırıldıysa boş bırakılabilir.',
+      urlHelp: 'Panel adresi, ör. https://coolify.ornek.com. Uygulama alanına tarayıcı adresi yapıştırıldıysa boş bırakılabilir.',
       urlMsg: 'http:// ya da https:// ile başlayan panel adresi.',
       token: 'API belirteci',
       tokenHelp: 'Keys & Tokens > API tokens bölümünden yalnız read yetkisiyle oluşturulur; Settings > Advanced > API Access açık olmalı. Gizli saklanır.',

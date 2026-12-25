@@ -28,6 +28,9 @@ import (
 // tarayıcı adresi (.../application/<uuid>); adres verilirse panel adresi
 // oradan alınır. Uygulama durumu (çalışıyor/sağlıklı) ayrı tür: coolify.
 // Yalnız GET yapılır, belirteç sır olarak saklanır. Yönlendirme izlenmez.
+// İlk 20 kayıtta biten dağıtım yoksa (hepsi önizleme, iptal, süren) 200 kayda kadar
+// geriye bakılır. "Yeniden başlat" da listeye girer (restart_only); Coolify imaj yoksa
+// yeniden derlediği için finished restart gerçek başarıdır, ayrıca ele alınmaz.
 
 type CoolifyDeployConfig struct {
 	URL          string `json:"url"`
@@ -78,10 +81,7 @@ func (coolifyDeployChecker) Normalize(raw json.RawMessage) (json.RawMessage, err
 		return nil, invalid(coolifyAppMsg)
 	}
 	c.App = s
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/api/v1")
-	c.URL = strings.TrimSuffix(c.URL, "/api")
-	c.URL = strings.TrimRight(c.URL, "/")
+	c.URL = panoKoku(c.URL, coolifyPages...)
 	if c.URL == "" {
 		return nil, invalid("Coolify adresi gerekli")
 	}
@@ -160,9 +160,7 @@ func coolifyDeployVerdict(ds []coolifyDeploy, c CoolifyDeployConfig, now time.Ti
 			break
 		}
 	}
-	if len(name) > 60 {
-		name = name[:60]
-	}
+	name = truncate(name, 60)
 	for _, d := range ds {
 		if d.PullRequestID != 0 {
 			continue
@@ -219,6 +217,22 @@ func coolifyDeployList(b []byte) ([]coolifyDeploy, bool) {
 	return nil, false
 }
 
+const (
+	coolifyDeployPage = 20
+	coolifyDeployMax  = 200
+)
+
+// settled listede sonucu belirleyen (önizleme olmayan, bitmiş) bir dağıtım var mı.
+func (c CoolifyDeployConfig) settled(ds []coolifyDeploy) bool {
+	for _, d := range ds {
+		st := strings.ToLower(strings.TrimSpace(d.Status))
+		if d.PullRequestID == 0 && (st == "finished" || st == "failed" || c.CanceledDown && strings.HasPrefix(st, "cancel")) {
+			return true
+		}
+	}
+	return false
+}
+
 func (coolifyDeployChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	var c CoolifyDeployConfig
 	json.Unmarshal(raw, &c)
@@ -235,38 +249,60 @@ func (coolifyDeployChecker) Check(ctx context.Context, raw json.RawMessage) Resu
 	res := func(up bool, m string) Result {
 		return Result{Up: up, PingMs: time.Since(start).Milliseconds(), Message: m}
 	}
-	u := c.URL + "/api/v1/deployments/applications/" + url.PathEscape(c.App) + "?skip=0&take=20"
+	var all []coolifyDeploy
+	for skip := 0; skip < coolifyDeployMax; skip += coolifyDeployPage {
+		page, fail := c.page(ctx, client, skip)
+		if fail != "" {
+			return res(false, fail)
+		}
+		all = append(all, page...)
+		if len(page) < coolifyDeployPage || c.settled(page) {
+			break
+		}
+	}
+	sort.SliceStable(all, func(i, j int) bool {
+		a, _ := coolifyTime(all[i].CreatedAt)
+		b, _ := coolifyTime(all[j].CreatedAt)
+		return a.After(b)
+	})
+	up, msg := coolifyDeployVerdict(all, c, time.Now())
+	return res(up, msg)
+}
+
+// page dağıtım listesinin bir sayfasını okur; fail boş değilse denetim iletisidir.
+func (c CoolifyDeployConfig) page(ctx context.Context, client *http.Client, skip int) (ds []coolifyDeploy, fail string) {
+	u := fmt.Sprintf("%s/api/v1/deployments/applications/%s?skip=%d&take=%d", c.URL, url.PathEscape(c.App), skip, coolifyDeployPage)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
-		return res(false, describeErr(ctx, err))
+		return nil, describeErr(ctx, err)
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Authorization", "Bearer "+c.Token)
 	resp, err := client.Do(req)
 	if err != nil {
-		return res(false, describeErr(ctx, err))
+		return nil, describeErr(ctx, err)
 	}
-	b, _ := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
-	resp.Body.Close()
+	defer resp.Body.Close()
+	// Yetkisi geniş belirtece derleme günlükleri de gelir: sınır geniş tutulur.
+	b, err := io.ReadAll(io.LimitReader(resp.Body, 32<<20))
+	if err != nil {
+		return nil, describeErr(ctx, err)
+	}
+	code := resp.StatusCode
+	if m := coolifyReason(code, resp.Header.Get("Location"), b); m != "" {
+		return nil, m
+	}
 	switch {
-	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
-		return res(false, fmt.Sprintf("Coolify yetki reddi (HTTP %d): API belirtecini ve API erişiminin açık olduğunu denetleyin", resp.StatusCode))
-	case resp.StatusCode == http.StatusNotFound:
-		return res(false, "Coolify: uygulama ya da API bulunamadı (UUID'yi ve panel adresini denetleyin)")
-	case resp.StatusCode == http.StatusTooManyRequests:
-		return res(false, "Coolify istek sınırı aşıldı (HTTP 429): denetim aralığını artırın")
-	case resp.StatusCode >= 300 && resp.StatusCode < 400:
-		return res(false, fmt.Sprintf("Coolify yönlendirme döndürdü (HTTP %d)", resp.StatusCode))
+	case code == http.StatusUnauthorized || code == http.StatusForbidden:
+		return nil, fmt.Sprintf("Coolify yetki reddi (HTTP %d): API belirtecini ve API erişiminin açık olduğunu denetleyin", code)
+	case code == http.StatusNotFound:
+		return nil, "Coolify: uygulama ya da API bulunamadı (UUID'yi ve panel adresini denetleyin)"
+	case code >= 300 && code < 400:
+		return nil, fmt.Sprintf("Coolify yönlendirme döndürdü (HTTP %d)", code)
 	}
 	ds, ok := coolifyDeployList(b)
-	if resp.StatusCode != http.StatusOK || !ok {
-		return res(false, fmt.Sprintf("Yanıt Coolify API'si gibi görünmüyor (HTTP %d)", resp.StatusCode))
+	if code != http.StatusOK || !ok {
+		return nil, fmt.Sprintf("Yanıt Coolify API'si gibi görünmüyor (HTTP %d)", code)
 	}
-	sort.SliceStable(ds, func(i, j int) bool {
-		a, _ := coolifyTime(ds[i].CreatedAt)
-		b, _ := coolifyTime(ds[j].CreatedAt)
-		return a.After(b)
-	})
-	up, msg := coolifyDeployVerdict(ds, c, time.Now())
-	return res(up, msg)
+	return ds, ""
 }

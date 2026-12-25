@@ -374,7 +374,7 @@ export default {
     },
     coolify: {
       desc: 'Checks the running and health state of Coolify applications',
-      about: 'Reads /api/v1/applications with an API token; counts as down when more applications than the limit are exited, degraded or unhealthy, their names are noted. A name filter counts only the selected ones; the version is added to the message.',
+      about: 'Reads /api/v1/applications with an API token; counts as down when more applications than the limit are exited, degraded, unhealthy, crash looping or on an unreachable server, their names are noted. A name filter counts only the selected ones; the version is added to the message.',
     },
     argocd: {
       desc: 'Checks the health and sync state of Argo CD applications',
@@ -963,7 +963,7 @@ export default {
     },
     coolify_deploy: {
       desc: 'Checks the result of the latest deployment of a Coolify application',
-      about: 'The last 20 deployments of the application are read from the API of your own Coolify installation. If the latest finished deployment failed, the monitor is down and the commit message is shown. Queued and running deployments are not waited for, pull request deployments are not counted. A maximum age can be set. Read-only.',
+      about: 'The latest deployments of the application are read from the API of your own Coolify installation. If the latest finished deployment failed, the monitor is down and the commit message is shown. Queued and running deployments are not waited for, pull request deployments are not counted. A maximum age can be set. Read-only.',
     },
     northflank_build: {
       desc: 'Checks the result of the latest build of a Northflank service',
@@ -2337,14 +2337,14 @@ export default {
     },
     coolify: {
       url: 'Address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Coolify panel address, e.g. https://coolify.example.com.',
+      urlMsg: 'The address must start with http:// or https://.',
+      urlHelp: 'Coolify panel address, e.g. https://coolify.example.com. A page address copied from the panel also works.',
       token: 'API token',
       tokenHelp: 'A token created under Keys & Tokens > API tokens; read permission is enough. Settings > Advanced > API Access must be enabled. Sent as a Bearer header.',
       names: 'Applications',
       namesHelp: 'Optional, comma separated application names; a trailing * is a prefix, e.g. prod-*. All applications the token can see when empty.',
       maxUnhealthy: 'Maximum unhealthy applications',
-      maxUnhealthyHelp: 'Counts as down when more applications than this are exited, degraded or unhealthy (0: a single one is enough).',
+      maxUnhealthyHelp: 'Counts as down when more applications than this are exited, degraded, unhealthy, crash looping or on an unreachable server (0: a single one is enough).',
       ignoreExited: 'Ignore stopped applications',
       ignoreExitedHelp: 'When on, deliberately stopped (exited) applications do not count as unhealthy and are only noted in the message.',
     },
@@ -4040,7 +4040,7 @@ export default {
       appHelp: 'The browser address with the application open in the panel; the panel address is taken from it. A UUID alone can also be entered.',
       appMsg: 'Application UUID or the browser address with the application open in the panel.',
       url: 'Coolify address',
-      urlHelp: 'Root address of the panel. Can be left empty if a browser address was pasted into the application field.',
+      urlHelp: 'Panel address, e.g. https://coolify.example.com. Can be left empty if a browser address was pasted into the application field.',
       urlMsg: 'Panel address starting with http:// or https://.',
       token: 'API token',
       tokenHelp: 'Create it under Keys & Tokens > API tokens with the read permission only; Settings > Advanced > API Access must be enabled. Stored as a secret.',

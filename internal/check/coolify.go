@@ -22,6 +22,12 @@ import (
 // ignore_exited açıksa durdurulmuş (exited) uygulamalar sayılmaz. names (virgülle,
 // sonda * önek) süzgeci yalnız o uygulamaları sayar. Sağlıklıyken /api/v1/version
 // sürümü iletiye eklenir. Yönlendirme izlenmez.
+//
+// Gerçek serviste ölçüldü (4.7.13): Coolify sunucuya ulaşamayınca uygulamanın son
+// durumu (running) bir süre olduğu gibi kalır, yalnız server_status false olur; birkaç
+// dakika sonra konteynerler çalışsa bile hepsini exited yapar. Sürekli çöken
+// uygulama da running:unknown görünür, çökme last_restart_type/last_restart_at ile
+// anlaşılır. İkisi de sağlıksız sayılır. Eski sürümlerde bu alanlar yoksa bakılmaz.
 
 type CoolifyConfig struct {
 	URL          string `json:"url"`             // ör. https://coolify.ornek.com
@@ -41,11 +47,7 @@ func (coolifyChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/api/v1/applications")
-	c.URL = strings.TrimSuffix(c.URL, "/api/v1")
-	c.URL = strings.TrimSuffix(c.URL, "/api")
-	c.URL = strings.TrimRight(c.URL, "/")
+	c.URL = panoKoku(c.URL, coolifyPages...)
 	if c.URL == "" {
 		return nil, invalid("Coolify adresi gerekli")
 	}
@@ -81,8 +83,60 @@ func (coolifyChecker) Target(raw json.RawMessage) string {
 	return c.URL
 }
 
-// coolifyVerdict uygulama listesi yanıtını değerlendirir (saf).
-func coolifyVerdict(c CoolifyConfig, code int, ctype string, body []byte) (bool, string) {
+// coolifyPages panelin sayfa yollarının ilk bölümü (tarayıcıdan kopyalanan adres köke iner).
+var coolifyPages = []string{"api", "login", "register", "dashboard", "projects", "project", "servers", "server",
+	"settings", "security", "source", "sources", "destination", "destinations", "storages", "shared-variables",
+	"notifications", "team", "profile", "subscription", "tags", "terminal", "admin", "onboarding"}
+
+// coolifyReason yanıttan bilinen nedeni çıkarır; bilinmiyorsa "" (iki Coolify türü ortak).
+func coolifyReason(code int, location string, body []byte) string {
+	has := func(s string) bool { return strings.Contains(string(body), s) }
+	switch {
+	case code == http.StatusForbidden && has("API is disabled"):
+		return "Coolify API erişimi kapalı (HTTP 403): Settings > Advanced > API Access ayarını açın"
+	case code == http.StatusForbidden && has("Missing required permissions"):
+		return "Coolify API belirtecinin read yetkisi yok (HTTP 403)"
+	case code == http.StatusForbidden && has("not allowed to access the API"):
+		return "Coolify bu IP adresine API izni vermiyor (HTTP 403): Settings > Advanced bölümündeki izinli IP listesini denetleyin"
+	case code >= 300 && code < 400 && strings.HasPrefix(strings.ToLower(location), "https://"),
+		code == http.StatusBadRequest && (has("HTTP request to an HTTPS server") || has("HTTP request was sent to HTTPS port")):
+		return "Coolify TLS bekliyor: adresi https:// ile yazın"
+	case code == http.StatusTooManyRequests:
+		return "Coolify istek sınırı aşıldı (HTTP 429): denetim aralığını artırın"
+	}
+	return ""
+}
+
+// Çökme döngüsü: Docker'ın yeniden başlatma beklemesi en çok 1 dk, Coolify sayacı
+// yaklaşık dakikada bir yeniler; son çökme 5 dk içindeyse ve en az 3 kez çöktüyse sürüyor.
+const (
+	coolifyCrashWindow = 5 * time.Minute
+	coolifyCrashMin    = 3
+)
+
+type coolifyApp struct {
+	Name          string `json:"name"`
+	Status        string `json:"status"`
+	ServerStatus  *bool  `json:"server_status"`
+	RestartCount  int    `json:"restart_count"`
+	LimitReached  bool   `json:"restart_limit_reached"`
+	LastRestartAt string `json:"last_restart_at"`
+	LastRestart   string `json:"last_restart_type"`
+}
+
+func (a coolifyApp) crashing(now time.Time) bool {
+	if a.LastRestart != "crash" {
+		return false
+	}
+	if a.LimitReached {
+		return true
+	}
+	at, ok := coolifyTime(a.LastRestartAt)
+	return ok && a.RestartCount >= coolifyCrashMin && now.Sub(at) < coolifyCrashWindow
+}
+
+// coolifyVerdict uygulama listesi yanıtını değerlendirir (saf). now Coolify'ın saatidir.
+func coolifyVerdict(c CoolifyConfig, code int, ctype string, body []byte, now time.Time) (bool, string) {
 	switch {
 	case code == http.StatusUnauthorized || code == http.StatusForbidden:
 		return false, fmt.Sprintf("Coolify API belirteci reddedildi (HTTP %d): belirteci ve API erişiminin açık olduğunu denetleyin", code)
@@ -93,10 +147,7 @@ func coolifyVerdict(c CoolifyConfig, code int, ctype string, body []byte) (bool,
 	case code != http.StatusOK:
 		return false, fmt.Sprintf("Coolify yanıtı HTTP %d", code)
 	}
-	var apps []struct {
-		Name   string `json:"name"`
-		Status string `json:"status"`
-	}
+	var apps []coolifyApp
 	if !strings.Contains(strings.ToLower(ctype), "json") || json.Unmarshal(body, &apps) != nil {
 		return false, "Coolify yanıtı okunamadı: adres Coolify API'si değil olabilir"
 	}
@@ -104,7 +155,7 @@ func coolifyVerdict(c CoolifyConfig, code int, ctype string, body []byte) (bool,
 	if c.Names != "" {
 		names = strings.Split(c.Names, ",")
 	}
-	total, exited, starting := 0, 0, 0
+	total, exited, starting, unreachable, crashing := 0, 0, 0, 0, 0
 	var bad []string
 	for _, a := range apps {
 		if !netbirdMatch(names, a.Name) {
@@ -118,8 +169,15 @@ func coolifyVerdict(c CoolifyConfig, code int, ctype string, body []byte) (bool,
 			state = state[:i]
 		}
 		name := truncate(a.Name, 60)
+		stopped := strings.HasPrefix(state, "exited") || strings.HasPrefix(state, "stopped")
 		switch {
-		case strings.HasPrefix(state, "exited") || strings.HasPrefix(state, "stopped"):
+		case a.ServerStatus != nil && !*a.ServerStatus: // exited de olsa: ignore_exited kesintiyi gizlemesin
+			unreachable++
+			bad = append(bad, name+" ("+st+")")
+		case a.crashing(now):
+			crashing++
+			bad = append(bad, name+" ("+st+")")
+		case stopped:
 			exited++
 			if !c.IgnoreExited {
 				bad = append(bad, name+" ("+st+")")
@@ -133,12 +191,19 @@ func coolifyVerdict(c CoolifyConfig, code int, ctype string, body []byte) (bool,
 	if total == 0 && names != nil {
 		return false, "Coolify: süzgece uyan uygulama yok"
 	}
+	note := ""
+	if unreachable > 0 {
+		note += "; " + fmt.Sprintf("%d uygulamanın sunucusuna Coolify ulaşamıyor", unreachable)
+	}
+	if crashing > 0 {
+		note += "; " + fmt.Sprintf("%d uygulama çöküp yeniden başlıyor", crashing)
+	}
 	if len(bad) > c.MaxUnhealthy {
 		list := bad
 		if len(list) > 5 {
 			list = list[:5]
 		}
-		return false, fmt.Sprintf("Coolify: %d/%d uygulama sağlıksız: %s", len(bad), total, strings.Join(list, ", "))
+		return false, fmt.Sprintf("Coolify: %d/%d uygulama sağlıksız: %s", len(bad), total, strings.Join(list, ", ")) + note
 	}
 	extra := len(bad) > 0 || starting > 0 || (exited > 0 && c.IgnoreExited)
 	stopped := 0
@@ -146,7 +211,7 @@ func coolifyVerdict(c CoolifyConfig, code int, ctype string, body []byte) (bool,
 		stopped = exited
 	}
 	if extra {
-		return true, fmt.Sprintf("Coolify çalışıyor: %d uygulama, %d sağlıksız, %d durdurulmuş, %d başlıyor", total, len(bad), stopped, starting)
+		return true, fmt.Sprintf("Coolify çalışıyor: %d uygulama, %d sağlıksız, %d durdurulmuş, %d başlıyor", total, len(bad), stopped, starting) + note
 	}
 	msg := fmt.Sprintf("Coolify çalışıyor: %d uygulama", total)
 	return true, msg
@@ -177,30 +242,37 @@ func (coolifyChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
-	get := func(path string, limit int64) (int, string, []byte, error) {
+	get := func(path string, limit int64) (int, http.Header, []byte, error) {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+path, nil)
 		if err != nil {
-			return 0, "", nil, err
+			return 0, nil, nil, err
 		}
 		req.Header.Set("Accept", "application/json")
 		req.Header.Set("Authorization", "Bearer "+c.Token)
 		resp, err := client.Do(req)
 		if err != nil {
-			return 0, "", nil, err
+			return 0, nil, nil, err
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, limit))
-		return resp.StatusCode, resp.Header.Get("Content-Type"), body, nil
+		return resp.StatusCode, resp.Header, body, nil
 	}
 	start := time.Now()
-	code, ctype, body, err := get("/api/v1/applications", 32<<20)
+	code, h, body, err := get("/api/v1/applications", 32<<20)
 	if err != nil {
 		r := down(describeErr(ctx, err))
 		r.PingMs = time.Since(start).Milliseconds()
 		return r
 	}
 	ping := time.Since(start).Milliseconds()
-	up, msg := coolifyVerdict(c, code, ctype, body)
+	if m := coolifyReason(code, h.Get("Location"), body); m != "" {
+		return Result{PingMs: ping, Message: m}
+	}
+	now := time.Now()
+	if d, err := http.ParseTime(h.Get("Date")); err == nil {
+		now = d // saat farkı çökme penceresini bozmasın
+	}
+	up, msg := coolifyVerdict(c, code, h.Get("Content-Type"), body, now)
 	if up {
 		if vc, _, vb, err := get("/api/v1/version", 4096); err == nil && vc == http.StatusOK {
 			if v := coolifyVersion(vb); v != "" {
