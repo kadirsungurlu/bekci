@@ -190,6 +190,29 @@ func TestOIDCSettingsDiscovery(t *testing.T) {
 	if got.Settings.Issuer != slashy.URL+"/" || got.Settings.Name != "Şirket SSO" {
 		t.Fatalf("reddedilen kayıt eskisini bozmamalı: %+v", got.Settings)
 	}
+	// Issuer değişirken kayıtlı anahtar taşınmaz: maskeli ya da boş gönderilirse
+	// reddedilir (kapalı kayıtta da; yoksa iki adımda taşınabilirdi).
+	other := discoveryServer(t, "", 200)
+	for _, x := range []struct {
+		secret  string
+		enabled bool
+	}{{"••••••", true}, {"••••••", false}, {"", true}} {
+		moved := cfg(other.URL, x.enabled)
+		moved["client_secret"] = x.secret
+		admin.mustDo("PUT", "/api/settings/oidc", moved, nil, 400)
+	}
+	admin.mustDo("GET", "/api/settings/oidc", nil, &got, 200)
+	if got.Settings.Issuer != slashy.URL+"/" {
+		t.Fatalf("reddedilen kayıt issuer'ı değiştirmemeli: %+v", got.Settings)
+	}
+	admin.mustDo("PUT", "/api/settings/oidc", cfg(other.URL, true), &saved, 200) // anahtar yeniden girildi
 	// Kapatmak her zaman serbest.
 	admin.mustDo("PUT", "/api/settings/oidc", cfg(deadURL, false), nil, 200)
+	// Kapalıyken anahtar boş bırakılıp issuer değiştirilebilir; eski anahtar silinir.
+	cleared := cfg("", false)
+	cleared["client_secret"] = ""
+	admin.mustDo("PUT", "/api/settings/oidc", cleared, &saved, 200)
+	if saved.Settings.ClientSecret != "" {
+		t.Fatal("issuer değişince eski anahtar saklanmamalı")
+	}
 }

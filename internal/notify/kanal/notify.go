@@ -843,7 +843,7 @@ var ErrSecretBound = ValidationError("Bağlantı ayarları (sorgu, kullanıcı a
 var destinationKeys = []string{
 	"url", "host", "port", "server", "endpoint", "webhook_url", "homeserver_url",
 	"broker_url", "target", "proxy_url", "oauth_token_url", "token_url",
-	"api_url", "base_url", "repo",
+	"api_url", "base_url", "server_url", "repo",
 }
 
 // DestinationChanged yeni ayarda hedef alanlarından biri eskisinden farklı mı?

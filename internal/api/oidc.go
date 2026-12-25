@@ -252,7 +252,16 @@ func (s *Server) putOIDCSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if in.ClientSecret == notify.Mask || in.ClientSecret == "" {
-		in.ClientSecret = old.ClientSecret // maskeli / boş: kayıtlı anahtar korunur
+		// Maskeli / boş: kayıtlı anahtar korunur. Issuer değiştiyse korunmaz;
+		// anahtar girildiği sağlayıcıya aittir, yenisi için yeniden girilir.
+		norm := func(v string) string { return strings.TrimRight(strings.TrimSpace(v), "/") }
+		switch {
+		case old.ClientSecret == "" || norm(in.Issuer) == norm(old.Issuer):
+			in.ClientSecret = old.ClientSecret
+		case in.ClientSecret == notify.Mask:
+			writeError(w, http.StatusBadRequest, notify.ErrSecretRebind.Error())
+			return
+		}
 	}
 	if err := in.Validate(); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())

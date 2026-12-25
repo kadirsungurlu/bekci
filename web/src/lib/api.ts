@@ -501,7 +501,7 @@ export interface AuthState {
   session_idle_min?: number;
 }
 
-/** OIDC/SSO ayarları (yönetici; client_secret maskeli gelir, maskeli gönderilirse korunur). */
+/** OIDC/SSO ayarları (yönetici; client_secret maskeli gelir, maskeli gönderilirse issuer değişmedikçe korunur). */
 export interface OIDCSettings {
   enabled: boolean;
   name: string;
