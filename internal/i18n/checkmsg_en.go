@@ -3591,6 +3591,7 @@ var checkEN = map[string]string{
 	"Zammad izleme belirteci reddedildi (HTTP %d)":                            "Zammad monitoring token rejected (HTTP %d)",
 	"Zammad sağlık ucu bulunamadı (HTTP 404): adres Zammad kök adresi olmalı": "Zammad health endpoint not found (HTTP 404): the address must be the Zammad root address",
 	"Zammad yönlendirdi (HTTP %d): adresi denetleyin":                         "Zammad redirected (HTTP %d): check the address",
+	"Zammad TLS bekliyor: adresi https:// ile yazın":                          "Zammad expects TLS: use https:// in the address",
 	"Zammad yanıtı HTTP %d":                                                   "Zammad response HTTP %d",
 	"Zammad sağlıksız (%d sorun): ":                                           "Zammad unhealthy (%d issues): ",
 	"Zammad sağlıksız bildirdi":                                               "Zammad reported unhealthy",

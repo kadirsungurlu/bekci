@@ -2790,8 +2790,8 @@ export default {
     },
     zammad: {
       url: 'Adres',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Zammad kök adresi, ör. https://destek.ornek.com.',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, kullanıcı adı ya da parola içermemeli.',
+      urlHelp: 'Zammad kök adresi, ör. https://destek.ornek.com. İzleme sayfasındaki sağlık adresi de olduğu gibi yapıştırılabilir.',
       token: 'İzleme belirteci',
       tokenHelp: 'Yönetim > Sistem > İzleme sayfasındaki belirteç; sorgu parametresi olarak gönderilir.',
       ignoreIssues: 'Yok sayılan sorunlar',

@@ -37,8 +37,13 @@ func (zammadChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
 	c.Token = strings.TrimSpace(c.Token)
+	// Zammad'ın İzleme sayfası sağlık ucunu belirteciyle birlikte verir; olduğu
+	// gibi yapıştırılırsa kök adrese iner, belirteç adresten alınır.
+	if u, err := url.Parse(strings.TrimSpace(c.URL)); err == nil && c.Token == "" {
+		c.Token = strings.TrimSpace(u.Query().Get("token"))
+	}
+	c.URL = panoKoku(c.URL, "api", "desktop", "mobile")
 	if c.URL == "" {
 		return nil, invalid("Zammad adresi gerekli")
 	}
@@ -167,10 +172,15 @@ func (zammadChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Zammad izleme belirteci reddedildi (HTTP %d)", code)}
 	case code == http.StatusNotFound:
 		return Result{Up: false, PingMs: ping, Message: "Zammad sağlık ucu bulunamadı (HTTP 404): adres Zammad kök adresi olmalı"}
+	case code >= 300 && code < 400 && strings.HasPrefix(c.URL, "http://") && strings.HasPrefix(resp.Header.Get("Location"), "https://"):
+		return Result{Up: false, PingMs: ping, Message: "Zammad TLS bekliyor: adresi https:// ile yazın"}
 	case code >= 300 && code < 400:
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Zammad yönlendirdi (HTTP %d): adresi denetleyin", code)}
 	case code != http.StatusOK:
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Zammad yanıtı HTTP %d", code)}
+	}
+	if htmlPage(body) {
+		return Result{Up: false, PingMs: ping, Message: htmlPageMsg("Zammad")}
 	}
 	var h zammadHealth
 	if err := json.Unmarshal(body, &h); err != nil || h.Healthy == nil {

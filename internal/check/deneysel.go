@@ -109,7 +109,6 @@ var deneysel = map[string]bool{
 	"vercel_deployment":    true,
 	"vllm":                 true,
 	"xenorchestra":         true,
-	"zammad":               true,
 }
 
 // Experimental tür gerçek serviste henüz denenmediyse true döner.

@@ -2787,8 +2787,8 @@ export default {
     },
     zammad: {
       url: 'Address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Zammad root address, e.g. https://support.example.com.',
+      urlMsg: 'The address must start with http:// or https:// and contain no username or password.',
+      urlHelp: 'Zammad root address, e.g. https://support.example.com. The health check address on the Monitoring page can also be pasted as is.',
       token: 'Monitoring token',
       tokenHelp: 'The token on the Admin > System > Monitoring page; sent as a query parameter.',
       ignoreIssues: 'Ignored issues',

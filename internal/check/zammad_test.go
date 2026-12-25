@@ -48,7 +48,7 @@ func TestZammadCheck(t *testing.T) {
 		{"yalniz mesaj", base + `}`, `{"healthy":false,"message":"a;b"}`, 200, false, "2 sorun"},
 		{"bos sagliksiz", base + `}`, `{"healthy":false,"message":""}`, 200, false, "sağlıksız bildirdi"},
 		{"belirtec yanlis", `{"url":"` + srv.URL + `","token":"x"}`, ok, 200, false, "HTTP 401"},
-		{"bozuk", base + `}`, `<html>`, 200, false, "okunamadı"},
+		{"bozuk", base + `}`, `<html>`, 200, false, "HTML sayfa"},
 		{"alan yok", base + `}`, `{"message":"x"}`, 200, false, "okunamadı"},
 		{"502", base + `}`, ``, 502, false, "HTTP 502"},
 	}
@@ -71,7 +71,7 @@ func TestZammadCheck(t *testing.T) {
 }
 
 func TestZammadNormalize(t *testing.T) {
-	for _, bad := range []string{`{"url":"","token":"a"}`, `{"url":"ftp://x","token":"a"}`, `{"url":"http://x?a=1","token":"a"}`, `{"url":"http://x"}`, `{"url":"http://x","token":"a b"}`} {
+	for _, bad := range []string{`{"url":"","token":"a"}`, `{"url":"ftp://x","token":"a"}`, `{"url":"http://a:b@x","token":"a"}`, `{"url":"http://x"}`, `{"url":"http://x","token":"a b"}`} {
 		if _, err := (zammadChecker{}).Normalize(json.RawMessage(bad)); err == nil {
 			t.Errorf("kabul edildi: %s", bad)
 		}

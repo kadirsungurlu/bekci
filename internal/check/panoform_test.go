@@ -56,6 +56,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"openmediavault":  "http://nas.local/#/dashboard",
 		"coolify":         "https://coolify.ornek.com/project/a/environment/b/application/c?x=1#d",
 		"coolify_deploy":  "https://coolify.ornek.com/settings/advanced?x=1#d",
+		"zammad":          "https://destek.ornek.com/api/v1/monitoring/health_check?token=a#b",
 		"dokploy_deploy":  "https://dp.ornek.com/project/a?environmentId=b&service=c#d",
 		"netbird":         "https://nb.ornek.com/peers?tab=a#b",
 		"netdata":         "http://n:19999/v3/#metrics",
