@@ -129,7 +129,7 @@ func TestAWSBackupCheck(t *testing.T) {
 		t.Fatalf("hiç yok: %+v", r)
 	}
 	en(r.Message)
-	if r = run(``); !r.Up || !strings.Contains(r.Message, "biten yedek işi yok") {
+	if r = run(``); r.Up || !strings.Contains(r.Message, "biten yedek işi yok") {
 		t.Fatalf("iş yok: %+v", r)
 	}
 	en(r.Message)

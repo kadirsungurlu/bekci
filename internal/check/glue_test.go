@@ -120,12 +120,12 @@ func TestGlueCheck(t *testing.T) {
 		t.Fatalf("hiç yok: %+v", r)
 	}
 	en(r.Message)
-	if r = check(``); !r.Up || !strings.Contains(r.Message, "biten çalıştırma yok") {
+	if r = check(``); r.Up || !strings.Contains(r.Message, "biten çalıştırma yok") {
 		t.Fatalf("boş: %+v", r)
 	}
 	en(r.Message)
 	runs = []map[string]any{run("jr_c", "STARTING", 0, "")}
-	if r = check(``); !r.Up || !strings.Contains(r.Message, "1 çalıştırma sürüyor") {
+	if r = check(``); r.Up || !strings.Contains(r.Message, "1 çalıştırma sürüyor") {
 		t.Fatalf("süren: %+v", r)
 	}
 	en(r.Message)

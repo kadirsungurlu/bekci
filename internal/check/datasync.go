@@ -250,9 +250,9 @@ func datasyncVerdict(execs []datasyncExec, c DataSyncConfig, now time.Time) (boo
 	}
 	if lastOK.IsZero() {
 		if running > 0 {
-			return true, fmt.Sprintf("AWS DataSync: %s için %d yürütme sürüyor, biten yok", c.Task, running)
+			return false, fmt.Sprintf("AWS DataSync: %s için %d yürütme sürüyor, biten yok", c.Task, running)
 		}
-		return true, fmt.Sprintf("AWS DataSync: %s için biten yürütme yok", c.Task)
+		return false, fmt.Sprintf("AWS DataSync: %s için biten yürütme yok", c.Task)
 	}
 	return true, fmt.Sprintf("AWS DataSync: %s son yürütme başarılı, %s önce başladı", c.Task, ghAgo(now.Sub(lastOK)))
 }

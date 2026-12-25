@@ -253,9 +253,9 @@ func sfnVerdict(execs []sfnExecution, c StepFunctionsConfig, now time.Time, why 
 	}
 	if lastOK.IsZero() {
 		if running > 0 {
-			return true, fmt.Sprintf("Step Functions: %s için %d yürütme sürüyor, biten yok", name, running)
+			return false, fmt.Sprintf("Step Functions: %s için %d yürütme sürüyor, biten yok", name, running)
 		}
-		return true, fmt.Sprintf("Step Functions: %s için biten yürütme yok", name)
+		return false, fmt.Sprintf("Step Functions: %s için biten yürütme yok", name)
 	}
 	return true, fmt.Sprintf("Step Functions: %s son yürütme başarılı, %s önce", name, ghAgo(now.Sub(lastOK)))
 }

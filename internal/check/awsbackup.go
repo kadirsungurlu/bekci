@@ -284,7 +284,7 @@ func backupVerdict(jobs []backupJob, c AWSBackupConfig, now time.Time) (bool, st
 		}
 	}
 	if done == 0 {
-		return true, fmt.Sprintf("AWS Backup: %s için biten yedek işi yok", scope)
+		return false, fmt.Sprintf("AWS Backup: %s için biten yedek işi yok", scope)
 	}
 	if len(partial) > 0 {
 		return true, fmt.Sprintf("AWS Backup: %d kaynağın yedeği başarılı, %s yedeği kısmen tamamlandı (PARTIAL)", done-len(partial), partial[0].name())

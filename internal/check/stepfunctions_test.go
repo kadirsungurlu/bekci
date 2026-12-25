@@ -137,12 +137,12 @@ func TestStepFunctionsCheck(t *testing.T) {
 		t.Fatalf("hiç yok: %+v", r)
 	}
 	en(r.Message)
-	if r = run(``); !r.Up || !strings.Contains(r.Message, "biten yürütme yok") {
+	if r = run(``); r.Up || !strings.Contains(r.Message, "biten yürütme yok") {
 		t.Fatalf("boş: %+v", r)
 	}
 	en(r.Message)
 	execs = []map[string]any{ex("c", "RUNNING", 0)}
-	if r = run(``); !r.Up || !strings.Contains(r.Message, "1 yürütme sürüyor") {
+	if r = run(``); r.Up || !strings.Contains(r.Message, "1 yürütme sürüyor") {
 		t.Fatalf("süren: %+v", r)
 	}
 	en(r.Message)

@@ -231,9 +231,9 @@ func glueVerdict(runs []glueRun, c GlueConfig, now time.Time) (bool, string) {
 	}
 	if lastOK.IsZero() {
 		if running > 0 {
-			return true, fmt.Sprintf("AWS Glue: %s için %d çalıştırma sürüyor, biten yok", c.Job, running)
+			return false, fmt.Sprintf("AWS Glue: %s için %d çalıştırma sürüyor, biten yok", c.Job, running)
 		}
-		return true, fmt.Sprintf("AWS Glue: %s için biten çalıştırma yok", c.Job)
+		return false, fmt.Sprintf("AWS Glue: %s için biten çalıştırma yok", c.Job)
 	}
 	return true, fmt.Sprintf("AWS Glue: %s son çalıştırma başarılı, %s önce", c.Job, ghAgo(now.Sub(lastOK)))
 }

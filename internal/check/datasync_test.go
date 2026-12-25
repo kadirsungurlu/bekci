@@ -173,12 +173,12 @@ func TestDataSyncCheck(t *testing.T) {
 		t.Fatalf("hiç yok: %+v", r)
 	}
 	en(r.Message)
-	if r = check(``); !r.Up || !strings.Contains(r.Message, "biten yürütme yok") {
+	if r = check(``); r.Up || !strings.Contains(r.Message, "biten yürütme yok") {
 		t.Fatalf("boş: %+v", r)
 	}
 	en(r.Message)
 	execs = []ex{{"exec-q", "QUEUED", 0, "", ""}}
-	if r = check(``); !r.Up || !strings.Contains(r.Message, "1 yürütme sürüyor") {
+	if r = check(``); r.Up || !strings.Contains(r.Message, "1 yürütme sürüyor") {
 		t.Fatalf("süren: %+v", r)
 	}
 	en(r.Message)
