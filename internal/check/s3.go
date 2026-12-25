@@ -237,6 +237,8 @@ func s3ErrMessage(status int, body []byte, signed bool) string {
 		return "Kova bulunamadı (adı, bölgeyi ya da adresleme biçimini denetleyin)"
 	case e.Code == "SignatureDoesNotMatch" || e.Code == "InvalidAccessKeyId" || e.Code == "AuthorizationHeaderMalformed":
 		return fmt.Sprintf("Kimlik doğrulama başarısız: %s (anahtarlar ya da bölge)", e.Code)
+	case e.Code == "SlowDown" || e.Code == "Throttling" || e.Code == "ThrottlingException":
+		return fmt.Sprintf("S3 istek sınırı aşıldı (%s): denetim aralığını artırın", e.Code)
 	case e.Code == "RequestTimeTooSkewed":
 		return "S3 isteği reddetti: bu sunucunun saati depo saatinden çok farklı (RequestTimeTooSkewed), saat eşitlemesini denetleyin"
 	case !signed && (e.Code == "AccessDenied" || status == http.StatusForbidden):

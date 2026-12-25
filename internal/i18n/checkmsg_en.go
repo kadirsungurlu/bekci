@@ -1521,6 +1521,7 @@ var checkEN = map[string]string{
 	"Erişim reddedildi: anahtarın kovayı listeleme (s3:ListBucket) izni yok":        "Access denied: the key lacks permission to list the bucket (s3:ListBucket)",
 	"Yönlendirme yanıtı: %d (bölge ya da adresleme biçimi yanlış olabilir)":         "Redirect response: %d (region or addressing style may be wrong)",
 	"S3 hatası: %s": "S3 error: %s",
+	"S3 istek sınırı aşıldı (%s): denetim aralığını artırın": "S3 rate limit exceeded (%s): increase the check interval",
 	// HAProxy
 	"İstatistik sayfası adresi gerekli":                                         "Stats page address is required",
 	"İstatistik sayfası adresi http:// ya da https:// ile başlamalı":            "Stats page address must start with http:// or https://",
