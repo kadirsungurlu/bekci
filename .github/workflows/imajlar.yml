@@ -352,6 +352,37 @@ jobs:
           [ "$n" -ge 3 ] || { echo "::error::imzalı derlemede ajan imzaları eksik ($n)"; exit 1; }
           docker run --rm --entrypoint uptime uptime-imza:latest version
 
+  # SAĞLAM-ZAF2: arm64 katmanı (yayında emülasyonla kurulan apk adımı) her
+  # gönderimde yalnız arm64 için derlenip taranır; yayından önce görülsün.
+  # Yüklenmez. Yayındaki son kapı yine yayinla işinin özet taramasıdır.
+  imaj-arm64:
+    needs: [degisiklik]
+    if: needs.degisiklik.outputs.kod == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/arm64
+          load: true
+          push: false
+          build-args: |
+            SOURCE_COMMIT=${{ github.sha }}
+            APK_TAZE=${{ needs.degisiklik.outputs.apk_taze }}
+          tags: uptime-duman:arm64
+          cache-from: |
+            type=gha,scope=latest
+            type=gha,scope=latest-coklu
+          cache-to: type=gha,mode=max,scope=latest-arm64
+      - name: Zafiyet taraması (arm64)
+        run: sh scripts/imaj-tara.sh uptime-duman:arm64 linux/arm64
+
   # Paylaşılan imajla: veritabanı yolları (varsayılan compose (TimescaleDB),
   # SQLite'tan uptime migrate, eklentisiz düz PostgreSQL (çalışır + uyarı) ve
   # eklentinin sonradan etkinleştirilmesi). Yerelde de aynı betik: scripts/duman-db.sh
@@ -460,7 +491,7 @@ jobs:
   # etiket. Sürüm değildir: :latest'e dokunmaz, ajan imzası yoktur. Yüklenen,
   # imaj işinde derlenip dumandan geçen imajın kendisidir (yeniden derlenmez).
   yayinla-gelistirme:
-    needs: [denetim, test, test-pg, test-timescale, arayuz, arayuz-e2e, imaj, duman]
+    needs: [denetim, test, test-pg, test-timescale, arayuz, arayuz-e2e, imaj, imaj-arm64, duman]
     if: github.event_name == 'push' && github.ref == 'refs/heads/gelistirme'
     runs-on: ubuntu-latest
     steps:
@@ -493,7 +524,7 @@ jobs:
           docker push docker.io/kadirsungurlu/bekci:gelistirme
 
   yayinla:
-    needs: [degisiklik, denetim, test, test-pg, test-timescale, arayuz, arayuz-e2e, imaj, duman, duman-postgres]
+    needs: [degisiklik, denetim, test, test-pg, test-timescale, arayuz, arayuz-e2e, imaj, imaj-arm64, duman, duman-postgres]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     permissions:
@@ -617,6 +648,20 @@ jobs:
             type=gha,scope=${{ matrix.etiket }}
             type=gha,scope=${{ matrix.etiket }}-coklu
           cache-to: type=gha,mode=max,scope=${{ matrix.etiket }}-coklu
+      # SAĞLAM-ZAF2: yüklenen özet iki mimaride taranır (arm64 katmanı yalnız
+      # burada oluşur; amd64 imaj işinde taranmıştı). Bulgu varsa iş düşer,
+      # imzalama ve sonraki adımlar çalışmaz. Etiketler bu anda yüklenmiş
+      # olur: geri dönüş YAYIN.md "Zafiyet taraması".
+      - name: Zafiyet taraması (yüklenen özet, amd64 + arm64)
+        env:
+          OZET: ${{ steps.yukle.outputs.digest }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$OZET" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::imaj özeti alınamadı: $OZET"; exit 1; }
+          for plat in linux/amd64 linux/arm64; do
+            sh scripts/imaj-tara.sh "ghcr.io/${REPO,,}@$OZET" "$plat"
+          done
       # Yayın imajı cosign ile anahtarsız imzalanır (imza her iki kayıtta,
       # özet üzerinden; tüm etiketler aynı özeti gösterir). Doğrulama komutu
       # belgede (09 güncelleme/yedek, "İmajı doğrulama").

@@ -1,11 +1,19 @@
 #!/bin/sh
 # Yayın öncesi zafiyet bekçisi: imajda düzeltmesi yayımlanmış YÜKSEK/KRİTİK
-# açık varsa 1 ile çıkar (CI kırmızı). Kullanım: sh scripts/imaj-tara.sh <yerel imaj>
+# açık varsa 1 ile çıkar (CI kırmızı).
+# Kullanım: sh scripts/imaj-tara.sh <imaj> [platform]
+#   platform yok: yerel Docker imajı (--image-src docker).
+#   platform var (linux/amd64, linux/arm64): kayıt defterindeki imajın o
+#   mimarisi taranır (--image-src remote); çok mimarili yayın özeti
+#   (imaj@sha256:...) her mimari için ayrı çağrılır. Yerelde aynı adla imaj
+#   varsa yine yerel imaj taranır (yalnız o mimaride derlenmiş olmalı).
+#   Kayıt defteri girişi ~/.docker/config.json'dan okunur (varsa).
 # İstisnalar .trivyignore.yaml'da; her kayıt gerekçe (statement) ve bitiş
 # tarihi (expired_at) ister, yoksa tarama hiç başlamaz.
 # Trivy, sürümü ve özeti sabit imajdan çalışır (eylem/etiket kaydırmasına kapalı).
 set -eu
-IMAJ=${1:?kullanım: imaj-tara.sh <imaj>}
+IMAJ=${1:?kullanım: imaj-tara.sh <imaj> [platform]}
+PLATFORM=${2:-}
 ISTISNA=${ISTISNA:-.trivyignore.yaml}
 TRIVY=${TRIVY_IMAJ:-aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb}
 
@@ -37,11 +45,28 @@ else
   ek=""
 fi
 
+kaynak="--image-src docker"
+giris=""
+if [ -n "$PLATFORM" ]; then
+  case "$PLATFORM" in
+    linux/amd64|linux/arm64) ;;
+    *) echo "::error::desteklenmeyen platform: $PLATFORM (linux/amd64 | linux/arm64)"; exit 2 ;;
+  esac
+  if ! docker image inspect "$IMAJ" >/dev/null 2>&1; then
+    kaynak="--image-src remote"
+    if [ -f "$HOME/.docker/config.json" ]; then
+      giris="-v $HOME/.docker/config.json:/root/.docker/config.json:ro"
+    fi
+  fi
+  kaynak="$kaynak --platform $PLATFORM"
+fi
+echo "imaj-tara: $IMAJ ${PLATFORM:-yerel} ($kaynak)"
+
 mkdir -p "${TRIVY_CACHE:-$HOME/.cache/trivy}"
 # shellcheck disable=SC2086
 docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
-  -v "${TRIVY_CACHE:-$HOME/.cache/trivy}:/root/.cache/trivy" \
+  -v "${TRIVY_CACHE:-$HOME/.cache/trivy}:/root/.cache/trivy" $giris \
   -v "$PWD:/w:ro" -w /w \
-  "$TRIVY" image --image-src docker --scanners vuln --pkg-types os,library \
+  "$TRIVY" image $kaynak --scanners vuln --pkg-types os,library \
   --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 --no-progress --skip-version-check $ek "$IMAJ"
