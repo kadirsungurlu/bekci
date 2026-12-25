@@ -162,8 +162,12 @@ func describeErr(ctx context.Context, err error) string {
 	}
 	// istatistik/yönetim kapıları izinsiz adresi HTTP yanıtı vermeden kapatır
 	// (BIND allow, dnsdist acl)
-	if errors.Is(err, io.EOF) {
+	// (net/http aynı durumu bazen dışa açık olmayan errServerClosedIdle ile bildirir)
+	if errors.Is(err, io.EOF) || strings.HasSuffix(err.Error(), "http: server closed idle connection") {
 		return "Sunucu yanıt vermeden bağlantıyı kapattı (port, TLS ve izinli adres ayarını denetleyin)"
+	}
+	if strings.Contains(err.Error(), "server gave HTTP response to HTTPS client") {
+		return "Sunucu HTTPS değil düz HTTP yanıt verdi; adresi http:// ile girin"
 	}
 	var certErr *tls.CertificateVerificationError
 	if errors.As(err, &certErr) {

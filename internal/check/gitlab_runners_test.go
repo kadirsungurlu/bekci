@@ -116,9 +116,9 @@ func TestGitLabRunnersCheck(t *testing.T) {
 	if r := run(`{"url":"` + srv.URL + `","token":"yanlis","id":"acme"}`); r.Up || r.Message != "GitLab belirteci reddedildi (HTTP 401)" {
 		t.Fatalf("401: %+v", r)
 	}
-	if r := run(`{` + base + `,"id":"yasak"}`); r.Up || r.Message != "GitLab erişimi reddetti (HTTP 403): 403 Forbidden" {
+	if r := run(`{` + base + `,"id":"yasak"}`); r.Up || r.Message != "GitLab belirtecinin rolü yetersiz (HTTP 403): grup ve projede en az Maintainer, tüm sunucu için yönetici olmalı" {
 		t.Fatalf("403: %+v", r)
-	} else if en := i18n.Message("en", r.Message); en != "GitLab denied access (HTTP 403): 403 Forbidden" {
+	} else if en := i18n.Message("en", r.Message); en != "GitLab token role is too low (HTTP 403): at least Maintainer in the group or project, administrator for the whole instance" {
 		t.Fatalf("çeviri: %q", en)
 	}
 	if r := run(`{` + base + `,"id":"baska"}`); r.Up || !strings.Contains(r.Message, "bulunamadı") {
@@ -143,6 +143,71 @@ func TestGitLabRunnersNormalize(t *testing.T) {
 	for _, bad := range []string{`{}`, `{"id":"acme"}`, `{"id":"a/../b","token":"x"}`, `{"id":"a b","token":"x"}`, `{"scope":"kok","id":"a","token":"x"}`, `{"id":"acme","token":"a b"}`, `{"url":"ftp://h","id":"a","token":"x"}`, `{"url":"https://u:p@h","id":"a","token":"x"}`, `{"id":"a","token":"x","min_online":-1}`} {
 		if _, err := (gitlabRunnersChecker{}).Normalize(json.RawMessage(bad)); err == nil {
 			t.Fatalf("kabul edilmemeli: %s", bad)
+		}
+	}
+}
+
+func TestGitLabYapistirilanAdres(t *testing.T) {
+	for raw, want := range map[string]string{
+		"https://git.dene/users/sign_in":                 "https://git.dene",
+		"https://git.dene/admin/runners?status=ONLINE#x": "https://git.dene",
+		"https://git.dene/gitlab/-/readiness?all=1":      "https://git.dene/gitlab",
+		"https://git.dene/groups/ekip/-/runners":         "https://git.dene",
+		"https://git.dene/api/v4/":                       "https://git.dene",
+		"https://git.dene/gitlab/":                       "https://git.dene/gitlab",
+	} {
+		if got := gitlabKoku(raw); got != want {
+			t.Errorf("%s: %s, beklenen %s", raw, got, want)
+		}
+	}
+	for _, c := range []struct{ url, scope, id, wantURL, wantID string }{
+		{"", "group", "https://git.dene/groups/ekip/alt/-/runners?x=1", "https://git.dene", "ekip/alt"},
+		{"https://git.dene", "group", "https://git.dene/ekip/alt", "https://git.dene", "ekip/alt"},
+		{"https://git.dene/gl", "", "https://git.dene/gl/groups/ekip/-/runners", "https://git.dene/gl", "ekip"},
+		{"", "project", "https://git.dene/ekip/web/-/settings/ci_cd#js-runners-settings", "https://git.dene", "ekip/web"},
+		{"", "group", "ekip", "https://gitlab.com", "ekip"},
+	} {
+		in, _ := json.Marshal(map[string]string{"url": c.url, "scope": c.scope, "id": c.id, "token": "x"})
+		raw, err := gitlabRunnersChecker{}.Normalize(in)
+		if err != nil {
+			t.Errorf("%+v: %v", c, err)
+			continue
+		}
+		var g GitLabRunnersConfig
+		json.Unmarshal(raw, &g)
+		if g.URL != c.wantURL || g.ID != c.wantID {
+			t.Errorf("%+v: %s %s", c, g.URL, g.ID)
+		}
+	}
+	if _, err := (gitlabRunnersChecker{}).Normalize(json.RawMessage(`{"url":"https://a.dene","id":"https://b.dene/ekip","token":"x"}`)); err == nil {
+		t.Error("başka sunucunun adresi kabul edildi")
+	}
+}
+
+func TestGitLabRunnersAyniAd(t *testing.T) {
+	on := gitlabRunner{ID: 1, Description: "derle", Status: "online"}
+	old := gitlabRunner{ID: 2, Description: "Derle", Status: "stale"}
+	for _, rs := range [][]gitlabRunner{{on, old}, {old, on}} {
+		if up, m := gitlabRunnersVerdict(rs, "derle", 0); !up {
+			t.Errorf("aynı adda biri çevrimiçi: %s", m)
+		}
+		if up, m := gitlabRunnersVerdict(rs, "#2", 0); up || !strings.Contains(m, "çevrimdışı") {
+			t.Errorf("kimlikle seçim: %v %s", up, m)
+		}
+	}
+}
+
+func TestGitLabRunnersReddedildi(t *testing.T) {
+	kapsam := gitlabRunnersStatus(403, "", []byte(`{"error":"insufficient_scope","error_description":"x","scope":"api read_api"}`))
+	if !strings.Contains(kapsam, "read_api kapsamı gerekli") {
+		t.Errorf("kapsam: %s", kapsam)
+	}
+	if m := gitlabRunnersStatus(502, "", nil); !strings.Contains(m, "Puma") {
+		t.Errorf("502: %s", m)
+	}
+	for _, m := range []string{kapsam, gitlabRunnersStatus(502, "", nil), "GitLab: bu etiketleri taşıyan çalıştırıcı yok: a,b"} {
+		if i18n.Message("en", m) == m {
+			t.Errorf("çevirisi yok: %s", m)
 		}
 	}
 }

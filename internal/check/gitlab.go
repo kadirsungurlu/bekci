@@ -35,12 +35,18 @@ type gitlabChecker struct{}
 
 func init() { Register("gitlab", gitlabChecker{}) }
 
+// gitlabKoku tarayıcıdan kopyalanan GitLab sayfa adresini (/users/sign_in,
+// /admin/runners, /groups/<ad>/-/runners, /-/readiness) sunucu köküne indirir.
+func gitlabKoku(raw string) string {
+	return panoKoku(raw, "-", "users", "admin", "groups", "dashboard", "explore", "help", "api")
+}
+
 func (gitlabChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	var c GitLabConfig
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = gitlabKoku(c.URL)
 	if c.URL == "" {
 		return nil, invalid("GitLab adresi gerekli")
 	}
@@ -50,12 +56,6 @@ func (gitlabChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	}
 	if u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("GitLab adresinde sorgu ya da kimlik olmamalı")
-	}
-	for _, s := range []string{"/-/readiness", "/-/liveness", "/-/health"} {
-		if strings.HasSuffix(c.URL, s) {
-			c.URL = strings.TrimSuffix(c.URL, s)
-			break
-		}
 	}
 	switch c.Mode {
 	case "":
@@ -137,6 +137,10 @@ type gitlabProbe struct {
 	Labels  map[string]string `json:"labels"`
 }
 
+func gitlabPumaYok(code int) string {
+	return fmt.Sprintf("GitLab web sunucusu (Puma ya da Workhorse) yanıt vermiyor (HTTP %d): GitLab açılıyor ya da durmuş olabilir", code)
+}
+
 // gitlabVerdict yanıtı değerlendirir (saf).
 func gitlabVerdict(code int, body []byte, exclude []string, ping int64) Result {
 	if code == http.StatusNotFound {
@@ -144,6 +148,10 @@ func gitlabVerdict(code int, body []byte, exclude []string, ping int64) Result {
 	}
 	if code >= 300 && code < 400 {
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("GitLab sağlık ucu yönlendirdi (HTTP %d): adres ya da yol öneki yanlış", code)}
+	}
+	if code == http.StatusBadGateway || code == http.StatusGatewayTimeout {
+		// nginx/workhorse ayakta, Puma değil: {"error":"Bad Gateway","status":502}
+		return Result{Up: false, PingMs: ping, Message: gitlabPumaYok(code)}
 	}
 	var top map[string]json.RawMessage
 	if err := json.Unmarshal(body, &top); err != nil || top["status"] == nil {
@@ -162,7 +170,9 @@ func gitlabVerdict(code int, body []byte, exclude []string, ping int64) Result {
 		}
 	}
 	sort.Strings(names)
-	var bad []string
+	// Redis durunca on kadar denetim aynı hatayı verir: adlar hataya göre toplanır.
+	var order []string
+	byErr := map[string][]string{}
 	checked := 0
 	for _, k := range names {
 		if skip[k] {
@@ -185,16 +195,31 @@ func gitlabVerdict(code int, body []byte, exclude []string, ping int64) Result {
 			if s := p.Labels["shard"]; s != "" {
 				d += "/" + s
 			}
-			if m := strings.TrimSpace(p.Message); m != "" {
-				if len(m) > 120 {
-					m = m[:120] + "..."
-				}
+			m := strings.TrimSpace(p.Message)
+			// "unexpected Cache check result: <hata>" ön eki yalnız adı yineler
+			if _, rest, ok := strings.Cut(m, " check result: "); ok && strings.HasPrefix(m, "unexpected ") {
+				m = rest
+			}
+			// PostgreSQL hatası çok satırlıdır; tek satıra iner (çeviri de tek satır ister)
+			m = truncate(strings.Join(strings.Fields(m), " "), 160)
+			if byErr[m] == nil {
+				order = append(order, m)
+			}
+			byErr[m] = append(byErr[m], d)
+		}
+	}
+	if len(order) > 0 {
+		var bad []string
+		for _, m := range order {
+			d := ghFirst(byErr[m])
+			if m != "" {
 				d += ": " + m
 			}
 			bad = append(bad, d)
 		}
-	}
-	if len(bad) > 0 {
+		if len(bad) > 5 {
+			bad = append(bad[:5], "...")
+		}
 		return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("GitLab sağlıksız: %s (HTTP %d)", strings.Join(bad, "; "), code)}
 	}
 	healthy := code == http.StatusOK && status == "ok"

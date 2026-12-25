@@ -70,8 +70,6 @@ var deneysel = map[string]bool{
 	"fortigate":            true,
 	"gcp_cloudbuild":       true,
 	"gcp_cloudrun":         true,
-	"gitlab":               true,
-	"gitlab_runners":       true,
 	"harness_pipeline":     true,
 	"heroku_release":       true,
 	"koyeb_deploy":         true,

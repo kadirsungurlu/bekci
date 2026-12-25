@@ -10560,7 +10560,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         mono: true,
         suggestName: true,
         placeholder: "https://gitlab.com",
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.gitlab_runners.urlMsg");
         },
@@ -10593,7 +10593,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         required: true,
         mono: true,
         placeholder: "acme/altyapi",
-        pattern: /^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/,
+        pattern: /^(https?:\/\/\S+|[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*)$/i,
         get patternMsg() {
           return t("monitorTypes.f.gitlab_runners.idMsg");
         },
@@ -14295,7 +14295,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         wide: true,
         mono: true,
         suggestName: true,
-        pattern: /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i,
+        pattern: /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i,
         get patternMsg() {
           return t("monitorTypes.f.gitlab.urlMsg");
         },

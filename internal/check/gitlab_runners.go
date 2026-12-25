@@ -74,16 +74,21 @@ func (gitlabRunnersChecker) Normalize(raw json.RawMessage) (json.RawMessage, err
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL, c.Scope = gitlabKoku(c.URL), strings.TrimSpace(c.Scope)
+	if c.Scope != "instance" {
+		// kimlik alanına yapıştırılan sayfa adresi: .../groups/<grup>/-/runners
+		c.URL, c.ID = gitlabProjeYapistir(c.URL, c.ID)
+		if c.Scope != "project" {
+			c.ID = strings.TrimPrefix(c.ID, "groups/")
+		}
+	}
 	if c.URL == "" {
 		c.URL = "https://gitlab.com"
 	}
-	c.URL = strings.TrimSuffix(c.URL, "/api/v4")
 	u, err := url.Parse(c.URL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("GitLab adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
 	}
-	c.Scope = strings.TrimSpace(c.Scope)
 	if c.Scope == "" {
 		c.Scope = "group"
 	}
@@ -163,9 +168,15 @@ func gitlabRunnersVerdict(rs []gitlabRunner, filter string, minOnline int) (bool
 	online := 0
 	var offline []string
 	if filter != "" {
+		// Aynı açıklama birden çok çalıştırıcıda olabilir (yeniden kayıtta eskisi
+		// "stale" kalır): biri çevrimiçiyse ad çevrimiçi sayılır. "#12" kimlikle seçer.
 		by := map[string]gitlabRunner{}
 		for _, r := range live {
-			by[strings.ToLower(r.label())] = r
+			for _, k := range []string{strings.ToLower(r.label()), "#" + strconv.Itoa(r.ID)} {
+				if old, ok := by[k]; !ok || !strings.EqualFold(old.Status, "online") {
+					by[k] = r
+				}
+			}
 		}
 		var missing []string
 		for _, f := range strings.Split(filter, ",") {
@@ -224,11 +235,15 @@ func gitlabRunnersStatus(code int, loc string, body []byte) string {
 	switch {
 	case code == http.StatusUnauthorized:
 		return "GitLab belirteci reddedildi (HTTP 401)"
+	case code == http.StatusForbidden && strings.Contains(msg, "insufficient_scope"):
+		return "GitLab belirtecinin kapsamı yetersiz (HTTP 403): read_api kapsamı gerekli"
 	case code == http.StatusForbidden || code == http.StatusTooManyRequests:
 		if msg != "" {
 			return fmt.Sprintf("GitLab erişimi reddetti (HTTP %d): %s", code, truncate(msg, 150))
 		}
 		return fmt.Sprintf("GitLab erişimi reddetti (HTTP %d)", code)
+	case code == http.StatusBadGateway || code == http.StatusGatewayTimeout:
+		return gitlabPumaYok(code)
 	case code == http.StatusNotFound:
 		return "GitLab: grup ya da proje bulunamadı veya belirtecin erişimi yok"
 	case code >= 300 && code < 400:
@@ -285,7 +300,13 @@ func (gitlabRunnersChecker) Check(ctx context.Context, raw json.RawMessage) Resu
 		b, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 		resp.Body.Close()
 		if resp.StatusCode != http.StatusOK {
-			return res(false, gitlabRunnersStatus(resp.StatusCode, resp.Header.Get("Location"), b))
+			m := gitlabRunnersStatus(resp.StatusCode, resp.Header.Get("Location"), b)
+			// Rol eksikliğinde GitLab yalnız "403 Forbidden" der (boru hattı türünde
+			// Maintainer gerekmediği için ileti ortak işlevde değil burada).
+			if m == "GitLab erişimi reddetti (HTTP 403): 403 Forbidden" {
+				m = "GitLab belirtecinin rolü yetersiz (HTTP 403): grup ve projede en az Maintainer, tüm sunucu için yönetici olmalı"
+			}
+			return res(false, m)
 		}
 		var v []gitlabRunner
 		if json.Unmarshal(b, &v) != nil {
@@ -295,6 +316,9 @@ func (gitlabRunnersChecker) Check(ctx context.Context, raw json.RawMessage) Resu
 		if len(v) < 100 || resp.Header.Get("X-Next-Page") == "" && resp.Header.Get("X-Total-Pages") != "" {
 			break
 		}
+	}
+	if len(all) == 0 && c.Tags != "" {
+		return res(false, "GitLab: bu etiketleri taşıyan çalıştırıcı yok: "+c.Tags)
 	}
 	up, msg := gitlabRunnersVerdict(all, c.Runners, c.MinOnline)
 	return res(up, msg)

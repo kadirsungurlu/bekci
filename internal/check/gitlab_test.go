@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/kadirsungurlu/bekci/internal/i18n"
 )
 
 func TestGitLabNormalize(t *testing.T) {
@@ -83,5 +85,24 @@ func TestGitLabCheck(t *testing.T) {
 	}
 	if r := gitlabVerdict(302, nil, nil, 1); r.Up || !strings.Contains(r.Message, "yönlendirdi") {
 		t.Errorf("302: %+v", r)
+	}
+}
+
+// Gerçek GitLab 19.7: Redis durunca onlarca alt denetim aynı hatayı verir,
+// PostgreSQL hatası çok satırlıdır.
+func TestGitLabHataToplama(t *testing.T) {
+	r := gitlabVerdict(503, []byte(`{"status":"failed",
+		"cache_check":[{"status":"failed","message":"unexpected Cache check result: No such file"}],
+		"chat_check":[{"status":"failed","message":"unexpected Chat check result: No such file"}],
+		"db_check":[{"status":"failed","message":"There is an issue.\nPlease check\n"}]}`), nil, 1)
+	if r.Up || strings.Count(r.Message, "No such file") != 1 || !strings.Contains(r.Message, "cache_check, chat_check: No such file") ||
+		!strings.Contains(r.Message, "db_check: There is an issue. Please check") {
+		t.Errorf("%+v", r)
+	}
+	if en := i18n.Message("en", r.Message); !strings.HasPrefix(en, "GitLab unhealthy: ") {
+		t.Errorf("en: %s", en)
+	}
+	if r := gitlabVerdict(502, []byte(`<html>`), nil, 1); r.Up || !strings.Contains(r.Message, "Puma") {
+		t.Errorf("502: %+v", r)
 	}
 }
