@@ -48,7 +48,8 @@ func (nagiosXIChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Tarayıcıdan kopyalanan pano adresi (index.php?xiwindow=..., /includes/...) köke iner.
+	c.URL = panoKoku(c.URL, "index.php", "login.php", "includes", "account", "admin", "api", "reports", "views", "dashboards", "help", "backend")
 	for _, s := range []string{"/index.php", "/api/v1", "/api"} {
 		c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, s), "/")
 	}
@@ -212,6 +213,11 @@ func nagiosXIVerdict(c NagiosXIConfig, hosts, services []nagiosObj) (bool, strin
 	if filter != nil && nh+ns == 0 {
 		return false, "Nagios XI: süzgece uyan ana makine yok"
 	}
+	if nh+ns == 0 {
+		// Kurulumda en az localhost olur: boş liste ya çekirdeğin veritabanına
+		// yazmadığını (NDO) ya da kullanıcının hiçbir nesneyi göremediğini gösterir.
+		return false, "Nagios XI hiç ana makine döndürmedi: Nagios çekirdeği veritabanına yazmıyor olabilir ya da API kullanıcısı hiçbir ana makineyi göremiyor"
+	}
 	if len(bad) > c.MaxDown {
 		if len(bad) > 5 {
 			return false, fmt.Sprintf("Nagios XI: %d sorun (%d ana makine, %d servis): %s ve %d sorun daha", len(bad), badHosts, badSvcs, strings.Join(bad[:5], ", "), len(bad)-5)
@@ -234,23 +240,48 @@ func nagiosXIVerdict(c NagiosXIConfig, hosts, services []nagiosObj) (bool, strin
 	return true, msg
 }
 
-// nagiosCore GET /api/v1/system/status yanıtından çekirdek durumu ve
-// sürümü okur (saf). running=false yalnız is_currently_running açıkça 0 ise.
-func nagiosCore(body []byte) (stopped bool, version string) {
+// nagiosStaleSec çekirdeğin durum yazmadığı sürenin sınırı (XI varsayılan
+// status_update_interval 10 sn; Core varsayılanı 60 sn).
+const nagiosStaleSec = 300
+
+// nagiosCore GET /api/v1/system/status yanıtından çekirdek durumunu ve
+// sürümü okur (saf). down boş değilse çekirdek durmuş ya da durum yazmıyordur.
+// Yaş sunucu saatiyle ölçülür (program_start_time + program_run_time -
+// status_update_time): zamanlar saat dilimsiz geldiği için yerel saatle
+// karşılaştırılmaz. kill -9 ile çöken çekirdekte is_currently_running 1 kalır,
+// yalnız yaş ilerler (ölçüldü, 2026R2.1.1).
+func nagiosCore(body []byte) (down string, version string) {
 	var st struct {
 		Running json.RawMessage `json:"is_currently_running"`
 		Version string          `json:"program_version"`
+		Update  string          `json:"status_update_time"`
+		Start   string          `json:"program_start_time"`
+		RunTime json.RawMessage `json:"program_run_time"`
 	}
 	if json.Unmarshal(body, &st) != nil {
-		return false, ""
+		return "", ""
 	}
 	r := strings.Trim(strings.TrimSpace(string(st.Running)), `"`)
-	stopped = r == "0" || r == "false"
+	switch r {
+	case "0", "false":
+		return "Nagios XI: Nagios çekirdeği çalışmıyor, durumlar güncel değil", ""
+	case "", "null":
+		return "Nagios XI: Nagios çekirdeği veritabanına durum yazmıyor (NDO bağlantısı yok ya da çekirdek hiç başlamadı)", ""
+	}
+	const layout = "2006-01-02 15:04:05"
+	up, e1 := time.Parse(layout, strings.TrimSpace(st.Update))
+	start, e2 := time.Parse(layout, strings.TrimSpace(st.Start))
+	run, e3 := strconv.Atoi(strings.Trim(strings.TrimSpace(string(st.RunTime)), `"`))
+	if e1 == nil && e2 == nil && e3 == nil && run >= 0 {
+		if age := start.Add(time.Duration(run) * time.Second).Sub(up); age > nagiosStaleSec*time.Second {
+			return fmt.Sprintf("Nagios XI: Nagios çekirdeği %d dakikadır durum yazmıyor (çökmüş ya da takılmış olabilir), durumlar güncel değil", int(age.Minutes())), ""
+		}
+	}
 	v := strings.TrimSpace(st.Version)
 	if len(v) > 40 || strings.ContainsAny(v, "<>{}\r\n\t ") {
 		v = ""
 	}
-	return stopped, v
+	return "", v
 }
 
 func (nagiosXIChecker) Check(ctx context.Context, raw json.RawMessage) Result {
@@ -311,6 +342,8 @@ func (nagiosXIChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return nil, fmt.Sprintf("Nagios XI yanıtı HTTP %d", code)
 		case apiErr != "":
 			return nil, fmt.Sprintf("Nagios XI hata döndürdü: %s", truncate(strings.Join(strings.Fields(apiErr), " "), 120))
+		case bytes.Contains(body, []byte("Database Error")):
+			return nil, "Nagios XI veritabanına bağlanamıyor (MySQL/MariaDB durmuş olabilir)"
 		case !ok || !strings.Contains(strings.ToLower(ctype), "json"):
 			return nil, "Nagios XI yanıtı okunamadı: adres Nagios XI API'si değil olabilir"
 		}
@@ -329,9 +362,9 @@ func (nagiosXIChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail(msg)
 	}
 	if code, _, body, err := get("/api/v1/system/status"); err == nil && code == http.StatusOK {
-		stopped, v := nagiosCore(body)
-		if stopped {
-			return fail("Nagios XI: Nagios çekirdeği çalışmıyor, durumlar güncel değil")
+		down, v := nagiosCore(body)
+		if down != "" {
+			return fail(down)
 		}
 		if v != "" {
 			msg += "; " + fmt.Sprintf("Nagios Core %s", v)

@@ -3258,6 +3258,10 @@ var checkEN = map[string]string{
 	"Nagios XI hata döndürdü: %s":                                       "Nagios XI returned an error: %s",
 	"Nagios XI yanıtı okunamadı: adres Nagios XI API'si değil olabilir": "Could not read the Nagios XI response: the address may not be the Nagios XI API",
 	"Nagios XI: Nagios çekirdeği çalışmıyor, durumlar güncel değil":     "Nagios XI: the Nagios core is not running, states are stale",
+	"Nagios XI hiç ana makine döndürmedi: Nagios çekirdeği veritabanına yazmıyor olabilir ya da API kullanıcısı hiçbir ana makineyi göremiyor": "Nagios XI returned no hosts: the Nagios core may not be writing to the database, or the API user cannot see any host",
+	"Nagios XI: Nagios çekirdeği veritabanına durum yazmıyor (NDO bağlantısı yok ya da çekirdek hiç başlamadı)":                                "Nagios XI: the Nagios core is not writing status to the database (no NDO connection, or the core never started)",
+	"Nagios XI: Nagios çekirdeği %d dakikadır durum yazmıyor (çökmüş ya da takılmış olabilir), durumlar güncel değil":                          "Nagios XI: the Nagios core has not written status for %d minutes (it may have crashed or hung), states are stale",
+	"Nagios XI veritabanına bağlanamıyor (MySQL/MariaDB durmuş olabilir)":                                                                      "Nagios XI cannot connect to its database (MySQL/MariaDB may be stopped)",
 	// openwrt
 	"OpenWrt adresi gerekli": "OpenWrt address is required",
 	"OpenWrt adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli": "OpenWrt address must start with http:// or https:// and contain no query or credentials",

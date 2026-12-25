@@ -71,7 +71,6 @@ var deneysel = map[string]bool{
 	"harness_pipeline":     true,
 	"heroku_release":       true,
 	"koyeb_deploy":         true,
-	"nagiosxi":             true,
 	"netlify_deploy":       true,
 	"northflank_build":     true,
 	"octopus":              true,

@@ -28,6 +28,9 @@ func TestNagiosXICheck(t *testing.T) {
 			w.Write([]byte(services))
 		case "/nagiosxi/api/v1/system/status":
 			w.Write([]byte(status))
+		case "/dbhata/api/v1/objects/hoststatus":
+			w.Header().Set("Content-Type", "text/html; charset=UTF-8")
+			w.Write([]byte(`<h3>Database Error</h3>A database connection error has been detected`))
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
@@ -41,7 +44,8 @@ func TestNagiosXICheck(t *testing.T) {
 		return nagiosXIChecker{}.Check(context.Background(), raw)
 	}
 	base := `{"url":"` + srv.URL + `","api_key":"gizli"`
-	if r := run(base + `}`); !r.Up || r.Message != "Nagios XI çalışıyor: 0 ana makine, 0 servis; Nagios Core 4.5.9" {
+	// Boş liste: çekirdek veritabanına yazmıyor ya da kullanıcı hiçbir şey görmüyor.
+	if r := run(base + `}`); r.Up || !strings.HasPrefix(r.Message, "Nagios XI hiç ana makine döndürmedi") {
 		t.Fatalf("boş: %+v", r)
 	}
 	// Eski biçim (hoststatuslist, tek kayıt nesne olarak).
@@ -91,13 +95,30 @@ func TestNagiosXICheck(t *testing.T) {
 		t.Fatalf("süzgeç yok: %+v", r)
 	}
 	// Çekirdek durmuşsa durumlar bayattır.
-	hosts, services = `{"recordcount":0,"hoststatus":[]}`, `{"recordcount":0,"servicestatus":[]}`
+	hosts, services = `{"recordcount":1,"hoststatus":[{"host_name":"localhost","current_state":"0"}]}`, `{"recordcount":0,"servicestatus":[]}`
 	status = `{"is_currently_running":"0"}`
 	if r := run(base + `}`); r.Up || !strings.Contains(r.Message, "çekirdeği çalışmıyor") {
 		t.Fatalf("çekirdek: %+v", r)
 	}
+	// NDO hiç yazmamış (gerçek kurulumda ndo.cfg parolası yanlışken ölçüldü).
+	status = `{"instance_id":null,"status_update_time":null,"program_run_time":null,"is_currently_running":null}`
+	if r := run(base + `}`); r.Up || !strings.Contains(r.Message, "NDO bağlantısı") {
+		t.Fatalf("ndo: %+v", r)
+	}
+	// kill -9: is_currently_running 1 kalır, yaş sunucu saatiyle 6 dk.
+	status = `{"is_currently_running":"1","status_update_time":"2026-12-25 12:01:59","program_start_time":"2026-12-25 12:00:00","program_run_time":"479"}`
+	if r := run(base + `}`); r.Up || r.Message != "Nagios XI: Nagios çekirdeği 6 dakikadır durum yazmıyor (çökmüş ya da takılmış olabilir), durumlar güncel değil" {
+		t.Fatalf("bayat: %+v", r)
+	}
+	status = `{"is_currently_running":"1","status_update_time":"2026-12-25 12:01:59","program_start_time":"2026-12-25 12:00:00","program_run_time":"125"}`
+	if r := run(base + `}`); !r.Up {
+		t.Fatalf("taze: %+v", r)
+	}
 	if r := run(`{"url":"` + srv.URL + `/nagiosxi/api/v1/","api_key":"yanlis"}`); r.Up || !strings.Contains(r.Message, "anahtarını reddetti") || strings.Contains(r.Message, "yanlis") {
 		t.Fatalf("kimlik: %+v", r)
+	}
+	if r := run(`{"url":"` + srv.URL + `/dbhata","api_key":"gizli"}`); r.Up || r.Message != "Nagios XI veritabanına bağlanamıyor (MySQL/MariaDB durmuş olabilir)" {
+		t.Fatalf("db: %+v", r)
 	}
 	if r := run(`{"url":"` + srv.URL + `/baska","api_key":"gizli"}`); r.Up || !strings.Contains(r.Message, "HTTP 404") {
 		t.Fatalf("404: %+v", r)
