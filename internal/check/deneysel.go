@@ -80,7 +80,6 @@ var deneysel = map[string]bool{
 	"omada":                true,
 	"opnsense":             true,
 	"ovirt":                true,
-	"plesk":                true,
 	"prtg":                 true,
 	"railway_deploy":       true,
 	"render_deploy":        true,

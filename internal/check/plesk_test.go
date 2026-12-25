@@ -40,7 +40,7 @@ func TestPleskCheck(t *testing.T) {
 		return pleskChecker{}.Check(context.Background(), raw)
 	}
 	svc := func(id, name, state string) string {
-		return "<srv><id>" + id + "</id><name>" + name + "</name><state>" + state + "</state></srv>"
+		return "<srv><id>" + id + "</id><title>" + name + "</title><state>" + state + "</state></srv>"
 	}
 	set := func(s ...string) {
 		body = `<?xml version="1.0" encoding="UTF-8"?><packet version="1.6.9.1"><server><get><result><status>ok</status><services_state>` + strings.Join(s, "") + `</services_state></result></get></server></packet>`

@@ -1143,7 +1143,7 @@ export default {
     },
     plesk: {
       desc: "Plesk sunucusunun servislerine (web, posta, DNS, FTP, veritabanı) bakar",
-      about: "Plesk XML API'den servis durumları okunur. Durdurulmuş bir servis varsa çalışmıyor sayılır; duran servislerin adları iletide görünür. Servis süzgeci verilirse yalnız o servislere bakılır. Yalnız okuma yapılır.",
+      about: "Plesk XML API'den servis durumları okunur. Durdurulmuş bir servis varsa çalışmıyor sayılır; duran servislerin adları iletide görünür. Hiçbir sitenin kullanmadığı PHP sürümünün kapalı PHP-FPM servisi arıza sayılmaz. Servis süzgeci verilirse yalnız o servislere bakılır. Yalnız okuma yapılır.",
     },
     cpanel: {
       desc: "cPanel/WHM sunucusunun servislerine (web, posta, DNS, FTP, veritabanı) bakar",
@@ -4612,12 +4612,12 @@ export default {
     },
     plesk: {
       url: "Plesk adresi",
-      urlMsg: "Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.",
-      urlHelp: "Genelde https://<sunucu>:8443. Yönlendirme izlenmez.",
+      urlMsg: "Adres http:// ya da https:// ile başlamalı.",
+      urlHelp: "Genelde https://<sunucu>:8443. Tarayıcıdan kopyalanan panel adresi de olur, köke iner. API http:// ile çalışmaz.",
       key: "API anahtarı",
       keyHelp: "Sunucuda plesk bin secret_key -c -ip-address <Bekci IP> komutuyla oluşturulur; anahtar yönetici yetkisi taşır.",
       services: "Servisler",
-      servicesHelp: "Virgülle ayrılmış servis kimlikleri ya da adları (ör. web, mail, dns). Boşsa durumu bilinen tüm servislere bakılır.",
+      servicesHelp: "Virgülle ayrılmış servis kimlikleri ya da adları (ör. web, smtp, dns). Boşsa kurulu tüm servislere bakılır. Bilerek kapattığınız bir servis varsa izlenecekleri buraya yazın.",
     },
     cpanel: {
       url: "WHM adresi",

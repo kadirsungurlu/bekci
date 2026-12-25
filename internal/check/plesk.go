@@ -20,6 +20,9 @@ import (
 // okunur. Durumu stopped olan servis varsa down; ilk 5 adı iletide. Servis
 // süzgeci (id ya da ad) verilirse yalnız onlara bakılır, running dışı her
 // durum ve bulunamayan servis down. Yalnız okunur; yönlendirme izlenmez.
+// Plesk, hiçbir sitenin kullanmadığı PHP sürümünün FPM servisini kapalı tutar
+// (18.0.83'te ölçüldü); bu yüzden durmuş PHP-FPM süzgeçte adı geçmedikçe down
+// yapmaz, yalnız iletide yazılır.
 
 type PleskConfig struct {
 	URL       string `json:"url"`
@@ -37,7 +40,7 @@ func (pleskChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "enterprise", "login_up.php", "login.php", "admin", "smb", "modules")
 	if c.URL == "" {
 		return nil, invalid("Plesk adresi gerekli")
 	}
@@ -45,10 +48,6 @@ func (pleskChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Plesk adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
 	}
-	p := strings.TrimRight(u.Path, "/")
-	p = strings.TrimSuffix(p, "/enterprise/control/agent.php")
-	u.Path, u.RawPath = p, ""
-	c.URL = u.String()
 	c.Key = strings.TrimSpace(c.Key)
 	if c.Key == "" {
 		return nil, invalid("Plesk API anahtarı gerekli")
@@ -80,13 +79,19 @@ func (pleskChecker) Target(raw json.RawMessage) string {
 
 type pleskService struct {
 	ID    string `xml:"id"`
-	Name  string `xml:"name"`
+	Name  string `xml:"title"`
 	State string `xml:"state"`
+}
+
+// pleskFPM id bir PHP sürümünün FPM servisi mi (plesk-php84-fpm)?
+func pleskFPM(id string) bool {
+	id = strings.ToLower(id)
+	return strings.Contains(id, "php") && strings.HasSuffix(id, "-fpm")
 }
 
 // pleskVerdict servis listesini değerlendirir (saf).
 func pleskVerdict(svcs []pleskService, filter string) (bool, string) {
-	var down, missing []string
+	var down, missing, idle []string
 	checked := 0
 	if filter == "" {
 		for _, s := range svcs {
@@ -94,6 +99,10 @@ func pleskVerdict(svcs []pleskService, filter string) (bool, string) {
 			case "running":
 				checked++
 			case "stopped":
+				if pleskFPM(s.ID) {
+					idle = append(idle, s.ID)
+					continue
+				}
 				checked++
 				down = append(down, s.ID)
 			}
@@ -136,6 +145,9 @@ func pleskVerdict(svcs []pleskService, filter string) (bool, string) {
 	if checked == 0 {
 		return false, "Plesk servis listesi boş"
 	}
+	if len(idle) > 0 {
+		return true, fmt.Sprintf("Plesk: %d servis çalışıyor (kapalı PHP-FPM: %s)", checked, first(idle))
+	}
 	return true, fmt.Sprintf("Plesk: %d servis çalışıyor", checked)
 }
 
@@ -143,6 +155,11 @@ func pleskStatus(code int, loc string) string {
 	switch {
 	case code == http.StatusUnauthorized || code == http.StatusForbidden:
 		return fmt.Sprintf("Plesk API anahtarı reddedildi (HTTP %d)", code)
+	case code == http.StatusMethodNotAllowed || code == http.StatusServiceUnavailable:
+		// Bakım kipinde panel 503 sayfası verir, POST isteğinde bu 405 olarak döner.
+		return fmt.Sprintf("Plesk bakım kipinde (HTTP %d): panel açılıyor ya da güncelleniyor olabilir", code)
+	case code == http.StatusBadGateway || code == http.StatusGatewayTimeout:
+		return fmt.Sprintf("Plesk paneli yanıt vermiyor (HTTP %d): sw-engine servisi durmuş olabilir", code)
 	case code >= 300 && code < 400:
 		if loc != "" {
 			return fmt.Sprintf("Plesk yönlendirdi (HTTP %d -> %s): adresi denetleyin (genelde https://<sunucu>:8443)", code, truncate(loc, 100))
@@ -160,7 +177,16 @@ type pleskErr struct {
 
 func (e pleskErr) message() string {
 	t := truncate(strings.TrimSpace(e.Errtext), 150)
-	if strings.TrimSpace(e.Errcode) == "1001" {
+	switch code := strings.TrimSpace(e.Errcode); {
+	case code == "11003" && strings.Contains(t, "key is not found"):
+		return "Plesk API anahtarı reddedildi: sunucuda böyle bir anahtar yok"
+	case code == "11003" && strings.Contains(t, "Invalid secret key usage"):
+		return "Plesk API anahtarı reddedildi: anahtar bu IP adresinden kullanılamıyor"
+	case code == "1006" && strings.Contains(t, "via HTTP"):
+		return "Plesk API http:// ile çalışmaz: adresi https://<sunucu>:8443 olarak girin"
+	case code == "1002" && strings.HasPrefix(t, "DB query failed"):
+		return "Plesk kendi veritabanına ulaşamıyor (MySQL/MariaDB durmuş olabilir)"
+	case code == "1001" || code == "11003":
 		return fmt.Sprintf("Plesk API anahtarı reddedildi: %s", t)
 	}
 	return fmt.Sprintf("Plesk API hata verdi: %s", t)

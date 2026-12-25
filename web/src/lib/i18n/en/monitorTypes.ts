@@ -1144,7 +1144,7 @@ export default {
     },
     plesk: {
       desc: "Checks the services of a Plesk server (web, mail, DNS, FTP, database)",
-      about: "Reads service states from the Plesk XML API. If a service is stopped, the monitor is down and the stopped services are named in the message. With a service filter only those services are checked. Read only.",
+      about: "Reads service states from the Plesk XML API. If a service is stopped, the monitor is down and the stopped services are named in the message. A stopped PHP-FPM service of a PHP version no site uses is not a failure. With a service filter only those services are checked. Read only.",
     },
     cpanel: {
       desc: "Checks the services of a cPanel/WHM server (web, mail, DNS, FTP, database)",
@@ -4609,12 +4609,12 @@ export default {
     },
     plesk: {
       url: "Plesk address",
-      urlMsg: "The address must start with http:// or https:// and contain no query.",
-      urlHelp: "Usually https://<server>:8443. Redirects are not followed.",
+      urlMsg: "The address must start with http:// or https://.",
+      urlHelp: "Usually https://<server>:8443. A panel address copied from the browser works too and is reduced to the root. The API does not work over http://.",
       key: "API key",
       keyHelp: "Created on the server with plesk bin secret_key -c -ip-address <Bekci IP>; the key carries administrator rights.",
       services: "Services",
-      servicesHelp: "Comma-separated service ids or names (e.g. web, mail, dns). If empty, every service with a known state is checked.",
+      servicesHelp: "Comma-separated service ids or names (e.g. web, smtp, dns). If empty, every installed service is checked. If you stopped a service on purpose, list the ones to watch here.",
     },
     cpanel: {
       url: "WHM address",
