@@ -3,8 +3,10 @@ package check
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strconv"
 	"strings"
 	"testing"
@@ -18,9 +20,11 @@ func TestCloudWatchCheck(t *testing.T) {
 	code := 0
 	pages := map[string]string{} // NextToken -> sonraki sayfanın metrik alarmları
 	h := func(w http.ResponseWriter, r *http.Request) {
-		queries = append(queries, r.URL.RawQuery)
+		b, _ := io.ReadAll(r.Body)
+		queries = append(queries, string(b))
+		form, _ := url.ParseQuery(string(b))
 		auth := r.Header.Get("Authorization")
-		if r.Method != http.MethodGet || !strings.HasPrefix(auth, "AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/") ||
+		if r.Method != http.MethodPost || r.URL.Path != "/" || r.URL.RawQuery != "" || r.Header.Get("Content-Type") != "application/x-www-form-urlencoded; charset=utf-8" || !strings.HasPrefix(auth, "AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/") ||
 			!strings.Contains(auth, "/eu-central-1/monitoring/aws4_request") {
 			w.WriteHeader(403)
 			w.Write([]byte(`<ErrorResponse><Error><Type>Sender</Type><Code>SignatureDoesNotMatch</Code><Message>x</Message></Error></ErrorResponse>`))
@@ -32,7 +36,7 @@ func TestCloudWatchCheck(t *testing.T) {
 			return
 		}
 		m, next := metric, ""
-		if tok := r.URL.Query().Get("NextToken"); tok != "" {
+		if tok := form.Get("NextToken"); tok != "" {
 			m = pages[tok]
 		} else if len(pages) > 0 {
 			next = "<NextToken>p2</NextToken>"
@@ -68,7 +72,7 @@ func TestCloudWatchCheck(t *testing.T) {
 	composite = alarm("site-down", "ALARM", "")
 	r = run(`,"alarms":"api-5xx\ndb cpu, site-down"`)
 	if r.Up || !strings.Contains(r.Message, "2/3 alarm ALARM durumunda: api-5xx (Threshold Crossed: 1 datapoint [12.0] was greater than the threshold (5.0).); site-down") ||
-		strings.Contains(r.Message, "second line") || !strings.Contains(queries[0], "AlarmNames.member.2=db%20cpu") {
+		strings.Contains(r.Message, "second line") || !strings.Contains(queries[0], "AlarmNames.member.2=db+cpu") {
 		t.Fatalf("alarm: %+v %v", r, queries)
 	}
 	if !strings.HasPrefix(en(r), "CloudWatch: 2/3 alarms in ALARM state: api-5xx") {

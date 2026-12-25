@@ -229,7 +229,7 @@ func rdsVerdict(insts []rdsInstance, c RDSConfig) (bool, string) {
 			}
 		}
 	}
-	var bad, wait []rdsInstance
+	var bad, wait, stopped []rdsInstance
 	for _, x := range insts {
 		switch rdsClass(x.Status) {
 		case "down":
@@ -237,6 +237,7 @@ func rdsVerdict(insts []rdsInstance, c RDSConfig) (bool, string) {
 		case "stopped":
 			if c.StoppedOK {
 				wait = append(wait, x)
+				stopped = append(stopped, x)
 			} else {
 				bad = append(bad, x)
 			}
@@ -249,6 +250,8 @@ func rdsVerdict(insts []rdsInstance, c RDSConfig) (bool, string) {
 		return false, fmt.Sprintf("RDS: %d/%d örnek sorunlu: %s", len(bad), len(insts), rdsList(bad))
 	case len(missing) > 0:
 		return false, fmt.Sprintf("RDS: örnek %s bölgesinde bulunamadı: %s", c.Region, strings.Join(missing, ", "))
+	case len(wait) > 0 && len(wait) == len(stopped):
+		return true, fmt.Sprintf("RDS: %d örnek available, %d örnek durdurulmuş (izinli): %s", len(insts)-len(wait), len(wait), rdsList(wait))
 	case len(wait) > 0:
 		return true, fmt.Sprintf("RDS: %d örnek available, %d örnek işlemde: %s", len(insts)-len(wait), len(wait), rdsList(wait))
 	}

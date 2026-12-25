@@ -173,6 +173,14 @@ type ebEnv struct {
 
 // beanstalkVerdict ortam bilgisini değerlendirir (saf).
 func beanstalkVerdict(envs []ebEnv, c BeanstalkConfig) (bool, string) {
+	// Uç süzgeci yok sayıp başka ortam döndürürse (moto 5.2.7 böyle) o ortam sayılmaz.
+	keep := envs[:0:0]
+	for _, x := range envs {
+		if (x.EnvironmentName == "" && x.EnvironmentID == "") || strings.EqualFold(x.EnvironmentName, c.Environment) || x.EnvironmentID == c.Environment {
+			keep = append(keep, x)
+		}
+	}
+	envs = keep
 	var e *ebEnv
 	for i := range envs {
 		if !strings.HasPrefix(envs[i].Status, "Terminat") {

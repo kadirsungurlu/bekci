@@ -1,6 +1,7 @@
 package check
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
 	"encoding/json"
@@ -228,11 +229,15 @@ func (sqsChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	q.Set("AttributeName.1", "ApproximateNumberOfMessages")
 	q.Set("AttributeName.2", "ApproximateNumberOfMessagesNotVisible")
 	q.Set("AttributeName.3", "ApproximateNumberOfMessagesDelayed")
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, ep+"/"+c.Queue+"/?"+strings.ReplaceAll(q.Encode(), "+", "%20"), nil)
+	// Query API isteği POST form gövdesiyle gider (SDK'ların yolu); GET + sorgu dizesini
+	// her uyumlu uç kabul etmiyor (moto 5.2.7: 404).
+	body := []byte(q.Encode())
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, ep+"/"+c.Queue, bytes.NewReader(body))
 	if err != nil {
 		return res(false, describeErr(ctx, err))
 	}
-	awsSignV4(req, nil, c.Region, "sqs", c.AccessKey, c.SecretKey, c.SessionToken, time.Now())
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded; charset=utf-8")
+	awsSignV4(req, body, c.Region, "sqs", c.AccessKey, c.SecretKey, c.SessionToken, time.Now())
 	resp, err := client.Do(req)
 	if err != nil {
 		return res(false, describeErr(ctx, err))

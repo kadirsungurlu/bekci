@@ -162,3 +162,16 @@ func TestBeanstalkNormalize(t *testing.T) {
 		}
 	}
 }
+
+// Uç süzgeci yok sayıp başka ortamı döndürürse ortam bulunamadı sayılır (SAĞLAM-77, moto).
+func TestBeanstalkVerdictBaskaOrtam(t *testing.T) {
+	c := BeanstalkConfig{Environment: "yok-env", Region: "us-east-1"}
+	up, m := beanstalkVerdict([]ebEnv{{EnvironmentName: "env1", EnvironmentID: "e-abc1234567", Status: "Ready", Health: "Green"}}, c)
+	if up || m != "Elastic Beanstalk: yok-env ortamı us-east-1 bölgesinde bulunamadı" {
+		t.Fatalf("%v %s", up, m)
+	}
+	c.Environment = "e-abc1234567"
+	if up, m = beanstalkVerdict([]ebEnv{{EnvironmentName: "env1", EnvironmentID: "e-abc1234567", Status: "Ready", Health: "Green"}}, c); !up {
+		t.Fatalf("kimlik: %s", m)
+	}
+}

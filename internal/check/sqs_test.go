@@ -3,6 +3,7 @@ package check
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -15,8 +16,9 @@ func TestSQSCheck(t *testing.T) {
 	var vis, inflight, body, path, query string
 	code := 0
 	h := func(w http.ResponseWriter, r *http.Request) {
-		path, query = r.URL.Path, r.URL.RawQuery
-		if r.Method != http.MethodGet || !strings.Contains(r.Header.Get("Authorization"), "/eu-central-1/sqs/aws4_request") {
+		b, _ := io.ReadAll(r.Body)
+		path, query = r.URL.Path, string(b)
+		if r.Method != http.MethodPost || r.URL.RawQuery != "" || r.Header.Get("Content-Type") != "application/x-www-form-urlencoded; charset=utf-8" || !strings.Contains(r.Header.Get("Authorization"), "/eu-central-1/sqs/aws4_request") {
 			w.WriteHeader(403)
 			w.Write([]byte(`<ErrorResponse><Error><Type>Sender</Type><Code>InvalidClientTokenId</Code></Error></ErrorResponse>`))
 			return
@@ -47,7 +49,7 @@ func TestSQSCheck(t *testing.T) {
 
 	vis, inflight = "5", "1"
 	r := run(`,"queue":"https://sqs.eu-central-1.amazonaws.com/123456789012/isler","max_messages":10`)
-	if !r.Up || r.Message != "SQS: isler kuyruğunda 5 ileti bekliyor, 1 işleniyor, 2 gecikmeli" || path != "/123456789012/isler/" ||
+	if !r.Up || r.Message != "SQS: isler kuyruğunda 5 ileti bekliyor, 1 işleniyor, 2 gecikmeli" || path != "/123456789012/isler" ||
 		!strings.Contains(query, "Action=GetQueueAttributes") || !strings.Contains(query, "AttributeName.2=ApproximateNumberOfMessagesNotVisible") {
 		t.Fatalf("ok: %+v %s %s", r, path, query)
 	}
@@ -67,7 +69,7 @@ func TestSQSCheck(t *testing.T) {
 	}
 	vis = "1"
 	console := "https://eu-central-1.console.aws.amazon.com/sqs/v3/home?region=eu-central-1#/queues/https%3A%2F%2Fsqs.eu-central-1.amazonaws.com%2F123456789012%2Fisler-dlq"
-	if r = run(`,"queue":"` + console + `","dead_letter":true`); r.Up || r.Message != "SQS: ölü mektup kuyruğu isler-dlq içinde 1 ileti var" || path != "/123456789012/isler-dlq/" {
+	if r = run(`,"queue":"` + console + `","dead_letter":true`); r.Up || r.Message != "SQS: ölü mektup kuyruğu isler-dlq içinde 1 ileti var" || path != "/123456789012/isler-dlq" {
 		t.Fatalf("dlq: %+v %s", r, path)
 	}
 	if en(r) != "SQS: dead-letter queue isler-dlq holds 1 message(s)" {

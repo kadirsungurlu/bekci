@@ -22,6 +22,10 @@ func TestDeneyselListe(t *testing.T) {
 	}
 	denenmis := map[string]bool{}
 	for _, ln := range strings.Split(string(b), "\n") {
+		// Öykünücü (moto) tablosu gerçek servis denemesi sayılmaz, deneysel işaret kalır.
+		if strings.HasPrefix(ln, "## Öykünücü") {
+			break
+		}
 		if !strings.HasPrefix(ln, "| `") {
 			continue
 		}

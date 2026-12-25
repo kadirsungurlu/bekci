@@ -84,7 +84,7 @@ func TestRDSCheck(t *testing.T) {
 	if r = run(`,"instances":"a"`); r.Up {
 		t.Fatalf("stopped: %+v", r)
 	}
-	if r = run(`,"instances":"a","stopped_ok":true`); !r.Up {
+	if r = run(`,"instances":"a","stopped_ok":true`); !r.Up || r.Message != "RDS: 0 örnek available, 1 örnek durdurulmuş (izinli): a (stopped)" {
 		t.Fatalf("stopped_ok: %+v", r)
 	}
 
