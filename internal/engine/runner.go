@@ -66,8 +66,9 @@ type runner struct {
 	unresolved *pendingResolve
 
 	// Bağımlılık (depends.go): kesinti bildirimi üst monitör yüzünden
-	// bekletildi (depHold) ya da bastırıldı (depMuted).
+	// bekletildi (depHold) ya da bastırıldı (depMuted); depParent o üst monitörün adı.
 	depHold, depMuted bool
+	depParent         string
 
 	// Yavaş yanıt (slow.go): son başarılı kontrollerin yanıt süreleri (en çok
 	// SlowChecks) ve açık yavaş yanıt olayı.
@@ -109,6 +110,7 @@ func (r *runner) initialConfirmed(ctx context.Context) int {
 		// hâlâ çalışmıyorsa o kısmi olay yeniden açılır (yeniden başlatma
 		// bu bağı unutturmasın).
 		r.escalatedPartial, _ = r.e.store.EscalatedPartialOf(ctx, r.incidentID)
+		r.restoreDep(ctx)
 		// Hatırlatma sayacı olay boyunca kaydedilen DOWN kontrollerinden kurulur
 		// (olayı açan ilk kontrol sayılmaz; bkz. process): yeniden başlatma
 		// hatırlatma sıklığını sıfırlamaz.
@@ -144,6 +146,7 @@ func (r *runner) initialConfirmed(ctx context.Context) int {
 			}
 			r.unresolved = &pendingResolve{id: r.incidentID, at: at, msg: r.m.LastMessage}
 			r.incidentID, r.lastCause = 0, ""
+			r.depHold, r.depMuted = false, false
 			r.retryResolve(ctx)
 		}
 		return store.StatusUp

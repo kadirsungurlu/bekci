@@ -136,3 +136,79 @@ func TestDependencyParentPendingHolds(t *testing.T) {
 		t.Fatalf("durum: hold=%v muted=%v", cr.depHold, cr.depMuted)
 	}
 }
+
+// Bastırılmış kesinti sürerken panel yeniden başlarsa (ya da monitör
+// düzenlenip runner yenilenirse) bastırma unutulmaz.
+func TestDependencySurvivesRestart(t *testing.T) {
+	setup := func(t *testing.T, parentRetries int) (*fixture, store.Monitor, store.Monitor, *runner, *runner) {
+		f := newFixture(t)
+		parent := f.monitor(t, func(m *store.Monitor) { m.Name = "yonlendirici"; m.MaxRetries = parentRetries })
+		child := f.monitor(t, func(m *store.Monitor) { m.Name = "site"; m.DependsOn = parent.ID })
+		pr, cr := f.runnerFor(t, parent.ID), f.runnerFor(t, child.ID)
+		f.clock = f.clock.Add(time.Minute)
+		pr.process(up())
+		cr.process(up())
+		f.clock = f.clock.Add(time.Minute)
+		pr.process(down("x"))
+		cr.process(down("x"))
+		if got := f.n.monitorKinds(child.ID); len(got) != 0 {
+			t.Fatalf("bastırılmadı: %v", got)
+		}
+		f.clock = f.clock.Add(time.Minute)
+		return f, parent, child, f.runnerFor(t, parent.ID), f.runnerFor(t, child.ID)
+	}
+
+	t.Run("birlikte düzelir", func(t *testing.T) {
+		f, _, child, pr, cr := setup(t, 0)
+		pr.process(up())
+		cr.process(up())
+		if got := f.n.monitorKinds(child.ID); len(got) != 0 {
+			t.Fatalf("kesintisi bildirilmemiş olayın düzelmesi bildirildi: %v", got)
+		}
+	})
+	t.Run("önce üst düzelir", func(t *testing.T) {
+		f, _, child, pr, cr := setup(t, 0)
+		pr.process(up())
+		cr.process(down("x"))
+		if got := f.n.monitorKinds(child.ID); !equal(got, []string{notify.KindDown}) {
+			t.Fatalf("gecikmiş kesinti bildirimi gitmedi: %v", got)
+		}
+		// Bildirim gittikten sonraki yeniden başlatma onu yinelemez.
+		cr = f.runnerFor(t, child.ID)
+		f.clock = f.clock.Add(time.Minute)
+		cr.process(down("x"))
+		cr.process(up())
+		if got := f.n.monitorKinds(child.ID); !equal(got, []string{notify.KindDown, notify.KindUp}) {
+			t.Fatalf("ikinci yeniden başlatma sonrası: %v", got)
+		}
+	})
+	t.Run("bekletilen", func(t *testing.T) {
+		f, _, child, pr, cr := setup(t, 1)
+		pr.process(up())
+		cr.process(down("x"))
+		if got := f.n.monitorKinds(child.ID); !equal(got, []string{notify.KindDown}) {
+			t.Fatalf("bekletilen bildirim gitmedi: %v", got)
+		}
+	})
+	t.Run("bağ kaldırılır", func(t *testing.T) {
+		f, _, child, _, _ := setup(t, 0)
+		m, err := f.st.GetMonitor(context.Background(), child.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m.DependsOn = 0
+		if err := f.st.UpdateMonitor(context.Background(), &m, nil, false); err != nil {
+			t.Fatal(err)
+		}
+		cr := f.runnerFor(t, child.ID)
+		cr.process(down("x"))
+		if got := f.n.monitorKinds(child.ID); !equal(got, []string{notify.KindDown}) {
+			t.Fatalf("bağ kalkınca bildirim gitmedi: %v", got)
+		}
+		for _, msg := range depEvents(t, f.st, cr.incidentID) {
+			if msg != "Üst monitör yonlendirici kapalı" {
+				t.Fatalf("işlem geçmişinde üst monitörün adı yok: %q", msg)
+			}
+		}
+	})
+}

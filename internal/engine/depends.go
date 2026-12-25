@@ -38,7 +38,26 @@ func (r *runner) parentState(ctx context.Context) (name string, down, pending bo
 	return p.Name, p.Status == store.StatusDown, p.Status == store.StatusPending
 }
 
+// restoreDep açık olayda bekletilen ya da bastırılan bildirimi işlem
+// geçmişinin son bağımlılık kaydından geri yükler: yeniden başlatma ya da
+// monitör düzenlemesi (Reload) gecikmiş kesinti bildirimini unutturmasın ve
+// kesintisi bildirilmemiş olayın düzelmesi bildirilmesin.
+func (r *runner) restoreDep(ctx context.Context) {
+	state, parent, err := r.e.store.LastDependency(ctx, r.incidentID)
+	if err != nil {
+		r.e.log.Error("bağımlılık durumu okunamadı", "monitor", r.m.Name, "hata", err)
+		return
+	}
+	r.depHold, r.depMuted, r.depParent = state == depHeld, state == depSuppressed, parent
+}
+
+// depEvent parent boşsa (bağ kaldırılmış, üst silinmiş ya da durdurulmuş)
+// bildirimi bastıran üst monitörün adını yazar.
 func (r *runner) depEvent(ctx context.Context, now time.Time, state, parent string) {
+	if parent == "" {
+		parent = r.depParent
+	}
+	r.depParent = parent
 	r.addEvents(ctx, r.incidentID, store.IncidentEvent{Time: now.Unix(), Kind: store.EventDependency,
 		Message: "Üst monitör " + parent + " kapalı",
 		Data:    store.EventData(map[string]any{"parent_id": r.m.DependsOn, "parent": parent, "state": state})})
