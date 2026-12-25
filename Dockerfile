@@ -63,8 +63,8 @@ RUN --mount=type=cache,target=/root/.cache/go-build --mount=type=secret,id=agent
     else echo "ajan imzası yok (imzasız derleme): panel ajanlara güncelleme sunmaz"; fi
 
 # 3) Çalışma imajı
-# alpine:3.24
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+# alpine:3.25
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 # postgresql18-client: gece yedeği (pg_dump) dış veritabanında da çalışsın.
 # Ana sürüm compose'daki veritabanıyla aynı (18).
 # APK_TAZE (CI: günün tarihi) değişince bu katman yeniden kurulur; yoksa

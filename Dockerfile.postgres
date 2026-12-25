@@ -71,10 +71,10 @@ RUN --mount=type=cache,target=/root/.cache/go-build --mount=type=secret,id=agent
 # tanımlar ve her container için kullanılmayan anonim bir birim oluşturur
 # (veri /data/postgres'te durur); ayrıca JIT/LLVM vb. yüzünden ~4 kat büyüktür.
 # Ana sürüm paket adıyla (postgresql18) sabittir; ara sürüm (18.x) Alpine
-# 3.24 deposundaki güncel pakettir. Veri klasörü resmi postgres:18-alpine ile
+# 3.25 deposundaki güncel pakettir. Veri klasörü resmi postgres:18-alpine ile
 # oluşturulmuş olanlarla uyumludur (aynı ana sürüm, aynı uid 70).
-# alpine:3.24
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+# alpine:3.25
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 ENV PG_MAJOR=18
 # APK_TAZE (CI: günün tarihi) değişince bu katman yeniden kurulur; yoksa
 # önbellekten gelen eski katman Alpine güvenlik yamalarını almaz.
