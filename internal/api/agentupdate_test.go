@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 	"time"
 
@@ -311,13 +312,65 @@ func TestAgentUpdateUnversionedPanel(t *testing.T) {
 	}
 }
 
+// Ele geçmiş ajan belirteci işlem kaydını sürüm başlığını değiştirerek de
+// dolduramaz; gerçek yükseltme ve geri dönüş yine kaydedilir.
+func TestAgentVersionFlapAuditLimit(t *testing.T) {
+	f, _ := agentUpdateEnv(t, "1.3.1")
+	e := f.env
+	var a, b serverSetup
+	e.mustDo("POST", "/api/servers", map[string]any{"name": "A"}, &a, 201)
+	e.mustDo("POST", "/api/servers", map[string]any{"name": "B"}, &b, 201)
+	call := func(tok, v string) {
+		t.Helper()
+		if code, body := agentCall(t, e, "GET", "/api/probe/jobs", tok, v, "", nil); code != 200 {
+			t.Fatalf("iş listesi %d: %s", code, body)
+		}
+	}
+	count := func(id int64) (n int, details []string) {
+		t.Helper()
+		list, err := f.st.ListAudit(context.Background(), 0, 200)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, x := range list {
+			if x.Action == "agent.update" && x.TargetID == id {
+				n++
+				details = append(details, x.Detail)
+			}
+		}
+		return n, details
+	}
+	// Yükseltme, geri dönüş: ikisi de yazılır (ilk bağlantı yazılmaz).
+	for _, v := range []string{"1.3.0", "1.3.1", "1.3.0"} {
+		call(b.Token, v)
+	}
+	if n, d := count(b.Probe.ID); n != 2 {
+		t.Fatalf("yükseltme ve geri dönüş kaydedilmeli: %d %v", n, d)
+	}
+	for i := 0; i < 20; i++ {
+		call(a.Token, "9.0."+strconv.Itoa(i))
+	}
+	if n, d := count(a.Probe.ID); n != versionAuditMax {
+		t.Fatalf("art arda sürüm değişimi %d kayıt yazmalı: %d %v", versionAuditMax, n, d)
+	}
+	// Kayıt atlansa da ajanın sürümü güncel kalır.
+	if p, _ := f.st.GetProbe(context.Background(), a.Probe.ID); p.Version != "9.0.19" {
+		t.Fatalf("sürüm güncellenmeli: %q", p.Version)
+	}
+}
+
 // Ele geçmiş ajan belirteci agent.update_failed kaydını art arda yazdıramaz.
 func TestUpdateAuditLimit(t *testing.T) {
 	var l updateAuditLimit
-	if !l.allow(1, 1000) || l.allow(1, 1000+updateAuditEvery-1) || !l.allow(2, 1001) {
+	allow := func(id, now int64) bool { return l.allow(id, now, updateAuditEvery, 1) }
+	if !allow(1, 1000) || allow(1, 1000+updateAuditEvery-1) || !allow(2, 1001) {
 		t.Fatal("ilk kayıt geçmeli, pencere içindeki ikinci kayıt geçmemeli, başka ajan bağımsız")
 	}
-	if !l.allow(1, 1000+updateAuditEvery) {
+	if !allow(1, 1000+updateAuditEvery) {
 		t.Fatal("pencere bitince yeniden kayıt")
+	}
+	var m updateAuditLimit
+	if !m.allow(1, 0, 60, 2) || !m.allow(1, 1, 60, 2) || m.allow(1, 2, 60, 2) || !m.allow(1, 60, 60, 2) {
+		t.Fatal("pencere başına en çok iki kayıt geçmeli")
 	}
 }

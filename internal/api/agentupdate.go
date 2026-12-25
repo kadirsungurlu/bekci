@@ -227,9 +227,13 @@ func (s *Server) agentVersionChanged(ctx context.Context, p store.Probe, newVers
 	if err := s.store.SetProbeUpdateState(ctx, p.ID, "", "", "", now); err != nil {
 		s.log.Warn("ajan güncelleme durumu temizlenemedi", "hata", err)
 	}
-	if err := s.store.AddAudit(ctx, store.AuditEntry{Time: now, Action: "agent.update", TargetType: "probe",
-		TargetID: p.ID, TargetName: p.Name, Detail: detail, IP: ip}); err != nil {
-		s.log.Error("işlem kaydı yazılamadı", "işlem", "agent.update", "hata", err)
+	// Sürüm başlığını ajan verir: ele geçmiş belirteç onu her istekte değiştirip
+	// işlem kaydını dolduramasın (sürüm ve günlük yine güncellenir).
+	if s.versionAudit.allow(p.ID, now, versionAuditWindow, versionAuditMax) {
+		if err := s.store.AddAudit(ctx, store.AuditEntry{Time: now, Action: "agent.update", TargetType: "probe",
+			TargetID: p.ID, TargetName: p.Name, Detail: detail, IP: ip}); err != nil {
+			s.log.Error("işlem kaydı yazılamadı", "işlem", "agent.update", "hata", err)
+		}
 	}
 	if p.Kind == store.ProbeKindServer {
 		s.servers.Publish(ctx, p.ID)
@@ -261,7 +265,7 @@ func (s *Server) probeUpdateReport(w http.ResponseWriter, r *http.Request) {
 		s.log.Warn("ajan güncellemesi başarısız", "ajan", p.Name, "hedef", in.Version, "neden", note)
 		// Ele geçmiş ajan belirteci işlem kaydını dolduramasın: ajan başına
 		// updateAuditEvery içinde tek kayıt (durum ve günlük yine güncellenir).
-		if s.updFailAudit.allow(p.ID, now) {
+		if s.updFailAudit.allow(p.ID, now, updateAuditEvery, 1) {
 			if err := s.store.AddAudit(r.Context(), store.AuditEntry{Time: now, Action: "agent.update_failed", TargetType: "probe",
 				TargetID: p.ID, TargetName: p.Name, Detail: p.Version + " → " + in.Version + ": " + note, IP: clientIP(r)}); err != nil {
 				s.log.Error("işlem kaydı yazılamadı", "işlem", "agent.update_failed", "hata", err)
@@ -388,23 +392,40 @@ func parseAutoUpdate(raw json.RawMessage) (val *bool, set bool, err error) {
 // updateAuditEvery bir ajanın agent.update_failed kayıtları arasındaki en kısa süre.
 const updateAuditEvery = 10 * 60
 
+// Bir ajanın agent.update (sürüm değişimi) kayıtları: versionAuditWindow
+// saniyede en çok versionAuditMax. Yükseltme, geri dönüş ve yeniden deneme sığar.
+const (
+	versionAuditWindow = 60 * 60
+	versionAuditMax    = 5
+)
+
+// updateAuditLimit ajanın kendisinin yazdırabildiği işlem kayıtlarını ajan
+// başına pencereyle sınırlar.
 type updateAuditLimit struct {
 	mu   sync.Mutex
-	last map[int64]int64
+	last map[int64]auditWindow
 }
 
-func (l *updateAuditLimit) allow(probeID, now int64) bool {
+type auditWindow struct {
+	start int64
+	n     int
+}
+
+// allow window saniyelik pencerede ajan başına en çok max kayda izin verir.
+func (l *updateAuditLimit) allow(probeID, now, window int64, max int) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if l.last == nil {
-		l.last = map[int64]int64{}
+	w, ok := l.last[probeID]
+	if !ok || now-w.start >= window {
+		w = auditWindow{start: now}
 	}
-	if t, ok := l.last[probeID]; ok && now-t < updateAuditEvery {
+	if w.n >= max {
 		return false
 	}
-	if len(l.last) > 10000 {
-		clear(l.last)
+	w.n++
+	if l.last == nil || len(l.last) > 10000 {
+		l.last = map[int64]auditWindow{}
 	}
-	l.last[probeID] = now
+	l.last[probeID] = w
 	return true
 }

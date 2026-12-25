@@ -80,6 +80,8 @@ type Server struct {
 	origins knownOrigins
 	// updFailAudit agent.update_failed kaydının ajan başına hız sınırı (agentupdate.go).
 	updFailAudit updateAuditLimit
+	// versionAudit agent.update (sürüm değişimi) kaydının ajan başına sınırı.
+	versionAudit updateAuditLimit
 	// oidcProviders OIDC sağlayıcı keşif önbelleği (oidc.go).
 	oidcProviders *oidcProviders
 	// vapidKeys Web Push anahtar çifti önbelleği; pushClient push servisine
