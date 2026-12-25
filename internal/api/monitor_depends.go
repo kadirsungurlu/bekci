@@ -43,3 +43,38 @@ func (s *Server) validateDependsOn(w http.ResponseWriter, r *http.Request, id, p
 	}
 	return true
 }
+
+// checkDependsOn içe aktarılacak dosyadaki üst monitör bağlarını denetler:
+// dosyada karşılığı olmayan ya da döngü kuran bağ uyarıyla atılır (monitör
+// yine aktarılır). known: içe aktarmadan sonra karşılığı olan dosya kimlikleri.
+// Zaten var olan monitörlerin bağı değişmediği için döngü yalnız yeniler
+// arasında kurulabilir.
+func (pl *importPlan) checkDependsOn(known map[int64]bool) {
+	parents := map[int64]int64{} // kabul edilen bağlar (döngüsüz)
+	for i := range pl.data.Monitors {
+		im := &pl.data.Monitors[i]
+		if im.DependsOn == 0 {
+			continue
+		}
+		msg := ""
+		if !known[im.DependsOn] {
+			msg = "Üst monitör dosyada bulunamadı; bağımlılık atıldı"
+		} else if im.FileID != 0 {
+			for cur := im.DependsOn; cur != 0; cur = parents[cur] {
+				if cur == im.FileID {
+					msg = "Üst monitör bağı döngü oluşturuyor; bağımlılık atıldı"
+					break
+				}
+			}
+		}
+		if msg != "" {
+			im.DependsOn = 0
+			it := &pl.sum.Items[pl.monitorItems[i]]
+			it.Messages = append(it.Messages, msg)
+			continue
+		}
+		if im.FileID != 0 {
+			parents[im.FileID] = im.DependsOn
+		}
+	}
+}

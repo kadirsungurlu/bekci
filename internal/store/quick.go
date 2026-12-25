@@ -79,11 +79,11 @@ func (s *Store) CloneMonitor(ctx context.Context, srcID int64, name string, acti
 			INSERT INTO monitors (name, type, description, active, interval_sec, retry_interval_sec,
 				max_retries, timeout_sec, resend_every, upside_down, config, push_token, status,
 				created_at, updated_at, slow_ms, slow_checks, slow_factor, slow_min_ms,
-				recovery_retries, flap_changes, flap_window_min)
+				recovery_retries, flap_changes, flap_window_min, runbook_url, domain_expiry, server_id, depends_on)
 			SELECT CAST(? AS TEXT), type, description, CAST(? AS BIGINT), interval_sec, retry_interval_sec,
 				max_retries, timeout_sec, resend_every, upside_down, config, CAST(? AS TEXT),
 				CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS BIGINT), slow_ms, slow_checks, slow_factor, slow_min_ms,
-				recovery_retries, flap_changes, flap_window_min
+				recovery_retries, flap_changes, flap_window_min, runbook_url, domain_expiry, server_id, depends_on
 			FROM monitors WHERE id = ?`,
 			name, boolInt(active), nullStr(pushToken), StatusPending, now, now, srcID)
 		if errors.Is(err, sql.ErrNoRows) {

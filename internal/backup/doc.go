@@ -143,8 +143,10 @@ type Monitor struct {
 	// yüklemede aynı adlı kontrol noktası aranır). Yoksa yalnızca ana sunucu.
 	Locations *MonitorLocations `json:"locations,omitempty"`
 	// Server çalıştığı sunucunun adı (geri yüklemede aynı adlı sunucu aranır).
-	Server string   `json:"server,omitempty"`
-	Notes  []string `json:"-"`
+	Server string `json:"server,omitempty"`
+	// DependsOn üst monitörün dosya içi kimliği (0 = yok).
+	DependsOn int64    `json:"depends_on,omitempty"`
+	Notes     []string `json:"-"`
 }
 
 type PageMonitor struct {

@@ -38,6 +38,9 @@ type ImportMonitor struct {
 	Locations *LocationSetup
 	// ServerName çalıştığı sunucunun adı; bu kurulumda o adda sunucu yoksa bağ kurulmaz.
 	ServerName string
+	// DependsOn üst monitörün dosya kimliği (0 = yok); bütün monitörler
+	// eklendikten sonra IDMap ile bağlanır.
+	DependsOn int64
 }
 
 // ImportNotification kanal ve etiket kuralları (etiketler ImportRef ile).
@@ -212,12 +215,14 @@ func (s *Store) Import(ctx context.Context, d *ImportData) (ImportResult, error)
 			id, err := insertID(ctx, tx, `
 				INSERT INTO monitors (name, type, description, active, interval_sec, retry_interval_sec,
 					max_retries, timeout_sec, resend_every, upside_down, config, push_token, status,
-					created_at, updated_at, slow_ms, slow_checks, domain_expiry, slow_factor, slow_min_ms, server_id)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+					created_at, updated_at, slow_ms, slow_checks, domain_expiry, slow_factor, slow_min_ms,
+					runbook_url, recovery_retries, flap_changes, flap_window_min, server_id)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
 					(SELECT id FROM probes WHERE kind = ? AND name = ?))`,
 				m.Name, m.Type, m.Description, boolInt(m.Active), m.Interval, m.RetryInterval,
 				m.MaxRetries, m.Timeout, m.ResendEvery, boolInt(m.UpsideDown), string(m.Config),
 				nullStr(m.PushToken), StatusPending, now, now, m.SlowMs, slowChecksOr(m.SlowChecks), boolInt(m.DomainExpiry), m.SlowFactor, m.SlowMinMs,
+				m.RunbookURL, m.RecoveryRetries, m.FlapChanges, m.FlapWindowMin,
 				ProbeKindServer, im.ServerName)
 			if err != nil {
 				return err
@@ -244,6 +249,15 @@ func (s *Store) Import(ctx context.Context, d *ImportData) (ImportResult, error)
 				tags = append(tags, MonitorTagInput{TagID: resolve(t.Tag, tagIDs), Value: t.Value})
 			}
 			if err := setMonitorTagsTx(ctx, tx, id, tags); err != nil {
+				return err
+			}
+		}
+		for i, im := range d.Monitors {
+			parent := res.IDMap[im.DependsOn]
+			if im.DependsOn == 0 || parent == 0 || parent == res.MonitorIDs[i] {
+				continue
+			}
+			if _, err := tx.ExecContext(ctx, "UPDATE monitors SET depends_on = ? WHERE id = ?", parent, res.MonitorIDs[i]); err != nil {
 				return err
 			}
 		}

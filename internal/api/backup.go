@@ -163,7 +163,7 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 			Interval: m.Interval, RetryInterval: m.RetryInterval, MaxRetries: m.MaxRetries, RecoveryRetries: m.RecoveryRetries, FlapChanges: m.FlapChanges, FlapWindowMin: m.FlapWindowMin, Timeout: m.Timeout,
 			ResendEvery: m.ResendEvery, UpsideDown: m.UpsideDown, Config: m.Config, PushToken: m.PushToken,
 			SlowMs: m.SlowMs, SlowChecks: m.SlowChecks, SlowFactor: m.SlowFactor, SlowMinMs: m.SlowMinMs,
-			Notifications: []string{}, Tags: []backup.MonitorTag{}, Server: serverName[m.ServerID],
+			Notifications: []string{}, Tags: []backup.MonitorTag{}, Server: serverName[m.ServerID], DependsOn: m.DependsOn,
 		}
 		if !m.DomainExpiry {
 			off := false
@@ -695,7 +695,7 @@ func (s *Server) planImport(ctx context.Context, conv *backup.Result, replace bo
 			usedTokens[tok] = true
 			m.PushToken = tok
 		}
-		im := store.ImportMonitor{FileID: fileID, Monitor: m, ServerName: bm.Server}
+		im := store.ImportMonitor{FileID: fileID, Monitor: m, ServerName: bm.Server, DependsOn: bm.DependsOn}
 		seenRef := map[store.ImportRef]bool{}
 		for _, name := range bm.Notifications {
 			ref, ok := notifRefs[name]
@@ -772,6 +772,7 @@ func (s *Server) planImport(ctx context.Context, conv *backup.Result, replace bo
 			known[im.FileID] = true
 		}
 	}
+	pl.checkDependsOn(known)
 	slugs, domains := map[string]bool{}, map[string]bool{}
 	for _, p := range pages {
 		slugs[p.Slug] = true

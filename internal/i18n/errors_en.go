@@ -672,6 +672,8 @@ var errorsEN = map[string]string{
 	"Aynı ad ve türde bir kanal zaten var; o kullanıldı":                                           "A channel with the same name and type already exists; it was used",
 	"Aynı adda birden fazla kanal var; monitörler ilkine bağlanır":                                 "There are multiple channels with the same name; monitors are linked to the first one",
 	"Gerçek tarayıcı kontrolü kaldırıldı; HTTP monitörü olarak aktarıldı":                          "Real browser check was removed; imported as an HTTP monitor",
+	"Üst monitör dosyada bulunamadı; bağımlılık atıldı":                                            "The parent monitor was not found in the file; the dependency was dropped",
+	"Üst monitör bağı döngü oluşturuyor; bağımlılık atıldı":                                        "The parent monitor link creates a loop; the dependency was dropped",
 	"Geçersiz runbook adresi atıldı":                                                               "Invalid runbook URL was dropped",
 	"Monitör tipi “%s” bu sürümde yok":                                                             "Monitor type “%s” isn't available in this version",
 	"Dosyada aynı kimlikte başka bir monitör var; durum sayfaları buna bağlanamaz":                 "The file has another monitor with the same ID; status pages can't be linked to it",
