@@ -64,7 +64,6 @@ var deneysel = map[string]bool{
 	"cpanel":               true,
 	"directadmin":          true,
 	"doapp_deploy":         true,
-	"doris":                true,
 	"flyio_machines":       true,
 	"fortigate":            true,
 	"gcp_cloudbuild":       true,

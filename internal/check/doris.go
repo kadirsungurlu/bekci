@@ -1,6 +1,7 @@
 package check
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
 	"encoding/json"
@@ -19,7 +20,9 @@ import (
 // (varsayılan 0) aşarsa ya da çevrim içi BE min_backends'in (formda 1)
 // altındaysa down. check_frontends açıksa (kullanıcı adı gerekir)
 // /rest/v2/manager/node/frontends okunur, Alive olmayan FE sayısı
-// max_fe_down'u aşarsa down.
+// max_fe_down'u aşarsa down. Doris yanlış parolayı HTTP 200 ve gövdede code 401
+// ile bildirir; /api/health parolaya bakmaz. FE listesi için yetki gerekmez,
+// giriş yapabilen her kullanıcı okur (4.0.5 ile ölçüldü).
 
 type DorisConfig struct {
 	URL            string `json:"url"` // ör. http://10.0.0.5:8030
@@ -44,7 +47,7 @@ func (dorisChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if strings.TrimSpace(c.URL) == "" {
 		return nil, invalid("Doris FE adresi gerekli")
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "login", "home", "playground", "system", "log", "queryprofile", "session", "configuration")
 	u, err := url.Parse(c.URL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("Doris FE adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
@@ -87,17 +90,14 @@ func (dorisChecker) Target(raw json.RawMessage) string {
 }
 
 type dorisHealth struct {
-	Code *int   `json:"code"`
-	Msg  string `json:"msg"`
-	Data *struct {
+	Status string `json:"status"` // yalnız BE (8040) verir: {"status":"OK","msg":"OK"}
+	Data   *struct {
 		Online *int `json:"online_backend_num"`
 		Total  *int `json:"total_backend_num"`
 	} `json:"data"`
 }
 
 type dorisNodes struct {
-	Code *int   `json:"code"`
-	Msg  string `json:"msg"`
 	Data *struct {
 		ColumnNames  []string        `json:"columnNames"`
 		ColumnNames2 []string        `json:"column_names"`
@@ -107,8 +107,8 @@ type dorisNodes struct {
 
 // dorisHealthVerdict /api/health yanıtını değerlendirir (saf).
 func dorisHealthVerdict(c DorisConfig, h dorisHealth) (bool, string) {
-	if h.Code != nil && *h.Code != 0 {
-		return false, "Doris sağlık yanıtı hata: " + truncate(h.Msg, 200)
+	if h.Data == nil && h.Status != "" {
+		return false, "Doris BE yanıt verdi: BE değil FE HTTP adresini (varsayılan 8030) girin"
 	}
 	if h.Data == nil || h.Data.Online == nil || h.Data.Total == nil {
 		return false, "Doris yanıtı okunamadı"
@@ -133,9 +133,6 @@ func dorisHealthVerdict(c DorisConfig, h dorisHealth) (bool, string) {
 
 // dorisFEVerdict FE listesinde Alive olmayanları sayar (saf).
 func dorisFEVerdict(c DorisConfig, n dorisNodes) (ok bool, msg string, alive, total int) {
-	if n.Code != nil && *n.Code != 0 {
-		return false, "Doris FE listesi hata: " + truncate(n.Msg, 200), 0, 0
-	}
 	if n.Data == nil {
 		return false, "Doris FE listesi okunamadı", 0, 0
 	}
@@ -212,11 +209,18 @@ func (dorisChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			r := down(err.Error())
 			return &r
 		}
+		// Başlık olmazsa ana olmayan FE, isteği ana FE'ye XML olarak iletir ve
+		// biçimi bozuk JSON döndürür ("code":"0", rows nesne).
+		req.Header.Set("Accept", "application/json")
 		if c.Username != "" {
 			req.SetBasicAuth(c.Username, c.Password)
 		}
 		resp, err := client.Do(req)
 		if err != nil {
+			if strings.Contains(err.Error(), "malformed HTTP") {
+				r := fail("Doris bu portta HTTP konuşmuyor: FE HTTP adresini (varsayılan 8030) girin")
+				return &r
+			}
 			r := fail(describeErr(ctx, err))
 			return &r
 		}
@@ -228,6 +232,10 @@ func (dorisChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		code := resp.StatusCode
 		var r Result
+		var head struct {
+			Code int    `json:"code"`
+			Msg  string `json:"msg"`
+		}
 		switch {
 		case code == http.StatusUnauthorized || code == http.StatusForbidden:
 			r = fail(fmt.Sprintf("Doris erişimi reddetti (HTTP %d): kullanıcı adı ve parolayı denetleyin", code))
@@ -235,8 +243,19 @@ func (dorisChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			r = fail(fmt.Sprintf("Doris yönlendirdi (HTTP %d): FE adresini denetleyin", code))
 		case code == http.StatusNotFound:
 			r = fail("Doris API bulunamadı (HTTP 404): FE HTTP adresini (varsayılan 8030) denetleyin")
+		case code == http.StatusServiceUnavailable && bytes.Contains(b, []byte("not ready")):
+			r = fail("Doris FE henüz hazır değil (HTTP 503): açılıyor ya da kümeye katılamadı")
 		case code != http.StatusOK:
 			r = fail(fmt.Sprintf("Doris yanıtı HTTP %d", code))
+		case bytes.HasPrefix(bytes.TrimSpace(b), []byte("<")):
+			r = fail("Doris API yerine web sayfası döndü: yalnız FE kök adresini girin")
+		case json.Unmarshal(b, &head) != nil:
+			r = fail("Doris yanıtı okunamadı")
+		case head.Code == http.StatusUnauthorized || head.Code == http.StatusForbidden:
+			// data burada nesne değil metindir ("Access denied for user ...").
+			r = fail(fmt.Sprintf("Doris erişimi reddetti (kod %d): kullanıcı adı ve parolayı denetleyin", head.Code))
+		case head.Code != 0:
+			r = fail(fmt.Sprintf("Doris hata döndürdü (kod %d): %s", head.Code, truncate(head.Msg, 200)))
 		case json.Unmarshal(b, v) != nil:
 			r = fail("Doris yanıtı okunamadı")
 		default:
@@ -260,5 +279,5 @@ func (dorisChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if !fok {
 		return fail(fmsg)
 	}
-	return Result{Up: true, PingMs: time.Since(start).Milliseconds(), Message: msg + fmt.Sprintf(", FE %d/%d çalışıyor", alive, total)}
+	return Result{Up: true, PingMs: time.Since(start).Milliseconds(), Message: fmt.Sprintf("Doris çalışıyor: BE %d/%d çevrim içi, FE %d/%d çalışıyor", *h.Data.Online, *h.Data.Total, alive, total)}
 }
