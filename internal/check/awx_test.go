@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kadirsungurlu/bekci/internal/i18n"
 )
@@ -18,6 +19,7 @@ func TestAWXCheck(t *testing.T) {
 	count := 0
 	gateway := false
 	var lastQuery string
+	super, all, disabled, code := true, 3, "", 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		u, p, basic := r.BasicAuth()
 		if r.Header.Get("Authorization") != "Bearer gizli" && !(basic && u == "admin" && p == "parola") {
@@ -28,11 +30,23 @@ func TestAWXCheck(t *testing.T) {
 		if gateway {
 			prefix = "/api/controller/v2"
 		}
+		if code != 0 {
+			w.WriteHeader(code)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
 		case prefix + "/ping/":
 			fmt.Fprintf(w, `{"ha":false,"version":"24.6.1","active_node":"awx-task-1","instances":[%s]}`, instances)
+		case prefix + "/me/":
+			fmt.Fprintf(w, `{"count":1,"results":[{"id":1,"is_superuser":%v,"is_system_auditor":false}]}`, super)
+		case prefix + "/instances/":
+			fmt.Fprintf(w, `{"count":1,"results":[%s]}`, disabled)
 		case prefix + "/jobs/":
+			if !r.URL.Query().Has("status__in") {
+				fmt.Fprintf(w, `{"count":%d,"results":[]}`, all)
+				return
+			}
 			lastQuery = r.URL.RawQuery
 			fmt.Fprintf(w, `{"count":%d,"results":[%s]}`, count, jobs)
 		default:
@@ -79,11 +93,10 @@ func TestAWXCheck(t *testing.T) {
 	if en := i18n.Message("en", r.Message); en != "AWX is running: 1 instances; last 30 min: 2 failed jobs (limit 2); AWX version 24.6.1" {
 		t.Fatalf("çeviri sınır: %q", en)
 	}
-	if r := run(base + `,"jobs":"Yama*"}`); r.Up || r.Message != "AWX: son 60 dk: 1 iş başarısız: Yama uygula #42" {
-		t.Fatalf("süzgeç: %+v", r)
-	}
-	if r := run(base + `,"jobs":"Başka"}`); !r.Up {
-		t.Fatalf("süzgeç boş: %+v", r)
+	// süzgeç sunucuda uygulanır (gerçek AWX or__ değiştirgeleri)
+	run(base + `,"jobs":"Yama*,Yedek al"}`)
+	if !strings.Contains(lastQuery, "or__name__istartswith=Yama&") || !strings.Contains(lastQuery, "or__name__iexact=Yedek+al") {
+		t.Fatalf("süzgeç: %s", lastQuery)
 	}
 	jobs, count = "", 0
 	instances = `{"node":"awx-task-1","node_type":"control","capacity":136},{"node":"awx-exec-2","node_type":"execution","capacity":0}`
@@ -92,6 +105,48 @@ func TestAWXCheck(t *testing.T) {
 	} else if en := i18n.Message("en", r.Message); en != "AWX: 1/2 instances have zero capacity: awx-exec-2" {
 		t.Fatalf("çeviri kapasite: %q", en)
 	}
+	// yöneticinin kapattığı örnek sorun sayılmaz, hepsi kapalıysa sayılır
+	disabled = `{"hostname":"awx-exec-2"}`
+	if r := run(base + `}`); !r.Up || r.Message != "AWX çalışıyor: 2 örnek; 1 örnek devre dışı; AWX sürümü 24.6.1" {
+		t.Fatalf("devre dışı: %+v", r)
+	}
+	disabled += `,{"hostname":"awx-task-1"}`
+	instances = `{"node":"awx-task-1","node_type":"control","capacity":0}`
+	bozuk := func(want string) {
+		t.Helper()
+		r := run(base + `}`)
+		if r.Up || !strings.Contains(r.Message, want) {
+			t.Fatalf("%q beklendi: %+v", want, r)
+		}
+		if en := i18n.Message("en", r.Message); en == r.Message || strings.ContainsAny(en, "çğışöü") {
+			t.Fatalf("çeviri: %q", en)
+		}
+	}
+	bozuk("hepsi devre dışı")
+	instances = ""
+	bozuk("kayıtlı örnek (instance) yok")
+	// görev hizmeti aniden durunca kapasite eski kalır, kalp atışı ilerlemez
+	beat := func(d time.Duration) {
+		instances = fmt.Sprintf(`{"node":"awx-task-1","node_type":"control","capacity":136,"heartbeat":%q}`, time.Now().UTC().Add(-d).Format(time.RFC3339Nano))
+	}
+	beat(6 * time.Minute)
+	bozuk("1/1 örnek 5 dakikadan uzun süredir kalp atışı göndermedi")
+	beat(4 * time.Minute)
+	if r := run(base + `}`); !r.Up {
+		t.Fatalf("taze kalp atışı: %+v", r)
+	}
+	super = false
+	if r := run(base + `}`); !r.Up {
+		t.Fatalf("işleri gören kullanıcı: %+v", r)
+	}
+	all = 0
+	bozuk("hiçbir iş görmüyor")
+	super = true
+	code = 502
+	bozuk("web hizmeti yanıt vermiyor (HTTP 502)")
+	code = 500
+	bozuk("iç hata verdi (HTTP 500)")
+	code = 0
 	instances = `{"node":"awx-task-1","node_type":"hybrid","capacity":50}`
 	gateway = true
 	if r := run(`{"url":"` + srv.URL + `","username":"admin","password":"parola"}`); !r.Up {
@@ -104,7 +159,7 @@ func TestAWXCheck(t *testing.T) {
 
 func TestAWXJobsVerdictCount(t *testing.T) {
 	// Süzgeçsizken API toplamı (sayfa dışı işler dahil) kullanılır.
-	n, bad := awxJobsVerdict(AWXConfig{}, 250, []awxJob{{ID: 1, Name: "a"}})
+	n, bad := awxJobsVerdict(250, []awxJob{{ID: 1, Name: "a"}})
 	if n != 250 || len(bad) != 1 {
 		t.Fatal(n, bad)
 	}
@@ -124,6 +179,12 @@ func TestAWXNormalize(t *testing.T) {
 	json.Unmarshal(raw, &c)
 	if c.URL != "https://awx.ornek.com" || c.Username != "admin" || c.Jobs != "a,b*" || c.WindowMin != 60 {
 		t.Fatalf("%+v", c)
+	}
+	for _, u := range []string{"https://a/awx/#/jobs/playbook/12/output?x=1", "https://a/awx/#/login", "https://a/awx/api/v2/ping/?format=json", "https://a/awx/execution/infrastructure/instances"} {
+		raw, err := awxChecker{}.Normalize(json.RawMessage(`{"url":"` + u + `","token":"a"}`))
+		if err != nil || json.Unmarshal(raw, &c) != nil || c.URL != "https://a/awx" {
+			t.Fatalf("%s: %v %s", u, err, c.URL)
+		}
 	}
 	if got := (awxChecker{}).Target(raw); got != "awx.ornek.com" {
 		t.Fatal(got)

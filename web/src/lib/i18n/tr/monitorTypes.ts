@@ -225,7 +225,7 @@ export default {
     },
     awx: {
       desc: 'AWX / Ansible Automation Platform örneklerine ve başarısız işlere REST API ile bakar',
-      about: 'Önce /api/v2/ping/ okunur (AAP 2.5 ağ geçidinde /api/controller/v2/ping/): kapasitesi 0 olan örnek varsa çalışmıyor sayılır. Sonra son dakikalarda başarısız (failed, error) biten işler sayılır; sayı sınırı aşarsa çalışmıyor sayılır, ilk 5 iş adı iletiye yazılır. Sürüm iletiye eklenir.',
+      about: 'Önce /api/v2/ping/ okunur (AAP 2.5 ağ geçidinde /api/controller/v2/ping/): kapasitesi 0 olan ya da 5 dakikadır kalp atışı göndermeyen örnek varsa çalışmıyor sayılır. Sonra son dakikalarda başarısız (failed, error) biten işler sayılır; sayı sınırı aşarsa çalışmıyor sayılır, ilk 5 iş adı iletiye yazılır. Sürüm iletiye eklenir.',
     },
     opnsense: {
       desc: 'OPNsense güvenlik duvarının ağ geçitlerine ve güncelleme durumuna API ile bakar',
@@ -1848,13 +1848,13 @@ export default {
     },
     awx: {
       url: 'Adres',
-      urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'AWX ya da Ansible Automation Platform adresi, ör. https://awx.ornek.com (/api eklenmez).',
+      urlMsg: 'Adres http:// ya da https:// ile başlamalı, kullanıcı adı ya da parola içermemeli.',
+      urlHelp: 'AWX ya da Ansible Automation Platform adresi, ör. https://awx.ornek.com. Tarayıcıdan kopyalanan sayfa adresi köke iner.',
       token: 'Belirteç',
       tokenHelp: 'OAuth2 ya da kişisel erişim belirteci (Bearer); verilirse kullanıcı adı ve parola kullanılmaz. Okuma (read) kapsamı yeter.',
       username: 'Kullanıcı adı',
       usernameMsg: 'Kullanıcı adı boşluk ve iki nokta içermemeli.',
-      usernameHelp: 'Belirteç yoksa Basic kimlik için; işleri görebilen bir kullanıcı (ör. Auditor) yeter.',
+      usernameHelp: 'Belirteç yoksa Basic kimlik için; sistem denetçisi (System Auditor) yeter. Hiçbir iş göremeyen kullanıcıda izleyici çalışmıyor sayılır.',
       password: 'Parola',
       windowMin: 'İş penceresi (dk)',
       windowMinHelp: 'Son kaç dakikada biten başarısız işler sayılır (5-10080, varsayılan 60).',

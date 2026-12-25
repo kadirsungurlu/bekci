@@ -226,7 +226,7 @@ export default {
     },
     awx: {
       desc: 'Checks AWX / Ansible Automation Platform instances and failed jobs via the REST API',
-      about: 'First reads /api/v2/ping/ (/api/controller/v2/ping/ on the AAP 2.5 gateway): an instance with zero capacity makes the monitor count as down. Then jobs that finished as failed or error in the last minutes are counted; when the count exceeds the limit the monitor counts as down and the first 5 job names are noted in the message. The version is added to the message.',
+      about: 'First reads /api/v2/ping/ (/api/controller/v2/ping/ on the AAP 2.5 gateway): an instance with zero capacity or without a heartbeat for 5 minutes makes the monitor count as down. Then jobs that finished as failed or error in the last minutes are counted; when the count exceeds the limit the monitor counts as down and the first 5 job names are noted in the message. The version is added to the message.',
     },
     opnsense: {
       desc: 'Checks the gateways and update state of an OPNsense firewall via the API',
@@ -1845,13 +1845,13 @@ export default {
     },
     awx: {
       url: 'Address',
-      urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'AWX or Ansible Automation Platform address, e.g. https://awx.example.com (do not add /api).',
+      urlMsg: 'The address must start with http:// or https:// and must not contain a user name or password.',
+      urlHelp: 'AWX or Ansible Automation Platform address, e.g. https://awx.example.com. A page address copied from the browser is reduced to the root.',
       token: 'Token',
       tokenHelp: 'OAuth2 or personal access token (Bearer); when given, the user name and password are not used. Read scope is enough.',
       username: 'User name',
       usernameMsg: 'The user name must not contain spaces or colons.',
-      usernameHelp: 'For Basic credentials when there is no token; a user who can view jobs (e.g. Auditor) is enough.',
+      usernameHelp: 'For Basic credentials when there is no token; a System Auditor is enough. The monitor counts as down for a user who sees no jobs.',
       password: 'Password',
       windowMin: 'Job window (min)',
       windowMinHelp: 'Failed jobs that finished within this many minutes are counted (5-10080, default 60).',

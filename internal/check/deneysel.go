@@ -53,7 +53,6 @@ var deneysel = map[string]bool{
 	"aws_transfer":         true,
 	"aws_vpn":              true,
 	"aws_workspaces":       true,
-	"awx":                  true,
 	"azure_agents":         true,
 	"bamboo_build":         true,
 	"bitrise_build":        true,

@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -15,12 +16,16 @@ import (
 )
 
 // AWX / Ansible Automation Platform (denetleyici) izleyicisi. Önce
-// /api/v2/ping/ okunur (AAP 2.5 ağ geçidinde /api/controller/v2/ping/);
-// kapasitesi 0 olan örnek (instance) varsa down, adları iletide. Sonra son
+// /api/v2/ping/ okunur (AAP 2.5 ağ geçidinde /api/controller/v2/ping/); uç
+// kimlik istemez. Hiç örnek (instance) yoksa, kapasitesi 0 olan ya da kalp
+// atışı awxStale'den eski örnek varsa down, adları iletide. Kapasitesi 0 olan
+// örnek yöneticinin kapattığı (enabled=false) örnekse sayılmaz. Sonra son
 // window_min dakikada bitmiş, durumu failed ya da error olan işler
 // /jobs/?status__in=failed,error&finished__gt=... ile sayılır; sayı
 // max_failed sınırını aşarsa down, ilk 5 iş adı iletide. jobs (virgülle,
-// sonda * önek) süzgeci iş adına uygulanır. Kimlik: token (Bearer, OAuth2 ya
+// sonda * önek) süzgeci iş adına sunucuda uygulanır (or__name__iexact,
+// or__name__istartswith). AWX göremediği işler için hata değil boş liste
+// verir: hiç iş görmeyen, yönetici ya da denetçi olmayan kullanıcı down. Kimlik: token (Bearer, OAuth2 ya
 // da kişisel erişim belirteci) ya da kullanıcı adı + parola (Basic).
 // Yönlendirme izlenmez.
 
@@ -44,10 +49,7 @@ func (awxChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	for _, s := range []string{"/v2", "/controller", "/api", "/#"} {
-		c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, s), "/")
-	}
+	c.URL = panoKoku(c.URL, "api", "sso", "execution", "overview", "access")
 	if c.URL == "" {
 		return nil, invalid("AWX adresi gerekli")
 	}
@@ -103,8 +105,15 @@ type awxPing struct {
 		Node     string `json:"node"`
 		NodeType string `json:"node_type"`
 		Capacity *int   `json:"capacity"`
+		// AWX her örneği dakikada bir yoklar; hiç yoklanmamışsa null
+		Heartbeat *time.Time `json:"heartbeat"`
 	} `json:"instances"`
 }
+
+// awxStale'den eski kalp atışı, görev hizmetinin durduğunu gösterir. AWX
+// kayıp örneğin kapasitesini 2-3 dakikada kendi sıfırlar, ama bunu başka bir
+// örnek yapar: tek örnekli kurulumda ya da hepsi durunca kapasite eski kalır.
+const awxStale = 5 * time.Minute
 
 type awxJob struct {
 	ID     int    `json:"id"`
@@ -112,43 +121,55 @@ type awxJob struct {
 	Status string `json:"status"`
 }
 
-// awxInstances kapasitesi 0 olan örnekleri döndürür (saf). Yürütme (hop)
-// düğümlerinin kapasitesi hep 0'dır, sayılmaz.
-func awxInstances(p awxPing) (int, []string) {
-	var bad []string
-	total := 0
+// awxInstances örnekleri ayırır (saf): toplam, kapasitesi 0 olanlar ve kalp
+// atışı bayatlar. Aktarma (hop) düğümlerinin kapasitesi hep 0'dır, sayılmaz.
+// now AWX sunucusunun saatidir.
+func awxInstances(p awxPing, now time.Time) (total int, zero, stale []string) {
 	for _, in := range p.Instances {
 		if strings.EqualFold(in.NodeType, "hop") {
 			continue
 		}
 		total++
 		if in.Capacity != nil && *in.Capacity <= 0 {
-			bad = append(bad, truncate(in.Node, 60))
+			zero = append(zero, in.Node)
+		} else if in.Heartbeat != nil && now.Sub(*in.Heartbeat) > awxStale {
+			stale = append(stale, in.Node)
 		}
 	}
-	return total, bad
+	return total, zero, stale
 }
 
-// awxJobsVerdict başarısız işleri değerlendirir (saf). count süzgeçsizken
-// API'nin verdiği toplamdır.
-func awxJobsVerdict(c AWXConfig, count int, jobs []awxJob) (int, []string) {
-	var names []string
-	if c.Jobs != "" {
-		names = strings.Split(c.Jobs, ",")
+// awxNames ilk 5 örnek adını iletiye uygun birleştirir.
+func awxNames(l []string) string {
+	var out []string
+	for _, n := range l[:min(len(l), 5)] {
+		out = append(out, truncate(n, 60))
 	}
-	var bad []string
-	n := 0
-	for _, j := range jobs {
-		if names != nil && !netbirdMatch(names, j.Name) {
-			continue
+	return strings.Join(out, ", ")
+}
+
+// awxJobFilter iş adı süzgecini AWX sorgu değiştirgelerine çevirir (saf).
+func awxJobFilter(q url.Values, jobs string) {
+	if jobs == "" {
+		return
+	}
+	for _, n := range strings.Split(jobs, ",") {
+		if p, ok := strings.CutSuffix(n, "*"); ok {
+			q.Add("or__name__istartswith", p)
+		} else {
+			q.Add("or__name__iexact", n)
 		}
-		n++
+	}
+}
+
+// awxJobsVerdict başarısız işleri iletiye hazırlar (saf). count API'nin
+// verdiği toplamdır, sayfa dışında kalan işleri de içerir.
+func awxJobsVerdict(count int, jobs []awxJob) (int, []string) {
+	var bad []string
+	for _, j := range jobs[:min(len(jobs), 5)] {
 		bad = append(bad, fmt.Sprintf("%s #%d", truncate(j.Name, 60), j.ID))
 	}
-	if names == nil && count > n {
-		n = count
-	}
-	return n, bad
+	return max(count, len(jobs)), bad
 }
 
 func (awxChecker) Check(ctx context.Context, raw json.RawMessage) Result {
@@ -163,6 +184,7 @@ func (awxChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
+	var srvNow time.Time // AWX sunucusunun saati (Date başlığı)
 	get := func(path string, limit int64) (int, string, []byte, error) {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+path, nil)
 		if err != nil {
@@ -179,7 +201,13 @@ func (awxChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return 0, "", nil, err
 		}
 		defer resp.Body.Close()
-		body, _ := io.ReadAll(io.LimitReader(resp.Body, limit))
+		body, err := io.ReadAll(io.LimitReader(resp.Body, limit))
+		if err != nil {
+			return 0, "", nil, err
+		}
+		if srvNow, err = http.ParseTime(resp.Header.Get("Date")); err != nil {
+			srvNow = time.Now()
+		}
 		return resp.StatusCode, resp.Header.Get("Content-Type"), body, nil
 	}
 	start := time.Now()
@@ -206,6 +234,10 @@ func (awxChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return "AWX API ucu bulunamadı (HTTP 404): adresi denetleyin", false
 		case code >= 300 && code < 400:
 			return fmt.Sprintf("AWX yönlendirdi (HTTP %d): adresi denetleyin", code), false
+		case code == http.StatusBadGateway || code == http.StatusServiceUnavailable || code == http.StatusGatewayTimeout:
+			return fmt.Sprintf("AWX web hizmeti yanıt vermiyor (HTTP %d): hizmet durmuş ya da henüz açılıyor", code), false
+		case code == http.StatusInternalServerError:
+			return "AWX iç hata verdi (HTTP 500): PostgreSQL bağlantısını ve AWX günlüğünü denetleyin", false
 		case code != http.StatusOK:
 			return fmt.Sprintf("AWX yanıtı HTTP %d", code), false
 		}
@@ -218,16 +250,49 @@ func (awxChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if !strings.Contains(strings.ToLower(ctype), "json") || json.Unmarshal(body, &p) != nil || (p.Version == "" && p.Instances == nil) {
 		return fail("AWX yanıtı okunamadı: adres AWX / Ansible Automation Platform API'si değil olabilir")
 	}
-	total, zero := awxInstances(p)
+	total, zero, stale := awxInstances(p, srvNow)
+	if total == 0 {
+		return fail("AWX'te kayıtlı örnek (instance) yok: görev hizmeti hiç başlamamış, işler çalışmaz")
+	}
+	off := 0
 	if len(zero) > 0 {
-		return fail(fmt.Sprintf("AWX: %d/%d örneğin kapasitesi 0: %s", len(zero), total, strings.Join(zero[:min(len(zero), 5)], ", ")))
+		// yöneticinin kapattığı örneğin de kapasitesi 0'dır; ping bunu ayırmaz
+		all := len(zero)
+		if ic, _, ib, err := get(prefix+"/instances/?enabled=false&page_size=200", 8<<20); err == nil && ic == http.StatusOK {
+			var ir struct {
+				Results []struct {
+					Hostname string `json:"hostname"`
+				} `json:"results"`
+			}
+			if json.Unmarshal(ib, &ir) == nil {
+				zero = slices.DeleteFunc(zero, func(n string) bool {
+					for _, i := range ir.Results {
+						if i.Hostname == n {
+							return true
+						}
+					}
+					return false
+				})
+			}
+		}
+		off = all - len(zero)
+	}
+	if off == total {
+		return fail(fmt.Sprintf("AWX: %d örneğin hepsi devre dışı, işler çalışmaz", total))
+	}
+	if len(zero) > 0 {
+		return fail(fmt.Sprintf("AWX: %d/%d örneğin kapasitesi 0: %s", len(zero), total, awxNames(zero)))
+	}
+	if len(stale) > 0 {
+		return fail(fmt.Sprintf("AWX: %d/%d örnek 5 dakikadan uzun süredir kalp atışı göndermedi (görev hizmeti durmuş olabilir): %s", len(stale), total, awxNames(stale)))
 	}
 	since := time.Now().UTC().Add(-time.Duration(c.WindowMin) * time.Minute).Format(time.RFC3339)
 	q := url.Values{}
 	q.Set("status__in", "failed,error")
 	q.Set("finished__gt", since)
 	q.Set("order_by", "-finished")
-	q.Set("page_size", "200")
+	q.Set("page_size", "5")
+	awxJobFilter(q, c.Jobs)
 	jc, jt, jb, err := get(prefix+"/jobs/?"+q.Encode(), 8<<20)
 	if err != nil {
 		return fail(describeErr(ctx, err))
@@ -242,17 +307,48 @@ func (awxChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	if !strings.Contains(strings.ToLower(jt), "json") || json.Unmarshal(jb, &jr) != nil || jr.Count == nil {
 		return fail("AWX iş listesi okunamadı")
 	}
-	n, bad := awxJobsVerdict(c, *jr.Count, jr.Results)
+	n, bad := awxJobsVerdict(*jr.Count, jr.Results)
 	if n > c.MaxFailed {
-		if len(bad) > 5 {
-			bad = bad[:5]
-		}
 		if n > len(bad) {
 			return fail(fmt.Sprintf("AWX: son %d dk: %d iş başarısız: %s ve %d iş daha", c.WindowMin, n, strings.Join(bad, ", "), n-len(bad)))
 		}
 		return fail(fmt.Sprintf("AWX: son %d dk: %d iş başarısız: %s", c.WindowMin, n, strings.Join(bad, ", ")))
 	}
+	if n == 0 {
+		// Göremediği işler için AWX boş liste verir; başarısız iş yok demek
+		// için kullanıcının işleri görebildiği bilinmelidir.
+		var me struct {
+			Results []struct {
+				Super   bool `json:"is_superuser"`
+				Auditor bool `json:"is_system_auditor"`
+			} `json:"results"`
+		}
+		mc, _, mb, err := get(prefix+"/me/", 1<<20)
+		if err != nil {
+			return fail(describeErr(ctx, err))
+		}
+		full := mc == http.StatusOK && json.Unmarshal(mb, &me) == nil && len(me.Results) > 0 && (me.Results[0].Super || me.Results[0].Auditor)
+		if !full {
+			ac, _, ab, err := get(prefix+"/jobs/?page_size=1", 8<<20)
+			if err != nil {
+				return fail(describeErr(ctx, err))
+			}
+			if m, ok := status(ac); !ok {
+				return fail(m)
+			}
+			jr.Count = nil
+			if json.Unmarshal(ab, &jr) != nil || jr.Count == nil {
+				return fail("AWX iş listesi okunamadı")
+			}
+			if *jr.Count == 0 {
+				return fail("AWX kullanıcısı hiçbir iş görmüyor: sistem denetçisi (System Auditor) yapın ya da iş şablonlarını görme izni verin")
+			}
+		}
+	}
 	msg := fmt.Sprintf("AWX çalışıyor: %d örnek", total)
+	if off > 0 {
+		msg += "; " + fmt.Sprintf("%d örnek devre dışı", off)
+	}
 	if n > 0 {
 		msg += "; " + fmt.Sprintf("son %d dk: başarısız %d iş (sınır %d)", c.WindowMin, n, c.MaxFailed)
 	}
