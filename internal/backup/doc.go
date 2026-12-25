@@ -100,7 +100,12 @@ type Notification struct {
 	Lang        string            `json:"lang,omitempty"`
 	// TagRules etiket kuralları (etiket adıyla; eski yedeklerde yok).
 	TagRules []TagRule `json:"tag_rules,omitempty"`
-	Notes    []string  `json:"-"` // dönüştürmede oluşan uyarılar
+	// Yedek kanal, toplu kesinti özeti (sn) ve saatlik sınır; eski yedeklerde
+	// yok (kapalı).
+	Fallback    bool     `json:"fallback,omitempty"`
+	GroupSec    int      `json:"group_sec,omitempty"`
+	RatePerHour int      `json:"rate_per_hour,omitempty"`
+	Notes       []string `json:"-"` // dönüştürmede oluşan uyarılar
 }
 
 // TagRule "etiket (= değer)" kuralı; etiket adıyla başvurur.
@@ -222,6 +227,12 @@ type Page struct {
 	ShowLatency  bool                      `json:"show_latency,omitempty"`
 	Analytics    *store.PageAnalytics      `json:"analytics,omitempty"`
 	Translations map[string]store.PageText `json:"translations,omitempty"`
+	// MembersOnly yalnız panel kullanıcıları görür. Eski yedeklerde yok (nil):
+	// değiştir modunda aynı adresteki sayfanın ayarı korunur, yoksa kapalı.
+	MembersOnly *bool `json:"members_only,omitempty"`
+	NoIndex     bool  `json:"noindex,omitempty"`
+	// MaintRemindHours 0 = hatırlatma yok; nil (eski yedek) = varsayılan 24.
+	MaintRemindHours *int `json:"maint_remind_hours,omitempty"`
 }
 
 // Subscriber durum sayfası e-posta abonesi. ID kaynak kurulumdaki kimliktir:

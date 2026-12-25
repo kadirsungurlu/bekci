@@ -298,13 +298,14 @@ func (s *Store) Import(ctx context.Context, d *ImportData) (ImportResult, error)
 				INSERT INTO status_pages (slug, title, description, footer, sections, custom_domain,
 					password_hash, show_targets, published, logo, logo_type, created_at, updated_at, bar_range,
 					show_incidents, collapsible, lang, layout, incident_days, uptime_windows, subscriptions,
-					custom_css, show_latency, analytics, translations)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+					custom_css, show_latency, analytics, translations, maint_remind_hours, members_only, noindex)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 				p.Slug, p.Title, p.Description, p.Footer, string(sj), nullStr(p.CustomDomain),
 				nullStr(p.PasswordHash), boolInt(p.ShowTargets), boolInt(p.Published), logo, ip.LogoType, now, now,
 				barRangeOr(p.BarRange), boolInt(p.ShowIncidents), boolInt(p.Collapsible), pageLangOr(p.Lang), encodeLayout(p.Layout),
 				incidentDaysOr(p.IncidentDays), encodeWindows(p.UptimeWindows), boolInt(p.Subscriptions),
-				p.CustomCSS, boolInt(p.ShowLatency), encodeAnalytics(p.Analytics), encodeTranslations(p.Translations))
+				p.CustomCSS, boolInt(p.ShowLatency), encodeAnalytics(p.Analytics), encodeTranslations(p.Translations),
+				maintRemindOr(p.MaintRemindHours), boolInt(p.MembersOnly), boolInt(p.NoIndex))
 			if err != nil {
 				return err
 			}

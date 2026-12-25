@@ -115,6 +115,7 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 		bn := backup.Notification{
 			Name: name, Type: n.Type, Config: n.Config, IsDefault: n.IsDefault, Active: n.Active,
 			Events: n.Events, QuietHours: n.Quiet, DelayMin: n.DelayMin, EscalateMin: n.EscalateMin, Lang: n.Lang,
+			Fallback: n.Fallback, GroupSec: n.GroupSec, RatePerHour: n.RatePerHour,
 		}
 		for _, r := range n.TagRules {
 			bn.TagRules = append(bn.TagRules, backup.TagRule{Name: r.Name, Value: r.Value})
@@ -200,6 +201,7 @@ func (s *Server) buildExportWith(ctx context.Context, opt exportOptions) (*backu
 			BarRange: p.BarRange, ShowIncidents: &p.ShowIncidents, Collapsible: p.Collapsible, Lang: p.Lang, Published: p.Published, Sections: []backup.PageSection{}, Announcements: []backup.Announcement{},
 			IncidentDays: p.IncidentDays, UptimeWindows: p.UptimeWindows, Subscriptions: p.Subscriptions,
 			CustomCSS: p.CustomCSS, ShowLatency: p.ShowLatency, Analytics: p.Analytics, Translations: publicTranslations(p),
+			MembersOnly: &p.MembersOnly, NoIndex: p.NoIndex, MaintRemindHours: &p.MaintRemindHours,
 		}
 		showUptime := p.Layout.UptimeShown()
 		bl := backup.PageLayout{Style: p.Layout.Style, Width: p.Layout.Width, Blocks: []backup.PageBlock{}, ShowUptime: &showUptime, Columns: p.Layout.Columns}
@@ -546,7 +548,13 @@ func (s *Server) planImport(ctx context.Context, conv *backup.Result, replace bo
 			continue
 		}
 		active := bn.Active
-		in := notificationInput{Name: bn.Name, Type: bn.Type, Config: bn.Config, IsDefault: bn.IsDefault, Active: &active,
+		// Sınır dışı değer kanalı düşürmesin: en yakın geçerli değere çekilir.
+		groupSec := min(max(bn.GroupSec, 0), maxNotifyGroupSec)
+		rate := min(max(bn.RatePerHour, 0), maxNotifyRatePerHour)
+		if groupSec != bn.GroupSec || rate != bn.RatePerHour {
+			it.Messages = append(it.Messages, "Özet penceresi ya da saatlik sınır geçerli aralığa çekildi")
+		}
+		in := notificationInput{Fallback: &bn.Fallback, GroupSec: &groupSec, RatePerHour: &rate, Name: bn.Name, Type: bn.Type, Config: bn.Config, IsDefault: bn.IsDefault, Active: &active,
 			Events: bn.Events, QuietHours: bn.QuietHours, DelayMin: bn.DelayMin, EscalateMin: bn.EscalateMin, Lang: bn.Lang}
 		n, err := in.toNotification()
 		if err != nil {
@@ -801,9 +809,25 @@ func (s *Server) planImport(ctx context.Context, conv *backup.Result, replace bo
 		}
 		return store.ImportTagRef{Tag: ref, Value: v}, nil
 	}
+	// Üyelere özel ayarını bilmeyen eski dosya, şu an üyelere özel olan sayfayı
+	// geri yüklemede herkese açmasın.
+	membersOnly := map[string]bool{}
+	if replace && len(doc.StatusPages) > 0 {
+		cur, err := s.store.ListPages(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, p := range cur {
+			membersOnly[p.Slug] = p.MembersOnly
+		}
+	}
 	for _, bp := range doc.StatusPages {
 		ip, it := planPage(bp, known, slugs, domains, selfHosts, tagRef)
 		if it.Result == "created" {
+			if bp.MembersOnly == nil && membersOnly[ip.Page.Slug] {
+				ip.Page.MembersOnly = true
+				it.Messages = append(it.Messages, "Dosyada erişim ayarı yok; sayfa yalnız panel kullanıcılarına açık kaldı")
+			}
 			pl.data.Pages = append(pl.data.Pages, ip)
 		}
 		pl.sum.item(it)

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/kadirsungurlu/bekci/internal/backup"
@@ -84,6 +85,15 @@ func planPageExtras(bp backup.Page, p *store.StatusPage, it *importItem) {
 			it.Messages = append(it.Messages, "Diğer dil metinleri geçersiz; kaldırıldı")
 		} else {
 			p.Translations = tr
+		}
+	}
+	p.MembersOnly = bp.MembersOnly != nil && *bp.MembersOnly
+	p.NoIndex = bp.NoIndex
+	p.MaintRemindHours = 24
+	if h := bp.MaintRemindHours; h != nil {
+		p.MaintRemindHours = min(max(*h, 0), store.MaxMaintRemindHours)
+		if p.MaintRemindHours != *h {
+			it.Messages = append(it.Messages, fmt.Sprintf("Bakım hatırlatması %d saate çekildi", p.MaintRemindHours))
 		}
 	}
 }
