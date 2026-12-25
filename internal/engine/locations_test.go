@@ -313,6 +313,47 @@ func TestProbeResultsInbox(t *testing.T) {
 	})
 }
 
+// SAĞLAM-DT2: konum kaydı (veritabanı) ile Reload arasında, ajan işi
+// veritabanından alıp sonucunu gönderirse sonuç düşmez; yeni runner işler.
+func TestProbeResultBeforeReload(t *testing.T) {
+	f := newFixture(t)
+	f.e.now = time.Now
+	ctx, cancel := context.WithCancel(context.Background())
+	defer func() { cancel(); f.e.Wait() }()
+	p, q := f.probe(t, "P", true), f.probe(t, "Q", true)
+	m := f.monitor(t, func(m *store.Monitor) { m.Interval = 3_600_000 })
+	f.st.SetMonitorLocations(ctx, m.ID, store.LocationSetup{ProbeIDs: []int64{p.ID}, DownWhen: "any"})
+	if err := f.e.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// Q eklendi ama motor henüz yeniden yüklenmedi.
+	f.st.SetMonitorLocations(ctx, m.ID, store.LocationSetup{ProbeIDs: []int64{p.ID, q.ID}, DownWhen: "any"})
+	if n := f.e.ProbeResults(q.ID, []ProbeResult{{MonitorID: m.ID, Time: time.Now(), Result: down("HTTP 503")}}); n != 0 {
+		t.Fatalf("yüklenmemiş konum sayılmamalı: %d", n)
+	}
+	if err := f.e.Reload(ctx, m.ID); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "Q sonucu", func() bool {
+		st, ok := f.e.LocationStatuses(m.ID)
+		if !ok {
+			return false
+		}
+		for _, l := range st {
+			if l.Name == "Q" && l.Status == locDown && l.Message == "HTTP 503" {
+				return true
+			}
+		}
+		return false
+	})
+	f.e.mu.Lock()
+	left := len(f.e.early)
+	f.e.mu.Unlock()
+	if left != 0 {
+		t.Fatalf("bekletilen sonuç kalmamalı: %d", left)
+	}
+}
+
 func TestProbeWatcher(t *testing.T) {
 	f := newFixture(t)
 	ctx := context.Background()

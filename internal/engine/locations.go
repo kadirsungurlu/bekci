@@ -252,24 +252,84 @@ func (e *Engine) adoptLocations(m store.Monitor, ls *locationSet) {
 	}
 	old.locs.mu.Unlock()
 	if len(ls.inbox) > 0 {
-		ls.wake <- struct{}{} // kanal boş ve 1 kapasiteli: bloklamaz
+		select {
+		case ls.wake <- struct{}{}:
+		default:
+		}
 	}
 	ls.publish(now, e.locRulesFor(m))
+}
+
+// earlyItem runner'ı konumu henüz tanımayan monitöre gelmiş uzak sonuç.
+type earlyItem struct {
+	inboxItem
+	at time.Time
+}
+
+// parkEarly sonucu retireKeep süresince saklar (monitör başına en çok
+// maxInbox). Çağıran e.mu'yu tutar.
+func (e *Engine) parkEarly(probeID int64, res ProbeResult) {
+	now := e.now()
+	if len(e.early) > 64 { // silinen/durdurulan monitörlerin artığı birikmesin
+		for id, items := range e.early {
+			if len(items) == 0 || now.Sub(items[len(items)-1].at) > retireKeep {
+				delete(e.early, id)
+			}
+		}
+	}
+	items := e.early[res.MonitorID]
+	if len(items) >= maxInbox {
+		items = items[1:]
+	}
+	e.early[res.MonitorID] = append(items, earlyItem{inboxItem{probeID: probeID, res: res}, now})
+}
+
+// adoptEarly bekletilen sonuçlardan yeni runner'ın konumlarına ait ve
+// retireKeep'ten taze olanları kuyruğuna ekler. Çağıran e.mu'yu tutar.
+func (e *Engine) adoptEarly(monitorID int64, ls *locationSet) {
+	items := e.early[monitorID]
+	delete(e.early, monitorID)
+	now := e.now()
+	added := false
+	ls.mu.Lock()
+	for _, it := range items {
+		if ls.byProbe[it.probeID] == nil || now.Sub(it.at) > retireKeep {
+			continue
+		}
+		if len(ls.inbox) >= maxInbox {
+			ls.inbox = ls.inbox[1:]
+		}
+		ls.inbox = append(ls.inbox, it.inboxItem)
+		added = true
+	}
+	ls.mu.Unlock()
+	if added {
+		select {
+		case ls.wake <- struct{}{}:
+		default:
+		}
+	}
 }
 
 // ProbeResults kontrol noktasının sonuçlarını ilgili runner'lara iletir ve
 // kabul edilen sonuç sayısını döner. Çağıranı bekletmez: sonuçlar runner'ın
 // kuyruğuna eklenir, runner uyandırılır. Monitör durdurulmuşsa veya bu
-// kontrol noktası monitörün (etkin) konumlarından biri değilse sonuç atlanır.
+// kontrol noktası monitörün (etkin) konumlarından biri değilse sonuç atlanır;
+// runner konumu henüz yüklememişse sonuç kısa süre bekletilir (parkEarly).
 func (e *Engine) ProbeResults(probeID int64, results []ProbeResult) int {
 	n := 0
 	for _, res := range results {
 		e.mu.Lock()
 		r := e.runners[res.MonitorID]
-		e.mu.Unlock()
 		if r == nil || r.locs == nil || r.locs.byProbe[probeID] == nil {
+			// Atama veritabanında (API doğruladı) ama runner henüz yeniden
+			// yüklenmedi: konum kaydı ile Reload arasında ya da Reload'ın
+			// durdur-başlat aralığında gelen sonuç düşmesin, yeni runner alır.
+			e.parkEarly(probeID, res) // sayılmaz: atanmamış ajanın sonucu da buraya düşer
+			e.mu.Unlock()
 			continue
 		}
+		e.mu.Unlock()
 		ls := r.locs
 		ls.mu.Lock()
 		if len(ls.inbox) >= maxInbox {

@@ -64,6 +64,7 @@ type Engine struct {
 	meshOut    []meshOutboxEntry     // 446: ajanların yedek kanaldan bildirdikleri (MeshOutbox)
 	monLocks   map[int64]*sync.Mutex // monitör başına: Reload/Remove/start sıraya girer (bkz. lockMonitor)
 	retired    map[int64]retiredLocs // durdurulan çok konumlu runner'ların konum sonuçları (bkz. adoptLocations)
+	early      map[int64][]earlyItem // runner'ı yeni konumu henüz yüklememişken gelen sonuçlar (bkz. adoptEarly)
 
 	jobs *jobsSignal // kontrol noktası iş listesi sürümü (jobs.go)
 
@@ -90,6 +91,7 @@ func New(st *store.Store, n Notifier, hub *Hub, log *slog.Logger, cfg Config) *E
 		heartbeats: map[int64]time.Time{},
 		mainDown:   map[int64]time.Time{},
 		retired:    map[int64]retiredLocs{},
+		early:      map[int64][]earlyItem{},
 		jobs:       newJobsSignal(),
 
 		// Kalp atışı eşiği (vars. 15 sn) içinde yakalansın; tarama tek sorgu.
@@ -445,6 +447,9 @@ func (e *Engine) start(m store.Monitor) error {
 	}
 	if locs != nil {
 		e.adoptLocations(m, locs)
+		e.adoptEarly(m.ID, locs)
+	} else {
+		delete(e.early, m.ID)
 	}
 	e.runners[m.ID] = r
 	go r.loop(ctx)
