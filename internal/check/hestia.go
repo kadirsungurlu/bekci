@@ -19,7 +19,9 @@ import (
 // cmd=v-list-sys-services, arg1=json, returncode=no) servis listesi sorulur.
 // STATE running dışı servis down; ilk 5 adı iletide. Servis süzgeci verilirse
 // yalnız onlara bakılır, bulunamayan da down. Yalnız okunur; yönlendirme
-// izlenmez. Erişim anahtarının v-list-sys-services iznine sahip olması gerekir.
+// izlenmez. Anahtar yönetici kullanıcıya ait olmalı ve ya izinsiz (tam yetkili)
+// ya da v-list-sys-services içeren bir izin kümesiyle (data/api/<ad>) açılmalı;
+// hazır kümelerin hiçbirinde bu komut yok (HestiaCP 1.10.11'de ölçüldü).
 
 type HestiaConfig struct {
 	URL       string `json:"url"`
@@ -33,12 +35,14 @@ type hestiaChecker struct{}
 
 func init() { Register("hestia", hestiaChecker{}) }
 
-func hestiaKeyOK(s string) bool {
+// hestiaKeyOK: erişim kimliği yalnız harf, rakam, - ve _ içerir; gizli anahtarı Hestia
+// "| . + / ^ ~ = %" ile de üretir (func/main.sh is_secret_access_key_format_valid).
+func hestiaKeyOK(s, extra string) bool {
 	if s == "" || len(s) > 200 {
 		return false
 	}
 	for _, r := range s {
-		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '-' || r == '_') {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '-' || r == '_' || strings.ContainsRune(extra, r)) {
 			return false
 		}
 	}
@@ -50,7 +54,7 @@ func (hestiaChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = panoKoku(c.URL, "api", "login", "list", "add", "edit")
 	if c.URL == "" {
 		return nil, invalid("HestiaCP adresi gerekli")
 	}
@@ -58,15 +62,12 @@ func (hestiaChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, invalid("HestiaCP adresi http:// ya da https:// ile başlamalı, sorgu ya da kimlik içermemeli")
 	}
-	p := strings.TrimSuffix(strings.TrimRight(u.Path, "/"), "/api")
-	u.Path, u.RawPath = p, ""
-	c.URL = u.String()
 	c.AccessKey = strings.TrimSpace(c.AccessKey)
 	c.SecretKey = strings.TrimSpace(c.SecretKey)
 	if c.AccessKey == "" || c.SecretKey == "" {
 		return nil, invalid("HestiaCP erişim ve gizli anahtar gerekli")
 	}
-	if !hestiaKeyOK(c.AccessKey) || !hestiaKeyOK(c.SecretKey) {
+	if !hestiaKeyOK(c.AccessKey, "") || !hestiaKeyOK(c.SecretKey, "|.+/^~=%") {
 		return nil, invalid("HestiaCP anahtarı geçersiz")
 	}
 	var parts []string
@@ -147,32 +148,52 @@ func hestiaVerdict(svcs map[string]hestiaService, filter string) (bool, string) 
 	return true, fmt.Sprintf("HestiaCP: %d servis çalışıyor", checked)
 }
 
-func hestiaStatus(code int, loc string, body string) string {
-	switch {
-	case code == http.StatusUnauthorized || code == http.StatusForbidden:
-		if t := hestiaErrText(body); t != "" {
-			return fmt.Sprintf("HestiaCP anahtarı reddedildi: %s", t)
+func hestiaStatus(base string, code int, loc string, text string) string {
+	if code >= 300 && code < 400 {
+		// 8083 portuna http ile gelen isteği Hestia https'ye yönlendirir.
+		if strings.HasPrefix(base, "http://") && strings.HasPrefix(loc, "https://") {
+			return "HestiaCP https istiyor: adresi https:// ile yazın"
 		}
-		return fmt.Sprintf("HestiaCP anahtarı reddedildi (HTTP %d)", code)
-	case code >= 300 && code < 400:
 		if loc != "" {
 			return fmt.Sprintf("HestiaCP yönlendirdi (HTTP %d -> %s): adresi denetleyin (genelde https://<sunucu>:8083)", code, truncate(loc, 100))
 		}
 		return fmt.Sprintf("HestiaCP yönlendirdi (HTTP %d): adresi denetleyin (genelde https://<sunucu>:8083)", code)
 	}
+	low := strings.ToLower(text)
+	switch {
+	case strings.Contains(low, "ip is not allowed"):
+		return "HestiaCP bu IP'den API erişimine izin vermiyor: Bekci'nin IP'sini API izin listesine ekleyin"
+	case strings.Contains(low, "api has been disabled"), strings.Contains(low, "api disabled"):
+		// Kapalı API, 20/40 karakterden farklı anahtar ve yönetici olmayan
+		// kullanıcının anahtarı aynı metni verir.
+		return "HestiaCP API'yi kapalı bildirdi: API kapalı, anahtar eksik kopyalanmış ya da yönetici kullanıcıya ait değil"
+	case strings.Contains(low, "permission to run the command"):
+		return "HestiaCP anahtarının v-list-sys-services izni yok"
+	case strings.Contains(low, "does not declare a user argument"):
+		return "HestiaCP anahtarı yönetici kullanıcıya ait olmalı"
+	case code == http.StatusUnauthorized || code == http.StatusForbidden:
+		if text != "" {
+			return fmt.Sprintf("HestiaCP anahtarı reddedildi: %s", text)
+		}
+		return fmt.Sprintf("HestiaCP anahtarı reddedildi (HTTP %d)", code)
+	case text != "":
+		return fmt.Sprintf("HestiaCP API hata verdi: %s", text)
+	}
 	return fmt.Sprintf("HestiaCP yanıtı HTTP %d", code)
 }
 
-// hestiaErrText "Error: ..." biçimli düz metin yanıtını kısaltır.
-func hestiaErrText(body string) string {
+// hestiaErrText "Error: ..." biçimli düz metin yanıtın ilk satırını verir;
+// Hestia hatada erişim anahtarını da yazdığı için o gizlenir.
+func hestiaErrText(body, accessKey string) string {
 	b := strings.TrimSpace(body)
-	if strings.HasPrefix(strings.ToLower(b), "error") {
-		if i := strings.IndexByte(b, '\n'); i > 0 {
-			b = b[:i]
-		}
-		return truncate(b, 150)
+	if len(b) < 6 || !strings.EqualFold(b[:6], "error:") {
+		return ""
 	}
-	return ""
+	b, _, _ = strings.Cut(b[6:], "\n")
+	if accessKey != "" {
+		b = strings.ReplaceAll(b, accessKey, "***")
+	}
+	return truncate(strings.TrimSpace(b), 150)
 }
 
 func (hestiaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
@@ -209,12 +230,12 @@ func (hestiaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	b, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return res(false, hestiaStatus(resp.StatusCode, resp.Header.Get("Location"), string(b)))
+		return res(false, hestiaStatus(c.URL, resp.StatusCode, resp.Header.Get("Location"), hestiaErrText(string(b), c.AccessKey)))
 	}
 	var svcs map[string]hestiaService
 	if json.Unmarshal(b, &svcs) != nil {
-		if t := hestiaErrText(string(b)); t != "" {
-			return res(false, fmt.Sprintf("HestiaCP API hata verdi: %s", t))
+		if t := hestiaErrText(string(b), c.AccessKey); t != "" {
+			return res(false, hestiaStatus(c.URL, resp.StatusCode, "", t))
 		}
 		return res(false, "HestiaCP API yanıtı okunamadı: adres bir HestiaCP sunucusu değil olabilir")
 	}

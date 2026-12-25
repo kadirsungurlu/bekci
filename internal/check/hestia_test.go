@@ -67,13 +67,13 @@ func TestHestiaCheck(t *testing.T) {
 	if r := run(cfg); r.Up || r.Message != "HestiaCP servis listesi boş" {
 		t.Fatalf("boş: %+v", r)
 	}
-	if r := run(`{"url":"` + srv.URL + `","access_key":"AK1","secret_key":"yanlis"}`); r.Up || r.Message != "HestiaCP anahtarı reddedildi: Error: authentication failed" {
+	if r := run(`{"url":"` + srv.URL + `","access_key":"AK1","secret_key":"yanlis"}`); r.Up || r.Message != "HestiaCP anahtarı reddedildi: authentication failed" {
 		t.Fatalf("401: %+v", r)
-	} else if en := i18n.Message("en", r.Message); en != "HestiaCP key rejected: Error: authentication failed" {
+	} else if en := i18n.Message("en", r.Message); en != "HestiaCP key rejected: authentication failed" {
 		t.Fatalf("çeviri: %q", en)
 	}
 	body = "Error: command not allowed for this key"
-	if r := run(cfg); r.Up || r.Message != "HestiaCP API hata verdi: Error: command not allowed for this key" {
+	if r := run(cfg); r.Up || r.Message != "HestiaCP API hata verdi: command not allowed for this key" {
 		t.Fatalf("izin: %+v", r)
 	}
 	body = `<html>login</html>`
