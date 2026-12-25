@@ -1981,7 +1981,7 @@ export default {
     artifactory: {
       url: 'Artifactory address',
       urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'E.g. https://art.example.com/artifactory; /artifactory is added when no path is given.',
+      urlHelp: 'E.g. https://art.example.com/artifactory; /artifactory is added when no path is given. A copied UI address (/ui/...) is reduced to its root.',
       token: 'Access token',
       tokenHelp: 'Optional. The usage check needs an administrator scoped token; when empty only the ping is checked.',
       maxUsedPct: 'Usage limit (%)',

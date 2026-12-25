@@ -169,6 +169,11 @@ func describeErr(ctx context.Context, err error) string {
 	if errors.As(err, &certErr) {
 		return "SSL sertifika hatası: " + certErr.Err.Error()
 	}
+	// karşı uç TLS uyarısıyla kesti (ör. SNI adını tanımıyor, istemci sertifikası istiyor)
+	var opErr *net.OpError
+	if errors.As(err, &opErr) && opErr.Op == "remote error" && opErr.Err != nil {
+		return "Sunucu TLS bağlantısını reddetti: " + strings.TrimPrefix(opErr.Err.Error(), "tls: ")
+	}
 	return err.Error()
 }
 

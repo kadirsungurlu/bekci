@@ -21,7 +21,7 @@ import (
 // ile sürüm iletiye eklenir ve GET /api/storageinfo (yönetici belirteci ister)
 // dosya deposu özeti okunur: usedSpace içindeki yüzde max_used_pct sınırını
 // aşarsa down (0 kapatır); bulut depolamada yüzde yoksa doluluk atlanır.
-// Adres yolu boşsa /artifactory eklenir. Yalnız okuma; yönlendirme
+// Arayüz adresi (/ui/...) köke indirilir, yol boşsa /artifactory eklenir. Yalnız okuma; yönlendirme
 // izlenmez, belirteç iletiye girmez.
 
 type ArtifactoryConfig struct {
@@ -40,9 +40,8 @@ func (artifactoryChecker) Normalize(raw json.RawMessage) (json.RawMessage, error
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/api/system/ping")
-	c.URL = strings.TrimRight(c.URL, "/")
+	// arayüz /ui/... altında, eski sürümlerde /artifactory/webapp/...; API kökü /artifactory
+	c.URL = panoKoku(c.URL, "ui", "webapp", "api")
 	if c.URL == "" {
 		return nil, invalid("Artifactory adresi gerekli")
 	}
@@ -80,8 +79,12 @@ func artifactoryPing(code int, body []byte) (bool, string) {
 		return false, fmt.Sprintf("Artifactory yönlendirdi (HTTP %d): adresi denetleyin (yol genelde /artifactory)", code)
 	case code == http.StatusNotFound:
 		return false, "Artifactory ping ucu bulunamadı (HTTP 404): adresi denetleyin (yol genelde /artifactory)"
-	case code == http.StatusUnauthorized || code == http.StatusForbidden:
-		return false, fmt.Sprintf("Artifactory ping ucu kimlik istedi (HTTP %d)", code)
+	case code == http.StatusUnauthorized:
+		// ping kimliksizdir; /artifactory/<depo> gibi yanlış yol 401 döner
+		return false, "Artifactory ping ucu kimlik istedi (HTTP 401): adres /artifactory ile bitmeli, depo yolu içermemeli; doğruysa öndeki vekil sunucu kimlik istiyor olabilir"
+	case code == http.StatusForbidden:
+		// Artifactory uygulaması yüklenemeyince doğrudan port (8081) Tomcat'in 403 sayfasını verir
+		return false, "Artifactory yanıtı HTTP 403: servis henüz açılmamış ya da başlatılamamış olabilir (Artifactory günlüğüne bakın); öndeki vekil sunucu da engelliyor olabilir"
 	case code != http.StatusOK:
 		if text != "" && len(text) < 200 && !strings.HasPrefix(text, "<") {
 			return false, fmt.Sprintf("Artifactory yanıtı HTTP %d: %s", code, truncate(text, 120))

@@ -1984,7 +1984,7 @@ export default {
     artifactory: {
       url: 'Artifactory adresi',
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Ör. https://art.example.com/artifactory; yol yazılmazsa /artifactory eklenir.',
+      urlHelp: 'Ör. https://art.example.com/artifactory; yol yazılmazsa /artifactory eklenir. Kopyalanan arayüz adresi (/ui/...) köke indirilir.',
       token: 'Erişim belirteci',
       tokenHelp: 'İsteğe bağlı. Doluluk denetimi için yönetici kapsamlı belirteç gerekir; boşsa yalnız ping denetlenir.',
       maxUsedPct: 'Doluluk sınırı (%)',

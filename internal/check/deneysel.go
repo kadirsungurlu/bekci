@@ -8,7 +8,6 @@ package check
 // docs/TUR-DENEME.md tablosuna satır eklenir (TestDeneyselListe denetler).
 var deneysel = map[string]bool{
 	"amplify_job":          true,
-	"artifactory":          true,
 	"aws_acm":              true,
 	"aws_apprunner":        true,
 	"aws_autoscaling":      true,

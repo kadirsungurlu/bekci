@@ -16,6 +16,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 	}
 	src := string(b)
 	for tur, adres := range map[string]string{
+		"artifactory":     "https://a/ui/repos/tree/General/depo?projectKey=x#b",
 		"unifi":           "https://u:8443/manage/default/dashboard?a=1#b",
 		"wazuh":           "https://w/app/login?nextUrl=%2Fapp%2Fwz-home#a",
 		"arr":             "http://s:8989/login?returnUrl=%2Fsystem",
