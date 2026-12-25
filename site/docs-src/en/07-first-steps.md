@@ -2396,6 +2396,8 @@ Each check reads `GET /api/dashboard/stats/get?type=LastHour` from the Technitiu
 
 Each check reads sites and devices from the Omada controller (5.9+ or Omada Cloud Essentials) through the Open API. On the controller create an application in **Client** mode under **Settings > Platform Integration > Open API** (a viewer role is enough) and enter its Client ID and Client Secret. Each check gets an access token with `POST /openapi/authorize/token?grant_type=client_credentials`, then reads `GET /openapi/v1/{omadacId}/sites` and `.../sites/{siteId}/devices` for each site, page by page. When the number of devices that are not connected (Disconnected, Heartbeat Missed, Isolated) exceeds **Maximum devices not connected**, the monitor counts as down and the first 5 names are written to the message. Devices pending adoption are not counted; they are shown separately in the message.
 
+- **Address**: a dashboard address copied from the browser (`https://server:8043/<omadacId>/login`) is reduced to the root.
+- Tested: sign-in, site list and error replies on an Omada 5.15.24 controller. Device states are read according to the controller's own API document and have not been tested with a real device yet, so the type stays experimental.
 - **Controller ID (omadacId)**: optional; read from the unauthenticated `GET /api/info` reply when empty (the controller version is added to the message from there too).
 - **Sites** and **Devices**: optional, comma separated names; a trailing `*` means prefix. Counts as down when nothing matches the filter.
 - Read only. Redirects are not followed; the client secret never appears in the message.

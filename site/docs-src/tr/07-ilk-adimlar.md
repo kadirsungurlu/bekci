@@ -2393,6 +2393,8 @@ Her denetimde Technitium DNS Server web konsolundan (varsayılan 5380) `GET /api
 
 Her denetimde Omada denetleyicisinden (5.9+ ya da Omada Cloud Essentials) Open API ile siteler ve cihazlar okunur. Denetleyicide **Ayarlar > Platform Tümleştirme > Open API** altında **İstemci** kipinde bir uygulama açın (salt görüntüleme rolü yeterlidir); Client ID ve Client Secret değerlerini girin. Her denetimde `POST /openapi/authorize/token?grant_type=client_credentials` ile erişim belirteci alınır, `GET /openapi/v1/{omadacId}/sites` ve her site için `.../sites/{siteId}/devices` sayfalı okunur. Bağlı olmayan (Disconnected, Heartbeat Missed, Isolated) cihaz sayısı **En çok bağlı olmayan cihaz** sınırını aşarsa izleyici çalışmıyor sayılır; ilk 5 ad iletiye yazılır. Benimsenmeyi bekleyen (Pending) cihazlar sayılmaz, iletide ayrıca gösterilir.
 
+- **Adres**: tarayıcıdan kopyalanan pano adresi (`https://sunucu:8043/<omadacId>/login`) köke indirilir.
+- Denenen: Omada 5.15.24 denetleyicisinde giriş, site listesi ve hata yanıtları. Cihaz durumları denetleyicinin kendi API belgesine göre yorumlanır, gerçek cihazla henüz denenmedi; bu yüzden tür deneyseldir.
 - **Denetleyici kimliği (omadacId)**: isteğe bağlı; boşsa kimliksiz `GET /api/info` yanıtından okunur (denetleyici sürümü de buradan iletiye eklenir).
 - **Siteler** ve **Cihazlar**: isteğe bağlı, virgülle adlar; sonda `*` önek demektir. Süzgece uyan yoksa çalışmıyor sayılır.
 - Yalnız okunur. Yönlendirmeler izlenmez; istemci gizlisi iletiye yazılmaz.

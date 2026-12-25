@@ -1907,7 +1907,7 @@ export default {
     omada: {
       url: 'Adres',
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'Omada denetleyicisinin adresi, ör. https://omada.ornek.com:8043 (bulut için bölge Open API adresi).',
+      urlHelp: 'Omada denetleyicisinin adresi, ör. https://omada.ornek.com:8043 (bulut için bölge Open API adresi). Tarayıcıdan kopyalanan pano adresi de olur.',
       clientId: 'İstemci kimliği',
       clientIdHelp: 'Ayarlar > Platform Tümleştirme > Open API altında İstemci kipinde açılan uygulamanın Client ID değeri.',
       clientSecret: 'İstemci gizlisi',

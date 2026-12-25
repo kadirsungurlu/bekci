@@ -45,12 +45,29 @@ func init() { Register("omada", omadaChecker{}) }
 
 var omadaIDRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
 
+// omadaPanoRe pano adresindeki denetleyici kimliği bölümü (/<omadacId>/login).
+var omadaPanoRe = regexp.MustCompile(`^[0-9a-fA-F]{32}$`)
+
+// omadaKok tarayıcıdan kopyalanan pano ya da API adresini köke indirir; vekil
+// alt yolu korunur.
+func omadaKok(raw string) string {
+	segs := []string{"login", "openapi"}
+	if u, err := url.Parse(strings.TrimSpace(raw)); err == nil {
+		for _, p := range strings.Split(u.Path, "/") {
+			if omadaPanoRe.MatchString(p) {
+				segs = append(segs, strings.ToLower(p))
+			}
+		}
+	}
+	return panoKoku(panoAdresi(raw, "/api/info"), segs...)
+}
+
 func (omadaChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	var c OmadaConfig
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	c.URL = omadaKok(c.URL)
 	if c.URL == "" {
 		return nil, invalid("Omada adresi gerekli")
 	}
@@ -116,8 +133,9 @@ type omadaDevice struct {
 }
 
 // omadaCategory cihaz durumunu kategoriye çevirir: 0 bağlı değil, 1 bağlı,
-// 2 bekliyor, 3 kalp atışı kayıp, 4 yalıtılmış. statusCategory yoksa ayrıntılı
-// status kodundan (onlar basamağı) türetilir; o da yoksa -1.
+// 2 bekliyor, 3 kalp atışı kayıp, 4 yalıtılmış. Denetleyicinin kendi OpenAPI
+// belgesinde (5.15.24) statusCategory yoktur, status bu 0-4 değerlerini taşır;
+// 10 ve üstü ayrıntılı koddur (detailStatus, onlar basamağı). Bilinmeyen -1.
 func omadaCategory(d omadaDevice) int {
 	if d.Category != nil {
 		return *d.Category
@@ -125,23 +143,20 @@ func omadaCategory(d omadaDevice) int {
 	if d.Status == nil {
 		return -1
 	}
-	s := *d.Status
-	switch {
-	case s < 10:
-		return 0
-	case s < 20:
-		return 1
-	case s < 30:
-		return 2
-	case s < 40:
-		return 3
+	switch s := *d.Status; {
+	case s >= 0 && s <= 4:
+		return s
+	case s >= 10 && s < 50:
+		return s / 10
 	}
-	return 4
+	return -1
 }
 
 // omadaStatus HTTP yanıt kodunu değerlendirir; boş dize tamam demektir.
-func omadaStatus(code int) string {
+func omadaStatus(code int, body []byte) string {
 	switch {
+	case code == http.StatusBadRequest && bytes.Contains(body, []byte("requires TLS")):
+		return "Omada bu portta TLS bekliyor: adresi https:// ile girin"
 	case code == http.StatusOK:
 		return ""
 	case code == http.StatusUnauthorized || code == http.StatusForbidden:
@@ -160,10 +175,15 @@ func omadaResult(body []byte) (json.RawMessage, string) {
 	if json.Unmarshal(body, &e) != nil || e.ErrorCode == nil {
 		return nil, "Omada yanıtı okunamadı: adres Omada denetleyicisi olmayabilir"
 	}
-	if *e.ErrorCode != 0 {
-		return nil, fmt.Sprintf("Omada hata kodu %d: %s", *e.ErrorCode, truncate(e.Msg, 120))
+	switch *e.ErrorCode {
+	case 0:
+		return e.Result, ""
+	case -44106:
+		return nil, "Omada kimliği reddetti: istemci kimliği, gizli ya da denetleyici kimliği (omadacId) yanlış"
+	case -1505:
+		return nil, "Omada uygulamasının siteyi görme yetkisi yok: Open API uygulamasının site yetkilerini denetleyin"
 	}
-	return e.Result, ""
+	return nil, fmt.Sprintf("Omada hata kodu %d: %s", *e.ErrorCode, truncate(e.Msg, 120))
 }
 
 // omadaVerdict siteleri ve cihazları değerlendirir (saf). devices site kimliğine göre.
@@ -251,11 +271,14 @@ func (omadaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		resp, err := client.Do(req)
 		if err != nil {
+			if ctx.Err() == nil && strings.Contains(err.Error(), "server gave HTTP response to HTTPS client") {
+				return nil, "Omada bu portta TLS kullanmıyor: adresi http:// ile girin"
+			}
 			return nil, describeErr(ctx, err)
 		}
 		defer resp.Body.Close()
 		b, _ := io.ReadAll(io.LimitReader(resp.Body, 32<<20))
-		if m := omadaStatus(resp.StatusCode); m != "" {
+		if m := omadaStatus(resp.StatusCode, b); m != "" {
 			return nil, m
 		}
 		return omadaResult(b)

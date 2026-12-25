@@ -1904,7 +1904,7 @@ export default {
     omada: {
       url: 'Address',
       urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'Omada controller address, e.g. https://omada.example.com:8043 (the regional Open API address for the cloud).',
+      urlHelp: 'Omada controller address, e.g. https://omada.example.com:8043 (the regional Open API address for the cloud). A dashboard address copied from the browser works too.',
       clientId: 'Client ID',
       clientIdHelp: 'Client ID of an application created in Client mode under Settings > Platform Integration > Open API.',
       clientSecret: 'Client secret',

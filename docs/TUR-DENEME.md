@@ -185,6 +185,13 @@ Bu kopyada yalnız hata yolları geçti: geçersiz anahtar 403, sertifika hatas�
 https portuna `http://` ile gidilince ileti artık https'i söyler. Site ve cihaz listesi yalnız taklit sunucuyla
 doğrulandı. Deneme için gerçek konsol ya da ayrı VM'de UniFi OS Server ve oradan açılmış anahtar gerekir.
 
+Kısmen denendi (deneysel kalır): `omada`, 2026-12-25, Omada Controller 5.15.24.19 (`mbentley/omada-controller`, SAĞLAM-61).
+Düzeltildi: denetleyicinin kendi OpenAPI belgesine göre cihaz `status` alanı 0-4 (1 = bağlı) taşır, `statusCategory` yoktur;
+izleyici 1'i "bağlı değil" saydığı için sağlıklı cihazlar yanlış down olurdu. Pano adresi (`/<omadacId>/login`) köke iner;
+yanlış kimlik (-44106) ve TLS portuna `http://` açık ileti. Geçti: giriş, boş cihaz listesiyle up, site süzgeci, yanlış gizli,
+yanlış omadacId, yanlış şema, durmuş denetleyici. Denenmedi: gerçek cihaz satırı (donanım yok, sahte cihaz ekleme uçları -7119);
+cihaz durumları yalnız belgeye ve taklit sunucuya dayanır.
+
 Pano adresleri web formundan da geçer (`TestPanoAdresiFormDeseni`); yeni türe pano adresi eklenince formdaki `pattern` de gevşetilir.
 
 Yeniden deneme: `BEKCI_TEST_GERCEK=<liste.json> go test ./internal/check -run TestGercekServis -v`

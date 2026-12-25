@@ -58,11 +58,11 @@ func TestOmadaCheck(t *testing.T) {
 		return omadaChecker{}.Check(context.Background(), raw)
 	}
 	base := `{"url":"` + srv.URL + `/","client_id":"cid","client_secret":"gizli1"`
-	devices = `[{"name":"gw","statusCategory":1},{"name":"sw1","status":14}]`
+	devices = `[{"name":"gw","status":1,"detailStatus":14},{"name":"sw1","status":14}]`
 	if r := run(base + `}`); !r.Up || r.Message != "Omada çalışıyor: 2 site, 3 cihaz, 0 bağlı değil; Omada sürümü 5.15.20" {
 		t.Fatalf("sağlıklı: %+v", r)
 	}
-	devices = `[{"name":"gw","statusCategory":0},{"mac":"AA-BB","status":30},{"name":"yeni","statusCategory":2}]`
+	devices = `[{"name":"gw","status":0},{"mac":"AA-BB","status":3},{"name":"yeni","status":2,"detailStatus":20}]`
 	if r := run(base + `}`); r.Up || r.Message != "Omada: 2/4 cihaz bağlı değil: gw, AA-BB; Omada sürümü 5.15.20" {
 		t.Fatalf("bağlı değil: %+v", r)
 	}
@@ -82,7 +82,7 @@ func TestOmadaCheck(t *testing.T) {
 		t.Fatalf("cihaz yok: %+v", r)
 	}
 	r := run(`{"url":"` + srv.URL + `","client_id":"cid","client_secret":"yanlisgizli","omadac_id":"oc123"}`)
-	if r.Up || !strings.HasPrefix(r.Message, "Omada hata kodu -44106") || strings.Contains(r.Message, "yanlisgizli") {
+	if r.Up || !strings.HasPrefix(r.Message, "Omada kimliği reddetti") || strings.Contains(r.Message, "yanlisgizli") {
 		t.Fatalf("yanlış gizli: %+v", r)
 	}
 	if tokenCalls == 0 {
