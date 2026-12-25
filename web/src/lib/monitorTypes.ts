@@ -8159,7 +8159,7 @@ export const MONITOR_TYPES: MonitorTypeDef[] = [
         optional: true,
         wide: true,
         mono: true,
-        placeholder: "https://airflow.eu-central-1.amazonaws.com",
+        placeholder: "https://api.airflow.eu-central-1.amazonaws.com",
         pattern: /^https?:\/\/[^\s/?#@]+\/?$/i,
         get patternMsg() {
           return t("monitorTypes.f.aws_codepipeline.apiUrlMsg");

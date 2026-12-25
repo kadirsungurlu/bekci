@@ -281,7 +281,11 @@ func (lambdaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		}
 		switch {
 		case typ == "ResourceNotFoundException" || (typ == "" && resp.StatusCode == http.StatusNotFound):
-			return res(false, fmt.Sprintf("Lambda: %s işlevi %s bölgesinde bulunamadı", c.Function, c.Region))
+			fn := c.Function
+			if c.Qualifier != "" {
+				fn += ":" + c.Qualifier
+			}
+			return res(false, fmt.Sprintf("Lambda: %s işlevi %s bölgesinde bulunamadı", fn, c.Region))
 		case typ == "UnrecognizedClientException", typ == "InvalidSignatureException", typ == "SignatureDoesNotMatch", typ == "IncompleteSignatureException",
 			typ == "ExpiredTokenException", typ == "InvalidClientTokenId":
 			return res(false, fmt.Sprintf("AWS kimlik bilgisi reddedildi (%s): erişim anahtarını, gizli anahtarı ve oturum belirtecini denetleyin", typ))

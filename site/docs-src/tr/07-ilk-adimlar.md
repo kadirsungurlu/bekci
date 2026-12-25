@@ -2081,7 +2081,7 @@ Bir Amazon MWAA (Apache Airflow için yönetilen iş akışları) ortamının du
 - **Erişim anahtarı kimliği** ve **Gizli erişim anahtarı**: yalnız `airflow:GetEnvironment` izni olan bir IAM kullanıcısı yeterli. **Oturum belirteci** yalnız geçici kimlik bilgilerinde (STS) gerekir.
 - **Başarısız son güncelleme hata sayılmasın**: açıkken kullanılabilir ortamdaki başarısız son güncelleme yalnız iletide yazılır; kapalıyken bir sonraki başarılı güncellemeye kadar izleyici düşük kalır.
 - **Geçici durum sınırı (dk)**: ortam bundan uzun süre geçici durumda kalırsa düşer; boş ya da 0 ise yalnız iletide yazılır. Süre panelin belleğinde tutulur, panel yeniden başlayınca sıfırdan sayılır.
-- **Uç nokta**: boşsa `https://airflow.<bölge>.amazonaws.com`.
+- **Uç nokta**: boşsa `https://api.airflow.<bölge>.amazonaws.com`.
 - Yalnız okunur; anahtarlar iletiye yazılmaz, yönlendirme izlenmez.
 
 #### AWS Network Firewall durumu {#aws-network-firewall}

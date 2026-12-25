@@ -240,7 +240,8 @@ func (mwaaChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	ep := c.APIURL
 	if ep == "" {
-		ep = "https://airflow." + c.Region + ".amazonaws.com"
+		// Denetim düzlemi işlemleri "api." ön ekli uçtadır (botocore hostPrefix; SAĞLAM-81).
+		ep = "https://api.airflow." + c.Region + ".amazonaws.com"
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, ep+"/environments/"+url.PathEscape(c.Environment), nil)
 	if err != nil {

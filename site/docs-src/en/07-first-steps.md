@@ -2084,7 +2084,7 @@ The state of an Amazon MWAA (Managed Workflows for Apache Airflow) environment i
 - **Access key ID** and **Secret access key**: an IAM user with only the `airflow:GetEnvironment` permission is enough. **Session token** is needed only for temporary credentials (STS).
 - **Do not count a failed last update as down**: when on, a failed last update on an available environment is only noted in the message; when off the monitor stays down until the next successful update.
 - **Transitional state limit (min)**: goes down when the environment stays in a transitional state longer than this; empty or 0 only notes it in the message. The time is kept in the panel's memory and starts over when the panel restarts.
-- **Endpoint**: empty means `https://airflow.<region>.amazonaws.com`.
+- **Endpoint**: empty means `https://api.airflow.<region>.amazonaws.com`.
 - Read-only; keys are not written to messages and redirects are not followed.
 
 #### AWS Network Firewall status {#aws-network-firewall}

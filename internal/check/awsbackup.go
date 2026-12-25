@@ -378,8 +378,14 @@ func (awsBackupChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 				typ = typ[i+1:]
 			}
 			switch {
-			case typ == "ResourceNotFoundException" || (typ == "" && resp.StatusCode == http.StatusNotFound):
+			case typ == "ResourceNotFoundException":
+				if c.Vault == "" && c.ResourceType == "" && c.ResourceARN == "" {
+					return res(false, fmt.Sprintf("AWS Backup: %s bölgesinde iş listesi bulunamadı", c.Region))
+				}
 				return res(false, fmt.Sprintf("AWS Backup: %s %s bölgesinde bulunamadı", backupScope(c), c.Region))
+			case typ == "" && resp.StatusCode == http.StatusNotFound:
+				// ListBackupJobs liste ucudur: hata türsüz 404 yanlış uç noktadır (SAĞLAM-81).
+				return res(false, "AWS Backup API ucu bulunamadı (HTTP 404): bölgeyi ve uç noktayı denetleyin")
 			case typ == "UnrecognizedClientException", typ == "InvalidSignatureException", typ == "SignatureDoesNotMatch", typ == "IncompleteSignatureException",
 				typ == "ExpiredTokenException", typ == "InvalidClientTokenId":
 				return res(false, fmt.Sprintf("AWS kimlik bilgisi reddedildi (%s): erişim anahtarını, gizli anahtarı ve oturum belirtecini denetleyin", typ))

@@ -344,6 +344,8 @@ var checkEN = map[string]string{
 	"AWS Backup: %d kaynağın yedeği başarılı, %s yedeği kısmen tamamlandı (PARTIAL)":                     "AWS Backup: backups of %d resource(s) succeeded, backup of %s partially completed (PARTIAL)",
 	"AWS Backup: %d kaynağın son yedeği başarılı, en yenisi %s önce":                                     "AWS Backup: latest backup of %d resource(s) succeeded, newest %s ago",
 	"AWS Backup yönlendirme döndürdü (HTTP %d): uç noktayı denetleyin":                                   "AWS Backup returned a redirect (HTTP %d): check the endpoint",
+	"AWS Backup: %s bölgesinde iş listesi bulunamadı":                                                    "AWS Backup: backup job list not found in region %s",
+	"AWS Backup API ucu bulunamadı (HTTP 404): bölgeyi ve uç noktayı denetleyin":                         "AWS Backup API endpoint not found (HTTP 404): check the region and the endpoint",
 	"AWS Backup: %s %s bölgesinde bulunamadı":                                                            "AWS Backup: %s not found in region %s",
 	"AWS erişim reddi: kimlikte backup:ListBackupJobs izni olmalı":                                       "AWS access denied: the identity needs the backup:ListBackupJobs permission",
 	"Yanıt AWS Backup API'si gibi görünmüyor (HTTP %d)":                                                  "Response does not look like the AWS Backup API (HTTP %d)",

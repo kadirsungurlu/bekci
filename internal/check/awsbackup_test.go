@@ -46,6 +46,10 @@ func TestAWSBackupCheck(t *testing.T) {
 		case "html":
 			w.Write([]byte(`<html></html>`))
 			return
+		case "uc404":
+			w.WriteHeader(404)
+			w.Write([]byte(`<!doctype html><title>404 Not Found</title>`))
+			return
 		case "sayfa":
 			pages++
 			if r.URL.Query().Get("nextToken") == "" {
@@ -145,6 +149,7 @@ func TestAWSBackupCheck(t *testing.T) {
 		"yok":   "yok eu-central-1 bölgesinde bulunamadı",
 		"yasak": "backup:ListBackupJobs",
 		"html":  "gibi görünmüyor",
+		"uc404": "API ucu bulunamadı (HTTP 404)",
 	} {
 		if r = run(`,"vault":"` + vault + `"`); r.Up || !strings.Contains(r.Message, want) {
 			t.Fatalf("%s: %+v", vault, r)
