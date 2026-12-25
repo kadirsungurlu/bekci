@@ -41,9 +41,9 @@ func (xenOrchestraChecker) Normalize(raw json.RawMessage) (json.RawMessage, erro
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	c.URL = strings.TrimSuffix(c.URL, "/rest/v0")
-	c.URL = strings.TrimRight(c.URL, "/")
+	// Tarayıcıdan kopyalanan arayüz adresi (/v6/..., /v5/#/home) ya da API
+	// adresi (/rest/v0) köke iner.
+	c.URL = panoKoku(c.URL, "v5", "v6", "rest")
 	if c.URL == "" {
 		return nil, invalid("Xen Orchestra adresi gerekli")
 	}
@@ -83,6 +83,40 @@ func (xenOrchestraChecker) Target(raw json.RawMessage) string {
 type xoObject struct {
 	Name  string `json:"name_label"`
 	Power string `json:"power_state"`
+}
+
+// xoServer Xen Orchestra'ya eklenen havuz bağlantısıdır (/rest/v0/servers).
+type xoServer struct {
+	Label   string `json:"label"`
+	Host    string `json:"host"`
+	Status  string `json:"status"`
+	Enabled bool   `json:"enabled"`
+}
+
+// xoServersDown etkin olup bağlı olmayan havuzları sayar, ilk 5 adı döner (saf).
+// Bağlantısı kopan havuzun ana makineleri listeden düşer; yalnız ana makine
+// listesine bakılsa kesinti görülmezdi.
+func xoServersDown(list []xoServer) (int, []string) {
+	n := 0
+	var names []string
+	for _, s := range list {
+		if !s.Enabled || strings.EqualFold(s.Status, "connected") {
+			continue
+		}
+		n++
+		if len(names) < 5 {
+			name := s.Label
+			if name == "" {
+				name = s.Host
+			}
+			name = truncate(name, 60)
+			if s.Status != "" {
+				name += " (" + truncate(s.Status, 20) + ")"
+			}
+			names = append(names, name)
+		}
+	}
+	return n, names
 }
 
 // xoStatus yanıt kodunu değerlendirir; boş dize tamam demektir.
@@ -139,6 +173,9 @@ func xoVerdict(c XenOrchestraConfig, hosts, vms []xoObject) (bool, string) {
 	if ht == 0 && c.Hosts != "" {
 		return false, "Xen Orchestra: süzgece uyan ana makine yok"
 	}
+	if ht == 0 {
+		return false, "Xen Orchestra hiç ana makine görmüyor: bağlı havuz yok ya da belirtecin kullanıcısı ana makineleri göremiyor"
+	}
 	vt := 0
 	if c.VMs != "" {
 		var vbad []string
@@ -174,23 +211,30 @@ func (xenOrchestraChecker) Check(ctx context.Context, raw json.RawMessage) Resul
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 	start := time.Now()
-	get := func(kind string) ([]xoObject, string) {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/rest/v0/"+kind+"?fields=name_label,power_state", nil)
+	fetch := func(path string) (int, string, []byte, string) {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+path, nil)
 		if err != nil {
-			return nil, describeErr(ctx, err)
+			return 0, "", nil, describeErr(ctx, err)
 		}
 		req.Header.Set("Accept", "application/json")
 		req.AddCookie(&http.Cookie{Name: "authenticationToken", Value: c.Token})
 		resp, err := client.Do(req)
 		if err != nil {
-			return nil, describeErr(ctx, err)
+			return 0, "", nil, describeErr(ctx, err)
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 32<<20))
-		if m := xoStatus(resp.StatusCode); m != "" {
+		return resp.StatusCode, resp.Header.Get("Content-Type"), body, ""
+	}
+	get := func(kind string) ([]xoObject, string) {
+		code, ctype, body, msg := fetch("/rest/v0/" + kind + "?fields=name_label,power_state")
+		if msg != "" {
+			return nil, msg
+		}
+		if m := xoStatus(code); m != "" {
 			return nil, m
 		}
-		list, ok := xoParse(resp.Header.Get("Content-Type"), body)
+		list, ok := xoParse(ctype, body)
 		if !ok {
 			return nil, "Xen Orchestra yanıtı okunamadı: adres Xen Orchestra REST API'si değil olabilir"
 		}
@@ -209,6 +253,16 @@ func (xenOrchestraChecker) Check(ctx context.Context, raw json.RawMessage) Resul
 			r := down(msg)
 			r.PingMs = ping
 			return r
+		}
+	}
+	// Havuz bağlantıları: yalnız yöneticiler görür; okunamazsa (yetki, eski
+	// sürüm) bu adım atlanır.
+	if code, ctype, body, msg := fetch("/rest/v0/servers?fields=label,host,status,enabled"); msg == "" && code == http.StatusOK && strings.Contains(strings.ToLower(ctype), "json") {
+		var servers []xoServer
+		if json.Unmarshal(body, &servers) == nil {
+			if n, names := xoServersDown(servers); n > 0 {
+				return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Xen Orchestra %d havuza bağlı değil: %s", n, strings.Join(names, ", "))}
+			}
 		}
 	}
 	up, m := xoVerdict(c, hosts, vms)

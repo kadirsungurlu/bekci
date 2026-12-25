@@ -67,6 +67,7 @@ func TestPanoAdresiFormDeseni(t *testing.T) {
 		"coolify":         "https://coolify.ornek.com/project/a/environment/b/application/c?x=1#d",
 		"coolify_deploy":  "https://coolify.ornek.com/settings/advanced?x=1#d",
 		"octopus":         "https://o/app#/Spaces-1/infrastructure/machines?a=1",
+		"xenorchestra":    "https://x/v5/#/home?p=1",
 		"omada":           "https://o:8043/a00a71b5f53e4b44a4629d533dfeadfa/login?a=1#b",
 		"hestia":          "https://h.ornek.com:8083/list/server/?a=1#b",
 		"rancher":         "https://r.ornek.com/dashboard/c/local/explorer?a=1#b",

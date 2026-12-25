@@ -12,14 +12,18 @@ import (
 )
 
 func TestXenOrchestraCheck(t *testing.T) {
-	hosts, vms, ctype := "", "", "application/json"
+	hosts, vms, servers, ctype := "", "", "[]", "application/json"
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ck, err := r.Cookie("authenticationToken")
 		if err != nil || ck.Value != "xotok1" {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-		if r.URL.Query().Get("fields") != "name_label,power_state" {
+		want := "name_label,power_state"
+		if r.URL.Path == "/rest/v0/servers" {
+			want = "label,host,status,enabled"
+		}
+		if r.URL.Query().Get("fields") != want {
 			t.Errorf("fields: %q", r.URL.RawQuery)
 		}
 		w.Header().Set("Content-Type", ctype)
@@ -28,6 +32,12 @@ func TestXenOrchestraCheck(t *testing.T) {
 			w.Write([]byte(hosts))
 		case "/rest/v0/vms":
 			w.Write([]byte(vms))
+		case "/rest/v0/servers":
+			if servers == "403" {
+				w.WriteHeader(http.StatusForbidden)
+				return
+			}
+			w.Write([]byte(servers))
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
@@ -74,6 +84,36 @@ func TestXenOrchestraCheck(t *testing.T) {
 	if r := run(base + `,"vms":"yok"}`); r.Up || r.Message != "Xen Orchestra: süzgece uyan VM yok" {
 		t.Fatalf("vm süzgeç boş: %+v", r)
 	}
+	// Gerçek XO 5.217 (2026-12-25): havuz bağlantısı kopunca ana makineleri
+	// listeden düşer; hiç ana makine yoksa ya da etkin havuz bağlı değilse down.
+	hosts = `[]`
+	if r := run(base + `}`); r.Up || !strings.Contains(r.Message, "hiç ana makine görmüyor") {
+		t.Fatalf("boş: %+v", r)
+	}
+	if en := i18n.Message("en", xoMsg(run(base+`}`))); !strings.HasPrefix(en, "Xen Orchestra sees no hosts") {
+		t.Fatalf("çeviri: %q", en)
+	}
+	hosts = `[{"name_label":"xcp1","power_state":"Running"}]`
+	servers = `[{"label":"havuz1","host":"10.0.0.9","status":"disconnected","enabled":true},{"label":"kapali","status":"disconnected","enabled":false},{"host":"10.0.0.8","status":"connected","enabled":true}]`
+	if r := run(base + `}`); r.Up || r.Message != "Xen Orchestra 1 havuza bağlı değil: havuz1 (disconnected)" {
+		t.Fatalf("havuz: %+v", r)
+	}
+	if en := i18n.Message("en", "Xen Orchestra 1 havuza bağlı değil: havuz1 (disconnected)"); en != "Xen Orchestra is not connected to 1 pools: havuz1 (disconnected)" {
+		t.Fatalf("çeviri: %q", en)
+	}
+	servers = "403"
+	if r := run(base + `}`); !r.Up {
+		t.Fatalf("havuz okunamadı atlanmalı: %+v", r)
+	}
+	servers = "[]"
+	for _, u := range []string{"/v6/", "/v5/#/home", "/v6/pool/x/dashboard", "/rest/v0"} {
+		raw, _ := xenOrchestraChecker{}.Normalize(json.RawMessage(`{"url":"` + srv.URL + u + `","token":"xotok1"}`))
+		var c XenOrchestraConfig
+		json.Unmarshal(raw, &c)
+		if c.URL != srv.URL {
+			t.Fatalf("adres %s -> %s", u, c.URL)
+		}
+	}
 	bad := `{"url":"` + srv.URL + `","token":"baska"}`
 	if r := run(bad); r.Up || r.Message != "Xen Orchestra belirteci reddedildi (HTTP 401)" || strings.Contains(r.Message, "baska") {
 		t.Fatalf("belirteç: %+v", r)
@@ -88,3 +128,5 @@ func TestXenOrchestraCheck(t *testing.T) {
 		}
 	}
 }
+
+func xoMsg(r Result) string { return r.Message }

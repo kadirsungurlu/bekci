@@ -2428,6 +2428,8 @@ Each check reads `GET /rest/v0/hosts?fields=name_label,power_state` from the Xen
 
 - **Hosts**: optional, comma separated host names; a trailing `*` means prefix. All hosts of the pool are counted when empty.
 - **VMs**: optional, comma separated VM names. When set, `GET /rest/v0/vms` is read and only the matching VMs are counted with the same rule; VMs that are intentionally off are normal, so not all VMs are checked. Counts as down when nothing matches the filter.
+- When no host is visible the monitor counts as down: Xen Orchestra drops the hosts of a pool whose connection is lost, and a non-admin token's user gets an empty list. With an admin token `GET /rest/v0/servers` is read too; an enabled pool that is not connected counts as down and its name goes into the message (disabled pools are ignored).
+- **Address**: an interface address copied from the browser (`/v6/...`, `/v5/#/home`) is reduced to the root.
 - The REST API exists in recent Xen Orchestra 5.x releases; a 404 reply means an older release. Read only, machines are never changed. Redirects are not followed; the token never appears in the message.
 
 #### Sentry {#sentry}

@@ -192,6 +192,14 @@ yanlış kimlik (-44106) ve TLS portuna `http://` açık ileti. Geçti: giriş, 
 yanlış omadacId, yanlış şema, durmuş denetleyici. Denenmedi: gerçek cihaz satırı (donanım yok, sahte cihaz ekleme uçları -7119);
 cihaz durumları yalnız belgeye ve taklit sunucuya dayanır.
 
+Kısmen denendi (deneysel kalır): `xenorchestra`, 2026-12-25, Xen Orchestra 5.217.0 kaynaktan (`ronivay/xen-orchestra`, SAĞLAM-74).
+Düzeltildi: havuz bağlantısı kopunca XO o havuzun ana makinelerini listeden düşürür; `hosts` boş dönünce izleyici
+"0 ana makine" ile up kalıyordu, artık hiç ana makine görmeyen izleyici down. Etkin olup bağlı olmayan havuz
+(`/rest/v0/servers` `status`) artık down ve iletide adıyla yazılır; servers ucu okunamazsa (yetki, eski sürüm) adım atlanır.
+Arayüzden kopyalanan adres (`/v6/...`, `/v5/#/home`) köke iner. Geçti: REST belirteci (`POST /rest/v0/users/me/authentication_tokens`)
+ile okuma, yanlış belirteç (401), bağlı olmayan havuz, devre dışı havuz (sayılmaz), yetkisiz kullanıcı (hosts 200 `[]`, down),
+ana makine ve VM süzgeci, durmuş XO. Denenmedi: gerçek XCP-ng ana makinesi ve VM satırı (`power_state`), XCP-ng yok.
+
 Kısmen denendi (deneysel kalır): `octopus`, 2026-12-25, Octopus Deploy 2027.0.13664 + SQL Server 2022 Express (kapsayıcı, SAĞLAM-69).
 Düzeltildi: panelden kopyalanan sayfa adresi (`/app#/...`) ve `/api/...` adresi köke iner; hiç denetlenmemiş (`Unknown`) hedef
 sessizce sağlıklı görünüyordu, artık sayısı iletide; anahtarın gördüğü etkin hedef yoksa ileti bunu söyler (sonuç up kalır).

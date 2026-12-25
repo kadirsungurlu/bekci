@@ -5193,6 +5193,8 @@ var checkEN = map[string]string{
 	"Xen Orchestra yanıtı okunamadı: adres Xen Orchestra REST API'si değil olabilir":                          "Could not read the Xen Orchestra response: the address may not be the Xen Orchestra REST API",
 	"Xen Orchestra: süzgece uyan ana makine yok":                                                              "Xen Orchestra: no host matches the filter",
 	"Xen Orchestra: süzgece uyan VM yok":                                                                      "Xen Orchestra: no VM matches the filter",
+	"Xen Orchestra hiç ana makine görmüyor: bağlı havuz yok ya da belirtecin kullanıcısı ana makineleri göremiyor": "Xen Orchestra sees no hosts: no pool is connected or the token's user cannot see hosts",
+	"Xen Orchestra %d havuza bağlı değil: %s": "Xen Orchestra is not connected to %d pools: %s",
 	"Xen Orchestra: %d makine çalışmıyor: %s":                                                                 "Xen Orchestra: %d machines not running: %s",
 	"Xen Orchestra çalışıyor: %d ana makine, %d VM, %d çalışmıyor":                                            "Xen Orchestra running: %d hosts, %d VMs, %d not running",
 	"Xen Orchestra çalışıyor: %d ana makine, %d çalışmıyor":                                                   "Xen Orchestra running: %d hosts, %d not running",

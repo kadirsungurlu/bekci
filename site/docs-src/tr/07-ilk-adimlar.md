@@ -2425,6 +2425,8 @@ Her denetimde Xen Orchestra arayüzünden `GET /rest/v0/hosts?fields=name_label,
 
 - **Ana makineler**: isteğe bağlı, virgülle ana makine adları; sonda `*` önek demektir. Boşsa havuzdaki tüm ana makineler sayılır.
 - **VM'ler**: isteğe bağlı, virgülle VM adları. Verilirse `GET /rest/v0/vms` okunur ve yalnız bu adlara uyan VM'ler aynı kuralla sayılır; kasıtlı kapalı VM'ler olağan olduğundan VM'lerin tümüne bakılmaz. Süzgece uyan yoksa çalışmıyor sayılır.
+- Hiç ana makine görülmezse izleyici çalışmıyor sayılır: Xen Orchestra bağlantısı kopan havuzun ana makinelerini listeden düşürür, belirtecin kullanıcısı yönetici değilse de liste boş döner. Belirteç yönetici kullanıcıdansa `GET /rest/v0/servers` da okunur; etkin olup bağlı olmayan havuz çalışmıyor sayılır ve adı iletiye yazılır (devre dışı havuzlar sayılmaz).
+- **Adres**: tarayıcıdan kopyalanan arayüz adresi (`/v6/...`, `/v5/#/home`) köke indirilir.
 - REST API Xen Orchestra 5.x'in yeni sürümlerinde vardır; 404 yanıtı eski sürüm demektir. Yalnız okunur, makine değiştirilmez. Yönlendirmeler izlenmez; belirteç iletiye yazılmaz.
 
 #### Sentry {#sentry}
