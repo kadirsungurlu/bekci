@@ -150,6 +150,8 @@ func (vcenterChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 		return fail("vCenter erişimi reddetti (HTTP 403)")
 	case code == http.StatusNotFound:
 		return fail("vCenter REST ucu bulunamadı (HTTP 404): adres vCenter Server olmalı (ESXi doğrudan desteklenmez)")
+	case code == http.StatusBadRequest && strings.Contains(string(body), "HTTP request to an HTTPS server"):
+		return fail("vCenter bu portta TLS bekliyor: adresi https:// ile girin")
 	case code >= 300 && code < 400:
 		return fail(fmt.Sprintf("vCenter yönlendirdi (HTTP %d): adresi https:// ile girin", code))
 	case code != http.StatusOK && code != http.StatusCreated:
@@ -190,6 +192,9 @@ func (vcenterChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	if hcode == http.StatusForbidden || hcode == http.StatusUnauthorized {
 		return fail(fmt.Sprintf("vCenter ana makine listesi için yetki yok (HTTP %d): kullanıcıya en az salt okunur rol verin", hcode))
+	}
+	if hcode == http.StatusNotFound {
+		return fail("vCenter ana makine listesi ucu bulunamadı (HTTP 404): bu adreste vSphere Automation REST API vcenter/host yok")
 	}
 	if hcode != http.StatusOK {
 		return fail(fmt.Sprintf("vCenter ana makine listesi HTTP %d", hcode))

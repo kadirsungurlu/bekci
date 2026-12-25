@@ -164,3 +164,34 @@ func TestVCenterCheck(t *testing.T) {
 		srv.Close()
 	}
 }
+
+// SAĞLAM-84 (vcsim): oturum /rest ile açılıp vcenter/host 404 dönerse ve TLS portuna http:// gelirse
+// iletiler nedeni söyler.
+func TestVCenterEmulatorMessages(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/rest/com/vmware/cis/session":
+			w.Write([]byte(`{"value":"t1"}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	raw, err := vcenterChecker{}.Normalize(json.RawMessage(`{"url":"` + srv.URL + `","username":"a","password":"b"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := vcenterChecker{}.Check(context.Background(), raw)
+	if r.Up || !strings.Contains(r.Message, "ucu bulunamadı (HTTP 404)") {
+		t.Fatalf("%+v", r)
+	}
+	if en := i18n.Message("en", r.Message); !strings.HasPrefix(en, "vCenter host list endpoint not found") {
+		t.Fatalf("en: %q", en)
+	}
+	tls := httptest.NewTLSServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defer tls.Close()
+	raw, _ = vcenterChecker{}.Normalize(json.RawMessage(`{"url":"http://` + tls.Listener.Addr().String() + `","username":"a","password":"b"}`))
+	if r = (vcenterChecker{}).Check(context.Background(), raw); r.Up || !strings.Contains(r.Message, "TLS bekliyor") {
+		t.Fatalf("%+v", r)
+	}
+}
