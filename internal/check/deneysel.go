@@ -100,7 +100,6 @@ var deneysel = map[string]bool{
 	"vcenter":              true,
 	"veeam":                true,
 	"vercel_deployment":    true,
-	"vllm":                 true,
 	"xenorchestra":         true,
 }
 

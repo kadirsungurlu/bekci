@@ -2669,13 +2669,13 @@ export default {
     vllm: {
       url: 'Address',
       urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'vLLM server address (default 8000), e.g. http://10.0.0.5:8000.',
+      urlHelp: 'vLLM server address (default 8000), e.g. http://10.0.0.5:8000. An address ending in /v1 works too and is reduced to the root.',
       model: 'Model',
       modelHelp: 'Optional; looked up in /v1/models (served name or Hugging Face name), e.g. Qwen/Qwen3-8B.',
       maxWaiting: 'Maximum waiting requests',
       maxWaitingHelp: 'Counts as down when more requests than this wait in the queue; 0 disables.',
       token: 'Access token',
-      tokenHelp: 'Optional Bearer token; needed for the model check if vLLM was started with --api-key.',
+      tokenHelp: 'Optional Bearer token; needed for the model check if vLLM was started with --api-key. When entered it is verified on every check.',
     },
     ollama: {
       url: 'Address',

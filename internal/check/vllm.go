@@ -21,7 +21,8 @@ import (
 // değilse down (motor öldüyse vLLM 503 verir). model girilirse GET /v1/models
 // listesinde aranır; yoksa down. max_waiting > 0 ise GET /metrics içindeki
 // vllm:num_requests_waiting toplamı bu sınırı aşarsa down. Kimlik: isteğe
-// bağlı Bearer (vLLM --api-key yalnız /v1 uçlarını korur).
+// bağlı Bearer (vLLM --api-key yalnız /v1 uçlarını korur); belirteç girilmişse
+// model boşken de /v1/models ile sınanır, yoksa yanlış belirteç fark edilmez.
 
 type VLLMConfig struct {
 	URL        string `json:"url"` // ör. http://10.0.0.5:8000
@@ -40,7 +41,8 @@ func (vllmChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// istemcilere verilen adres /v1 ile biter; kopyalanan uç adresi de köke iner
+	c.URL = panoKoku(c.URL, "v1", "docs", "redoc", "openapi.json", "health", "metrics", "version", "load", "ping")
 	if c.URL == "" {
 		return nil, invalid("vLLM adresi gerekli")
 	}
@@ -200,6 +202,15 @@ func (vllmChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 				have = "-"
 			}
 			return Result{Up: false, PingMs: ping, Message: fmt.Sprintf("Model sunulmuyor: %s (sunulan: %s)", truncate(c.Model, 80), truncate(have, 200))}
+		}
+	}
+	if c.Model == "" && c.Token != "" {
+		code, _, err := get("/v1/models", 1<<20)
+		if err != nil {
+			return fail(err)
+		}
+		if code == http.StatusUnauthorized || code == http.StatusForbidden {
+			return Result{Up: false, PingMs: ping, Message: httpMsg(code)}
 		}
 	}
 	if c.MaxWaiting > 0 {

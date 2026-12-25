@@ -2672,13 +2672,13 @@ export default {
     vllm: {
       url: 'Adres',
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'vLLM sunucusu adresi (varsayılan 8000), ör. http://10.0.0.5:8000.',
+      urlHelp: 'vLLM sunucusu adresi (varsayılan 8000), ör. http://10.0.0.5:8000. Sonu /v1 ile biten adres de olur, köke iner.',
       model: 'Model',
       modelHelp: 'İsteğe bağlı; /v1/models listesinde aranır (sunulan ad ya da Hugging Face adı), ör. Qwen/Qwen3-8B.',
       maxWaiting: 'En çok bekleyen istek',
       maxWaitingHelp: 'Kuyrukta bundan fazla istek beklerse çalışmıyor sayılır; 0 kapalı.',
       token: 'Erişim belirteci',
-      tokenHelp: 'İsteğe bağlı Bearer belirteci; vLLM --api-key ile başlatıldıysa model denetimi için gerekir.',
+      tokenHelp: 'İsteğe bağlı Bearer belirteci; vLLM --api-key ile başlatıldıysa model denetimi için gerekir. Girilirse her denetimde sınanır.',
     },
     ollama: {
       url: 'Adres',
