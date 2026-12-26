@@ -32,6 +32,11 @@ func TestSpinnakerPipelineCheck(t *testing.T) {
 			w.Write([]byte(`<html></html>`))
 		case "/gate/applications/nesne/pipelines":
 			w.Write([]byte(`{"a":1}`))
+		case "/gate/pipelines/bos1":
+			// Gate 2025.4.0: tek yürütme ucunda aşama bağlamı dolu.
+			w.Write([]byte(`{"id":"bos1","name":"kanca","status":"TERMINAL","stages":[{"name":"Kanca","status":"TERMINAL","context":{"exception":{"details":{"error":"Unexpected Task Failure","errors":["Host not allowed: ic"]}}}}]}`))
+		case "/gate/pipelines/bos2":
+			w.Write([]byte(`{"id":"bos2","name":"onkosul","status":"TERMINAL","stages":[{"name":"Check precondition (expression)","status":"TERMINAL","context":{"context":{"failureMessage":"surum tutmadi"},"expressionResult":"false"}}]}`))
 		case "/gate/applications/yonlen/pipelines":
 			http.Redirect(w, r, "/login", http.StatusFound)
 		default:
@@ -146,6 +151,17 @@ func TestSpinnakerPipelineCheck(t *testing.T) {
 	}
 	if r = run(g + `"yonlen"}`); r.Up || !strings.Contains(i18n.Message("en", r.Message), "redirect (HTTP 302)") {
 		t.Fatalf("yönlendirme: %+v", r)
+	}
+	// Gate 2025.4.0 liste ucu (expand=false) aşama bağlamını boş döndürür:
+	// hata iletisi tek yürütme ucundan alınır (Webhook istisnası, ön koşul iletisi).
+	now := time.Now().UnixMilli()
+	body = fmt.Sprintf(`[{"id":"bos1","name":"kanca","status":"TERMINAL","endTime":%d,"stages":[{"name":"Kanca","status":"TERMINAL","context":{}}]}]`, now)
+	if r = run(base + `,"pipeline":"kanca"}`); r.Up || !strings.Contains(r.Message, "(Kanca: Host not allowed: ic)") {
+		t.Fatalf("ayrıntı ucu: %+v", r)
+	}
+	body = fmt.Sprintf(`[{"id":"bos2","name":"onkosul","status":"TERMINAL","endTime":%d,"stages":[]}]`, now)
+	if r = run(base + `,"pipeline":"onkosul"}`); r.Up || !strings.Contains(r.Message, "(Check precondition (expression): surum tutmadi)") {
+		t.Fatalf("ön koşul: %+v", r)
 	}
 }
 

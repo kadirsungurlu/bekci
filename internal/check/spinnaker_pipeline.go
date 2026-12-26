@@ -133,6 +133,11 @@ type spinnakerExec struct {
 					Errors []string `json:"errors"`
 				} `json:"details"`
 			} `json:"exception"`
+			// Check Preconditions aşamasının tutmayan koşul iletisi
+			// (Gate 2025.4.0: context.context.failureMessage).
+			Context struct {
+				FailureMessage string `json:"failureMessage"`
+			} `json:"context"`
 		} `json:"context"`
 	} `json:"stages"`
 }
@@ -157,6 +162,9 @@ func (e spinnakerExec) cause() string {
 		if len(d.Errors) > 0 && strings.TrimSpace(d.Errors[0]) != "" {
 			msg = d.Errors[0]
 		}
+		if strings.TrimSpace(msg) == "" {
+			msg = s.Context.Context.FailureMessage
+		}
 		msg = strings.TrimSpace(strings.SplitN(strings.TrimSpace(msg), "\n", 2)[0])
 		if msg == "" {
 			return s.Name
@@ -169,8 +177,10 @@ func (e spinnakerExec) cause() string {
 const spinnakerStatuses = "SUCCEEDED,TERMINAL,FAILED_CONTINUE,CANCELED,STOPPED"
 
 // spinnakerVerdict yürütmeleri değerlendirir (saf). Sıra önemsiz: zamana göre
-// yeni önce sıralanır.
-func spinnakerVerdict(execs []spinnakerExec, c SpinnakerPipelineConfig, now time.Time) (bool, string) {
+// yeni önce sıralanır. detail nil değilse iletiye girecek başarısız yürütmenin
+// ayrıntısını getirir: liste ucu expand=false ile aşama bağlamını boş döndürür
+// (Gate 2025.4.0 ile ölçüldü), hata iletisi yalnız tek yürütme ucunda var.
+func spinnakerVerdict(execs []spinnakerExec, c SpinnakerPipelineConfig, now time.Time, detail func(spinnakerExec) spinnakerExec) (bool, string) {
 	// Boru hattı başına yürütmeler, yeni önce.
 	by := map[string][]spinnakerExec{}
 	var order []string
@@ -222,6 +232,10 @@ func spinnakerVerdict(execs []spinnakerExec, c SpinnakerPipelineConfig, now time
 				break
 			}
 			if firstBad == "" {
+				// Kontrol başına en çok bir ek istek: yalnız ilk başarısız yürütme.
+				if detail != nil && st != "CANCELED" && st != "STOPPED" {
+					e = detail(e)
+				}
 				switch {
 				case st == "CANCELED" || st == "STOPPED":
 					firstBad = fmt.Sprintf("Spinnaker: %s iptal edildi, %s önce", name, ago(e.when()))
@@ -309,6 +323,28 @@ func (spinnakerPipelineChecker) Check(ctx context.Context, raw json.RawMessage) 
 	if resp.StatusCode != http.StatusOK || !strings.HasPrefix(strings.TrimSpace(string(b)), "[") || json.Unmarshal(b, &execs) != nil {
 		return res(false, fmt.Sprintf("Yanıt Spinnaker Gate API'si gibi görünmüyor (HTTP %d)", resp.StatusCode))
 	}
-	up, msg := spinnakerVerdict(execs, c, time.Now())
+	detail := func(e spinnakerExec) spinnakerExec {
+		if e.ID == "" || strings.ContainsAny(e.ID, "/?#%") {
+			return e
+		}
+		dreq, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL+"/pipelines/"+url.PathEscape(e.ID), nil)
+		if err != nil {
+			return e
+		}
+		dreq.Header = req.Header.Clone()
+		dresp, err := client.Do(dreq)
+		if err != nil {
+			return e
+		}
+		db, _ := io.ReadAll(io.LimitReader(dresp.Body, 16<<20))
+		dresp.Body.Close()
+		var full spinnakerExec
+		if dresp.StatusCode != http.StatusOK || json.Unmarshal(db, &full) != nil || len(full.Stages) == 0 {
+			return e
+		}
+		e.Stages = full.Stages
+		return e
+	}
+	up, msg := spinnakerVerdict(execs, c, time.Now(), detail)
 	return res(up, msg)
 }

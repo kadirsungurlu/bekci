@@ -83,7 +83,6 @@ var deneysel = map[string]bool{
 	"semaphore_pipeline":   true,
 	"sentry":               true,
 	"snds":                 true,
-	"spinnaker_pipeline":   true,
 	"synology":             true,
 	"tailscale":            true,
 	"triton":               true,
