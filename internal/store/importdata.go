@@ -372,13 +372,13 @@ func (s *Store) Import(ctx context.Context, d *ImportData) (ImportResult, error)
 			if err != nil {
 				return err
 			}
-			if err := setMaintenanceMonitors(ctx, tx, id, uniqueIDs(mons)); err != nil {
+			if err := setMaintenanceMonitors(ctx, tx, id, importUniqueIDs(mons)); err != nil {
 				return err
 			}
 			if err := setMaintenanceServers(ctx, tx, id, m.ServerIDs); err != nil {
 				return err
 			}
-			if err := setMaintenanceTags(ctx, tx, id, uniqueIDs(tags)); err != nil {
+			if err := setMaintenanceTags(ctx, tx, id, importUniqueIDs(tags)); err != nil {
 				return err
 			}
 		}
@@ -435,8 +435,8 @@ func (s *Store) Import(ctx context.Context, d *ImportData) (ImportResult, error)
 	return res, err
 }
 
-// uniqueIDs sırayı koruyarak tekrarları atar (birleşik anahtarlı bağ tabloları).
-func uniqueIDs(in []int64) []int64 {
+// importUniqueIDs sırayı koruyarak tekrarları atar (birleşik anahtarlı bağ tabloları).
+func importUniqueIDs(in []int64) []int64 {
 	seen := make(map[int64]bool, len(in))
 	out := in[:0:0]
 	for _, id := range in {
