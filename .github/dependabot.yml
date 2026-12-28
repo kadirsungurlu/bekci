@@ -1,4 +1,5 @@
 # Bağımlılık güncellemeleri (GUV2-O8). PR'lar gelistirme dalına açılır; iş akışı eylemleri tam commit SHA ile sabit.
+# Gruplama (2026-12-28): her ekosistemde yama+küçük tek PR, büyük sürümler tek PR; 18 ayrı PR'ın CI koşusu eşzamanlı iş sınırını doldurup yayını beklettiği için.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -7,33 +8,63 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      kucuk:
+        update-types: [minor, patch]
+      buyuk:
+        update-types: [major]
   - package-ecosystem: gomod
     directory: "/"
     target-branch: gelistirme
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      kucuk:
+        update-types: [minor, patch]
+      buyuk:
+        update-types: [major]
   - package-ecosystem: npm
     directory: "/web"
     target-branch: gelistirme
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      kucuk:
+        update-types: [minor, patch]
+      buyuk:
+        update-types: [major]
   - package-ecosystem: docker
     directory: "/"
     target-branch: gelistirme
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      kucuk:
+        update-types: [minor, patch]
+      buyuk:
+        update-types: [major]
   - package-ecosystem: docker
     directory: "/site"
     target-branch: gelistirme
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      kucuk:
+        update-types: [minor, patch]
+      buyuk:
+        update-types: [major]
   - package-ecosystem: pip
     directory: "/mobil/ios/ci"
     target-branch: gelistirme
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      kucuk:
+        update-types: [minor, patch]
+      buyuk:
+        update-types: [major]
