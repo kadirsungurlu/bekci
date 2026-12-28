@@ -81,10 +81,11 @@ struct ServerManageSection: View {
     private func load() async {
         guard let api = state.serverManageAPI else { return }
         let wantChecks = state.canManageChecks
-        async let i = try? api.serverManageInfo(id: serverId)
-        async let c = try? api.serverCerts(id: serverId)
-        async let k: [ServerCheck]? = wantChecks ? (try? api.serverChecks(id: serverId)) : nil
-        let (inf, certs, chk) = await (i, c, k)
+        let id = serverId
+        let i = Parallel { try await api.serverManageInfo(id: id) }
+        let c = Parallel { try await api.serverCerts(id: id) }
+        let k = wantChecks ? Parallel { try await api.serverChecks(id: id) } : nil
+        let inf = try? await i.value, certs = try? await c.value, chk = try? await k?.value
         info = inf
         if let certs { certWarn = certs.filter { CertGroup.of($0, now: state.now) == .warn }.count }
         checks = chk
@@ -433,9 +434,11 @@ struct ServerChannelsView: View {
     private func load() async {
         guard let api = state.serverManageAPI else { return }
         do {
-            async let c = api.channels()
-            async let i = api.serverManageInfo(id: serverId)
-            let (ch, inf) = try await (c, i)
+            let id = serverId
+            let c = Parallel { try await api.channels() }
+            let i = Parallel { try await api.serverManageInfo(id: id) }
+            defer { c.cancel(); i.cancel() }
+            let (ch, inf) = try await (c.value, i.value)
             channels = ch
             bindings = inf.bindings
             error = nil

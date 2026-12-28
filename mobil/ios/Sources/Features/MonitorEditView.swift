@@ -392,14 +392,15 @@ struct MonitorEditView: View {
         let cached = FormOptionsCache.shared.get(owner: owner)
         let id = monitorId
         let panel = state.api
-        async let d = Self.fetchEdit(api, id)
-        async let s = Self.fetchSeries(panel, id)
-        async let c = Self.opt(cached?.channels) { try await api.channelOptions() }
-        async let p = Self.opt(cached?.probes) { try await api.probeOptions() }
-        async let t = Self.opt(cached?.tags) { try await api.tagOptions() }
+        let d = Parallel { try await Self.fetchEdit(api, id) }
+        let s = Parallel { await Self.fetchSeries(panel, id) }
+        let c = Parallel { await Self.opt(cached?.channels) { try await api.channelOptions() } }
+        let p = Parallel { await Self.opt(cached?.probes) { try await api.probeOptions() } }
+        let t = Parallel { await Self.opt(cached?.tags) { try await api.tagOptions() } }
+        defer { s.cancel(); c.cancel(); p.cancel(); t.cancel() }
         do {
-            let det = try await d
-            let (ss, cc, pp, tt) = await (s, c, p, t)
+            let det = try await d.value
+            let ss = try? await s.value, cc = try? await c.value, pp = try? await p.value, tt = try? await t.value
             FormOptionsCache.shared.put(.init(channels: cc, probes: pp, tags: tt), owner: owner)
             channels = cc
             probes = (pp ?? []).filter { $0.active != false }

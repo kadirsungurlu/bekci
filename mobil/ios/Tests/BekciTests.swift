@@ -190,3 +190,55 @@ final class PushPanelTests: XCTestCase {
         XCTAssertNil(acc.panelId)
     }
 }
+
+/// Parallel: async let yerine geçen eşzamanlı istek (SAĞLAM-IOSASYNC1).
+final class ParallelTests: XCTestCase {
+    private actor Gate {
+        private var started = 0
+        func enter() { started += 1 }
+        var count: Int { started }
+    }
+
+    /// İki istek birbirini bekler: sırayla çalışsalardı ilki hiç bitmezdi.
+    func testRunsConcurrently() async throws {
+        let gate = Gate()
+        let op: @Sendable () async throws -> Int = {
+            await gate.enter()
+            for _ in 0..<500 {
+                if await gate.count == 2 { return 1 }
+                try await Task.sleep(nanoseconds: 10_000_000)
+            }
+            return 0
+        }
+        let a = Parallel(op), b = Parallel(op)
+        let (x, y) = try await (a.value, b.value)
+        XCTAssertEqual(x + y, 2)
+    }
+
+    func testErrorPassesThrough() async {
+        let p = Parallel<Int> { throw BekciError.unauthorized }
+        do {
+            _ = try await p.value
+            XCTFail("hata bekleniyordu")
+        } catch {
+            XCTAssertEqual(error as? BekciError, .unauthorized)
+        }
+    }
+
+    /// Ekran kapanınca (bekleyen görev iptal) istek de iptal olur; 30 sn beklemez.
+    func testCancelReachesRequest() async {
+        let cancelled = expectation(description: "istek iptal edildi")
+        let outer = Task {
+            let p = Parallel<Int> {
+                do { try await Task.sleep(nanoseconds: 30_000_000_000) } catch { cancelled.fulfill(); throw error }
+                return 1
+            }
+            return try? await p.value
+        }
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        outer.cancel()
+        await fulfillment(of: [cancelled], timeout: 5)
+        let v = await outer.value
+        XCTAssertNil(v)
+    }
+}

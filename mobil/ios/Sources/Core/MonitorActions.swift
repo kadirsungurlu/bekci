@@ -83,13 +83,13 @@ extension BekciClient: MonitorActionsAPI {
     }
 
     func deleteSummary(id: Int, tagIds: [Int]) async -> MonitorDeleteSummary {
-        async let s = try? await seriesHourly(monitorId: id, range: "90d")
-        async let i = try? await monitorIncidents(monitorId: id)
-        async let p = try? await request("GET", "/api/status-pages")
+        let s = Parallel { try await self.seriesHourly(monitorId: id, range: "90d") }
+        let i = Parallel { try await self.monitorIncidents(monitorId: id) }
+        let p = Parallel { try await self.request("GET", "/api/status-pages") }
         var out = MonitorDeleteSummary()
-        if let pts = await s?.points { out.days = MonitorDeleteSummary.strip(pts, now: Int(Date().timeIntervalSince1970)) }
-        out.incidents = await i?.count ?? 0
-        if let data = await p, let pages = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
+        if let pts = (try? await s.value)?.points { out.days = MonitorDeleteSummary.strip(pts, now: Int(Date().timeIntervalSince1970)) }
+        out.incidents = (try? await i.value)?.count ?? 0
+        if let data = try? await p.value, let pages = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
             out.pages = pages.filter { page in
                 ((page["sections"] as? [[String: Any]]) ?? []).contains { sec in
                     if let t = (sec["tag_id"] as? NSNumber)?.intValue, t > 0, tagIds.contains(t) { return true }

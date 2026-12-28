@@ -271,10 +271,11 @@ final class AppState {
         isRefreshing = true
         defer { isRefreshing = false }
         do {
-            async let h = api.home()
-            async let s = api.servers()
-            async let i = api.incidents(limit: 100)
-            let (home, servers, incidents) = try await (h, s, i)
+            let h = Parallel { try await api.home() }
+            let s = Parallel { try await api.servers() }
+            let i = Parallel { try await api.incidents(limit: 100) }
+            defer { h.cancel(); s.cancel(); i.cancel() }
+            let (home, servers, incidents) = try await (h.value, s.value, i.value)
             self.home = home
             self.servers = servers
             self.incidents = incidents

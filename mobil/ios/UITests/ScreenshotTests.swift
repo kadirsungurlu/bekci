@@ -115,7 +115,7 @@ final class ScreenshotTests: XCTestCase {
             snap("14-sunucu-ayrinti-\(tag)")
             // Yönetim bölümü ayrıntının en sonunda.
             for _ in 0..<4 where !app.buttons["sm.rules"].firstMatch.isHittable { app.swipeUp() }
-            let shots: [(String, String)] = [("sm.rules", "15-sunucu-kurallar"), ("sm.certs", "17-sunucu-sertifikalar"), ("sm.checks", "18-sunucu-denetimler")]
+            let shots: [(String, String)] = [("sm.rules", "15-sunucu-kurallar"), ("sm.channels", "19-sunucu-kanallar"), ("sm.certs", "17-sunucu-sertifikalar"), ("sm.checks", "18-sunucu-denetimler")]
             for (id, name) in shots {
                 let link = app.buttons[id].firstMatch
                 guard link.waitForExistence(timeout: 5) else { continue }

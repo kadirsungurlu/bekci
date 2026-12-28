@@ -163,14 +163,16 @@ struct MonitorDetailView: View {
 
     private func load() async {
         guard let api = state.api else { return }
-        async let d = api.monitor(id: monitorId)
-        async let r = api.series24h(monitorId: monitorId)
-        async let w = api.seriesHourly(monitorId: monitorId, range: "7d")
-        async let i = api.monitorIncidents(monitorId: monitorId)
+        let id = monitorId
+        let d = Parallel { try await api.monitor(id: id) }
+        let r = Parallel { try await api.series24h(monitorId: id) }
+        let w = Parallel { try await api.seriesHourly(monitorId: id, range: "7d") }
+        let i = Parallel { try await api.monitorIncidents(monitorId: id) }
+        defer { r.cancel(); w.cancel(); i.cancel() }
         do {
-            let det = try await d
+            let det = try await d.value
             // Seri ve olaylar eski panelde ya da yetkisizse boş kalır; ekran düşmez.
-            let (rr, ww, ii) = (try? await r, try? await w, try? await i)
+            let (rr, ww, ii) = (try? await r.value, try? await w.value, try? await i.value)
             detail = det
             raw = rr ?? []
             week = ww
