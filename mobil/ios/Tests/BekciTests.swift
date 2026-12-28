@@ -242,3 +242,15 @@ final class ParallelTests: XCTestCase {
         XCTAssertNil(v)
     }
 }
+
+final class MiniChartTests: XCTestCase {
+    /// Eşiğe yapışık seri (disk %91, eşik %90) yakınlaşır; geniş aralıklı seri 0-100 kalır.
+    func testLowerBound() {
+        XCTAssertEqual(TZMiniChart.lowerBound([90.6, nil, 91.2], threshold: 90), 80)
+        XCTAssertEqual(TZMiniChart.lowerBound([81, 84], threshold: 90), 70)
+        XCTAssertEqual(TZMiniChart.lowerBound([20, 91], threshold: 90), 0)
+        XCTAssertEqual(TZMiniChart.lowerBound([91, 92], threshold: nil), 0)
+        XCTAssertEqual(TZMiniChart.lowerBound([], threshold: 90), 0)
+        XCTAssertEqual(TZMiniChart.lowerBound([3, 4], threshold: 5), 0)
+    }
+}

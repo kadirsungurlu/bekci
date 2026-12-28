@@ -383,6 +383,13 @@ final class ScreenshotTests: XCTestCase {
         snap("04-sunucular-\(tag)")
         tab(app, 4)
         snap("05-daha-fazla-\(tag)")
+        // Kenar çubuğunun hesap satırı başka sekmeden Daha fazla > Hesap ekranını açar.
+        tab(app, 0)
+        let account = app.buttons["sidebar.account"].firstMatch
+        XCTAssertTrue(account.waitForExistence(timeout: 5))
+        account.tap()
+        sleep(2)
+        snap("08-hesap-\(tag)")
         app.terminate()
         let calm = launch(dark: false, lang: lang, scenario: "calm")
         XCTAssertTrue(waitMain(calm))

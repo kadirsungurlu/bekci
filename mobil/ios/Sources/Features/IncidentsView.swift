@@ -256,7 +256,11 @@ struct IncidentDetailView: View {
                         }
                         if let m = d.monitor, let t = m.target, !t.isEmpty {
                             TZSection(L("detail.target"))
-                            Text(t).font(.system(size: 15)).foregroundStyle(TZ.ink2).textSelection(.enabled)
+                            TZList {
+                                Text(t).font(.system(size: 15)).foregroundStyle(Theme.ink).textSelection(.enabled)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.horizontal, 16).padding(.vertical, 12)
+                            }
                         }
                     } else if failed {
                         Text(L("load.failed")).foregroundStyle(TZ.ink2).padding(.top, 24)

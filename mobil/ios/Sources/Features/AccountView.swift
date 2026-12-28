@@ -22,7 +22,7 @@ struct AccountView: View {
                     Section {
                         row(L("account.panel"), a.demo ? L("demo.panelName") : a.address)
                         row(L("account.user"), a.username)
-                        row(L("account.role"), roleName(a))
+                        row(L("account.role"), a.roleName)
                         row(L("account.device"), a.deviceName)
                         row(L("account.version"), a.panelVersion)
                     }
@@ -109,15 +109,6 @@ struct AccountView: View {
             let ok = await state.removeDevice()
             removing = false
             if !ok { removeFailed = true }
-        }
-    }
-
-    private func roleName(_ a: Account) -> String {
-        if a.readOnly { return L("role.readOnly") }
-        switch a.role {
-        case "admin": return L("role.admin")
-        case "editor": return L("role.editor")
-        default: return L("role.viewer")
         }
     }
 

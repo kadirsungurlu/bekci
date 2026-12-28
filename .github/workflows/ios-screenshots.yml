@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   screenshots:
-    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false

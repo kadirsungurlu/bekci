@@ -10098,22 +10098,6 @@
         }
       }
     },
-    "maint.strip.tomorrow": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "yarın %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tomorrow %@"
-          }
-        }
-      }
-    },
     "maint.stripA11y": {
       "localizations": {
         "tr": {

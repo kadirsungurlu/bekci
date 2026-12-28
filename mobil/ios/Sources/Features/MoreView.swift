@@ -189,13 +189,10 @@ struct MoreView: View {
             TKGroup {
                 link(.account, true) {
                     HStack(spacing: 12) {
-                        Text(String(a.username.prefix(2)).uppercased())
-                            .font(.system(size: 13, weight: .semibold)).foregroundStyle(TK.ink2)
-                            .frame(width: 34, height: 34)
-                            .background(TK.quiet, in: Circle())
+                        AccountInitials(username: a.username)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(a.username).font(.body).foregroundStyle(Theme.ink)
-                            Text(L("more.accountSub", roleName(a), a.panelName))
+                            Text(L("more.accountSub", a.roleName, a.panelName))
                                 .font(.system(size: 13)).foregroundStyle(TK.ink2).lineLimit(1)
                         }
                         Spacer(minLength: 0)
@@ -255,14 +252,6 @@ struct MoreView: View {
         return plan
     }
 
-    private func roleName(_ a: Account) -> String {
-        switch a.role {
-        case "admin": return L("role.admin")
-        case "editor": return L("role.editor")
-        default: return L("role.viewer")
-        }
-    }
-
     @ViewBuilder
     private func destination(_ d: Dest) -> some View {
         switch d {
@@ -281,6 +270,31 @@ struct MoreView: View {
         case .privacy: PrivacyView()
         case .about: AboutView()
         case .licenses: LicensesView()
+        }
+    }
+}
+
+/// Hesabın baş harfleri: Daha fazla'nın hesap satırı ve iPad kenar çubuğu.
+struct AccountInitials: View {
+    let username: String
+
+    var body: some View {
+        Text(String(username.prefix(2)).uppercased())
+            .font(.system(size: 13, weight: .semibold)).foregroundStyle(TK.ink2)
+            .frame(width: 34, height: 34)
+            .background(TK.quiet, in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+extension Account {
+    /// Görünen rol; "yalnız izle" hesapta rolün önüne geçer.
+    var roleName: String {
+        if readOnly { return L("role.readOnly") }
+        switch role {
+        case "admin": return L("role.admin")
+        case "editor": return L("role.editor")
+        default: return L("role.viewer")
         }
     }
 }

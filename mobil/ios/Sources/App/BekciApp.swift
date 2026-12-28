@@ -107,13 +107,54 @@ struct MainTabs: View {
                         .tag(t)
                 }
             }
-            .navigationTitle("Bekci")
+            .safeAreaInset(edge: .top, spacing: 0) { sidebarHeader }
+            .safeAreaInset(edge: .bottom, spacing: 0) { sidebarAccount }
             .toolbar(removing: .sidebarToggle)
+            .toolbar(.hidden, for: .navigationBar)
             .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
         } detail: {
             root(state.tab).id(state.tab)
         }
         .navigationSplitViewStyle(.balanced)
+    }
+
+    /// Kenar çubuğunun üstü: işaret + bağlı panelin adı.
+    private var sidebarHeader: some View {
+        HStack(spacing: 10) {
+            BrandMark(color: Theme.ink).frame(width: 28, height: 28)
+            Text(state.account?.panelName ?? "Bekci").font(.headline).foregroundStyle(Theme.ink)
+                .lineLimit(1).truncationMode(.middle)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 12)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Kenar çubuğunun altı: hesap satırı, Daha fazla > Hesap ekranını açar.
+    @ViewBuilder
+    private var sidebarAccount: some View {
+        if let a = state.account {
+            Button {
+                state.tab = .more
+                state.showAccount = true
+            } label: {
+                HStack(spacing: 12) {
+                    AccountInitials(username: a.username)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(a.username).font(.body).foregroundStyle(Theme.ink).lineLimit(1)
+                        Text(a.roleName).font(.system(size: 13)).foregroundStyle(TK.ink2).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 20).frame(minHeight: 58)
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+            .padding(.bottom, 8)
+            .accessibilityIdentifier("sidebar.account")
+        }
     }
 
     @ViewBuilder

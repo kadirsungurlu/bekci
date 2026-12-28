@@ -21,7 +21,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    # Gönderim/PR intel'de: arm64 kuyruğu dolunca iş 15 dk sonra çalıştırıcı almadan düşüyor (52360733183, 52380832021).
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 45
     defaults:
       run:

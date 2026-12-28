@@ -593,20 +593,29 @@ struct TZMeter: View {
 // MARK: - Sunucu ayrıntısı: eşikli küçük grafik, disk tahmini
 
 /// mini: 0-100, 0 ızgarası, kesikli eşik (kehribar 1, 3 3), eşik üstü açık kehribar dolgu, çizgi altı dolgu, çizgi 1,3.
+/// Değerler hep eşiğin dibindeyse (disk %91, eşik %90) eksen yakınlaşır ve alt sınır yazılır; yoksa iki çizgi üst üste biner.
 struct TZMiniChart: View {
     var values: [Double?]
     var threshold: Double?
     var accessibilityText: String
     private let h: CGFloat = 46, padT: CGFloat = 2, padB: CGFloat = 1
 
+    /// Eksenin alt sınırı: bütün değerler eşiğe en çok 10 puan uzaksa eşiğin en az 5 puan altındaki onluk, yoksa 0.
+    static func lowerBound(_ values: [Double?], threshold: Double?) -> Double {
+        let v = values.compactMap { $0 }
+        guard let t = threshold, let lo = v.min(), let hi = v.max(), lo >= t - 10, hi <= 100 else { return 0 }
+        return max(0, ((min(lo, t) - 5) / 10).rounded(.down) * 10)
+    }
+
     var body: some View {
         Canvas { ctx, size in
             let n = values.count, w = size.width
             guard n > 1 else { return }
+            let lo = Self.lowerBound(values, threshold: threshold)
             func X(_ i: Int) -> CGFloat { CGFloat(i) * w / CGFloat(n - 1) }
-            func Y(_ v: Double) -> CGFloat { padT + (h - padT - padB) * CGFloat(1 - min(max(v, 0), 100) / 100) }
+            func Y(_ v: Double) -> CGFloat { padT + (h - padT - padB) * CGFloat(1 - (min(max(v, lo), 100) - lo) / (100 - lo)) }
             let stepX = w / CGFloat(n - 1)
-            TZDraw.hline(&ctx, y: Y(0), w: w, color: TZ.sep)
+            TZDraw.hline(&ctx, y: Y(lo), w: w, color: TZ.sep)
             if let t = threshold {
                 for (i, v) in values.enumerated() {
                     if let v, v > t {
@@ -620,6 +629,7 @@ struct TZMiniChart: View {
             for sg in segs {
                 ctx.stroke(TZDraw.line(sg), with: .color(TZ.line), style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
             }
+            if lo > 0 { TZDraw.label(&ctx, L("fmt.percent", Int(lo)), at: CGPoint(x: 4, y: Y(lo) - 2), anchor: .bottomLeading) }
         }
         .frame(height: h)
         .accessibilityElement()

@@ -266,7 +266,7 @@ struct MaintenanceFormView: View {
         }
     }
 
-    /// Şerit etiketleri: "şimdi", blok başlangıç saatleri (çakışmayanlar), "yarın HH:MM".
+    /// Şerit etiketleri: "şimdi", blok başlangıç saatleri (çakışmayanlar), sağ uçta 24 saat sonrasının saati.
     private func stripLabels(_ blocks: [TimeStrip.Block], now: Int) -> [TKStrip.Mark] {
         var out = [TKStrip.Mark(text: L("maint.strip.now"), hours: 0, anchor: .topLeading)]
         var last = 0.0
@@ -276,7 +276,7 @@ struct MaintenanceFormView: View {
             out.append(.init(text: MaintTime.time(st, tz: tz), hours: h, anchor: .top))
             last = h
         }
-        out.append(.init(text: L("maint.strip.tomorrow", MaintTime.time(now + 86400, tz: tz)), hours: 24, anchor: .topTrailing))
+        out.append(.init(text: MaintTime.time(now + 86400, tz: tz), hours: 24, anchor: .topTrailing))
         return out
     }
 

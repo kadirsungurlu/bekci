@@ -409,27 +409,30 @@ struct TKStrip: View {
     var mainColor: Color = Theme.maintenance
     var labels: [Mark] = []
     var accessibilityText: String
+    private static let pad: CGFloat = 2
 
     var body: some View {
         Canvas { ctx, size in
-            let w = size.width, h = height
+            // Tuval iki yandan 2 pt geniş (aşağıdaki eksi boşluk): uçtaki etiket ve bloklar kesilmez, iz metinle hizalı kalır.
+            let pad = Self.pad, w = size.width - 2 * pad, h = height
             let span = 24.0 * 3600
-            func x(_ t: Int) -> CGFloat { CGFloat(min(max(Double(t - now) / span, 0), 1)) * w }
-            ctx.fill(Path(roundedRect: CGRect(x: 0, y: h / 2 - 2, width: w, height: 4), cornerRadius: 2), with: .color(TK.track))
+            func x(_ t: Int) -> CGFloat { pad + CGFloat(min(max(Double(t - now) / span, 0), 1)) * w }
+            ctx.fill(Path(roundedRect: CGRect(x: pad, y: h / 2 - 2, width: w, height: 4), cornerRadius: 2), with: .color(TK.track))
             for b in blocks where b.end > now && b.start < now + Int(span) {
-                let x0 = x(b.start), x1 = x(b.end)
+                let x0 = min(x(b.start), pad + w - 3), x1 = x(b.end)
                 let r = b.ongoing ? CGRect(x: x0, y: 0, width: max(3, x1 - x0), height: h)
                                   : CGRect(x: x0, y: 2, width: max(3, x1 - x0), height: h - 4)
                 ctx.fill(Path(roundedRect: r, cornerRadius: 3), with: .color(b.ongoing ? mainColor : Theme.maintenance.opacity(0.42)))
             }
-            ctx.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: 2, height: h), cornerRadius: 1), with: .color(Theme.ink))
+            ctx.fill(Path(roundedRect: CGRect(x: pad, y: 0, width: 2, height: h), cornerRadius: 1), with: .color(Theme.ink))
             for l in labels {
-                let lx = CGFloat(l.hours / 24) * w
+                let lx = pad + CGFloat(l.hours / 24) * w
                 ctx.draw(Text(l.text).font(.system(size: 11)).foregroundStyle(TK.ink2),
                          at: CGPoint(x: lx, y: h + 3), anchor: l.anchor)
             }
         }
-        .frame(height: height + (labels.isEmpty ? 0 : 15))
+        .frame(height: height + (labels.isEmpty ? 0 : 17))
+        .padding(.horizontal, -Self.pad)
         .accessibilityElement()
         .accessibilityLabel(accessibilityText)
     }
