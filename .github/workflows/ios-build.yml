@@ -10,10 +10,10 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: 'macOS runner (arm64 kuyruğu dolarsa macos-15-intel)'
+        description: 'macOS runner (arm64 kuyruğu dolunca iş düşer; macos-26-intel aynı Xcode)'
         type: choice
-        options: [macos-latest, macos-15, macos-15-intel]
-        default: macos-latest
+        options: [macos-latest, macos-15, macos-15-intel, macos-26-intel]
+        default: macos-26-intel
 
 concurrency:
   group: ios-build-${{ github.ref }}
@@ -21,8 +21,9 @@ concurrency:
 
 jobs:
   build:
-    # Gönderim/PR intel'de: arm64 kuyruğu dolunca iş 15 dk sonra çalıştırıcı almadan düşüyor (52360733183, 52380832021).
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    # Gönderim/PR intel'de: arm64 kuyruğu dolunca iş 15 dk sonra çalıştırıcı almadan düşüyor
+    # (52360733183, 52380832021). macos-26-intel, TestFlight'ın macos-latest'iyle aynı Xcode 26.6; macos-15-intel'de 16.4.
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 45
     defaults:
       run:
