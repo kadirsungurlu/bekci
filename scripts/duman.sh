@@ -1,16 +1,25 @@
 #!/usr/bin/env bash
-# İmaj duman testi (CI imajlar.yml duman / duman-postgres). Ortam: IMAJ, TUR (latest|postgres).
+# İmaj duman testi (CI imajlar.yml duman / duman-postgres / imaj-arm64). Ortam: IMAJ, TUR (latest|postgres),
+# isteğe bağlı BEKLE (/healthz için saniye, varsayılan 120; QEMU arm64 yavaş) ve MIMARI (uname -m beklenen, ör. aarch64).
 set -euo pipefail
 docker volume create duman-data
 docker run -d --name duman -p 127.0.0.1:8080:8080 -v duman-data:/data "$IMAJ"
 
-# /healthz 200 dönene kadar bekle (en fazla 120 sn).
-for _ in $(seq 1 120); do
+# /healthz 200 dönene kadar bekle (varsayılan en fazla 120 sn).
+for _ in $(seq 1 "${BEKLE:-120}"); do
   kod=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/healthz || true)
   [ "$kod" = 200 ] && break
   sleep 1
 done
 [ "$kod" = 200 ] || { echo "::error::/healthz 200 dönmedi ($kod)"; exit 1; }
+
+# Mimari: arm64 imajı gerçekten arm64 olarak çalışıyor mu (QEMU).
+if [ -n "${MIMARI:-}" ]; then
+  m=$(docker exec duman uname -m)
+  echo "mimari: $m"
+  [ "$m" = "$MIMARI" ] || { echo "::error::beklenen mimari $MIMARI, gelen $m"; exit 1; }
+  docker exec duman sh -c 'od -An -tx1 -j18 -N2 "$(command -v uptime)"'
+fi
 
 # Sürüm: commit'in kısa özeti gömülü olmalı.
 surum=$(docker exec duman uptime version)

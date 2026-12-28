@@ -382,6 +382,18 @@ jobs:
           cache-to: type=gha,mode=max,scope=latest-arm64
       - name: Zafiyet taraması (arm64)
         run: sh scripts/imaj-tara.sh uptime-duman:arm64 linux/arm64
+      # Yayımlanan arm64 imajı yalnız derlenip taranıyordu, hiç çalıştırılmıyordu
+      # (v1.11.0, SAĞLAM-ARM1). Aynı duman testi QEMU altında arm64 olarak koşar.
+      - name: Duman testi (arm64, QEMU)
+        env:
+          IMAJ: uptime-duman:arm64
+          TUR: latest
+          BEKLE: '600'
+          MIMARI: aarch64
+        run: bash scripts/duman.sh
+      - name: Container günlükleri (arm64)
+        if: failure()
+        run: docker logs duman || true
 
   # Paylaşılan imajla: veritabanı yolları (varsayılan compose (TimescaleDB),
   # SQLite'tan uptime migrate, eklentisiz düz PostgreSQL (çalışır + uyarı) ve
