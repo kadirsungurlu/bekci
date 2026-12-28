@@ -666,7 +666,7 @@
     <a class="btn primary" href="#/status-pages">{t('pages.editor.backToList')}</a>
   </div>
 {:else}
-  <div class="ed" class:with-side={wide}>
+  <div class={["ed", { "with-side": wide }]}>
   <div class="ed-main">
   <form class="form" onsubmit={submit} novalidate>
     {#if page}
@@ -759,8 +759,7 @@
         {@const gName = s.title.trim() || t('pages.editor.groupN', { n: si + 1 })}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
-          class="group {dropCls('group', (p) => p.kind === 'group' && p.si === si)}"
-          class:dragging={dragging?.kind === 'group' && dragging.si === si}
+          class={[`group ${dropCls('group', (p) => p.kind === 'group' && p.si === si)}`, { dragging: dragging?.kind === 'group' && dragging.si === si }]}
           data-skey={s.key}
           data-drag-row
           ondragover={(e) => overGroup(e, si)}
@@ -826,7 +825,7 @@
           </div>
 
           {#if s.monitors.length === 0 && !s.tagId}
-            <div class="g-empty muted small" class:drop-empty={drop?.kind === 'empty' && drop.si === si}>
+            <div class={["g-empty muted small", { "drop-empty": drop?.kind === 'empty' && drop.si === si }]}>
               <EmptyState icon="layers" text={dragging?.kind === 'mon' ? t('pages.layout.dropEmpty') : t('pages.editor.groupEmpty')} />
             </div>
           {:else}
@@ -834,8 +833,7 @@
               {#each s.monitors as m, mi (m.id)}
                 {@const mon = live.byId(m.id)}
                 <li
-                  class="mon {dropCls('mon', (p) => p.kind === 'mon' && p.si === si && p.mi === mi)}"
-                  class:dragging={dragging?.kind === 'mon' && dragging.si === si && dragging.mi === mi}
+                  class={[`mon ${dropCls('mon', (p) => p.kind === 'mon' && p.si === si && p.mi === mi)}`, { dragging: dragging?.kind === 'mon' && dragging.si === si && dragging.mi === mi }]}
                   data-mkey={m.id}
                   data-drag-row
                   ondragover={(e) => overMonitor(e, si, mi)}
@@ -923,7 +921,7 @@
         <legend class="label">{t('pages.layout.style')}</legend>
         <div class="opt-row four">
           {#each STYLES as st (st)}
-            <label class="opt" class:on={layout.style === st}>
+            <label class={["opt", { on: layout.style === st }]}>
               <input type="radio" name="lay-style" value={st} bind:group={layout.style} />
               {@render styleArt(st)}
               <span class="opt-t">{t(`pages.layout.styles.${st}`)}</span>
@@ -936,7 +934,7 @@
         <legend class="label">{t('pages.layout.width')}</legend>
         <div class="opt-row two">
           {#each WIDTHS as w (w)}
-            <label class="opt" class:on={layout.width === w}>
+            <label class={["opt", { on: layout.width === w }]}>
               <input type="radio" name="lay-width" value={w} bind:group={layout.width} />
               {@render widthArt(w)}
               <span class="opt-t">{t(`pages.layout.widths.${w}`)}</span>
@@ -969,9 +967,7 @@
         <ol class="blocks" aria-labelledby="blocks-l">
           {#each layout.blocks as b, bi (b.id)}
             <li
-              class="blk {dropCls('block', (p) => p.kind === 'block' && p.bi === bi)}"
-              class:off={!b.visible}
-              class:dragging={dragging?.kind === 'block' && dragging.bi === bi}
+              class={[`blk ${dropCls('block', (p) => p.kind === 'block' && p.bi === bi)}`, { off: !b.visible, dragging: dragging?.kind === 'block' && dragging.bi === bi }]}
               data-bkey={b.id}
               data-drag-row
               ondragover={(e) => overBlock(e, bi)}
@@ -1307,7 +1303,7 @@
   {/if}
   </div>
   {#if wide || previewOpen}
-    <aside class="ed-side" class:overlay={!wide}>
+    <aside class={["ed-side", { overlay: !wide }]}>
       <PagePreviewPanel {draft} onclose={wide ? undefined : () => (previewOpen = false)} />
     </aside>
   {/if}

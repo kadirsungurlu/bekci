@@ -16,7 +16,7 @@
       <span class="l">{t('incidents.stats.total')} <span class="muted">· {ranged ? t('incidents.stats.range') : t('incidents.stats.last30')}</span></span>
     </div>
     <div class="num">
-      <span class="v" class:hot={st.open > 0}>{st.open}</span>
+      <span class={["v", { hot: st.open > 0 }]}>{st.open}</span>
       <span class="l">{t('incidents.stats.open')}</span>
     </div>
     <div class="num" title={t('incidents.stats.mttaHint', { n: st.acked })}>

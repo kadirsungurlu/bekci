@@ -647,7 +647,7 @@
     <div class="skeleton" style="height:320px"></div>
   {/if}
 {:else}
-  <div class="page" class:narrow={!showSide}>
+  <div class={["page", { narrow: !showSide }]}>
     <a class="back" href={'#' + listHref()}><Icon name="chevron-left" size={16} /> {t('incidents.detail.back')}</a>
 
     <div class="head">
@@ -656,10 +656,7 @@
         <div class="tt">
           <h1>
             <span
-              class="pre"
-              class:c-down={ongoing && !partial}
-              class:c-pending={ongoing && partial}
-              class:c-up={!ongoing}
+              class={["pre", { "c-down": ongoing && !partial, "c-pending": ongoing && partial, "c-up": !ongoing }]}
               title={degraded ? t('incidents.kind.degradedHint') : partial ? t('incidents.kind.partialHint') : undefined}
               >{manual
                 ? t('incidents.manual.pre')
@@ -738,10 +735,10 @@
       </div>
     </div>
 
-    <div class="layout" class:single={!showSide}>
+    <div class={["layout", { single: !showSide }]}>
       <div class="col">
         {#if !manual}
-          <div class="card cause" class:resolved={!ongoing} class:partial={ongoing && partial}>
+          <div class={["card cause", { resolved: !ongoing, partial: ongoing && partial }]}>
             <div class="label">{t('incidents.detail.rootCause')}</div>
             <div class="cause-t">{causeTitle(rootCause)}</div>
             {#if data.location}
@@ -753,7 +750,7 @@
           <div class="card mesh">
             <div class="label">{t('incidents.detail.meshFindings')}</div>
             <ul class="mesh-l">
-              {#each data.mesh.findings as f, i (i)}<li><span class="dot" class:down={ongoing}></span>{f}</li>{/each}
+              {#each data.mesh.findings as f, i (i)}<li><span class={["dot", { down: ongoing }]}></span>{f}</li>{/each}
             </ul>
             {#if data.mesh.nodes?.length && data.mesh.pairs.every((p) => p.ab !== undefined)}
               <MeshDiagram nodes={data.mesh.nodes} pairs={data.mesh.pairs.map((p) => ({ ...p, ab: p.ab ?? '', ba: p.ba ?? '' }))} />
@@ -793,7 +790,7 @@
           </div>
           <div class="card stat">
             <div class="label">{t('incidents.detail.duration')}</div>
-            <div class="value" class:c-down={ongoing && !partial} class:c-pending={ongoing && partial}>{fmtDurationLong(duration)}</div>
+            <div class={["value", { "c-down": ongoing && !partial, "c-pending": ongoing && partial }]}>{fmtDurationLong(duration)}</div>
             <div class="sub">{ongoing ? t('incidents.detail.stillOngoing') : t('incidents.detail.resolvedAt', { date: fmtDateSec(inc.resolved_at) })}</div>
           </div>
         </div>
@@ -968,7 +965,7 @@
           <ol class="timeline">
             {#each rows as r, i (r.ev.id + ':' + i)}
               <li class="ev {r.tone}">
-                <span class="ei" style={r.color ? `--ch:${r.color}` : undefined} class:ch={!!r.color} aria-hidden="true">
+                <span class={["ei", { ch: !!r.color }]} style={r.color ? `--ch:${r.color}` : undefined} aria-hidden="true">
                   <Icon name={r.icon} size={14} />
                 </span>
                 <div class="eb">
@@ -977,7 +974,7 @@
                   {#if r.hops?.length}
                     <ol class="hops" aria-label={t('incidents.ev.traceHops')}>
                       {#each r.hops as h (h.ttl)}
-                        <li class:reached={h.reached} class:unr={h.unreachable}>
+                        <li class={{ reached: h.reached, unr: h.unreachable }}>
                           <span class="hn">{h.ttl}</span>
                           <span class="hi">{h.ip || '*'}</span>
                           <span class="hm">{h.ip && h.ms != null ? `${h.ms.toFixed(1)} ms` : ''}</span>
@@ -1006,7 +1003,7 @@
               <span class="label">{t('incidents.detail.captureLocations')}</span>
               <div class="tabs" role="tablist" aria-label={t('incidents.detail.captureLocations')}>
                 {#each captures as c, i (i)}
-                  <button role="tab" aria-selected={capIdx === i} class:active={capIdx === i} onclick={() => (capIdx = i)}>
+                  <button role="tab" aria-selected={capIdx === i} class={{ active: capIdx === i }} onclick={() => (capIdx = i)}>
                     <Icon name="map-pin" size={13} />
                     {locName(c.location)}
                   </button>
@@ -1043,8 +1040,8 @@
                 <h2 class="card-title">{t('incidents.detail.request')}</h2>
                 <div class="tools">
                   <div class="tabs" role="tablist" aria-label={t('incidents.detail.request')}>
-                    <button role="tab" aria-selected={reqTab === 'url'} class:active={reqTab === 'url'} onclick={() => (reqTab = 'url')}>URL</button>
-                    <button role="tab" aria-selected={reqTab === 'headers'} class:active={reqTab === 'headers'} onclick={() => (reqTab = 'headers')}>
+                    <button role="tab" aria-selected={reqTab === 'url'} class={{ active: reqTab === 'url' }} onclick={() => (reqTab = 'url')}>URL</button>
+                    <button role="tab" aria-selected={reqTab === 'headers'} class={{ active: reqTab === 'headers' }} onclick={() => (reqTab = 'headers')}>
                       {t('incidents.detail.headers')} <span class="cnt">{detail.request_headers?.length ?? 0}</span>
                     </button>
                   </div>
@@ -1071,14 +1068,14 @@
                 <div class="ttl">
                   <h2 class="card-title">{t('incidents.detail.response')}</h2>
                   {#if detail.status}
-                    <span class="status" class:ok={detail.status < 400}>{detail.status} {detail.status_text ?? ''}</span>
+                    <span class={["status", { ok: detail.status < 400 }]}>{detail.status} {detail.status_text ?? ''}</span>
                   {/if}
                 </div>
                 {#if detail.status}
                   <div class="tools">
                     <div class="tabs" role="tablist" aria-label={t('incidents.detail.response')}>
-                      <button role="tab" aria-selected={resTab === 'body'} class:active={resTab === 'body'} onclick={() => (resTab = 'body')}>{t('incidents.detail.body')}</button>
-                      <button role="tab" aria-selected={resTab === 'headers'} class:active={resTab === 'headers'} onclick={() => (resTab = 'headers')}>
+                      <button role="tab" aria-selected={resTab === 'body'} class={{ active: resTab === 'body' }} onclick={() => (resTab = 'body')}>{t('incidents.detail.body')}</button>
+                      <button role="tab" aria-selected={resTab === 'headers'} class={{ active: resTab === 'headers' }} onclick={() => (resTab = 'headers')}>
                         {t('incidents.detail.headers')} <span class="cnt">{detail.response_headers?.length ?? 0}</span>
                       </button>
                     </div>
@@ -1133,7 +1130,7 @@
     <dl class="hdrs">
       {#each hs as h, i (i)}
         <dt>{h.name}</dt>
-        <dd class:masked={h.value === '••••••'}>{h.value}</dd>
+        <dd class={{ masked: h.value === '••••••' }}>{h.value}</dd>
       {/each}
     </dl>
   {/if}

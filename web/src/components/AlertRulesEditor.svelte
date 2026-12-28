@@ -281,8 +281,8 @@
   {:else}
     <ul class="ro">
       {#each sortRules(rules) as r (r.id)}
-        <li class:firing={r.firing} class:off={!r.active}>
-          <span class="rm">{metricLabel(r.metric)}{#if r.metric === 'disk'}<span class="mnt" class:path={!!r.mount}>{mountLabel(r.mount ?? '')}</span>{:else if isCt(r.metric)}<span class="mnt path">{r.mount || ctAny(r.metric)}</span>{:else if r.metric === 'failed_units'}<span class="mnt path">{r.mount || t('alerts.anyUnit')}</span>{:else if r.metric === 'raid'}<span class="mnt path">{r.mount || t('alerts.anyRaid')}</span>{:else if r.metric === 'ro_fs'}<span class="mnt path">{r.mount || t('alerts.anyRo')}</span>{:else if r.metric === 'port_listen'}<span class="mnt path">{r.mount}</span>{:else if r.metric === 'kernel_err'}<span class="mnt">{kernelLabel(r.mount ?? '')}</span>{:else if r.metric === 'smart'}<span class="mnt path">{r.mount || t('alerts.anySmart')}</span>{:else if r.metric === 'ups'}<span class="mnt path">{r.mount || t('alerts.anyUps')}</span>{:else if r.metric === 'lvm_thin'}<span class="mnt path">{r.mount || t('alerts.anyThin')}</span>{:else if r.metric === 'wg_peer'}<span class="mnt path">{r.mount || t('alerts.anyWg')}</span>{:else if r.metric === 'oom'}<span class="mnt path">{r.mount || t('alerts.anyOom')}</span>{:else if r.metric === 'swarm_replicas'}<span class="mnt path">{r.mount || t('alerts.anySwarm')}</span>{:else if r.metric === 'ceph'}<span class="mnt">{cephLabel(r.mount ?? '')}</span>{:else if r.metric === 'ipmi'}<span class="mnt path">{r.mount || t('alerts.anyIpmi')}</span>{:else if r.metric === 'net_link'}<span class="mnt path">{r.mount || t('alerts.anyLink')}</span>{/if}</span>
+        <li class={{ firing: r.firing, off: !r.active }}>
+          <span class="rm">{metricLabel(r.metric)}{#if r.metric === 'disk'}<span class={["mnt", { path: !!r.mount }]}>{mountLabel(r.mount ?? '')}</span>{:else if isCt(r.metric)}<span class="mnt path">{r.mount || ctAny(r.metric)}</span>{:else if r.metric === 'failed_units'}<span class="mnt path">{r.mount || t('alerts.anyUnit')}</span>{:else if r.metric === 'raid'}<span class="mnt path">{r.mount || t('alerts.anyRaid')}</span>{:else if r.metric === 'ro_fs'}<span class="mnt path">{r.mount || t('alerts.anyRo')}</span>{:else if r.metric === 'port_listen'}<span class="mnt path">{r.mount}</span>{:else if r.metric === 'kernel_err'}<span class="mnt">{kernelLabel(r.mount ?? '')}</span>{:else if r.metric === 'smart'}<span class="mnt path">{r.mount || t('alerts.anySmart')}</span>{:else if r.metric === 'ups'}<span class="mnt path">{r.mount || t('alerts.anyUps')}</span>{:else if r.metric === 'lvm_thin'}<span class="mnt path">{r.mount || t('alerts.anyThin')}</span>{:else if r.metric === 'wg_peer'}<span class="mnt path">{r.mount || t('alerts.anyWg')}</span>{:else if r.metric === 'oom'}<span class="mnt path">{r.mount || t('alerts.anyOom')}</span>{:else if r.metric === 'swarm_replicas'}<span class="mnt path">{r.mount || t('alerts.anySwarm')}</span>{:else if r.metric === 'ceph'}<span class="mnt">{cephLabel(r.mount ?? '')}</span>{:else if r.metric === 'ipmi'}<span class="mnt path">{r.mount || t('alerts.anyIpmi')}</span>{:else if r.metric === 'net_link'}<span class="mnt path">{r.mount || t('alerts.anyLink')}</span>{/if}</span>
           <span class="rs">{sentence(r)}</span>
           {#if r.firing}
             <span class="badge {r.level === 'warning' ? 'pending' : 'down'}">{t('alerts.firing')}{levelBadge(r) ? ` · ${levelBadge(r)}` : ''}{r.fired_at ? ` · ${fmtRelative(r.fired_at, clock.now)}` : ''}</span>
@@ -301,7 +301,7 @@
       {@const err = showErrors ? rowError(r) : null}
       {@const rname = `${metricLabel(r.metric)}${r.metric === 'disk' && r.mount ? ` (${mountLabel(r.mount)})` : ''}`}
       {@const ctx = t('alerts.aria.ctx', { metric: rname })}
-      <div class="rule" class:firing={orig?.firing} class:off={!r.active}>
+      <div class={["rule", { firing: orig?.firing, off: !r.active }]}>
         <div class="rl">
           <select
             class="input msel"
@@ -325,8 +325,7 @@
             </select>
           {:else if isCt(r.metric)}
             <input
-              class="input msel mount"
-              class:invalid={err?.field === 'name'}
+              class={["input msel mount", { invalid: err?.field === 'name' }]}
               list="ct-names-{serverId}"
               placeholder={ctAny(r.metric)}
               aria-label={t('alerts.aria.container', { ctx })}
@@ -351,8 +350,7 @@
             </select>
           {:else if r.metric === 'port_listen'}
             <input
-              class="input msel mount"
-              class:invalid={err?.field === 'name'}
+              class={["input msel mount", { invalid: err?.field === 'name' }]}
               placeholder={t('alerts.portsPh')}
               aria-label={t('alerts.aria.ports', { ctx })}
               bind:value={r.mount}
@@ -362,8 +360,7 @@
             />
           {:else if r.metric === 'ro_fs'}
             <input
-              class="input msel mount"
-              class:invalid={err?.field === 'name'}
+              class={["input msel mount", { invalid: err?.field === 'name' }]}
               placeholder={t('alerts.anyRo')}
               aria-label={t('alerts.aria.ro', { ctx })}
               list="ro-mounts-{serverId}"
@@ -376,8 +373,7 @@
             </datalist>
           {:else if r.metric === 'raid'}
             <input
-              class="input msel mount"
-              class:invalid={err?.field === 'name'}
+              class={["input msel mount", { invalid: err?.field === 'name' }]}
               placeholder={t('alerts.anyRaid')}
               aria-label={t('alerts.aria.raid', { ctx })}
               bind:value={r.mount}
@@ -386,8 +382,7 @@
             />
           {:else if r.metric === 'smart'}
             <input
-              class="input msel mount"
-              class:invalid={err?.field === 'name'}
+              class={["input msel mount", { invalid: err?.field === 'name' }]}
               placeholder={t('alerts.anySmart')}
               aria-label={t('alerts.aria.smart', { ctx })}
               bind:value={r.mount}
@@ -396,8 +391,7 @@
             />
           {:else if r.metric === 'ups'}
             <input
-              class="input msel mount"
-              class:invalid={err?.field === 'name'}
+              class={["input msel mount", { invalid: err?.field === 'name' }]}
               placeholder={t('alerts.anyUps')}
               aria-label={t('alerts.aria.ups', { ctx })}
               bind:value={r.mount}
@@ -406,8 +400,7 @@
             />
           {:else if r.metric === 'wg_peer'}
             <input
-              class="input msel mount"
-              class:invalid={err?.field === 'name'}
+              class={["input msel mount", { invalid: err?.field === 'name' }]}
               placeholder={t('alerts.anyWg')}
               aria-label={t('alerts.aria.wg', { ctx })}
               bind:value={r.mount}
@@ -416,8 +409,7 @@
             />
           {:else if r.metric === 'oom'}
             <input
-              class="input msel mount"
-              class:invalid={err?.field === 'name'}
+              class={["input msel mount", { invalid: err?.field === 'name' }]}
               placeholder={t('alerts.anyOom')}
               aria-label={t('alerts.aria.oom', { ctx })}
               bind:value={r.mount}
@@ -426,8 +418,7 @@
             />
           {:else if r.metric === 'swarm_replicas'}
             <input
-              class="input msel mount"
-              class:invalid={err?.field === 'name'}
+              class={["input msel mount", { invalid: err?.field === 'name' }]}
               placeholder={t('alerts.anySwarm')}
               aria-label={t('alerts.aria.swarm', { ctx })}
               bind:value={r.mount}
@@ -436,8 +427,7 @@
             />
           {:else if r.metric === 'ipmi'}
             <input
-              class="input msel mount"
-              class:invalid={err?.field === 'name'}
+              class={["input msel mount", { invalid: err?.field === 'name' }]}
               placeholder={t('alerts.anyIpmi')}
               aria-label={t('alerts.aria.ipmi', { ctx })}
               bind:value={r.mount}
@@ -446,8 +436,7 @@
             />
           {:else if r.metric === 'lvm_thin'}
             <input
-              class="input msel mount"
-              class:invalid={err?.field === 'name'}
+              class={["input msel mount", { invalid: err?.field === 'name' }]}
               placeholder={t('alerts.anyThin')}
               aria-label={t('alerts.aria.thin', { ctx })}
               bind:value={r.mount}
@@ -456,8 +445,7 @@
             />
           {:else if r.metric === 'net_link'}
             <input
-              class="input msel mount"
-              class:invalid={err?.field === 'name'}
+              class={["input msel mount", { invalid: err?.field === 'name' }]}
               placeholder={t('alerts.anyLink')}
               aria-label={t('alerts.aria.link', { ctx })}
               bind:value={r.mount}
@@ -466,8 +454,7 @@
             />
           {:else if r.metric === 'failed_units'}
             <input
-              class="input msel mount"
-              class:invalid={err?.field === 'name'}
+              class={["input msel mount", { invalid: err?.field === 'name' }]}
               placeholder={t('alerts.anyUnit')}
               aria-label={t('alerts.aria.unit', { ctx })}
               bind:value={r.mount}
@@ -478,11 +465,10 @@
 
           {#if !thresholdless(r.metric)}
             <span class="w" title={t('alerts.geTitle')} aria-hidden="true">≥</span>
-            <label class="unitbox" class:wide={info.unit === 'load' || info.unit === 'net'}>
+            <label class={["unitbox", { wide: info.unit === 'load' || info.unit === 'net' }]}>
               {#if info.unit === 'pct'}<span class="u pre">%</span>{/if}
               <input
-                class="input num"
-                class:invalid={err?.field === 'threshold'}
+                class={["input num", { invalid: err?.field === 'threshold' }]}
                 type="number"
                 inputmode="decimal"
                 min={info.min}
@@ -494,12 +480,11 @@
               {#if info.unit !== 'pct'}<span class="u">{UNIT_LABELS[info.unit]}</span>{/if}
             </label>
             {#if r.metric !== 'disk_forecast' && r.metric !== 'disk_fast' && !SECURITY_METRICS.includes(r.metric)}
-            <label class="unitbox warnbox" class:wide={info.unit === 'load' || info.unit === 'net'} title={t('alerts.warnTitle')}>
+            <label class={["unitbox warnbox", { wide: info.unit === 'load' || info.unit === 'net' }]} title={t('alerts.warnTitle')}>
               <span class="u pre wl">{t('alerts.warnShort')}</span>
               {#if info.unit === 'pct'}<span class="u pre">%</span>{/if}
               <input
-                class="input num"
-                class:invalid={err?.field === 'warn'}
+                class={["input num", { invalid: err?.field === 'warn' }]}
                 type="number"
                 inputmode="decimal"
                 min="0"
@@ -521,8 +506,7 @@
           {:else if r.metric !== 'reboot'}
             <label class="unitbox">
               <input
-                class="input num sm"
-                class:invalid={err?.field === 'minutes'}
+                class={["input num sm", { invalid: err?.field === 'minutes' }]}
                 type="number"
                 inputmode="numeric"
                 min={r.metric === 'auth_failed' ? 60 : 1}

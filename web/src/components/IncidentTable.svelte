@@ -54,7 +54,7 @@
 {#if incidents.length === 0}
   <EmptyState icon="check-circle" text={emptyText ?? t('incidents.table.empty')} />
 {:else}
-  <table class="table responsive" class:with-mon={showMonitor} class:sel-on={selectable}>
+  <table class={["table responsive", { "with-mon": showMonitor, "sel-on": selectable }]}>
     <thead>
       <tr>
         {#if selectable}<th class="sel-h"><span class="sr">{t('incidents.merge.selectRow')}</span></th>{/if}
@@ -76,7 +76,7 @@
         {@const manual = inc.kind === 'manual'}
         <!-- Klavyeyle erişim satır sonundaki bağlantıyla; satır tıklaması fare/dokunma kolaylığı. -->
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-        <tr class="inc-row" class:partial class:child={selectable && !!inc.parent_id} onclick={(e) => open(e, inc.id)}>
+        <tr class={["inc-row", { partial, child: selectable && !!inc.parent_id }]} onclick={(e) => open(e, inc.id)}>
           {#if selectable}
             <td class="sel">
               <label class="check" aria-label={t('incidents.merge.selectRow')}>
@@ -99,7 +99,7 @@
             </td>
           {/if}
           <td data-label={t('incidents.table.started')} class="nowrap start">{fmtDate(inc.started_at)}</td>
-          <td data-label={t('incidents.table.duration')} class="nowrap dur" class:c-down={ongoing && !partial} class:c-pending={ongoing && partial}>
+          <td data-label={t('incidents.table.duration')} class={["nowrap dur", { "c-down": ongoing && !partial, "c-pending": ongoing && partial }]}>
             {fmtDuration((ongoing ? now : inc.resolved_at) - inc.started_at)}
           </td>
           <td data-label={t('incidents.table.cause')} class="cause">

@@ -286,7 +286,7 @@
       <h2 class="card-title">{t('maintenance.form.schedule')}</h2>
       <div class="strats" role="radiogroup" aria-label={t('maintenance.form.strategyLabel')}>
         {#each STRATEGIES as s (s)}
-          <button type="button" role="radio" aria-checked={strategy === s} class="strat" class:active={strategy === s} onclick={() => (strategy = s)}>
+          <button type="button" role="radio" aria-checked={strategy === s} class={["strat", { active: strategy === s }]} onclick={() => (strategy = s)}>
             <span class="sl">{STRATEGY_LABELS[s]}</span>
             <span class="sd">{STRATEGY_DESCS[s]}</span>
           </button>
@@ -318,8 +318,7 @@
               {#each WEEKDAYS as d (d.v)}
                 <button
                   type="button"
-                  class="day"
-                  class:active={weekdays.includes(d.v)}
+                  class={["day", { active: weekdays.includes(d.v) }]}
                   aria-pressed={weekdays.includes(d.v)}
                   aria-label={d.long}
                   onclick={() => toggleDay(d.v)}>{d.short}</button
@@ -408,7 +407,7 @@
             <span class="lbl" id="mt-tags-l">{t('maintenance.form.byTag')}</span>
             <div class="tagpick" role="group" aria-labelledby="mt-tags-l">
               {#each tags as tg (tg.id)}
-                <button type="button" class="tp" class:on={tagIds.includes(tg.id)} aria-pressed={tagIds.includes(tg.id)} onclick={() => toggleTag(tg.id)}>
+                <button type="button" class={["tp", { on: tagIds.includes(tg.id) }]} aria-pressed={tagIds.includes(tg.id)} onclick={() => toggleTag(tg.id)}>
                   <span class="box" aria-hidden="true">{#if tagIds.includes(tg.id)}<Icon name="check" size={12} />{/if}</span>
                   <TagChip name={tg.name} color={tg.color} size="sm" />
                 </button>

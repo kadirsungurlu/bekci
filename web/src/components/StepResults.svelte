@@ -22,7 +22,7 @@
   </thead>
   <tbody>
     {#each steps as s, i (i)}
-      <tr class:bad={!s.ok}>
+      <tr class={{ bad: !s.ok }}>
         <td class="n">{i + 1}</td>
         <td>
           <span class="nm">{s.name}</span>
@@ -35,7 +35,7 @@
           {/if}
         </td>
         <td>
-          <span class="st" class:ok={s.ok}>
+          <span class={["st", { ok: s.ok }]}>
             <Icon name={s.ok ? 'check' : 'x'} size={13} />
             {s.code ? s.code : s.ok ? t('monitors.steps.res.ok') : t('monitors.steps.res.fail')}
           </span>

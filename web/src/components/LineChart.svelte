@@ -302,7 +302,7 @@
           </defs>
 
           {#each yScale.ticks as v, i (i)}
-            <line class="grid" class:base={v === 0} x1={PAD.l} x2={w - PAD.r} y1={yOf(v)} y2={yOf(v)} />
+            <line class={["grid", { base: v === 0 }]} x1={PAD.l} x2={w - PAD.r} y1={yOf(v)} y2={yOf(v)} />
             {#if i === 0 || axisFmt(v) !== axisFmt(yScale.ticks[i - 1])}
               <text class="ylab" x={PAD.l - 8} y={yOf(v) + 4} text-anchor="end">{axisFmt(v)}</text>
             {/if}
@@ -375,7 +375,7 @@
   {#if hasData && (series.length > 1 || band)}
     <div class="legend">
       {#each series as s, i (i)}
-        <span><i class="lg" class:area={s.stack} class:dashed={s.dashed} style="--c:{s.color}"></i>{s.label}</span>
+        <span><i class={["lg", { area: s.stack, dashed: s.dashed }]} style="--c:{s.color}"></i>{s.label}</span>
       {/each}
       {#if band}
         <span><i class="lg bandlg" style="--c:{band.color}"></i>{band.label}</span>

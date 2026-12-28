@@ -68,7 +68,7 @@
       {#each channels as ch (ch.id)}
         {@const st = NOTIFY_STYLE[ch.type]}
         {@const on = selected.includes(ch.id)}
-        <label class="ch" class:on class:off={!ch.active}>
+        <label class={["ch", { on, off: !ch.active }]}>
           <span class="ticon" style="--c:{st?.color ?? 'var(--accent)'}"><Icon name={st?.icon ?? 'bell'} size={16} /></span>
           <span class="info">
             <span class="nm">{ch.name}</span>

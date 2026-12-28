@@ -182,12 +182,7 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
-  class="row mrow"
-  class:dim={kind === 'paused'}
-  class:selectable={!!onselect}
-  class:selecting
-  class:selected
-  class:has-inc={incident !== null}
+  class={["row mrow", { dim: kind === 'paused', selectable: !!onselect, selecting, selected, "has-inc": incident !== null }]}
   onclick={onRowClick}
   onpointerdown={onPointerDown}
   onpointermove={onPointerMove}
@@ -294,7 +289,7 @@
   </div>
   <div class="resp mc-resp" title={respTitle}>
     <Sparkline values={pings} fail={PING_DOWN} tone={sparkTone} w={64} h={22} />
-    <span class="ms" class:slow={lastMs >= 1000}>{lastMs >= 0 ? fmtMs(lastMs) : '—'}</span>
+    <span class={["ms", { slow: lastMs >= 1000 }]}>{lastMs >= 0 ? fmtMs(lastMs) : '—'}</span>
   </div>
   <div class="ssl mc-ssl {certTone}" title={certTitle}>
     {#if certDays === null}
@@ -303,8 +298,8 @@
       <Icon name="lock" size={12} />{certDays < 0 ? t('overview.row.sslExpired') : t('overview.row.sslDays', { n: certDays })}
     {/if}
   </div>
-  <div class="u mc-u7" class:c-warn={uptimeTone(m.uptime_7d) === 'warn'} class:c-down={uptimeTone(m.uptime_7d) === 'bad'} title={t('overview.row.u7Title')}>{fmtPct(m.uptime_7d)}</div>
-  <div class="u mc-u30" class:c-warn={uptimeTone(m.uptime_30d) === 'warn'} class:c-down={uptimeTone(m.uptime_30d) === 'bad'} title={t('overview.row.u30Title')}>{fmtPct(m.uptime_30d)}</div>
+  <div class={["u mc-u7", { "c-warn": uptimeTone(m.uptime_7d) === 'warn', "c-down": uptimeTone(m.uptime_7d) === 'bad' }]} title={t('overview.row.u7Title')}>{fmtPct(m.uptime_7d)}</div>
+  <div class={["u mc-u30", { "c-warn": uptimeTone(m.uptime_30d) === 'warn', "c-down": uptimeTone(m.uptime_30d) === 'bad' }]} title={t('overview.row.u30Title')}>{fmtPct(m.uptime_30d)}</div>
   <div class="last mc-last" title={m.last_check_at ? t('overview.row.lastTitle', { date: fmtDateSec(m.last_check_at) }) : t('overview.row.never')}>
     {m.last_check_at ? fmtRelative(m.last_check_at, now) : '—'}
   </div>
@@ -314,14 +309,13 @@
   </div>
   <div class="uptime mc-bars">
     <UptimeBars bars={m.bars} />
-    <div class="pct" class:c-warn={uptimeTone(m.uptime_24h) === 'warn'} class:c-down={uptimeTone(m.uptime_24h) === 'bad'}>{fmtPct(m.uptime_24h)}</div>
+    <div class={["pct", { "c-warn": uptimeTone(m.uptime_24h) === 'warn', "c-down": uptimeTone(m.uptime_24h) === 'bad' }]}>{fmtPct(m.uptime_24h)}</div>
   </div>
   {#if session.canEdit}
     <div class="menu mc-menu">
       <button
         type="button"
-        class="btn ghost icon"
-        class:open={menuOpen}
+        class={["btn ghost icon", { open: menuOpen }]}
         aria-label={t('monitors.row.actionsFor', { name: m.name })}
         aria-haspopup="menu"
         aria-expanded={menuOpen}

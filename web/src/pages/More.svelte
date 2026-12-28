@@ -62,7 +62,7 @@
   <h2 class="grp">{t('nav.pro')}</h2>
   <div class="card list" data-testid="more-pro">
     {#each proItems as it (it.id)}
-      <a class="item" class:locked={it.locked} href="#/pro/{it.id}" title={it.locked ? t('nav.proLocked') : undefined}>
+      <a class={["item", { locked: it.locked }]} href="#/pro/{it.id}" title={it.locked ? t('nav.proLocked') : undefined}>
         <span class="ic"><Icon name={it.ikon} size={18} /></span>
         <span class="t">
           <span class="l">{t(`license.pages.${it.metin}`)}</span>

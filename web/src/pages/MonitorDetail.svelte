@@ -457,7 +457,7 @@
     {#if monitor.type === 'incoming'}
       <div class="card stat">
         <div class="label">{t('monitors.incoming.openCount')}</div>
-        <div class="value" class:c-down={incomingOpen > 0}>{incomingOpen}</div>
+        <div class={["value", { "c-down": incomingOpen > 0 }]}>{incomingOpen}</div>
         <div class="sub">
           {monitor.last_check_at ? t('monitors.incoming.openCountSub', { t: fmtRelative(monitor.last_check_at, now) }) : t('monitors.incoming.openCountNever')}
         </div>
@@ -468,7 +468,7 @@
       <div class="value">{monitor.last_check_at ? fmtRelative(monitor.last_check_at, now) : '—'}</div>
       <div class="sub" title={monitor.last_message}>
         {#if monitor.last_message}
-          <span class:c-down={kind === 'down'} class:c-pending={kind === 'pending'}>{monitor.last_message}</span>{#if monitor.type !== 'manual'} ·{/if}
+          <span class={{ "c-down": kind === 'down', "c-pending": kind === 'pending' }}>{monitor.last_message}</span>{#if monitor.type !== 'manual'} ·{/if}
         {/if}
         {#if monitor.type !== 'manual'}{t('monitors.detail.every', { interval: fmtInterval(monitor.interval) })}{/if}
       </div>
@@ -674,13 +674,13 @@
       <h2 class="card-title">{t('monitors.detail.responseTime')}</h2>
       <div class="tabs" role="tablist">
         {#each RANGES as r (r.key)}
-          <button role="tab" aria-selected={range === r.key} class:active={range === r.key} onclick={() => (range = r.key)}>
+          <button role="tab" aria-selected={range === r.key} class={{ active: range === r.key }} onclick={() => (range = r.key)}>
             {t(r.label)}
           </button>
         {/each}
       </div>
     </div>
-    <div class="chart-wrap" class:loading={seriesLoading}>
+    <div class={["chart-wrap", { loading: seriesLoading }]}>
       {#if series}
         <PingChart {series} from={chartTo - selRange.sec} to={chartTo} interval={monitor.interval} />
       {:else}
@@ -694,7 +694,7 @@
   <div class="card block checks">
     <button type="button" class="bb-toggle" aria-expanded={beatsOpen} onclick={toggleBeats}>
       <span class="bb-t"><Icon name="list" size={17} /> {t('monitors.detail.lastChecks')}</span>
-      <span class="chev" class:open={beatsOpen}><Icon name="chevron-down" /></span>
+      <span class={["chev", { open: beatsOpen }]}><Icon name="chevron-down" /></span>
     </button>
     {#if beatsOpen}
       <p class="help chk-help">{t('monitors.detail.lastChecksHelp', { n: BEATS_LIMIT })}</p>
@@ -773,7 +773,7 @@
   <div class="card block badges">
     <button type="button" class="bb-toggle" aria-expanded={badgesOpen} onclick={() => (badgesOpen = !badgesOpen)}>
       <span class="bb-t"><Icon name="award" size={17} /> {t('monitors.detail.badges')}</span>
-      <span class="chev" class:open={badgesOpen}><Icon name="chevron-down" /></span>
+      <span class={["chev", { open: badgesOpen }]}><Icon name="chevron-down" /></span>
     </button>
     {#if badgesOpen}
       <div class="bb-body"><BadgeBuilder id={monitor.id} https={showCert} /></div>

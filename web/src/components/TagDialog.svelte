@@ -59,8 +59,7 @@
             role="radio"
             aria-checked={color.toLowerCase() === c}
             aria-label={c}
-            class="sw"
-            class:on={color.toLowerCase() === c}
+            class={["sw", { on: color.toLowerCase() === c }]}
             style="--sw:{c}"
             onclick={() => (color = c)}
           ></button>

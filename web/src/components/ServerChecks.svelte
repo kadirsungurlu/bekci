@@ -184,7 +184,7 @@
   {:else}
     {#if !data.samples}<div class="alert info small">{t('servers.checks.noSamples')}</div>{/if}
     {#each checks as c (c.name)}
-      <section class="card chk" class:off={!c.enabled}>
+      <section class={["card chk", { off: !c.enabled }]}>
         <div class="top">
           <StatusIcon kind={kindOf(c)} size={30} />
           <div class="title">
@@ -230,7 +230,7 @@
           <div class="metrics">
             {#each c.metrics as m (m.name)}
               {@const on = sel?.check === c.name && sel.metric === m.name}
-              <button class="metric" class:on class:fire={firing(c, m.name)} aria-pressed={on} onclick={() => pick(c, m)}>
+              <button class={["metric", { on, fire: firing(c, m.name) }]} aria-pressed={on} onclick={() => pick(c, m)}>
                 <span class="mname">{m.name}</span>
                 <span class="mval">{fmtVal(m.value, m.unit)}</span>
                 {#if sparks[key(c.name, m.name)]?.length > 1}
@@ -243,7 +243,7 @@
             <div class="chartbox">
               <div class="tabs" role="tablist" aria-label={t('servers.checks.chartRange')}>
                 {#each RANGES as r (r)}
-                  <button role="tab" aria-selected={range === r} class:active={range === r} onclick={() => (range = r)}>{t(`servers.checks.ranges.${r}`)}</button>
+                  <button role="tab" aria-selected={range === r} class={{ active: range === r }} onclick={() => (range = r)}>{t(`servers.checks.ranges.${r}`)}</button>
                 {/each}
               </div>
               {#if chart}

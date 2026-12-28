@@ -135,7 +135,7 @@
     {#each sorted as p (p.id)}
       {@const sm = p.summary}
       {@const lang = p.lang ?? 'tr'}
-      <article class="card page" class:draft={!p.published}>
+      <article class={["card page", { draft: !p.published }]}>
         <a class="thumb" href="#/status-pages/{p.id}/preview" aria-label={t('pages.list.previewOf', { name: p.title })}>
           <PageThumb
             title={p.title}
@@ -234,7 +234,7 @@
                 {#if sm?.last_incident}
                   {@const li = sm.last_incident}
                   {@const ongoing = li.resolved_at === 0}
-                  <span class="inc" class:ongoing>
+                  <span class={["inc", { ongoing }]}>
                     <span class="inc-dot" aria-hidden="true"></span>
                     <span class="inc-b">
                       <span class="inc-m">{li.monitor}</span>

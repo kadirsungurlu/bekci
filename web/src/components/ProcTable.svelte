@@ -23,7 +23,7 @@
     <span role="columnheader" class="h-pid">PID</span>
     {#each ['cpu', 'mem'] as const as k (k)}
       <span role="columnheader" aria-sort={ariaSort(k)}>
-        <button type="button" class:on={sortKey === k} onclick={() => (sortKey = k)}>
+        <button type="button" class={{ on: sortKey === k }} onclick={() => (sortKey = k)}>
           {metricLabel(k)}
           {#if sortKey === k}<Icon name="arrow-down" size={12} />{/if}
         </button>

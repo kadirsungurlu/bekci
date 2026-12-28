@@ -70,8 +70,7 @@
     <div class="tools">
       <button
         type="button"
-        class="cnt"
-        class:on={onlySel}
+        class={["cnt", { on: onlySel }]}
         aria-pressed={onlySel}
         title={t('monitors.picker.onlySelectedTitle')}
         onclick={() => (onlySel = !onlySel)}

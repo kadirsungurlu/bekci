@@ -33,7 +33,7 @@
 </script>
 
 {#if name}
-  <span class="ub" class:large>
+  <span class={["ub", { large }]}>
     {#if onOOB}
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <span class="badge pending" tabindex={tab} data-tip={t('probes.uplink.viaTip', { name, ip: ip || '—', at })}>

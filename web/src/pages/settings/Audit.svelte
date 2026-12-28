@@ -173,7 +173,7 @@
           oninput={onSearch}
         />
       </div>
-      <button class="btn sm" class:active={showFilters || active} aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
+      <button class={["btn sm", { active: showFilters || active }]} aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
         <Icon name="filter" size={14} /> {t('audit.filter.label')}{#if active}<span class="fdot" aria-hidden="true"></span>{/if}
       </button>
       <a class="btn sm" href={csvHref} download title={t('audit.exportCsvTitle')}><Icon name="download" size={14} /> {t('audit.exportCsv')}</a>
@@ -227,7 +227,7 @@
   {:else if items.length === 0}
     <div class="none">{active ? t('audit.filter.noMatch') : t('audit.empty')}</div>
   {:else}
-    <table class="table responsive log" class:dim={loading}>
+    <table class={["table responsive log", { dim: loading }]}>
       <thead>
         <tr>
           <th>{t('audit.col.time')}</th>

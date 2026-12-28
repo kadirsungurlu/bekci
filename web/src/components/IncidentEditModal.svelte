@@ -110,7 +110,7 @@
       <span class="label" id="inc-sev">{t('incidents.manual.severity')}</span>
       <div class="seg" role="radiogroup" aria-labelledby="inc-sev">
         {#each INCIDENT_SEVERITIES as s (s)}
-          <button type="button" role="radio" aria-checked={severity === s} class:active={severity === s} onclick={() => (severity = s)}>
+          <button type="button" role="radio" aria-checked={severity === s} class={{ active: severity === s }} onclick={() => (severity = s)}>
             {t(`incidents.severity.${s}`)}
           </button>
         {/each}
@@ -126,7 +126,7 @@
         <span class="label" id="inc-st">{t('incidents.manual.state')}</span>
         <div class="seg" role="radiogroup" aria-labelledby="inc-st">
           {#each INCIDENT_STATES as s (s)}
-            <button type="button" role="radio" aria-checked={phase === s} class:active={phase === s} onclick={() => (phase = s)}>
+            <button type="button" role="radio" aria-checked={phase === s} class={{ active: phase === s }} onclick={() => (phase = s)}>
               {t(`incidents.state.${s}`)}
             </button>
           {/each}

@@ -84,8 +84,7 @@
 {#if tr}
   <input
     {id}
-    class="input"
-    class:invalid={bad}
+    class={["input", { invalid: bad }]}
     type="text"
     inputmode="numeric"
     autocomplete="off"

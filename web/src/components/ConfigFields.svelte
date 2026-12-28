@@ -115,7 +115,7 @@
         <span>{f.label}{#if f.help}<small>{f.help}</small>{/if}</span>
       </label>
     {:else}
-      <div class="field" class:wide={f.wide || f.kind === 'textarea' || f.kind === 'pem'}>
+      <div class={["field", { wide: f.wide || f.kind === 'textarea' || f.kind === 'pem' }]}>
         <label for="{idPrefix}-{f.key}">
           {f.label}
           {#if f.optional}<span class="muted">{t('notifyTypes.form.optional')}</span>{/if}
@@ -143,8 +143,7 @@
         {:else if f.kind === 'textarea' || f.kind === 'pem'}
           <textarea
             id="{idPrefix}-{f.key}"
-            class="input"
-            class:pem={f.kind === 'pem'}
+            class={["input", { pem: f.kind === 'pem' }]}
             rows={f.kind === 'pem' ? 5 : 3}
             autocapitalize="none"
             spellcheck="false"
@@ -174,8 +173,7 @@
         {:else}
           <input
             id="{idPrefix}-{f.key}"
-            class="input"
-            class:mono={f.mono}
+            class={["input", { mono: f.mono }]}
             type="text"
             inputmode={f.kind === 'number' ? 'numeric' : f.kind === 'url' ? 'url' : 'text'}
             autocapitalize="none"

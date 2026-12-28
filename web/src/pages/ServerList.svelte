@@ -287,8 +287,7 @@
       <span class="fl-lbl"><Icon name="shield" size={14} /> {t('servers.security.fleet.label')}</span>
       {#each secCounts as c (c.k)}
         <button
-          class="fl-item"
-          class:on={secFilter === c.k}
+          class={["fl-item", { on: secFilter === c.k }]}
           aria-pressed={secFilter === c.k}
           title={t('servers.security.fleet.filterTitle')}
           onclick={() => (secFilter = secFilter === c.k ? null : c.k)}
@@ -302,13 +301,13 @@
   {#if labelKeysShown.length}
     <div class="lbar" role="group" aria-label={t('servers.list.labels.label')}>
       {#each labelKeysShown as k (k)}
-        <select class="input sel" class:on={!!lf[k]} bind:value={lf[k]} aria-label={t(`servers.list.labels.${k}`)}>
+        <select class={["input sel", { on: !!lf[k] }]} bind:value={lf[k]} aria-label={t(`servers.list.labels.${k}`)}>
           <option value="">{t(`servers.list.labels.all_${k}`)}</option>
           {#each labelOpts[k] as v (v)}<option value={v}>{v}</option>{/each}
           {#if lf[k] && !labelOpts[k].includes(lf[k])}<option value={lf[k]}>{lf[k]}</option>{/if}
         </select>
       {/each}
-      <select class="input sel" class:on={!!groupBy} bind:value={groupBy} aria-label={t('servers.list.labels.group')}>
+      <select class={["input sel", { on: !!groupBy }]} bind:value={groupBy} aria-label={t('servers.list.labels.group')}>
         <option value="">{t('servers.list.labels.groupNone')}</option>
         {#each LABEL_KEYS as k (k)}{#if labelOpts[k].length}<option value={k}>{t(`servers.list.labels.group_${k}`)}</option>{/if}{/each}
       </select>
@@ -362,7 +361,7 @@
                 {@const vt = verTitle(s)}
                 {@const tag = verTag(s)}
                 <div class="sv" title={vt}>
-                  <span class="ver" class:old={!!vt} class:bad={s.update?.state === 'failed'}>{s.version}</span>{#if tag}<span class="vtag" class:old={!!vt} class:bad={s.update?.state === 'failed'}>{tag}</span>{/if}
+                  <span class={["ver", { old: !!vt, bad: s.update?.state === 'failed' }]}>{s.version}</span>{#if tag}<span class={["vtag", { old: !!vt, bad: s.update?.state === 'failed' }]}>{tag}</span>{/if}
                 </div>
               {/if}
             </div>
@@ -379,16 +378,16 @@
             <div class="m mem a-mem"><span class="ml" aria-hidden="true">{metricLabel('mem')}</span><UsageBar value={memPct(st)} label="{s.name}: {metricLabel('mem')}" inline /></div>
             <div class="val a-swap {usageLevel(sw)}" title={sw === null ? t('overview.servers.swapNone') : metricLabel('swap')}>{sw === null ? '—' : fmtPctInt(sw)}</div>
             {@const fm = fullestMount(st)}
-            <div class="m disk a-disk" class:multi={disks.length > 1} title={diskSummary(st) || undefined}>
+            <div class={["m disk a-disk", { multi: disks.length > 1 }]} title={diskSummary(st) || undefined}>
               <span class="ml" aria-hidden="true">{metricLabel('disk')}</span>
               <div class="d1">
                 <UsageBar value={diskPct(st)} label="{s.name}: {metricLabel('disk')}{fm ? ` ${fm}` : ''}" inline />
                 <!-- Tek bölümlü sunucuda telefonda yalnızca "/" yazan satır gösterilmez. -->
-                {#if fm}<span class="dm" class:root={fm === '/'} aria-hidden="true">{fm}</span>{/if}
+                {#if fm}<span class={["dm", { root: fm === '/' }]} aria-hidden="true">{fm}</span>{/if}
               </div>
               {#if nearFull(s)}
                 {@const fc = nearFull(s)!}
-                <span class="dfc" class:crit={fc.days! <= 7} title={t('servers.list.fullInTitle', { mount: fc.mount, d: fmtDays(fc.days!) })}>{fc.days! < 1 ? t('servers.list.fullSoon') : t('servers.list.fullIn', { d: fmtDays(fc.days!) })}</span>
+                <span class={["dfc", { crit: fc.days! <= 7 }]} title={t('servers.list.fullInTitle', { mount: fc.mount, d: fmtDays(fc.days!) })}>{fc.days! < 1 ? t('servers.list.fullSoon') : t('servers.list.fullIn', { d: fmtDays(fc.days!) })}</span>
               {/if}
               {#if disks.length > 1}
                 <div class="dlist">
@@ -430,10 +429,10 @@
             <div class="agent a-agent">
               {#if s.version}
                 {@const vt = verTitle(s)}
-                <span class="ver" class:old={!!vt} class:bad={s.update?.state === 'failed'} title={vt}>{#if vt}<Icon name="arrow-up" size={11} />{/if}{s.version}</span>
-                {#if verTag(s)}<span class="vtag" class:old={!!vt} class:bad={s.update?.state === 'failed'}>{verTag(s)}</span>{/if}
+                <span class={["ver", { old: !!vt, bad: s.update?.state === 'failed' }]} title={vt}>{#if vt}<Icon name="arrow-up" size={11} />{/if}{s.version}</span>
+                {#if verTag(s)}<span class={["vtag", { old: !!vt, bad: s.update?.state === 'failed' }]}>{verTag(s)}</span>{/if}
               {/if}
-              <span class="ago" class:c-down={s.state === 'offline'}>{fmtRelative(s.metrics_at, clock.now)}</span>
+              <span class={["ago", { "c-down": s.state === 'offline' }]}>{fmtRelative(s.metrics_at, clock.now)}</span>
             </div>
             <!-- Mobil kartın alt satırı: ağ, yük ve çalışma süresi tek satırda. -->
             <div class="foot">

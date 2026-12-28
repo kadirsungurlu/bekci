@@ -162,7 +162,7 @@
               <button type="button" class="btn ghost icon" aria-label={t('common.remove')} onclick={() => remove(i)}><Icon name="trash" size={15} /></button>
             </div>
             {#if r && !dirty}
-              <div class="res" class:bad={!r.ok} role="status">
+              <div class={["res", { bad: !r.ok }]} role="status">
                 <Icon name={r.ok ? 'check-circle' : 'alert-circle'} size={14} />
                 {label(s.method)}: {r.ok ? t('account.contacts.ok') : r.error}
               </div>

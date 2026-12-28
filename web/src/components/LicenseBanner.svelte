@@ -56,7 +56,7 @@
 </script>
 
 {#if msg && sig !== dismissed}
-  <div class="lic" class:severe role="region" aria-label={t('license.title')} data-testid="license-banner" data-warning={uyari}>
+  <div class={["lic", { severe }]} role="region" aria-label={t('license.title')} data-testid="license-banner" data-warning={uyari}>
     <Icon name={severe ? 'alert' : 'key'} size={15} />
     <span class="msg" role="status">{msg}</span>
     {#if session.isAdmin}

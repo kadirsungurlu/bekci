@@ -158,9 +158,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <div
   bind:this={el}
-  class="menu"
-  class:sheet
-  class:up
+  class={["menu", { sheet, up }]}
   style={sheet ? '' : style}
   role="menu"
   tabindex="-1"
@@ -182,7 +180,7 @@
     {#if it.href}
       <a role="menuitem" tabindex="-1" href={it.href} onclick={() => onclose(false)}><Icon name={it.icon} size={16} /> {it.label}</a>
     {:else}
-      <button role="menuitem" tabindex="-1" type="button" class:danger={it.danger} onclick={() => pick(it)}>
+      <button role="menuitem" tabindex="-1" type="button" class={{ danger: it.danger }} onclick={() => pick(it)}>
         <Icon name={it.icon} size={16} />
         {it.label}
       </button>

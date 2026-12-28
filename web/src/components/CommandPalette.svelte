@@ -236,8 +236,7 @@
         {/if}
         <div
           id={optId(i)}
-          class="opt"
-          class:on={i === active}
+          class={["opt", { on: i === active }]}
           role="option"
           tabindex="-1"
           aria-selected={i === active}

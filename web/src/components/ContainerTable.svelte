@@ -63,7 +63,7 @@
   <div class="hrow" role="row">
     {#each COLS as c (c.key)}
       <span role="columnheader" aria-sort={ariaSort(c.key)} class="h-{c.key}">
-        <button type="button" class:on={sortKey === c.key} onclick={() => setSort(c.key)}>
+        <button type="button" class={{ on: sortKey === c.key }} onclick={() => setSort(c.key)}>
           {c.label}
           {#if sortKey === c.key}<Icon name={desc ? 'arrow-down' : 'arrow-up'} size={12} />{/if}
         </button>
@@ -72,7 +72,7 @@
   </div>
   {#each shown as c (c.id || c.name)}
     {@const stopped = !!c.state && c.state !== 'running'}
-    <div class="crow" role="row" class:stopped>
+    <div class={["crow", { stopped }]} role="row">
       <span class="c-name" role="cell" title={c.name}>
         {c.name}
         {#if stopped}<span class="badge {c.state === 'restarting' ? 'pending' : 'down'} st">{tOr(`servers.containerStates.${c.state}`, c.state ?? '')}</span>{:else if c.health === 'unhealthy'}<span class="badge down st">{t('servers.containerStates.unhealthy')}</span>{/if}

@@ -4,7 +4,7 @@
   let { kind, size = 34, pulse = false }: { kind: StatusKind; size?: number; pulse?: boolean } = $props();
 </script>
 
-<span class="si {kind}" class:pulse style="--s:{size}px" aria-hidden="true">
+<span class={[`si ${kind}`, { pulse }]} style="--s:{size}px" aria-hidden="true">
   <svg viewBox="0 0 24 24" width={size * 0.5} height={size * 0.5} fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
     {#if kind === 'up'}
       <path d="m6 15 6-6 6 6" />

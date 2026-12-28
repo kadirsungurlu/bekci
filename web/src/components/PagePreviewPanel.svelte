@@ -192,19 +192,19 @@
     <h2><Icon name="eye" size={16} /> {t('pages.livePreview.title')}</h2>
     <div class="pp-ctl">
       <div class="seg" role="group" aria-label={t('pages.livePreview.device')}>
-        <button type="button" class:on={device === 'desktop'} aria-pressed={device === 'desktop'} onclick={() => (device = 'desktop')}>
+        <button type="button" class={{ on: device === 'desktop' }} aria-pressed={device === 'desktop'} onclick={() => (device = 'desktop')}>
           {t('pages.livePreview.desktop')}
         </button>
-        <button type="button" class:on={device === 'mobile'} aria-pressed={device === 'mobile'} onclick={() => (device = 'mobile')}>
+        <button type="button" class={{ on: device === 'mobile' }} aria-pressed={device === 'mobile'} onclick={() => (device = 'mobile')}>
           <Icon name="smartphone" size={13} />
           {t('pages.livePreview.mobile')}
         </button>
       </div>
       <div class="seg" role="group" aria-label={t('pages.livePreview.theme')}>
-        <button type="button" class:on={theme === 'dark'} aria-pressed={theme === 'dark'} onclick={() => (theme = 'dark')}>
+        <button type="button" class={{ on: theme === 'dark' }} aria-pressed={theme === 'dark'} onclick={() => (theme = 'dark')}>
           {t('pages.livePreview.dark')}
         </button>
-        <button type="button" class:on={theme === 'light'} aria-pressed={theme === 'light'} onclick={() => (theme = 'light')}>
+        <button type="button" class={{ on: theme === 'light' }} aria-pressed={theme === 'light'} onclick={() => (theme = 'light')}>
           {t('pages.livePreview.light')}
         </button>
       </div>
@@ -218,8 +218,8 @@
   {#if loadError}
     <div class="alert error small pp-err" role="alert">{t('pages.livePreview.loadFailed', { error: loadError })}</div>
   {/if}
-  <div class="pp-stage" class:mobile={device === 'mobile'} bind:clientWidth={stageW}>
-    <div class="pp-frame" class:pub-light={theme === 'light'} style="width:{vw}px;zoom:{scale}" role="region" aria-label={t('pages.livePreview.title')}>
+  <div class={["pp-stage", { mobile: device === 'mobile' }]} bind:clientWidth={stageW}>
+    <div class={["pp-frame", { "pub-light": theme === 'light' }]} style="width:{vw}px;zoom:{scale}" role="region" aria-label={t('pages.livePreview.title')}>
       <StatusView {page} logo={draft.logo} lang={draft.lang} light={theme === 'light'} embedded />
     </div>
   </div>

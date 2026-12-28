@@ -110,7 +110,7 @@
       </div>
       <div class="presets">
         {#each PRESETS as p (p)}
-          <button type="button" class="btn sm" class:active={Number(target) === p} onclick={() => (target = String(p))}>{fmtTarget(p)}</button>
+          <button type="button" class={["btn sm", { active: Number(target) === p }]} onclick={() => (target = String(p))}>{fmtTarget(p)}</button>
         {/each}
       </div>
     </div>

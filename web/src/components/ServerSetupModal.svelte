@@ -142,12 +142,12 @@
 
       {#if systemdCmd || windowsCmd}
         <div class="seg" role="tablist" aria-label={t('servers.setup.method')}>
-          <button type="button" role="tab" aria-selected={tab === 'docker'} class:active={tab === 'docker'} onclick={() => (tab = 'docker')}>Docker</button>
+          <button type="button" role="tab" aria-selected={tab === 'docker'} class={{ active: tab === 'docker' }} onclick={() => (tab = 'docker')}>Docker</button>
           {#if systemdCmd}
-            <button type="button" role="tab" aria-selected={tab === 'systemd'} class:active={tab === 'systemd'} onclick={() => (tab = 'systemd')}>{t('servers.setup.systemd')}</button>
+            <button type="button" role="tab" aria-selected={tab === 'systemd'} class={{ active: tab === 'systemd' }} onclick={() => (tab = 'systemd')}>{t('servers.setup.systemd')}</button>
           {/if}
           {#if windowsCmd}
-            <button type="button" role="tab" aria-selected={tab === 'windows'} class:active={tab === 'windows'} onclick={() => (tab = 'windows')}>Windows</button>
+            <button type="button" role="tab" aria-selected={tab === 'windows'} class={{ active: tab === 'windows' }} onclick={() => (tab = 'windows')}>Windows</button>
           {/if}
         </div>
       {/if}

@@ -158,7 +158,7 @@
     {/each}
     {#each topo.nodes as n (n.id)}
       {@const name = nameOf(n.id)}
-      <g class="node" class:main={n.main}>
+      <g class={["node", { main: n.main }]}>
         <title>{name}</title>
         <rect x={n.x - BOX_W / 2} y={n.y - BOX_H / 2} width={BOX_W} height={BOX_H} rx="6" />
         <text x={n.x} y={n.y} dominant-baseline="central" text-anchor="middle">{short(name)}</text>

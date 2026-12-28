@@ -457,7 +457,7 @@
       <tbody>
         {#each sorted as p (p.id)}
           {@const st = probeState(p)}
-          <tr class:dim={!p.active}>
+          <tr class={{ dim: !p.active }}>
             <td data-label={t('common.name')} class="nm">
               <span class="nmw">
                 <span class="odot {st.c}" aria-hidden="true"></span>

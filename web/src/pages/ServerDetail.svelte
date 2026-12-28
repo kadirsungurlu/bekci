@@ -484,11 +484,11 @@
   {/if}
 
   <div class="ptabs" use:tabscroll role="tablist" aria-label={t('servers.inventory.pageTabs')}>
-    <button role="tab" aria-selected={pageTab === 'overview'} class:active={pageTab === 'overview'} onclick={() => (pageTab = 'overview')}>{t('servers.inventory.tabOverview')}</button>
-    <button role="tab" aria-selected={pageTab === 'inventory'} class:active={pageTab === 'inventory'} onclick={() => (pageTab = 'inventory')}>{t('servers.inventory.title')}</button>
-    <button role="tab" aria-selected={pageTab === 'security'} class:active={pageTab === 'security'} onclick={() => (pageTab = 'security')}>{t('servers.security.tab')}</button>
-    <button role="tab" aria-selected={pageTab === 'checks'} class:active={pageTab === 'checks'} onclick={() => (pageTab = 'checks')}>{t('servers.checks.tab')}</button>
-    <button role="tab" aria-selected={pageTab === 'timeline'} class:active={pageTab === 'timeline'} onclick={() => (pageTab = 'timeline')}>{t('servers.timeline.title')}</button>
+    <button role="tab" aria-selected={pageTab === 'overview'} class={{ active: pageTab === 'overview' }} onclick={() => (pageTab = 'overview')}>{t('servers.inventory.tabOverview')}</button>
+    <button role="tab" aria-selected={pageTab === 'inventory'} class={{ active: pageTab === 'inventory' }} onclick={() => (pageTab = 'inventory')}>{t('servers.inventory.title')}</button>
+    <button role="tab" aria-selected={pageTab === 'security'} class={{ active: pageTab === 'security' }} onclick={() => (pageTab = 'security')}>{t('servers.security.tab')}</button>
+    <button role="tab" aria-selected={pageTab === 'checks'} class={{ active: pageTab === 'checks' }} onclick={() => (pageTab = 'checks')}>{t('servers.checks.tab')}</button>
+    <button role="tab" aria-selected={pageTab === 'timeline'} class={{ active: pageTab === 'timeline' }} onclick={() => (pageTab = 'timeline')}>{t('servers.timeline.title')}</button>
   </div>
 
   {#if pageTab === 'inventory'}
@@ -501,8 +501,8 @@
     <ServerTimeline {id} />
   {:else}
   {#if st}
-    <div class="tiles" class:dimmed={view.state === 'offline'}>
-      <div class="card tile" class:fire={view.firing?.some((m) => m === 'cpu' || m === 'iowait' || m === 'steal' || m === 'psi_io')}>
+    <div class={["tiles", { dimmed: view.state === 'offline' }]}>
+      <div class={["card tile", { fire: view.firing?.some((m) => m === 'cpu' || m === 'iowait' || m === 'steal' || m === 'psi_io') }]}>
         <div class="label"><Icon name="cpu" size={13} /> {metricLabel('cpu')}</div>
         <div class="value {lvl(st.cpu)}">{fmtPctInt(st.cpu)}</div>
         <UsageBar value={st.cpu} bare />
@@ -510,7 +510,7 @@
         {#if st.iowait_pct != null && st.steal_pct != null}<div class="sub">{t('servers.detail.cpuSplit', { io: fmtPctInt(st.iowait_pct), steal: fmtPctInt(st.steal_pct) })}</div>{/if}
         {#if st.psi_cpu != null || st.psi_io != null}<div class="sub" title={t('servers.detail.psiTitle')}>{t('servers.detail.psiCpuIo', { cpu: st.psi_cpu != null ? fmtPctInt(st.psi_cpu) : '-', io: st.psi_io != null ? fmtPctInt(st.psi_io) : '-' })}</div>{/if}
       </div>
-      <div class="card tile" class:fire={view.firing?.some((m) => m === 'mem' || m === 'psi_mem' || m === 'swap_io')}>
+      <div class={["card tile", { fire: view.firing?.some((m) => m === 'mem' || m === 'psi_mem' || m === 'swap_io') }]}>
         <div class="label"><Icon name="memory" size={13} /> {metricLabel('mem')}</div>
         <div class="value {lvl(memPct(st))}">{fmtPctInt(memPct(st))}</div>
         <UsageBar value={memPct(st)} bare />
@@ -518,21 +518,21 @@
         {#if st.psi_mem != null}<div class="sub" title={t('servers.detail.psiTitle')}>{t('servers.detail.psiMem', { v: fmtPctInt(st.psi_mem) })}</div>{/if}
         {#if (st.swap_in_ps ?? 0) >= 1 || (st.swap_out_ps ?? 0) >= 1}<div class="sub c-pending" title={t('servers.detail.swapIOTitle')}>{t('servers.detail.swapIO', { i: Math.round(st.swap_in_ps ?? 0).toLocaleString(intlLocale()), o: Math.round(st.swap_out_ps ?? 0).toLocaleString(intlLocale()) })}</div>{/if}
       </div>
-      <div class="card tile" class:fire={view.firing?.some((m) => m === 'disk' || m === 'disk_busy' || m === 'disk_await')}>
+      <div class={["card tile", { fire: view.firing?.some((m) => m === 'disk' || m === 'disk_busy' || m === 'disk_await') }]}>
         <div class="label"><Icon name="database" size={13} /> {metricLabel('disk')}</div>
         <div class="value {lvl(diskPct(st))}">{fmtPctInt(diskPct(st))}</div>
         <UsageBar value={diskPct(st)} bare />
         <div class="sub">{worstDisk ? t('servers.detail.diskFree', { mount: worstDisk.mount, free: fmtBytes(worstDisk.total - worstDisk.used) }) : '—'}</div>
-        {#if st.disk_busy_pct != null}<div class="sub" class:c-pending={st.disk_busy_pct >= 50 || (st.disk_await_ms ?? 0) >= 50} title={t('servers.detail.diskBusyTitle')}>{t('servers.detail.diskBusy', { v: fmtPctInt(st.disk_busy_pct), dev: st.disk_busy_dev ?? '', ms: fmtDec(st.disk_await_ms ?? 0, 1) })}</div>{/if}
+        {#if st.disk_busy_pct != null}<div class={["sub", { "c-pending": st.disk_busy_pct >= 50 || (st.disk_await_ms ?? 0) >= 50 }]} title={t('servers.detail.diskBusyTitle')}>{t('servers.detail.diskBusy', { v: fmtPctInt(st.disk_busy_pct), dev: st.disk_busy_dev ?? '', ms: fmtDec(st.disk_await_ms ?? 0, 1) })}</div>{/if}
       </div>
-      <div class="card tile" class:fire={view.firing?.some((m) => m === 'load' || m === 'fd')}>
+      <div class={["card tile", { fire: view.firing?.some((m) => m === 'load' || m === 'fd') }]}>
         <div class="label"><Icon name="activity" size={13} /> {metricLabel('load')}</div>
         <div class="value">{fmtDec(st.load1, 2)}</div>
         <div class="sub">{t('servers.detail.load515', { a: fmtDec(st.load5, 2), b: fmtDec(st.load15, 2) })}</div>
         <div class="sub">{threads ? t('servers.detail.perCore', { v: fmtDec(st.load1 / threads, 2) }) : ''}</div>
         {#if st.fd_pct != null}<div class="sub" title={t('servers.detail.fdTitle', { n: (st.fd_used ?? 0).toLocaleString(intlLocale()) })}>{t('servers.detail.fd', { v: fmtPctInt(st.fd_pct) })}</div>{/if}
       </div>
-      <div class="card tile" class:fire={view.firing?.some((m) => m === 'net' || m === 'conntrack' || m === 'tcp_retrans' || m === 'tcp_estab' || m === 'tcp_timewait' || m === 'net_err' || m === 'net_drop')}>
+      <div class={["card tile", { fire: view.firing?.some((m) => m === 'net' || m === 'conntrack' || m === 'tcp_retrans' || m === 'tcp_estab' || m === 'tcp_timewait' || m === 'net_err' || m === 'net_drop') }]}>
         <div class="label"><Icon name="arrows-lr" size={13} /> {metricLabel('net')}</div>
         <div class="value net"><span><Icon name="arrow-down" size={14} />{fmtRate(st.net_rx_bps)}</span></div>
         <div class="sub"><Icon name="arrow-up" size={12} /> {t('servers.detail.netOut', { rate: fmtRate(st.net_tx_bps) })}</div>
@@ -549,9 +549,9 @@
         {/if}
       </div>
       {#if tempMax !== null}
-        <div class="card tile" class:fire={view.firing?.includes('temp')}>
+        <div class={["card tile", { fire: view.firing?.includes('temp') }]}>
           <div class="label"><Icon name="zap" size={13} /> {metricLabel('temp')}</div>
-          <div class="value" class:c-pending={tempMax >= 80} class:c-down={tempMax >= 90}>{fmtTemp(tempMax)}</div>
+          <div class={["value", { "c-pending": tempMax >= 80, "c-down": tempMax >= 90 }]}>{fmtTemp(tempMax)}</div>
           <div class="sub">{temps.length ? t('servers.detail.hottest', { name: temps[0].name }) : t('servers.detail.hottestSensor')}</div>
           {#if temps.length > 1}<div class="sub">{t('servers.detail.sensors', { count: temps.length })}</div>{/if}
         </div>
@@ -581,7 +581,7 @@
     <h2 class="sect-title">{t('servers.detail.history')}</h2>
     <div class="tabs" role="tablist" aria-label={t('servers.detail.rangeLabel')}>
       {#each RANGES as r (r.key)}
-        <button role="tab" aria-selected={range === r.key} class:active={range === r.key} onclick={() => (range = r.key)}>{t(`servers.detail.ranges.${r.key}`)}</button>
+        <button role="tab" aria-selected={range === r.key} class={{ active: range === r.key }} onclick={() => (range = r.key)}>{t(`servers.detail.ranges.${r.key}`)}</button>
       {/each}
     </div>
   </div>
@@ -593,12 +593,12 @@
       {#each Array(4) as _, i (i)}<div class="skeleton" style="height:250px"></div>{/each}
     </div>
   {:else if pts.length === 0}
-    <div class="card nopts" class:loading={statsLoading}>
+    <div class={["card nopts", { loading: statsLoading }]}>
       <Icon name="activity" size={22} />
       <span>{view.metrics_at ? t('servers.detail.noPtsRange') : t('servers.detail.noPtsYet')}</span>
     </div>
   {:else}
-    <div class="charts" class:loading={statsLoading}>
+    <div class={["charts", { loading: statsLoading }]}>
       <section class="card ch">
         <div class="ch-h"><h3>{metricLabel('cpu')}</h3><span class="ch-u">%</span></div>
         <LineChart
@@ -735,7 +735,7 @@
                 <td data-label={t('servers.detail.disks.inode')} class="nowrap">
                   {#if d.inodes}
                     {@const ip = (100 * (d.inodes_used ?? 0)) / d.inodes}
-                    <span class:c-down={ip >= 90} class:c-pending={ip >= 80 && ip < 90} title={t('servers.detail.disks.inodeTitle', { u: fmtNum(d.inodes_used ?? 0), t: fmtNum(d.inodes) })}>{fmtPctInt(ip)}</span>
+                    <span class={{ "c-down": ip >= 90, "c-pending": ip >= 80 && ip < 90 }} title={t('servers.detail.disks.inodeTitle', { u: fmtNum(d.inodes_used ?? 0), t: fmtNum(d.inodes) })}>{fmtPctInt(ip)}</span>
                   {:else}
                     <span class="muted">-</span>
                   {/if}
@@ -744,7 +744,7 @@
               <td data-label={t('servers.detail.disks.forecast')} class="fc">
                 {#if forecastOf(d.mount)?.status === 'growing' && forecastOf(d.mount)?.days != null}
                   {@const fc = forecastOf(d.mount)!}
-                  <span class="nowrap" class:c-down={fc.days! <= 7} class:c-pending={fc.days! > 7 && fc.days! <= 30}>{fullText(fc.days!)}</span>
+                  <span class={["nowrap", { "c-down": fc.days! <= 7, "c-pending": fc.days! > 7 && fc.days! <= 30 }]}>{fullText(fc.days!)}</span>
                   <span class="muted small nowrap">{t('servers.detail.disks.perDay', { v: fmtBytes(fc.per_day) })}</span>
                 {:else}
                   <span class="muted small">{forecastOf(d.mount)?.status === 'flat' ? t('servers.detail.disks.stable') : t('servers.detail.disks.learning')}</span>
@@ -776,7 +776,7 @@
             <tr>
               <td data-label={t('servers.detail.ups.name')} class="mono strong">{u.name}</td>
               <td data-label={t('servers.detail.ups.model')} class="muted small">{u.model || ''}</td>
-              <td data-label={t('servers.detail.ups.state')} class="nowrap" class:c-down={u.low_battery} class:c-pending={u.on_battery && !u.low_battery} title={u.status || ''}>{t(`servers.detail.ups.states.${u.low_battery ? 'low' : u.on_battery ? 'battery' : 'online'}`)}</td>
+              <td data-label={t('servers.detail.ups.state')} class={["nowrap", { "c-down": u.low_battery, "c-pending": u.on_battery && !u.low_battery }]} title={u.status || ''}>{t(`servers.detail.ups.states.${u.low_battery ? 'low' : u.on_battery ? 'battery' : 'online'}`)}</td>
               <td data-label={t('servers.detail.ups.charge')} class="num nowrap">{u.charge != null ? fmtPctInt(u.charge) : ''}</td>
               <td data-label={t('servers.detail.ups.runtime')} class="num nowrap">{u.runtime_min != null ? t('servers.detail.ups.min', { n: Math.round(u.runtime_min) }) : ''}</td>
               <td data-label={t('servers.detail.ups.load')} class="num nowrap">{u.load != null ? fmtPctInt(u.load) : ''}</td>
@@ -805,7 +805,7 @@
             <tr>
               <td data-label={t('servers.detail.smart.name')} class="mono strong">{d.name}</td>
               <td data-label={t('servers.detail.smart.model')} class="muted small">{d.model || ''}</td>
-              <td data-label={t('servers.detail.smart.state')} class="nowrap" class:c-down={d.state === 'failed'} class:c-pending={d.state === 'warning'}>{t(`servers.detail.smart.states.${d.state}`)}</td>
+              <td data-label={t('servers.detail.smart.state')} class={["nowrap", { "c-down": d.state === 'failed', "c-pending": d.state === 'warning' }]}>{t(`servers.detail.smart.states.${d.state}`)}</td>
               <td data-label={t('servers.detail.smart.temp')} class="num nowrap">{d.temp_c != null ? `${Math.round(d.temp_c)} °C` : ''}</td>
               <td data-label={t('servers.detail.smart.detail')} class="mono small">{d.detail || ''}</td>
             </tr>
@@ -832,7 +832,7 @@
             <tr>
               <td data-label={t('servers.detail.raid.name')} class="mono strong">{a.name}</td>
               <td data-label={t('servers.detail.raid.kind')} class="muted small">{a.kind === 'zfs' ? 'ZFS' : 'md'}</td>
-              <td data-label={t('servers.detail.raid.state')} class="nowrap" class:c-down={a.state === 'degraded' || a.state === 'recovering' || a.state === 'failed'} class:c-pending={a.state === 'resync'}>{t(`servers.detail.raid.states.${a.state}`)}</td>
+              <td data-label={t('servers.detail.raid.state')} class={["nowrap", { "c-down": a.state === 'degraded' || a.state === 'recovering' || a.state === 'failed', "c-pending": a.state === 'resync' }]}>{t(`servers.detail.raid.states.${a.state}`)}</td>
               <td data-label={t('servers.detail.raid.detail')} class="mono small">{a.detail || ''}</td>
             </tr>
           {/each}
@@ -855,7 +855,7 @@
           <tr>
             <td data-label={t('servers.detail.ipmi.name')} class="mono strong">{s.name}</td>
             <td data-label={t('servers.detail.ipmi.value')} class="nowrap">{ipmiVal(s)}</td>
-            <td data-label={t('servers.detail.ipmi.status')} class="nowrap" class:c-down={s.status === 'cr' || s.status === 'nr'} class:c-pending={s.status === 'nc'}>{t(`servers.detail.ipmi.st.${s.status}`)}</td>
+            <td data-label={t('servers.detail.ipmi.status')} class={["nowrap", { "c-down": s.status === 'cr' || s.status === 'nr', "c-pending": s.status === 'nc' }]}>{t(`servers.detail.ipmi.st.${s.status}`)}</td>
           </tr>
         {/each}
       </tbody>
@@ -894,7 +894,7 @@
             <tr>
               <td data-label={t('servers.detail.wg.peer')} class="mono strong">{p.iface}/{p.peer}</td>
               <td data-label={t('servers.detail.wg.allowed')} class="mono small">{p.allowed ?? ''}</td>
-              <td data-label={t('servers.detail.wg.handshake')} class="nowrap" class:c-pending={!p.never && p.age >= 600}>{p.never ? t('servers.detail.wg.never') : t('servers.detail.wg.ago', { d: fmtDuration(p.age) })}</td>
+              <td data-label={t('servers.detail.wg.handshake')} class={["nowrap", { "c-pending": !p.never && p.age >= 600 }]}>{p.never ? t('servers.detail.wg.never') : t('servers.detail.wg.ago', { d: fmtDuration(p.age) })}</td>
               <td data-label={t('servers.detail.wg.traffic')} class="nowrap">{fmtBytes(p.rx ?? 0)} / {fmtBytes(p.tx ?? 0)}</td>
             </tr>
           {/each}
@@ -920,8 +920,8 @@
             <tr>
               <td data-label={t('servers.detail.thin.name')} class="mono strong">{p.name}</td>
               <td data-label={t('servers.detail.thin.size')} class="nowrap">{p.size ? fmtBytes(p.size) : ''}</td>
-              <td data-label={t('servers.detail.thin.data')} class="nowrap" class:c-down={p.data >= 90} class:c-pending={p.data >= 80 && p.data < 90}>{fmtPctInt(p.data)}</td>
-              <td data-label={t('servers.detail.thin.meta')} class="nowrap" class:c-down={p.meta >= 90} class:c-pending={p.meta >= 80 && p.meta < 90}>{fmtPctInt(p.meta)}</td>
+              <td data-label={t('servers.detail.thin.data')} class={["nowrap", { "c-down": p.data >= 90, "c-pending": p.data >= 80 && p.data < 90 }]}>{fmtPctInt(p.data)}</td>
+              <td data-label={t('servers.detail.thin.meta')} class={["nowrap", { "c-down": p.meta >= 90, "c-pending": p.meta >= 80 && p.meta < 90 }]}>{fmtPctInt(p.meta)}</td>
             </tr>
           {/each}
         </tbody>
@@ -1048,7 +1048,7 @@
     {:else}
       <ul class="evs">
         {#each incidents ? legacyEvents : events as ev (ev.id)}
-          <li class:open={!ev.ended_at}>
+          <li class={{ open: !ev.ended_at }}>
             <span class="edot" aria-hidden="true"></span>
             <span class="e1">
               <b>{metricLabel(ev.metric)}{ev.mount ? ` (${ev.mount})` : ''}</b>

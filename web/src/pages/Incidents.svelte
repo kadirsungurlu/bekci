@@ -380,15 +380,15 @@
   </div>
   <div class="seg" role="radiogroup" aria-label={t('incidents.filter.label')}>
     {#each FILTERS as f (f.k)}
-      <button role="radio" aria-checked={kind === f.k} class:active={kind === f.k} onclick={() => setKind(f.k)}>{f.label()}</button>
+      <button role="radio" aria-checked={kind === f.k} class={{ active: kind === f.k }} onclick={() => setKind(f.k)}>{f.label()}</button>
     {/each}
   </div>
   <div class="tools">
-    <button class="btn sm" class:active={showFilters || active} aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
+    <button class={["btn sm", { active: showFilters || active }]} aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
       <Icon name="filter" size={14} /> {t('incidents.filter.more')}{#if active}<span class="fdot" aria-hidden="true"></span>{/if}
     </button>
     {#if session.canEdit && items.length > 1}
-      <button class="btn sm" class:active={selecting} aria-pressed={selecting} onclick={() => (selecting ? stopSelecting() : ((selecting = true), load()))}>
+      <button class={["btn sm", { active: selecting }]} aria-pressed={selecting} onclick={() => (selecting ? stopSelecting() : ((selecting = true), load()))}>
         <Icon name="link" size={14} /> {selecting ? t('incidents.merge.selectDone') : t('incidents.merge.select')}
       </button>
     {/if}
@@ -446,7 +446,7 @@
     <div class="par-list" role="radiogroup" aria-label={t('incidents.merge.parent')}>
       {#each pickedItems as c (c.id)}
         {@const block = childBlock(c, parentId)}
-        <label class="par-i" class:on={parentId === c.id} class:off={!parentOk(c)}>
+        <label class={["par-i", { on: parentId === c.id, off: !parentOk(c) }]}>
           <input type="radio" name="merge-parent" value={c.id} bind:group={parentId} disabled={!parentOk(c)} />
           <span class="par-t">
             <strong>{incLabel(c)}</strong>

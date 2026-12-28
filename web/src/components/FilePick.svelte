@@ -43,9 +43,7 @@
 </script>
 
 <div
-  class="fp"
-  class:over
-  class:has={!!file}
+  class={["fp", { over, has: !!file }]}
   role="group"
   aria-label={label}
   ondragover={(e) => {
@@ -68,7 +66,7 @@
   {#if file}
     <button type="button" class="btn ghost sm icon" aria-label={t('backup.filePick.remove')} onclick={clear} {disabled}><Icon name="x" size={15} /></button>
   {/if}
-  <label for={id} class="btn sm" class:disabled>{file ? t('backup.filePick.change') : label}</label>
+  <label for={id} class={["btn sm", { disabled }]}>{file ? t('backup.filePick.change') : label}</label>
 </div>
 
 <style>

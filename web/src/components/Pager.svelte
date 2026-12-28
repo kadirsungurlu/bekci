@@ -49,8 +49,7 @@
         {:else}
           <button
             type="button"
-            class="btn sm num"
-            class:cur={n === page}
+            class={["btn sm num", { cur: n === page }]}
             aria-current={n === page ? 'page' : undefined}
             aria-label={t('common.pager.page', { n })}
             onclick={() => onpage(n)}>{n}</button

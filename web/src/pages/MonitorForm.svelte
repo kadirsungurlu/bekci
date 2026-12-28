@@ -1358,7 +1358,7 @@
           {#each typeGroups as g (g.key)}
             <h3 class="tgroup">
               <button type="button" class="tg-btn" aria-expanded={isGroupOpen(g.key)} onclick={() => toggleGroup(g.key)}>
-                <span class="tg-chev" class:open={isGroupOpen(g.key)}><Icon name="chevron-right" size={14} /></span>
+                <span class={["tg-chev", { open: isGroupOpen(g.key) }]}><Icon name="chevron-right" size={14} /></span>
                 {g.label}
                 <span class="tg-n">{g.types.length}</span>
               </button>
@@ -1532,7 +1532,7 @@
           <span class="label" id="grp-mode">{t('monitors.form.mode')}</span>
           <div class="seg seg-stack" role="radiogroup" aria-labelledby="grp-mode">
             {#each GROUP_MODES as gm (gm.v)}
-              <button type="button" role="radio" aria-checked={groupMode === gm.v} class:active={groupMode === gm.v} onclick={() => (groupMode = gm.v)}>
+              <button type="button" role="radio" aria-checked={groupMode === gm.v} class={{ active: groupMode === gm.v }} onclick={() => (groupMode = gm.v)}>
                 {gm.l}
               </button>
             {/each}
@@ -1558,7 +1558,7 @@
         {#if tryErr}<div class="alert error" role="alert">{tryErr}</div>{/if}
         {#if tryRes}
           <div class="try-res" aria-live="polite">
-            <div class="try-sum" class:ok={tryRes.up}>
+            <div class={["try-sum", { ok: tryRes.up }]}>
               <Icon name={tryRes.up ? 'check' : 'x'} size={15} />
               <span>{tryRes.message || (tryRes.up ? t('monitors.steps.res.ok') : t('monitors.steps.res.fail'))}</span>
             </div>
@@ -1686,7 +1686,7 @@
         <div class="channels">
           {#each channels as ch (ch.id)}
             {@const viaTag = tagNotifIds.includes(ch.id) && !notifIds.includes(ch.id)}
-            <label class="check ch" class:via-tag={viaTag} title={viaTag ? t('monitors.form.viaTagHelp') : undefined}>
+            <label class={["check ch", { "via-tag": viaTag }]} title={viaTag ? t('monitors.form.viaTagHelp') : undefined}>
               {#if viaTag}
                 <input type="checkbox" checked disabled />
               {:else}
@@ -1836,7 +1836,7 @@
               </span>
             </label>
             {#each probes as p (p.id)}
-              <label class="check loc" class:off={!p.active}>
+              <label class={["check loc", { off: !p.active }]}>
                 <input type="checkbox" value={p.id} bind:group={locProbeIds} />
                 <span class="loc-t">
                   <span class="odot {!p.active ? 'paused' : p.online ? 'up' : 'down'}" aria-hidden="true"></span>
@@ -1867,7 +1867,7 @@
     <section class="card adv">
       <button type="button" class="adv-toggle" aria-expanded={showAdvanced} onclick={() => (showAdvanced = !showAdvanced)}>
         <span>{t('monitors.form.advanced')}</span>
-        <span class="chev" class:open={showAdvanced}><Icon name="chevron-down" /></span>
+        <span class={["chev", { open: showAdvanced }]}><Icon name="chevron-down" /></span>
       </button>
 
       {#if showAdvanced}
@@ -2021,10 +2021,10 @@
               {/if}
             </div>
             <div class="seg" role="radiogroup" aria-label={t('monitors.form.body')}>
-              <button type="button" role="radio" aria-checked={bodyMode === 'raw'} class:active={bodyMode === 'raw'} onclick={() => (bodyMode = 'raw')}
+              <button type="button" role="radio" aria-checked={bodyMode === 'raw'} class={{ active: bodyMode === 'raw' }} onclick={() => (bodyMode = 'raw')}
                 >{t('monitors.form.body')}</button
               >
-              <button type="button" role="radio" aria-checked={bodyMode === 'graphql'} class:active={bodyMode === 'graphql'} onclick={() => (bodyMode = 'graphql')}
+              <button type="button" role="radio" aria-checked={bodyMode === 'graphql'} class={{ active: bodyMode === 'graphql' }} onclick={() => (bodyMode = 'graphql')}
                 >GraphQL</button
               >
             </div>
@@ -2098,18 +2098,18 @@
                 type="button"
                 role="radio"
                 aria-checked={contentMode === 'none'}
-                class:active={contentMode === 'none'}
+                class={{ active: contentMode === 'none' }}
                 onclick={() => (contentMode = 'none')}>{t('common.none')}</button
               >
               <button
                 type="button"
                 role="radio"
                 aria-checked={contentMode === 'keyword'}
-                class:active={contentMode === 'keyword'}
+                class={{ active: contentMode === 'keyword' }}
                 onclick={() => (contentMode = 'keyword')}>{t('monitors.form.keyword')}</button
               >
-              <button type="button" role="radio" aria-checked={contentMode === 'json'} class:active={contentMode === 'json'} onclick={() => (contentMode = 'json')}>JSON</button>
-              <button type="button" role="radio" aria-checked={contentMode === 'prom'} class:active={contentMode === 'prom'} onclick={() => (contentMode = 'prom')}>Prometheus</button>
+              <button type="button" role="radio" aria-checked={contentMode === 'json'} class={{ active: contentMode === 'json' }} onclick={() => (contentMode = 'json')}>JSON</button>
+              <button type="button" role="radio" aria-checked={contentMode === 'prom'} class={{ active: contentMode === 'prom' }} onclick={() => (contentMode = 'prom')}>Prometheus</button>
             </div>
             {#if contentMode === 'keyword'}
               <div class="field">
@@ -2302,9 +2302,7 @@
         type="button"
         role="radio"
         aria-checked={type === tp.key}
-        class="type"
-        class:active={type === tp.key}
-        class:kbd={kbdList[kbdIdx] === tp}
+        class={["type", { active: type === tp.key, kbd: kbdList[kbdIdx] === tp }]}
         onclick={() => chooseType(tp.key)}
       >
         <span class="ticon"><Icon name={tp.icon} size={20} /></span>

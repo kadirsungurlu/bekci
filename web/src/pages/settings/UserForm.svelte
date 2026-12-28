@@ -117,7 +117,7 @@
       {#if isSelf}<span class="help">{t('users.form.ownRole')}</span>{/if}
       <div class="role-list">
         {#each ROLES as r (r)}
-          <label class="role" class:active={role === r} class:off={isSelf && role !== r}>
+          <label class={["role", { active: role === r, off: isSelf && role !== r }]}>
             <input type="radio" name="uf-role" value={r} bind:group={role} disabled={isSelf} />
             <span>
               <span class="rl">{ROLE_LABELS[r]}</span>

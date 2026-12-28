@@ -102,7 +102,7 @@
               type="button"
               role="radio"
               aria-checked={phase === s}
-              class:active={phase === s}
+              class={{ active: phase === s }}
               {disabled}
               title={disabled ? t('incidents.updates.autoResolvedHint') : undefined}
               onclick={() => (phase = s)}

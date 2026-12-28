@@ -44,8 +44,7 @@
     <!-- Karışık saat oranına göre bölünür (altta kırmızı, üstte yeşil): toparlanma
          saat bitmeden görünür. -->
     <span
-      class="bar {share === null ? barKind(b) : 'split'}"
-      class:current={i === bars.length - 1}
+      class={[`bar ${share === null ? barKind(b) : 'split'}`, { current: i === bars.length - 1 }]}
       style={share === null ? undefined : `--down-share: ${share}%`}
       data-tip={tip(b, i === bars.length - 1)}
     ></span>

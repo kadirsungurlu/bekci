@@ -144,7 +144,7 @@
       </dd>
       <dt>{t('account.email.title')}</dt>
       <dd class="email-dd">
-        <span class:muted={!session.user?.email}>{session.user?.email || t('account.email.none')}</span>
+        <span class={{ muted: !session.user?.email }}>{session.user?.email || t('account.email.none')}</span>
         <button type="button" class="linkbtn" onclick={openEmail}>{session.user?.email ? t('account.email.change') : t('account.email.add')}</button>
       </dd>
       {#if session.user?.oidc}

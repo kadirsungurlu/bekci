@@ -178,7 +178,7 @@
       {#each sorted as a (a.id)}
         {@const s = sev(a.severity)}
         {@const st = annState(a, clock.now)}
-        <li class="ann sev-{a.severity}" class:ended={st.k === 'ended'}>
+        <li class={[`ann sev-${a.severity}`, { ended: st.k === 'ended' }]}>
           <span class="ic"><Icon name={s.icon} size={16} /></span>
           <div class="body">
             <div class="t">
@@ -208,7 +208,7 @@
       <span class="label" id="an-sev">{t('pages.ann.severity')}</span>
       <div class="seg" role="radiogroup" aria-labelledby="an-sev">
         {#each SEVERITIES as s (s.v)}
-          <button type="button" role="radio" aria-checked={severity === s.v} class:active={severity === s.v} onclick={() => (severity = s.v)}>{t(`pages.ann.sev.${s.v}`)}</button>
+          <button type="button" role="radio" aria-checked={severity === s.v} class={{ active: severity === s.v }} onclick={() => (severity = s.v)}>{t(`pages.ann.sev.${s.v}`)}</button>
         {/each}
       </div>
     </div>

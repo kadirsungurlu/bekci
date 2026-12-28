@@ -82,13 +82,13 @@
   {:else}
     <ul class="list">
       {#each shown as d (d.id)}
-        <li class:cur={d.current}>
+        <li class={{ cur: d.current }}>
           <Icon name="smartphone" size={16} />
           <div class="info">
             <div class="row1">
               <span class="dev">{d.name}</span>
               {#if d.current}<span class="badge up">{t('account.mobile.current')}</span>{/if}
-              <span class="badge" class:accent={d.access === 'manage'} title={t('account.mobile.accessLabel')} data-testid="mobile-access">{t(`account.mobile.access.${d.access ?? (d.role === 'viewer' ? 'watch' : 'respond')}`)}</span>
+              <span class={["badge", { accent: d.access === 'manage' }]} title={t('account.mobile.accessLabel')} data-testid="mobile-access">{t(`account.mobile.access.${d.access ?? (d.role === 'viewer' ? 'watch' : 'respond')}`)}</span>
               {#if d.manage && d.access !== 'manage'}<span class="muted small" role="img" title={t('account.mobile.managePanelOff')} aria-label={t('account.mobile.managePanelOff')}><Icon name="info" size={13} /></span>{/if}
               {#if d.push}<span class="badge">{t('account.mobile.push')}</span>{/if}
             </div>

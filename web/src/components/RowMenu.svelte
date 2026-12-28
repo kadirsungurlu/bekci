@@ -59,12 +59,12 @@
   </button>
   {#if open}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="dropdown" class:up role="menu" tabindex="-1" onclick={(e) => e.stopPropagation()}>
+    <div class={["dropdown", { up }]} role="menu" tabindex="-1" onclick={(e) => e.stopPropagation()}>
       {#each items as it (it.label)}
         {#if it.href}
-          <a role="menuitem" href={it.href} class:danger={it.danger} onclick={close}><Icon name={it.icon} size={15} /> {it.label}</a>
+          <a role="menuitem" href={it.href} class={{ danger: it.danger }} onclick={close}><Icon name={it.icon} size={15} /> {it.label}</a>
         {:else}
-          <button role="menuitem" type="button" class:danger={it.danger} onclick={() => pick(it)}>
+          <button role="menuitem" type="button" class={{ danger: it.danger }} onclick={() => pick(it)}>
             <Icon name={it.icon} size={15} />
             {it.label}
           </button>

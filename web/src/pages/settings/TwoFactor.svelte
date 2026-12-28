@@ -145,7 +145,7 @@
 
 <div class="card tf">
   <div class="head">
-    <span class="ic" class:on={status?.enabled}><Icon name={status?.enabled ? 'shield-check' : 'shield'} size={20} /></span>
+    <span class={["ic", { on: status?.enabled }]}><Icon name={status?.enabled ? 'shield-check' : 'shield'} size={20} /></span>
     <div class="t">
       <h2 class="card-title">{t('account.twoFactor.title')}</h2>
       {#if status}
@@ -187,7 +187,7 @@
 <Modal bind:open={wizOpen} title={t('account.twoFactor.title')} width={520} dismissable={step !== 4}>
   <ol class="steps" aria-label={t('account.twoFactor.stepsLabel')}>
     {#each STEPS as s, i (s)}
-      <li class:done={step > i + 1} class:cur={step === i + 1} aria-current={step === i + 1 ? 'step' : undefined}>
+      <li class={{ done: step > i + 1, cur: step === i + 1 }} aria-current={step === i + 1 ? 'step' : undefined}>
         <span class="n">{#if step > i + 1}<Icon name="check" size={12} stroke={3} />{:else}{i + 1}{/if}</span>
         <span class="l">{s}</span>
       </li>

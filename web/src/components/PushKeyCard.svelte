@@ -74,7 +74,7 @@
         {#if set}
           <button class="btn sm" onclick={remove} disabled={busy}>{t('settings.general.pushKey.remove')}</button>
         {/if}
-        <button class="btn sm" class:primary={!set} onclick={rotate} disabled={busy}>
+        <button class={["btn sm", { primary: !set }]} onclick={rotate} disabled={busy}>
           {set ? t('settings.general.pushKey.rotate') : t('settings.general.pushKey.create')}
         </button>
       </div>

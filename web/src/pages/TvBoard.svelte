@@ -131,7 +131,7 @@
 
   <ul class="counts">
     {#each ORDER as k (k)}
-      <li class="c {k}" class:zero={byKind[k].length === 0}>
+      <li class={[`c ${k}`, { zero: byKind[k].length === 0 }]}>
         <span class="n">{byKind[k].length}</span><span class="l">{t(`tv.counts.${k}`)}</span>
       </li>
     {/each}
@@ -146,7 +146,7 @@
   {/if}
 
   {#if problems.length}
-    <section class="problems" class:many={problems.length > 8} aria-label={headline}>
+    <section class={["problems", { many: problems.length > 8 }]} aria-label={headline}>
       {#each problems as m (m.id)}
         {@const k = monitorKind(m)}
         <a class="pcard {k}" href="#/monitors/{m.id}">

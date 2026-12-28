@@ -538,9 +538,7 @@
   <div class="layout">
     <section class="main-col">
       <div
-        class="chips"
-        class:fade-l={chipFade.l}
-        class:fade-r={chipFade.r}
+        class={["chips", { "fade-l": chipFade.l, "fade-r": chipFade.r }]}
         role="radiogroup"
         aria-label={t('monitors.list.filterByStatus')}
         bind:this={chipsEl}
@@ -551,8 +549,7 @@
             type="button"
             role="radio"
             aria-checked={filter === c.v}
-            class="chip {c.c}"
-            class:on={filter === c.v}
+            class={[`chip ${c.c}`, { on: filter === c.v }]}
             onclick={() => (filter = filter === c.v ? 'all' : c.v)}
           >
             {#if c.c}<i class="cdot" aria-hidden="true"></i>{/if}<b>{c.n}</b>
@@ -571,7 +568,7 @@
       </div>
       <div class="toolbar" bind:this={toolbarEl}>
         {#if session.canEdit}
-          <label class="selbox check" class:on={selIds.length > 0} title={t('monitors.list.selectAllTitle')}>
+          <label class={["selbox check", { on: selIds.length > 0 }]} title={t('monitors.list.selectAllTitle')}>
             <input
               type="checkbox"
               checked={allSelected}
@@ -612,7 +609,7 @@
           <option value="uptime">{t('monitors.list.sUptime')}</option>
         </select>
         {#if tagOptions.length}
-          <select class="input sel tsel" bind:value={tagFilter} aria-label={t('monitors.list.tagFilter')} class:on={!!activeTag}>
+          <select class={["input sel tsel", { on: !!activeTag }]} bind:value={tagFilter} aria-label={t('monitors.list.tagFilter')}>
             <option value="">{t('monitors.list.allTags')}</option>
             {#each tagOptions as tg (tg.id)}<option value={String(tg.id)}>{tg.name} ({tg.count})</option>{/each}
           </select>
@@ -629,8 +626,7 @@
       </div>
 
       <div
-        class="card list"
-        class:scroll={listMax > 0}
+        class={["card list", { scroll: listMax > 0 }]}
         style:max-height={listMax ? `${listMax}px` : null}
         bind:this={listEl}
         onscroll={onAnyScroll}
@@ -745,10 +741,7 @@
     </section>
 
     <aside
-      class="side"
-      class:scroll={sideMax > 0}
-      class:more-below={sideMore.below}
-      class:more-above={sideMore.above}
+      class={["side", { scroll: sideMax > 0, "more-below": sideMore.below, "more-above": sideMore.above }]}
       style:max-height={sideMax ? `${sideMax}px` : null}
       bind:this={sideEl}
       onscroll={updateSideMore}
@@ -772,7 +765,7 @@
             <div class="muted small">{t('monitors.list.monitoring', { count: counts.total })}</div>
           </div>
         </div>
-        <div class="counts" class:four={counts.maint > 0}>
+        <div class={["counts", { four: counts.maint > 0 }]}>
           <div><b class="c-down">{counts.down}</b><span>{t('monitors.list.cDown')}</span></div>
           <div><b class="c-up">{counts.up}</b><span>{t('monitors.list.cUp')}</span></div>
           {#if counts.maint > 0}
@@ -811,9 +804,9 @@
                 {@const manual = inc.kind === 'manual'}
                 {@const srv = isServerIncident(inc.kind)}
                 <li>
-                  <span class="mdot" class:down={!inc.resolved_at && !partial} class:pend={!inc.resolved_at && partial} aria-hidden="true"></span>
+                  <span class={["mdot", { down: !inc.resolved_at && !partial, pend: !inc.resolved_at && partial }]} aria-hidden="true"></span>
                   <a class="mname" href="#/incidents/{inc.id}">{srv ? inc.server_name || (inc.kind === 'mesh' ? t('incidents.kind.meshName') : '') : manual ? inc.title : inc.monitor_name}</a>
-                  <span class="mval" class:c-down={!inc.resolved_at && !partial} class:c-pending={!inc.resolved_at && partial}>
+                  <span class={["mval", { "c-down": !inc.resolved_at && !partial, "c-pending": !inc.resolved_at && partial }]}>
                     {inc.resolved_at ? t('overview.side.lasted', { d: fmtDuration(inc.resolved_at - inc.started_at) }) : t('overview.side.ongoingFor', { d: fmtDuration(clock.now - inc.started_at) })}
                   </span>
                   <span class="msub" title={fmtDate(inc.started_at)}>
@@ -854,7 +847,7 @@
               <li>
                 <Icon name="wrench" size={13} />
                 <a class="mname" href={session.canEdit ? `#/maintenance/${mt.id}` : '#/maintenance'}>{mt.title}</a>
-                <span class="mval" class:c-maint={mt.status === 'active'}>
+                <span class={["mval", { "c-maint": mt.status === 'active' }]}>
                   {mt.status === 'active' ? t('overview.side.maintNow') : t('overview.side.maintIn', { d: fmtDurationShort(mt.next_start - clock.now) })}
                 </span>
                 {#if mt.status !== 'active'}<span class="msub">{fmtDate(mt.next_start)}</span>{/if}

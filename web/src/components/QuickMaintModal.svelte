@@ -136,7 +136,7 @@
       <span class="label" id="qm-dur">{t('maintenance.quick.duration')}</span>
       <div class="choices" role="radiogroup" aria-labelledby="qm-dur">
         {#each CHOICES as c (c.v)}
-          <button type="button" role="radio" aria-checked={choice === c.v} class:active={choice === c.v} onclick={() => (choice = c.v)}>
+          <button type="button" role="radio" aria-checked={choice === c.v} class={{ active: choice === c.v }} onclick={() => (choice = c.v)}>
             {t(`maintenance.quick.${c.k}`)}
           </button>
         {/each}

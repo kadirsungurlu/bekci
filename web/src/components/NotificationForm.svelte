@@ -384,7 +384,7 @@
             <span>{f.label}{#if f.help}<small>{f.help}</small>{/if}</span>
           </label>
         {:else}
-        <div class="field" class:wide={f.wide || f.kind === 'textarea'}>
+        <div class={["field", { wide: f.wide || f.kind === 'textarea' }]}>
           <label for="f-{f.key}">
             {f.label}
             {#if f.optional}<span class="muted">{t('notifyTypes.form.optional')}</span>{/if}
@@ -514,7 +514,7 @@
               <span class="label">{t('notifications.rules.quietMode')}</span>
               <div class="seg" role="radiogroup" aria-label={t('notifications.rules.quietMode')}>
                 {#each ['critical', 'none'] as const as m (m)}
-                  <button type="button" role="radio" aria-checked={quietMode === m} class:active={quietMode === m} onclick={() => (quietMode = m)}>
+                  <button type="button" role="radio" aria-checked={quietMode === m} class={{ active: quietMode === m }} onclick={() => (quietMode = m)}>
                     {t(`notifications.rules.quietModes.${m}`)}
                   </button>
                 {/each}

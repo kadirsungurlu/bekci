@@ -240,7 +240,7 @@
       </thead>
       <tbody>
         {#each sorted as u (u.id)}
-          <tr class:dim={u.disabled}>
+          <tr class={{ dim: u.disabled }}>
             <td data-label={t('users.list.user')} class="un">
               <span class="unw">
                 <span class="av" aria-hidden="true">{(u.display_name || u.username).slice(0, 1).toLocaleUpperCase('tr')}</span>

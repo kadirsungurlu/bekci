@@ -357,11 +357,11 @@
     <div class="stack">
       <FilePick bind:file={rFile} accept=".json,application/json" id="rs-file" label={t('backup.restore.pick')} disabled={busy !== ''} />
       <div class="modes" role="radiogroup" aria-label={t('backup.restore.modeLabel')}>
-        <label class="mode" class:on={rMode === 'merge'}>
+        <label class={["mode", { on: rMode === 'merge' }]}>
           <input type="radio" name="rmode" value="merge" bind:group={rMode} />
           <span><b>{t('backup.restore.merge')}</b><small>{t('backup.restore.mergeHelp')}</small></span>
         </label>
-        <label class="mode danger" class:on={rMode === 'replace'}>
+        <label class={["mode danger", { on: rMode === 'replace' }]}>
           <input type="radio" name="rmode" value="replace" bind:group={rMode} />
           <span>
             <b>{t('backup.restore.replace')}</b>
@@ -369,7 +369,7 @@
           </span>
         </label>
       </div>
-      <div class="field pwf" class:needs={rNeedsPassword}>
+      <div class={["field pwf", { needs: rNeedsPassword }]}>
         <label for="r-pw">{t('backup.restore.password')}</label>
         <input id="r-pw" class="input" type="password" bind:value={rPassword} autocomplete="off" placeholder={t('backup.restore.passwordPh')} />
         <span class="help">{t('backup.restore.passwordHelp')}</span>

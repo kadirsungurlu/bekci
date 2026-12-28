@@ -71,7 +71,7 @@
         <legend class="label">{t('users.form.role')}</legend>
         <div class="role-list">
           {#each ROLES as r (r)}
-            <label class="role" class:active={role === r}>
+            <label class={["role", { active: role === r }]}>
               <input type="radio" name="inv-role" value={r} bind:group={role} />
               <span>
                 <span class="rl">{ROLE_LABELS[r]}</span>

@@ -112,7 +112,7 @@
     <EmptyState icon="info" text={t('monitors.calendar.empty')} />
   {:else}
     <div class="scroll" bind:this={scroller}>
-    <div class="wrap" class:loading={!points} aria-label={t('monitors.calendar.title')} role="img">
+    <div class={["wrap", { loading: !points }]} aria-label={t('monitors.calendar.title')} role="img">
       <div class="months" aria-hidden="true">
         {#each grid.months as m (m.col)}
           <span style="grid-column:{m.col + 1}">{m.label}</span>

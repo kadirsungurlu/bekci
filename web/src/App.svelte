@@ -457,7 +457,7 @@
       </button>
       <nav aria-label={t('nav.mainMenu')}>
         {#each nav as n (n.href)}
-          <a href={n.href} class:active={n.match.includes(route.name)} aria-current={n.match.includes(route.name) ? 'page' : undefined}>
+          <a href={n.href} class={{ active: n.match.includes(route.name) }} aria-current={n.match.includes(route.name) ? 'page' : undefined}>
             <Icon name={n.icon} />
             <span>{n.label}</span>
             {#if n.href === '#/' && downCount > 0}<span class="count">{downCount}</span>{/if}
@@ -471,9 +471,7 @@
           {#each proNav as p (p.id)}
             <a
               href="#/pro/{p.id}"
-              class:locked={p.durum === 'kilitli'}
-              class:soon={p.durum === 'hazirlaniyor'}
-              class:active={route.name === 'pro' && route.id === p.id}
+              class={{ locked: p.durum === 'kilitli', soon: p.durum === 'hazirlaniyor', active: route.name === 'pro' && route.id === p.id }}
               aria-current={route.name === 'pro' && route.id === p.id ? 'page' : undefined}
               title={p.durum === 'kilitli' ? t('nav.proLocked') : p.durum === 'hazirlaniyor' ? t('license.pro.soonMenu') : undefined}
             >
@@ -510,7 +508,7 @@
           <span class="offline" title={t('nav.offlineTip')}><Icon name="wifi-off" size={14} /> {t('nav.offline')}</span>
         {/if}
         {#if pwa.standalone}
-          <button class="btn ghost icon top-btn" class:spin={syncing} onclick={resync} aria-label={t('nav.refreshData')}>
+          <button class={["btn ghost icon top-btn", { spin: syncing }]} onclick={resync} aria-label={t('nav.refreshData')}>
             <Icon name="refresh" size={18} />
           </button>
         {/if}
@@ -523,9 +521,7 @@
     <CommandPalette bind:open={paletteOpen} />
     <main class="main">
       <div
-        class="content"
-        class:wide={route.name === 'list' || route.name === 'servers' || route.name === 'incidents' || route.name === 'notifications' || route.name === 'pages' || route.name === 'maintenance' || route.name === 'page-edit' || route.name === 'page-new' || (route.name === 'pro' && !!proMenuItem(route.id)?.genis)}
-        class:form-page={route.name === 'new' || route.name === 'edit' || route.name === 'maint-new' || route.name === 'maint-edit'}
+        class={["content", { wide: route.name === 'list' || route.name === 'servers' || route.name === 'incidents' || route.name === 'notifications' || route.name === 'pages' || route.name === 'maintenance' || route.name === 'page-edit' || route.name === 'page-new' || (route.name === 'pro' && !!proMenuItem(route.id)?.genis), "form-page": route.name === 'new' || route.name === 'edit' || route.name === 'maint-new' || route.name === 'maint-edit' }]}
       >
         {#if session.isAdmin}<UpdateBanner />{/if}
         <LicenseBanner />
@@ -581,7 +577,7 @@
 
     <nav class="tabbar" aria-label={t('nav.mainMenu')} style="--tabs:{tabs.length}">
       {#each tabs as n (n.href)}
-        <a href={n.href} class:active={n.match.includes(route.name)} aria-current={n.match.includes(route.name) ? 'page' : undefined}>
+        <a href={n.href} class={{ active: n.match.includes(route.name) }} aria-current={n.match.includes(route.name) ? 'page' : undefined}>
           <span class="ti">
             <Icon name={n.icon} size={20} />
             {#if n.href === '#/' && downCount > 0}<span class="count">{downCount}</span>{/if}

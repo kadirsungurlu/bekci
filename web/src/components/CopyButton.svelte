@@ -48,8 +48,7 @@
 
 <button
   type="button"
-  class={cls}
-  class:copied
+  class={[cls, { copied }]}
   aria-label={iconOnly ? (copied ? t('common.copied') : (ariaLabel ?? label)) : ariaLabel}
   data-tip={iconOnly ? (copied ? t('common.copied') : (ariaLabel ?? label)) : undefined}
   onclick={copy}

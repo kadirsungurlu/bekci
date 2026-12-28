@@ -237,10 +237,10 @@
 {:else}
   <div class="sections" role="tablist" aria-label={t('servers.inventory.title')}>
     {#each SECTIONS as s (s.key)}
-      <button role="tab" aria-selected={section === s.key} class:active={section === s.key} onclick={() => pick(s.key)}>
+      <button role="tab" aria-selected={section === s.key} class={{ active: section === s.key }} onclick={() => pick(s.key)}>
         <Icon name={s.icon} size={15} />
         <span>{t(`servers.inventory.sections.${s.key}`)}</span>
-        <span class="count" class:warn={s.key === 'certs' && certAlarm > 0}>{counts[s.key]}</span>
+        <span class={["count", { warn: s.key === 'certs' && certAlarm > 0 }]}>{counts[s.key]}</span>
       </button>
     {/each}
   </div>
@@ -303,7 +303,7 @@
               <td data-label={t('servers.inventory.colState')}>
                 <span class="pill {c.health === 'unhealthy' ? 'down' : stateClass(c.state)}">{stLabel(c.state)}{c.health ? ` · ${stLabel(c.health)}` : ''}</span>
               </td>
-              <td data-label={t('servers.inventory.colRestarts')} class="num" class:hot={c.restart_count > 0}>{c.restart_count}</td>
+              <td data-label={t('servers.inventory.colRestarts')} class={["num", { hot: c.restart_count > 0 }]}>{c.restart_count}</td>
               <td data-label={t('servers.inventory.colStarted')}>{startedAt(c.started_at) ? fmtRelative(startedAt(c.started_at), now) : '-'}</td>
             </tr>
             {@render chart('c:' + c.name, 'c', c.name)}

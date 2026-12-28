@@ -144,14 +144,14 @@
             <span class="nl">{t('servers.security.updates.total')}</span>
           </div>
           <div class="nb">
-            <span class="nv" class:c-pending={upd.security > 0 && !oldestOver} class:c-down={upd.security > 0 && oldestOver}>{upd.security < 0 ? '—' : upd.security}</span>
+            <span class={["nv", { "c-pending": upd.security > 0 && !oldestOver, "c-down": upd.security > 0 && oldestOver }]}>{upd.security < 0 ? '—' : upd.security}</span>
             <span class="nl">{t('servers.security.updates.security')}</span>
           </div>
         </div>
         {#if upd.security < 0}
           <p class="muted small line">{t('servers.security.updates.noSecInfo')}</p>
         {:else if oldestSec}
-          <p class="line" class:c-down={oldestOver}>
+          <p class={["line", { "c-down": oldestOver }]}>
             {#if oldestOver}<Icon name="alert" size={14} />{/if}
             <span>{t('servers.security.updates.oldest', { d: oldestDays < 1 ? t('servers.security.pkgs.today') : fmtDays(oldestDays) })}</span>
           </p>
@@ -204,7 +204,7 @@
           <div class="rb">
             <span class="pill pending">{t('servers.security.reboot.required')}</span>
             {#if rebootDays >= 0}
-              <span class="small" class:c-pending={rebootDays > 0} title={fmtDate(data.reboot_since ?? 0)}>
+              <span class={["small", { "c-pending": rebootDays > 0 }]} title={fmtDate(data.reboot_since ?? 0)}>
                 {rebootDays > 0 ? t('servers.security.reboot.since', { d: rebootDays }) : t('servers.security.reboot.sinceToday')}
               </span>
             {/if}
@@ -234,7 +234,7 @@
       {#if auth}
         <div class="nums">
           <div class="nb">
-            <span class="nv" class:c-pending={auth.failed_24h > 0}>{auth.failed_24h}</span>
+            <span class={["nv", { "c-pending": auth.failed_24h > 0 }]}>{auth.failed_24h}</span>
             <span class="nl">{t('servers.security.auth.failed24')}</span>
           </div>
           {#if !isWin}
@@ -247,7 +247,7 @@
         <svg class="bars" viewBox="0 0 240 48" preserveAspectRatio="none" role="img" aria-label={t('servers.security.auth.chart')}>
           {#each hours24 as h, i (h.hour)}
             {@const bh = h.failed ? Math.max(2, (h.failed / maxFailed) * 46) : 1}
-            <rect x={i * 10 + 1} y={48 - bh} width="8" height={bh} class:on={h.failed > 0}>
+            <rect x={i * 10 + 1} y={48 - bh} width="8" height={bh} class={{ on: h.failed > 0 }}>
               <title>{isWin ? t('servers.security.auth.hourTipWin', { h: fmtTime(h.hour), f: h.failed }) : t('servers.security.auth.hourTip', { h: fmtTime(h.hour), f: h.failed, a: h.accepted })}</title>
             </rect>
           {/each}
@@ -324,11 +324,11 @@
           {#if !avOK}<p class="muted small line">{t('servers.security.av.problemHint')}</p>{/if}
           <dl class="meta">
             <dt>{t('servers.security.av.realtime')}</dt>
-            <dd class:c-pending={!av.realtime}>{onOff(av.realtime)}</dd>
+            <dd class={{ "c-pending": !av.realtime }}>{onOff(av.realtime)}</dd>
             <dt>{t('servers.security.av.service')}</dt>
-            <dd class:c-pending={!av.service || !av.enabled}>{onOff(av.service && av.enabled)}</dd>
+            <dd class={{ "c-pending": !av.service || !av.enabled }}>{onOff(av.service && av.enabled)}</dd>
             <dt>{t('servers.security.av.sigAge')}</dt>
-            <dd class:c-pending={sigHours >= 72} title={av.sig_updated ? fmtDate(av.sig_updated) : ''}>{sigHours < 0 ? t('servers.security.updates.unknown') : sigText(sigHours)}</dd>
+            <dd class={{ "c-pending": sigHours >= 72 }} title={av.sig_updated ? fmtDate(av.sig_updated) : ''}>{sigHours < 0 ? t('servers.security.updates.unknown') : sigText(sigHours)}</dd>
             {#if av.sig_version}
               <dt>{t('servers.security.av.sigVersion')}</dt>
               <dd class="mono-name">{av.sig_version}</dd>
@@ -338,7 +338,7 @@
             <dt>{t('servers.security.av.fullScan')}</dt>
             <dd>{scanText(av.full_age_d)}</dd>
             <dt>{t('servers.security.av.threats30')}</dt>
-            <dd class:c-pending={av.threats_30d > 0}>{av.threats_30d}</dd>
+            <dd class={{ "c-pending": av.threats_30d > 0 }}>{av.threats_30d}</dd>
             <dt>{t('servers.security.av.tamper')}</dt>
             <dd>{onOff(av.tamper)}</dd>
           </dl>
@@ -352,8 +352,8 @@
       <div class="tools">
         <h2 class="card-title ttl">{t('servers.security.auth.ipsTitle')}</h2>
         <div class="seg" role="group" aria-label={t('servers.security.auth.ipsTitle')}>
-          <button aria-pressed={ipRange === '24'} class:active={ipRange === '24'} onclick={() => (ipRange = '24')}>{t('servers.security.auth.range24')}</button>
-          <button aria-pressed={ipRange === '7d'} class:active={ipRange === '7d'} onclick={() => (ipRange = '7d')}>{t('servers.security.auth.range7d')}</button>
+          <button aria-pressed={ipRange === '24'} class={{ active: ipRange === '24' }} onclick={() => (ipRange = '24')}>{t('servers.security.auth.range24')}</button>
+          <button aria-pressed={ipRange === '7d'} class={{ active: ipRange === '7d' }} onclick={() => (ipRange = '7d')}>{t('servers.security.auth.range7d')}</button>
         </div>
       </div>
       {#if ips.length === 0}
@@ -411,8 +411,8 @@
           <input class="input" type="search" bind:value={q} placeholder={isWU ? t('servers.security.pkgs.searchWU') : t('servers.security.pkgs.search')} aria-label={isWU ? t('servers.security.pkgs.searchWU') : t('servers.security.pkgs.search')} />
         </div>
         <div class="seg" role="group" aria-label={t('servers.security.pkgs.title')}>
-          <button aria-pressed={!onlySec} class:active={!onlySec} onclick={() => (onlySec = false)}>{t('servers.security.pkgs.all')} <span class="cnt">{pkgs.length}</span></button>
-          <button aria-pressed={onlySec} class:active={onlySec} onclick={() => (onlySec = true)}>{t('servers.security.pkgs.onlySec')} <span class="cnt">{secCount}</span></button>
+          <button aria-pressed={!onlySec} class={{ active: !onlySec }} onclick={() => (onlySec = false)}>{t('servers.security.pkgs.all')} <span class="cnt">{pkgs.length}</span></button>
+          <button aria-pressed={onlySec} class={{ active: onlySec }} onclick={() => (onlySec = true)}>{t('servers.security.pkgs.onlySec')} <span class="cnt">{secCount}</span></button>
         </div>
       </div>
       {#if upd?.truncated}
@@ -440,7 +440,7 @@
               <tr>
                 <td data-label={colName}><span class="mono-name">{p.name}</span></td>
                 {#if !isWU}<td data-label={t('servers.security.pkgs.colCurrent')} class="ver">{p.current || '—'}</td>{/if}
-                <td data-label={colNew} class:ver={!isWU}>{p.new}</td>
+                <td data-label={colNew} class={{ ver: !isWU }}>{p.new}</td>
                 <td data-label={t('servers.security.pkgs.colKind')}>
                   <span class="tags">
                     {#if p.security}<span class="pill pending sm">{t('servers.security.pkgs.sec')}</span>{:else}<span class="muted small">{t('servers.security.pkgs.regular')}</span>{/if}
@@ -448,7 +448,7 @@
                     {#if p.esm}<span class="pill maintenance sm">{t('servers.security.pkgs.esm')}</span>{/if}
                   </span>
                 </td>
-                <td data-label={t('servers.security.pkgs.colWait')} class="num" class:hot={pkgOver(p)} title={fmtDate(p.first_seen)}>{waitText(p)}</td>
+                <td data-label={t('servers.security.pkgs.colWait')} class={["num", { hot: pkgOver(p) }]} title={fmtDate(p.first_seen)}>{waitText(p)}</td>
               </tr>
             {/each}
           </tbody>

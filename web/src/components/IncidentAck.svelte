@@ -102,7 +102,7 @@
       <legend class="label">{t('incidents.ack.duration')}</legend>
       <div class="dur-list" role="radiogroup" aria-label={t('incidents.ack.duration')}>
         {#each DURATIONS as d (d.key)}
-          <label class="dur" class:on={minutes === d.min}>
+          <label class={["dur", { on: minutes === d.min }]}>
             <input type="radio" name="snooze-min" value={d.min} bind:group={minutes} />
             <span>{t(`incidents.ack.durations.${d.key}`)}</span>
           </label>

@@ -106,10 +106,10 @@
         >{#each tParts('monitors.bulk.selected') as p, i (i)}{#if p.slot === 'n'}<b>{n}</b>{:else}{p.text}{/if}{/each}</span
       >
       <div class="seg" role="radiogroup" aria-label={t('monitors.bulk.operation')}>
-        <button type="button" role="radio" aria-checked={mode === 'add'} class:active={mode === 'add'} onclick={() => (mode = 'add')}>
+        <button type="button" role="radio" aria-checked={mode === 'add'} class={{ active: mode === 'add' }} onclick={() => (mode = 'add')}>
           {t('common.add')}
         </button>
-        <button type="button" role="radio" aria-checked={mode === 'remove'} class:active={mode === 'remove'} onclick={() => (mode = 'remove')}>
+        <button type="button" role="radio" aria-checked={mode === 'remove'} class={{ active: mode === 'remove' }} onclick={() => (mode = 'remove')}>
           {kind === 'tag' ? t('common.remove') : t('monitors.bulk.detach')}
         </button>
       </div>
@@ -132,7 +132,7 @@
         {:else if kind === 'tag'}
           {#each tags as tg (tg.id)}
             {@const u = usage(tg.id)}
-            <label class="opt" class:on={pick === tg.id}>
+            <label class={["opt", { on: pick === tg.id }]}>
               <input type="radio" name="bulk-pick" value={tg.id} checked={pick === tg.id} onchange={() => (pick = tg.id)} />
               <span class="o-main"><TagChip name={tg.name} color={tg.color} /></span>
               {#if u}<small class="u">{usageText(u)}</small>{/if}
@@ -142,7 +142,7 @@
           {#each channels as ch (ch.id)}
             {@const st = NOTIFY_STYLE[ch.type]}
             {@const u = usage(ch.id)}
-            <label class="opt" class:on={pick === ch.id}>
+            <label class={["opt", { on: pick === ch.id }]}>
               <input type="radio" name="bulk-pick" value={ch.id} checked={pick === ch.id} onchange={() => (pick = ch.id)} />
               <span class="ticon" style="--c:{st?.color ?? 'var(--accent)'}"><Icon name={st?.icon ?? 'bell'} size={15} /></span>
               <span class="o-main">

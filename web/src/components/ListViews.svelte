@@ -72,8 +72,7 @@
   <button
     bind:this={btn}
     type="button"
-    class="input lv-btn"
-    class:on={!!active}
+    class={["input lv-btn", { on: !!active }]}
     aria-haspopup="dialog"
     aria-expanded={open}
     onclick={() => (open = !open)}
@@ -87,7 +86,7 @@
       {#if views.length}
         <ul>
           {#each views as v (v.name)}
-            <li class:cur={active === v}>
+            <li class={{ cur: active === v }}>
               <button type="button" class="pick" onclick={() => apply(v)}>
                 {#if active === v}<Icon name="check" size={14} />{:else}<span class="sp"></span>{/if}
                 <span class="nm">{v.name}</span>

@@ -53,7 +53,7 @@
 {#if visible.length > 1}
   <nav class="stabs" use:tabscroll aria-label={t('settings.sectionsLabel')} bind:this={navEl}>
     {#each visible as tb (tb.key)}
-      <a href={tb.href} class:active={tb.key === tab} aria-current={tb.key === tab ? 'page' : undefined}>
+      <a href={tb.href} class={{ active: tb.key === tab }} aria-current={tb.key === tab ? 'page' : undefined}>
         <Icon name={tb.icon} size={16} />
         {t(`settings.tabs.${tb.key}`)}
       </a>

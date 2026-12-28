@@ -64,7 +64,7 @@
   <div class="head">
     <h2 class="card-title">{t('monitors.incoming.title')}</h2>
     {#if info && !failed}
-      <button class="btn sm" class:primary={!info.exists} onclick={rotate} disabled={busy}>
+      <button class={["btn sm", { primary: !info.exists }]} onclick={rotate} disabled={busy}>
         {info.exists ? t('monitors.incoming.rotate') : t('monitors.incoming.create')}
       </button>
     {/if}

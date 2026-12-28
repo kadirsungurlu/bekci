@@ -406,7 +406,7 @@
   }
 </script>
 
-<div class="sv w-{layout.width} st-{layout.style}" class:pub-light={light} class:embedded class:no-up={!showUptime} {lang}>
+<div class={[`sv w-${layout.width} st-${layout.style}`, { "pub-light": light, embedded, "no-up": !showUptime }]} {lang}>
   <header class="top">
     <div class="wrap top-in">
       <div class="brand">
@@ -421,7 +421,7 @@
         </div>
       </div>
       <div class="top-r">
-        <div class="refresh" class:on={live}>
+        <div class={["refresh", { on: live }]}>
           {#if live}
             <span class="live pulse" aria-hidden="true"></span><strong class="live-t">{t('pub.live')}</strong>
             <span class="live-sep" aria-hidden="true">·</span>{t('pub.liveInfo', { time: fmtTime(page.updated_at) })}
@@ -579,7 +579,7 @@
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
     <div class="bars" onclick={(e) => pick(e, key)} role="img" aria-label="{m.name}: {uptimeLabel.toLowerCase()} {fmtPct(upOf(m))}">
       {#each bars as b, i (i)}
-        <span class="bar {barKind(b)}" class:sel={picked?.key === key && picked.i === i} data-i={i} data-tip={barTip(b)}></span>
+        <span class={[`bar ${barKind(b)}`, { sel: picked?.key === key && picked.i === i }]} data-i={i} data-tip={barTip(b)}></span>
       {/each}
     </div>
     <div class="axis" aria-hidden="true">
@@ -638,7 +638,7 @@
       aria-label="{m.name}: {uptimeLabel.toLowerCase()} {fmtPct(upOf(m))}"
     >
       {#each bars as b, i (i)}
-        <span class="bar {barKind(b)}" class:sel={picked?.key === key && picked.i === i} data-i={i} data-tip={barTip(b)}></span>
+        <span class={[`bar ${barKind(b)}`, { sel: picked?.key === key && picked.i === i }]} data-i={i} data-tip={barTip(b)}></span>
       {/each}
     </div>
     {#if showUptime && multiWins.length}
@@ -687,7 +687,7 @@
 {#snippet group(sec: PublicPage['sections'][number], si: number)}
           {@const canFold = !!page.collapsible && !!sec.title}
           {@const isFolded = canFold && folded.has(si)}
-          <section class="panel group" class:folded={isFolded}>
+          <section class={["panel group", { folded: isFolded }]}>
             {#if sec.title}
               {#if canFold}
                 <button type="button" class="g-head g-fold" aria-expanded={!isFolded} onclick={() => toggleFold(si)}>
@@ -732,7 +732,7 @@
 
 {#snippet maintenanceList()}
   {#each maintenance as m (m.id)}
-    <article class="panel mw" class:ongoing={m.ongoing}>
+    <article class={["panel mw", { ongoing: m.ongoing }]}>
       <span class="mw-ic"><Icon name="wrench" size={18} /></span>
       <div class="mw-b">
         <div class="mw-t">
@@ -779,7 +779,7 @@
       {@const ongoing = inc.resolved_at === 0}
       {@const manual = inc.kind === 'manual'}
       {@const upd = inc.updates ?? []}
-      <li class:ongoing>
+      <li class={{ ongoing }}>
         <span class="i-ic" aria-hidden="true"><Icon name={ongoing ? 'alert-circle' : 'check-circle'} size={18} /></span>
         <div class="i-b">
           <div class="i-t">

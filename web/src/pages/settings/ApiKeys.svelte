@@ -156,7 +156,7 @@
       </thead>
       <tbody>
         {#each keys as k (k.id)}
-          <tr class:dim={k.status !== 'active'}>
+          <tr class={{ dim: k.status !== 'active' }}>
             <td data-label={t('common.name')} class="nm">{k.name}</td>
             {#if showAll}<td data-label={t('apiKeys.col.owner')}>{k.username}</td>{/if}
             <td data-label={t('apiKeys.col.scope')}>
@@ -212,7 +212,7 @@
         </select>
         <span class="help">{scope === 'read' ? t('apiKeys.form.readHelp') : t('apiKeys.form.help', { viewer: ROLE_LABELS.viewer })}</span>
       </div>
-      <div class:grid-2={scope === 'full'}>
+      <div class={{ "grid-2": scope === 'full' }}>
         {#if scope === 'full'}
           <div class="field">
             <label for="ak-role">{t('apiKeys.col.scope')}</label>

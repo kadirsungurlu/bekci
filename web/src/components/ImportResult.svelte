@@ -87,10 +87,10 @@
         {#each rows as r (r.k)}
           <tr>
             <th scope="row">{t(`backup.result.kinds.${r.k}`)}</th>
-            <td class:c-up={(result.created[r.k] ?? 0) > 0}>{result.created[r.k] ?? 0}</td>
+            <td class={{ "c-up": (result.created[r.k] ?? 0) > 0 }}>{result.created[r.k] ?? 0}</td>
             <td>{result.existing[r.k] ?? 0}</td>
-            <td class:c-pending={(result.skipped[r.k] ?? 0) > 0}>{result.skipped[r.k] ?? 0}</td>
-            {#if result.deleted}<td class:c-down={(result.deleted[r.k] ?? 0) > 0}>{result.deleted[r.k] ?? 0}</td>{/if}
+            <td class={{ "c-pending": (result.skipped[r.k] ?? 0) > 0 }}>{result.skipped[r.k] ?? 0}</td>
+            {#if result.deleted}<td class={{ "c-down": (result.deleted[r.k] ?? 0) > 0 }}>{result.deleted[r.k] ?? 0}</td>{/if}
           </tr>
         {/each}
       </tbody>
@@ -111,12 +111,12 @@
 
   {#if items.length}
     <div class="seg" role="radiogroup" aria-label={t('backup.result.filter')}>
-      <button type="button" role="radio" aria-checked={filter === 'all'} class:active={filter === 'all'} onclick={() => (filter = 'all')}
+      <button type="button" role="radio" aria-checked={filter === 'all'} class={{ active: filter === 'all' }} onclick={() => (filter = 'all')}
         >{t('backup.result.all', { count: items.length })}</button
       >
       {#each ['created', 'existing', 'skipped'] as const as r (r)}
         {#if count(r) > 0}
-          <button type="button" role="radio" aria-checked={filter === r} class:active={filter === r} onclick={() => (filter = r)}>
+          <button type="button" role="radio" aria-checked={filter === r} class={{ active: filter === r }} onclick={() => (filter = r)}>
             {RES[r].l} ({count(r)})
           </button>
         {/if}

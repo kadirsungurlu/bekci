@@ -404,7 +404,7 @@
   });
 </script>
 
-<div class="pub" class:pub-light={light}>
+<div class={["pub", { "pub-light": light }]}>
   {#if previewId !== undefined}
     <div class="preview-bar" role="note">
       <Icon name="eye" size={15} />

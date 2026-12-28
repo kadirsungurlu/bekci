@@ -177,7 +177,7 @@
           <tr>
             <td class="mono">{a.ip}</td>
             <td>
-              <span class="res" class:ok={a.result === 'ok'} title={a.error ?? ''}>{className(a.result)}</span>
+              <span class={["res", { ok: a.result === 'ok' }]} title={a.error ?? ''}>{className(a.result)}</span>
             </td>
             <td class="num">{fmtDur(a.elapsed_ms)}</td>
           </tr>
@@ -199,8 +199,8 @@
     {:else}
       <div class="stats">
         <div><span class="sl">{t('incidents.conn.pingSent')}</span><span class="sv">{g.ping.sent}</span></div>
-        <div><span class="sl">{t('incidents.conn.pingReceived')}</span><span class="sv" class:bad={g.ping.received === 0} class:good={g.ping.received > 0}>{g.ping.received}</span></div>
-        <div><span class="sl">{t('incidents.conn.pingLoss')}</span><span class="sv" class:bad={g.ping.loss_pct > 0}>{g.ping.loss_pct}%</span></div>
+        <div><span class="sl">{t('incidents.conn.pingReceived')}</span><span class={["sv", { bad: g.ping.received === 0, good: g.ping.received > 0 }]}>{g.ping.received}</span></div>
+        <div><span class="sl">{t('incidents.conn.pingLoss')}</span><span class={["sv", { bad: g.ping.loss_pct > 0 }]}>{g.ping.loss_pct}%</span></div>
         <div class="wide">
           {#if g.ping.received === 1}
             <span class="sl">{t('incidents.conn.pingRttOne')}</span>
@@ -224,7 +224,7 @@
       {#if g.dns.rcode}
         <dt>{t('incidents.conn.dnsRcode')}</dt>
         <dd>
-          <span class="res" class:ok={g.dns.rcode === 'NOERROR'}>{g.dns.rcode === 'timeout' ? className('timeout') : g.dns.rcode}</span>
+          <span class={["res", { ok: g.dns.rcode === 'NOERROR' }]}>{g.dns.rcode === 'timeout' ? className('timeout') : g.dns.rcode}</span>
           {#if g.dns.elapsed_ms}<span class="muted small"> · {fmtDur(g.dns.elapsed_ms)}</span>{/if}
         </dd>
       {/if}

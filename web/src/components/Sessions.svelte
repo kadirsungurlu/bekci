@@ -83,7 +83,7 @@
   {:else}
     <ul class="list">
       {#each shown as s (s.id)}
-        <li class:cur={s.current}>
+        <li class={{ cur: s.current }}>
           <Icon name={/iPhone|Android/.test(s.user_agent) ? 'smartphone' : 'monitor'} size={16} />
           <div class="info">
             <div class="row1">

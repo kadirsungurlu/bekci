@@ -36,7 +36,7 @@
   {#each LOCALES as l (l)}
     <button
       type="button"
-      class:on={i18n.locale === l}
+      class={{ on: i18n.locale === l }}
       aria-pressed={i18n.locale === l}
       disabled={busy}
       lang={l}
