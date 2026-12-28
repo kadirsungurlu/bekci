@@ -7,8 +7,8 @@
 # 1) Belgeler: docs-src/{tr,en}/*.md → statik HTML, arama dizini, site haritası.
 #    Bağımlılıklar docs-build/package-lock.json ile sabit. Kırık bağlantı, eksik
 #    çeviri ya da indirilebilir dosyayla uyuşmayan kod bloğu derlemeyi durdurur.
-# node:24-alpine
-FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1 AS docs
+# node:26-alpine
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS docs
 WORKDIR /build
 COPY docs-build/package.json docs-build/package-lock.json ./
 RUN npm ci --no-audit --no-fund
