@@ -3,7 +3,7 @@
 // Playwright'lı bir kapta çalıştırılır (Chromium SVG'yi birebir çizer). playwright
 // paketi web/ bağımlılığı değildir; ayrı bir node_modules klasöründen bağlanır:
 //   docker run --rm -v "$PWD/web":/pw/web -v <playwright'lı node_modules>:/pw/node_modules \
-//     -w /pw mcr.microsoft.com/playwright:v1.55.0-noble node /pw/web/scripts/icons/render.mjs
+//     -w /pw mcr.microsoft.com/playwright:v1.66.1-noble node /pw/web/scripts/icons/render.mjs
 //
 // Simge tasarımı favicon ile aynıdır (koyu zeminde yeşil durum noktası). "maskable"
 // sürümde nokta, Android'in maske güvenli alanı (merkezdeki %80'lik daire) içinde kalır.
