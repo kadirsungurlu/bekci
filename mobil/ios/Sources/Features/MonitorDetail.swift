@@ -45,6 +45,7 @@ struct MonitorDetailView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
+            .padding(.top, 4)
             .padding(.bottom, 28)
         }
         .background(TK.bg)
