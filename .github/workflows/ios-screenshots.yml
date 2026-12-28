@@ -31,7 +31,8 @@ concurrency:
 jobs:
   screenshots:
     # arm64 kuyruğunda iş düştüğü için intel. macos-26-intel telefon testlerinde 65 dk sonra bağlantıyı yitirdi (52398345755),
-    # macos-15-intel hızlı takımı 30 dk'da bitiriyor (52369531057); tam telefon takımı 60 dk'yı aşıyor (52387299708).
+    # macos-15-intel hızlı takımı 30 dk'da bitiriyor (52369531057); tam telefon takımı tek işte 60 dk'yı aşıyor
+    # (52387299708), bu yüzden telefonlar iki parçaya bölünür: tr (hızlı takım) ve diger (kalan her test).
     runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 90
     strategy:
@@ -39,7 +40,12 @@ jobs:
       matrix:
         # buyuk: iPhone NN Pro Max (440 pt, ASC 6.9" 1320x2868); kucuk: duz iPhone NN (~390 pt, taslağın genişliği);
         # ipad: iPad Pro 13-inch (ASC 13" 2064x2752), yalnız ana ekranlar (testIPadTr/En).
-        device: ${{ fromJSON(inputs.ipad_giris && '["kucuk","ipad"]' || (inputs.hizli && '["kucuk"]' || '["buyuk","kucuk","ipad"]')) }}
+        # parca: tr = açık/koyu TR + TR widget; diger = tr dışındaki TÜM telefon testleri (yeni test kendiliğinden buraya girer).
+        # Toplam 5 iş: aynı anda en çok 5 macOS işi koşabiliyor.
+        include: >-
+          ${{ fromJSON(inputs.ipad_giris && '[{"device":"kucuk","parca":"giris"},{"device":"ipad","parca":"ipad"}]'
+          || (inputs.hizli && '[{"device":"kucuk","parca":"tr"}]'
+          || '[{"device":"buyuk","parca":"tr"},{"device":"buyuk","parca":"diger"},{"device":"kucuk","parca":"tr"},{"device":"kucuk","parca":"diger"},{"device":"ipad","parca":"ipad"}]')) }}
     defaults:
       run:
         working-directory: mobil/ios
@@ -78,30 +84,45 @@ jobs:
 
       - name: UI tests
         env:
-          HIZLI: ${{ inputs.hizli == true }}
-          IPAD_GIRIS: ${{ inputs.ipad_giris == true }}
-          CIHAZ: ${{ matrix.device }}
+          PARCA: ${{ matrix.parca }}
         run: |
           set +e
           set -o pipefail
-          ONLY="-only-testing:BekciUITests/ScreenshotTests"
-          if [ "$CIHAZ" = ipad ]; then
-            ONLY="-only-testing:BekciUITests/ScreenshotTests/testIPadTr -only-testing:BekciUITests/ScreenshotTests/testIPadEn"
-          elif [ "$IPAD_GIRIS" = "true" ]; then
-            ONLY="-only-testing:BekciUITests/ScreenshotTests/testSignIn"
-          elif [ "$HIZLI" = "true" ]; then
-            ONLY="-only-testing:BekciUITests/ScreenshotTests/testTrLight -only-testing:BekciUITests/ScreenshotTests/testTrDark -only-testing:BekciUITests/ScreenshotTests/testWidgetsLight -only-testing:BekciUITests/ScreenshotTests/testWidgetsDark"
+          T=BekciUITests/ScreenshotTests
+          TR="testTrLight testTrDark testWidgetsLight testWidgetsDark"
+          SEC=""
+          case "$PARCA" in
+            ipad) for t in testIPadTr testIPadEn; do SEC="$SEC -only-testing:$T/$t"; done ;;
+            giris) SEC="-only-testing:$T/testSignIn" ;;
+            tr) for t in $TR; do SEC="$SEC -only-testing:$T/$t"; done ;;
+            diger) SEC="-only-testing:$T"; for t in $TR; do SEC="$SEC -skip-testing:$T/$t"; done ;;
+            *) echo "::error::bilinmeyen parça: $PARCA"; exit 1 ;;
+          esac
+          kos() {
+            rm -rf Screenshots.xcresult
+            xcodebuild test \
+              -project Bekci.xcodeproj \
+              -scheme Bekci \
+              -configuration Debug \
+              -destination "id=$SIM_ID" \
+              -derivedDataPath build-shots \
+              $SEC \
+              -resultBundlePath Screenshots.xcresult \
+              CODE_SIGNING_ALLOWED=NO 2>&1 | tee xcodebuild.log | xcbeautify
+            STATUS=${PIPESTATUS[0]}
+          }
+          kos
+          # Yalnız simülatör altyapı hatası (test koşucusu hiç açılamadı, tek test başlamadı) bir kez yeniden denenir
+          # (52387299708: "Timed out waiting for AX loaded notification"). Kırılan test yeniden denenmez.
+          if [ "$STATUS" != 0 ] && grep -q "failed to initialize for UI testing" xcodebuild.log && ! grep -q "^Test Case .* started" xcodebuild.log; then
+            echo "::warning::simülatör test koşucusunu açamadı, simülatör yeniden başlatılıp bir kez daha deneniyor"
+            xcrun simctl shutdown "$SIM_ID"
+            xcrun simctl boot "$SIM_ID"
+            xcrun simctl bootstatus "$SIM_ID" -b
+            xcrun simctl status_bar "$SIM_ID" override --time 14:35 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 --dataNetwork wifi
+            kos
           fi
-          xcodebuild test \
-            -project Bekci.xcodeproj \
-            -scheme Bekci \
-            -configuration Debug \
-            -destination "id=$SIM_ID" \
-            -derivedDataPath build-shots \
-            $ONLY \
-            -resultBundlePath Screenshots.xcresult \
-            CODE_SIGNING_ALLOWED=NO | xcbeautify
-          echo "STATUS=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+          echo "STATUS=$STATUS" >> "$GITHUB_ENV"
           exit 0
 
       - name: Export attachments
@@ -131,11 +152,11 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: ios-screenshots-${{ matrix.device }}
+          name: ios-screenshots-${{ matrix.device }}-${{ matrix.parca }}
           path: |
             mobil/ios/screenshots
             mobil/ios/Screenshots.xcresult
           retention-days: 14
 
       - name: Fail if tests failed
-        run: test "${STATUS:-0}" = "0"
+        run: test "${STATUS:-1}" = "0"
