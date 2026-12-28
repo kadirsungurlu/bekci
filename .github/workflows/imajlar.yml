@@ -675,9 +675,20 @@ jobs:
           [[ "$OZET" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::imaj özeti alınamadı: $OZET"; exit 1; }
           for imaj in "$DOCKERHUB_IMAGE" "ghcr.io/${REPO,,}"; do
             cosign sign --yes "$imaj@$OZET"
-            cosign verify "$imaj@$OZET" \
-              --certificate-identity-regexp "^https://github.com/${REPO}/\.github/workflows/imajlar\.yml@refs/(heads/main|tags/v.*)$" \
-              --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null
+            # Docker Hub OCI referrer dizini imzayı birkaç saniye geç
+            # gösterebilir ("no signatures found", v1.11.0 CI 52309573634):
+            # doğrulama 6 kez 10 sn arayla denenir, imza yeniden atılmaz.
+            dogrulandi=""
+            for deneme in 1 2 3 4 5 6; do
+              if cosign verify "$imaj@$OZET" \
+                --certificate-identity-regexp "^https://github.com/${REPO}/\.github/workflows/imajlar\.yml@refs/(heads/main|tags/v.*)$" \
+                --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null; then
+                dogrulandi=1; break
+              fi
+              echo "doğrulama $deneme/6 başarısız, 10 sn sonra yeniden: $imaj@$OZET"
+              sleep 10
+            done
+            [ -n "$dogrulandi" ] || { echo "::error::imza doğrulanamadı: $imaj@$OZET"; exit 1; }
             echo "imzalandı ve doğrulandı: $imaj@$OZET"
           done
       - name: Yüklenen imajı iki mimaride çalıştır
