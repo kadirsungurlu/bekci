@@ -229,7 +229,7 @@
         {#if c.metrics?.length}
           <div class="metrics">
             {#each c.metrics as m (m.name)}
-              {@const on = sel?.check === c.name && sel.metric === m.name}
+              {const on = $derived(sel?.check === c.name && sel.metric === m.name)}
               <button class={["metric", { on, fire: firing(c, m.name) }]} aria-pressed={on} onclick={() => pick(c, m)}>
                 <span class="mname">{m.name}</span>
                 <span class="mval">{fmtVal(m.value, m.unit)}</span>
@@ -247,7 +247,7 @@
                 {/each}
               </div>
               {#if chart}
-                {@const unit = series?.unit ?? ''}
+                {const unit = $derived(series?.unit ?? '')}
                 <LineChart label="{c.name} / {sel.metric}" times={chart.times} from={chart.from} to={chart.to} interval={chart.interval} series={chart.series} band={chart.band} bytes={unit === 'B'} format={(v) => fmtVal(v, unit)} />
               {:else if series}
                 <p class="muted small">{t('servers.checks.chartEmpty')}</p>

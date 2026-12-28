@@ -445,7 +445,7 @@
     <legend class="label">{t('incidents.merge.parent')}</legend>
     <div class="par-list" role="radiogroup" aria-label={t('incidents.merge.parent')}>
       {#each pickedItems as c (c.id)}
-        {@const block = childBlock(c, parentId)}
+        {const block = $derived(childBlock(c, parentId))}
         <label class={["par-i", { on: parentId === c.id, off: !parentOk(c) }]}>
           <input type="radio" name="merge-parent" value={c.id} bind:group={parentId} disabled={!parentOk(c)} />
           <span class="par-t">

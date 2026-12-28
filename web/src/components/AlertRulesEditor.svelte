@@ -296,11 +296,11 @@
 {:else}
   <div class="rules">
     {#each rows as r (r.key)}
-      {@const info = METRICS[r.metric]}
-      {@const orig = byKey.get(ruleKey(r))}
-      {@const err = showErrors ? rowError(r) : null}
-      {@const rname = `${metricLabel(r.metric)}${r.metric === 'disk' && r.mount ? ` (${mountLabel(r.mount)})` : ''}`}
-      {@const ctx = t('alerts.aria.ctx', { metric: rname })}
+      {const info = $derived(METRICS[r.metric])}
+      {const orig = $derived(byKey.get(ruleKey(r)))}
+      {const err = $derived(showErrors ? rowError(r) : null)}
+      {const rname = $derived(`${metricLabel(r.metric)}${r.metric === 'disk' && r.mount ? ` (${mountLabel(r.mount)})` : ''}`)}
+      {const ctx = $derived(t('alerts.aria.ctx', { metric: rname }))}
       <div class={["rule", { firing: orig?.firing, off: !r.active }]}>
         <div class="rl">
           <select

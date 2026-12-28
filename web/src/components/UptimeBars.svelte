@@ -40,7 +40,7 @@
 
 <div class="bars" role="img" aria-label={summary}>
   {#each bars as b, i (b.t)}
-    {@const share = downShare(b)}
+    {const share = $derived(downShare(b))}
     <!-- Karışık saat oranına göre bölünür (altta kırmızı, üstte yeşil): toparlanma
          saat bitmeden görünür. -->
     <span

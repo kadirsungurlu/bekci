@@ -80,7 +80,7 @@
   {#if rules.length}
     <ul class="rules">
       {#each rules as r, i (r.tag_id + ':' + r.value)}
-        {@const tg = tagById.get(r.tag_id)}
+        {const tg = $derived(tagById.get(r.tag_id))}
         <li>
           <TagChip name={r.name ?? tg?.name ?? `#${r.tag_id}`} color={r.color ?? tg?.color ?? ''} value={r.value} onremove={() => remove(i)} />
           <span class="muted small">{r.value ? t('tags.rule.withValue') : t('tags.rule.anyValue')} · {t('tags.rule.matches', { count: matches(r) })}</span>

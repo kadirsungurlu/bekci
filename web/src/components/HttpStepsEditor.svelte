@@ -69,7 +69,7 @@
 
   <ol class="list">
     {#each model.steps as st, i (st.uid)}
-      {@const vars = availableVars(model, i)}
+      {const vars = $derived(availableVars(model, i))}
       <li class="card step">
         <div class="head">
           <span class="num" aria-hidden="true">{i + 1}</span>

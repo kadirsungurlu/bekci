@@ -488,7 +488,7 @@
 </div>
 
 {#snippet overall()}
-  {@const ov = OVERALL[page.status] ?? OVERALL.unknown}
+  {const ov = $derived(OVERALL[page.status] ?? OVERALL.unknown)}
   <section class="hero st-{page.status}" aria-live="polite">
     <span class="hero-ic"><Icon name={ov.icon} size={26} stroke={2.6} /></span>
     <div>
@@ -547,8 +547,8 @@
 {/snippet}
 
 {#snippet barMonitor(m: PublicMonitor, key: string)}
-  {@const st = MON[m.status] ?? MON.pending}
-  {@const bars = shown(m.bars, m.status === 'paused')}
+  {const st = $derived(MON[m.status] ?? MON.pending)}
+  {const bars = $derived(shown(m.bars, m.status === 'paused'))}
   <div class="mon">
     <div class="m-top">
       <div class="m-name">
@@ -594,7 +594,7 @@
 {/snippet}
 
 {#snippet compactMonitor(m: PublicMonitor)}
-  {@const st = MON[m.status] ?? MON.pending}
+  {const st = $derived(MON[m.status] ?? MON.pending)}
   <li class="crow">
     <span class="c-dot {st.c}" aria-hidden="true"></span>
     <span class="c-name">
@@ -619,8 +619,8 @@
 {/snippet}
 
 {#snippet rowMonitor(m: PublicMonitor, key: string)}
-  {@const st = MON[m.status] ?? MON.pending}
-  {@const bars = shown(m.bars)}
+  {const st = $derived(MON[m.status] ?? MON.pending)}
+  {const bars = $derived(shown(m.bars))}
   <li class="rrow">
     <!-- Durum ışığı: metin rozeti yerine; durum ekran okuyucuya ve ipucuna yazılır. -->
     <span class="light {st.c}" role="img" aria-label={t('pub.statusLight', { status: st.l })} data-tip={st.l}></span>
@@ -685,8 +685,8 @@
 {/snippet}
 
 {#snippet group(sec: PublicPage['sections'][number], si: number)}
-          {@const canFold = !!page.collapsible && !!sec.title}
-          {@const isFolded = canFold && folded.has(si)}
+          {const canFold = $derived(!!page.collapsible && !!sec.title)}
+          {const isFolded = $derived(canFold && folded.has(si))}
           <section class={["panel group", { folded: isFolded }]}>
             {#if sec.title}
               {#if canFold}
@@ -776,9 +776,9 @@
 {#snippet incidentItems(list: PublicIncident[])}
   <ul>
     {#each list as inc, i (i)}
-      {@const ongoing = inc.resolved_at === 0}
-      {@const manual = inc.kind === 'manual'}
-      {@const upd = inc.updates ?? []}
+      {const ongoing = $derived(inc.resolved_at === 0)}
+      {const manual = $derived(inc.kind === 'manual')}
+      {const upd = $derived(inc.updates ?? [])}
       <li class={{ ongoing }}>
         <span class="i-ic" aria-hidden="true"><Icon name={ongoing ? 'alert-circle' : 'check-circle'} size={18} /></span>
         <div class="i-b">
@@ -828,8 +828,8 @@
 {/snippet}
 
 {#snippet historyBlock(h: HistoryView)}
-  {@const prevOff = !h.oldest || h.month <= h.oldest}
-  {@const nextOff = h.month >= thisMonth()}
+  {const prevOff = $derived(!h.oldest || h.month <= h.oldest)}
+  {const nextOff = $derived(h.month >= thisMonth())}
   <a class="h-back" href={h.backUrl}><Icon name="chevron-left" size={16} /> {t('pub.historyBack')}</a>
   <section class="panel inc" aria-busy={h.loading}>
     <div class="inc-h h-head">

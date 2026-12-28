@@ -176,8 +176,8 @@
   {:else}
     <ul class="anns">
       {#each sorted as a (a.id)}
-        {@const s = sev(a.severity)}
-        {@const st = annState(a, clock.now)}
+        {const s = $derived(sev(a.severity))}
+        {const st = $derived(annState(a, clock.now))}
         <li class={[`ann sev-${a.severity}`, { ended: st.k === 'ended' }]}>
           <span class="ic"><Icon name={s.icon} size={16} /></span>
           <div class="body">
@@ -217,7 +217,7 @@
       <textarea id="an-b" class="input plain" rows="4" maxlength="5000" bind:value={body} placeholder={t('pages.ann.bodyPlaceholder')}></textarea>
     </div>
     {#each otherLangs as l (l)}
-      {@const tx = trans[l]}
+      {const tx = $derived(trans[l])}
       <details class="acc trans" open={!!(tx.title || tx.body)}>
         <summary>{t('pages.ann.transTitle', { lang: t(`common.languages.${l}`) })}</summary>
         <div class="stack">

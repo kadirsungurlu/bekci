@@ -143,7 +143,7 @@
     aria-label={t('probes.topo.label')}
   >
     {#each segs as s (s.l.a + '-' + s.l.b)}
-      {@const label = tip(s.l)}
+      {const label = $derived(tip(s.l))}
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <g class="link {s.l.state}" tabindex="0" role="img" aria-label={label.replaceAll('\n', '. ')} data-tip={label} data-state={s.l.state}>
         <line class="hit" x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} />
@@ -157,7 +157,7 @@
       </g>
     {/each}
     {#each topo.nodes as n (n.id)}
-      {@const name = nameOf(n.id)}
+      {const name = $derived(nameOf(n.id))}
       <g class={["node", { main: n.main }]}>
         <title>{name}</title>
         <rect x={n.x - BOX_W / 2} y={n.y - BOX_H / 2} width={BOX_W} height={BOX_H} rx="6" />

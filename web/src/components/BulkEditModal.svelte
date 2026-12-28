@@ -131,7 +131,7 @@
           <div class="empty-note">{t('monitors.bulk.noTagsCreate')}</div>
         {:else if kind === 'tag'}
           {#each tags as tg (tg.id)}
-            {@const u = usage(tg.id)}
+            {const u = $derived(usage(tg.id))}
             <label class={["opt", { on: pick === tg.id }]}>
               <input type="radio" name="bulk-pick" value={tg.id} checked={pick === tg.id} onchange={() => (pick = tg.id)} />
               <span class="o-main"><TagChip name={tg.name} color={tg.color} /></span>
@@ -140,8 +140,8 @@
           {/each}
         {:else}
           {#each channels as ch (ch.id)}
-            {@const st = NOTIFY_STYLE[ch.type]}
-            {@const u = usage(ch.id)}
+            {const st = $derived(NOTIFY_STYLE[ch.type])}
+            {const u = $derived(usage(ch.id))}
             <label class={["opt", { on: pick === ch.id }]}>
               <input type="radio" name="bulk-pick" value={ch.id} checked={pick === ch.id} onchange={() => (pick = ch.id)} />
               <span class="ticon" style="--c:{st?.color ?? 'var(--accent)'}"><Icon name={st?.icon ?? 'bell'} size={15} /></span>

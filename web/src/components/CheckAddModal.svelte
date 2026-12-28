@@ -244,8 +244,8 @@
           <fieldset class="stack">
             <legend>{t('servers.checks.builtin.params')}</legend>
             {#each kind.params as p (p.name)}
-              {@const fid = `chk-p-${p.name}`}
-              {@const h = hint(p)}
+              {const fid = $derived(`chk-p-${p.name}`)}
+              {const h = $derived(hint(p))}
               {#if p.type === 'bool'}
                 <div class="field">
                   <label class="check">

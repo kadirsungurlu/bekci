@@ -70,7 +70,7 @@
                 {#if r.id === c.id}
                   <td class="self"></td>
                 {:else}
-                  {@const s = edge(data, r.id, c.id)}
+                  {const s = $derived(edge(data, r.id, c.id))}
                   <td title={t('probes.matrix.cell', { src: r.name, dst: c.name, state: label(s) })}>
                     <span class="cell {s}"><span class="sr">{label(s)}</span></span>
                   </td>

@@ -336,10 +336,10 @@
         <span class="a-agent">{t('overview.servers.cols.agent')}</span>
       </div>
       {#each g.items as s (s.id)}
-        {@const tone = serverTone(s)}
-        {@const st = s.latest}
-        {@const bl = badgeList(s, firingLabels(s))}
-        {@const hl = hostLine(s)}
+        {const tone = $derived(serverTone(s))}
+        {const st = $derived(s.latest)}
+        {const bl = $derived(badgeList(s, firingLabels(s)))}
+        {const hl = $derived(hostLine(s))}
         <a class="srow {tone}" href="#/servers/{s.id}">
           <div class="nm a-nm">
             <span class="sdot {tone}" title={STATE_LABELS[s.state]} aria-hidden="true"></span>
@@ -358,8 +358,8 @@
                 </div>
               {/if}
               {#if s.version}
-                {@const vt = verTitle(s)}
-                {@const tag = verTag(s)}
+                {const vt = $derived(verTitle(s))}
+                {const tag = $derived(verTag(s))}
                 <div class="sv" title={vt}>
                   <span class={["ver", { old: !!vt, bad: s.update?.state === 'failed' }]}>{s.version}</span>{#if tag}<span class={["vtag", { old: !!vt, bad: s.update?.state === 'failed' }]}>{tag}</span>{/if}
                 </div>
@@ -367,17 +367,17 @@
             </div>
           </div>
           {#if st}
-            {@const hist = s.cpu_hist ?? []}
-            {@const sc = cpuScale(hist)}
-            {@const disks = sortedDisks(s)}
-            {@const sw = st.swap_total > 0 ? swapPct(st) : null}
+            {const hist = $derived(s.cpu_hist ?? [])}
+            {const sc = $derived(cpuScale(hist))}
+            {const disks = $derived(sortedDisks(s))}
+            {const sw = $derived(st.swap_total > 0 ? swapPct(st) : null)}
             <div class="m cpu a-cpu"><span class="ml" aria-hidden="true">{metricLabel('cpu')}</span><UsageBar value={st.cpu} label="{s.name}: {metricLabel('cpu')}" inline /></div>
             <div class="trend a-trend" title={hist.length > 1 ? t('overview.servers.trendTitle', { max: fmtPctInt(sc.peak) }) : t('overview.servers.trendNone')}>
               <Sparkline values={hist} min={0} max={sc.max} w={104} h={26} tone={s.state === 'offline' ? 'muted' : st.cpu >= 90 ? 'down' : st.cpu >= 80 ? 'warn' : 'accent'} />
             </div>
             <div class="m mem a-mem"><span class="ml" aria-hidden="true">{metricLabel('mem')}</span><UsageBar value={memPct(st)} label="{s.name}: {metricLabel('mem')}" inline /></div>
             <div class="val a-swap {usageLevel(sw)}" title={sw === null ? t('overview.servers.swapNone') : metricLabel('swap')}>{sw === null ? '—' : fmtPctInt(sw)}</div>
-            {@const fm = fullestMount(st)}
+            {const fm = $derived(fullestMount(st))}
             <div class={["m disk a-disk", { multi: disks.length > 1 }]} title={diskSummary(st) || undefined}>
               <span class="ml" aria-hidden="true">{metricLabel('disk')}</span>
               <div class="d1">
@@ -386,13 +386,13 @@
                 {#if fm}<span class={["dm", { root: fm === '/' }]} aria-hidden="true">{fm}</span>{/if}
               </div>
               {#if nearFull(s)}
-                {@const fc = nearFull(s)!}
+                {const fc = $derived(nearFull(s)!)}
                 <span class={["dfc", { crit: fc.days! <= 7 }]} title={t('servers.list.fullInTitle', { mount: fc.mount, d: fmtDays(fc.days!) })}>{fc.days! < 1 ? t('servers.list.fullSoon') : t('servers.list.fullIn', { d: fmtDays(fc.days!) })}</span>
               {/if}
               {#if disks.length > 1}
                 <div class="dlist">
                   {#each disks.slice(0, disks.length > MAX_DISKS ? MAX_DISKS - 1 : MAX_DISKS) as d (d.mount)}
-                    {@const v = dpct(d)}
+                    {const v = $derived(dpct(d))}
                     <span class="dmnt">{d.mount}</span><span class="dtrack {usageLevel(v)}"><i style="width:{Math.min(100, v)}%"></i></span><span class="dpct {usageLevel(v)}">{fmtPctInt(v)}</span>
                   {/each}
                   {#if disks.length > MAX_DISKS}
@@ -428,7 +428,7 @@
             <div class="up-t a-up">{fmtUptime(st.uptime)}</div>
             <div class="agent a-agent">
               {#if s.version}
-                {@const vt = verTitle(s)}
+                {const vt = $derived(verTitle(s))}
                 <span class={["ver", { old: !!vt, bad: s.update?.state === 'failed' }]} title={vt}>{#if vt}<Icon name="arrow-up" size={11} />{/if}{s.version}</span>
                 {#if verTag(s)}<span class={["vtag", { old: !!vt, bad: s.update?.state === 'failed' }]}>{verTag(s)}</span>{/if}
               {/if}

@@ -148,7 +148,7 @@
   {#if problems.length}
     <section class={["problems", { many: problems.length > 8 }]} aria-label={headline}>
       {#each problems as m (m.id)}
-        {@const k = monitorKind(m)}
+        {const k = $derived(monitorKind(m))}
         <a class="pcard {k}" href="#/monitors/{m.id}">
           <div class="ph">
             <StatusIcon kind={k} size={30} />
@@ -165,7 +165,7 @@
   {#if rest.length}
     <section class="grid">
       {#each rest as m (m.id)}
-        {@const k = monitorKind(m)}
+        {const k = $derived(monitorKind(m))}
         <a class="tile {k}" href="#/monitors/{m.id}" title={m.target || m.name}>
           <span class="dot" aria-hidden="true"></span>
           <span class="tname">{m.name}</span>

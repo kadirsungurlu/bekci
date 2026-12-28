@@ -839,7 +839,7 @@
             {#if affected.length}
               <div class="aff">
                 {#each affected as name (name)}
-                  {@const at = data.locations.find((l) => l.name === name && l.status !== 'up')}
+                  {const at = $derived(data.locations.find((l) => l.name === name && l.status !== 'up'))}
                   <span class="aff-i"
                     ><Icon name="map-pin" size={13} /> {locName(name)}{#if at?.message}<span class="aff-m">· {at.message}</span>{/if}</span
                   >

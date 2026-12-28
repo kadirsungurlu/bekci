@@ -63,7 +63,7 @@
     </div>
     <ul class="kids">
       {#each kids as c (c.id)}
-        {@const open = c.resolved_at === 0}
+        {const open = $derived(c.resolved_at === 0)}
         <li>
           <a class="name" href="#/incidents/{c.id}">{label(c)}</a>
           <span class="muted small meta">#{c.id} · {fmtDate(c.started_at)} · {fmtDuration((open ? nowSec() : c.resolved_at) - c.started_at)}</span>

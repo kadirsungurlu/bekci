@@ -66,8 +66,8 @@
   {:else}
     <div class="list" role="group" aria-label={t('monitors.quickNotify.title')}>
       {#each channels as ch (ch.id)}
-        {@const st = NOTIFY_STYLE[ch.type]}
-        {@const on = selected.includes(ch.id)}
+        {const st = $derived(NOTIFY_STYLE[ch.type])}
+        {const on = $derived(selected.includes(ch.id))}
         <label class={["ch", { on, off: !ch.active }]}>
           <span class="ticon" style="--c:{st?.color ?? 'var(--accent)'}"><Icon name={st?.icon ?? 'bell'} size={16} /></span>
           <span class="info">

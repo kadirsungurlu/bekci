@@ -170,7 +170,7 @@
       <h3 class="day">{g.day}</h3>
       <ul class="evs">
         {#each g.list as e (`${e.time}-${e.kind}-${e.subject}`)}
-          {@const sub = detail(e)}
+          {const sub = $derived(detail(e))}
           <li class={e.level}>
             <span class="emark">
               {#if e.level === 'error' || e.level === 'warning'}

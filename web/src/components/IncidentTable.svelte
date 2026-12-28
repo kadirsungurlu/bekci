@@ -68,12 +68,12 @@
     </thead>
     <tbody>
       {#each shown as inc (inc.id)}
-        {@const ongoing = inc.resolved_at === 0}
-        {@const degraded = inc.kind === 'degraded'}
-        {@const partial = inc.kind === 'partial' || degraded}
-        {@const server = isServerIncident(inc.kind)}
-        {@const probe = isProbeIncident(inc.kind)}
-        {@const manual = inc.kind === 'manual'}
+        {const ongoing = $derived(inc.resolved_at === 0)}
+        {const degraded = $derived(inc.kind === 'degraded')}
+        {const partial = $derived(inc.kind === 'partial' || degraded)}
+        {const server = $derived(isServerIncident(inc.kind))}
+        {const probe = $derived(isProbeIncident(inc.kind))}
+        {const manual = $derived(inc.kind === 'manual')}
         <!-- Klavyeyle erişim satır sonundaki bağlantıyla; satır tıklaması fare/dokunma kolaylığı. -->
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
         <tr class={["inc-row", { partial, child: selectable && !!inc.parent_id }]} onclick={(e) => open(e, inc.id)}>

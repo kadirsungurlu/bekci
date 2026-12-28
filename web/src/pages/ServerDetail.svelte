@@ -40,6 +40,7 @@
   } from '../lib/format';
   import { t, tParts, intlLocale } from '../lib/i18n';
   import { guardUnsaved } from '../lib/forms';
+  import { fromAction } from 'svelte/attachments';
   import { tabscroll } from '../lib/tabscroll';
   import {
     STATE_LABELS,
@@ -469,13 +470,13 @@
       <span>
         {#each firingRules as r, i (r.id)}
           {#if i > 0}<br />{/if}
-          {@const parts =
-            thresholdless(r.metric)
+          {const parts =
+            $derived(thresholdless(r.metric)
               ? tParts('servers.detail.firingOffline')
               : tParts('servers.detail.firingOver', {
                   threshold: fmtMetric(r.metric, r.threshold),
                   avg: r.metric === 'disk_forecast' || r.metric === 'sec_updates_age' ? '' : r.metric === 'disk_fast' ? t('servers.detail.firingWindow', { n: r.minutes }) : r.minutes ? t('servers.detail.firingAvg', { n: r.minutes }) : '',
-                })}
+                }))}
           {#each parts as p, j (j)}{#if p.slot === 'metric'}<b>{metricLabel(r.metric)}{r.mount ? ` (${r.mount})` : ''}</b>{:else}{p.text}{/if}{/each}
           {#if r.fired_at}<span class="muted"> · {fmtRelative(r.fired_at, now)}</span>{/if}
         {/each}
@@ -483,7 +484,7 @@
     </div>
   {/if}
 
-  <div class="ptabs" use:tabscroll role="tablist" aria-label={t('servers.inventory.pageTabs')}>
+  <div class="ptabs" {@attach fromAction(tabscroll)} role="tablist" aria-label={t('servers.inventory.pageTabs')}>
     <button role="tab" aria-selected={pageTab === 'overview'} class={{ active: pageTab === 'overview' }} onclick={() => (pageTab = 'overview')}>{t('servers.inventory.tabOverview')}</button>
     <button role="tab" aria-selected={pageTab === 'inventory'} class={{ active: pageTab === 'inventory' }} onclick={() => (pageTab = 'inventory')}>{t('servers.inventory.title')}</button>
     <button role="tab" aria-selected={pageTab === 'security'} class={{ active: pageTab === 'security' }} onclick={() => (pageTab = 'security')}>{t('servers.security.tab')}</button>
@@ -734,7 +735,7 @@
               {#if hasInodes}
                 <td data-label={t('servers.detail.disks.inode')} class="nowrap">
                   {#if d.inodes}
-                    {@const ip = (100 * (d.inodes_used ?? 0)) / d.inodes}
+                    {const ip = $derived((100 * (d.inodes_used ?? 0)) / d.inodes)}
                     <span class={{ "c-down": ip >= 90, "c-pending": ip >= 80 && ip < 90 }} title={t('servers.detail.disks.inodeTitle', { u: fmtNum(d.inodes_used ?? 0), t: fmtNum(d.inodes) })}>{fmtPctInt(ip)}</span>
                   {:else}
                     <span class="muted">-</span>
@@ -743,7 +744,7 @@
               {/if}
               <td data-label={t('servers.detail.disks.forecast')} class="fc">
                 {#if forecastOf(d.mount)?.status === 'growing' && forecastOf(d.mount)?.days != null}
-                  {@const fc = forecastOf(d.mount)!}
+                  {const fc = $derived(forecastOf(d.mount)!)}
                   <span class={["nowrap", { "c-down": fc.days! <= 7, "c-pending": fc.days! > 7 && fc.days! <= 30 }]}>{fullText(fc.days!)}</span>
                   <span class="muted small nowrap">{t('servers.detail.disks.perDay', { v: fmtBytes(fc.per_day) })}</span>
                 {:else}

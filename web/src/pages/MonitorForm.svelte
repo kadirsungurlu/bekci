@@ -1685,7 +1685,7 @@
         <p class="help nomargin sp">{t('monitors.form.notifyHelp')}</p>
         <div class="channels">
           {#each channels as ch (ch.id)}
-            {@const viaTag = tagNotifIds.includes(ch.id) && !notifIds.includes(ch.id)}
+            {const viaTag = $derived(tagNotifIds.includes(ch.id) && !notifIds.includes(ch.id))}
             <label class={["check ch", { "via-tag": viaTag }]} title={viaTag ? t('monitors.form.viaTagHelp') : undefined}>
               {#if viaTag}
                 <input type="checkbox" checked disabled />
@@ -1714,7 +1714,7 @@
         {#if mtags.length}
           <ul class="mtags">
             {#each mtags as mt (mt.id)}
-              {@const tg = tagById.get(mt.id)}
+              {const tg = $derived(tagById.get(mt.id))}
               <li>
                 <span class="mt-chip"><TagChip name={tg?.name ?? `#${mt.id}`} color={tg?.color ?? ''} /></span>
                 <input

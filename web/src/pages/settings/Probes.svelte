@@ -456,7 +456,7 @@
       </thead>
       <tbody>
         {#each sorted as p (p.id)}
-          {@const st = probeState(p)}
+          {const st = $derived(probeState(p))}
           <tr class={{ dim: !p.active }}>
             <td data-label={t('common.name')} class="nm">
               <span class="nmw">

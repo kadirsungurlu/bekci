@@ -340,7 +340,7 @@
               <circle cx={hx} cy={yOf(band.hi[hover]!)} r="3" fill={band.color} stroke="var(--bg)" stroke-width="1.5" />
             {/if}
             {#each series as s, i (i)}
-              {@const v = layers[i].hi[hover]}
+              {const v = $derived(layers[i].hi[hover])}
               {#if v !== null && v !== undefined}
                 <circle cx={hx} cy={yOf(v)} r="4" fill={s.color} stroke="var(--bg)" stroke-width="2" />
               {/if}
@@ -352,7 +352,7 @@
           <div class="tipbox" bind:clientWidth={tw} style="left:{tipLeft}px">
             <div class="tt">{hoverTitle(times[hover])}</div>
             {#each series as s, i (i)}
-              {@const v = s.values[hover]}
+              {const v = $derived(s.values[hover])}
               <div class="tr">
                 <i class="sw" style="background:{s.color}"></i>
                 <span class="tl">{s.label}</span>

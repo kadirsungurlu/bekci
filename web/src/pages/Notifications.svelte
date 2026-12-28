@@ -83,7 +83,7 @@
 {:else}
   <div class="card list">
     {#each sorted as ch (ch.id)}
-      {@const st = NOTIFY_STYLE[ch.type]}
+      {const st = $derived(NOTIFY_STYLE[ch.type])}
       <button type="button" class={["item", { inactive: !ch.active }]} onclick={() => openForm(ch)}>
         <span class="ticon" style="--c:{st?.color ?? 'var(--accent)'}"><Icon name={st?.icon ?? 'bell'} size={18} /></span>
         <span class="info">

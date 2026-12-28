@@ -144,7 +144,7 @@
     {:else}
       <ol class="steps">
         {#each steps as s, i (i)}
-          {@const r = results[s.method]}
+          {const r = $derived(results[s.method])}
           <li>
             <span class="n" aria-hidden="true">{i + 1}</span>
             <select class="input m" aria-label={t('account.contacts.method')} bind:value={s.method}>

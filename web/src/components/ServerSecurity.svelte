@@ -246,7 +246,7 @@
         </div>
         <svg class="bars" viewBox="0 0 240 48" preserveAspectRatio="none" role="img" aria-label={t('servers.security.auth.chart')}>
           {#each hours24 as h, i (h.hour)}
-            {@const bh = h.failed ? Math.max(2, (h.failed / maxFailed) * 46) : 1}
+            {const bh = $derived(h.failed ? Math.max(2, (h.failed / maxFailed) * 46) : 1)}
             <rect x={i * 10 + 1} y={48 - bh} width="8" height={bh} class={{ on: h.failed > 0 }}>
               <title>{isWin ? t('servers.security.auth.hourTipWin', { h: fmtTime(h.hour), f: h.failed }) : t('servers.security.auth.hourTip', { h: fmtTime(h.hour), f: h.failed, a: h.accepted })}</title>
             </rect>

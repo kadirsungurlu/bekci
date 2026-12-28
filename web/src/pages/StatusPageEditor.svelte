@@ -713,7 +713,7 @@
     </section>
 
     {#each otherLangs as l (l)}
-      {@const tx = trans[l]}
+      {const tx = $derived(trans[l])}
       <details class="card" open={!!(tx.title || tx.description || tx.footer || sections.some((s) => s.titles[l]))}>
         <summary>{t('pages.editor.transTitle', { lang: t(`common.languages.${l}`) })}</summary>
         <div class="stack trans-body">
@@ -756,7 +756,7 @@
       <p class="help nomargin">{t('pages.editor.groupsHelp')}</p>
 
       {#each sections as s, si (s.key)}
-        {@const gName = s.title.trim() || t('pages.editor.groupN', { n: si + 1 })}
+        {const gName = $derived(s.title.trim() || t('pages.editor.groupN', { n: si + 1 }))}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
           class={[`group ${dropCls('group', (p) => p.kind === 'group' && p.si === si)}`, { dragging: dragging?.kind === 'group' && dragging.si === si }]}
@@ -811,7 +811,7 @@
 
           <div class="g-tag">
             {#if s.tagId}
-              {@const tg = tagById.get(s.tagId)}
+              {const tg = $derived(tagById.get(s.tagId))}
               <span class="g-tag-on">
                 <Icon name="tag" size={14} />
                 <TagChip name={tg?.name ?? `#${s.tagId}`} color={tg?.color ?? ''} value={s.tagValue} onremove={() => setSectionTag(si, [])} />
@@ -831,7 +831,7 @@
           {:else}
             <ol class="mons">
               {#each s.monitors as m, mi (m.id)}
-                {@const mon = live.byId(m.id)}
+                {const mon = $derived(live.byId(m.id))}
                 <li
                   class={[`mon ${dropCls('mon', (p) => p.kind === 'mon' && p.si === si && p.mi === mi)}`, { dragging: dragging?.kind === 'mon' && dragging.si === si && dragging.mi === mi }]}
                   data-mkey={m.id}
@@ -888,13 +888,13 @@
             </ol>
           {/if}
           {#if s.tagId}
-            {@const autos = autoOf(s)}
+            {const autos = $derived(autoOf(s))}
             {#if autos.length === 0}
               <div class="g-empty muted small">{t('pages.editor.tagNone')}</div>
             {:else}
               <ol class="mons auto">
                 {#each autos as m (m.id)}
-                  {@const mon = live.byId(m.id)}
+                  {const mon = $derived(live.byId(m.id))}
                   <li class="mon auto">
                     {#if mon}<StatusIcon kind={monitorKind(mon)} size={20} />{:else}<span class="ph"></span>{/if}
                     <span class="m-orig">{mon?.name ?? `#${m.id}`}</span>

@@ -528,7 +528,7 @@
 
   <div class="card uptimes">
     {#each RANGES as r (r.key)}
-      {@const v = detail?.uptime[r.key] ?? null}
+      {const v = $derived(detail?.uptime[r.key] ?? null)}
       <div>
         <div class="label">{t('monitors.detail.lastRange', { range: t(r.label) })}</div>
         <div class="big {({ good: 'c-up', warn: 'c-warn', bad: 'c-down', none: 'muted' })[uptimeTone(v)]}">{fmtPct(v)}</div>
@@ -545,7 +545,7 @@
   {/if}
 
   {#if monitor.type === 'push' && detail?.push_output}
-    {@const o = detail.push_output}
+    {const o = $derived(detail.push_output)}
     <PushOutputCard title={t('monitors.out.title')} body={o.body} time={o.time} up={o.up} size={o.size} truncated={o.truncated} />
   {/if}
 
@@ -598,7 +598,7 @@
   {/if}
 
   {#if detail?.content}
-    {@const c = detail.content}
+    {const c = $derived(detail.content)}
     <div class="card block">
       <div class="loc-head">
         {#if c.mode.startsWith('dns:')}
@@ -647,7 +647,7 @@
       </div>
       <ul class="locs">
         {#each locations.locations as l (l.probe_id)}
-          {@const st = LOC_STATE[l.status] ?? LOC_STATE.unknown}
+          {const st = $derived(LOC_STATE[l.status] ?? LOC_STATE.unknown)}
           <li class="loc {st.c}" title={l.status === 'down' || l.status === 'retrying' ? l.message || t(st.l) : t(st.l)}>
             <span class="ldot" aria-hidden="true"></span>
             <span class="lt">

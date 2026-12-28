@@ -32,7 +32,7 @@
   </div>
   <div class="list" role="group" aria-labelledby="{id}-l">
     {#each all as s (s.id)}
-      {@const hl = hostLine(s)}
+      {const hl = $derived(hostLine(s))}
       <label class="check item">
         <input type="checkbox" checked={set.has(s.id)} onchange={(e) => toggle(s.id, e.currentTarget.checked)} />
         <span class="dot {serverTone(s)}" aria-hidden="true"></span>

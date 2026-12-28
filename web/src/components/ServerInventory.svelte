@@ -370,7 +370,7 @@
         <thead><tr><th>{t('servers.inventory.colMount')}</th><th>{t('servers.inventory.colDevice')}</th><th>{t('servers.inventory.colFs')}</th><th class="num">{t('servers.inventory.colSize')}</th><th>{t('servers.inventory.colUsage')}</th></tr></thead>
         <tbody>
           {#each invDisks as d (d.mount)}
-            {@const pct = diskPct(d.mount)}
+            {const pct = $derived(diskPct(d.mount))}
             <tr>
               <td data-label={t('servers.inventory.colMount')}>{@render expander('d:' + d.mount, d.mount)}</td>
               <td data-label={t('servers.inventory.colDevice')} class="break">{d.device || '-'}</td>
@@ -391,8 +391,8 @@
 {/if}
 
 {#snippet cntChart(name: string)}
-  {@const from = stats!.from}
-  {@const to = stats!.to}
+  {const from = $derived(stats!.from)}
+  {const to = $derived(stats!.to)}
   <div class="charts">
     <LineChart label={t('servers.inventory.chartCpu', { name })} {times} {from} {to} interval={stats!.interval} height={150} format={pct1} axisFormat={fmtPctInt}
       series={[{ label: 'CPU', color: 'var(--chart-1)', fill: true, values: cntSeries(name, 'cpu') }]} />

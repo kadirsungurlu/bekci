@@ -3,6 +3,7 @@
   import { session } from '../lib/session.svelte';
   import Icon, { type IconName } from '../components/Icon.svelte';
   import { t } from '../lib/i18n';
+  import { fromAction } from 'svelte/attachments';
   import { tabscroll } from '../lib/tabscroll';
   import Account from './settings/Account.svelte';
   import Users from './settings/Users.svelte';
@@ -51,7 +52,7 @@
 </div>
 
 {#if visible.length > 1}
-  <nav class="stabs" use:tabscroll aria-label={t('settings.sectionsLabel')} bind:this={navEl}>
+  <nav class="stabs" {@attach fromAction(tabscroll)} aria-label={t('settings.sectionsLabel')} bind:this={navEl}>
     {#each visible as tb (tb.key)}
       <a href={tb.href} class={{ active: tb.key === tab }} aria-current={tb.key === tab ? 'page' : undefined}>
         <Icon name={tb.icon} size={16} />

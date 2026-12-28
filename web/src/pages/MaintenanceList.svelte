@@ -184,7 +184,7 @@
   {/if}
   <div class="card list">
     {#each shown as m (m.id)}
-      {@const st = MAINT_STATUS[m.status]}
+      {const st = $derived(MAINT_STATUS[m.status])}
       <div class={["item", { dim: m.status === 'ended' || m.status === 'inactive' }]}>
         <span class="ic {m.status}"><Icon name="wrench" size={18} /></span>
         <div class="info">

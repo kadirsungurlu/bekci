@@ -799,10 +799,10 @@
           {#if incidents.length}
             <ul class="mini">
               {#each incidents as inc (inc.id)}
-                {@const degraded = inc.kind === 'degraded'}
-                {@const partial = inc.kind === 'partial' || degraded}
-                {@const manual = inc.kind === 'manual'}
-                {@const srv = isServerIncident(inc.kind)}
+                {const degraded = $derived(inc.kind === 'degraded')}
+                {const partial = $derived(inc.kind === 'partial' || degraded)}
+                {const manual = $derived(inc.kind === 'manual')}
+                {const srv = $derived(isServerIncident(inc.kind))}
                 <li>
                   <span class={["mdot", { down: !inc.resolved_at && !partial, pend: !inc.resolved_at && partial }]} aria-hidden="true"></span>
                   <a class="mname" href="#/incidents/{inc.id}">{srv ? inc.server_name || (inc.kind === 'mesh' ? t('incidents.kind.meshName') : '') : manual ? inc.title : inc.monitor_name}</a>

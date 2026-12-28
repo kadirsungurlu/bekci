@@ -133,8 +133,8 @@
 {:else}
   <div class="list">
     {#each sorted as p (p.id)}
-      {@const sm = p.summary}
-      {@const lang = p.lang ?? 'tr'}
+      {const sm = $derived(p.summary)}
+      {const lang = $derived(p.lang ?? 'tr')}
       <article class={["card page", { draft: !p.published }]}>
         <a class="thumb" href="#/status-pages/{p.id}/preview" aria-label={t('pages.list.previewOf', { name: p.title })}>
           <PageThumb
@@ -232,8 +232,8 @@
               <dt>{t('pages.list.statIncident')}</dt>
               <dd>
                 {#if sm?.last_incident}
-                  {@const li = sm.last_incident}
-                  {@const ongoing = li.resolved_at === 0}
+                  {const li = $derived(sm.last_incident)}
+                  {const ongoing = $derived(li.resolved_at === 0)}
                   <span class={["inc", { ongoing }]}>
                     <span class="inc-dot" aria-hidden="true"></span>
                     <span class="inc-b">

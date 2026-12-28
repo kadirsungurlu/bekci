@@ -240,8 +240,8 @@
       </thead>
       <tbody>
         {#each items as a (a.id)}
-          {@const tone = auditTone(a.action)}
-          {@const href = auditHref(a.target_type, a.target_id)}
+          {const tone = $derived(auditTone(a.action))}
+          {const href = $derived(auditHref(a.target_type, a.target_id))}
           <tr>
             <td data-label={t('audit.col.time')} class="nowrap tm">{fmtDate(a.time)}</td>
             <td data-label={t('audit.col.user')} class="usr">{a.username || '—'}</td>

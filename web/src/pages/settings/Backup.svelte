@@ -289,7 +289,7 @@
 </script>
 
 {#snippet progress(p: Progress, what: string)}
-  {@const v = pct(p)}
+  {const v = $derived(pct(p))}
   <div class="prog" role="status">
     <div class="prog-t small">
       <span class="spinner sm-spin"></span>

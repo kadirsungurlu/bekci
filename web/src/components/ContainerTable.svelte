@@ -71,7 +71,7 @@
     {/each}
   </div>
   {#each shown as c (c.id || c.name)}
-    {@const stopped = !!c.state && c.state !== 'running'}
+    {const stopped = $derived(!!c.state && c.state !== 'running')}
     <div class={["crow", { stopped }]} role="row">
       <span class="c-name" role="cell" title={c.name}>
         {c.name}

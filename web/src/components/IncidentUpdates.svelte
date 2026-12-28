@@ -97,7 +97,7 @@
         <span class="label" id="up-st">{t('incidents.manual.state')}</span>
         <div class="seg" role="radiogroup" aria-labelledby="up-st">
           {#each INCIDENT_STATES as s (s)}
-            {@const disabled = s === 'resolved' && !manual && ongoing}
+            {const disabled = $derived(s === 'resolved' && !manual && ongoing)}
             <button
               type="button"
               role="radio"

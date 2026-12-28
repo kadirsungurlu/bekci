@@ -79,7 +79,7 @@
         <ul class="tags">
           <!-- Aynı etiket farklı değerlerle birden çok kez bağlı olabilir (içe aktarma): anahtar sıradır. -->
           {#each list as mt, i (i)}
-            {@const tg = byId.get(mt.id)}
+            {const tg = $derived(byId.get(mt.id))}
             <li>
               <span class="chip"><TagChip name={tg?.name ?? `#${mt.id}`} color={tg?.color ?? ''} /></span>
               <input
