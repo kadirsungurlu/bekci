@@ -380,11 +380,14 @@ struct ServerDetailView: View {
 
     private func load() async {
         guard let api = state.api else { return }
-        async let i = try? api.serverInfo(id: serverId)
-        async let st = try? api.serverStats(id: serverId, range: range)
-        async let tl = try? api.serverTimeline(id: serverId)
-        async let sc = try? api.serverSecurity(id: serverId)
-        let (info, stats, tline, sec) = await (i, st, tl, sc)
+        // async let + try? burada swift_task_dealloc ile çöküyordu (iOS ekran testi 52348026615,
+        // ServerDetailView.load SIGABRT); dört istek ayrı görevlerle yine paralel.
+        let id = serverId, rng = range
+        let ti = Task { try? await api.serverInfo(id: id) }
+        let tst = Task { try? await api.serverStats(id: id, range: rng) }
+        let ttl = Task { try? await api.serverTimeline(id: id) }
+        let tsc = Task { try? await api.serverSecurity(id: id) }
+        let info = await ti.value, stats = await tst.value, tline = await ttl.value, sec = await tsc.value
         if let info { self.info = info } else if let item = await state.serverDetail(serverId) {
             self.info = ServerDetailInfo(item: item, alerts: [])
         }
