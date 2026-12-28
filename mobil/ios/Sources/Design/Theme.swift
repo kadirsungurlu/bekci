@@ -187,3 +187,14 @@ struct SectionTitle: View {
             .accessibilityAddTraits(.isHeader)
     }
 }
+
+/// StatusMark + 10 pt boşluktan sonraki metnin sol hizası: alt satırlar başlıkla aynı çizgide başlar
+/// (işaret Dynamic Type ile büyüdüğü için sabit 24 pt 3 pt kayıyordu; 590 Fable 10).
+struct MarkIndent: ViewModifier {
+    @ScaledMetric(relativeTo: .body) private var mark: CGFloat = 11
+    func body(content: Content) -> some View { content.padding(.leading, mark + 10) }
+}
+
+extension View {
+    func markIndent() -> some View { modifier(MarkIndent()) }
+}

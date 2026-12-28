@@ -394,7 +394,7 @@ struct StatusV2: View {
                 let trend = m.pings.flatMap { p in Self.outageIndex(p).flatMap { Self.trendFactor(p, outage: $0) } }
                 Text(c + (trend.map { L("trend.rose", $0) } ?? ""))
                     .font(.subheadline).foregroundStyle(Theme.ink2).lineLimit(3)
-                    .padding(.leading, 24).padding(.top, 2).padding(.bottom, 10)
+                    .markIndent().padding(.top, 2).padding(.bottom, 10)
             }
             if let p = m.pings, p.count > 1 {
                 PingChart(pings: p, startLabel: nil, endLabel: L("chart.now"),
@@ -404,7 +404,7 @@ struct StatusV2: View {
                 StripView(buckets: b)
             }
             if let locs = m.locStates, !locs.isEmpty {
-                FlowChips(locs: locs).padding(.top, 20)
+                FlowChips(locs: locs).padding(.top, 10)
             }
         }
         .padding(.vertical, 14)
@@ -458,20 +458,20 @@ struct StatusV2: View {
             }
             if !offline, let d = detail, let v = d.value, (d.unit ?? "%") == "%" {
                 FillMeter(pct: v, threshold: d.threshold, accessibilityText: value)
-                    .padding(.leading, 24).padding(.top, 10)
+                    .markIndent().padding(.top, 10)
                 if d.metric == "disk" {
                     let thr = d.threshold.map { L("srv.threshold", Int($0.rounded())) } ?? ""
                     let fill = forecast?.days.map { L("srv.fillsIn", Int($0.rounded(.up))) } ?? ""
                     let line = [thr, fill].filter { !$0.isEmpty }.joined(separator: " ")
                     if !line.isEmpty {
                         Text(line).font(.system(size: 15)).foregroundStyle(Theme.ink2)
-                            .padding(.leading, 24).padding(.top, 8)
+                            .markIndent().padding(.top, 8)
                     }
                 }
             }
             if (s.firing?.count ?? 0) > 1 {
                 Text(FiringAlert.text(names: Array((s.firing ?? []).dropFirst()), details: s.firingDetail, latest: full?.latest))
-                    .font(.footnote).foregroundStyle(.secondary).padding(.leading, 24).padding(.top, 6)
+                    .font(.footnote).foregroundStyle(.secondary).markIndent().padding(.top, 6)
             }
         }
         .padding(.vertical, 14)
@@ -641,7 +641,7 @@ struct HomeMonitorRow: View {
                             accessibilityText: Self.lineText(m))
                 }
             }
-            .padding(.leading, 24)
+            .markIndent()
         }
         .padding(.horizontal, 16)
         .padding(.top, 11)
@@ -671,7 +671,7 @@ struct ServerMiniRow: View {
                     .foregroundStyle(s.tone == .down ? Theme.down : Theme.ink2)
             }
             if s.isWaiting {
-                Text(L("server.waiting")).font(.footnote).foregroundStyle(.secondary).padding(.leading, 24)
+                Text(L("server.waiting")).font(.footnote).foregroundStyle(.secondary).markIndent()
             } else if let st = s.latest {
                 HStack(alignment: .top, spacing: 14) {
                     if let hist = s.cpuHist, hist.count > 1 {
@@ -688,7 +688,7 @@ struct ServerMiniRow: View {
                         meter(L("meter.disk", Int(d.rounded())), d, det?.threshold, warn: det != nil || s.nearestForecast != nil)
                     }
                 }
-                .padding(.leading, 24)
+                .markIndent()
             }
         }
         .padding(.horizontal, 16)

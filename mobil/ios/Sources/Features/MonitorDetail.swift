@@ -25,57 +25,30 @@ struct MonitorDetailView: View {
 
     var body: some View {
         ScrollView {
-            if let d = detail {
-                content(d)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 28)
-            } else if failed {
-                VStack(spacing: 10) {
-                    Image(systemName: "wifi.exclamationmark").font(.title2).foregroundStyle(.secondary)
-                    Text(L("monitor.loadFailed")).font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    Button(L("load.retry")) { Task { await load() } }
-                        .buttonStyle(ActionButtonStyle(prominent: false))
+            VStack(alignment: .leading, spacing: 0) {
+                // Olay ve sunucu ayrıntısıyla aynı başlık: kendi geri dairesi, sağda Düzenle + menü (590 Fable 12).
+                TZNavBar { navTrailing }
+                if let d = detail {
+                    content(d)
+                } else if failed {
+                    VStack(spacing: 10) {
+                        Image(systemName: "wifi.exclamationmark").font(.title2).foregroundStyle(.secondary)
+                        Text(L("monitor.loadFailed")).font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        Button(L("load.retry")) { Task { await load() } }
+                            .buttonStyle(ActionButtonStyle(prominent: false))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 80)
+                } else {
+                    ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.top, 80)
-            } else {
-                ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 28)
         }
         .background(TK.bg)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                // Araç çubuğu zaten cam kapsül; ayrıca .bordered iç içe ikinci kapsül çiziyordu (590 Fable 3).
-                Button(L("monitor.edit")) { editTarget = EditTarget(id: monitorId) }
-                    .fontWeight(.semibold)
-                    .tint(Theme.ink)
-                Menu {
-                    if let d = detail {
-                        MonitorMenuItems(paused: !d.monitor.active,
-                                         onPause: { perform(d.monitor.active ? .pause : .resume) },
-                                         onClone: { perform(.clone) },
-                                         onMaintenance: { showMaint = true },
-                                         onDelete: { perform(.delete) })
-                        if state.canManageMonitors {
-                            Button { assign = .channels } label: { Label(L("mact.channels"), systemImage: "bell") }
-                            Button { assign = .tags } label: { Label(L("mact.tags"), systemImage: "tag") }
-                        }
-                        Divider()
-                    }
-                    Button {
-                        UIPasteboard.general.string = "bekci://izleyici/\(monitorId)"
-                    } label: { Label(L("monitor.copyLink"), systemImage: "link") }
-                    if let url = panelURL {
-                        Link(destination: url) { Label(L("monitor.openPanel"), systemImage: "safari") }
-                    }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                }
-                .accessibilityLabel(L("monitor.moreActions"))
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $editTarget) { t in editSheet(t.id) }
         .sheet(item: $assign) { k in MonitorAssignSheet(monitorId: monitorId, kind: k) { Task { await load() } } }
         .sheet(isPresented: $showMaint) { MonitorMaintenanceSheet(monitorId: monitorId, name: detail?.monitor.name ?? "") }
@@ -85,6 +58,45 @@ struct MonitorDetailView: View {
         .overlay { if working { ProgressView().padding(20).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14)) } }
         .refreshable { await load() }
         .task { await load() }
+    }
+
+    private var navTrailing: some View {
+        HStack(spacing: 8) {
+            Button { editTarget = EditTarget(id: monitorId) } label: {
+                Text(L("monitor.edit"))
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                    .padding(.horizontal, 16)
+                    .frame(height: 44)
+                    .background(TZ.surface, in: Capsule())
+                    .overlay(Capsule().strokeBorder(TZ.sep, lineWidth: 0.5))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            Menu {
+                if let d = detail {
+                    MonitorMenuItems(paused: !d.monitor.active,
+                                     onPause: { perform(d.monitor.active ? .pause : .resume) },
+                                     onClone: { perform(.clone) },
+                                     onMaintenance: { showMaint = true },
+                                     onDelete: { perform(.delete) })
+                    if state.canManageMonitors {
+                        Button { assign = .channels } label: { Label(L("mact.channels"), systemImage: "bell") }
+                        Button { assign = .tags } label: { Label(L("mact.tags"), systemImage: "tag") }
+                    }
+                    Divider()
+                }
+                Button {
+                    UIPasteboard.general.string = "bekci://izleyici/\(monitorId)"
+                } label: { Label(L("monitor.copyLink"), systemImage: "link") }
+                if let url = panelURL {
+                    Link(destination: url) { Label(L("monitor.openPanel"), systemImage: "safari") }
+                }
+            } label: {
+                TZCircleSymbol(systemName: "ellipsis")
+            }
+            .accessibilityLabel(L("monitor.moreActions"))
+        }
     }
 
     private var panelURL: URL? {
@@ -340,6 +352,7 @@ struct MonitorDetailView: View {
                           p95Label: p95.map { L("chart.p95", ResponseChart.msLabel($0)) },
                           hourly: p.hourly, accessibilityText: chartSentence(p, p95: p95),
                           height: 202,
+                          now: state.account?.demo == true ? Date(timeIntervalSince1970: TimeInterval(DemoAPI.defaultNow)) : .now,
                           initialSelection: state.account?.demo == true ? Self.peak(p.points) : nil)
                 .id(range)
         } else if range == .d30 && month == nil {

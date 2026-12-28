@@ -38,6 +38,8 @@ struct ResponseChart: View {
     var marks: [ChartEventMark] = []
     /// Toplam yükseklik: üstte 30 pt balon payı, altta 18 pt saat etiketleri.
     var height: CGFloat = 180
+    /// "Şimdi" karşılaştırmasının saati; örnek panel taslağın sabit saatini verir.
+    var now: Date = .now
     /// Açılışta seçili nokta (points dizinindeki sıra); nil ise seçim yok.
     var initialSelection: Int? = nil
 
@@ -106,7 +108,7 @@ struct ResponseChart: View {
             let d = first.addingTimeInterval(step * Double(i))
             if d < e.addingTimeInterval(-span * 0.12) { out.append((d, fmt(d))) }
         }
-        let last = abs(e.timeIntervalSinceNow) < 2 * 3600 ? (hourly ? L("chart.now") : L("day.today").lowercased()) : fmt(e)
+        let last = abs(e.timeIntervalSince(now)) < 2 * 3600 ? (hourly ? L("chart.now") : L("day.today").lowercased()) : fmt(e)
         out.append((e, last))
         return out
     }
