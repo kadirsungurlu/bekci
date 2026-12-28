@@ -547,6 +547,9 @@ jobs:
     env:
       DOCKERHUB_IMAGE: docker.io/kadirsungurlu/bekci
     strategy:
+      # Bir eşin düşmesi diğerini iptal etmesin: v1.11.0'da latest'in imza
+      # doğrulaması düşünce postgres eşi iptal edildi ve imzasız kaldı.
+      fail-fast: false
       matrix:
         include:
           - dockerfile: Dockerfile
@@ -685,8 +688,13 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$OZET" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::imaj özeti alınamadı: $OZET"; exit 1; }
+          # Önce her iki kayıt imzalanır, sonra doğrulanır: bir kaydın
+          # doğrulaması düşünce diğeri imzasız kalmasın (v1.11.0: ghcr imzasız).
           for imaj in "$DOCKERHUB_IMAGE" "ghcr.io/${REPO,,}"; do
             cosign sign --yes "$imaj@$OZET"
+          done
+          hata=0
+          for imaj in "$DOCKERHUB_IMAGE" "ghcr.io/${REPO,,}"; do
             # Docker Hub OCI referrer dizini imzayı birkaç saniye geç
             # gösterebilir ("no signatures found", v1.11.0 CI 52309573634):
             # doğrulama 6 kez 10 sn arayla denenir, imza yeniden atılmaz.
@@ -700,9 +708,10 @@ jobs:
               echo "doğrulama $deneme/6 başarısız, 10 sn sonra yeniden: $imaj@$OZET"
               sleep 10
             done
-            [ -n "$dogrulandi" ] || { echo "::error::imza doğrulanamadı: $imaj@$OZET"; exit 1; }
-            echo "imzalandı ve doğrulandı: $imaj@$OZET"
+            if [ -n "$dogrulandi" ]; then echo "imzalandı ve doğrulandı: $imaj@$OZET"
+            else echo "::error::imza doğrulanamadı: $imaj@$OZET"; hata=1; fi
           done
+          exit "$hata"
       - name: Yüklenen imajı iki mimaride çalıştır
         env:
           ONEK: ${{ matrix.onek }}
