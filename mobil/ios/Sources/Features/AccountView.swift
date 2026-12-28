@@ -68,6 +68,7 @@ struct AccountView: View {
             }
             .listStyle(.insetGrouped)
             .navigationTitle(L("tab.account"))
+            .navigationBarTitleDisplayMode(.inline)
             .confirmationDialog(L("account.signOutConfirm"), isPresented: $confirm, titleVisibility: .visible) {
                 Button(L("account.signOut"), role: .destructive) { Task { await state.signOut() } }
                 Button(L("common.cancel"), role: .cancel) {}

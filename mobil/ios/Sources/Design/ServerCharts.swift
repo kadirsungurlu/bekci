@@ -358,7 +358,7 @@ struct TZSegmented: View {
                         .frame(maxWidth: .infinity).frame(height: 32)
                         .background {
                             if on {
-                                RoundedRectangle(cornerRadius: 8, style: .continuous).fill(TZ.surface)
+                                RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.segmentOn)
                                     .shadow(color: .black.opacity(0.12), radius: 1.5, x: 0, y: 1)
                             }
                         }

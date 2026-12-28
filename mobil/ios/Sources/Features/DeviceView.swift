@@ -38,6 +38,7 @@ struct DeviceView: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle(L("more.device"))
+        .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .refreshable { await load() }
         .alert(askPassword == .enable ? L("device.enableTitle") : L("device.renewTitle"),

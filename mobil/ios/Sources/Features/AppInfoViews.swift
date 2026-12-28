@@ -61,6 +61,7 @@ struct AppSettingsView: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle(L("app.settings"))
+        .navigationBarTitleDisplayMode(.inline)
         .task { await loadNotif() }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await loadNotif() } } }
     }
@@ -114,6 +115,7 @@ struct PrivacyView: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle(L("app.privacy"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func bullet(_ t: String) -> some View {
@@ -151,6 +153,7 @@ struct AboutView: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle(L("app.about"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -176,6 +179,7 @@ struct LicensesView: View {
         }
         .listStyle(.insetGrouped)
         .navigationTitle(L("app.licenses"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

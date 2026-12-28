@@ -31,6 +31,9 @@ enum Theme {
     /// Anahtar (Toggle) açık izi: koyuda mürekkep beyaza yakın olduğundan beyaz
     /// topuz kayboluyordu (Fable 18); koyuda orta ton arduvaz.
     static let toggleOn = Color.dynamic(light: 0x1C1F24, dark: 0x6B7A90)
+    /// Bölmeli seçicide seçili parça. Koyuda kart zemini (#1C1C1E) siyah üstündeki izle aynı renge
+    /// düşüyordu; sistem seçicisinin koyu tonu kullanılır.
+    static let segmentOn = Color.dynamic(light: 0xFFFFFF, dark: 0x636366)
     static let inkOnFill = Color.dynamic(light: 0xFFFFFF, dark: 0x111316)
     static let quiet = Color(uiColor: .tertiarySystemFill)
     static let background = Color(uiColor: .systemGroupedBackground)

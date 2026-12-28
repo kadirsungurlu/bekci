@@ -251,7 +251,7 @@ struct MaintenanceFormView: View {
         let blocks = [TimeStrip.Block(start: startUnix, end: startUnix + minutes * 60, ongoing: true)]
             + otherBlocks.map { TimeStrip.Block(start: $0.start, end: $0.end, ongoing: false) }
         let base = conflict.map { L("maint.conflict", $0) } ?? L("maint.noConflict")
-        // Taslak: "Koyu blok bu bakım. Açık bloklar zaten planlı olanlar: 03:00 Coolify yedeği, ... Çakışma yok."
+        // Renk adı yok (koyu temada ters düşer): "Dolu blok bu bakım. Soluk bloklar zaten planlı olanlar: 03:00 Coolify yedeği, ... Çakışma yok."
         let planned = otherBlocks.filter { $0.start > now && $0.start < now + 86400 }.sorted { $0.start < $1.start }
             .map { MaintTime.time($0.start, tz: tz) + " " + $0.title }
         let text = planned.isEmpty ? base : L("maint.stripNote", planned.joined(separator: ", ")) + " " + base + "."
