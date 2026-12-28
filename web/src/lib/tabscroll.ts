@@ -17,9 +17,11 @@ export function tabscroll(node: HTMLElement) {
   node.addEventListener('scroll', upd, { passive: true });
   // Şeridin kendi fade-* sınıfı da değişiklik sayılır; ona ortalarsak elle kaydırma geri sıçrar.
   const mo = new MutationObserver((recs) => {
-    if (recs.some((r) => r.target !== node)) center();
+    if (recs.some((r) => r.type === 'attributes' && r.target !== node)) center();
+    // Sonradan eklenen sekme şeridin kendi boyunu değiştirmez; solma burada yeniden hesaplanır.
+    else if (recs.some((r) => r.type === 'childList')) upd();
   });
-  mo.observe(node, { attributes: true, subtree: true, attributeFilter: ['class', 'aria-selected'] });
+  mo.observe(node, { attributes: true, childList: true, subtree: true, attributeFilter: ['class', 'aria-selected'] });
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(upd) : null;
   ro?.observe(node);
   center();
