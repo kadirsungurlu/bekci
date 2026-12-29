@@ -241,3 +241,56 @@ func TestWindowsStoreCertAlert(t *testing.T) {
 		t.Fatalf("olay: %+v", d)
 	}
 }
+
+// SAĞLAM-SERTYANLIS1: kendi imzalı (Plesk varsayılanı), yerel CA (Caddy) ve
+// kullanılmayan birimdeki sertifika uyarı açmaz; kural değişmeden önce açılmış
+// olay kendiliğinden kapanır; güvenilir verenli gerçek sertifika uyarmaya devam eder.
+func TestInfoCertsNoAlarm(t *testing.T) {
+	e := newTestEnv(t)
+	e.send(cpu(1))
+	e.notif.take()
+	expired := e.clock.Add(-38 * 24 * time.Hour)
+	// Eski olay: not taşımayan ajandan gelen süresi dolmuş birim sertifikası.
+	vol := metrics.InvCert{Source: "file", Location: "/var/lib/docker/volumes/ayder-onizleme-caddy/_data/caddy/certificates/local/x/x.crt",
+		Subject: "x.local", Issuer: "Ara CA", NotBefore: expired.Add(-12 * time.Hour).Unix(), NotAfter: expired.Unix(), Fingerprint: "fpv"}
+	e.inv(vol)
+	if n := e.notif.take(); len(n) != 1 || n[0].Kind != notify.KindServerAlert {
+		t.Fatalf("eski davranış olay açmalıydı: %+v", n)
+	}
+	// Yeni ajan aynı dosyayı kullanılmayan birim diye işaretler: olay kapanır.
+	vol.Note = metrics.CertUnusedVolume
+	plesk := metrics.InvCert{Source: "port", Location: "0.0.0.0:443", Subject: "Plesk", Issuer: "Plesk", NotAfter: expired.Unix(), Fingerprint: "fpp"}
+	caddy := metrics.InvCert{Source: "file", Location: "/var/lib/caddy/x.crt", Subject: "y.local", Issuer: "Caddy Local Authority - ECC Intermediate",
+		NotAfter: expired.Unix(), Fingerprint: "fpc"}
+	e.clock = e.clock.Add(time.Minute)
+	e.inv(vol, plesk, caddy)
+	n := e.notif.take()
+	if len(n) != 1 || n[0].Kind != notify.KindServerResolved {
+		t.Fatalf("eski olay kapanmalı, yeni olay açılmamalı: %+v", n)
+	}
+	for _, x := range e.serverIncidents() {
+		if x.ResolvedAt == 0 {
+			t.Fatalf("açık olay kaldı: %+v", x)
+		}
+	}
+	// Envanterde açıklamasıyla görünür (eski ajanın Plesk satırı addan çıkarılır).
+	certs, err := e.st.ServerCerts(context.Background(), e.getProbe().ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	notes := map[string]string{}
+	for _, c := range certs {
+		notes[c.Fingerprint] = c.Note
+	}
+	if notes["fpv"] != metrics.CertUnusedVolume || notes["fpp"] != metrics.CertSelfSigned || notes["fpc"] != metrics.CertLocalCA {
+		t.Fatalf("notlar: %+v", notes)
+	}
+	// Gerçek sertifikanın bitişi eskisi gibi uyarır.
+	real := metrics.InvCert{Source: "port", Location: "0.0.0.0:443/cp.serversystem.com.tr", Subject: "cp.serversystem.com.tr", Issuer: "R11",
+		NotBefore: e.clock.Add(-80 * 24 * time.Hour).Unix(), NotAfter: e.clock.Add(-time.Hour).Unix(), Fingerprint: "fpr"}
+	e.clock = e.clock.Add(time.Minute)
+	e.inv(vol, plesk, caddy, real)
+	if n := e.notif.take(); len(n) != 1 || n[0].Kind != notify.KindServerAlert || n[0].Level != store.LevelCritical {
+		t.Fatalf("gerçek sertifika uyarmalı: %+v", n)
+	}
+}

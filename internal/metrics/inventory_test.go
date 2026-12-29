@@ -176,7 +176,7 @@ func TestInventoryContainers(t *testing.T) {
 	defer srv.Close()
 	c := NewTestInventoryCollector(t.TempDir())
 	c.docker = newDockerClient(srv.URL)
-	got, note := c.inventoryContainers(context.Background())
+	got, _, note := c.inventoryContainers(context.Background())
 	if note != "" || len(got) != 1 || got[0].Name != "web" || got[0].RestartCount != 7 || got[0].Health != "healthy" {
 		t.Fatalf("konteyner: %q %+v", note, got)
 	}
@@ -185,7 +185,7 @@ func TestInventoryContainers(t *testing.T) {
 		t.Fatalf("gizli bilgi: %s", b)
 	}
 	c.docker = nil
-	if _, note := c.inventoryContainers(context.Background()); note != NoteNoDocker {
+	if _, _, note := c.inventoryContainers(context.Background()); note != NoteNoDocker {
 		t.Fatalf("not: %q", note)
 	}
 }

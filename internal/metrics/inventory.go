@@ -86,6 +86,37 @@ type InvCert struct {
 	NotBefore   int64    `json:"not_before"`
 	NotAfter    int64    `json:"not_after"`
 	Fingerprint string   `json:"fingerprint"` // SHA-256, onaltılık
+	// Note uyarı açmayan bilgi sertifikasının nedeni (SAĞLAM-SERTYANLIS1):
+	// CertSelfSigned, CertLocalCA ya da CertUnusedVolume; boş = olağan sertifika.
+	Note string `json:"note,omitempty"`
+}
+
+// Bilgi sertifikası nedenleri: envanterde görünür, bitişi uyarı açmaz.
+const (
+	CertSelfSigned   = "self_signed"   // konu = veren, kendi imzalı (Plesk/cPanel varsayılanı vb.)
+	CertLocalCA      = "local_ca"      // Caddy iç CA'sı (tls internal), kendiliğinden yenilenir
+	CertUnusedVolume = "unused_volume" // çalışan hiçbir kaba bağlı olmayan Docker birimindeki dosya
+)
+
+// localCAIssuers kısa ömürlü yerel CA veren adı önekleri.
+var localCAIssuers = []string{"Caddy Local Authority"}
+
+// InfoNote sertifikanın bilgi nedeni: ajan bildirdiyse o, yoksa (eski ajan)
+// konu/veren adından çıkarılır.
+func (c InvCert) InfoNote() string {
+	switch c.Note {
+	case CertSelfSigned, CertLocalCA, CertUnusedVolume:
+		return c.Note
+	}
+	for _, p := range localCAIssuers {
+		if strings.HasPrefix(c.Issuer, p) {
+			return CertLocalCA
+		}
+	}
+	if c.Source != "store" && c.Issuer != "" && c.Issuer == c.Subject {
+		return CertSelfSigned
+	}
+	return ""
 }
 
 // InvDisk bir disk bölümü (doluluk metrik örneğindedir, burada kapasite).
@@ -135,6 +166,9 @@ func (inv *Inventory) Sanitize() {
 	for i := range inv.Certs {
 		c := &inv.Certs[i]
 		c.Source, c.Location, c.Subject, c.Issuer, c.Fingerprint = invClip(c.Source), invClip(c.Location), invClip(c.Subject), invClip(c.Issuer), invClip(c.Fingerprint)
+		if c.Note != "" && c.InfoNote() != c.Note {
+			c.Note = ""
+		}
 		c.SANs = capList(c.SANs, 50)
 		for j := range c.SANs {
 			c.SANs[j] = invClip(c.SANs[j])

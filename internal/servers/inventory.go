@@ -171,7 +171,8 @@ func (s *Service) evalCerts(ctx context.Context, p store.Probe, thresholds []int
 		if c.Ignored {
 			ignored[c.Fingerprint] = true
 		}
-		if _, ok := byFP[c.Fingerprint]; !ok && c.Fingerprint != "" {
+		// Aynı sertifika hem kullanılmayan birimde hem portta görünürse sunulan kopya sayılır.
+		if prev, ok := byFP[c.Fingerprint]; (!ok || (prev.Note != "" && c.Note == "")) && c.Fingerprint != "" {
 			byFP[c.Fingerprint] = c
 		}
 	}
@@ -190,7 +191,9 @@ func (s *Service) evalCerts(ctx context.Context, p store.Probe, thresholds []int
 			stage = 0
 		}
 		a, isOpen := open[fp]
-		if stage == 0 || ignored[fp] {
+		// Bilgi sertifikası (kendi imzalı, yerel CA, kullanılmayan birim) uyarı
+		// açmaz; açık kalmış eski olayı aşağıda kapanır (SAĞLAM-SERTYANLIS1).
+		if stage == 0 || ignored[fp] || c.Note != "" {
 			continue // kapatma aşağıda: open'da kalır
 		}
 		delete(open, fp)

@@ -75,7 +75,7 @@ alttaki otomatik bölüm `sh scripts/harita.sh` ile yenilenir (elle düzenleme).
 | Durum sayfası e-posta aboneliği | api/subscribers.go (uçlar, belirteçler), subscribers_notify.go (birleştirme, hız sınırı, e-posta); store/subscribers.go; notify Dispatcher.SetObserver, SendMailHeaders |
 | Bakım / duyurular | api/maintenance.go; store/maintenance.go; internal/maintenance; web pages/Maintenance*, Announcements |
 | Sunucu ajanları | api/servers.go, metrics*.go; internal/servers; store/servers*.go; liste web pages/ServerList (rol/bölge/sağlayıcı süzgeci ?role=&region=&provider=, gruplama localStorage uptime.servers.group; ÜRÜN-102) |
-| Sunucu envanteri | metrics/inventory.go (tipler, Sanitize, Hash, MaskSecrets), inventory_collect.go (Docker, yerel + port sertifikaları), inventory_linux.go (systemd/cgroup, /proc/net); probe/inventory.go (panel inventory_interval verirse toplar, 300 sn, değişince ya da 12 turda bir POST /api/probe/inventory; alan yoksa hiç çalışmaz); store/inventory.go (migration 45, SaveInventory, inv_cert_alerts); servers/inventory.go (IngestInventory, sertifika eşikleri, saatlik CheckCerts; olay kind=server_alert metric=cert, alert_id = -inv_cert_alerts.id); api/inventory.go; ayar server_cert_days; web components/ServerInventory, ServerDetail sayfa sekmesi; e2e envanter.mjs (CI); belge 08-sunucu-ajani#envanter |
+| Sunucu envanteri | metrics/inventory.go (tipler, Sanitize, Hash, MaskSecrets), inventory_collect.go (Docker, yerel + port sertifikaları), inventory_linux.go (systemd/cgroup, /proc/net); probe/inventory.go (panel inventory_interval verirse toplar, 300 sn, değişince ya da 12 turda bir POST /api/probe/inventory; alan yoksa hiç çalışmaz); store/inventory.go (migration 45, SaveInventory, inv_cert_alerts); servers/inventory.go (IngestInventory, sertifika eşikleri, saatlik CheckCerts; bilgi sertifikası InvCert.Note/InfoNote self_signed/local_ca/unused_volume uyarı açmaz (store/cert_note.go migration 123, ajan markUnusedVolumes çalışan kap birimleri); olay kind=server_alert metric=cert, alert_id = -inv_cert_alerts.id); api/inventory.go; ayar server_cert_days; web components/ServerInventory, ServerDetail sayfa sekmesi; e2e envanter.mjs (CI); belge 08-sunucu-ajani#envanter |
 | Yedek / içe aktarma | api/backup.go, importer.go; internal/backup |
 | Ayarlar | api/misc.go (settings); store/settings.go; web pages/Settings + settings/* |
 | Ajan (probe) istemcisi | internal/probe/probe.go (yoklama, sonuç gönderimi), dnscache.go (Main adı için son bilinen IP, PROBE_STATE_DIR/uptime.dns.json); cmd/uptime/probe.go env |
@@ -127,6 +127,7 @@ incoming.go: POST /api/incoming/{token} | POST /api/incoming
 incoming_token.go: GET /api/monitors/{id}/incoming-token | POST /api/monitors/{id}/incoming-token | GET /api/monitors/{id}/incoming-alerts
 inventory.go: GET /api/servers/{id}/inventory | PUT /api/servers/{id}/inventory/certs/{fingerprint} | POST /api/probe/inventory
 license.go: GET /api/license | GET /api/license/detail | PUT /api/license | POST /api/license/lease | POST /api/license/refresh | DELETE /api/license
+list_views.go: GET /api/auth/list-views | PUT /api/auth/list-views
 maintenance.go: GET /api/maintenance | POST /api/maintenance | GET /api/maintenance/{id} | PUT /api/maintenance/{id} | DELETE /api/maintenance/{id} | POST /api/maintenance/{id}/pause | POST /api/maintenance/{id}/resume | POST /api/maintenance/{id}/end
 mesh_view.go: GET /api/mesh
 metrics.go: GET /metrics
@@ -137,6 +138,7 @@ monitor_server.go: POST /api/monitors/server-suggestion
 monitor_sla.go: PUT /api/monitors/{id}/sla
 monitor_templates.go: GET /api/monitor-templates | POST /api/monitor-templates | PUT /api/monitor-templates/{id} | DELETE /api/monitor-templates/{id}
 monitor_try.go: POST /api/monitors/try
+monitor_types.go: GET /api/monitor-types
 monthly_summary.go: POST /api/settings/monthly-summary/test
 notifications_active.go: PUT /api/notifications/{id}/active
 oidc.go: GET /api/settings/oidc | PUT /api/settings/oidc | POST /api/settings/oidc/test | GET /api/auth/oidc/start | GET /api/auth/oidc/callback
@@ -158,7 +160,7 @@ quick.go: POST /api/monitors/{id}/clone | POST /api/monitors/{id}/reset-stats | 
 security.go: GET /api/servers/{id}/security | POST /api/probe/security
 security_summary.go: GET /api/security/summary
 server.go: GET /healthz | GET /api/push/{token} | POST /api/push/{token} | GET /api/push/{token}/{op} | POST /api/push/{token}/{op} | GET /api/auth/state | POST /api/auth/setup | POST /api/auth/login | POST /api/auth/logout | POST /api/auth/password | PUT /api/auth/preferences | GET /api/summary | GET /api/monitors | POST /api/monitors | GET /api/monitors/{id} | PUT /api/monitors/{id} | DELETE /api/monitors/{id} | POST /api/monitors/{id}/pause | POST /api/monitors/{id}/resume | GET /api/monitors/{id}/series | GET /api/monitors/{id}/beats | GET /api/monitors/{id}/incidents | GET /api/incidents | GET /api/notifications | POST /api/notifications | PUT /api/notifications/{id} | DELETE /api/notifications/{id} | POST /api/notifications/test | POST /api/notifications/{id}/samples | GET /api/settings | PUT /api/settings | GET /api/events | GET /api/users | POST /api/users | PUT /api/users/{id} | DELETE /api/users/{id} | POST /api/users/{id}/password | GET /api/audit | GET /api/audit/facets | /api/ | /
-servers.go: GET /api/servers | POST /api/servers | GET /api/servers/{id} | GET /api/servers/{id}/stats | GET /api/servers/{id}/timeline | GET /api/servers/{id}/events | PUT /api/servers/{id}/alerts | PUT /api/servers/{id}/notifications | POST /api/probe/metrics
+servers.go: GET /api/servers | POST /api/servers | GET /api/servers/{id} | GET /api/servers/{id}/stats | GET /api/servers/{id}/traffic | GET /api/servers/{id}/timeline | GET /api/servers/{id}/events | PUT /api/servers/{id}/alerts | PUT /api/servers/{id}/notifications | POST /api/probe/metrics
 sessions.go: GET /api/auth/sessions | DELETE /api/auth/sessions/{id} | DELETE /api/auth/sessions
 subscribers.go: GET /api/status-pages/{id}/subscribers | GET /api/status-pages/{id}/subscribers.csv | DELETE /api/status-pages/{id}/subscribers/{sid} | POST /api/public/pages/{slug}/subscribe | POST /api/public/subscriptions/confirm | POST /api/public/subscriptions/unsubscribe | POST /api/public/subscriptions/preferences | PUT /api/public/subscriptions/preferences
 subscribers_import.go: POST /api/status-pages/{id}/subscribers/import
@@ -185,22 +187,26 @@ sys_alerts.go 57: mobile.go 58: mobile.go 59: mobile_activity.go 60: oidc_mobile
 content.go 72: content.go 73: page_webhooks.go 74: incoming.go 75: pause_until.go 76: incident_templates.go 77: notifications.go 78: sla.go 
 79: pages_analytics.go 80: pages_i18n.go 81: announcements_i18n.go 82: subscribers.go 83: maintenance_tags.go 84: push_output.go 85: 
 runbook.go 86: ack_links.go 87: maint_notices.go 88: pages_members.go 89: monitor_templates.go 90: ack_links.go 91: incident_merge.go 92: 
-pages_members.go 93: user_invites.go 94: notifications.go 95: failed_units.go 96: cpu_split.go 97: server_cpu_split.go
+pages_members.go 93: user_invites.go 94: notifications.go 95: failed_units.go 96: cpu_split.go 97: server_cpu_split.go 98: clock_sync.go 
+99: netstat_alerts.go 100: recovery.go 101: net_err_alerts.go 102: raid_alerts.go 103: psi_alerts.go 104: flapping.go 105: fdswap_alerts.go 
+106: disk_busy_alerts.go 107: container_res_alerts.go 108: container_health_alerts.go 109: net_link_alerts.go 110: tcp_state_alerts.go 111: 
+cert_seen.go 112: smart_alerts.go 113: ro_fs_alerts.go 114: kernel_err_alerts.go 115: ups_alerts.go 116: lvm_alerts.go 117: ipmi_alerts.go 
+118: container_restart_alerts.go 119: wg_alerts.go 120: swarm_alerts.go 121: ceph_alerts.go 122: oom_alerts.go 123: cert_note.go
 ```
 
 ### Arayüz sayfaları / bileşenler / i18n ad alanları
 ```
-pages: Announcements Auth ForcePassword ForceTwoFactor IncidentDetail Incidents MaintenanceForm MaintenanceList MonitorDetail MonitorForm MonitorList More Notifications ProLocked ProPage PublicStatus ServerDetail ServerList Settings StatusPageEditor StatusPages
+pages: Announcements Auth ForcePassword ForceTwoFactor IncidentDetail Incidents MaintenanceForm MaintenanceList MonitorDetail MonitorForm MonitorList More Notifications ProLocked ProPage PublicStatus ServerDetail ServerList Settings StatusPageEditor StatusPages TvBoard
 pages/settings: Account ApiKeys Audit Backup General InviteModal License Login Probes Tags TwoFactor UserForm Users
 components: AgentAutoUpdate AgentVersion AlertRulesEditor BadgeBuilder BulkEditModal CheckAddModal CheckEditModal CommandPalette 
 ConfigFields ConfirmDialog ConnectionDetails ContactSteps ContainerTable CopyButton DateTimeField DomainStatus EmptyState FilePick 
 HttpStepsEditor Icon ImportResult IncidentAck IncidentEditModal IncidentLinks IncidentNotes IncidentStatsBar IncidentTable 
-IncidentTemplateBar IncidentUpdates IncomingAlerts IncomingConnection IncomingRoutesEditor LangSwitch LicenseBanner LineChart MdText 
-MeshDiagram MeshMatrix MobileDevices Modal MonitorMenu MonitorPicker MonitorRow MonitorTemplateBar NotificationForm OobFields 
+IncidentTemplateBar IncidentUpdates IncomingAlerts IncomingConnection IncomingRoutesEditor LangSwitch LicenseBanner LineChart ListViews 
+MdText MeshDiagram MeshMatrix MobileDevices Modal MonitorMenu MonitorPicker MonitorRow MonitorTemplateBar NotificationForm OobFields 
 PagePreviewPanel PageSubscribers PageThumb PageWebhooks Pager PingChart ProcTable PushDevices PushKeyCard PushOutputCard QuickMaintModal 
 QuickNotifyModal QuickPageModal QuickTagsModal RecoveryCodes RowMenu ServerChecks ServerInventory ServerPicker ServerSecurity 
-ServerSettingsModal ServerSetupModal ServerTimeline Sessions SlaCard Sparkline StateMark StatusIcon StatusView StepResults SubscribePanel 
-TagChip TagDialog TagRulePicker TelegramLink ThemeToggle Toasts Tooltip TypeBadge UpdateBanner UplinkBadge UptimeBars UptimeCalendar 
-UsageBar
-i18n: account ale.ts apiKeys audit auth backup common incide.ts license maintenance monitorTypes monitors nav notifications notifyTypes overview pages probes pub roles servers settings status tags topology users
+ServerSettingsModal ServerSetupModal ServerTimeline ServerTraffic Sessions SlaCard Sparkline StateMark StatusIcon StatusView StepResults 
+SubscribePanel TagChip TagDialog TagRulePicker TelegramLink ThemeToggle Toasts Tooltip TypeBadge UpdateBanner UplinkBadge UptimeBars 
+UptimeCalendar UsageBar
+i18n: account ale.ts apiKeys audit auth backup common incide.ts license maintenance monitorTypes monitors nav notifications notifyTypes overview pages probes pub roles servers settings status tags topology tv users
 ```

@@ -77,6 +77,12 @@ export default {
     colProcess: 'Process',
     colCert: 'Certificate',
     colLocation: 'Location',
+    certNote: {
+      self_signed: 'Self-signed (may be a panel default); expiry does not alert',
+      local_ca: 'Local CA certificate, renews itself; expiry does not alert',
+      unused_volume: 'In a volume no running container uses; expiry does not alert',
+    },
+    certNoteHint: 'This certificate is not treated as a served certificate, so no expiry alert is opened.',
     colIssuer: 'Issuer',
     colExpires: 'Expires',
     colMount: 'Mount point',

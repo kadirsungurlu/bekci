@@ -114,7 +114,7 @@
         (filter === 'all' ||
           (filter === 'ignored' && c.ignored) ||
           (filter === 'expired' && daysLeft(c) < 0) ||
-          (filter === 'expiring' && !c.ignored && daysLeft(c) >= 0 && daysLeft(c) <= EXPIRING_DAYS)),
+          (filter === 'expiring' && !c.ignored && !c.note && daysLeft(c) >= 0 && daysLeft(c) <= EXPIRING_DAYS)),
     ),
   );
   const invDisks = $derived(
@@ -129,7 +129,7 @@
     certs: inv?.certs.length ?? 0,
     disks: inv?.disks.length ?? 0,
   });
-  const certAlarm = $derived((inv?.certs ?? []).filter((c) => !c.ignored && daysLeft(c) <= 14).length);
+  const certAlarm = $derived((inv?.certs ?? []).filter((c) => !c.ignored && !c.note && daysLeft(c) <= 14).length);
   const note = $derived((inv?.notes?.[section] ?? '') as NoteCode | '');
   const collected = $derived(!!inv?.collected_at);
 
@@ -138,7 +138,7 @@
   const stateClass = (s: string) =>
     s === 'active' || s === 'running' ? 'up' : s === 'failed' || s === 'dead' || s === 'exited' ? 'down' : s === 'restarting' ? 'pending' : 'paused';
   const certClass = (c: InvCert) => {
-    if (c.ignored) return 'paused';
+    if (c.ignored || c.note) return 'paused';
     const d = daysLeft(c);
     return d < 0 || d <= 1 ? 'down' : d <= 14 ? 'pending' : 'up';
   };
@@ -344,6 +344,7 @@
                 <div class="cell">
                   <span class="mono-name">{c.subject || c.location}</span>
                   {#if c.sans?.length}<div class="cmd" title={c.sans.join(', ')}>{c.sans.join(', ')}</div>{/if}
+                  {#if c.note}<div class="muted small" title={t('servers.inventory.certNoteHint')}>{t(`servers.inventory.certNote.${c.note}`)}</div>{/if}
                 </div>
               </td>
               <td data-label={t('servers.inventory.colLocation')} class="break">{c.location}</td>

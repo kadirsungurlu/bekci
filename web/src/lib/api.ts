@@ -2699,6 +2699,8 @@ export interface InvCert {
   not_before?: number;
   not_after: number;
   fingerprint: string;
+  /** Uyarı açmayan bilgi sertifikası nedeni (boş = olağan). */
+  note?: 'self_signed' | 'local_ca' | 'unused_volume' | '';
   ignored: boolean;
   first_seen: number;
   last_seen: number;

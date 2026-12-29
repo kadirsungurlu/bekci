@@ -222,13 +222,13 @@ func (s *Store) SaveInventory(ctx context.Context, serverID, now int64, inv metr
 		if !skip(metrics.InvCerts) {
 			for _, r := range inv.Certs {
 				if _, err := tx.ExecContext(ctx, `
-					INSERT INTO inv_certs (server_id, source, location, subject, sans, issuer, not_before, not_after, fingerprint, first_seen, last_seen)
-					VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+					INSERT INTO inv_certs (server_id, source, location, subject, sans, issuer, not_before, not_after, fingerprint, note, first_seen, last_seen)
+					VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 					ON CONFLICT (server_id, source, location) DO UPDATE SET subject = excluded.subject, sans = excluded.sans,
 						issuer = excluded.issuer, not_before = excluded.not_before, not_after = excluded.not_after,
 						ignored = CASE WHEN inv_certs.fingerprint = excluded.fingerprint THEN inv_certs.ignored ELSE 0 END,
-						fingerprint = excluded.fingerprint, last_seen = excluded.last_seen`,
-					serverID, r.Source, r.Location, r.Subject, strings.Join(r.SANs, ","), r.Issuer, r.NotBefore, r.NotAfter, r.Fingerprint, now, now); err != nil {
+						fingerprint = excluded.fingerprint, note = excluded.note, last_seen = excluded.last_seen`,
+					serverID, r.Source, r.Location, r.Subject, strings.Join(r.SANs, ","), r.Issuer, r.NotBefore, r.NotAfter, r.Fingerprint, r.Note, now, now); err != nil {
 					return err
 				}
 			}
@@ -337,7 +337,7 @@ func (s *Store) AllCerts(ctx context.Context) ([]InvCert, error) {
 
 func (s *Store) certs(ctx context.Context, where string, args ...any) ([]InvCert, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT server_id, source, location, subject, sans, issuer, not_before, not_after, fingerprint, ignored, first_seen, last_seen
+		SELECT server_id, source, location, subject, sans, issuer, not_before, not_after, fingerprint, note, ignored, first_seen, last_seen
 		FROM inv_certs `+where+` ORDER BY not_after, location`, args...)
 	if err != nil {
 		return nil, err
@@ -348,10 +348,11 @@ func (s *Store) certs(ctx context.Context, where string, args ...any) ([]InvCert
 		var v InvCert
 		var sans string
 		var ignored int
-		if err := rows.Scan(&v.ServerID, &v.Source, &v.Location, &v.Subject, &sans, &v.Issuer, &v.NotBefore, &v.NotAfter, &v.Fingerprint, &ignored, &v.FirstSeen, &v.LastSeen); err != nil {
+		if err := rows.Scan(&v.ServerID, &v.Source, &v.Location, &v.Subject, &sans, &v.Issuer, &v.NotBefore, &v.NotAfter, &v.Fingerprint, &v.Note, &ignored, &v.FirstSeen, &v.LastSeen); err != nil {
 			return nil, err
 		}
 		v.Ignored = ignored != 0
+		v.Note = v.InfoNote() // eski ajan: konu/veren adından
 		if sans != "" {
 			v.SANs = strings.Split(sans, ",")
 		}

@@ -76,6 +76,12 @@ export default {
     colProcess: 'Süreç',
     colCert: 'Sertifika',
     colLocation: 'Konum',
+    certNote: {
+      self_signed: 'Kendi imzalı (panel varsayılanı olabilir); bitişi uyarı açmaz',
+      local_ca: 'Yerel CA sertifikası, kendiliğinden yenilenir; bitişi uyarı açmaz',
+      unused_volume: 'Çalışan hiçbir kaba bağlı olmayan birimde; bitişi uyarı açmaz',
+    },
+    certNoteHint: 'Bu sertifika sunulan bir sertifika sayılmaz, süre uyarısı açılmaz.',
     colIssuer: 'Yayıncı',
     colExpires: 'Bitiş',
     colMount: 'Bağlama noktası',

@@ -1,6 +1,7 @@
 package metrics
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"crypto/tls"
@@ -51,7 +52,8 @@ func (c *Collector) Inventory(ctx context.Context) Inventory {
 		note(InvPorts, NoteUnsupported)
 	}
 	var code string
-	inv.Containers, code = c.inventoryContainers(ctx)
+	var live map[string]bool
+	inv.Containers, live, code = c.inventoryContainers(ctx)
 	note(InvContainers, code)
 
 	if c.src != nil {
@@ -69,7 +71,7 @@ func (c *Collector) Inventory(ctx context.Context) Inventory {
 	if c.src == nil {
 		note(InvCerts, NoteNoHost) // konteynerin kendi dosyaları host'unki değil
 	} else {
-		inv.Certs = append(c.localCerts(ctx), c.portCerts(ctx, inv.Ports)...)
+		inv.Certs = append(markUnusedVolumes(c.localCerts(ctx), live), c.portCerts(ctx, inv.Ports)...)
 		inv.Certs = append(inv.Certs, windowsCerts(ctx)...) // Windows sertifika deposu (751)
 	}
 
@@ -95,6 +97,10 @@ type dockerInvItem struct {
 // dockerInspect yalnız gereken alanlar; Config.Env istenmez.
 type dockerInspect struct {
 	RestartCount int `json:"RestartCount"`
+	Mounts       []struct {
+		Type string `json:"Type"`
+		Name string `json:"Name"`
+	} `json:"Mounts"`
 	State        struct {
 		StartedAt string `json:"StartedAt"`
 		Health    *struct {
@@ -103,20 +109,24 @@ type dockerInspect struct {
 	} `json:"State"`
 }
 
-func (c *Collector) inventoryContainers(ctx context.Context) ([]InvContainer, string) {
+// inventoryContainers kapları ve çalışan kapların bağladığı birim adlarını
+// döndürür (birim kümesi yalnız liste eksiksiz okunduysa dolu, yoksa nil).
+func (c *Collector) inventoryContainers(ctx context.Context) ([]InvContainer, map[string]bool, string) {
 	d := c.docker
 	out := []InvContainer{}
 	if d == nil || (d.sock != "" && !fileExists(d.sock)) {
-		return out, NoteNoDocker
+		return out, nil, NoteNoDocker
 	}
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	var list []dockerInvItem
 	if err := d.get(ctx, "/containers/json?all=1", &list); err != nil {
-		return out, NoteFailed
+		return out, nil, NoteFailed
 	}
+	live := map[string]bool{}
 	for i, it := range list {
 		if i >= MaxInventoryItems {
+			live = nil // kalan kapların birimleri bilinmiyor
 			break
 		}
 		ic := InvContainer{ID: shortID(it.ID), Image: it.Image, State: it.State, Command: MaskSecrets(it.Command)}
@@ -129,10 +139,43 @@ func (c *Collector) inventoryContainers(ctx context.Context) ([]InvContainer, st
 			if ins.State.Health != nil {
 				ic.Health = ins.State.Health.Status
 			}
+			if live != nil && it.State == "running" {
+				for _, m := range ins.Mounts {
+					if m.Type == "volume" && m.Name != "" {
+						live[m.Name] = true
+					}
+				}
+			}
+		} else if it.State == "running" {
+			live = nil // bu kabın birimleri okunamadı: hiçbirini "kullanılmıyor" sayma
 		}
 		out = append(out, ic)
 	}
-	return out, ""
+	return out, live, ""
+}
+
+// dockerVolumePrefix birim dosyalarının host yolu öneki.
+const dockerVolumePrefix = "/var/lib/docker/volumes/"
+
+// markUnusedVolumes çalışan hiçbir kaba bağlı olmayan Docker birimindeki
+// sertifika dosyalarını CertUnusedVolume olarak işaretler: o sertifikayı
+// kimse sunmuyor, bitişi arıza değildir. live nil ise (Docker okunamadı)
+// hiçbir şey işaretlenmez.
+func markUnusedVolumes(certs []InvCert, live map[string]bool) []InvCert {
+	if live == nil {
+		return certs
+	}
+	for i := range certs {
+		rest, ok := strings.CutPrefix(certs[i].Location, dockerVolumePrefix)
+		if !ok || certs[i].Source != "file" {
+			continue
+		}
+		name, _, _ := strings.Cut(rest, "/")
+		if name != "" && !live[name] {
+			certs[i].Note = CertUnusedVolume
+		}
+	}
+	return certs
 }
 
 // Sertifikalar: yerel dosyalar -------------------------------------------------------------
@@ -264,8 +307,16 @@ func invCert(cert *x509.Certificate) InvCert {
 	if issuer == "" && len(cert.Issuer.Organization) > 0 {
 		issuer = cert.Issuer.Organization[0]
 	}
-	return InvCert{Subject: subject, SANs: cert.DNSNames, Issuer: issuer, NotBefore: cert.NotBefore.Unix(),
+	ic := InvCert{Subject: subject, SANs: cert.DNSNames, Issuer: issuer, NotBefore: cert.NotBefore.Unix(),
 		NotAfter: cert.NotAfter.Unix(), Fingerprint: hex.EncodeToString(sum[:])}
+	if bytes.Equal(cert.RawSubject, cert.RawIssuer) &&
+		cert.CheckSignature(cert.SignatureAlgorithm, cert.RawTBSCertificate, cert.Signature) == nil {
+		ic.Note = CertSelfSigned
+	}
+	if n := ic.InfoNote(); n == CertLocalCA {
+		ic.Note = n
+	}
+	return ic
 }
 
 // Sertifikalar: dinleyen TLS portları ------------------------------------------------------
