@@ -509,6 +509,33 @@ func ServerIncidentCause(lang, kind string, d ServerIncidentData) string {
 		i18n.MetricValue(lang, d.Metric, d.Threshold))
 }
 
+// ServerIncidentLive açık olayın neden metni için veriyi güncel değere
+// çevirir: açılış değeri (Value) yerine son değer (Last) yazılır. Uzun süren
+// uyarı listede açılıştaki değerle kalmasın (SAĞLAM-SERTYANLIS2). Çevrimdışı,
+// konteyner ve açılış sayısını anlatan auth_failed olduğu gibi kalır; Last
+// hiç yazılmamış eski kayıtta (0) açılış değeri gösterilir.
+func ServerIncidentLive(d ServerIncidentData) ServerIncidentData {
+	switch d.Metric {
+	case "", "offline", "container", "auth_failed":
+		return d
+	}
+	if d.Last != 0 {
+		d.Value = d.Last
+	}
+	return d
+}
+
+// ServerIncidentOpening olayın açılış metni için veri: son değer kullanan
+// türler (sertifika, güvenlik) de açılıştaki değerle yazılır.
+func ServerIncidentOpening(d ServerIncidentData) ServerIncidentData {
+	switch d.Metric {
+	case "", "offline", "container":
+		return d
+	}
+	d.Last = d.Value
+	return d
+}
+
 // securityCause 735 güvenlik kurallarının neden metni.
 func securityCause(lang string, d ServerIncidentData) (string, bool) {
 	val := func(v float64) string { return i18n.MetricValue(lang, d.Metric, v) }

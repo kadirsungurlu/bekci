@@ -24,6 +24,7 @@ import (
 
 	"github.com/kadirsungurlu/bekci/internal/check"
 	"github.com/kadirsungurlu/bekci/internal/engine"
+	"github.com/kadirsungurlu/bekci/internal/i18n"
 	"github.com/kadirsungurlu/bekci/internal/notify"
 	"github.com/kadirsungurlu/bekci/internal/store"
 )
@@ -169,7 +170,7 @@ func (s *Server) notifyAcked(ctx context.Context, inc store.Incident, by, note s
 		return
 	}
 	ev := notify.Event{Kind: notify.KindAcked, Time: now, IncidentID: inc.ID, IncidentURL: s.engine.IncidentURL(inc.ID),
-		AckedBy: by, AckNote: note, Downtime: now.Sub(time.Unix(inc.StartedAt, 0)), Message: inc.Cause}
+		AckedBy: by, AckNote: note, Downtime: now.Sub(time.Unix(inc.StartedAt, 0)), Message: incidentCause(i18n.TR, inc)}
 	if store.IsServerIncident(inc.Kind) {
 		p, err := s.store.GetProbe(ctx, inc.ServerID)
 		if err != nil {

@@ -82,12 +82,25 @@ func localizeIncidents(lang string, list []store.Incident) {
 	}
 }
 
+// openingCause sunucu olayının açılış anındaki neden metni (zaman
+// çizelgesinin ilk kaydı); neden alanı ise süren olayda güncel değeri taşır.
+func openingCause(lang string, inc store.Incident) string {
+	if len(inc.Data) == 0 {
+		return incidentCause(lang, inc)
+	}
+	return store.ServerIncidentCause(lang, inc.Kind, store.ServerIncidentOpening(store.ParseServerIncidentData(inc.Data)))
+}
+
 func incidentCause(lang string, inc store.Incident) string {
 	if inc.Kind == store.IncidentMesh {
 		return store.MeshIncidentCause(lang, string(inc.Data))
 	}
 	if store.IsServerIncident(inc.Kind) && len(inc.Data) > 0 {
-		return store.ServerIncidentCause(lang, inc.Kind, store.ParseServerIncidentData(inc.Data))
+		d := store.ParseServerIncidentData(inc.Data)
+		if inc.ResolvedAt == 0 {
+			d = store.ServerIncidentLive(d) // süren olay güncel değeri gösterir
+		}
+		return store.ServerIncidentCause(lang, inc.Kind, d)
 	}
 	if inc.Kind == store.IncidentDegraded && len(inc.Data) > 0 {
 		d := store.ParseDegradedIncidentData(inc.Data)
@@ -156,7 +169,7 @@ func (s *Server) serverIncident(w http.ResponseWriter, r *http.Request, u store.
 			continue
 		}
 		if ev.Kind == store.EventDown {
-			ev.Message = out.Incident.Cause // neden o dilde yeniden üretilir
+			ev.Message = openingCause(lang, inc) // açılış metni o dilde yeniden üretilir
 		} else {
 			ev.Message = i18n.Message(lang, ev.Message)
 		}
