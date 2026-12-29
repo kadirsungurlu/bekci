@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kadirsungurlu/bekci/internal/i18n"
 )
@@ -87,7 +89,44 @@ func TestSentryCheck(t *testing.T) {
 			t.Fatalf("geçmeliydi değil: %s", bad)
 		}
 	}
+	// SAĞLAM-91: tarayıcıdan kopyalanan pano adresleri köke iner.
+	for in, want := range map[string]string{
+		"https://s.ornek.com/organizations/sentry/issues/?project=1&statsPeriod=14d": "https://s.ornek.com",
+		"https://s.ornek.com/sentry/settings/account/api/auth-tokens/":               "https://s.ornek.com/sentry",
+		"https://s.ornek.com/auth/login/sentry/":                                     "https://s.ornek.com",
+		"https://s.ornek.com/api/0/":                                                 "https://s.ornek.com",
+		"https://s.ornek.com/_health/?full=1":                                        "https://s.ornek.com",
+	} {
+		raw, err := sentryChecker{}.Normalize(json.RawMessage(`{"url":"` + in + `"}`))
+		var c SentryConfig
+		json.Unmarshal(raw, &c)
+		if err != nil || c.URL != want {
+			t.Fatalf("%s -> %q %v (beklenen %s)", in, c.URL, err, want)
+		}
+	}
 	if ok, m := sentryHealth(404, nil); ok || i18n.Message("en", m) == m {
 		t.Fatalf("404 çeviri: %q", m)
+	}
+}
+
+// Elle: BEKCI_TEST_GERCEK=sentry SENTRY_CFG=<izleyici ayarı JSON> [BEKLE=up|down] [ILETI=...]
+// (SAĞLAM-91: getsentry/sentry 25.7.0 + PostgreSQL + Redis, docs/TUR-DENEME.md).
+func TestSentryGercek(t *testing.T) {
+	if os.Getenv("BEKCI_TEST_GERCEK") != "sentry" {
+		t.Skip("BEKCI_TEST_GERCEK=sentry değil")
+	}
+	cfg, err := sentryChecker{}.Normalize(json.RawMessage(os.Getenv("SENTRY_CFG")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	r := sentryChecker{}.Check(ctx, cfg)
+	t.Logf("up=%v %d ms %s | %s", r.Up, r.PingMs, r.Message, i18n.Message("en", r.Message))
+	if b := os.Getenv("BEKLE"); b != "" && r.Up != (b == "up") {
+		t.Fatalf("beklenen %s", b)
+	}
+	if m := os.Getenv("ILETI"); !strings.Contains(r.Message, m) {
+		t.Fatalf("iletide %q yok", m)
 	}
 }

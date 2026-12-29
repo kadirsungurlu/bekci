@@ -81,7 +81,6 @@ var deneysel = map[string]bool{
 	"render_deploy":        true,
 	"scalingo_deploy":      true,
 	"semaphore_pipeline":   true,
-	"sentry":               true,
 	"snds":                 true,
 	"synology":             true,
 	"tailscale":            true,

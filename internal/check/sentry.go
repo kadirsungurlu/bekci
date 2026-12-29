@@ -23,7 +23,7 @@ import (
 // çalışıyor sayılır. İsteğe bağlı Bearer belirteciyle GET /api/0/ okunur:
 // auth boşsa (belirteç reddedildi) down; bu, web işçisinin veritabanına
 // ulaştığını da sınar. Sürüm yanıtın X-Sentry-Version başlığında varsa
-// iletiye eklenir. Yalnız okuma; yönlendirme izlenmez, belirteç iletiye girmez.
+// iletiye eklenir (25.7.0 bu başlığı göndermiyor, ölçüm SAĞLAM-91). Yalnız okuma; yönlendirme izlenmez, belirteç iletiye girmez.
 
 type SentryConfig struct {
 	URL       string `json:"url"`
@@ -40,6 +40,11 @@ func (sentryChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
+	// Tarayıcıdan kopyalanan pano adresi (/organizations/<org>/issues/?project=1,
+	// /settings/..., /auth/login/...) köke iner; yoksa Sentry giriş sayfasına
+	// yönlendirir ve izleyici "yönlendirdi" ile düşerdi (SAĞLAM-91, 25.7.0).
+	c.URL = panoAdresi(c.URL, "/_health", "/api/0")
+	c.URL = panoKoku(c.URL, "organizations", "settings", "auth", "manage", "account", "onboarding", "issues")
 	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
 	c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, "/_health"), "/")
 	if c.URL == "" {
