@@ -74,7 +74,24 @@ Kurgu: canlı dökümü + canlı Pro imajı, önünde cp'deki Plesk vhost dosyas
 | Let's Encrypt doğrulama yolu | panele değil Plesk'in klasörüne gidiyor (yenileme çalışabilir) |
 | Yerel porta bağlanan adres | Docker ağ geçidi; `TRUSTED_PROXY` bu yüzden ağ geçidinin /32'si |
 
-Denenmedi: gerçek Cloudflare kenarı, aşağıdaki `plesk` komutları (yalnız cp'deki yardım metinlerinden yazıldı; her birinin çıktısına bak, hata verirse dur), 1 saatlik boşta bağlantı.
+Denenmedi: gerçek Cloudflare kenarı, 1 saatlik boşta bağlantı.
+
+### Plesk komutlarının provası (2026-12-29, bu makinede, resmi Plesk kapsayıcısı)
+Plesk 18.0.83.3 ve nginx 1.30.9, cp ile aynı sürüm; işletim sistemi farklı (kapsayıcı Ubuntu 24.04, cp AlmaLinux 9.9). Sertifikalar deneme CA'sından, arkada başlıkları geri döndüren deneme sunucusu. Deneme lisansı tek alan adına izin verdiği için `kadir.app` ve `uptime.kadir.app` iki ayrı kapsayıcıda denendi. Ön hazırlık 4 ve 5'teki `plesk` komutları belgede yazdığı gibi çalıştı, düzeltme gerekmedi.
+
+| Denenen | Sonuç |
+|---|---|
+| Alt alan açma, sertifika yükleme ve bağlama (`ntfy`, `status`, `uptime`) | hepsi 0 döndü; nginx her adda doğru sertifikayı sundu |
+| `yaz` üç ad için, ardından `nginx -t` | 0, "successful" |
+| İstekler (`ntfy`, `status`; HTTPS) | doğru porta gitti; uydurma `X-Forwarded-For` ve `CF-Connecting-IP` arkaya ulaşmadı |
+| HTTP | üç adda da 301 |
+| 3 MB POST ve WebSocket (`ntfy`) | geçti, 101 |
+| Geri dönüş 4. adım, üç ad | 0, `nginx -t` temiz, Plesk'in kendi sayfası geri geldi |
+
+Bilinmesi gerekenler:
+- `/plesk-stat`, `/webstat`, `/awstats-icon`, `/ftpstat` ile başlayan yollar panele değil Plesk'e gider (`/plesk-stat/` denendi: 401); Plesk'in kendi regex bloğu bizimkinden önce gelir. Panel bu yolları kullanmaz, ntfy konusu bu adlarla başlamamalı.
+- Plesk, adı başka sunucuya çözülen alan adını açmayı reddedebilir ("resolves to another server"). cp'de bu denetim kapalı (`domain_resolution_checker 0`, 2026-12-29). 4. adımda bu ileti çıkarsa ayar değişmiştir; dur ve sor.
+- `yaz` yalnız kendi alanı için değil, bütün nginx yapılandırması geçerliyse başarılı olur. Bu yüzden 4. adımdan önce cp'de `nginx -t` çalıştır; hata varsa başlama (2026-12-29'da temizdi).
 
 ### Ön hazırlık (kesintisiz)
 1. İmajlar (Caddy gerekmez), derleme makinesinde:
@@ -124,6 +141,7 @@ Denenmedi: gerçek Cloudflare kenarı, aşağıdaki `plesk` komutları (yalnız 
    for a in uptime ntfy status; do d=$(find /tmp/ler -type d -name $a.kadir.app); scp $d/$a.kadir.app.crt $d/$a.kadir.app.key cp:/root/ler/; done
    rm -rf /tmp/ler
    # cp'de
+   nginx -t                                                                         # hata varsa dur
    cd /root/ler
    for a in uptime ntfy status; do
      openssl x509 -in $a.kadir.app.crt -out $a.pem                                  # yalnız yaprak
