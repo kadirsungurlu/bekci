@@ -101,7 +101,7 @@ type dockerInspect struct {
 		Type string `json:"Type"`
 		Name string `json:"Name"`
 	} `json:"Mounts"`
-	State        struct {
+	State struct {
 		StartedAt string `json:"StartedAt"`
 		Health    *struct {
 			Status string `json:"Status"`
