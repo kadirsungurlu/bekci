@@ -2,22 +2,28 @@
 
 Neden: canlı sunucu `uptime` (uptime.kadir.app, 94.249.184.70, SKRIME) **2027-01-05 12:26'da siliniyor**.
 Yeni sunucu ve geçiş günü kullanıcı kararı; bu belge yalnız provanın sonucu ve geçiş günü adımlarıdır.
-Araç: proje klasöründe `bin/tasima.sh` (`al | prova | say | temizle | hepsi`).
+Araç: proje klasöründe `bin/tasima.sh` (`al | prova | imajlar | say | temizle | hepsi`); imaj adlarını canlıdan okur.
 
-## Canlıdaki yapı (2026-12-23 okundu)
+## Canlıdaki yapı (2026-12-29 okundu, v1.11.0 sonrası)
 | Parça | Yer | Not |
 |---|---|---|
-| Bekci (Pro) | `/root/docker/uptime/docker-compose.yml` proje `bekci`, imaj `ghcr.io/kadirsungurlu/bekci-pro:sha-0b7d9e6-yama20261223` | `.env`: UPTIME_DOMAIN, STATUS_DOMAIN=status.kadir.app, ACME_EMAIL, POSTGRES_PASSWORD, DATABASE_URL, UPTIME_IMAGE/TAG, TRUSTED_PROXY |
-| DB | `bekci-timescaledb:2.32.2-pg18-yamali` (yerelde yamalı imaj), birim `bekci_bekci-db`, 247 MB | şema 57 |
-| Uygulama verisi | birim `bekci_bekci-data` 146 MB (yalnız `backups/`) | |
+| Bekci (Pro) | `/root/docker/uptime/docker-compose.yml` proje `bekci`, imaj `ghcr.io/kadirsungurlu/bekci-pro:sha-6984c4a` (v1.11.0) | `.env`: UPTIME_DOMAIN, STATUS_DOMAIN=status.kadir.app, ACME_EMAIL, POSTGRES_PASSWORD, DATABASE_URL, UPTIME_IMAGE/TAG, TRUSTED_PROXY |
+| DB | `bekci-timescaledb:2.32.2-pg18-yamali` (yerelde yamalı imaj), birim `bekci_bekci-db`, 256 MB | şema 122, Pro 1006 |
+| Uygulama verisi | birim `bekci_bekci-data` 149 MB (yalnız `backups/`) | |
 | Caddy | `bekci-caddy:2.11.9-yamali-20261223`, `Caddyfile` (uptime, status, ntfy, on-demand TLS), birim `bekci_caddy-data` | LE sertifikaları |
 | ntfy | `/root/docker/ntfy` (`ntfy-yamali:v2.38.3`, `ntfy-data/` 228 KB: user.db, cache.db), ağ `bekci_default` | |
 | DNS | Cloudflare: uptime / ntfy / status.kadir.app A 94.249.184.70, **proxied**, TTL otomatik | Geçiş = A içeriğini değiştirmek, anında |
 | Lisans | Pro, cihaza bağlı (`/etc/machine-id` + product_uuid) | Yeni sunucuda yeni cihaz kimliği: lisans yeniden verilmeli |
 
-Yamalı imajların hepsi derleme makinesinde de var (`docker images`); yeni sunucuya `docker save | ssh <hedef> docker load` ile gider (ghcr girişi gerekmez).
+Dört imaj derleme makinesinde aynı kimlikle var (2026-12-29 `bin/tasima.sh imajlar`: 4/4 aynı); yeni sunucuya `docker save | ssh <hedef> docker load` ile gider (ghcr girişi gerekmez).
 
-## Prova sonucu (2026-12-23, `bin/tasima.sh al` + `prova`)
+## Prova 2 (2026-12-29, v1.11.0 canlısı; GÜNCEL)
+- Kopya `/root/yedek/tasima-prova-20261229/` (gerçek veri ve sırlar içerir, 700/600). Canlıda kapsayıcı açılmadı: birimler ssh üzerinden diskten okundu.
+- Süreler: pg_dump ağ üzerinden 10 sn (22 MB), bekci-data 18 sn (142 MB), geri yükleme 27 sn, panel açılışı 2 sn; `db_mode=timescale`, panel günlüğünde ERROR 0.
+- Sayım canlı = kopya: izleyici 9, olay 436, kullanıcı 3, durum sayfası 1, kanal 2, kontrol noktası 5, API anahtarı 3, sunucu uyarı kuralı 195, mobil cihaz 1, server_events 16041, şema 122, Pro 1006. heartbeats 181910 / 181898: fark dökümden sonra canlıya gelen kayıtlar.
+- Yalıtım: `--internal` ağ; betik ağ dışa kapalı değilse paneli açmadan durur. Ajan bağlantısı, DNS geçişi ve yeni cihazda lisans bu provada DENENMEDİ.
+
+## Prova 1 (2026-12-23, v1.10.0 canlısı; tarihçe, `bin/tasima.sh al` + `prova`)
 - Kopya `/root/yedek/tasima-prova-20261223/` (700/600): `bekci.dump` 21 MB (-Fc), `ayar.tgz`, `bekci-data.tgz` 141 MB, `caddy-data.tgz`.
 - Süreler: pg_dump sunucu içinde 9,9 sn; ağ üzerinden döküm 47 sn (~0,5 MB/sn); bekci-data 141 MB ~4 dk; geri yükleme 21-27 sn (`timescaledb_pre_restore`, `pg_restore --no-owner`, `-j` YOK, `post_restore`); panel açılışı 2-6 sn, `db_mode=timescale`, 9 izleyici motoru başladı.
 - Yalıtım: `--internal` Docker ağı. Kanıt: kopyanın ntfy bildirimi `lookup ntfy.kadir.app ... server misbehaving` ile düştü; dış SMTP, ajan bağlantısı, izleyici isteği gidemez. Bildirimler bu yüzden kapalı (kanala dokunmadan).
@@ -33,7 +39,7 @@ Yamalı imajların hepsi derleme makinesinde de var (`docker images`); yeni sunu
 
 Kesinti (tahmin ~2-3 dk; prova ölçümleriyle):
 5. Canlıda `cd /root/docker/uptime && docker compose stop bekci` (yeni atış/olay yazılmasın; db açık kalır).
-6. `ssh uptime 'docker exec bekci-db-1 pg_dump -U bekci -d bekci -Fc' > son.dump` (~50 sn; ağ hızına bağlı).
+6. `ssh uptime 'docker exec bekci-db-1 pg_dump -U bekci -d bekci -Fc' > son.dump` (10-47 sn; ağ hızına bağlı). ntfy: `docker compose stop` sonrası `ntfy-data/` yeniden kopyalanır (SQLite dosyaları çalışırken alınan kopyaya güvenme).
 7. Hedefte: `timescaledb_pre_restore()` -> `pg_restore --no-owner -U bekci -d bekci < son.dump` -> `timescaledb_post_restore()` (~25 sn).
 8. Hedefte `docker compose up -d` ve ntfy; `curl -s localhost` yerine `docker compose exec bekci wget -qO- 'http://127.0.0.1:8080/healthz?detail=1'`.
 9. Sayım: `bin/tasima.sh say` eşdeğeri sorgu canlı DB (durmuş uygulama ile) ve hedef arasında aynı olmalı (olay dahil).
