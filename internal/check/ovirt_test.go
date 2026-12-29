@@ -111,3 +111,44 @@ func TestOVirtNormalize(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+// oVirt 4.5.7 motorunun gerçek 401 gövdeleri (SAĞLAM-90): yanlış parola, giriş
+// izni olmayan kullanıcı ve kapalı veritabanı aynı durum kodunu döndürür.
+func TestOVirt401Iletileri(t *testing.T) {
+	body := ""
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html;charset=UTF-8")
+		w.WriteHeader(http.StatusUnauthorized)
+		fmt.Fprintf(w, "<html><head><title>Error</title></head><body>%s</body></html>", body)
+	}))
+	defer srv.Close()
+	raw, _ := json.Marshal(OVirtConfig{URL: srv.URL, Username: "admin@internal", Password: "x"})
+	for _, d := range []struct{ body, tr, en string }{
+		{"access_denied: Cannot authenticate user 'admin@internal': Unable to log in. Verify your login information or contact the system administrator..", "kullanici@alan", "user@domain"},
+		{"The user kor@internal-authz with profile [internal] is not authorized to perform login", "ReadOnlyAdmin", "did not allow the login"},
+		{"server_error: Connection to localhost:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.", "veritabanı", "engine database"},
+		{"org.springframework.dao.DataAccessResourceFailureException: PreparedStatementCallback; SQL [select * from getvdcoptionbyname(?, ?)]; This connection has been closed.", "veritabanı", "engine database"},
+	} {
+		body = d.body
+		r := ovirtChecker{}.Check(context.Background(), raw)
+		if r.Up || !strings.Contains(r.Message, d.tr) || !strings.Contains(i18n.Message("en", r.Message), d.en) {
+			t.Errorf("%s: %+v / %s", d.body, r, i18n.Message("en", r.Message))
+		}
+	}
+}
+
+func TestOVirtPanoAdresi(t *testing.T) {
+	for in, want := range map[string]string{
+		"https://engine.ornek.com/ovirt-engine/webadmin/?locale=en_US#hosts-general;name=kvm01": "https://engine.ornek.com",
+		"https://engine.ornek.com/ovirt-engine/web-ui/":                                         "https://engine.ornek.com",
+		"https://engine.ornek.com/ovirt-engine/api/hosts":                                       "https://engine.ornek.com",
+		"https://vekil.ornek.com/sanal/ovirt-engine/webadmin/":                                  "https://vekil.ornek.com/sanal",
+	} {
+		raw, err := ovirtChecker{}.Normalize(json.RawMessage(fmt.Sprintf(`{"url":%q,"username":"a@internal"}`, in)))
+		var c OVirtConfig
+		json.Unmarshal(raw, &c)
+		if err != nil || c.URL != want {
+			t.Errorf("%s: %q %v", in, c.URL, err)
+		}
+	}
+}

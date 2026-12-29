@@ -3390,6 +3390,8 @@ var checkEN = map[string]string{
 	"bakımda %d":                                                   "%d in maintenance",
 	"oVirt sürümü %s":                                              "oVirt version %s",
 	"oVirt kimliği reddetti (HTTP 401): kullanıcı adını kullanici@alan biçiminde verin, ör. admin@internal": "oVirt rejected the credentials (HTTP 401): give the user name as user@domain, e.g. admin@internal",
+	"oVirt kimliği denetleyemedi (HTTP 401): motorun veritabanı ya da oturum hizmeti çalışmıyor olabilir":   "oVirt could not check the credentials (HTTP 401): the engine database or its login service may be down",
+	"oVirt girişe izin vermedi (HTTP 401): kullanıcıya ReadOnlyAdmin rolü verin":                            "oVirt did not allow the login (HTTP 401): give the user the ReadOnlyAdmin role",
 	"oVirt erişimi reddetti (HTTP 403): kullanıcıya ana makineleri görme izni verin":                        "oVirt denied access (HTTP 403): give the user permission to view hosts",
 	"oVirt API ucu bulunamadı (HTTP 404): adresi denetleyin":                                                "oVirt API endpoint not found (HTTP 404): check the address",
 	"oVirt yönlendirdi (HTTP %d): adresi denetleyin":                                                        "oVirt redirected (HTTP %d): check the address",

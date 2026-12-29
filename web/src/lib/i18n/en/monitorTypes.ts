@@ -2158,7 +2158,7 @@ export default {
     ovirt: {
       url: 'Address',
       urlMsg: 'The address must start with http:// or https:// and contain no query.',
-      urlHelp: 'oVirt Engine / OLVM manager address, e.g. https://engine.example.com (do not add /ovirt-engine).',
+      urlHelp: 'oVirt Engine / OLVM manager address, e.g. https://engine.example.com; an administration page address copied from the browser works too.',
       username: 'User name',
       usernameMsg: 'The user name must not contain spaces or colons.',
       usernameHelp: 'In user@domain form, e.g. admin@internal or monitor@internal-authz; a read-only role (ReadOnlyAdmin) is enough.',

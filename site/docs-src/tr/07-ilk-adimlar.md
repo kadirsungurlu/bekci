@@ -2511,11 +2511,12 @@ Her denetimde önce kimliksiz `GET /api/versions` sorulur. TrueNAS 25.04 ve sonr
 
 #### oVirt / OLVM {#ovirt}
 
-Her denetimde oVirt Engine ya da Oracle Linux Virtualization Manager'da `GET /ovirt-engine/api/hosts` Basic kimlik ve `Accept: application/json` ile okunur. Kullanıcı adı `kullanici@alan` biçimindedir (ör. `admin@internal`); `ReadOnlyAdmin` rolü yeterlidir.
+Her denetimde oVirt Engine ya da Oracle Linux Virtualization Manager'da `GET /ovirt-engine/api/hosts` Basic kimlik ve `Accept: application/json` ile okunur. Kullanıcı adı `kullanici@alan` biçimindedir (ör. `admin@internal`); `ReadOnlyAdmin` rolü yeterlidir. Tarayıcıdan kopyalanan yönetim sayfası adresi (`/ovirt-engine/webadmin/...`) köke indirilir.
 
 - Durumu `up` olmayan ana makineler (ör. `non_responsive`, `non_operational`, `down`, `error`) çalışmıyor sayılır; bakımdakiler (`maintenance`, `preparing_for_maintenance`) yalnız iletide sayılır. Çalışmayan sayısı **En çok çalışmayan ana makine** sınırını (varsayılan 0) aşarsa izleyici çalışmıyor sayılır, ilk 5 ana makinenin adı durumuyla iletiye yazılır.
 - **İzlenecek ana makineler** süzgeci (virgülle, sonda `*` önek) yalnız uyan ana makineleri sayar; hiçbiri uymazsa çalışmıyor sayılır.
 - Sağlıklıyken `GET /ovirt-engine/api` ile sürüm iletiye eklenir. Yönlendirmeler izlenmez.
+- Kurulmakta olan ana makine (`installing`) de çalışmıyor sayılır. oVirt yanlış parolaya yaklaşık 5 saniyede yanıt verir; zaman aşımını 10 saniyenin altına indirmeyin.
 
 #### Octopus Deploy {#octopus}
 

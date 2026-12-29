@@ -41,8 +41,8 @@ func (ovirtChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
-	for _, s := range []string{"/api", "/ovirt-engine", "/web-ui"} {
+	c.URL = panoKoku(c.URL, "ovirt-engine")
+	for _, s := range []string{"/api", "/web-ui"} {
 		c.URL = strings.TrimRight(strings.TrimSuffix(c.URL, s), "/")
 	}
 	if c.URL == "" {
@@ -189,6 +189,11 @@ func (ovirtChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 	}
 	fail := func(msg string) Result { return Result{Up: false, PingMs: ping, Message: msg} }
 	switch {
+	case code == http.StatusUnauthorized && (strings.Contains(string(body), "server_error:") || strings.Contains(string(body), "org.springframework.dao.")):
+		// Motorun veritabanı kapalıyken ya da bağlantısı kopukken SSO da 401 döndürür (4.5.7'de görüldü).
+		return fail("oVirt kimliği denetleyemedi (HTTP 401): motorun veritabanı ya da oturum hizmeti çalışmıyor olabilir")
+	case code == http.StatusUnauthorized && strings.Contains(string(body), "not authorized to perform login"):
+		return fail("oVirt girişe izin vermedi (HTTP 401): kullanıcıya ReadOnlyAdmin rolü verin")
 	case code == http.StatusUnauthorized:
 		return fail("oVirt kimliği reddetti (HTTP 401): kullanıcı adını kullanici@alan biçiminde verin, ör. admin@internal")
 	case code == http.StatusForbidden:

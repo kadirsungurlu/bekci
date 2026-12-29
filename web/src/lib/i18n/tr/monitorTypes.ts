@@ -2161,7 +2161,7 @@ export default {
     ovirt: {
       url: 'Adres',
       urlMsg: 'Adres http:// ya da https:// ile başlamalı, sorgu içermemeli.',
-      urlHelp: 'oVirt Engine / OLVM yönetici adresi, ör. https://engine.ornek.com (/ovirt-engine eklenmez).',
+      urlHelp: 'oVirt Engine / OLVM yönetici adresi, ör. https://engine.ornek.com; tarayıcıdan kopyalanan yönetim sayfası adresi de olur.',
       username: 'Kullanıcı adı',
       usernameMsg: 'Kullanıcı adı boşluk ve iki nokta içermemeli.',
       usernameHelp: 'kullanici@alan biçiminde, ör. admin@internal ya da izle@internal-authz; salt okunur rol (ReadOnlyAdmin) yeter.',

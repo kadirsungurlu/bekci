@@ -2514,11 +2514,12 @@ Each check first asks `GET /api/versions` without credentials. TrueNAS 25.04 and
 
 #### oVirt / OLVM {#ovirt}
 
-Each check reads `GET /ovirt-engine/api/hosts` on oVirt Engine or Oracle Linux Virtualization Manager with Basic credentials and `Accept: application/json`. The user name is in `user@domain` form (e.g. `admin@internal`); the `ReadOnlyAdmin` role is enough.
+Each check reads `GET /ovirt-engine/api/hosts` on oVirt Engine or Oracle Linux Virtualization Manager with Basic credentials and `Accept: application/json`. The user name is in `user@domain` form (e.g. `admin@internal`); the `ReadOnlyAdmin` role is enough. An administration page address copied from the browser (`/ovirt-engine/webadmin/...`) is reduced to the root.
 
 - Hosts whose status is not `up` (e.g. `non_responsive`, `non_operational`, `down`, `error`) count as down; hosts in maintenance (`maintenance`, `preparing_for_maintenance`) are only counted in the message. When the number of down hosts exceeds **Max down hosts** (default 0) the monitor counts as down and the first 5 host names with their status are noted in the message.
 - The **Hosts to watch** filter (comma separated, a trailing `*` means prefix) counts only matching hosts; if none match, the monitor counts as down.
 - While healthy the version from `GET /ovirt-engine/api` is added to the message. Redirects are not followed.
+- A host being installed (`installing`) also counts as down. oVirt takes about 5 seconds to answer a wrong password; do not set the timeout below 10 seconds.
 
 #### Octopus Deploy {#octopus}
 
