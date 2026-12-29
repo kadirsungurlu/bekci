@@ -1233,7 +1233,7 @@ Her denetimde `GET /api/version` okunur (varsayılan 11434); yanıt yoksa çalı
 
 #### NVIDIA Triton {#triton}
 
-Her denetimde Triton HTTP ucunda (varsayılan 8000) `GET /v2/health/ready` okunur; 200 değilse (hazır değilse Triton 400 verir) çalışmıyor sayılır. Yönlendirmeler izlenmez. Çalışırken ileti `GET /v2` ile okunan sunucu sürümünü verir.
+Her denetimde Triton HTTP ucunda (varsayılan 8000) `GET /v2/health/ready` okunur; 200 değilse (hazır değilse Triton 400 verir) çalışmıyor sayılır. Yönlendirmeler izlenmez. Çalışırken ileti `GET /v2` ile okunan sunucu sürümünü verir. Aynı KServe V2 protokolünü konuşan sunucular (Seldon MLServer, KServe) da izlenebilir; ileti o zaman sunucunun adını da yazar. Kopyalanan `/v2/...` adresi köke indirilir.
 
 - **Model**: girilirse `GET /v2/models/<ad>/ready` denetlenir; model yüklü ya da hazır değilse çalışmıyor sayılır.
 - **Model sürümü**: girilirse `GET /v2/models/<ad>/versions/<sürüm>/ready` denetlenir; boşsa Triton kendi sürüm politikasına göre karar verir.

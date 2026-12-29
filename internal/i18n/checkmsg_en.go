@@ -3572,6 +3572,7 @@ var checkEN = map[string]string{
 	"Triton hazır değil (HTTP %d)":                                                      "Triton is not ready (HTTP %d)",
 	"Triton modeli hazır değil: %s (HTTP %d)":                                           "Triton model is not ready: %s (HTTP %d)",
 	"Triton hazır (sürüm %s)":                                                           "Triton is ready (version %s)",
+	"Triton uyumlu sunucu hazır (%s %s)":                                                "Triton-compatible server is ready (%s %s)",
 	"Triton hazır":                                                                      "Triton is ready",
 	// vllm
 	"vLLM adresi gerekli": "vLLM address is required",

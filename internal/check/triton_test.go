@@ -20,6 +20,12 @@ func TestTritonNormalize(t *testing.T) {
 	if err != nil || !strings.Contains(string(out), `"url":"http://x:8000"`) || !strings.Contains(string(out), `"model":"resnet"`) || !strings.Contains(string(out), `"version":"2"`) {
 		t.Fatalf("%s %v", out, err)
 	}
+	for _, in := range []string{"http://x:8000/v2", "http://x:8000/v2/health/ready", "http://x:8000/v2/models/resnet/ready?a=1"} {
+		out, err := c.Normalize(json.RawMessage(`{"url":"` + in + `"}`))
+		if err != nil || !strings.Contains(string(out), `"url":"http://x:8000"`) {
+			t.Errorf("%s: %s %v", in, out, err)
+		}
+	}
 }
 
 func TestTritonCheck(t *testing.T) {

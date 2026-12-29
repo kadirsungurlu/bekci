@@ -1236,7 +1236,7 @@ Each check reads `GET /api/version` (default 11434); no answer counts as down an
 
 #### NVIDIA Triton {#triton}
 
-Each check reads `GET /v2/health/ready` on the Triton HTTP endpoint (default 8000); anything other than 200 (Triton returns 400 when not ready) counts as down. Redirects are not followed. When up, the message shows the server version read from `GET /v2`.
+Each check reads `GET /v2/health/ready` on the Triton HTTP endpoint (default 8000); anything other than 200 (Triton returns 400 when not ready) counts as down. Redirects are not followed. When up, the message shows the server version read from `GET /v2`. Servers speaking the same KServe V2 protocol (Seldon MLServer, KServe) can be monitored too; the message then also names the server. A pasted `/v2/...` address is reduced to the root.
 
 - **Model**: when entered, `GET /v2/models/<name>/ready` is checked; a model that is not loaded or not ready counts as down.
 - **Model version**: when entered, `GET /v2/models/<name>/versions/<version>/ready` is checked; when empty Triton decides by its own version policy.

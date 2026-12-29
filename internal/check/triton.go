@@ -40,7 +40,8 @@ func (tritonChecker) Normalize(raw json.RawMessage) (json.RawMessage, error) {
 	if err := decode(raw, &c); err != nil {
 		return nil, err
 	}
-	c.URL = strings.TrimRight(strings.TrimSpace(c.URL), "/")
+	// Kopyalanan API adresi (/v2, /v2/health/ready, /v2/models/x) köke iner.
+	c.URL = panoKoku(c.URL, "v2")
 	if c.URL == "" {
 		return nil, invalid("Triton adresi gerekli")
 	}
@@ -154,14 +155,20 @@ func (tritonChecker) Check(ctx context.Context, raw json.RawMessage) Result {
 			return Result{Up: false, PingMs: ping, Message: httpMsg(code)}
 		}
 	}
-	ver := ""
+	ver, srv := "", ""
 	if code, body, err := get("/v2", 64*1024); err == nil && code == http.StatusOK {
 		var m struct {
+			Name    string `json:"name"`
 			Version string `json:"version"`
 		}
 		if json.Unmarshal(body, &m) == nil {
 			ver = truncate(strings.TrimSpace(m.Version), 40)
+			srv = truncate(strings.TrimSpace(m.Name), 40)
 		}
+	}
+	// Aynı V2 protokolünü konuşan başka sunucu (MLServer, KServe): adını yaz.
+	if ver != "" && srv != "" && !strings.EqualFold(srv, "triton") {
+		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Triton uyumlu sunucu hazır (%s %s)", srv, ver)}
 	}
 	if ver != "" {
 		return Result{Up: true, PingMs: ping, Message: fmt.Sprintf("Triton hazır (sürüm %s)", ver)}
